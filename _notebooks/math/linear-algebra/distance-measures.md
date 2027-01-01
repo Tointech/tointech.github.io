@@ -143,7 +143,11 @@ $$
 \lVert u - v \rVert^2 = 2 - 2\cos(u, v),
 $$
 
-so normalizing embeddings and then using L2 gives the same neighbour ranking as cosine. Mahalanobis distance is Euclidean distance after "whitening" the data with $$\Sigma^{-1/2}$$, and Euclidean distance itself is Mahalanobis with $$\Sigma = I$$.
+so normalizing embeddings and then using L2 gives the same neighbour ranking as cosine.
+
+Mahalanobis distance is Euclidean distance after the data has been rescaled. Start with features that are not correlated. Then it divides each difference by the standard deviation of that feature. Suppose heights vary by about 10 cm and incomes by about 5 k€, and two people differ by 20 cm and 1 k€. Those differences are 2 and 0.2 standard deviations, so the distance is $$\sqrt{2^2 + 0.2^2} \approx 2.01$$.
+
+If the features are correlated, it also removes the correlation, so that the data cloud becomes round before you measure. This step is called **whitening**, and it multiplies the data by $$\Sigma^{-1/2}$$, where $$\Sigma$$ is the covariance matrix. When $$\Sigma = I$$ there is nothing to rescale, and Mahalanobis is the plain Euclidean distance.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="knn" data-config='{"k":3,"metric":"euclidean","query":[-0.25,0]}'></div>

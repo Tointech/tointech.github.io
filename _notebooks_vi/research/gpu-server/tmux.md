@@ -19,7 +19,12 @@ Hãy bắt đầu từ những gì xảy ra trên server khi bạn đăng nhập
 2. Shell đăng nhập, ví dụ bash, được khởi động như một tiến trình con của `sshd`. Nó là *tiến trình điều khiển* (controlling process) của terminal đó.
 3. Khi bạn gõ `python train.py`, bash khởi động python như tiến trình con **của nó**, gắn với cùng terminal đó. Lệnh `print` của Python ghi ra terminal này.
 
-Giờ Wi-Fi bị rớt hoặc bạn gập laptop. `sshd` thấy kết nối đã mất và đóng đầu pty của mình. Kernel phản ứng giống như với modem quay số những năm 1970: đường dây đã "gác máy" (hung up), nên nó gửi tín hiệu **SIGHUP** (hang-up) tới tiến trình điều khiển của terminal, tức bash. Bash lại gửi SIGHUP tới mọi job mà nó đã khởi động. Hành động mặc định khi nhận SIGHUP là kết thúc tiến trình. Job huấn luyện của bạn bị kill: không có exception nào được ném ra, không có gì được ghi vào log, và không có checkpoint nào được lưu.
+Giờ Wi-Fi bị rớt hoặc bạn gập laptop:
+
+1. `sshd` thấy kết nối đã mất và đóng đầu pty của mình.
+2. Kernel gửi tín hiệu **SIGHUP** (hang-up) tới tiến trình điều khiển của terminal, tức bash. Cái tên này có từ thời modem quay số những năm 1970, khi mất kết nối nghĩa là đường dây đã "gác máy" (hung up).
+3. Bash gửi SIGHUP tới mọi job mà nó đã khởi động.
+4. Hành động mặc định khi nhận SIGHUP là kết thúc tiến trình, nên job huấn luyện của bạn bị kill. Không có exception nào được ném ra, không có gì được ghi vào log, và không có checkpoint nào được lưu.
 
 Ngay cả một tiến trình bỏ qua SIGHUP cũng gặp rắc rối: terminal của nó không còn nữa, nên lần ghi tiếp theo ra stdout sẽ thất bại.
 
@@ -171,6 +176,11 @@ bind '"' split-window -v -c "#{pane_current_path}"   # pane mới mở ở thư 
 bind % split-window -h -c "#{pane_current_path}"
 bind r source-file ~/.tmux.conf \; display "config reloaded"   # Ctrl-b r nạp lại file này
 ```
+
+Cách đọc các lệnh trong file này:
+
+- `set -g` đặt một tùy chọn cho mọi session, `setw -g` cho mọi window, và `set -s` cho cả server.
+- `bind` quyết định một phím làm gì sau prefix. Hai dòng `split-window` giữ nguyên các phím quen thuộc và thêm `-c`, thư mục mà pane mới bắt đầu. `-v` đặt pane mới ở dưới pane hiện tại, còn `-h` đặt nó ở bên phải.
 
 Sau khi sửa, nạp lại cấu hình trong server đang chạy bằng `Ctrl-b :` rồi `source-file ~/.tmux.conf` (hoặc `Ctrl-b r` khi đã có tổ hợp phím đó). Một số người chuyển prefix sang Ctrl-a (`set -g prefix C-a`, `unbind C-b`, `bind C-a send-prefix`); việc này tùy sở thích.
 

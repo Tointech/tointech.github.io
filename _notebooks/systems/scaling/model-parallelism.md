@@ -20,7 +20,16 @@ aliases: [Model Parallelism]
 So we split the model. There are two natural cuts: *within* a layer, by splitting its matrices (**tensor parallelism**), and *between* layers, by giving consecutive layers to different GPUs (**pipeline parallelism**).
 
 ## Splitting one matrix multiplication
-Everything in tensor parallelism comes from two ways of cutting $$Y = XW$$ with $$X \in \mathbb{R}^{n \times d_{\text{in}}}$$ (one row per token) and $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$ over two GPUs. Both use block-matrix multiplication ([[Matrices]]).
+Everything in tensor parallelism comes from two ways of cutting one matrix product over two GPUs. Here is a product small enough to do by hand:
+
+$$
+[\,1 \;\; 2\,] \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} = [\,7 \;\; 10\,] .
+$$
+
+- **Cut the matrix into columns.** GPU 1 takes the column $$(1, 3)$$ and computes $$1 \cdot 1 + 2 \cdot 3 = 7$$. GPU 2 takes $$(2, 4)$$ and computes $$1 \cdot 2 + 2 \cdot 4 = 10$$. Each GPU has one finished half of the output.
+- **Cut the matrix into rows.** GPU 1 takes the row $$(1, 2)$$ and the input number 1, and gets $$(1, 2)$$. GPU 2 takes the row $$(3, 4)$$ and the input number 2, and gets $$(6, 8)$$. Neither is the answer yet, but their sum is: $$(7, 10)$$.
+
+The same two cuts work for blocks of any size ([[Matrices]]). Write the product as $$Y = XW$$ with $$X \in \mathbb{R}^{n \times d_{\text{in}}}$$ (one row per token) and $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$.
 
 **Column split.** Cut $$W$$ into column blocks, $$W = [\,W_1 \;\; W_2\,]$$, each $$d_{\text{in}} \times d_{\text{out}}/2$$. Then
 
@@ -118,7 +127,9 @@ Figure 3 is the original Megatron-LM drawing of both halves.
 </figure>
 
 ### Communication per layer
-Megatron writes the pattern with two conjugate operators around each block:
+In the forward pass, each half of the layer (attention, then the MLP) ends with one all-reduce, as shown above. The backward pass needs one per half too, at the other end. Both GPUs used the same input $$X$$, each in its own branch. So each branch gives only part of the gradient with respect to $$X$$, and the parts must be added.
+
+Megatron writes this pattern with two conjugate operators around each half. Conjugate means here that each does in one pass what the other does in the opposite pass:
 
 - $$f$$, at the block's input: identity in the forward pass, all-reduce in the backward pass (the gradient with respect to $$X$$ arrives as partial sums from each GPU's branch);
 - $$g$$, at the block's output: all-reduce in the forward pass, identity in the backward pass.
@@ -129,7 +140,17 @@ So each Transformer layer (attention plus MLP) needs **2 all-reduces in the forw
 Weights, gradients and optimizer state of the split matrices are divided by $$t$$, and so are the large intermediate activations inside the MLP and attention (the $$4d$$-wide hidden layer, the per-head scores). But the tensors *between* the blocks, the layer inputs, LayerNorm inputs and residual stream of size $$b \cdot s \cdot d$$, are replicated on all $$t$$ GPUs. **Sequence parallelism** fixes that: in the LayerNorm and dropout regions, each GPU keeps only $$s/t$$ of the tokens. The all-reduce is then replaced by its two halves, a reduce-scatter (into sequence shards) and an all-gather (back to full sequences), which move the same bytes, so the memory saving is free in communication.
 
 ## Why tensor parallelism stays inside a node
-Tensor parallelism communicates in every layer, in the forward and the backward pass, and the next operation cannot start until the all-reduce has finished. Is the link fast enough? Compare compute and communication per layer in the forward pass, for $$b \cdot s$$ tokens.
+Tensor parallelism communicates in every layer, in the forward and the backward pass, and the next operation cannot start until the all-reduce has finished. Is the link fast enough?
+
+**One layer in numbers.** Take a 70B-class width $$d = 8192$$, split over $$t = 8$$ A100s, and one sequence of 4,096 tokens in the forward pass. Each GPU does about $$8.2 \times 10^{11}$$ FLOPs and sends about 0.23 GB in the layer's two all-reduces (both are derived below):
+
+| | time | compared with compute |
+|---|---|---|
+| compute at 312 TFLOP/s | 2.6 ms | |
+| communication over NVLink, 300 GB/s | 0.8 ms | 0.3× |
+| communication over one network link, 25 GB/s | 9.4 ms | 3.6× |
+
+Inside a server the wait is acceptable. Over the network the GPUs would spend most of their time waiting. The rest of this section derives these numbers for any $$d$$ and $$t$$, for $$b \cdot s$$ tokens.
 
 **Compute per GPU.** A layer does about $$2 \cdot 12 d^2 = 24 d^2$$ FLOPs per token ([[FLOPs and Memory of a Transformer]]), split over $$t$$ GPUs:
 
@@ -223,7 +244,9 @@ Done naively, only one stage works at a time: stage 2 waits for stage 1's forwar
 <figcaption>Figure 5. A GPipe schedule with p = 4 stages and m = 4 micro-batches. Stage k starts k slots late and the last backward pass reaches stage 0 late, so each GPU is idle (grey) for 3 of the 7 micro-batch slots: the bubble fraction (p − 1)/(m + p − 1).</figcaption>
 </figure>
 
-**Deriving the bubble.** Let one micro-batch take $$t_f$$ for the forward pass and $$t_b$$ for the backward pass on one stage. The first micro-batch reaches the last stage after $$(p-1)t_f$$; the last stage then needs $$m\,t_f$$ for its forwards. The backward pass mirrors this. Total time for one batch:
+**Counting the bubble.** Look at the forward half of Figure 5, with 4 stages and 4 micro-batches. The first micro-batch reaches the last stage after 3 slots. The last stage then needs 4 more slots, one per micro-batch, so the forward passes take $$3 + 4 = 7$$ slots. Each stage works in 4 of them and is idle in 3. The backward half looks the same, mirrored, so every GPU is idle $$3/7 \approx 43\%$$ of the time.
+
+**In general,** let one micro-batch take $$t_f$$ for the forward pass and $$t_b$$ for the backward pass on one stage. The first micro-batch reaches the last stage after $$(p-1)t_f$$; the last stage then needs $$m\,t_f$$ for its forwards. The backward pass mirrors this. Total time for one batch:
 
 $$
 T = (m + p - 1)(t_f + t_b) .
@@ -238,7 +261,11 @@ $$
 With $$p = 4$$: $$m = 4$$ gives $$3/7 \approx 43\%$$ idle, $$m = 8$$ gives $$3/11 \approx 27\%$$, $$m = 32$$ gives $$3/35 \approx 8.6\%$$. Many micro-batches per stage are needed to keep the bubble small, which ties pipeline parallelism to a large global batch.
 
 ### The 1F1B schedule
-GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro-batches until their backward passes, and $$m$$ is large by design. The **1F1B** schedule (one forward, one backward) starts each micro-batch's backward pass as soon as possible. After a warm-up of at most $$p$$ forwards, each stage alternates one forward and one backward. The bubble is the same $$(p-1)/(m+p-1)$$, but a stage never holds more than about $$p$$ micro-batches of activations instead of $$m$$. **Interleaved** schedules go further: each GPU holds $$v$$ smaller non-consecutive chunks of layers, which divides the bubble by about $$v$$ at the price of $$v$$ times more point-to-point messages.
+GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro-batches until their backward passes, and $$m$$ is large by design. With $$m = 32$$ the first stage holds the activations of 32 micro-batches at once.
+
+The **1F1B** schedule (one forward, one backward) starts each micro-batch's backward pass as soon as possible, which frees its activations early. After a warm-up of at most $$p$$ forwards, each stage alternates one forward and one backward. The bubble is the same $$(p-1)/(m+p-1)$$, but a stage never holds more than about $$p$$ micro-batches of activations instead of $$m$$: 4 instead of 32 for $$p = 4$$.
+
+**Interleaved** schedules shrink the bubble itself. Each GPU holds $$v$$ smaller non-consecutive chunks of layers, which divides the bubble by about $$v$$ at the price of $$v$$ times more point-to-point messages.
 
 **Zero-bubble** schedules (Qi et al., [arXiv 2401.10241](https://arxiv.org/abs/2401.10241)) fill the idle slots instead. They split each backward pass in two: the gradient with respect to the stage's input, which the previous stage is waiting for, and the gradient with respect to its weights, which nobody needs before the optimizer step. The second part can run in a slot that would otherwise be idle. With the memory of 1F1B this cuts the bubble to about a third; with about twice that memory it nearly disappears. DeepSeek-V3's DualPipe schedule uses the same split.
 

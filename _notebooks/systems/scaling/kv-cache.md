@@ -10,9 +10,13 @@ tags: [scaling, inference]
 {: .nb-path}
 
 ## What generation recomputes
-A decoder-only [[Language Models|language model]] generates by [[Next-Token Prediction|next-token prediction]]: run the model on the prefix $$x_1, \dots, x_t$$, sample $$x_{t+1}$$ from the last position's distribution ([[Decoding and Sampling]]), append it, repeat. Done literally, step $$t$$ runs a full forward pass over all $$t$$ tokens. With $$N$$ parameters that costs about $$2N t$$ FLOPs, so generating $$T$$ tokens costs about $$2N \sum_t t \approx N T^2$$: quadratic in the length, and almost all of it is repeated work.
+A decoder-only [[Language Models|language model]] generates by [[Next-Token Prediction|next-token prediction]]: run the model on the prefix $$x_1, \dots, x_t$$, sample $$x_{t+1}$$ from the last position's distribution ([[Decoding and Sampling]]), append it, repeat.
 
-Why repeated? Look at what one layer computes for token $$i$$. Its query, key and value are linear maps of that token's hidden state, $$q_i = h_i W_Q$$, $$k_i = h_i W_K$$, $$v_i = h_i W_V$$. With a causal mask, $$h_i$$ in every layer depends only on tokens $$1, \dots, i$$ (the mask hides everything later), so by induction over layers:
+Done literally, every step runs the whole prefix through the model again: 1 token, then 2, then 3, and so on. Writing 1,000 tokens this way processes $$1 + 2 + \dots + 1000 = 500{,}500$$ tokens, although only 1,000 of them were new. In general, with $$N$$ parameters, step $$t$$ costs about $$2N t$$ FLOPs, so generating $$T$$ tokens costs about $$2N \sum_t t \approx N T^2$$: quadratic in the length, and almost all of it is repeated work.
+
+Why repeated? Because earlier tokens cannot see later ones. In "The cat sat", the causal mask lets "cat" look only at "The" and itself. When "sat" is added, nothing that "cat" looks at has changed, so the model computes exactly the same numbers for "cat" as before.
+
+To check this for every layer, look at what one layer computes for token $$i$$. Its query, key and value are linear maps of that token's hidden state, $$q_i = h_i W_Q$$, $$k_i = h_i W_K$$, $$v_i = h_i W_V$$. So it is enough to show that $$h_i$$ in every layer depends only on tokens $$1, \dots, i$$. Go up layer by layer:
 
 - in layer 1, $$h_i$$ is the embedding of $$x_i$$ plus its position: it depends on token $$i$$ only;
 - if every hidden state $$h_j$$ with $$j \le i$$ in layer $$\ell$$ depends only on tokens $$\le j$$, then layer $$\ell$$'s attention output at position $$i$$ mixes only $$v_1, \dots, v_i$$, so $$h_i$$ in layer $$\ell + 1$$ again depends only on tokens $$\le i$$.
@@ -140,7 +144,17 @@ Serving a request has two phases with opposite performance profiles.
 ### Batching helps the weights, not the cache
 Serving $$B$$ sequences together makes each decode step a $$B \times d$$ by $$d \times d$$ matmul: the weights are read once and used $$B$$ times, so their cost per token falls as $$1/B$$. That is why servers batch ([[Inference Serving]]).
 
-The attention part does not get this benefit. Each sequence attends to *its own* cache, so a bigger batch reads proportionally more cache bytes. Count the attention FLOPs and bytes for one sequence with $$t$$ cached tokens, $$h$$ query heads and $$n_{\text{kv}}$$ KV heads per layer:
+The attention part does not get this benefit. Each sequence attends to *its own* cache, so a bigger batch reads proportionally more cache bytes. For the 7B model above, with 14 GB of weights and 2.15 GB (2 GiB) of cache per 4096-token sequence, each generated token pays for:
+
+| batch $$B$$ | weights read per token | cache read per token |
+|---|---|---|
+| 1 | 14 GB | 2.15 GB |
+| 10 | 1.4 GB | 2.15 GB |
+| 30 | 0.47 GB | 2.15 GB |
+
+From a batch of 7 on, most of the bytes are cache.
+
+Reading these bytes is also what limits the speed. To see why, count the attention FLOPs and bytes for one sequence with $$t$$ cached tokens, $$h$$ query heads and $$n_{\text{kv}}$$ KV heads per layer:
 
 $$
 \text{FLOPs} = 2 \cdot 2 \cdot h \, d_{\text{head}} \, t \ \ (\text{scores and weighted sum}), \qquad \text{bytes} = 2 \cdot n_{\text{kv}} \, d_{\text{head}} \, t \cdot 2 \ \ (\text{read } K \text{ and } V \text{ in bf16}),
@@ -192,7 +206,9 @@ A cache that grows one token at a time is awkward to allocate. A naive server re
 <span class="nb-credit">Source: Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
-vLLM's **PagedAttention** borrows virtual memory from operating systems: the cache is stored in fixed-size blocks (16 tokens in the paper; vLLM's default has been 64 since version 0.34), a per-sequence block table maps logical positions to physical blocks, and the attention kernel follows the table. A sequence takes a new block only when its last one is full, so waste is under one block per sequence. Blocks can also be **shared**: requests with the same system prompt, or several samples of one prompt, point to the same physical blocks for the common prefix and copy a block only when they diverge. **Prefix caching** keeps such blocks around between requests so a repeated prompt skips its prefill.
+vLLM's **PagedAttention** borrows virtual memory from operating systems. The cache is stored in small blocks of a fixed size (16 tokens in the paper; vLLM's default has been 64 since version 0.34), which may lie anywhere in memory. A per-sequence block table records where each block is, and the attention kernel follows the table. A sequence takes a new block only when its last one is full, so waste is under one block per sequence. With blocks of 16, a request of 100 tokens takes 7 blocks and wastes 12 slots.
+
+Blocks can also be **shared**. Requests with the same system prompt, or several samples of one prompt, point to the same physical blocks for the common prefix and copy a block only when they diverge. **Prefix caching** keeps such blocks around between requests so a repeated prompt skips its prefill.
 
 When even paged GPU memory runs out, servers either preempt a request (drop its cache and recompute it later, or swap its blocks to host memory) or refuse new work. That scheduling is the subject of [[Inference Serving]].
 

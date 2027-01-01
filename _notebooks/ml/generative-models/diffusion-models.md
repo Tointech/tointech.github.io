@@ -88,7 +88,7 @@ $$
 
 with a network computing the mean and a fixed variance $$\sigma_t^2$$ (DDPM uses $$\sigma_t^2 = \beta_t$$).
 
-**Given $$x_0$$, the reverse step is known exactly.** If we also condition on the clean image, Bayes' rule on Gaussians ([[Bayes' Theorem]], [[Gaussian Distribution]]) gives a Gaussian
+**Given $$x_0$$, the reverse step is known exactly.** From $$x_t$$ alone we cannot tell which clean image we started from. During training we can, because we made $$x_t$$ ourselves from a known $$x_0$$. So during training we can compute where the chain most likely was one step earlier, and use that as the answer the network should give. Bayes' rule on Gaussians ([[Bayes' Theorem]], [[Gaussian Distribution]]) gives a Gaussian
 
 $$
 q(x_{t-1} \mid x_t, x_0) = \mathcal{N}\big( \tilde{\mu}_t(x_t, x_0), \; \tilde{\beta}_t I \big),
@@ -96,29 +96,45 @@ q(x_{t-1} \mid x_t, x_0) = \mathcal{N}\big( \tilde{\mu}_t(x_t, x_0), \; \tilde{\
 \tilde{\mu}_t = \frac{\sqrt{\bar{\alpha}_{t-1}} \, \beta_t}{1 - \bar{\alpha}_t} \, x_0 + \frac{\sqrt{\alpha_t} \, (1 - \bar{\alpha}_{t-1})}{1 - \bar{\alpha}_t} \, x_t ,
 $$
 
-with $$\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)$$. The posterior mean is a weighted average of where we came from ($$x_0$$) and where we are ($$x_t$$). During training we *have* $$x_0$$, so this gives exact targets.
+with $$\tilde{\beta}_t = \beta_t (1 - \bar{\alpha}_{t-1}) / (1 - \bar{\alpha}_t)$$. The formula for the mean looks heavy, but it only mixes two points: where we came from ($$x_0$$) and where we are ($$x_t$$). At $$t = 250$$ of the linear schedule, the weight on $$x_0$$ is 0.008 and the weight on $$x_t$$ is 0.992. One reverse step therefore stays close to $$x_t$$ and moves slightly toward the clean image.
 
 ## Why the loss is just noise prediction
 
 ### A VAE with many latent layers
 
-A diffusion model is a latent-variable model with latents $$x_1, \dots, x_T$$, like a hierarchical [[VAE]], except that the "encoder" $$q$$ is fixed (it just adds noise) and only the decoder $$p_\theta$$ is learned. The same Jensen argument as in [[Autoencoders and VAEs]] gives an ELBO. To get one term per step, rewrite every forward step after the first with Bayes' rule, $$q(x_t \mid x_{t-1}) = q(x_{t-1} \mid x_t, x_0) \, q(x_t \mid x_0) / q(x_{t-1} \mid x_0)$$. The ratios of marginals cancel between neighbouring steps, and what is left is
+The loss we will reach is short: predict the noise. This section shows where it comes from, in two stages. First, training turns out to mean predicting the mean of each reverse step. Then the only unknown in that mean turns out to be the noise.
+
+A diffusion model is like a [[VAE]] with a whole chain of latents, $$x_1, \dots, x_T$$, instead of one. There is one difference: the "encoder" $$q$$ is fixed (it just adds noise), and only the decoder $$p_\theta$$ is learned. So we can use the same bound, the ELBO, as in [[Autoencoders and VAEs]]:
+
+1. The Jensen argument gives one bound for the whole chain.
+2. To get one term per step, turn every forward step after the first around with Bayes' rule: $$q(x_t \mid x_{t-1}) = q(x_{t-1} \mid x_t, x_0) \, q(x_t \mid x_0) / q(x_{t-1} \mid x_0)$$.
+3. When all steps are multiplied together, the fractions $$q(x_t \mid x_0) / q(x_{t-1} \mid x_0)$$ cancel between neighbouring steps.
+
+What is left is
 
 $$
 -\log p_\theta(x_0) \le \mathbb{E}_q \Big[ \mathrm{KL}\big( q(x_T \mid x_0) \,\Vert\, p(x_T) \big) + \sum_{t=2}^{T} \mathrm{KL}\big( q(x_{t-1} \mid x_t, x_0) \,\Vert\, p_\theta(x_{t-1} \mid x_t) \big) - \log p_\theta(x_0 \mid x_1) \Big] .
 $$
 
-The first term compares $$q(x_T \mid x_0)$$ with $$p(x_T) = \mathcal{N}(0, I)$$ and has no parameters; the last one is a small reconstruction term. Each term of the sum is a KL between two Gaussians **with fixed variances**, which reduces to a squared distance between their means:
+Read the three parts from left to right:
+
+- The first compares the end of the noising chain with $$p(x_T) = \mathcal{N}(0, I)$$. It has no parameters, so training ignores it.
+- The sum has one term per step. It asks the learned reverse step to match the exact one from the previous section.
+- The last is a small reconstruction term.
+
+Each term of the sum is a KL between two Gaussians **with fixed variances**. Two such Gaussians can only differ in where they are centred, so the KL reduces to a squared distance between their means:
 
 $$
 \mathrm{KL} = \frac{1}{2 \sigma_t^2} \big\lVert \tilde{\mu}_t(x_t, x_0) - \mu_\theta(x_t, t) \big\rVert^2 + \text{const} .
 $$
 
-So every step is a regression: predict the posterior mean.
+So every step is a regression: predict the posterior mean $$\tilde{\mu}_t$$.
 
 ### From means to noise
 
-Rewrite the target in terms of the noise. From the closed form, $$x_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon \big) / \sqrt{\bar{\alpha}_t}$$. Substitute into $$\tilde{\mu}_t$$ and simplify (the coefficients of $$x_t$$ combine using $$\bar{\alpha}_t = \alpha_t \bar{\alpha}_{t-1}$$):
+The target $$\tilde{\mu}_t$$ contains $$x_0$$, which the network does not see. But it does see $$x_t$$, and $$x_t$$ is a mix of $$x_0$$ and noise in known proportions. So knowing the noise is the same as knowing $$x_0$$. For example, with $$\bar{\alpha}_t = 0.64$$ the mix is $$x_t = 0.8 \, x_0 + 0.6 \, \epsilon$$. If $$x_t = 2.2$$ and the noise was $$\epsilon = 1$$, then $$x_0 = (2.2 - 0.6)/0.8 = 2$$.
+
+In general, $$x_0 = \big( x_t - \sqrt{1 - \bar{\alpha}_t} \, \epsilon \big) / \sqrt{\bar{\alpha}_t}$$. Substitute this into $$\tilde{\mu}_t$$ and simplify (the coefficients of $$x_t$$ combine using $$\bar{\alpha}_t = \alpha_t \bar{\alpha}_{t-1}$$):
 
 $$
 \tilde{\mu}_t = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon \right) .
@@ -130,7 +146,11 @@ $$
 \mu_\theta(x_t, t) = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}} \, \epsilon_\theta(x_t, t) \right) .
 $$
 
-Then the mean difference is proportional to $$\epsilon - \epsilon_\theta$$, and each KL term becomes a noise-prediction error with weight $$\beta_t^2 / \big( 2 \sigma_t^2 \alpha_t (1 - \bar{\alpha}_t) \big)$$. For the schedule above (with $$\sigma_t^2 = \beta_t$$) that weight is 0.5 at $$t = 1$$, 0.07 at $$t = 10$$ and about 0.01 or less from $$t = 100$$ on. Ho et al. found that **dropping the weights** works better for sample quality: the network then spends less effort on almost clean images and more on the harder, noisier ones. The result is the famous simple loss:
+The two means now differ only through $$\epsilon - \epsilon_\theta$$, so each KL term becomes a noise-prediction error with weight $$\beta_t^2 / \big( 2 \sigma_t^2 \alpha_t (1 - \bar{\alpha}_t) \big)$$.
+
+These weights are very uneven. For the schedule above (with $$\sigma_t^2 = \beta_t$$) the weight is 0.5 at $$t = 1$$, 0.07 at $$t = 10$$ and about 0.01 or less from $$t = 100$$ on. An error at $$t = 1$$, where the image is almost clean, counts about 50 times as much as the same error at $$t = 100$$.
+
+Ho et al. found that **dropping the weights** works better for sample quality: the network then spends less effort on almost clean images and more on the harder, noisier ones. The result is the famous simple loss:
 
 $$
 L_{\text{simple}} = \mathbb{E}_{x_0, \, t, \, \epsilon} \Big[ \big\lVert \epsilon - \epsilon_\theta\big( \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \; t \big) \big\rVert^2 \Big] .
@@ -169,31 +189,47 @@ Because $$s$$ can be far below $$t$$, 20 to 50 steps often give good samples. An
 
 ## The score-function view
 
-There is a second way to see what $$\epsilon_\theta$$ learns. The **score** of a density is the gradient of its log, $$\nabla_x \log p(x)$$: a vector field pointing toward regions of higher probability. For the noising distribution,
+There is a second way to see what $$\epsilon_\theta$$ learns: it points the way back to likely images.
+
+The **score** of a density is the gradient of its log, $$\nabla_x \log p(x)$$. Like every gradient it points uphill, so at each point $$x$$ it is an arrow toward regions of higher probability.
+
+**One clean image.** Use the numbers from above: $$x_0 = 2$$ and $$\bar{\alpha}_t = 0.64$$. The noisy values are then spread around $$0.8 \cdot 2 = 1.6$$ with variance 0.36. The noise $$\epsilon = 1$$ took us to $$x_t = 2.2$$, which is above the centre, so the score there must point down. It is $$-(2.2 - 1.6)/0.36 = -1.67$$, the same as $$-\epsilon / 0.6$$. In general,
 
 $$
 \nabla_{x_t} \log q(x_t \mid x_0) = -\frac{x_t - \sqrt{\bar{\alpha}_t} \, x_0}{1 - \bar{\alpha}_t} = -\frac{\epsilon}{\sqrt{1 - \bar{\alpha}_t}} .
 $$
 
-So the noise, rescaled, *is* a score: it points from the clean image toward the noisy one, and its negative points back. Averaging over all the $$x_0$$ that could have produced $$x_t$$ (which is what a squared-error regression does), the trained network estimates the score of the whole noisy data distribution:
+So the score is the noise, rescaled and with its sign flipped. The noise points from the clean image toward the noisy one, and the score points back.
+
+**All images together.** In practice many different $$x_0$$ could have produced the same $$x_t$$. A squared-error regression answers with the average over them, so the trained network estimates the score of the whole noisy data distribution:
 
 $$
 \epsilon_\theta(x_t, t) \approx -\sqrt{1 - \bar{\alpha}_t} \; \nabla_{x_t} \log p_t(x_t) .
 $$
 
-This is **denoising score matching**, and it connects diffusion to score-based models (Song and Ermon): sampling is following the score uphill from noise, with a little noise added (Langevin dynamics), while the noise level is lowered. In the continuous-time limit the forward process becomes a stochastic differential equation, and there is a deterministic ODE with the same marginals (the "probability flow" ODE) of which DDIM is a discretization. Many newer models (including [[Flow Matching|flow matching]] and rectified flows) train a network to predict the velocity of such an ODE directly; the training recipe stays the same regression on noisy samples.
+This is **denoising score matching**, and it connects diffusion to score-based models (Song and Ermon). In that view, sampling starts from noise and follows the score uphill, with a little noise added at each move (this is called Langevin dynamics), while the noise level is lowered.
+
+**Very many small steps.** If the steps become infinitely small, the forward process becomes a stochastic differential equation: an equation for a path that is pushed by noise at every moment. There is also an equation without any noise, an ordinary differential equation (ODE), that gives the same distribution $$p_t$$ at every noise level. It is called the "probability flow" ODE, and DDIM follows it in discrete steps. Many newer models train a network to predict the velocity of such an ODE directly, and the training recipe stays the same regression on noisy samples. This is the subject of the next note, [[Flow Matching]].
 
 ## Conditioning and classifier-free guidance
 
 To generate from a text prompt $$c$$, give the network the prompt as an extra input, $$\epsilon_\theta(x_t, t, c)$$. A text encoder turns the prompt into a sequence of token vectors, and the denoiser reads them through cross-[[Attention|attention]] (image features are the queries, text tokens the keys and values). Stable Diffusion's first versions use the text encoder of [[CLIP]]; Imagen uses a large pretrained language model (T5).
 
-Conditioning alone gives samples that follow the prompt only loosely. **Classifier-free guidance** (Ho and Salimans) trains one network both with and without the condition (replacing $$c$$ by an empty prompt $$\varnothing$$ for a random fraction of training examples, e.g. 10%), then at sampling time extrapolates away from the unconditional prediction:
+Conditioning alone gives samples that follow the prompt only loosely. **Classifier-free guidance** (Ho and Salimans) makes the prompt count more.
+
+The idea is to ask the network twice at each step: once with the prompt and once without. The difference between the two answers shows what the prompt changes, and we exaggerate that difference. Suppose that for one coordinate the network predicts 0.1 without the prompt and 0.3 with it. The prompt adds 0.2. With a guidance scale $$w = 7.5$$ we use $$0.1 + 7.5 \cdot 0.2 = 1.6$$ instead of 0.3. In general, with $$\varnothing$$ for the empty prompt,
 
 $$
 \hat{\epsilon} = \epsilon_\theta(x_t, t, \varnothing) + w \, \big( \epsilon_\theta(x_t, t, c) - \epsilon_\theta(x_t, t, \varnothing) \big) .
 $$
 
-With $$w = 1$$ this is ordinary conditional sampling; $$w > 1$$ pushes harder in the direction that the prompt changes the prediction. (Papers differ here. Ho and Salimans write the same rule as $$(1 + w) \, \epsilon_\theta(x_t, t, c) - w \, \epsilon_\theta(x_t, t, \varnothing)$$, so their $$w$$ is one less than ours, and their $$w = 0$$ is plain conditional sampling. Check the convention before comparing scales.) In score terms, the difference is $$\nabla \log p(c \mid x_t)$$ up to scale (by [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$), so guidance sharpens the samples toward images that strongly match the prompt, trading diversity for fidelity. Typical text-to-image scales are well above 1 (Stable Diffusion's default is 7.5); it doubles the cost per step, since both predictions are needed.
+With $$w = 1$$ this is ordinary conditional sampling; $$w > 1$$ pushes harder in the direction that the prompt changes the prediction. One network can give both answers because, during training, $$c$$ is replaced by the empty prompt for a random fraction of the examples, e.g. 10%.
+
+**What it costs.** Guidance trades diversity for fidelity: the samples match the prompt more strongly but look more alike. It also doubles the cost per step, since both predictions are needed. Typical text-to-image scales are well above 1 (Stable Diffusion's default is 7.5).
+
+**In terms of the score.** By [[Bayes' Theorem]], $$\log p(x \mid c) - \log p(x) = \log p(c \mid x) + \text{const}$$. So the difference between the two predictions is $$\nabla \log p(c \mid x_t)$$ up to scale: the direction in which the image fits the prompt better.
+
+Papers differ in how they write $$w$$. Ho and Salimans write the same rule as $$(1 + w) \, \epsilon_\theta(x_t, t, c) - w \, \epsilon_\theta(x_t, t, \varnothing)$$, so their $$w$$ is one less than ours, and their $$w = 0$$ is plain conditional sampling. Check the convention before comparing scales.
 
 ## Architecture and latent diffusion
 

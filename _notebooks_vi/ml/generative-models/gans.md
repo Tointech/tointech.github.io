@@ -1,7 +1,7 @@
 ---
 title: Generative Adversarial Networks
 subtitle: "Mạng đối nghịch tạo sinh"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
@@ -45,13 +45,15 @@ Trong thực tế, hai mạng được huấn luyện bằng các bước gradie
 
 ### Discriminator tối ưu {#the-optimal-discriminator}
 
+Hãy bắt đầu với một chỗ $$x$$ và đếm. Giả sử cứ 4 mẫu rơi gần $$x$$ thì 3 mẫu là thật và 1 mẫu là giả. Điều tốt nhất discriminator làm được ở đó là nói "thật với xác suất $$3/4$$". Nói chung, câu trả lời tốt nhất của nó là tỉ lệ mẫu thật tại chỗ đó. Phép tính dưới đây xác nhận điều này.
+
 Viết cả hai kỳ vọng thành tích phân theo $$x$$ (kỳ vọng thứ hai lấy theo phân phối của generator $$p_g$$):
 
 $$
 V(D, G) = \int \Big( p_{\text{data}}(x) \log D(x) + p_g(x) \log\big(1 - D(x)\big) \Big) \, dx .
 $$
 
-$$D$$ có thể được chọn riêng tại từng điểm $$x$$, nên ta cực đại hóa biểu thức dưới dấu tích phân tại từng điểm. Với $$a = p_{\text{data}}(x)$$, $$b = p_g(x)$$ và $$y = D(x)$$, hàm $$a \log y + b \log(1 - y)$$ có đạo hàm
+$$D$$ có thể được chọn riêng tại từng điểm $$x$$, nên ta có thể làm cho biểu thức dưới dấu tích phân lớn nhất tại từng điểm một. Với $$a = p_{\text{data}}(x)$$, $$b = p_g(x)$$ và $$y = D(x)$$, hàm $$a \log y + b \log(1 - y)$$ có đạo hàm
 
 $$
 \frac{a}{y} - \frac{b}{1 - y} = 0 \quad \Longrightarrow \quad a(1 - y) = b y \quad \Longrightarrow \quad y = \frac{a}{a + b} .
@@ -67,11 +69,22 @@ $$
 
 ### Generator cực tiểu hóa một độ phân kỳ Jensen–Shannon {#the-generator-minimizes-a-jensenshannon-divergence}
 
-Thay $$D^*$$ trở lại vào $$V$$, và thứ mà generator cực tiểu hóa hóa ra là một khoảng cách giữa hai phân phối:
+Giờ thay $$D^*$$ trở lại vào $$V$$. Phần còn lại đo xem hai phân phối cách nhau bao xa. Thước đo này là **độ phân kỳ Jensen–Shannon (Jensen–Shannon divergence, JSD)**, họ hàng của [[KL Divergence]], và được dựng qua hai bước:
+
+1. Trộn hai phân phối theo tỉ lệ nửa nửa: $$m = \tfrac12(p + q)$$.
+2. Lấy trung bình các độ phân kỳ KL từ mỗi phân phối tới hỗn hợp đó:
+
+$$
+\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m) .
+$$
+
+Nó đối xứng, nằm giữa 0 và $$\log 2$$, và chỉ bằng 0 khi $$p = q$$. Dùng nó, giá trị mà generator cực tiểu hóa là
 
 $$
 V(D^*, G) = 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .
 $$
+
+Hãy kiểm tra hai trường hợp ở hai đầu. Nếu hai phân phối bằng nhau, JSD bằng 0 và $$V = -\log 4 \approx -1.39$$, giá trị thấp nhất có thể. Nếu chúng hoàn toàn không chồng lên nhau, JSD bằng $$\log 2$$ và $$V = 0$$: discriminator không bao giờ sai.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Phép thay, từng dòng một</summary>
@@ -96,7 +109,7 @@ $$
 
 </details>
 
-**Độ phân kỳ Jensen–Shannon (Jensen–Shannon divergence)** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)$$, với $$m = \tfrac12(p + q)$$ là hỗn hợp của hai phân phối, là một biến thể đối xứng và bị chặn của [[KL Divergence]]: nó nằm giữa 0 và $$\log 2$$, và chỉ bằng 0 khi $$p = q$$. Vậy *nếu* discriminator được huấn luyện tới tối ưu ở mọi bước, generator sẽ cực tiểu hóa JSD tới dữ liệu, và điểm tối ưu toàn cục duy nhất là $$p_g = p_{\text{data}}$$, khi đó $$D^* = 1/2$$ ở mọi nơi và $$V = -\log 4$$. Hình 1 minh họa điều này trong một chiều.
+Vậy *nếu* discriminator được huấn luyện tới tối ưu ở mọi bước, generator sẽ cực tiểu hóa JSD tới dữ liệu. Điểm tối ưu toàn cục duy nhất là $$p_g = p_{\text{data}}$$, khi đó $$D^* = 1/2$$ ở mọi nơi và $$V = -\log 4$$. Hình 1 minh họa điều này trong một chiều.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 230" width="600" role="img" aria-label="Hai ô: ở đầu quá trình huấn luyện, mật độ sinh ra còn xa mật độ dữ liệu và discriminator tối ưu gần 0 hoặc 1; ở cuối quá trình huấn luyện, hai mật độ gần khớp nhau và discriminator gần bằng một nửa">
@@ -123,7 +136,12 @@ $$
 <figcaption>Hình 1. Một ví dụ 1 chiều đơn giản. Dữ liệu N(1, 0.6²) màu xanh dương, generator màu cam, và discriminator tối ưu D* = p_data / (p_data + p_g) là đường nét đứt màu xanh lá (thang từ 0 đến 1 ở bên phải). Lúc đầu, D* gần 0 ở vùng đồ giả và gần 1 ở vùng dữ liệu: rất dễ phân biệt. Khi generator đã gần khớp dữ liệu, D* xấp xỉ ½ ở những chỗ có mẫu; nó chỉ bằng đúng ½ ở mọi nơi khi p_g = p_data.</figcaption>
 </figure>
 
-Hãy so sánh với ước lượng hợp lý cực đại (maximum likelihood), vốn cực tiểu hóa $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). KL này phạt rất nặng một mô hình đặt ít khối lượng xác suất ở nơi có dữ liệu, nên các mô hình likelihood rải khối lượng rộng ra để phủ mọi thứ, kể cả những ảnh nhòe nằm lưng chừng. Các độ phân kỳ như JSD còn phạt cả việc đặt khối lượng ở nơi *không có* dữ liệu, nên chúng ưu tiên những mẫu sắc nét, chân thực, nhưng lại có nguy cơ bỏ sót một phần dữ liệu (xem bên dưới). Tuy vậy, đó cùng lắm chỉ là một phần của câu chuyện: GAN được huấn luyện để xấp xỉ KL của maximum likelihood vẫn cho mẫu sắc nét và vẫn bỏ sót mode ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). Điều đó cho thấy nguyên nhân làm mất mode là quy trình huấn luyện; còn vì sao mẫu lại sắc nét thì chưa thật rõ.
+Hãy so sánh với ước lượng hợp lý cực đại (maximum likelihood), vốn cực tiểu hóa $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). Hai cách này phạt những lỗi khác nhau:
+
+- **Bỏ sót dữ liệu.** KL này phạt rất nặng một mô hình đặt ít khối lượng xác suất ở nơi có dữ liệu. Vì vậy các mô hình likelihood rải khối lượng rộng ra để phủ mọi thứ, kể cả những ảnh nhòe nằm lưng chừng.
+- **Bịa ra dữ liệu.** Các độ phân kỳ như JSD còn phạt cả việc đặt khối lượng ở nơi *không có* dữ liệu. Điều này ưu tiên những mẫu sắc nét, chân thực, nhưng lại có nguy cơ bỏ sót một phần dữ liệu (xem bên dưới).
+
+Điều này cùng lắm chỉ giải thích được một phần những gì ta thấy. GAN được huấn luyện để xấp xỉ KL của maximum likelihood vẫn cho mẫu sắc nét và vẫn bỏ sót cả những nhóm dữ liệu, gọi là mode ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). Điều đó cho thấy nguyên nhân làm mất mode là quy trình huấn luyện; còn vì sao mẫu lại sắc nét thì chưa thật rõ.
 
 ## Loss non-saturating cho generator {#the-non-saturating-generator-loss}
 
@@ -151,7 +169,11 @@ $$
 
 Phần chứng minh ở trên giả sử discriminator tối ưu và generator di chuyển trong không gian của mọi phân phối. Huấn luyện thật thì xen kẽ những bước nhỏ trên hai mạng hữu hạn, và gặp phải ba vấn đề.
 
-**Support (giá) rời nhau.** Ảnh tự nhiên chỉ chiếm một tập mỏng, ít chiều trong không gian điểm ảnh, và đầu ra của generator cũng vậy (chúng là một vector nhiễu $$k$$ chiều được đẩy qua một mạng nơ-ron). Hai tập như thế thường gần như không chồng lên nhau. Khi đó discriminator có thể tách chúng gần như hoàn hảo, JSD nằm ở giá trị cực đại $$\log 2$$ bất kể hai tập gần nhau đến đâu, và gradient của nó chẳng cho generator biết phải đi hướng nào. Trong thực tế, phải ngăn không cho discriminator thắng quá dễ dàng.
+**Support (giá) rời nhau.** Support của một phân phối là tập những điểm mà nó có thể sinh ra. Ảnh tự nhiên chỉ chiếm một tập mỏng, ít chiều trong không gian điểm ảnh, và đầu ra của generator cũng vậy (chúng là một vector nhiễu $$k$$ chiều được đẩy qua một mạng nơ-ron). Hai tập như thế thường gần như không chồng lên nhau.
+
+Để thấy vì sao đây là một vấn đề, hãy thu mỗi tập lại thành một điểm trên một đường thẳng. Mọi dữ liệu thật nằm ở 0, còn mọi mẫu giả nằm ở 10. Discriminator tách chúng hoàn hảo, và JSD đạt giá trị cực đại $$\log 2$$. Giờ dời các mẫu giả tới 1, gần dữ liệu hơn nhiều. Chúng vẫn không chồng lên nhau, nên JSD vẫn là $$\log 2$$. Generator đã tiến bộ rất nhiều, nhưng loss không đổi, nên gradient của nó chẳng cho biết phải đi hướng nào.
+
+Ảnh thật cũng gần như vậy: khi ít chồng lên nhau, JSD cứ nằm sát giá trị cực đại dù hai tập gần nhau đến đâu. Trong thực tế, phải ngăn không cho discriminator thắng quá dễ dàng.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-vanishing-gradients.png" alt="Đồ thị đường, thang log từ 10 mũ trừ 8 đến 10, biểu diễn gradient của loss generator theo số vòng lặp huấn luyện discriminator từ 0 đến 4000, cho các generator đã huấn luyện 1, 10 và 25 epoch. Cả ba đường đều bắt đầu gần đỉnh và giảm đi nhiều bậc độ lớn; đường 25 epoch giảm nhanh nhất và kết thúc thấp nhất." width="420" loading="lazy">
@@ -179,7 +201,8 @@ Càng thấp càng tốt. Khi chỉ có một đặc trưng, nó bằng $$(\mu_r
 
 ## Những cải tiến giúp GAN hoạt động {#fixes-that-made-gans-work}
 
-- **Wasserstein GAN.** Thay JSD bằng khoảng cách Wasserstein (earth mover's distance, Hình 4), đo lượng khối lượng phải dời đi xa đến đâu để biến $$p_g$$ thành $$p_{\text{data}}$$. Khoảng cách này giảm dần một cách trơn tru khi tập sinh ra tiến lại gần dữ liệu, kể cả khi chúng không chồng lên nhau, nên nó cho gradient hữu ích ở những chỗ JSD phẳng lì. Dạng đối ngẫu của nó dùng một *critic* (một điểm số không bị chặn, không có sigmoid) bắt buộc phải 1-Lipschitz; phiên bản đầu đảm bảo điều này bằng cách cắt (clip) trọng số, phiên bản sau dùng một số hạng phạt trên chuẩn gradient của critic.
+- **Wasserstein GAN.** Thay JSD bằng khoảng cách Wasserstein (earth mover's distance, Hình 4), đo xem phải dời khối lượng đi bao xa để biến $$p_g$$ thành $$p_{\text{data}}$$. Trong ví dụ ở trên, với dữ liệu ở 0, khoảng cách này là 10 khi mẫu giả nằm ở 10 và là 1 khi chúng nằm ở 1. Vậy nó giảm dần một cách trơn tru khi mẫu giả tiến lại gần dữ liệu, kể cả khi không chồng lên nhau, và cho gradient hữu ích ở những chỗ JSD phẳng lì.
+- **Critic.** Để tính khoảng cách này, một *critic* cho mỗi mẫu một điểm số: số nào cũng được, không có sigmoid. Khoảng cách chính là độ chênh lớn nhất có thể giữa điểm trung bình của mẫu thật và điểm trung bình của mẫu giả. Nếu không có giới hạn, critic có thể làm độ chênh lớn tùy ý bằng cách nhân mọi điểm số lên. Vì vậy nó phải 1-Lipschitz: khi đầu vào dịch đi một khoảng, điểm số chỉ được thay đổi nhiều nhất bằng khoảng đó. Phiên bản đầu đảm bảo điều này bằng cách cắt (clip) trọng số, phiên bản sau dùng một số hạng phạt trên chuẩn gradient của critic.
 - **Spectral normalization** (chuẩn hóa phổ). Chia mỗi ma trận trọng số của discriminator cho giá trị kỳ dị lớn nhất của nó (ước lượng rẻ bằng power iteration, tức phương pháp lặp lũy thừa). Khi đó mỗi lớp tuyến tính có hằng số Lipschitz bằng 1, và với các hàm kích hoạt 1-Lipschitz như ReLU thì cả discriminator cũng vậy, giúp gradient của nó luôn được kiểm soát tốt.
 - **Kiến trúc và conditioning.** GAN tích chập (DCGAN, Hình 5) đặt ra những lựa chọn kiến trúc mặc định ổn định; StyleGAN đưa latent vào ở mọi độ phân giải của generator và tạo ra những khuôn mặt giống ảnh thật đã làm GAN nổi tiếng. Conditional GAN (GAN có điều kiện) đưa thêm một nhãn hoặc một ảnh đầu vào cho cả hai mạng (chuyển ảnh sang ảnh, super-resolution).
 

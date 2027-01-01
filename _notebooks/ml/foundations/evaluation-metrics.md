@@ -60,13 +60,25 @@ Back to the 1,000 patients with 10 sick. A model flags 30 patients, and 8 of the
 
 ### Precision depends on how rare positives are
 
-Recall and FPR are rates within one true class, so they do not depend on how common the class is. Precision mixes the two classes, so it does. By [[Bayes' Theorem]], with prevalence $$\pi = P(\text{positive})$$:
+Recall and FPR are rates within one true class, so they do not depend on how common the class is. Precision mixes the two classes, so it does.
+
+Take the same model to a higher-risk population, where 100 of 1,000 people are sick instead of 10. Its recall is still 0.80 and its FPR still 0.022:
+
+| | 10 sick in 1,000 | 100 sick in 1,000 |
+|---|---|---|
+| sick people flagged | $$0.8 \times 10 = 8$$ | $$0.8 \times 100 = 80$$ |
+| healthy people flagged | $$0.022 \times 990 \approx 22$$ | $$0.022 \times 900 \approx 20$$ |
+| precision | $$8/30 = 0.267$$ | $$80/100 = 0.80$$ |
+
+Nothing about the model changed; the population did. So a precision number is meaningless without the share of positives it was measured at, called the **prevalence**. A validation set with artificially balanced classes reports a far better precision than deployment will see.
+
+[[Bayes' Theorem]] gives the same calculation as a formula, with prevalence $$\pi = P(\text{positive})$$:
 
 $$
 \text{precision} = P(\text{positive} \mid \text{flagged}) = \frac{\mathrm{TPR}\cdot \pi}{\mathrm{TPR} \cdot \pi + \mathrm{FPR} \cdot (1 - \pi)} .
 $$
 
-With $$\mathrm{TPR} = 0.8$$ and $$\mathrm{FPR} = 0.022$$: at $$\pi = 0.01$$ this is $$0.008 / (0.008 + 0.022) = 0.267$$, as counted above. The same classifier used in a higher-risk population where $$\pi = 0.1$$ has precision $$0.08 / (0.08 + 0.02) = 0.80$$. Nothing about the model changed; the population did. So a precision number is meaningless without the prevalence it was measured at, and a validation set with artificially balanced classes reports a far better precision than deployment will see.
+With $$\mathrm{TPR} = 0.8$$ and $$\mathrm{FPR} = 0.022$$, this is $$0.008 / (0.008 + 0.022) = 0.267$$ at $$\pi = 0.01$$ and $$0.08 / (0.08 + 0.02) = 0.80$$ at $$\pi = 0.1$$, as in the table.
 
 The calculation assumes that each class looks the same in both populations and only the mix changes (this is *label shift*, see [[Distribution Shift]]). If the new population also has harder positives or different negatives, TPR and FPR change too and must be measured again.
 
@@ -195,13 +207,34 @@ So AUC measures **ranking** quality only. Any strictly increasing transformation
 
 ROC curves are insensitive to class balance, because TPR and FPR are each computed within one class. That is a strength for comparing models across datasets, but the plot can hide how many alarms are false when positives are rare. With 990 negatives, an FPR of 0.022 looks small on the ROC plot, yet those 22 false alarms outnumber the 8 true hits almost three to one. The **precision-recall curve** (precision against recall as $$t$$ sweeps) shows this directly, because precision feels the prevalence. Its area, **average precision** (AP), is the standard summary in retrieval and object detection. A random scorer has AP equal to the prevalence $$\pi$$, not 0.5, so AP values must be read against that baseline.
 
-**ROC AUC or AP?** Both score the same ranking. On one test set, if one model's curve lies above another's everywhere in ROC space, it also does in precision-recall space, and the reverse (Davis and Goadrich, 2006). When the curves cross, the two numbers can disagree, because they weigh mistakes differently. Take ten examples, two of them positive. Model A ranks the positives 1st and 6th, model B ranks them 3rd and 4th. Each model wins 12 of the 16 positive-negative pairs, so both have AUC $$0.75$$. AP is the mean of the precision at each positive: $$(1/1 + 2/6)/2 = 0.67$$ for A and $$(1/3 + 2/4)/2 = 0.42$$ for B. AUC counts every misordered pair the same, while AP usually punishes a mistake more the closer it is to the top of the list (McDermott et al., 2024). So rare positives alone are not a reason to prefer AP; the use of the scores is. If only the top of the list will be acted on, as in search, report AP. If the whole ranking matters, or the test sets have different prevalence, report AUC.
+**ROC AUC or AP?** Both score the same ranking. On one test set, if one model's curve lies above another's everywhere in ROC space, it also does in precision-recall space, and the reverse (Davis and Goadrich, 2006). When the curves cross, the two numbers can disagree, because they weigh mistakes differently.
+
+Take ten examples, two of them positive, so there are $$2 \times 8 = 16$$ positive-negative pairs. Two models rank the examples from highest to lowest score. AP is the mean of the precision at each positive:
+
+| Model | Ranks of the positives | Pairs won | AUC | AP |
+|---|---|---|---|---|
+| A | 1st and 6th | 12 of 16 | $$0.75$$ | $$(1/1 + 2/6)/2 = 0.67$$ |
+| B | 3rd and 4th | 12 of 16 | $$0.75$$ | $$(1/3 + 2/4)/2 = 0.42$$ |
+
+AUC counts every misordered pair the same, so the models tie. AP usually punishes a mistake more the closer it is to the top of the list (McDermott et al., 2024), so it prefers A, which has a positive in first place.
+
+So rare positives alone are not a reason to prefer AP; the use of the scores is:
+
+- If only the top of the list will be acted on, as in search, report AP.
+- If the whole ranking matters, or the test sets have different prevalence, report AUC.
 
 ## Are the probabilities right? Calibration
 
 A model is **calibrated** if, among all cases where it predicts probability 0.8, about 80% are positive. Calibration matters whenever the probability itself is used: deciding whom to treat, combining models, or abstaining when unsure. AUC cannot see it, since it only uses the ranking.
 
-To check, bin the predictions by predicted probability (0 to 0.1, 0.1 to 0.2, ...), and in each bin compare the average predicted probability with the observed fraction of positives. Plotting one against the other gives a **reliability diagram**; a calibrated model lies on the diagonal. The **expected calibration error** summarizes it as the bin-size-weighted average gap,
+To check, bin the predictions by predicted probability (0 to 0.1, 0.1 to 0.2, ...), and in each bin compare the average predicted probability with the observed fraction of positives. Plotting one against the other gives a **reliability diagram**; a calibrated model lies on the diagonal.
+
+The **expected calibration error** (ECE) turns the diagram into one number: the average gap, weighted by bin size. Suppose 100 predictions fall into two bins:
+
+- 60 predictions average 0.9, and 80% of them are positive: a gap of 0.1.
+- 40 predictions average 0.3, and 35% of them are positive: a gap of 0.05.
+
+The ECE is $$0.6 \times 0.1 + 0.4 \times 0.05 = 0.08$$. In general,
 
 $$
 \mathrm{ECE} = \sum_{b} \frac{n_b}{N} \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert ,

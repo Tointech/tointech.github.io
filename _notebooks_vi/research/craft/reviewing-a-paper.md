@@ -45,6 +45,8 @@ Ví dụ xuyên suốt bài này là ví dụ bịa. Một bài báo tên *Easy 
 
 > Huấn luyện trên ví dụ dễ trước giúp giảm tỉ lệ lỗi từ (word error rate) từ 12.0% xuống 11.4% và làm mô hình bền vững hơn với tiếng ồn, vì các ví dụ dễ cho gradient sạch hơn ở giai đoạn đầu huấn luyện.
 
+Tỉ lệ lỗi từ đếm số từ mà mô hình nhận sai, bỏ sót hoặc thêm vào, so với số từ đã được nói ra. Càng thấp càng tốt.
+
 ### Nói lại ý của tác giả còn hay hơn họ {#say-it-better-than-the-authors-did}
 
 Triết gia Daniel Dennett khuyên dùng một bộ quy tắc mà ông ghi công cho Anatol Rapoport. Trước khi phê bình, hãy nói lại quan điểm của phía bên kia rõ ràng và công bằng đến mức họ phải cảm ơn bạn, liệt kê những điểm bạn đồng ý, và nói bạn học được gì từ họ. Sau đó mới phê bình.
@@ -80,13 +82,19 @@ Bốn loại này bao quát một phần lớn đáng ngạc nhiên các bài b�
 
 "Mức tăng này có thể do may rủi" là câu dễ viết cho bất kỳ bài báo nào. Một phép tính ngắn sẽ cho bạn biết có nên giữ ý đó hay không.
 
-Giả sử các lần chạy lặp lại của cùng một mô hình dao động với độ lệch chuẩn 0.3 điểm. Tác giả thử 12 cấu hình và báo cáo cấu hình tốt nhất. Nếu không cấu hình nào trong 12 cái thật sự hơn baseline, thì cái tốt nhất trông sẽ hơn bao nhiêu? Với 12 lần lấy mẫu độc lập từ phân phối chuẩn, giá trị lớn nhất kỳ vọng cao hơn trung bình 1.63 độ lệch chuẩn (Hình 1), nên
+Giả sử các lần chạy lặp lại của cùng một mô hình dao động với độ lệch chuẩn 0.3 điểm. Tác giả thử 12 cấu hình và báo cáo cấu hình tốt nhất. Giả sử thêm rằng không cấu hình nào trong 12 cái thật sự hơn baseline.
+
+12 điểm số vẫn khác nhau. Do may rủi, có cấu hình trông tốt hơn baseline, có cấu hình trông kém hơn, và tác giả báo cáo cái tốt nhất. Vì vậy bài báo cho thấy một mức tăng dù chẳng có gì tốt lên.
+
+Mức tăng này lớn cỡ nào? Với 12 lần lấy mẫu độc lập từ phân phối chuẩn, giá trị lớn nhất thường cao hơn trung bình của phân phối khoảng 1.63 độ lệch chuẩn (Hình 1). Ở đây một độ lệch chuẩn là 0.3 điểm, nên
 
 $$
 1.63 \times 0.3 \approx 0.49 \text{ points}.
 $$
 
-Bài báo báo cáo mức cải thiện 0.6 điểm. Phần lớn con số đó đúng là thứ bạn sẽ thấy khi chọn cái tốt nhất trong 12, nếu việc chọn dựa trên chính điểm test được báo cáo. Giờ thì góp ý đã có sức nặng, và nó cũng chỉ ra phải làm gì: chạy lại cấu hình tốt nhất và baseline với các seed mới. Điều ngược lại cũng có thể xảy ra. Nếu mức cải thiện là 3 điểm, cũng phép tính đó sẽ bảo bạn bỏ góp ý này đi.
+Bài báo báo cáo mức cải thiện 0.6 điểm. Phần lớn con số đó đúng là thứ bạn sẽ thấy khi chọn cái tốt nhất trong 12, nếu việc chọn dựa trên chính điểm test được báo cáo.
+
+Giờ thì góp ý đã có sức nặng, và nó cũng chỉ ra phải làm gì: chạy lại cấu hình tốt nhất và baseline với các seed mới. Điều ngược lại cũng có thể xảy ra. Nếu mức cải thiện là 3 điểm, cũng phép tính đó sẽ bảo bạn bỏ góp ý này đi.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 284" width="620" role="img" aria-label="Mức tăng kỳ vọng do may rủi theo số cấu hình đã thử. Nó tăng từ 0 khi có một cấu hình lên 1.16 khi có 5, 1.63 khi có 12 và 2.04 độ lệch chuẩn khi có 30">

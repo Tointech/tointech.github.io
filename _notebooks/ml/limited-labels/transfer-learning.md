@@ -124,21 +124,32 @@ Initialize $$\phi = \phi_0$$, initialize $$W$$ randomly (or at zero), and train 
 Freeze the first $$k$$ blocks and train the rest. This follows the general-to-specific picture: keep the general layers, adapt the specific ones. It saves memory (no gradients or optimizer state for the frozen part, and no stored activations below the lowest trained layer) and reduces overfitting. With very little data, freeze more; with more data or a distant target domain, freeze less. A softer version of the same idea is layer-wise learning-rate decay, described in the recipe below.
 
 ### LP-FT
-Fine-tuning everything from a random head has a subtle cost. Kumar, Raghunathan, Jones, Ma and Liang (2022) observed that full fine-tuning tends to beat linear probing on the target distribution but can do *worse* than linear probing on shifted test distributions, and explained why with a simple model.
+Full fine-tuning starts with a good backbone and a random head. Kumar, Raghunathan, Jones, Ma and Liang (2022) observed that it tends to beat linear probing on the target distribution, but can do *worse* than linear probing on shifted test distributions. The cause is that the backbone changes while the head is still bad, and it changes only for the kind of inputs seen in training.
 
-Take a linear backbone $$g_B(x) = Bx$$ with $$B \in \mathbb{R}^{k \times d}$$ and a scalar head $$v \in \mathbb{R}^{k}$$, so the prediction is $$f(x) = v^\top B x$$, trained with squared loss $$L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2$$. The gradient with respect to $$B$$ is
+**A tiny example.** The input has two numbers, $$x = (x_1, x_2)$$. The backbone computes one feature, $$b_1 x_1 + b_2 x_2$$, and the head multiplies it by $$v$$. The correct answer is always $$2(x_1 + x_2)$$. Pretraining found $$b_1 = b_2 = 1$$, so the features are already right and only the head $$v = 2$$ is missing. Now suppose every training input is $$(1, 0)$$, with answer 2, and a shifted test input is $$(0, 1)$$, also with answer 2. Start the head at $$v = 0.5$$ and train with very small steps:
+
+| Method | $$v$$ | $$b_1$$ | $$b_2$$ | prediction on $$(1, 0)$$ | prediction on $$(0, 1)$$ |
+|---|---|---|---|---|---|
+| linear probe (train $$v$$ only) | 2 | 1 | 1 | 2 | 2 |
+| full fine-tuning (train all) | 1.29 | 1.55 | 1 | 2.00 | 1.29 |
+
+Both methods fit the training input. Fine-tuning got there by changing $$v$$ and $$b_1$$ together. It never changed $$b_2$$, because $$x_2$$ was always 0 in training. The head now fits the new $$b_1$$ and no longer fits the old $$b_2$$, so the shifted input gets the wrong answer.
+
+**The general case.** Take a linear backbone $$g_B(x) = Bx$$ with $$B \in \mathbb{R}^{k \times d}$$ and a head $$v \in \mathbb{R}^{k}$$. The prediction is $$f(x) = v^\top B x$$, trained with squared loss $$L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2$$. The gradient with respect to $$B$$ is
 
 $$
 \nabla_B L = \sum_{i=1}^{n} (v^\top B x_i - y_i)\, v\, x_i^\top .
 $$
 
-Every term is an outer product with some training input $$x_i^\top$$. So the update to $$B$$ only changes how $$B$$ acts on the span $$S$$ of the training inputs. For any direction $$u$$ orthogonal to $$S$$, $$\nabla_B L \, u = 0$$, so $$Bu$$ stays exactly at its pretrained value. Now follow training:
+Each term contains a training input $$x_i^\top$$. So an update changes what $$B$$ does to the training inputs and their combinations, a set of directions called their span $$S$$ ([[Span, Basis and Rank]]). For a direction $$u$$ orthogonal to $$S$$, $$\nabla_B L \, u = 0$$, and $$Bu$$ keeps its pretrained value, just as $$b_2$$ did. Training then goes as in the example:
 
-1. The head starts random, so the residuals $$v^\top B x_i - y_i$$ are large, and $$B$$ moves a lot, along $$S$$ only.
-2. The head and the features within $$S$$ co-adapt to fit the training data.
-3. A test input with a component outside $$S$$ (an input from a shifted distribution) is mapped through features that were never updated for it and a head that has been fitted to *changed* features. Features inside and outside $$S$$ are now inconsistent: the pretrained features have been **distorted**.
+1. The head starts random, so the errors $$v^\top B x_i - y_i$$ are large, and $$B$$ moves a lot, along $$S$$ only.
+2. The head and the features within $$S$$ adapt to each other until they fit the training data.
+3. A shifted test input has a part outside $$S$$. That part goes through features that were never updated, and then through a head fitted to *changed* features. The features inside and outside $$S$$ no longer match: the pretrained features have been **distorted**.
 
-If instead the head starts near its best value for the pretrained features, the residuals start small, $$B$$ moves less, and the inconsistency is smaller. That is **LP-FT**: first train a linear probe with the backbone frozen, then fine-tune everything starting from that head, typically with a small learning rate. In their experiments LP-FT beat both on average, in and out of distribution (Figure 3). The analysis is for linear networks; for deep networks it is a well-supported heuristic, and LP-FT is cheap enough to try by default.
+**The fix.** If the head starts near its best value for the pretrained features, the errors start small and $$B$$ moves less. That is **LP-FT**: first train a linear probe with the backbone frozen, then fine-tune everything starting from that head, typically with a small learning rate. In the example the probe already gives $$v = 2$$, the error is 0, and fine-tuning changes nothing.
+
+In their experiments LP-FT beat both on average, in and out of distribution (Figure 3). The analysis is for linear networks; for deep networks it is a well-supported heuristic, and LP-FT is cheap enough to try by default.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-lp-ft-accuracy.png" alt="Top: small network diagrams for pretraining, (a) fine-tuning with a randomly initialized head and backprop through all layers, (b) linear probing with frozen features and backprop stopped at the head, and (c) LP-FT, where the probe's head initializes a full fine-tune. Bottom: a table of average accuracies over 10 distribution shifts. In-distribution: fine-tuning 85.1%, linear probing 82.9%, LP-FT 85.7%. Out-of-distribution: fine-tuning 59.3%, linear probing 66.2%, LP-FT 68.9%." width="620" loading="lazy">
@@ -152,7 +163,7 @@ A middle ground freezes the backbone but adds a small number of trainable parame
 ## Linear probe versus full fine-tune of a ViT-B/16, in numbers
 Take a ViT-B/16 (about 86M parameters, width $$d = 768$$, 12 blocks) and a target task with $$n = 10{,}000$$ images in 10 classes at 224×224 pixels. The image becomes $$14 \times 14 = 196$$ patches plus a [CLS] token, so $$T = 197$$ tokens ([[Vision Transformer]]).
 
-**Forward cost per image.** Matrix multiplies cost about 2 FLOPs per parameter per token ([[FLOPs and Memory of a Transformer]]); attention scores and weighted sums add about $$4 T^2 d$$ per layer:
+**Forward cost per image.** A FLOP is one addition or multiplication of two numbers; a GFLOP is a billion of them. Matrix multiplies cost about 2 FLOPs per parameter per token ([[FLOPs and Memory of a Transformer]]); attention scores and weighted sums add about $$4 T^2 d$$ per layer:
 
 $$
 2 \times 86 \times 10^{6} \times 197 \approx 33.9 \text{ GFLOPs}, \qquad 12 \times 4 \times 197^2 \times 768 \approx 1.4 \text{ GFLOPs},
@@ -160,9 +171,9 @@ $$
 
 about 35 GFLOPs per forward pass.
 
-**Linear probe.** One forward pass per image to cache features: $$10^4 \times 35 \times 10^9 \approx 3.5 \times 10^{14}$$ FLOPs. The head has $$768 \times 10 + 10 = 7{,}690$$ parameters, and training it on cached features is negligible. Only inference-mode weights need to be in memory (about 172 MB in bf16).
+**Linear probe.** One forward pass per image to cache features: $$10^4 \times 35 \times 10^9 \approx 3.5 \times 10^{14}$$ FLOPs. The head has $$768 \times 10 + 10 = 7{,}690$$ parameters, and training it on cached features is negligible. Only inference-mode weights need to be in memory (about 172 MB in bf16, a number format with 2 bytes per number).
 
-**Full fine-tuning for 20 epochs.** A training step costs about 3 forward passes (the backward pass is about twice the forward). Total: $$10^4 \times 20 \times 3 \times 35 \times 10^9 \approx 2.1 \times 10^{16}$$ FLOPs, 60 times the linear probe. On one A100 (about 312 TFLOP/s bf16 peak) at an assumed 40% utilization this is roughly 3 minutes, against a few seconds of feature extraction. Memory is the bigger difference: with [[Mixed-Precision Training]] and [[Adam]] at about 16 bytes per parameter, 86M parameters need about 1.4 GB for weights, gradients and optimizer state, plus activations for every layer of every image in the batch.
+**Full fine-tuning for 20 epochs.** A training step costs about 3 forward passes (the backward pass is about twice the forward). Total: $$10^4 \times 20 \times 3 \times 35 \times 10^9 \approx 2.1 \times 10^{16}$$ FLOPs, 60 times the linear probe. On one A100 (a data-centre GPU that can do at most about 312 trillion FLOPs per second in bf16) at an assumed 40% utilization this is roughly 3 minutes, against a few seconds of feature extraction. Memory is the bigger difference: with [[Mixed-Precision Training]] and [[Adam]] at about 16 bytes per parameter, 86M parameters need about 1.4 GB for weights, gradients and optimizer state, plus activations for every layer of every image in the batch.
 
 **Parameters per example.** Full fine-tuning updates 8,600 parameters per training example; the probe fits fewer than one. This is why the probe rarely overfits and why fine-tuning on small data needs the care described next. (One catch: caching features rules out data augmentation, which fine-tuning can use.)
 

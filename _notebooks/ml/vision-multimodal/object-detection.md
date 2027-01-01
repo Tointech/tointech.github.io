@@ -89,17 +89,25 @@ The R-CNN line shows the design converging in three steps.
 </figure>
 
 ### Anchors and the region proposal network
-The RPN runs a small 3×3 convolution over the backbone's feature map. At every position it considers $$k$$ fixed reference boxes called **anchors**, centred on that position: in the paper 3 scales (box areas $$128^2$$, $$256^2$$, $$512^2$$ pixels) times 3 aspect ratios (1:1, 1:2, 2:1), so $$k = 9$$. For each anchor it outputs an objectness score ("object or background?") and four offsets that turn the anchor into a better box. For a 1000×600 image the stride-16 feature map is about 60×40, giving roughly $$60 \cdot 40 \cdot 9 \approx 20{,}000$$ anchors.
+A network has a fixed number of outputs, but an image can hold any number of objects anywhere. **Anchors** solve this. They are reference boxes of fixed sizes and shapes, placed at every position of the feature map before the image is seen. Each anchor is a slot with a known position and shape, and the network answers two questions about it: does this slot hold an object, and how should the box be moved and resized to fit it?
 
-Anchors turn "find boxes anywhere" into a fixed-size prediction: every anchor is a slot with a known position and shape, and the network says whether it holds an object and how to nudge it. Training labels come from IoU: an anchor is **positive** if its IoU with some ground-truth box is above 0.7 (or it is the best anchor for that box), **negative** if its IoU with every box is below 0.3, and ignored otherwise.
+**How many slots.** The RPN runs a small 3×3 convolution over the backbone's feature map. At every position it considers $$k$$ anchors centred there. In the paper these are 3 scales (box areas $$128^2$$, $$256^2$$, $$512^2$$ pixels) times 3 aspect ratios (1:1, 1:2, 2:1), so $$k = 9$$. For a 1000×600 image the stride-16 feature map, with one position every 16 pixels, is about 60×40. That gives roughly $$60 \cdot 40 \cdot 9 \approx 20{,}000$$ anchors. For each one the RPN outputs an objectness score ("object or background?") and four offsets.
 
-The offsets are relative to the anchor, so the same numbers mean the same thing for small and large boxes. With anchor centre $$(x_a, y_a)$$ and size $$(w_a, h_a)$$, the targets for a ground-truth box $$(x, y, w, h)$$ (centre and size) are
+**Which slots hold an object.** Training labels come from IoU with the ground-truth boxes, the boxes drawn by annotators:
+
+- An anchor is **positive** if its IoU with some ground-truth box is above 0.7, or if it is the best anchor for that box.
+- It is **negative** if its IoU with every box is below 0.3.
+- It is ignored otherwise.
+
+**What the offsets say.** Take an anchor with centre $$(100, 100)$$ and size $$128 \times 128$$, and a car with centre $$(110, 92)$$ and size $$160 \times 128$$. The box must move 10 pixels right and 8 pixels up, and grow 1.25 times wider. A shift of 10 pixels is large for a small anchor and small for a large one, so the shifts are divided by the anchor's size: $$10/128 = 0.078$$ and $$-8/128 = -0.0625$$. For the size, the network predicts the logarithm of the ratio: $$\log 1.25 = 0.223$$ for the width and $$\log 1 = 0$$ for the height.
+
+In general, with anchor centre $$(x_a, y_a)$$ and size $$(w_a, h_a)$$, the targets for a ground-truth box $$(x, y, w, h)$$ (centre and size) are
 
 $$
 t_x = \frac{x - x_a}{w_a}, \qquad t_y = \frac{y - y_a}{h_a}, \qquad t_w = \log \frac{w}{w_a}, \qquad t_h = \log \frac{h}{h_a} .
 $$
 
-**By hand.** Anchor: centre $$(100, 100)$$, size $$128 \times 128$$. Car: centre $$(110, 92)$$, size $$160 \times 128$$. Then $$t = (10/128,\ -8/128,\ \log 1.25,\ \log 1) = (0.078,\ -0.0625,\ 0.223,\ 0)$$. Small numbers near zero, whatever the image scale: easy targets for a regression head.
+They are small numbers near zero, whatever the image scale, and such targets are easy for a regression head.
 
 The RPN's proposals are pruned with non-maximum suppression (below) to about 300 at test time; the second stage then classifies each one into $$K$$ classes plus background and regresses a final box. Both stages use the same kind of loss, a classification term plus a box term counted only for foreground boxes:
 
@@ -155,22 +163,32 @@ NMS is a hand-written rule, not learned, and its threshold is a trade-off. In a 
 <span class="nb-credit">Source: Carion et al. (2020), <a href="https://arxiv.org/abs/2005.12872">End-to-End Object Detection with Transformers</a>, ECCV 2020, Fig. 2.</span></figcaption>
 </figure>
 
-The training problem: the 100 predictions come in no particular order, so which ground-truth box should each one be compared with? DETR answers with **bipartite matching**. For each prediction $$i$$ and ground-truth object $$j$$ it computes a matching cost, low when the prediction gives high probability to the object's class and its box is close (an L1 distance plus a GIoU term). The **Hungarian algorithm** finds the one-to-one assignment $$\hat\sigma$$ with the smallest total cost; predictions left unmatched are assigned "no object". The loss is then an ordinary classification plus box loss over the matched pairs. Since each object is matched to exactly one prediction, a duplicate prediction of the same object is penalized: it must learn to say "no object".
+**The training problem.** The 100 predictions come in no particular order, so which ground-truth box should each one be compared with? DETR decides this anew for every image, by pairing predictions with objects one to one. This is called **bipartite matching**.
 
-**By hand.** Three predictions, two objects, matching costs:
+**The cost of a pair.** For each prediction $$i$$ and ground-truth object $$j$$ DETR computes a matching cost. It is low when the prediction gives high probability to the object's class and its box is close (an L1 distance plus a GIoU term). Three predictions and two objects might give
 
 $$
 C = \begin{pmatrix} 0.1 & 0.3 \\ 0.2 & 0.9 \\ 0.8 & 0.7 \end{pmatrix} \quad (\text{rows: predictions } 1, 2, 3;\ \text{columns: objects } 1, 2).
 $$
 
-A greedy match takes the cheapest cell first, prediction 1 → object 1 (0.1), then the best remaining for object 2, prediction 3 (0.7): total 0.8. The Hungarian algorithm finds the cheapest assignment overall, without trying every one: prediction 2 → object 1 and prediction 1 → object 2, total $$0.2 + 0.3 = 0.5$$. Prediction 3 is unmatched and is trained toward "no object". Greedy matching can lock in a cheap pair that blocks a better overall assignment; the optimal one cannot.
+**Choosing the pairs.**
+
+- *Greedy:* take the cheapest cell first, prediction 1 → object 1 (0.1). The best remaining choice for object 2 is prediction 3 (0.7). The total is 0.8.
+- *Best overall:* prediction 2 → object 1 and prediction 1 → object 2. The total is $$0.2 + 0.3 = 0.5$$.
+
+Greedy matching can lock in a cheap pair that blocks a better overall assignment. The **Hungarian algorithm** finds the assignment $$\hat\sigma$$ with the smallest total cost, without trying every one.
+
+**The loss.** Predictions left unmatched, here prediction 3, are trained toward "no object". The matched pairs get an ordinary classification plus box loss. Since each object is matched to exactly one prediction, a second prediction of the same object is always unmatched. It is penalized until it learns to say "no object", and this is why DETR needs no NMS.
 
 With a ResNet-50 backbone DETR matched a well-tuned Faster R-CNN on COCO (about 42 AP), with a much simpler pipeline, but it needed around 500 training epochs and was weaker on small objects. Successors such as Deformable DETR, which attends only to a few sampled points around each query, converge much faster, and DETR-style detectors are now among the most accurate. One-to-one matching has also moved into dense detectors: YOLOv10 (2024) and YOLO26 (2026) train a head that matches each object to a single prediction next to the usual head that matches it to many, so they can run without NMS, for slightly lower accuracy.
 
 ## Mean average precision
 A detection counts as a **true positive** if its IoU with a ground-truth box of the same class reaches a threshold and that box has not already been claimed by a higher-scoring detection; otherwise it is a **false positive** (a duplicate of an already-found object is a false positive). Ground-truth boxes never matched are **false negatives**. There are no true negatives to count, so accuracy and ROC curves make no sense here; detection uses precision and recall ([[Evaluation Metrics]]).
 
-For one class, sort all detections over the test set by score and walk down the list. After each detection compute precision (the fraction of detections so far that are correct) and recall (the fraction of ground-truth objects found so far). Plotting precision against recall gives the precision–recall curve. Before taking its area, each precision is replaced by the highest precision at any equal or higher recall, which makes the curve non-increasing. The area under this interpolated curve is the class's **average precision** (AP); averaging over classes gives **mAP**.
+A detector with a low score threshold finds more objects but also makes more mistakes. To judge it at all thresholds at once, take one class, sort all its detections over the test set by score, and walk down the list. After each detection, compute two numbers:
+
+- **precision**: the fraction of detections so far that are correct;
+- **recall**: the fraction of ground-truth objects found so far.
 
 **By hand.** One class, 3 ground-truth objects, 5 detections sorted by score: TP, TP, FP, TP, FP.
 
@@ -182,11 +200,15 @@ For one class, sort all detections over the test set by score and walk down the 
 | 4 | 0.55 | TP | 3/4 = 0.75 | 3/3 = 1.00 |
 | 5 | 0.30 | FP | 3/5 = 0.60 | 1.00 |
 
-The interpolated precision is 1 up to recall 2/3 and 0.75 from there to 1 (the 0.67 at rank 3 is lifted to 0.75, the best precision at recall at least 0.67). The area is
+Plotting precision against recall gives the precision–recall curve (Figure 4). It dips at the false positive of rank 3 and rises again at rank 4. To remove such dips, replace each precision by the highest precision reached at the same or a higher recall. This is called interpolation. Here the 0.67 at rank 3 becomes 0.75, so the interpolated precision is 1 up to recall 2/3 and 0.75 from there to 1.
+
+The area under this interpolated curve is the class's **average precision** (AP). It has three steps of width 1/3:
 
 $$
 \mathrm{AP} = \tfrac{1}{3} \cdot 1 + \tfrac{1}{3} \cdot 1 + \tfrac{1}{3} \cdot 0.75 = 0.917 .
 $$
+
+Averaging the AP over all classes gives the **mean average precision**, mAP.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 250" width="640" role="img" aria-label="Precision-recall plot for the worked example. Raw points at recall 0.33, 0.67, 0.67, 1 and 1 with precision 1, 1, 0.67, 0.75 and 0.6 are joined by a thin zigzag line; the interpolated curve is a thick step at precision 1 up to recall 0.67 and 0.75 up to recall 1, with the area under it shaded and labelled AP = 0.917.">

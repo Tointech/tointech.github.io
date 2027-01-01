@@ -170,7 +170,29 @@ because $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 
 
 ## Checking derivatives numerically
 
-Finite differences are for checking, not training. They need one extra evaluation per parameter and suffer from round-off when $$h$$ is tiny. For gradient checking, use the **central difference** $$\frac{f(x + h) - f(x - h)}{2h}$$: the $$h^2$$ error terms of the two sides cancel, so its error shrinks like $$h^2$$ instead of $$h$$. For $$x^2$$ at $$x = 1$$ with $$h = 0.1$$ it gives $$(1.21 - 0.81)/0.2 = 2$$ exactly, while the one-sided quotient gave $$2.1$$. [[Debugging Training#Checking a gradient by finite differences|Debugging Training]] turns this into a test for layers you write yourself: which $$h$$ to use, and how small the error should be.
+Suppose you worked out a derivative by hand, or wrote code for it. How do you know it is right? Compare it with a slope you measure directly: change the input by a small $$h$$, see how much the output changes, and divide. This is called a **finite difference**.
+
+The simplest version is the quotient from the start of this note, $$\frac{f(x + h) - f(x)}{h}$$, which steps to one side only. The **central difference** steps to both sides:
+
+$$
+\frac{f(x + h) - f(x - h)}{2h} .
+$$
+
+Here are both for $$f(x) = x^3$$ at $$x = 1$$, where the true derivative is 3:
+
+| $$h$$ | One-sided | Central |
+| --- | --- | --- |
+| 0.1 | 3.31 | 3.01 |
+| 0.01 | 3.0301 | 3.0001 |
+
+With a step 10 times smaller, the one-sided error becomes about 10 times smaller, but the central error becomes 100 times smaller. The reason is the error term $$\tfrac12 f''(x)\, h^2$$ of the tangent line. It is the same for a step to the right and a step to the left, so it cancels when you subtract the two values. The error that is left shrinks like $$h^2$$ instead of $$h$$. (For $$x^2$$ nothing is left: at $$x = 1$$ with $$h = 0.1$$ you get $$(1.21 - 0.81)/0.2 = 2$$ exactly, while the one-sided quotient gave $$2.1$$.) So use the central difference to check a gradient.
+
+Finite differences have two limits:
+
+- **They are too slow for training.** They need at least one extra evaluation of the function for every parameter, and a model can have millions.
+- **$$h$$ must not be too small.** A computer rounds every number. When $$h$$ is tiny, the two function values agree in almost all their digits, and the rounding error is larger than the difference you want to measure.
+
+[[Debugging Training#Checking a gradient by finite differences|Debugging Training]] turns this into a test for layers you write yourself: which $$h$$ to use, and how small the error should be.
 
 ## From one variable to millions
 

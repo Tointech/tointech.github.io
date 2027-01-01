@@ -48,7 +48,17 @@ After the reduce-scatter, rank $$k$$ owns the finished sum of chunk $$k$$; the a
 ## The ring all-reduce
 Arrange the $$p$$ GPUs in a ring, $$0 \to 1 \to \dots \to p-1 \to 0$$, each sending only to its right-hand neighbour.
 
-**Reduce-scatter in $$p - 1$$ steps.** At step $$s = 0, 1, \dots, p-2$$, GPU $$i$$ sends chunk $$(i - s) \bmod p$$ of its current buffer to GPU $$i+1$$, which adds it into its own copy of that chunk. A chunk travelling around the ring picks up one more GPU's contribution at each hop. After $$p - 1$$ hops it has visited every GPU, so GPU $$i$$ holds the complete sum of chunk $$(i + 1) \bmod p$$.
+**Three GPUs by hand.** Each GPU holds three chunks a, b, c, here just one number each, and every GPU needs the three sums 111, 222 and 333. In step 1, GPU 0 sends its a, GPU 1 its b and GPU 2 its c. The receiver adds what arrives to its own copy. In step 2 each GPU passes on the chunk it has just added to:
+
+| | start (a, b, c) | after step 1 | after step 2 |
+|---|---|---|---|
+| GPU 0 | 1, 2, 3 | 1, 2, 303 | 1, **222**, 303 |
+| GPU 1 | 10, 20, 30 | 11, 20, 30 | 11, 20, **333** |
+| GPU 2 | 100, 200, 300 | 100, 220, 300 | **111**, 220, 300 |
+
+After two steps each GPU owns one complete sum (bold), which is a reduce-scatter. Two more steps pass the bold numbers around the ring, and then every GPU has all three. All three links were busy in every step.
+
+**Reduce-scatter in $$p - 1$$ steps.** The same works for any $$p$$. A chunk travelling around the ring picks up one more GPU's contribution at each hop. After $$p - 1$$ hops it has visited every GPU, so its sum is complete. In symbols: at step $$s = 0, 1, \dots, p-2$$, GPU $$i$$ sends chunk $$(i - s) \bmod p$$ of its current buffer to GPU $$i+1$$, which adds it into its own copy of that chunk. At the end, GPU $$i$$ holds the complete sum of chunk $$(i + 1) \bmod p$$.
 
 **All-gather in $$p - 1$$ more steps.** Now each finished chunk is passed around the ring once more, this time copied instead of added, until every GPU has all of them.
 
@@ -196,7 +206,15 @@ $$
 T_{\text{ring}} = 2(p - 1)\, \alpha + 2 \, \frac{p - 1}{p} \, \frac{N}{\beta} .
 $$
 
-The bandwidth term stays flat as $$p$$ grows; the **latency term grows linearly** in $$p$$. For big gradients the second term dominates and the ring is ideal. For small messages on many GPUs the first term takes over, and libraries switch to **tree** algorithms, which need only about $$\log_2 p$$ sequential steps at some cost in bandwidth. NCCL picks the algorithm and protocol per call from the message size and topology.
+The bandwidth term stays flat as $$p$$ grows; the **latency term grows linearly** in $$p$$. Which one matters depends on the size of the message. For 8 GPUs, with $$\beta = 300$$ GB/s and an assumed $$\alpha = 5\ \mu\text{s}$$:
+
+| message $$N$$ | latency term | bandwidth term |
+|---|---|---|
+| 16 KB | 70 µs | 0.1 µs |
+| 25 MB | 70 µs | 146 µs |
+| 14 GB | 70 µs | 81,667 µs |
+
+For big gradients the second term dominates and the ring is ideal. For small messages on many GPUs the first term takes over, and libraries switch to **tree** algorithms, which need only about $$\log_2 p$$ sequential steps at some cost in bandwidth. NCCL picks the algorithm and protocol per call from the message size and topology.
 
 Figure 3 shows both regimes in a measurement on one 8-GPU node.
 
@@ -212,16 +230,24 @@ $$\beta$$ is not one number. A typical A100 cluster has two very different links
 - **NVLink inside a server**: about 300 GB/s in each direction per GPU (600 GB/s total) among the 8 GPUs of one node, through NVSwitch so every pair is directly connected.
 - **The network between servers**: InfiniBand or Ethernet, commonly one 200 Gb/s (25 GB/s) link per GPU. About 12× slower per GPU.
 
-A ring that spans several servers runs at the speed of its slowest hop. Libraries therefore use **hierarchical** algorithms: reduce-scatter inside each node over NVLink, all-reduce the now 8× smaller chunks across nodes (each GPU using its own network link in parallel with the others), then all-gather inside each node. NCCL gets the same effect by running several rings or trees at once, each leaving the server through a different network card. Either way, what counts between servers is the total network bandwidth of a server, here $$8 \times 25 = 200$$ GB/s, not that of a single link. The gap between NVLink and the network is also what decides where each kind of parallelism goes, derived for tensor parallelism in [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|Why tensor parallelism stays inside a node]].
+A ring that spans several servers runs at the speed of its slowest hop, so it would waste NVLink. Libraries therefore use **hierarchical** algorithms, which do as much as possible inside each server first:
+
+1. Reduce-scatter inside each node over NVLink. Each of the 8 GPUs now holds one chunk, 8× smaller than the full buffer.
+2. All-reduce these chunks across nodes, each GPU using its own network link in parallel with the others.
+3. All-gather inside each node over NVLink.
+
+NCCL gets the same effect by running several rings or trees at once, each leaving the server through a different network card. Either way, what counts between servers is the total network bandwidth of a server, here $$8 \times 25 = 200$$ GB/s, not that of a single link. The worked example [All-reducing a 7B model's gradients](#all-reducing-a-7b-models-gradients) puts times on the three steps.
+
+The gap between NVLink and the network is also what decides where each kind of parallelism goes, derived for tensor parallelism in [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|Why tensor parallelism stays inside a node]].
 
 ## Which strategy uses which collective
-Each parallelism strategy is, from the network's point of view, a pattern of collectives. In the list below $$\Psi = 2N_{\text{params}}$$ is the size of the bf16 weights, $$b \cdot s$$ the tokens in a micro-batch and $$d$$ the model width.
+Each parallelism strategy is, from the network's point of view, a pattern of collectives. The strategies themselves are taught in the next notes, so on a first reading take this list as a preview and come back to it later. In it, $$\Psi = 2N_{\text{params}}$$ is the size of the bf16 weights, $$b \cdot s$$ the tokens in a micro-batch (the part of the batch one GPU processes at a time) and $$d$$ the model width.
 
-- **[[Data Parallelism|DDP]]**: one all-reduce of the gradients per step, about $$2\Psi$$ per GPU, overlapped with the backward pass in buckets.
-- **[[ZeRO and FSDP|ZeRO]]-1/2**: reduce-scatter the gradients, all-gather the updated weights; the same $$2\Psi$$.
-- **[[ZeRO and FSDP|FSDP]] / ZeRO-3**: all-gather each layer's weights in the forward pass and again in the backward pass, reduce-scatter its gradients: about $$3\Psi$$, and the gathers are on the critical path, so they are prefetched.
-- **Tensor parallelism**: two all-reduces of a $$b \cdot s \cdot d$$ activation per layer in the forward pass and two in the backward pass (or reduce-scatter plus all-gather pairs with sequence parallelism). Frequent and blocking, so it stays on NVLink.
-- **Pipeline parallelism**: no collectives at all, only point-to-point sends of one activation between neighbouring stages; cheap enough to cross servers.
+- **[[Data Parallelism|DDP]]**: every GPU has a full copy of the model and its own part of the batch. One all-reduce of the gradients per step, about $$2\Psi$$ per GPU, overlapped with the backward pass in buckets.
+- **[[ZeRO and FSDP|ZeRO]]-1/2**: like DDP, but the GPUs divide the optimizer state among them, and in stage 2 the gradients too. Reduce-scatter the gradients, all-gather the updated weights; the same $$2\Psi$$.
+- **[[ZeRO and FSDP|FSDP]] / ZeRO-3**: the GPUs divide the weights as well. All-gather each layer's weights in the forward pass and again in the backward pass, reduce-scatter its gradients: about $$3\Psi$$. A layer cannot start before its weights arrive, so the gathers are started early (prefetched).
+- **[[Tensor and Pipeline Parallelism|Tensor parallelism]]**: every weight matrix is cut into pieces, one per GPU. Two all-reduces of a $$b \cdot s \cdot d$$ activation per layer in the forward pass and two in the backward pass (or reduce-scatter plus all-gather pairs with sequence parallelism). Frequent and blocking, so it stays on NVLink.
+- **[[Tensor and Pipeline Parallelism|Pipeline parallelism]]**: each GPU holds some of the layers. No collectives at all, only point-to-point sends of one activation between neighbouring stages; cheap enough to cross servers.
 - **Expert parallelism** (mixture of experts): an all-to-all to send tokens to their experts and another to bring the results back, in every MoE layer.
 - **Inference with tensor parallelism**: the same two all-reduces per layer, but during decoding each one carries only $$b \cdot d$$ numbers. For $$b = 1$$ and $$d = 8192$$ in bf16 that is 16 KB, far too small to be bandwidth-bound: the latency term rules. A 70B model with 80 layers does 160 of them per token; at an assumed 20 µs each that is about 3 ms per token, a real share of an [[Inference Serving]] latency budget.
 

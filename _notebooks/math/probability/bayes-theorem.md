@@ -78,28 +78,32 @@ Two positives take you from 1% to about 80%. Each new piece of evidence multipli
 
 ## The odds form of Bayes' theorem
 
-The first section said that the size of the update depends on *how much more likely* the evidence is under one hypothesis than under the other. The odds form of Bayes' theorem makes that exact. Write Bayes' theorem for $$A$$ and for $$\neg A$$ and divide; the awkward evidence $$P(B)$$ cancels:
+There is a shorter way to do these updates. It uses **odds**: the probability of "yes" compared with the probability of "no". Odds of 1 : 4 mean a probability of 1/5.
+
+**The disease test in odds.** Before the test, the odds of being sick are $$1 : 99$$. A positive result is $$0.99 / 0.05 = 19.8$$ times more likely for a sick person than for a healthy one. This number is the **likelihood ratio**. To update, multiply the odds by it:
+
+1. After one positive: $$19.8 : 99 = 1 : 5$$, so $$P(D \mid +) = 1/6$$, as above.
+2. After two positives: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, so $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
+
+This also shows why the rare disease fools intuition: a strong test (ratio 19.8) is not enough to overcome odds of 1 : 99.
+
+**The general rule.** Write Bayes' theorem for $$A$$ and for $$\neg A$$ and divide. The evidence $$P(B)$$ is the same in both, so it cancels:
 
 $$
 \frac{P(A \mid B)}{P(\neg A \mid B)} = \frac{P(B \mid A)}{P(B \mid \neg A)} \cdot \frac{P(A)}{P(\neg A)} .
 $$
 
-In words: **posterior odds = likelihood ratio × prior odds**. Odds of 1 : 4 mean a probability of 1/5. The likelihood ratio is the strength of the evidence: a ratio of 1 means the evidence is equally likely either way and changes nothing; a ratio of 20 multiplies your odds by 20, wherever you started.
+In words: **posterior odds = likelihood ratio × prior odds**. The likelihood ratio is the strength of the evidence. A ratio of 1 means the evidence is equally likely either way and changes nothing. A ratio of 20 multiplies your odds by 20, wherever you started.
 
-Take logs and multiplication becomes addition:
+**With logs, evidence adds up.** Taking logs turns the multiplication into addition:
 
 $$
 \log \text{posterior odds} = \log \text{prior odds} + \log \text{likelihood ratio} .
 $$
 
-Each piece of evidence that is independent of the others once you know whether the hypothesis is true adds its own log-likelihood ratio to a running score. This is exactly the form of [[Logistic Regression]]: the logit $$\mathbf{w}^\top \mathbf{x} + b$$ is a log-odds, the prior log-odds are part of the bias $$b$$, and each feature adds weighted evidence. Naive Bayes has the same shape, with the weights computed from counts instead of learned.
+In the disease test, the natural log of the prior odds is $$\ln(1/99) \approx -4.60$$, and each positive test adds $$\ln 19.8 \approx 2.99$$. After one test the score is $$-1.61$$, still below 0, so "probably healthy". After two it is $$+1.38$$, above 0, so "probably sick". Each piece of evidence adds its own log-likelihood ratio in this way, as long as it is independent of the others once you know whether the hypothesis is true.
 
-**The disease test in odds.** The test's likelihood ratio is $$0.99 / 0.05 = 19.8$$. The prior odds are $$1 : 99$$.
-
-1. After one positive: $$19.8 : 99 = 1 : 5$$, so $$P(D \mid +) = 1/6$$, as above.
-2. After two positives: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, so $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
-
-In natural-log units the prior log-odds are $$\ln(1/99) \approx -4.60$$ and each positive test adds $$\ln 19.8 \approx 2.99$$: after one test the score is $$-1.61$$ (still below 0, so "probably healthy"), after two it is $$+1.38$$ (above 0, "probably sick"). The odds form also shows why the rare disease fools intuition: a strong test (ratio 19.8) is not enough to overcome odds of 1 : 99.
+[[Logistic Regression]], a classifier taught later, has exactly this form. Its score $$\mathbf{w}^\top \mathbf{x} + b$$ is a log-odds: the prior log-odds are part of the constant $$b$$, and each feature adds weighted evidence. Naive Bayes has the same shape, with the weights computed from counts instead of learned.
 
 The same steps work on real measurements. Figure 1 asks whether an Adelie penguin is male, given its body mass and then its bill depth.
 
@@ -113,13 +117,22 @@ The same steps work on real measurements. Figure 1 asks whether an Adelie pengui
 
 So far the hypothesis was yes or no. Often it is a number: what fraction $$\theta$$ of a shop's customers are satisfied? Now the prior is a density over $$\theta$$, and so is the posterior. The usual choice is $$\text{Beta}(a, b)$$, with density proportional to $$\theta^{a-1}(1-\theta)^{b-1}$$ and mean $$a/(a+b)$$. $$\text{Beta}(1, 1)$$ is flat; larger $$a + b$$ means a firmer belief.
 
-Observe $$k$$ satisfied customers out of $$n$$. The likelihood is $$\theta^k (1-\theta)^{n-k}$$, so
+**Updating is adding counts.** Suppose 8 of 10 customers are satisfied. Add the 8 satisfied customers to $$a$$ and the 2 others to $$b$$:
+
+| Prior | Prior mean | Posterior after 8 of 10 | Posterior mean |
+|---|---|---|---|
+| $$\text{Beta}(1, 1)$$ | 0.5 | $$\text{Beta}(9, 3)$$ | $$9/12 = 0.75$$ |
+| $$\text{Beta}(10, 10)$$ | 0.5 | $$\text{Beta}(18, 12)$$ | $$18/30 = 0.60$$ |
+
+The firmer prior moves less.
+
+To see why this works, observe $$k$$ satisfied customers out of $$n$$. The likelihood is $$\theta^k (1-\theta)^{n-k}$$. Multiply it by the prior, and the exponents add:
 
 $$
 p(\theta \mid \mathcal{D}) \propto \theta^{k}(1-\theta)^{n-k} \cdot \theta^{a-1}(1-\theta)^{b-1} = \theta^{a+k-1}(1-\theta)^{b+n-k-1} .
 $$
 
-That is $$\text{Beta}(a + k,\ b + n - k)$$: updating is just adding counts, and no integral is needed. A prior whose posterior stays in the same family is called **conjugate** to the likelihood. (The Dirichlet does the same for categorical data.) Conjugacy is a convenience, not a reason to believe the prior.
+That is $$\text{Beta}(a + k,\ b + n - k)$$: the same family again, and no integral is needed. A prior whose posterior stays in the same family is called **conjugate** to the likelihood. (The Dirichlet does the same for categorical data.) Conjugacy is a convenience, not a reason to believe the prior.
 
 **How much does the prior matter?** The posterior mean is a weighted average of the prior mean and the observed fraction:
 

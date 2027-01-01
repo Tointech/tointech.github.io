@@ -21,7 +21,16 @@ aliases: [Model Parallelism]
 Vì vậy ta chia nhỏ mô hình. Có hai cách cắt tự nhiên: cắt *bên trong* một lớp, bằng cách chia các ma trận của nó (**tensor parallelism**), và cắt *giữa* các lớp, bằng cách giao các lớp liên tiếp cho những GPU khác nhau (**pipeline parallelism**).
 
 ## Chia một phép nhân ma trận {#splitting-one-matrix-multiplication}
-Mọi thứ trong tensor parallelism đều đến từ hai cách cắt phép nhân $$Y = XW$$ cho hai GPU, với $$X \in \mathbb{R}^{n \times d_{\text{in}}}$$ (mỗi hàng là một token) và $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$. Cả hai đều dựa trên phép nhân ma trận khối ([[Matrices]]).
+Mọi thứ trong tensor parallelism đều đến từ hai cách cắt một phép nhân ma trận cho hai GPU. Đây là một phép nhân đủ nhỏ để tính tay:
+
+$$
+[\,1 \;\; 2\,] \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} = [\,7 \;\; 10\,] .
+$$
+
+- **Cắt ma trận thành các cột.** GPU 1 lấy cột $$(1, 3)$$ và tính $$1 \cdot 1 + 2 \cdot 3 = 7$$. GPU 2 lấy $$(2, 4)$$ và tính $$1 \cdot 2 + 2 \cdot 4 = 10$$. Mỗi GPU có một nửa output đã hoàn chỉnh.
+- **Cắt ma trận thành các hàng.** GPU 1 lấy hàng $$(1, 2)$$ cùng số 1 của input, và được $$(1, 2)$$. GPU 2 lấy hàng $$(3, 4)$$ cùng số 2 của input, và được $$(6, 8)$$. Chưa bên nào là đáp án, nhưng tổng của chúng thì đúng: $$(7, 10)$$.
+
+Hai cách cắt này cũng đúng với các khối có kích thước bất kỳ ([[Matrices]]). Viết phép nhân là $$Y = XW$$, với $$X \in \mathbb{R}^{n \times d_{\text{in}}}$$ (mỗi hàng là một token) và $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$.
 
 **Chia theo cột.** Cắt $$W$$ thành các khối cột, $$W = [\,W_1 \;\; W_2\,]$$, mỗi khối kích thước $$d_{\text{in}} \times d_{\text{out}}/2$$. Khi đó
 
@@ -119,7 +128,9 @@ Hình 3 là hình vẽ gốc của Megatron-LM cho cả hai nửa.
 </figure>
 
 ### Giao tiếp ở mỗi lớp {#communication-per-layer}
-Megatron viết mẫu này bằng hai toán tử liên hợp đặt quanh mỗi khối:
+Trong forward pass, mỗi nửa của lớp (attention, rồi MLP) kết thúc bằng một all-reduce, như đã thấy ở trên. Backward pass cũng cần một all-reduce cho mỗi nửa, nhưng ở đầu bên kia. Cả hai GPU đã dùng cùng một input $$X$$, mỗi GPU trong nhánh riêng của mình. Vì vậy mỗi nhánh chỉ cho một phần của gradient theo $$X$$, và các phần phải được cộng lại.
+
+Megatron viết mẫu này bằng hai toán tử liên hợp đặt quanh mỗi nửa. Liên hợp ở đây nghĩa là việc toán tử này làm ở một pass thì toán tử kia làm ở pass ngược lại:
 
 - $$f$$, ở input của khối: hàm đồng nhất ở forward pass, all-reduce ở backward pass (gradient theo $$X$$ đến dưới dạng các tổng riêng phần từ nhánh của mỗi GPU);
 - $$g$$, ở output của khối: all-reduce ở forward pass, hàm đồng nhất ở backward pass.
@@ -130,7 +141,17 @@ Vậy mỗi lớp Transformer (attention cộng MLP) cần **2 phép all-reduce 
 Trọng số, gradient và trạng thái optimizer của các ma trận bị chia đều được chia cho $$t$$, và các activation trung gian lớn bên trong MLP và attention (lớp ẩn rộng $$4d$$, điểm attention của từng head) cũng vậy. Nhưng các tensor nằm *giữa* các khối, tức input của lớp, input của LayerNorm và luồng residual có kích thước $$b \cdot s \cdot d$$, lại bị nhân bản trên cả $$t$$ GPU. **Sequence parallelism** (song song theo chuỗi) giải quyết chuyện này: trong vùng LayerNorm và dropout, mỗi GPU chỉ giữ $$s/t$$ số token. Khi đó phép all-reduce được thay bằng hai nửa của nó: một reduce-scatter (chia thành các mảnh theo chuỗi) và một all-gather (gom lại thành chuỗi đầy đủ). Hai phép này truyền đúng số byte như all-reduce, nên phần bộ nhớ tiết kiệm được không tốn thêm chút giao tiếp nào.
 
 ## Vì sao tensor parallelism chỉ nằm trong một node {#why-tensor-parallelism-stays-inside-a-node}
-Tensor parallelism giao tiếp ở mọi lớp, cả ở forward pass lẫn backward pass, và phép tính tiếp theo không thể bắt đầu cho đến khi all-reduce xong. Đường truyền có đủ nhanh không? Hãy so sánh tính toán và giao tiếp của mỗi lớp trong forward pass, với $$b \cdot s$$ token.
+Tensor parallelism giao tiếp ở mọi lớp, cả ở forward pass lẫn backward pass, và phép tính tiếp theo không thể bắt đầu cho đến khi all-reduce xong. Đường truyền có đủ nhanh không?
+
+**Một lớp bằng con số.** Lấy độ rộng cỡ mô hình 70B, $$d = 8192$$, chia cho $$t = 8$$ GPU A100, và một chuỗi 4,096 token trong forward pass. Mỗi GPU làm khoảng $$8.2 \times 10^{11}$$ FLOPs và gửi khoảng 0.23 GB trong hai phép all-reduce của lớp (cả hai con số được suy ra ở dưới):
+
+| | thời gian | so với tính toán |
+|---|---|---|
+| tính toán ở 312 TFLOP/s | 2.6 ms | |
+| giao tiếp qua NVLink, 300 GB/s | 0.8 ms | 0.3× |
+| giao tiếp qua một đường mạng, 25 GB/s | 9.4 ms | 3.6× |
+
+Trong một server, thời gian chờ này chấp nhận được. Qua mạng, các GPU sẽ dành phần lớn thời gian để chờ. Phần còn lại của mục này suy ra các con số trên cho $$d$$ và $$t$$ bất kỳ, với $$b \cdot s$$ token.
 
 **Tính toán trên mỗi GPU.** Một lớp tốn khoảng $$2 \cdot 12 d^2 = 24 d^2$$ FLOPs cho mỗi token ([[FLOPs and Memory of a Transformer]]), chia cho $$t$$ GPU:
 
@@ -224,7 +245,9 @@ Nếu làm theo cách đơn giản nhất, mỗi lúc chỉ có một stage làm
 <figcaption>Hình 5. Lịch GPipe với p = 4 stage và m = 4 micro-batch. Stage k bắt đầu trễ k ô, và backward pass cuối cùng đến stage 0 muộn, nên mỗi GPU ngồi không (màu xám) trong 3 trên 7 ô micro-batch: tỉ lệ bubble là (p − 1)/(m + p − 1).</figcaption>
 </figure>
 
-**Tính kích thước bubble.** Giả sử một micro-batch mất $$t_f$$ cho forward pass và $$t_b$$ cho backward pass trên một stage. Micro-batch đầu tiên đến stage cuối sau $$(p-1)t_f$$; sau đó stage cuối cần $$m\,t_f$$ cho các forward của nó. Backward pass diễn ra đối xứng như vậy. Tổng thời gian cho một batch:
+**Đếm bubble.** Hãy nhìn nửa forward của Hình 5, với 4 stage và 4 micro-batch. Micro-batch đầu tiên đến stage cuối sau 3 ô thời gian. Sau đó stage cuối cần thêm 4 ô, mỗi micro-batch một ô, nên các forward pass mất $$3 + 4 = 7$$ ô. Mỗi stage làm việc trong 4 ô và rảnh 3 ô. Nửa backward cũng vậy, chỉ đối xứng lại, nên mỗi GPU rảnh $$3/7 \approx 43\%$$ thời gian.
+
+**Trong trường hợp tổng quát,** giả sử một micro-batch mất $$t_f$$ cho forward pass và $$t_b$$ cho backward pass trên một stage. Micro-batch đầu tiên đến stage cuối sau $$(p-1)t_f$$; sau đó stage cuối cần $$m\,t_f$$ cho các forward của nó. Backward pass diễn ra đối xứng như vậy. Tổng thời gian cho một batch:
 
 $$
 T = (m + p - 1)(t_f + t_b) .
@@ -239,7 +262,11 @@ $$
 Với $$p = 4$$: $$m = 4$$ cho $$3/7 \approx 43\%$$ thời gian rảnh, $$m = 8$$ cho $$3/11 \approx 27\%$$, $$m = 32$$ cho $$3/35 \approx 8.6\%$$. Cần nhiều micro-batch cho mỗi stage thì bubble mới nhỏ, nên pipeline parallelism gắn liền với một batch toàn cục (global batch) lớn.
 
 ### Lịch 1F1B {#the-1f1b-schedule}
-GPipe có vấn đề về bộ nhớ: mỗi stage phải giữ activation của cả $$m$$ micro-batch cho đến khi chạy backward pass của chúng, mà $$m$$ được chọn lớn có chủ đích. Lịch **1F1B** (một forward, một backward) bắt đầu backward pass của mỗi micro-batch sớm nhất có thể. Sau giai đoạn khởi động gồm tối đa $$p$$ forward, mỗi stage xen kẽ một forward và một backward. Bubble vẫn là $$(p-1)/(m+p-1)$$, nhưng mỗi stage không bao giờ giữ quá khoảng $$p$$ micro-batch activation, thay vì $$m$$. Các lịch **đan xen (interleaved)** còn đi xa hơn: mỗi GPU giữ $$v$$ cụm lớp nhỏ hơn, không liên tiếp nhau, giúp chia bubble cho khoảng $$v$$, đổi lại số thông điệp point-to-point tăng gấp $$v$$ lần.
+GPipe có vấn đề về bộ nhớ: mỗi stage phải giữ activation của cả $$m$$ micro-batch cho đến khi chạy backward pass của chúng, mà $$m$$ được chọn lớn có chủ đích. Với $$m = 32$$, stage đầu tiên giữ cùng lúc activation của 32 micro-batch.
+
+Lịch **1F1B** (một forward, một backward) bắt đầu backward pass của mỗi micro-batch sớm nhất có thể, nhờ đó giải phóng sớm activation của nó. Sau giai đoạn khởi động gồm tối đa $$p$$ forward, mỗi stage xen kẽ một forward và một backward. Bubble vẫn là $$(p-1)/(m+p-1)$$, nhưng mỗi stage không bao giờ giữ quá khoảng $$p$$ micro-batch activation, thay vì $$m$$: 4 thay vì 32 với $$p = 4$$.
+
+Các lịch **đan xen (interleaved)** thu nhỏ chính bubble. Mỗi GPU giữ $$v$$ cụm lớp nhỏ hơn, không liên tiếp nhau, giúp chia bubble cho khoảng $$v$$, đổi lại số thông điệp point-to-point tăng gấp $$v$$ lần.
 
 Các lịch **zero-bubble** (Qi et al., [arXiv 2401.10241](https://arxiv.org/abs/2401.10241)) thì lấp luôn những ô rảnh. Chúng tách mỗi backward pass làm hai phần: gradient theo input của stage, thứ mà stage trước đang chờ, và gradient theo trọng số của stage, thứ chưa ai cần trước bước optimizer. Phần thứ hai có thể chạy vào một ô đáng lẽ bị bỏ trống. Với cùng bộ nhớ như 1F1B, cách này giảm bubble còn khoảng một phần ba; với bộ nhớ gấp khoảng hai lần, bubble gần như biến mất. Lịch DualPipe của DeepSeek-V3 cũng dùng cách tách này.
 

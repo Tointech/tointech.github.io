@@ -31,7 +31,17 @@ $$
 \frac{1}{n} \sum_{i=1}^n (u^\top x_i)^2 = \frac{1}{n} \sum_{i=1}^n u^\top x_i\, x_i^\top u = u^\top S\, u .
 $$
 
-Vậy $$u^\top S u$$ cho biết "dữ liệu trải rộng đến đâu theo hướng $$u$$". PCA đặt câu hỏi: $$u$$ nào làm đại lượng này lớn nhất?
+Vậy $$u^\top S u$$ cho biết "dữ liệu trải rộng đến đâu theo hướng $$u$$".
+
+Đây là một ví dụ với hai đặc trưng, có phương sai là 4 và 1 và hiệp phương sai là 1.6. Khi đó $$u^\top S u = 4u_1^2 + 2 \times 1.6\, u_1 u_2 + u_2^2$$, với $$u_1, u_2$$ là hai phần tử của $$u$$. Thử ba hướng:
+
+| Hướng $$u$$ | Phương sai theo hướng đó, $$u^\top S u$$ |
+| --- | --- |
+| $$(1, 0)$$, chỉ đặc trưng thứ nhất | 4 |
+| $$(0, 1)$$, chỉ đặc trưng thứ hai | 1 |
+| $$(1, 1)/\sqrt2$$, đường chéo | $$(4 + 3.2 + 1)/2 = 4.1$$ |
+
+Đường chéo hơn cả hai đặc trưng, và có thể còn một hướng nào đó nằm giữa nó và trục thứ nhất tốt hơn nữa. PCA đặt câu hỏi: $$u$$ nào làm $$u^\top S u$$ lớn nhất?
 
 ## Cực đại hóa phương sai {#maximizing-the-variance}
 
@@ -126,7 +136,11 @@ $$
 - các phương sai là $$\lambda_j = \sigma_j^2 / n$$;
 - tọa độ của dữ liệu trong cơ sở mới, gọi là các **điểm số** (score), là $$Z = X V = U \Sigma$$; giữ lại $$k$$ cột cho ta dữ liệu đã nén.
 
-Làm việc trực tiếp với $$X$$ chính xác hơn: tính $$X^\top X$$ sẽ làm số điều kiện (condition number) bị bình phương lên, nên các trị riêng nhỏ có thể bị mất do [[Floating-Point Numbers|sai số làm tròn]]. Xét về tốc độ thì có khi ngược lại: khi số mẫu nhiều hơn hẳn số đặc trưng, tính ma trận $$S$$ nhỏ cỡ $$d \times d$$ rồi tìm vector riêng của nó nhanh hơn, và PCA của scikit-learn mặc định làm như vậy khi có dưới 1000 đặc trưng và số mẫu nhiều hơn 10 lần số đặc trưng. SVD đầy đủ của một ma trận $$n \times d$$ tốn $$O(n d \min(n, d))$$; khi chỉ cần $$k$$ thành phần đầu tiên, các phương pháp lặp hoặc phương pháp ngẫu nhiên (randomized) tìm ra chúng nhanh hơn nhiều. SVD cắt cụt (truncated SVD) cũng là xấp xỉ hạng $$k$$ tốt nhất của $$X$$ (định lý Eckart–Young), đó là dạng ma trận của phát biểu "sai số tái tạo nhỏ nhất".
+**Độ chính xác.** Làm việc trực tiếp với $$X$$ chính xác hơn. Tính $$X^\top X$$ làm các giá trị kỳ dị bị bình phương: nếu chúng trải từ 1 xuống $$10^{-9}$$ thì bình phương của chúng trải từ 1 xuống $$10^{-18}$$. Một số float64 chỉ giữ được khoảng 16 chữ số, nên hướng nhỏ nhất bị mất do [[Floating-Point Numbers|sai số làm tròn]]. (Nói cách khác, số điều kiện, tức tỉ số giữa giá trị lớn nhất và nhỏ nhất, bị bình phương lên.)
+
+**Tốc độ.** Về mặt này thì có khi ngược lại. Khi số mẫu nhiều hơn hẳn số đặc trưng, tính ma trận $$S$$ nhỏ cỡ $$d \times d$$ rồi tìm vector riêng của nó nhanh hơn, và PCA của scikit-learn mặc định làm như vậy khi có dưới 1000 đặc trưng và số mẫu nhiều hơn 10 lần số đặc trưng. SVD đầy đủ của một ma trận $$n \times d$$ tốn $$O(n d \min(n, d))$$; khi chỉ cần $$k$$ thành phần đầu tiên, các phương pháp lặp hoặc phương pháp ngẫu nhiên (randomized) tìm ra chúng nhanh hơn nhiều.
+
+**Xấp xỉ tốt nhất.** SVD cắt cụt (truncated SVD), chỉ giữ lại $$k$$ giá trị kỳ dị lớn nhất, cũng là xấp xỉ hạng $$k$$ tốt nhất của $$X$$ (định lý Eckart–Young). Đó là dạng ma trận của phát biểu "sai số tái tạo nhỏ nhất".
 
 ## Bao nhiêu thành phần, và trên thang đo nào {#how-many-components-and-on-what-scale}
 
@@ -172,7 +186,7 @@ $$\det(S - \lambda I) = (2 - \lambda)^2 - 1 = 0$$ cho $$\lambda_1 = 3$$ và $$\l
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao hướng giữ được nhiều phương sai nhất cũng cho sai số tái tạo nhỏ nhất?</summary>
 
-Phần dư của phép chiếu vuông góc với hướng được giữ, nên theo định lý Pythagoras, mỗi $$\lVert x_i \rVert^2$$ tách thành phần giữ lại và phần mất đi. Tổng $$\frac1n\sum_i \lVert x_i \rVert^2$$ do dữ liệu cố định, nên sai số trung bình bằng tổng đó trừ $$u^\top S u$$: cực đại hóa vế này cũng là cực tiểu hóa vế kia (xem [Góc nhìn thứ hai](#minimizing-the-reconstruction-error)).
+Phần dư của phép chiếu vuông góc với hướng được giữ, nên theo định lý Pythagoras, mỗi $$\lVert x_i \rVert^2$$ tách thành phần giữ lại và phần mất đi. Tổng $$\frac1n\sum_i \lVert x_i \rVert^2$$ do dữ liệu cố định, nên sai số trung bình bằng tổng đó trừ $$u^\top S u$$: cực đại hóa vế này cũng là cực tiểu hóa vế kia (xem [Cực tiểu hóa sai số tái tạo](#minimizing-the-reconstruction-error)).
 
 </details>
 

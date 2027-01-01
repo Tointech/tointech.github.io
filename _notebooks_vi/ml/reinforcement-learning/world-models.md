@@ -43,13 +43,26 @@ Sức hút chính là tiết kiệm dữ liệu. PETS, một phương pháp lậ
 *Tính tay.* Một agent ở vị trí 0 muốn đến 3. Thật ra, hành động $$+1$$ đưa nó đi 1 đơn vị. Mô hình của nó lại tin là 0.9. Trong mô hình, ba bước $$+1$$ kết thúc ở 2.7, gần 3 hơn mọi kế hoạch khác, nên nó đi một bước và thật sự đến vị trí 1. Nó nhìn lại, lập kế hoạch lại, và đến được 3. Mô hình chưa lúc nào chính xác, nhưng nó **xếp hạng các hành động đúng**, và việc nhìn lại sau mỗi bước đã bỏ sai số đi.
 
 ## Sai số của mô hình lớn dần thế nào {#how-model-errors-grow}
-**Sai số nhỏ lớn dần.** Mỗi dự đoán bắt đầu từ dự đoán trước. Nếu mỗi bước thêm một sai số nhiều nhất là $$\epsilon$$, và thế giới kéo giãn sai số sẵn có nhiều nhất $$L$$ lần, thì sai số sau $$H$$ bước không vượt quá
+**Sai số nhỏ lớn dần.** Mỗi dự đoán bắt đầu từ dự đoán trước, nên một sai số có từ sớm sẽ bị mang theo. Trong một số thế giới, nó còn lớn lên trên đường đi: hai quả bóng xuất phát gần như cùng một chỗ có thể cách xa nhau sau vài lần nảy.
+
+Giả sử ở mỗi bước mô hình mắc thêm một sai số 0.01, và thế giới kéo giãn mọi sai số sẵn có lên 1.2 lần. Sau một bước, sai số là 0.01. Sau hai bước, nó là $$1.2 \cdot 0.01 + 0.01 = 0.022$$. Sau ba bước, nó là $$1.2 \cdot 0.022 + 0.01 = 0.036$$.
+
+Tổng quát, nếu mỗi bước thêm một sai số nhiều nhất là $$\epsilon$$ và kéo giãn sai số sẵn có nhiều nhất $$L$$ lần, thì sai số sau $$H$$ bước không vượt quá
 
 $$
 \epsilon\,(1 + L + L^2 + \dots + L^{H-1}) .
 $$
 
-Lấy $$\epsilon = 0.01$$. Với $$L = 1$$, cận là 0.10 sau 10 bước và 0.30 sau 30 bước. Với $$L = 1.2$$, tức một thế giới bất ổn, cận là 0.26 rồi 11.8. Vậy bạn lập kế hoạch được xa đến đâu phụ thuộc vào việc thế giới bất ổn thế nào, không kém gì việc mô hình tốt ra sao. Mô hình còn phải đọc chính những đầu ra hơi sai của mình, vốn không giống dữ liệu huấn luyện: một [[Distribution Shift]] do nó tự tạo ra.
+Đây là cận này với $$\epsilon = 0.01$$:
+
+| Thế giới | Sau 10 bước | Sau 30 bước |
+|---|---|---|
+| $$L = 1$$, sai số chỉ bị mang theo | 0.10 | 0.30 |
+| $$L = 1.2$$, một thế giới bất ổn | 0.26 | 11.8 |
+
+Vậy bạn lập kế hoạch được xa đến đâu phụ thuộc vào việc thế giới bất ổn thế nào, không kém gì việc mô hình tốt ra sao.
+
+Còn một vấn đề thứ hai. Mô hình phải đọc chính những đầu ra hơi sai của mình, vốn không giống dữ liệu huấn luyện: một [[Distribution Shift]] do nó tự tạo ra.
 
 **Bộ lập kế hoạch săn lùng sai số.** Nó tìm những kế hoạch có phần thưởng *dự đoán* cao. Giả sử 100 kế hoạch đều thật sự đáng giá 10, và mô hình chấm mỗi kế hoạch với một sai số ngẫu nhiên có độ lệch chuẩn 2. Sai số lớn nhất trong 100 sai số như vậy trung bình bằng 2.5 độ lệch chuẩn, nên kế hoạch thắng cuộc trông như đáng giá khoảng 15. Tìm kỹ hơn không cho kế hoạch tốt hơn, chỉ cho sai lầm lớn hơn. Đây là **model exploitation** (khai thác lỗi của mô hình), họ hàng gần của [[Reinforcement Learning for Reasoning|reward hacking]].
 
@@ -103,7 +116,14 @@ Dự đoán từng pixel ở tương lai xa thì chậm, và phần lớn công 
 - **Một trí nhớ không có ngẫu nhiên**, $$h_t$$. Một thông tin như "tôi đã nhặt chìa khóa từ 50 bước trước" phải sống được lâu. Sao chép nó 50 lần kèm nhiễu ngẫu nhiên thì sẽ mất.
 - **Một phần ngẫu nhiên**, $$z_t$$. Giả sử một quả bóng sẽ nảy về $$-1$$ hoặc $$+1$$ với xác suất bằng nhau. Một mô hình không có ngẫu nhiên, học bằng sai số bình phương, sẽ dự đoán giá trị trung bình, 0, đúng cái chỗ duy nhất quả bóng không bao giờ tới. Phần ngẫu nhiên cho phép nó mỗi lần chọn hẳn một tương lai khả dĩ.
 
-Ở mỗi bước thật, mô hình trước hết *đoán* $$z_t$$ từ trí nhớ, rồi *sửa* phỏng đoán đó bằng hình ảnh. Việc huấn luyện làm cho trạng thái đã sửa đủ tốt để dựng lại hình ảnh và phần thưởng, đồng thời kéo phỏng đoán lại gần bản đã sửa. Khi phỏng đoán đã tốt thì không cần hình ảnh nữa: từ một trạng thái thật, mô hình có thể tự chạy bằng phỏng đoán của mình. Policy luyện tập trên những quỹ đạo tưởng tượng đó, chỉ dài 16 bước, và một hàm value học được lo phần đến sau (Hình 2).
+Việc huấn luyện chạy trên các bản ghi thật. Ở mỗi bước thật, mô hình làm hai việc:
+
+1. Nó *đoán* $$z_t$$ từ trí nhớ, trước khi thấy hình ảnh.
+2. Nó *sửa* phỏng đoán đó bằng hình ảnh.
+
+Việc huấn luyện có hai mục tiêu. Trạng thái đã sửa phải đủ tốt để dựng lại hình ảnh và phần thưởng, và phỏng đoán phải gần với bản đã sửa.
+
+Khi phỏng đoán đã tốt thì không cần hình ảnh nữa: từ một trạng thái thật, mô hình có thể tự chạy bằng phỏng đoán của mình. Policy luyện tập trên những quỹ đạo tưởng tượng đó, chỉ dài 16 bước, và một hàm value học được lo phần đến sau (Hình 2).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/world-models-rssm.png" alt="Hai sơ đồ của một world model qua ba bước thời gian. Bên trái, huấn luyện: ảnh x được mã hóa thành một lưới mã z rồi giải mã lại thành ảnh, còn trí nhớ h nối các bước và nhận hành động. Bên phải, tưởng tượng: chỉ ảnh đầu tiên được mã hóa; các mã sau được dự đoán từ h, và mỗi trạng thái cho ra phần thưởng r, value v và hành động a được đưa vào bước tiếp theo." width="680" loading="lazy">

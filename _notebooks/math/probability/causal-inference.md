@@ -92,7 +92,12 @@ Let $$T$$ be the **treatment** (1 or 0) and $$Y$$ the outcome. Each person has t
 
 A plain comparison of two groups mixes two things: the real effect of the treatment, and the difference that was there before anyone was treated. The second part is called **selection bias**.
 
-Now see what a plain comparison of two groups gives. Add and subtract $$\mathbb{E}[Y(0) \mid T = 1]$$, the outcome the treated *would have had* without treatment:
+Here is an invented example. A hospital gives a new treatment mostly to its sickest patients. Of the treated, 60% recover; of the untreated, 80% recover. The treatment looks harmful. But suppose we could know that only 50% of the treated patients would have recovered without it. Then the difference of −20 points splits into two parts:
+
+- **Effect on the treated:** $$60 - 50 = +10$$ points. The treatment helps.
+- **Selection bias:** $$50 - 80 = -30$$ points. The treated patients were sicker to begin with.
+
+The same split works in general. Add and subtract $$\mathbb{E}[Y(0) \mid T = 1]$$, the outcome the treated *would have had* without treatment (the 50% in the example):
 
 $$
 \underbrace{\mathbb{E}[Y \mid T{=}1] - \mathbb{E}[Y \mid T{=}0]}_{\text{what you see}}
@@ -173,7 +178,15 @@ A practical rule covers most cases: adjust for common causes that were fixed *be
 
 If a coin decides who is treated, nothing else can influence it. All confounders are balanced on average, including those you never thought of, and the selection bias term is zero on average. The simple difference between the groups is then a fair estimate of the effect. On a website this is called an **A/B test**. [[Experiments and Statistics]] covers intervals and power. Randomizing is still not enough by itself; four things often go wrong.
 
-**Believing every win.** At large companies about 10% of tested ideas succeed, taking the median (Kohavi et al., 2022). Take 1,000 ideas: 100 truly help, and with the usual 80% power 80 of them are detected. Of the 900 useless ones, 2.5% (about 22) look like significant wins by luck. So 22 of 102 announced wins, more than one in five, are false. Repeat a surprising result before building on it.
+**Believing every win.** At large companies about 10% of tested ideas succeed, taking the median (Kohavi et al., 2022).
+
+Take 1,000 ideas:
+
+1. 100 truly help. A test with the usual 80% **power** detects 80% of the ideas that help, so 80 of them are found.
+2. 900 are useless. By luck, 2.5% of them (about 22) still look like significant wins.
+3. So 102 wins are announced, and 22 of them, more than one in five, are false.
+
+Repeat a surprising result before building on it.
 
 **Peeking.** A standard test promises 5% false alarms if you look *once*. Netflix engineers ran 100 simulated tests with no difference at all and checked after every new observation, up to 10,000 per group. At some point, 66 of them looked "significant" (Lindon et al., 2024). Fix the size in advance, or use a **sequential test**, which is built for repeated looks.
 
@@ -185,7 +198,13 @@ If a coin decides who is treated, nothing else can influence it. All confounders
 
 ### Adjust for what you measured
 
-With one confounder a table is enough. With fifty, models take over. You can model the outcome from the background variables, or model the **propensity score**, the probability that a person like this gets the treatment, and give more weight to people whose treatment was unlikely. **Doubly robust** methods use both, and give the right answer if *either* model is right. **Double machine learning** is the version that lets you use flexible learners safely: each model is trained on one part of the data and applied to another ([[Train, Validation and Test Sets]]).
+With one confounder a table is enough. With fifty, almost no two people are alike on all of them, so a table has too few people in each cell. Models take over, and there are two things you can model.
+
+**Model the outcome.** Predict the outcome from the background variables and the treatment, then compare the predictions with and without treatment for the same people.
+
+**Model the treatment.** The **propensity score** is the probability that a person like this gets the treatment. People whose treatment was unlikely get more weight. In the kidney stone table, 87 of the 357 patients with small stones got A, a propensity of 0.24, so each of them gets weight $$357/87 \approx 4.1$$. With large stones it was 263 of 343, so the weight is $$343/263 \approx 1.3$$. After weighting, the patients given A count as 357 with small stones and 343 with large ones, the same mix as all 700 patients. The weighted success rate of A is 0.833, as in the calculation by hand.
+
+**Doubly robust** methods use both models, and give the right answer if *either* one is right. **Double machine learning** is the version that lets you use flexible learners safely: each model is trained on one part of the data and applied to another ([[Train, Validation and Test Sets]]).
 
 These tools solve the computation. If an important confounder was never recorded, they all fail together. The best evidence comes from cases where a trial already gave the answer. Imbens and Xu (2025) returned to a famous job training programme (Figure 3).
 
@@ -211,7 +230,11 @@ $$
 
 Comparing only the 2014 levels would give $$-56$$, mostly old differences between the states. The assumption is that without the policy both groups would have changed by the same amount.
 
-**An instrumental variable** is a random push toward treatment. In 2008 Oregon held a lottery for the right to apply for the same kind of insurance. About 40% of winners enrolled, and 14% of the others got in by another route. Winning changed enrolment for only 26% of people, so those 26% must explain the whole difference between winners and losers: divide that difference by 0.26 to get the effect of enrolling, for them. The assumption is that the push affects the outcome in no other way.
+**An instrumental variable** is a random push toward treatment. In 2008 Oregon held a lottery for the right to apply for the same kind of insurance. Winners and losers were alike on average, but winning did not decide everything: about 40% of winners enrolled, and 14% of the others got in by another route.
+
+So winning changed enrolment for only $$40 - 14 = 26\%$$ of people, and those 26% must explain the whole difference between winners and losers. Divide that difference by 0.26 to get the effect of enrolling, for them. For example, if winners did 2.6 points better on some outcome, the effect of enrolling would be $$2.6 / 0.26 = 10$$ points.
+
+The assumption is that the push affects the outcome in no other way.
 
 **Regression discontinuity** uses a cut-off. If a scholarship goes to everyone scoring 80 or more, students with 79 and 80 are nearly alike, so a jump in later results at 80 is the effect, for students near 80. The assumption is that nobody can place themselves just above the line.
 

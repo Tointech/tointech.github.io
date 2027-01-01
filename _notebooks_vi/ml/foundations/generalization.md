@@ -36,14 +36,18 @@ $$
 \text{gap} = R(\hat\theta) - \hat{R}(\hat\theta).
 $$
 
-**Vì sao sai số huấn luyện lạc quan quá mức.** Với một $$\theta$$ *cố định*, được chọn trước khi nhìn vào dữ liệu, $$\hat{R}(\theta)$$ là trung bình của $$n$$ giá trị loss độc lập, nên kỳ vọng của nó đúng bằng $$R(\theta)$$: một ước lượng trung thực. Vấn đề là $$\hat\theta$$ không cố định. Nó được chọn ra *chính vì* nó cho điểm tốt trên đúng những điểm dữ liệu này, kể cả phần nhiễu của chúng. Gọi $$\theta^\ast$$ là tham số tốt nhất theo rủi ro thật. Khi đó, từng bước một:
+**Vì sao sai số huấn luyện lạc quan quá mức.** Với một $$\theta$$ *cố định*, được chọn trước khi nhìn vào dữ liệu, $$\hat{R}(\theta)$$ là trung bình của $$n$$ giá trị loss độc lập, nên kỳ vọng của nó đúng bằng $$R(\theta)$$: một ước lượng trung thực. Vấn đề là $$\hat\theta$$ không cố định. Nó được chọn ra *chính vì* nó cho điểm tốt trên đúng những điểm dữ liệu này, kể cả phần nhiễu của chúng.
+
+Để thấy ảnh hưởng của việc đó, hãy so $$\hat\theta$$ với $$\theta^\ast$$, tham số tốt nhất theo rủi ro thật. $$\theta^\ast$$ không phụ thuộc vào dữ liệu huấn luyện.
+
+1. Trên dữ liệu huấn luyện, $$\hat\theta$$ cho điểm ít nhất là tốt bằng $$\theta^\ast$$, vì huấn luyện đã chọn sai số huấn luyện thấp nhất: $$\hat{R}(\hat\theta) \le \hat{R}(\theta^\ast)$$.
+2. $$\theta^\ast$$ là cố định, nên tính trung bình thì sai số huấn luyện của nó là trung thực: $$\mathbb{E}\big[\hat{R}(\theta^\ast)\big] = R(\theta^\ast)$$.
+3. Trên dữ liệu mới, không tham số nào hơn được $$\theta^\ast$$: $$R(\theta^\ast) \le R(\hat\theta)$$.
+
+Lấy trung bình theo các tập huấn luyện rồi ghép ba điều lại:
 
 $$
-\hat{R}(\hat\theta) \le \hat{R}(\theta^\ast) \qquad (\hat\theta \text{ minimizes } \hat{R}),
-$$
-
-$$
-\mathbb{E}\big[\hat{R}(\hat\theta)\big] \le \mathbb{E}\big[\hat{R}(\theta^\ast)\big] = R(\theta^\ast) \le \mathbb{E}\big[R(\hat\theta)\big] \qquad (\theta^\ast \text{ is fixed and minimizes } R).
+\mathbb{E}\big[\hat{R}(\hat\theta)\big] \le R(\theta^\ast) \le \mathbb{E}\big[R(\hat\theta)\big] .
 $$
 
 Vậy tính trung bình thì sai số huấn luyện ≤ rủi ro tốt nhất có thể đạt ≤ sai số kiểm tra. Sai số huấn luyện bị chệch về phía thấp, và ước lượng trung thực duy nhất cho $$R(\hat\theta)$$ phải đến từ dữ liệu mà mô hình chưa từng thấy ([[Train, Validation and Test Sets]]).
@@ -58,7 +62,16 @@ Khoảng cách tăng theo số tham số (năng lực của mô hình, capacity)
 
 ## Phân tách độ chệch – phương sai {#the-bias-variance-decomposition}
 
-Khoảng cách cho biết *rằng* sai số kiểm tra lớn hơn sai số huấn luyện. Phép phân tách cho biết sai số kiểm tra *đến từ đâu*. Dùng loss bình phương và đặt $$y = f(x) + \varepsilon$$, trong đó $$f$$ là hàm thật và nhiễu $$\varepsilon$$ có trung bình 0, phương sai $$\sigma^2$$. Gọi $$\hat f_{\mathcal{D}}$$ là mô hình huấn luyện trên một tập dữ liệu ngẫu nhiên $$\mathcal{D}$$. Khẳng định sau đây đúng tại một đầu vào cố định $$x$$, khi lấy trung bình theo các tập dữ liệu và theo nhiễu kiểm tra:
+Khoảng cách cho biết *rằng* sai số kiểm tra lớn hơn sai số huấn luyện. Phép phân tách cho biết sai số kiểm tra *đến từ đâu*.
+
+Hãy tưởng tượng ta huấn luyện cùng một mô hình trên nhiều tập huấn luyện khác nhau rồi xem các dự đoán của nó tại một đầu vào. Chúng có thể sai theo hai cách:
+
+- **Độ chệch (bias)**: *trung bình* của các dự đoán lệch khỏi giá trị thật. Lỗi không nằm ở một tập huấn luyện nào; chính mô hình bị lệch.
+- **Phương sai (variance)**: các dự đoán phân tán, vì mỗi tập huấn luyện cho ra một mô hình khác. Với chỉ một tập dữ liệu, bạn không bao giờ nhìn thấy điều này, nên rất dễ đánh giá thấp nó.
+
+**Nhiễu** trong chính giá trị đích kiểm tra là phần thứ ba, và không mô hình nào loại bỏ được nó. Mục [Tính tay độ chệch và phương sai](#bias-and-variance-by-hand) tính cả ba phần cho bốn dự đoán.
+
+Với loss bình phương, ba phần này cộng lại chính xác. Đặt $$y = f(x) + \varepsilon$$, trong đó $$f$$ là hàm thật và nhiễu $$\varepsilon$$ có trung bình 0, phương sai $$\sigma^2$$. Gọi $$\hat f_{\mathcal{D}}$$ là mô hình huấn luyện trên một tập dữ liệu ngẫu nhiên $$\mathcal{D}$$. Khẳng định sau đây đúng tại một đầu vào cố định $$x$$, khi lấy trung bình theo các tập dữ liệu và theo nhiễu kiểm tra:
 
 $$
 \mathbb{E}\big[(y - \hat f_{\mathcal{D}}(x))^2\big] = \underbrace{\big(\mathbb{E}[\hat f_{\mathcal{D}}(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\big[\hat f_{\mathcal{D}}(x)\big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}.
@@ -93,7 +106,7 @@ $$f - \bar f$$ là một hằng số, và $$\mathbb{E}[\bar f - \hat f] = \bar f
 
 </details>
 
-**Ý nghĩa của các số hạng.** Độ chệch là sai số của mô hình *trung bình*, tức mô hình bạn sẽ có nếu lấy trung bình các lần khớp trên vô số tập huấn luyện. Phương sai đo mức mô hình sẽ thay đổi nếu bạn lấy một tập huấn luyện khác; với chỉ một tập dữ liệu, bạn không bao giờ nhìn thấy nó, nên rất dễ đánh giá thấp nó. Đây cũng là lý do lấy trung bình lại có ích: trung bình của $$M$$ mô hình huấn luyện độc lập giữ nguyên độ chệch nhưng chia phương sai cho tối đa $$M$$ (ít hơn nếu các mô hình tương quan với nhau). Mô hình lớn hơn làm giảm độ chệch và tăng phương sai; số hạng nhiễu là mức sàn mà không mô hình nào vượt qua được.
+**Điều rút ra được.** Mô hình lớn hơn làm giảm độ chệch và tăng phương sai; số hạng nhiễu là mức sàn mà không mô hình nào vượt qua được. Phép phân tách cũng cho thấy vì sao lấy trung bình lại có ích: trung bình của $$M$$ mô hình huấn luyện độc lập giữ nguyên độ chệch nhưng chia phương sai cho tối đa $$M$$ (ít hơn nếu các mô hình tương quan với nhau).
 
 Hình 1 khớp đa thức trên một tập dữ liệu. Hình 2 lặp lại thí nghiệm trên nhiều tập dữ liệu và đo trực tiếp các số hạng của phép phân tách: bias² giảm theo bậc, phương sai tăng, và sai số kiểm tra kỳ vọng, tức tổng của chúng cộng với mức sàn nhiễu, vẽ thành hình chữ **U**.
 
@@ -123,9 +136,15 @@ Các cần gạt này còn xuất hiện dưới những tên khác:
 
 ## Vượt ra ngoài đường cong chữ U {#beyond-the-u-curve}
 
-[[Neural Networks|Mạng nơ-ron]] có số tham số vượt xa số dữ liệu nhưng vẫn thường tổng quát hóa tốt, đôi khi còn có hiện tượng double descent ("giảm kép"): sai số kiểm tra giảm lần thứ hai sau khi đã qua điểm mà mô hình có thể nội suy dữ liệu huấn luyện. Đường cong chữ U là bức tranh cổ điển, không phải một định luật.
+Đường cong chữ U là bức tranh cổ điển, không phải một định luật. [[Neural Networks|Mạng nơ-ron]] thường có số tham số vượt xa số ví dụ huấn luyện, vậy mà chúng vẫn thường tổng quát hóa tốt. Đôi khi sai số kiểm tra còn giảm lần thứ hai khi mô hình lớn lên, sau khi mô hình đã đủ lớn để khớp chính xác dữ liệu huấn luyện. Hiện tượng này gọi là **double descent** ("giảm kép").
 
-Linear regression đã cho thấy cơ chế này. Khi vượt quá $$d = n$$, có vô số vector tham số khớp chính xác dữ liệu huấn luyện, và gradient descent xuất phát từ 0 sẽ hội tụ về vector có chuẩn nhỏ nhất. Khi $$d$$ tăng tiếp, nghiệm nội suy có chuẩn nhỏ nhất đó có thể trở nên trơn hơn và sai số kiểm tra có thể giảm trở lại. Việc optimizer chọn nghiệm nào, tức thiên lệch ngầm (implicit bias) của nó, là một lời giải thích được đề xuất cho việc các mạng lớn tổng quát hóa tốt hơn những gì số tham số gợi ý.
+Linear regression với $$d$$ tham số và $$n$$ ví dụ đã cho thấy cơ chế này:
+
+1. Khi vượt quá $$d = n$$, có vô số vector tham số khớp chính xác dữ liệu huấn luyện.
+2. Gradient descent xuất phát từ 0 sẽ hội tụ về vector có chuẩn nhỏ nhất, tức là vector có các trọng số nhỏ nhất xét chung.
+3. Khi $$d$$ tăng tiếp, nghiệm có chuẩn nhỏ nhất này có thể trở nên trơn hơn, và sai số kiểm tra của nó có thể giảm trở lại.
+
+Vì vậy, việc optimizer chọn nghiệm nào trong số rất nhiều nghiệm là điều quan trọng. Xu hướng lựa chọn đó gọi là **thiên lệch ngầm (implicit bias)** của nó, và đây là một lời giải thích được đề xuất cho việc các mạng lớn tổng quát hóa tốt hơn những gì số tham số gợi ý.
 
 Hình 3 đo ba bức tranh của bài này trên dữ liệu thật: đường cong chữ U, phép phân tách độ chệch – phương sai của nó, và hiện tượng double descent.
 
@@ -148,15 +167,23 @@ Hình 3 đo ba bức tranh của bài này trên dữ liệu thật: đường c
 
 Các mạng này đã học thuộc nhiễu thuần túy. Vậy cùng một kiến trúc, cùng một optimizer, khoảng cách tổng quát hóa có thể rất nhỏ mà cũng có thể lớn hết mức, và chỉ nhìn vào năng lực của mô hình thì không phân biệt được hai trường hợp.
 
-**Vì sao các chặn cổ điển không nói được gì ở đây.** Giả sử mô hình phải là một trong $$M$$ hàm đã liệt kê trước khi nhìn dữ liệu, và loss nằm giữa 0 và 1. Với xác suất ít nhất $$1 - \delta$$, dù quá trình huấn luyện chọn hàm nào, ta có
+**Vì sao các chặn cổ điển không nói được gì ở đây.** Lý thuyết cổ điển giới hạn sai số thật có thể cao hơn sai số huấn luyện bao nhiêu. Nó làm vậy bằng cách đếm xem quá trình huấn luyện có thể chọn trong bao nhiêu hàm. Giả sử mô hình phải là một trong $$M$$ hàm đã liệt kê trước khi nhìn dữ liệu, và loss nằm giữa 0 và 1. Với xác suất ít nhất $$1 - \delta$$, dù quá trình huấn luyện chọn hàm nào, ta có
 
 $$
 R(\hat\theta) \le \hat{R}(\hat\theta) + \sqrt{\frac{\ln M + \ln(1/\delta)}{2n}} .
 $$
 
-Càng nhiều ứng viên thì càng dễ có một ứng viên trông tốt nhờ may mắn. Giờ hãy thay số của mạng Inception ở trên: 1,649,402 tham số, mỗi tham số 32 bit, cho $$M = 2^{52{,}780{,}864}$$, và với $$n = 50{,}000$$ thì căn bậc hai vào khoảng 19. Chặn trên bằng 19 cho một tỉ lệ lỗi không thể vượt quá 1 là chặn **rỗng (vacuous)**: đúng nhưng vô dụng. Các thước đo năng lực tinh hơn cũng vướng đúng chỗ này. **VC dimension** là số điểm lớn nhất mà lớp mô hình gán được nhãn theo mọi cách; **Rademacher complexity** đo lớp mô hình khớp nhãn ngẫu nhiên giỏi đến đâu, và thí nghiệm trên cho thấy nó gần chạm mức tối đa.
+Càng nhiều ứng viên thì càng dễ có một ứng viên trông tốt nhờ may mắn, nên căn bậc hai tăng theo $$M$$. Càng nhiều dữ liệu thì may mắn càng khó xảy ra, nên nó giảm theo $$n$$. Với $$M = 1{,}000$$ hàm, $$n = 10{,}000$$ ví dụ và $$\delta = 0.05$$, nó vào khoảng 0.022: với xác suất 95%, sai số thật cao hơn sai số huấn luyện nhiều nhất khoảng 2 điểm phần trăm.
 
-**Điều còn thiếu: sự ưu tiên.** Các thước đo này hỏi mô hình *có thể* biểu diễn gì, chứ không hỏi quá trình huấn luyện *thường* trả về gì. Mạng biểu diễn được cả những hàm rất kỳ quặc, nhưng trong vô số hàm khớp dữ liệu, huấn luyện thường tìm ra một hàm khá đơn giản. Wilson (2025) gọi đây là **soft inductive bias** (thiên kiến quy nạp mềm): giữ lại mọi hàm, nhưng ưu tiên những hàm đơn giản. Cách nhìn này cũng cho những chặn dùng được: thay $$\ln M$$ bằng độ dài bản mô tả đã nén của mạng sau huấn luyện. Mạng học được cấu trúc thật thì nén tốt; mạng học thuộc nhiễu thì không. Bằng cách đó, Lotfi et al. (2022) đảm bảo được, với độ tin cậy 95%, sai số không quá 58.2% trên CIFAR-10 cho một mạng tích chập nhỏ có khoảng 64,000 tham số, vẫn nhiều hơn 50,000 ảnh huấn luyện của nó, trong khi đoán bừa sai 90%. Nếu trước đó dành 80% tập huấn luyện để chọn sự ưu tiên, chặn này siết xuống còn 16.6%, nhưng chính các tác giả lưu ý rằng khi đó chặn chủ yếu cho thấy bước chọn ban đầu đã tốt đến đâu. Ý tưởng này cũng giải thích **benign overfitting** (overfitting lành tính): mô hình có thể khớp chính xác cả những điểm nhiễu mà vẫn dự đoán tốt, nếu nó hấp thụ nhiễu theo cách hầu như không ảnh hưởng tới các đầu vào khác. Điều này không phải lúc nào cũng xảy ra: ở đỉnh trong Hình 3c, việc khớp chính xác dữ liệu huấn luyện làm hỏng mô hình.
+Giờ hãy thay số của mạng Inception ở trên: 1,649,402 tham số, mỗi tham số 32 bit, cho $$M = 2^{52{,}780{,}864}$$, và với $$n = 50{,}000$$ thì căn bậc hai vào khoảng 19. Chặn trên bằng 19 cho một tỉ lệ lỗi không thể vượt quá 1 là chặn **rỗng (vacuous)**: đúng nhưng vô dụng.
+
+Các thước đo năng lực tinh hơn cũng vướng đúng chỗ này. **VC dimension** là số điểm lớn nhất mà lớp mô hình gán được nhãn theo mọi cách; **Rademacher complexity** đo lớp mô hình khớp nhãn ngẫu nhiên giỏi đến đâu, và thí nghiệm trên cho thấy nó gần chạm mức tối đa.
+
+**Điều còn thiếu: sự ưu tiên.** Các thước đo này hỏi mô hình *có thể* biểu diễn gì, chứ không hỏi quá trình huấn luyện *thường* trả về gì. Mạng biểu diễn được cả những hàm rất kỳ quặc, nhưng trong vô số hàm khớp dữ liệu, huấn luyện thường tìm ra một hàm khá đơn giản. Wilson (2025) gọi đây là **soft inductive bias** (thiên kiến quy nạp mềm): giữ lại mọi hàm, nhưng ưu tiên những hàm đơn giản.
+
+Cách nhìn này cũng cho những chặn dùng được: thay $$\ln M$$ bằng độ dài bản mô tả đã nén của mạng sau huấn luyện. Mạng học được cấu trúc thật thì nén tốt; mạng học thuộc nhiễu thì không. Bằng cách đó, Lotfi et al. (2022) đảm bảo được, với độ tin cậy 95%, sai số không quá 58.2% trên CIFAR-10, trong khi đoán bừa sai 90%. Mạng của họ là một mạng tích chập nhỏ có khoảng 64,000 tham số, vẫn nhiều hơn 50,000 ảnh huấn luyện của nó. Nếu trước đó dành 80% tập huấn luyện để chọn sự ưu tiên, chặn này siết xuống còn 16.6%, nhưng chính các tác giả lưu ý rằng khi đó chặn chủ yếu cho thấy bước chọn ban đầu đã tốt đến đâu.
+
+Ý tưởng này cũng giải thích **benign overfitting** (overfitting lành tính): mô hình có thể khớp chính xác cả những điểm nhiễu mà vẫn dự đoán tốt, nếu nó hấp thụ nhiễu theo cách hầu như không ảnh hưởng tới các đầu vào khác. Điều này không phải lúc nào cũng xảy ra: ở đỉnh trong Hình 3c, việc khớp chính xác dữ liệu huấn luyện làm hỏng mô hình.
 
 Sự ưu tiên ấy đến từ đâu thì vẫn còn tranh cãi. Optimizer là một ứng viên, như ví dụ chuẩn nhỏ nhất ở trên. Một ứng viên khác là **cực tiểu phẳng (flat minima)**, tức những nghiệm mà loss hầu như không đổi khi ta xê dịch nhẹ trọng số. Bằng chứng chưa thống nhất: Dinh et al. (2017) chỉ ra rằng đổi tỉ lệ các trọng số của mạng ReLU có thể làm một cực tiểu nhọn tùy ý mà hàm không hề thay đổi, còn Andriushchenko et al. (2023) thấy độ nhọn không tương quan tốt với khả năng tổng quát hóa trong các thiết lập hiện đại.
 

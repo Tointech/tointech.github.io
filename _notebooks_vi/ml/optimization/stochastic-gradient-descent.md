@@ -64,7 +64,18 @@ Lập luận này chỉ cần từng chỉ số, khi xét riêng lẻ, có phân
 
 ## Nhiễu thay đổi thế nào theo batch size {#how-the-noise-scales-with-batch-size}
 
-Lấy trung bình làm nhiễu triệt tiêu bớt: khi một mẫu kéo quá sang trái còn mẫu khác kéo quá sang phải, hai lực kéo bù trừ nhau một phần. Gọi $$\sigma^2$$ là độ phân tán của gradient từng mẫu quanh giá trị trung bình của chúng. Với một batch gồm $$b$$ mẫu rút độc lập, độ phân tán này nhỏ đi $$b$$ lần, $$\operatorname{Var}[\hat g] = \sigma^2 / b$$.
+Lấy trung bình làm nhiễu triệt tiêu bớt: khi một mẫu kéo quá sang trái còn mẫu khác kéo quá sang phải, hai lực kéo bù trừ nhau một phần. Nhưng batch càng lớn thì nhiễu giảm càng chậm. Giả sử gradient của một mẫu thường lệch khoảng 8. Khi đó gradient của một batch gồm $$b$$ mẫu độc lập thường lệch khoảng $$8/\sqrt{b}$$:
+
+| Batch size $$b$$ | Chi phí mỗi bước | Độ lệch điển hình |
+|---|---|---|
+| 1 | 1 | 8 |
+| 4 | 4 | 4 |
+| 16 | 16 | 2 |
+| 64 | 64 | 1 |
+
+Mỗi hàng tốn gấp bốn lần hàng phía trên mà chỉ giảm độ lệch đi một nửa.
+
+**$$\sqrt{b}$$ từ đâu ra.** Gọi $$\sigma^2$$ là phương sai của gradient từng mẫu quanh giá trị trung bình của chúng (ở trên, $$\sigma = 8$$). Với một batch gồm $$b$$ mẫu rút độc lập, phương sai này nhỏ đi $$b$$ lần, $$\operatorname{Var}[\hat g] = \sigma^2 / b$$, và độ lệch điển hình là căn bậc hai của nó, $$\sigma/\sqrt{b}$$.
 
 Viết bằng ký hiệu, $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ (tổng phương sai trên mọi tọa độ). Nếu $$b$$ chỉ số được rút độc lập (có hoàn lại), phương sai của tổng các số hạng độc lập bằng tổng các phương sai:
 
@@ -74,12 +85,12 @@ $$
 
 Khi rút không hoàn lại, các lần rút hơi tương quan âm với nhau nên phương sai nhỏ hơn một chút, $$\frac{\sigma^2}{b} \cdot \frac{N - b}{N - 1}$$. Công thức này giảm về đúng 0 khi $$b = N$$ (gradient đầy đủ), đúng như ta mong đợi.
 
-Như vậy, độ lệch chuẩn của nhiễu giảm theo $$1/\sqrt{b}$$, trong khi chi phí mỗi bước tăng theo $$b$$. Tăng batch lên gấp bốn chỉ giảm được một nửa nhiễu, nhưng tốn gấp bốn lần tính toán. Có đáng hay không còn tùy nhiễu lớn cỡ nào so với tín hiệu $$\lVert \nabla L \rVert$$:
+Như vậy, độ lệch chuẩn của nhiễu giảm theo $$1/\sqrt{b}$$, trong khi chi phí mỗi bước tăng theo $$b$$. Batch lớn hơn có đáng hay không còn tùy nhiễu lớn cỡ nào so với tín hiệu $$\lVert \nabla L \rVert$$:
 
 - Đầu quá trình huấn luyện, $$\lVert \nabla L \rVert$$ lớn, bước nào đi đại khái xuống dốc cũng có ích, nên batch nhỏ là hiệu quả.
 - Gần điểm cực tiểu, $$\nabla L \to 0$$ nhưng $$\sigma$$ thì không, nên nhiễu lấn át tín hiệu và batch lớn hơn (hoặc bước nhỏ hơn) mới đáng giá.
 
-Tỉ số $$\sigma^2 / \lVert \nabla L \rVert^2$$, đôi khi gọi là gradient noise scale, cho ta ước lượng **critical batch size** (batch size tới hạn): dưới ngưỡng này, tăng gấp đôi $$b$$ gần như giảm một nửa số bước cần thiết; vượt xa ngưỡng này, các mẫu thêm vào mỗi bước phần lớn bị lãng phí.
+Batch size mà tại đó nhiễu lớn xấp xỉ tín hiệu là một ước lượng cho **critical batch size** (batch size tới hạn). Đặt $$\sigma^2/b = \lVert \nabla L \rVert^2$$ ta được $$b = \sigma^2 / \lVert \nabla L \rVert^2$$, tỉ số đôi khi gọi là gradient noise scale. Với $$\sigma = 8$$ và gradient đầy đủ có độ lớn 1, nó bằng 64. Dưới batch size tới hạn, tăng gấp đôi $$b$$ gần như giảm một nửa số bước cần thiết; vượt xa ngưỡng này, các mẫu thêm vào mỗi bước phần lớn bị lãng phí.
 
 ## Tính tay: khớp y = wx với ba điểm {#fitting-y--wx-to-three-points-by-hand}
 
@@ -101,7 +112,15 @@ Nghiệm bình phương tối thiểu là $$w^\star = \sum x_i y_i / \sum x_i^2 
 
 ## Vì sao SGD không bao giờ dừng hẳn {#why-sgd-never-quite-settles}
 
-Độ rung trong Hình 1 có một nguyên nhân đơn giản. Gần điểm cực tiểu, độ dốc thật gần như bằng 0, nhưng nhiễu thì không, nên bước nào cũng vẫn hất điểm đó đi một chút. Với $$\eta$$ cố định, rốt cuộc SGD cứ di chuyển bên trong một **quả cầu nhiễu (noise ball)** quanh điểm cực tiểu. Trong một chiều, với một thung lũng có độ cong $$a$$ và nhiễu gradient có phương sai $$s^2/b$$, phương sai của vị trí vào khoảng $$\eta s^2 / (2ab)$$.
+Độ rung trong Hình 1 có một nguyên nhân đơn giản. Gần điểm cực tiểu, độ dốc thật gần như bằng 0, nhưng nhiễu thì không, nên bước nào cũng vẫn hất điểm đó đi một chút. Với $$\eta$$ cố định, rốt cuộc SGD cứ di chuyển bên trong một **quả cầu nhiễu (noise ball)** quanh điểm cực tiểu.
+
+Quả cầu này lớn đến đâu? Có hai tác động cân bằng nhau. Nhiễu hất điểm ra xa cực tiểu, còn độ dốc của thung lũng kéo nó trở lại.
+
+- $$\eta$$ lớn hơn làm mỗi cú hất mạnh hơn, nên quả cầu to ra.
+- Batch lớn hơn thì ít nhiễu hơn, nên quả cầu nhỏ lại.
+- Thung lũng cong hơn thì kéo lại mạnh hơn, nên quả cầu nhỏ lại.
+
+Trong một chiều, với một thung lũng có độ cong $$a$$ và nhiễu gradient có phương sai $$s^2/b$$, phương sai của vị trí vào khoảng $$\eta s^2 / (2ab)$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Quả cầu lớn cỡ nào? Phép tính một chiều</summary>
@@ -146,6 +165,15 @@ $$
 \eta_t = \eta_{\max}\,\frac{t}{W} \quad (t < W), \qquad \eta_t = \eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})\Big(1 + \cos\Big(\pi\,\frac{t - W}{T - W}\Big)\Big) \quad (t \ge W).
 $$
 
+Ví dụ, lấy $$T = 1000$$ bước, $$W = 50$$ bước warmup và mức sàn bằng 10% mức đỉnh, như trong Hình 3:
+
+| Bước $$t$$ | Learning rate, tính theo tỉ lệ so với đỉnh |
+|---|---|
+| 25 | 0.5 (giữa giai đoạn warmup) |
+| 50 | 1 (mức đỉnh) |
+| 525 | 0.55 (giữa giai đoạn giảm) |
+| 1000 | 0.1 (mức sàn) |
+
 Đường cosine lúc đầu khá phẳng (giảm ít khi mô hình đang tiến nhanh), giảm nhanh nhất ở giữa, rồi phẳng trở lại khi chạm $$\eta_{\min}$$. Ví dụ, Llama 2 dùng 2000 bước warmup và giảm theo cosine xuống 10% learning rate đỉnh.
 
 **Vì sao cần warmup?** Lúc khởi tạo, mạng còn ở rất xa mọi vùng tốt, gradient có thể lớn và độ cong có thể cao. Nhớ lại từ [[Gradient Descent]]: một bước chỉ ổn định khi $$\eta$$ nhỏ hơn khoảng $$2/\lambda_{\max}$$. Learning rate đỉnh vốn ổn về sau có thể làm những bước đầu tiên phân kỳ (loss tăng vọt, hoặc ra NaN). Tăng dần learning rate cho tham số thời gian để đi vào một vùng "êm" hơn trước đã. Với [[Momentum and Adam|Adam]] còn có lý do thứ hai: kích thước bước riêng cho từng tham số được tính từ trung bình trượt của bình phương gradient, mà các ước lượng này rất kém trong những bước đầu.
@@ -182,7 +210,13 @@ $$
 
 ## Batch size và learning rate đi cùng nhau {#batch-size-and-learning-rate-together}
 
-Vì quả cầu nhiễu phụ thuộc vào $$\eta / b$$, hai siêu tham số này không thể chỉnh độc lập với nhau. Một quy tắc kinh nghiệm phổ biến cho SGD là **linear scaling rule** (quy tắc co giãn tuyến tính): khi batch tăng lên $$k$$ lần, hãy nhân $$\eta$$ lên $$k$$ lần (thường kèm theo warmup). Trực giác như sau: $$k$$ bước nhỏ trên $$k$$ mini-batch khác nhau đi được quãng đường xấp xỉ một bước lớn gấp $$k$$ lần trên batch gộp, miễn là gradient thay đổi ít trong những bước đó. Quy tắc này không còn đúng khi $$b$$ vượt quá batch size tới hạn, hoặc khi $$k\eta$$ vượt ngưỡng ổn định đã nói trong [[Gradient Descent]]. Với Adam, quy tắc kinh nghiệm thường dùng nhẹ tay hơn: chỉ nhân $$\eta$$ với $$\sqrt{k}$$ ([[Hyperparameter Tuning#Batch size and learning rate move together|Hyperparameter Tuning]]). Vì vậy, đổi batch size mà không chỉnh lại $$\eta$$ là một lỗi thường gặp.
+Vì quả cầu nhiễu phụ thuộc vào $$\eta / b$$, hai siêu tham số này không thể chỉnh độc lập với nhau. Đổi batch size mà không chỉnh lại $$\eta$$ là một lỗi thường gặp.
+
+**Quy tắc cho SGD.** Một quy tắc kinh nghiệm phổ biến là **linear scaling rule** (quy tắc co giãn tuyến tính): khi batch tăng lên $$k$$ lần, hãy nhân $$\eta$$ lên $$k$$ lần (thường kèm theo warmup). Tăng batch size từ 256 lên 1024 là $$k = 4$$, nên $$\eta = 0.1$$ thành $$0.4$$. Trực giác như sau: $$k$$ bước nhỏ trên $$k$$ mini-batch khác nhau đi được quãng đường xấp xỉ một bước lớn gấp $$k$$ lần trên batch gộp, miễn là gradient thay đổi ít trong những bước đó.
+
+**Khi nào quy tắc không còn đúng.** Quy tắc này sai khi $$b$$ vượt quá batch size tới hạn, hoặc khi $$k\eta$$ vượt ngưỡng ổn định đã nói trong [[Gradient Descent]].
+
+**Quy tắc cho Adam.** Với [[Momentum and Adam|Adam]], quy tắc kinh nghiệm thường dùng nhẹ tay hơn: nhân $$\eta$$ với $$\sqrt{k}$$, tức là 2 trong ví dụ này ([[Hyperparameter Tuning#Batch size and learning rate move together|Hyperparameter Tuning]]).
 
 Batch lớn quan trọng vì phần cứng: [[Data Parallelism]] chia một mini-batch lớn ra nhiều GPU, mỗi GPU tính gradient trên phần của mình, rồi các gradient được lấy trung bình, đúng bằng ước lượng $$\hat g$$ ở trên. Ý tưởng ước lượng gradient bằng lấy mẫu này cũng là cốt lõi của reinforcement learning (học tăng cường), nơi [[Q-Learning]] và [[Policy Gradients]] ước lượng gradient từ kinh nghiệm được lấy mẫu.
 

@@ -56,17 +56,29 @@ Mỗi lần kiểm chứng chỉ nói về một nhóm đối tượng, một gi
 
 ### Ngưỡng đến từ hậu quả {#the-threshold-comes-from-the-consequences}
 
-Giả sử hành động đúng ca thật thì được $$B$$, hành động nhầm thì mất $$C$$. Với xác suất $$p$$ đã hiệu chuẩn, nên hành động khi lợi ích kỳ vọng dương:
+Bắt đầu bằng một câu bạn có thể hỏi bất kỳ người dùng nào: *"bạn chấp nhận bao nhiêu lần kiểm tra thừa để bắt được một lỗi thật?"* Giả sử câu trả lời là 9. Khi đó bắt được một lỗi đáng giá bằng 9 lần kiểm tra. Giờ xét 100 máy cùng nhận một xác suất có lỗi, với giả định xác suất này đã hiệu chuẩn:
+
+| xác suất | lỗi thật | lợi ích | kiểm tra thừa | có kiểm tra không? |
+|---|---|---|---|---|
+| 20% | 20 | $$20 \times 9 = 180$$ | 80 | có |
+| 10% | 10 | $$10 \times 9 = 90$$ | 90 | hòa vốn |
+| 5% | 5 | $$5 \times 9 = 45$$ | 95 | không |
+
+Vậy người dùng này nên hành động khi xác suất trên 10%. Ngưỡng đến từ câu trả lời 9, và mô hình không có vai trò gì trong đó.
+
+**Tổng quát**, giả sử hành động đúng ca thật thì được $$B$$, hành động nhầm thì mất $$C$$. Với xác suất $$p$$ đã hiệu chuẩn, nên hành động khi lợi ích kỳ vọng dương:
 
 $$
 p\,B - (1 - p)\,C > 0 \quad\Longleftrightarrow\quad p > p_t = \frac{C}{B + C} .
 $$
 
-Đọc ngược lại, đây là câu bạn có thể hỏi bất kỳ người dùng nào: *"bạn chấp nhận bao nhiêu lần kiểm tra thừa để bắt được một lỗi thật?"* Nếu câu trả lời là 9 thì $$C/B = 1/9$$ và ngưỡng là $$p_t = 1/10$$. Mỗi người cân cái giá một khác, nên hãy đánh giá trên cả *một dải* ngưỡng.
+Với người dùng ở trên, $$C/B = 1/9$$ và $$p_t = 1/10$$. Mỗi người cân cái giá một khác, nên hãy đánh giá trên cả *một dải* ngưỡng.
 
 ### Net benefit {#net-benefit}
 
-Giờ cộng lợi ích và thiệt hại trên $$n$$ ca test. Hành động với mọi ca trên $$p_t$$ cho tổng cộng $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$. Chia cho $$n B$$ và dùng $$C/B = p_t/(1 - p_t)$$ từ công thức trên:
+Cách quy đổi đó biến cả một kết quả test thành một con số. Với người dùng ở trên, 9 lần báo nhầm triệt tiêu một ca thật. Giả sử một mô hình được test trên 1,000 ca và hành động với 30 ca thật và 90 ca nhầm. Các ca nhầm triệt tiêu $$90/9 = 10$$ ca thật, nên còn lại 20. Chia cho 1,000 ca, để so sánh được các tập test có cỡ khác nhau, ta được $$0.02$$.
+
+**Tổng quát**, hành động với mọi ca trên $$p_t$$ trong $$n$$ ca test cho tổng cộng $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$. Chia cho $$B$$ để tính theo số ca thật, rồi chia cho $$n$$ để được giá trị trên mỗi ca. Với $$C/B = p_t/(1 - p_t)$$ từ công thức trên:
 
 $$
 \mathrm{NB}(p_t) = \frac{\mathrm{TP}}{n} - \frac{\mathrm{FP}}{n} \cdot \frac{p_t}{1 - p_t} .

@@ -47,7 +47,14 @@ Substitution works when you can solve the constraint for one variable. Usually y
 
 Write the problem in standard form: minimize (or maximize) $$f(\mathbf{x})$$ over $$\mathbf{x} \in \mathbb{R}^n$$ subject to $$g(\mathbf{x}) = 0$$. Here $$f$$ is the **objective** and the set where $$g = 0$$ is the **constraint surface** (for the fence, $$g(x, y) = x + y - 10$$, a line).
 
-Two facts about [[Gradient|gradients]] settle the question.
+Start with the fence. Along the line $$x + y = 10$$ you can only move in the direction $$\mathbf{d} = (1, -1)$$ or its opposite. The slope of $$f = xy$$ in that direction is $$\nabla f \cdot \mathbf{d}$$, with $$\nabla f = (y, x)$$.
+
+- At $$(2, 8)$$, $$\nabla f = (8, 2)$$ and the slope is $$8 - 2 = 6$$. Sliding along the line increases the area, so this is not the best pen.
+- At $$(5, 5)$$, $$\nabla f = (5, 5)$$ and the slope is $$5 - 5 = 0$$. Sliding in either direction gains nothing to first order.
+
+So at the best pen, $$\nabla f$$ is perpendicular to the line. The gradient of the constraint, $$\nabla g = (1, 1)$$, is perpendicular to the line at every point. Two arrows perpendicular to the same line must be parallel.
+
+The same argument works for any constraint. It uses two facts about [[Gradient|gradients]]. (A point or a move is called **feasible** if it satisfies the constraint.)
 
 1. $$\nabla g$$ is perpendicular to the constraint surface. Moving along the surface keeps $$g = 0$$, so the first-order change $$\nabla g^\top \mathbf{d}$$ is zero for every direction $$\mathbf{d}$$ tangent to it.
 2. If $$\nabla f$$ had any component along the surface, you could slide in that direction (or its opposite), stay feasible, and change $$f$$ to first order ([[Taylor Series]]). So at a constrained optimum, $$\nabla f$$ has **no tangent component**.
@@ -139,7 +146,7 @@ The same method gives three results that are used in many other notes.
 
 If all you know is that the probabilities add up to 1, nothing singles out any outcome. The most uncertain choice treats them all alike: $$1/K$$ each.
 
-In symbols: which distribution $$p = (p_1, \dots, p_K)$$ over $$K$$ outcomes has the largest [[Entropy]] $$H(p) = -\sum_k p_k \log p_k$$? The constraint is $$\sum_k p_k = 1$$. With $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
+The [[Entropy]] $$H(p) = -\sum_k p_k \log p_k$$ of a distribution $$p = (p_1, \dots, p_K)$$ over $$K$$ outcomes measures this uncertainty. It is 0 when one outcome is certain, and it grows as the probability is spread out. So the question is: which $$p$$ has the largest $$H(p)$$? The constraint is $$\sum_k p_k = 1$$. With $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
 
 $$
 \frac{\partial \mathcal{L}}{\partial p_k} = -\log p_k - 1 + \lambda = 0 \quad \Rightarrow \quad p_k = e^{\lambda - 1} .
@@ -151,7 +158,15 @@ The right side does not depend on $$k$$, so all $$p_k$$ are equal, and the const
 
 Reward high scores, but also reward spreading the probability. The best compromise between the two wishes is exactly the softmax. The temperature $$T$$ says how much the spread is worth.
 
-Add a reward: maximize $$\sum_k p_k z_k + T\, H(p)$$ over distributions $$p$$, where $$z_k$$ are scores and $$T > 0$$ is a temperature. The first term wants all mass on the best score, the second wants spread. Stationarity gives $$z_k - T(\log p_k + 1) + \lambda = 0$$, so $$\log p_k = z_k / T + \text{const}$$ and, after normalizing,
+In symbols: maximize $$\sum_k p_k z_k + T\, H(p)$$ over distributions $$p$$, where $$z_k$$ are scores and $$T > 0$$ is a temperature. The first term wants all mass on the best score, the second wants spread. For two outcomes with scores 1 and 0, and $$T = 1$$:
+
+| $$p$$ | Average score | Entropy | Total |
+| --- | --- | --- | --- |
+| $$(1, 0)$$, all on the best | 1 | 0 | 1 |
+| $$(0.5, 0.5)$$, evenly spread | 0.5 | 0.693 | 1.193 |
+| $$(0.731, 0.269)$$, the softmax | 0.731 | 0.582 | 1.313 |
+
+The softmax has the highest total. To see that it always wins, add the constraint $$\sum_k p_k = 1$$ with a multiplier, as before. Stationarity gives $$z_k - T(\log p_k + 1) + \lambda = 0$$, so $$\log p_k = z_k / T + \text{const}$$ and, after normalizing,
 
 $$
 p_k = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
@@ -176,7 +191,9 @@ The stationary points are the [[Eigenvectors|eigenvectors]] of $$\Sigma$$, and a
 Most real constraints are inequalities: a probability is $$\ge 0$$, a margin is $$\ge 1$$, a norm is $$\le r$$. Write them as $$h_j(\mathbf{x}) \le 0$$ and minimize $$f$$. At the optimum each inequality is in one of two states.
 
 - **Inactive** ($$h_j < 0$$): the point is strictly inside, the constraint has no say locally, and it should not affect the gradient condition.
-- **Active** ($$h_j = 0$$): the point is on the boundary, against a wall. Now only one side is forbidden, so the downhill direction $$-\nabla f$$ may point straight into the wall. If this is the only active constraint, $$-\nabla f$$ must have no part along the wall and must not point back to the feasible side: either would let you lower $$f$$ and stay feasible. (In a corner several walls push back together; the stationarity condition below covers that case.)
+- **Active** ($$h_j = 0$$): the point is on the boundary, like standing against a wall. The downhill direction $$-\nabla f$$ may now point straight into the wall, because you cannot go there. It must not point along the wall or back into the allowed region: you could then still lower $$f$$.
+
+The example below shows both states. (In a corner several walls push back together; the stationarity condition below covers that case.)
 
 ### A one-dimensional example
 
@@ -208,7 +225,26 @@ Figure 2 checks the conditions on a real fit: least squares with a budget on the
 
 ## Duality
 
-The Lagrangian also gives a second, often easier, problem. For fixed multipliers, minimize the Lagrangian over $$\mathbf{x}$$ with no constraints at all. That defines the **dual function**
+The Lagrangian also gives a second, often easier, problem. It looks for the best guaranteed lower bound on the answer.
+
+**An example.** Minimize $$x^2$$ subject to $$x \ge 1$$, i.e. $$h = 1 - x \le 0$$. The answer is 1, at $$x = 1$$. Suppose you did not know it.
+
+1. Drop the constraint and add a price $$\mu \ge 0$$ for breaking it: minimize $$x^2 + \mu(1 - x)$$ over all $$x$$.
+2. At every allowed point $$1 - x \le 0$$, so this new function is never above $$x^2$$ there. Its minimum over all $$x$$ is therefore never above the true answer.
+3. The minimum is at $$x = \mu/2$$, and its value is $$q(\mu) = \mu - \mu^2/4$$.
+
+So each price gives a floor that the true answer cannot be below:
+
+| $$\mu$$ | Floor $$q(\mu)$$ |
+| --- | --- |
+| 0 | 0 |
+| 1 | 0.75 |
+| 2 | 1 |
+| 3 | 0.75 |
+
+The highest floor is 1, at $$\mu = 2$$, and here it equals the true answer. This $$\mu = 2$$ is also the multiplier in the KKT conditions: $$2x - \mu = 0$$ at $$x = 1$$.
+
+**In general.** For fixed multipliers, minimize the Lagrangian over $$\mathbf{x}$$ with no constraints at all. That defines the **dual function**
 
 $$
 q(\lambda, \mu) = \min_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \lambda, \mu) .
@@ -231,7 +267,7 @@ Every dual value is a lower bound on every feasible value, so the best bound, th
 
 **Strong duality.** For [[Convexity|convex]] problems (convex $$f$$ and $$h_j$$, affine $$g_i$$) and a strictly feasible point (Slater's condition), the gap is zero: $$d^\ast = p^\ast$$, and the KKT conditions are not only necessary but sufficient.
 
-A small check: minimize $$x^2$$ subject to $$x \ge 1$$, i.e. $$h = 1 - x \le 0$$. The answer is $$p^\ast = 1$$ at $$x = 1$$. The Lagrangian $$x^2 + \mu(1 - x)$$ is minimized over $$x$$ at $$x = \mu/2$$, so $$q(\mu) = \mu - \mu^2/4$$. This is maximized at $$\mu = 2$$ with $$q = 1$$: zero gap, and the dual's maximizer $$\mu = 2$$ is exactly the multiplier in the KKT conditions.
+The example above is such a problem: its highest floor, 1, equals the true optimum, so the gap is zero.
 
 ## The SVM dual only needs dot products
 
@@ -241,7 +277,9 @@ $$
 \min_{\mathbf{w}, b} \ \tfrac12 \lVert \mathbf{w} \rVert^2 \quad \text{subject to} \quad y_i(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \quad i = 1, \dots, n .
 $$
 
-Give every point its own multiplier $$\alpha_i$$ and remove $$\mathbf{w}$$ and $$b$$. What remains is a problem about the $$\alpha_i$$ only, and in it the data appear only as dot products $$\mathbf{x}_i^\top \mathbf{x}_j$$. The weights come back as $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$.
+The constraint says that every point lies on its correct side, outside the empty strip between the two classes. That strip is the margin. Its width is $$2/\lVert \mathbf{w} \rVert$$, so making $$\mathbf{w}$$ short makes the margin wide.
+
+Give every point its own multiplier $$\alpha_i$$ and form the dual, as in the previous section: minimize the Lagrangian over $$\mathbf{w}$$ and $$b$$, which removes them. What remains is a problem about the $$\alpha_i$$ only, and in it the data appear only as dot products $$\mathbf{x}_i^\top \mathbf{x}_j$$. The weights come back as $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">From the margin problem to its dual, step by step</summary>
@@ -270,7 +308,7 @@ $$
 
 </details>
 
-Two consequences carry the whole SVM chapter.
+The SVM chapter builds on two consequences.
 
 - **Sparsity.** By complementary slackness, $$\alpha_i > 0$$ only for points exactly on the margin, $$y_i(\mathbf{w}^\top \mathbf{x}_i + b) = 1$$. These **support vectors** alone determine $$\mathbf{w}$$; moving any other point (without crossing the margin) changes nothing.
 - **Kernels.** The data enter only through dot products $$\mathbf{x}_i^\top \mathbf{x}_j$$, and so does prediction, since $$\mathbf{w}^\top \mathbf{x} = \sum_i \alpha_i y_i\, \mathbf{x}_i^\top \mathbf{x}$$. Replace every dot product by a kernel $$k(\mathbf{x}_i, \mathbf{x}_j)$$, a dot product in some feature space, and you get a nonlinear classifier without ever computing the features.

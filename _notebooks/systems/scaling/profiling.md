@@ -376,7 +376,13 @@ If the fast configuration does not fit in memory, [[Activation Checkpointing]] t
 
 ## Profiling several GPUs
 
-In synchronous training all GPUs must finish before their gradients can be averaged, so the step time is a *maximum*, not an average. A GPU that holds up the others is a **straggler**. Rare pauses add up quickly. If each of 128 GPUs pauses once every 500 steps, at its own moment, the chance that at least one pauses in a given step is $$1 - (1 - 1/500)^{128} \approx 23\%$$.
+In synchronous training all GPUs must finish before their gradients can be averaged, so the step time is a *maximum*, not an average. A GPU that holds up the others is a **straggler**.
+
+Rare pauses add up quickly. Suppose each of 128 GPUs pauses once every 500 steps, at its own moment:
+
+1. One GPU gets through a given step without a pause with probability $$1 - 1/500 = 0.998$$.
+2. All 128 get through it with probability $$0.998^{128} \approx 0.77$$.
+3. So at least one GPU pauses, and holds up all the others, in $$1 - 0.77 = 23\%$$ of the steps.
 
 Lin et al. (2025) studied 3,079 LLM training jobs at ByteDance, each with at least 128 GPUs. In 42.5% of them stragglers cost at least 10%. Broken hardware was rarely the reason. The common causes were work split unevenly, sequences of unequal length, and Python's garbage collector pausing each process at a different time. Running the collector at the same step everywhere gave 12.6% on one job.
 
@@ -384,13 +390,7 @@ To find the straggler, do not compare step times: they are the same everywhere, 
 
 ## Amdahl's law
 
-If a fraction $$p$$ of the step becomes $$s$$ times faster and the rest is unchanged, the speed-up is
-
-$$
-S = \frac{1}{(1-p) + p/s} \;\le\; \frac{1}{1-p} .
-$$
-
-**Example (invented numbers).** A 200 ms step has 40 ms waiting for data, 100 ms of matrix multiplications, 40 ms of elementwise operations and 20 ms in the optimizer.
+Making one part of a step faster helps only as much as that part weighs. Take a 200 ms step (invented numbers): 40 ms waiting for data, 100 ms of matrix multiplications, 40 ms of elementwise operations and 20 ms in the optimizer. A GPU with twice the matmul speed halves the 100 ms, and the other 100 ms stay as they are. The table compares this with other fixes.
 
 | Fix | New step | Speed-up |
 |---|---|---|
@@ -400,6 +400,14 @@ $$
 | both of the last two | 0 + 100 + 10 + 20 = 130 ms | 1.54× |
 
 Two cheap software fixes beat the expensive GPU. Make this table before you spend a day on anything.
+
+The general rule is **Amdahl's law**. If a fraction $$p$$ of the step becomes $$s$$ times faster and the rest is unchanged, the speed-up is
+
+$$
+S = \frac{1}{(1-p) + p/s} \;\le\; \frac{1}{1-p} .
+$$
+
+In the first row, $$p = 100/200 = 0.5$$ and $$s = 2$$, so $$S = 1/(0.5 + 0.25) = 1.33$$. The bound on the right is the speed-up when the improved part takes no time at all. However fast the matrix multiplications become, this step can never be more than $$1/(1 - 0.5) = 2$$ times faster.
 
 The law assumes that the parts run one after another. Often they overlap. Suppose the data workers need 150 ms per batch in the background and the GPU needs 200 ms. The loader is invisible in the profile. Halve the GPU time to 100 ms and the step becomes 150 ms, not 100: the loader is the new bottleneck. This is why Figure 1 sends you back to question 1 after every fix.
 

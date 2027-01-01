@@ -38,7 +38,7 @@ Xét theo [[Overfitting and Generalization|độ chệch và phương sai]], m�
 
 ## Ridge regression dạng nghiệm đóng {#ridge-regression-in-closed-form}
 
-Với [[Linear Regression|linear regression]] có ma trận thiết kế $$X \in \mathbb{R}^{n \times d}$$ và giá trị đích $$y \in \mathbb{R}^n$$, hàm mục tiêu ridge là
+Lấy [[Linear Regression|linear regression]], mô hình dự đoán mỗi giá trị đích bằng một tổng có trọng số của các đặc trưng. Xếp các đặc trưng của $$n$$ ví dụ vào các hàng của một ma trận $$X \in \mathbb{R}^{n \times d}$$ (ma trận thiết kế) và các giá trị đích vào $$y \in \mathbb{R}^n$$. Khi đó các dự đoán là $$Xw$$, và hàm mục tiêu ridge là
 
 $$
 J(w) = \lVert y - Xw \rVert_2^2 + \lambda \lVert w \rVert_2^2 .
@@ -62,7 +62,17 @@ So với bình phương tối thiểu thông thường (OLS), $$(X^\top X)^{-1} 
 
 ### Ridge làm gì, theo từng hướng {#what-ridge-does-direction-by-direction}
 
-Viết phân rã trị riêng $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): các hướng trực chuẩn $$u_j$$ trong không gian trọng số, với $$s_j \ge 0$$ đo mức dữ liệu biến thiên dọc theo $$u_j$$. Ma trận $$X^\top X + \lambda I$$ có cùng các vector riêng và có trị riêng $$s_j + \lambda$$, nên
+Ridge không co mọi hướng trong không gian trọng số như nhau. Gọi $$s$$ là mức dữ liệu biến thiên dọc theo một hướng. Ridge nhân hệ số bình phương tối thiểu theo hướng đó với $$s/(s + \lambda)$$. Với $$\lambda = 1$$:
+
+| $$s$$ | Hệ số nhân $$s/(s + 1)$$ | Tác dụng |
+|---|---|---|
+| 100 | 0.99 | gần như giữ nguyên |
+| 1 | 0.5 | giảm một nửa |
+| 0.01 | 0.0099 | gần bằng 0 |
+
+Vậy ridge co mạnh nhất ở nơi dữ liệu biến thiên ít nhất. Đó cũng là nơi ước lượng bình phương tối thiểu không đáng tin: nó chia cho $$s$$, và chia cho một $$s$$ rất nhỏ sẽ khuếch đại nhiễu.
+
+**Hệ số này từ đâu ra.** Viết phân rã trị riêng $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): các hướng trực chuẩn $$u_j$$ trong không gian trọng số, với $$s_j \ge 0$$ đo mức dữ liệu biến thiên dọc theo $$u_j$$. Ma trận $$X^\top X + \lambda I$$ có cùng các vector riêng và có trị riêng $$s_j + \lambda$$, nên
 
 $$
 \hat w_{\text{ridge}} = \sum_j \frac{u_j^\top X^\top y}{s_j + \lambda}\, u_j, \qquad \hat w_{\text{OLS}} = \sum_j \frac{u_j^\top X^\top y}{s_j}\, u_j .
@@ -74,7 +84,7 @@ $$
 \frac{s_j}{s_j + \lambda} .
 $$
 
-Những hướng mà dữ liệu biến thiên nhiều ($$s_j \gg \lambda$$) gần như giữ nguyên. Những hướng mà dữ liệu hầu như không biến thiên ($$s_j \ll \lambda$$) bị co gần về 0. Đó đúng là những hướng mà ước lượng bình phương tối thiểu không đáng tin: chia cho một $$s_j$$ rất nhỏ sẽ khuếch đại nhiễu. Ridge là phiên bản "mềm" của cách "chỉ giữ lại vài thành phần chính đầu tiên" ([[Principal Component Analysis]]).
+Những hướng có $$s_j \gg \lambda$$ gần như giữ nguyên, còn những hướng có $$s_j \ll \lambda$$ bị co gần về 0. Ridge là phiên bản "mềm" của cách "chỉ giữ lại vài thành phần chính đầu tiên", tức những hướng mà dữ liệu biến thiên nhiều nhất ([[Principal Component Analysis]]).
 
 ### Tính tay với hai đặc trưng gần giống hệt nhau {#two-nearly-identical-features-by-hand}
 
@@ -108,19 +118,36 @@ Với **prior Laplace** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, log c�
 
 ## Vì sao L1 cho ra trọng số bằng đúng 0 {#why-l1-gives-exactly-zero-weights}
 
-**Trường hợp một chiều cho thấy cơ chế.** Cực tiểu hóa bình phương khoảng cách tới một giá trị $$z$$ cộng với một khoản phạt. Với L2:
+**Trường hợp một chiều cho thấy cơ chế.** Giả sử chỉ riêng loss thì sẽ chọn giá trị $$z$$ cho một trọng số. Ta mô tả loss bằng bình phương khoảng cách tới $$z$$ và cộng thêm một khoản phạt kéo trọng số về 0. Với $$\lambda = 1$$, các trọng số tốt nhất là:
+
+| $$z$$ | Trọng số với L2 | Trọng số với L1 |
+|---|---|---|
+| 3 | 1.5 | 2 |
+| 0.6 | 0.3 | 0 |
+
+L2 chia $$z$$ cho 2. L1 trừ đi 1 và dừng lại ở 0.
+
+**L2.** Cho đạo hàm bằng 0:
 
 $$
 \min_w \tfrac12 (w - z)^2 + \tfrac{\lambda}{2} w^2 \quad\Rightarrow\quad w - z + \lambda w = 0 \quad\Rightarrow\quad w = \frac{z}{1 + \lambda}.
 $$
 
-Trọng số bị co theo một hệ số cố định nhưng không bao giờ bằng đúng 0, trừ khi $$z$$ bằng 0. Với L1, khi $$w > 0$$, đạo hàm của $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$ là $$w - z + \lambda$$, bằng 0 tại $$w = z - \lambda$$; điều này chỉ hợp lệ nếu $$z > \lambda$$. Tương tự, đối xứng cho $$w < 0$$. Ngoài hai trường hợp đó, cực tiểu nằm ngay tại điểm gãy $$w = 0$$. Gộp lại, ta có quy tắc **ngưỡng mềm (soft-thresholding)**:
+Trọng số bị co theo một hệ số cố định nhưng không bao giờ bằng đúng 0, trừ khi $$z$$ bằng 0.
+
+**L1.** Cực tiểu hóa $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$. Khoản phạt có một điểm gãy tại 0, nên có ba trường hợp:
+
+1. Khi $$w > 0$$, đạo hàm là $$w - z + \lambda$$, bằng 0 tại $$w = z - \lambda$$. Giá trị này chỉ dương nếu $$z > \lambda$$.
+2. Khi $$w < 0$$, do đối xứng, $$w = z + \lambda$$. Giá trị này chỉ âm nếu $$z < -\lambda$$.
+3. Còn lại, khi $$\lvert z \rvert \le \lambda$$, cực tiểu nằm ngay tại điểm gãy, $$w = 0$$.
+
+Gộp lại, ta có quy tắc **ngưỡng mềm (soft-thresholding)**:
 
 $$
 w = \operatorname{sign}(z)\, \max(\lvert z \rvert - \lambda, 0).
 $$
 
-Với $$\lambda = 1$$: $$z = 3$$ cho $$w = 2$$ với L1 và $$w = 1.5$$ với L2; $$z = 0.6$$ cho $$w = 0$$ với L1 và $$w = 0.3$$ với L2. L1 trừ đi một hằng số rồi cắt tại 0; L2 thì chia. Lý do nằm ở độ dốc của khoản phạt: lực kéo của phạt L2, $$\lambda w$$, yếu dần khi $$w$$ tiến về 0, còn lực kéo của L1 giữ nguyên bằng $$\lambda$$ cho đến tận cùng, đủ để giữ một trọng số yếu ở đúng 0.
+Lý do của sự khác biệt nằm ở độ dốc của khoản phạt: lực kéo của phạt L2, $$\lambda w$$, yếu dần khi $$w$$ tiến về 0, còn lực kéo của L1 giữ nguyên bằng $$\lambda$$ cho đến tận cùng, đủ để giữ một trọng số yếu ở đúng 0.
 
 **Hình học cho thấy điều đó trong nhiều chiều.** Cực tiểu hóa có phạt tương đương với cực tiểu hóa loss bên trong một quả cầu $$\Omega(w) \le t$$ (mỗi $$\lambda$$ ứng với một bán kính $$t$$ nào đó, theo [[Lagrange Multipliers]]). Nghiệm là nơi đường đồng mức loss nhỏ nhất chạm vào quả cầu lần đầu tiên.
 
@@ -172,13 +199,15 @@ Hai lưu ý thực tế. Thứ nhất, hãy chuẩn hóa các đặc trưng trư
 
 Trong deep learning, phần lớn việc chính quy hóa là ngầm định: nó đến từ cách bạn huấn luyện chứ không phải từ một số hạng trong loss.
 
-**Weight decay.** Một bước gradient trên $$\hat{R}(w) + \frac{\lambda}{2} \lVert w \rVert^2$$ với learning rate $$\eta$$ là
+**Weight decay.** Huấn luyện di chuyển các trọng số từng bước nhỏ ngược chiều gradient, và learning rate $$\eta$$ quyết định độ lớn của bước ([[Gradient Descent]]). Một bước như vậy trên $$\hat{R}(w) + \frac{\lambda}{2} \lVert w \rVert^2$$ là
 
 $$
 w \leftarrow w - \eta \big(\nabla \hat{R}(w) + \lambda w\big) = (1 - \eta\lambda)\, w - \eta \nabla \hat{R}(w),
 $$
 
-nên ở mỗi bước, các trọng số trước hết bị co lại ("suy giảm", decay) theo hệ số $$1 - \eta\lambda$$. Với SGD thuần, phạt L2 và weight decay là một. Với các optimizer thích nghi như [[Momentum and Adam|Adam]] thì không: số hạng L2 trong loss bị chia cho thang đo riêng của từng tham số trong Adam, nên các trọng số có gradient lớn bị suy giảm ít hơn nhiều so với dự định. **AdamW** tách hai thứ này ra và áp dụng phần suy giảm $$-\eta \lambda w$$ trực tiếp, bên ngoài bước cập nhật thích nghi. AdamW, thường với weight decay khoảng 0.1, là lựa chọn mặc định phổ biến khi huấn luyện [[Transformer|Transformer]], kể cả các mô hình ngôn ngữ lớn.
+nên ở mỗi bước, các trọng số trước hết bị co lại ("suy giảm", decay) theo hệ số $$1 - \eta\lambda$$. Với các bước gradient thông thường (SGD thuần), phạt L2 và weight decay là một.
+
+Với các optimizer thích nghi như [[Momentum and Adam|Adam]] thì không. Adam chia bước của mỗi trọng số cho độ lớn điển hình của các gradient trước đó của chính trọng số ấy. Số hạng L2 trong loss cũng bị chia cho thang đo này, nên các trọng số có gradient lớn bị suy giảm ít hơn nhiều so với dự định. **AdamW** tách hai thứ này ra và áp dụng phần suy giảm $$-\eta \lambda w$$ trực tiếp, bên ngoài bước cập nhật thích nghi. AdamW, thường với weight decay khoảng 0.1, là lựa chọn mặc định phổ biến khi huấn luyện [[Transformer|Transformer]], kể cả các mô hình ngôn ngữ lớn.
 
 **Early stopping** (dừng sớm). Vừa huấn luyện vừa theo dõi loss validation, và giữ lại checkpoint tại điểm loss thấp nhất. Xuất phát từ các trọng số nhỏ, gradient descent khớp sau cùng những hướng mà dữ liệu hầu như không biến thiên (các $$s_j$$ nhỏ), nên early stopping sẽ để chúng ở gần 0, giống như ridge. Với loss bậc hai, hai cách này xấp xỉ tương đương, với $$\lambda$$ vào khoảng $$1/(\eta t)$$ sau $$t$$ bước (Deep Learning book, mục 7.8). Số epoch là một siêu tham số như mọi siêu tham số khác.
 
@@ -190,7 +219,7 @@ nên ở mỗi bước, các trọng số trước hết bị co lại ("suy gi�
 
 ### Quy tắc {#the-rule}
 
-Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nhân với một mặt nạ ngẫu nhiên độc lập $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: với xác suất $$p$$ (**tỉ lệ dropout**), đơn vị đó cho ra 0 với ví dụ này; ngược lại, nó được giữ nguyên. Mỗi ví dụ, ở mỗi bước, dùng một mặt nạ ngẫu nhiên mới. Khi kiểm tra, mọi đơn vị đều được dùng.
+Mạng nơ-ron được ghép từ nhiều **đơn vị (unit)** nhỏ. Mỗi đơn vị tính ra một con số, gọi là **activation**, rồi chuyển nó cho lớp tiếp theo ([[Neural Networks]]). Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nhân với một mặt nạ ngẫu nhiên độc lập $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: với xác suất $$p$$ (**tỉ lệ dropout**), đơn vị đó cho ra 0 với ví dụ này; ngược lại, nó được giữ nguyên. Mỗi ví dụ, ở mỗi bước, dùng một mặt nạ ngẫu nhiên mới. Khi kiểm tra, mọi đơn vị đều được dùng.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 230" width="560" role="img" aria-label="Cùng một mạng với hai mặt nạ dropout ngẫu nhiên khác nhau: các đơn vị bị gạch chéo và các kết nối của chúng bị loại bỏ">

@@ -1,7 +1,7 @@
 ---
 title: Experiment Tracking and Reproducibility
 subtitle: "Theo dõi thí nghiệm và khả năng tái lập"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
@@ -17,10 +17,17 @@ aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
 Chạy cùng một script huấn luyện hai lần, accuracy cuối cùng thường khác nhau. Các nguyên nhân chia thành vài nhóm, từ dễ kiểm soát nhất tới khó nhất.
 
 - **Các lựa chọn ngẫu nhiên trong code.** Khởi tạo trọng số, thứ tự data loader xáo trộn các mẫu, augmentation ngẫu nhiên (cắt, lật, che token), mask của dropout, và việc lấy mẫu ngẫu nhiên các mẫu âm hoặc tập con. Mỗi thứ đến từ một bộ sinh số giả ngẫu nhiên, và mỗi bộ sinh bắt đầu từ một **seed**. Cùng seed thì cùng dãy số "ngẫu nhiên".
-- **Kernel không tất định.** Phép cộng số dấu phẩy động (floating-point) không có tính kết hợp: kết quả phụ thuộc vào thứ tự cộng. Với float64, $$(0.1 + 0.2) + 0.3 = 0.6000000000000001$$ nhưng $$0.1 + (0.2 + 0.3) = 0.6$$. Với float32 hiệu ứng còn lớn hơn: $$((10^8 + 1) - 10^8) + 1 = 1$$, vì $$10^8 + 1$$ bị làm tròn về $$10^8$$, trong khi $$(10^8 - 10^8) + (1 + 1) = 2$$ ([[Floating-Point Numbers]] giải thích việc làm tròn). Một phép rút gọn trên GPU cộng bằng các phép cộng nguyên tử (atomic) từ hàng nghìn luồng sẽ cộng theo thứ tự mà các luồng hoàn thành, nên vài bit cuối của gradient có thể đổi giữa các lần chạy ngay cả khi seed cố định. Bộ tự tinh chỉnh của cuDNN (`torch.backends.cudnn.benchmark = True`) cũng có thể chọn một thuật toán tích chập khác ở mỗi lần chạy, với thứ tự cộng khác.
+- **Kernel không tất định.** Kernel là một chương trình nhỏ chạy trên GPU. Một số kernel cộng cùng những con số ấy theo thứ tự khác nhau ở mỗi lần chạy, và thứ tự cộng làm thay đổi cách làm tròn, như giải thích bên dưới danh sách này.
 - **Phiên bản phần mềm.** Một bản PyTorch, CUDA hay cuDNN mới có thể thay đổi một kernel, một tham số mặc định, hoặc dòng số ngẫu nhiên đằng sau một hàm. Một phiên bản mới của thư viện xử lý dữ liệu có thể đổi cách resize ảnh hoặc cách tokenize văn bản.
 - **Phần cứng và song song.** Một mẫu GPU khác, một số lượng GPU khác (làm đổi batch trên mỗi thiết bị và thứ tự all-reduce gradient), hay thậm chí một số luồng CPU khác cũng làm đổi cách chia các tổng, và kéo theo đó là cách làm tròn.
 - **Đầu vào thay đổi âm thầm.** Dataset có thêm hoặc mất file, một cache tiền xử lý được dựng lại, một giá trị mặc định trong code bị đổi. Những thứ này hoàn toàn không phải ngẫu nhiên, nhưng chúng là lý do phổ biến nhất khiến một con số không thể tái lập sau vài tháng.
+
+**Vì sao thứ tự cộng lại quan trọng.** Trên giấy, thứ tự cộng không làm thay đổi điều gì. Máy tính chỉ giữ một số chữ số có hạn và làm tròn sau mỗi phép cộng ([[Floating-Point Numbers]] giải thích cách làm tròn), nên thứ tự khác cho kết quả làm tròn khác. Hai ví dụ:
+
+- Với float64, $$(0.1 + 0.2) + 0.3 = 0.6000000000000001$$ nhưng $$0.1 + (0.2 + 0.3) = 0.6$$.
+- Với float32 hiệu ứng còn lớn hơn. $$((10^8 + 1) - 10^8) + 1 = 1$$, vì $$10^8 + 1$$ bị làm tròn về $$10^8$$ và số 1 đầu tiên bị mất. Theo thứ tự khác, $$(10^8 - 10^8) + (1 + 1) = 2$$.
+
+GPU thường tính một tổng bằng hàng nghìn luồng, và mỗi luồng cộng số của mình vào ngay khi chạy xong ("phép cộng nguyên tử", atomic). Thứ tự phụ thuộc vào thời điểm, nên vài bit cuối của gradient có thể đổi giữa các lần chạy ngay cả khi seed cố định. cuDNN, thư viện mà PyTorch dùng cho phép tích chập trên GPU NVIDIA, là nguồn thứ hai. Bộ tự tinh chỉnh của nó (`torch.backends.cudnn.benchmark = True`) có thể chọn một thuật toán tích chập khác ở mỗi lần chạy, với thứ tự cộng khác.
 
 Hình 1 đo các nhóm đầu tiên trên một bài toán nhỏ: một mạng hai lớp được huấn luyện 30 lần trên tập digits của scikit-learn, trên CPU. Accuracy trên tập test có độ lệch chuẩn 0.31 điểm giữa các seed (panel a), và chỉ thay đổi khởi tạo (0.34) hoặc chỉ thay đổi thứ tự dữ liệu (0.30) cũng cho độ phân tán gần bằng khi thay đổi cả hai (panel b): riêng một nguồn thôi đã đủ tạo ra toàn bộ độ dao động giữa các lần chạy. Với cùng seed, 30 lần chạy lại cho trọng số giống hệt nhau đến từng bit. Chạy cùng seed với 2 hoặc 8 luồng CPU thay vì 1 làm trọng số cuối cùng lệch tới $$6 \times 10^{-7}$$: một ví dụ thật, đo được, về tác động của thứ tự cộng. Ở đây nó không làm đổi dự đoán nào.
 

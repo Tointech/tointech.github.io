@@ -32,7 +32,15 @@ At $$T = 1$$: $$e^{z} = (24.53, 13.46, 8.17, 6.69, 2.72, 2.23, 0.61, 0.37)$$ wit
 ## Greedy and beam search
 **Greedy decoding.** $$x_{t+1} = \arg\max_v p_v$$. Deterministic and cheap, but each locally best choice can lead to a worse sequence overall (Figure 1).
 
-**Beam search.** Keep the $$B$$ best partial sequences by total log-probability $$\sum_t \log p(x_t \mid x_{<t})$$. At each step expand every beam by every token, then keep the top $$B$$. With $$B = 1$$ it is greedy. Good for tasks with one right answer (translation, speech recognition); for open-ended generation it amplifies blandness and repetition. Because every extra token adds a negative log-probability, beam search favours short outputs unless scores are normalized by length, e.g. by dividing the total log-probability by the number of tokens (or by a power of it).
+**Beam search.** Greedy commits to one token and cannot go back. Beam search keeps the $$B$$ best partial sequences instead, called beams:
+
+1. Expand every beam by every possible next token.
+2. Score each longer sequence by its total log-probability $$\sum_t \log p(x_t \mid x_{<t})$$.
+3. Keep the top $$B$$ and repeat.
+
+With $$B = 1$$ it is greedy. Beam search is good for tasks with one right answer (translation, speech recognition); for open-ended generation it amplifies blandness and repetition.
+
+It also favours short outputs, because every extra token adds a negative log-probability. In Figure 1, "dog has" scores $$\ln 0.36 = -1.02$$. Adding a third token with probability 0.8 lowers the score to $$-1.24$$, although that token is a good one. The usual fix is to normalize by length, for example to divide the total log-probability by the number of tokens (or by a power of it). The two scores become $$-0.51$$ and $$-0.41$$, and the longer text now wins.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 260" width="560" role="img" aria-label="Search tree after the word The: greedy picks nice then woman with probability 0.20, beam search with width 2 finds dog has with probability 0.36">
@@ -93,19 +101,26 @@ Sampling breaks the loop because even a 90% repetition is escaped 10% of the tim
 **Repetition penalties.** A blunter fix for loops: before the softmax, lower the logits of tokens that already appear in the output (once, or more for each occurrence). APIs expose these as presence and frequency penalties. They fight loops directly but also punish legitimate repeats, such as a variable name in code.
 
 ## Temperature
-Divide the logits by $$T > 0$$ before the softmax:
+Sampling from $$p$$ uses the model's probabilities as they are. Sometimes you want safer text, with more of the probability on the top tokens; sometimes more varied text, with the probability spread out. The **temperature** $$T$$ is one number that controls this.
+
+It works on the gaps between logits. "mat" has logit 3.2 and "floor" 2.6, a gap of 0.6, so "mat" is $$e^{0.6} = 1.82$$ times as likely as "floor". If the gap were doubled to 1.2, it would be $$e^{1.2} = 3.32$$ times as likely. If the gap were halved to 0.3, only $$e^{0.3} = 1.35$$ times.
+
+To change all the gaps at once, divide every logit by $$T > 0$$ before the softmax:
 
 $$
 p_v(T) = \frac{\exp(z_v / T)}{\sum_{u} \exp(z_u / T)} .
 $$
 
-Why dividing works: the softmax only cares about *differences* between logits. For any two tokens
+For any two tokens, the sum at the bottom cancels, and the ratio of their probabilities depends only on the gap divided by $$T$$:
 
 $$
 \frac{p_i(T)}{p_j(T)} = \exp\!\left(\frac{z_i - z_j}{T}\right) .
 $$
 
-A logit gap of 0.6 means odds of $$e^{0.6} = 1.82$$ at $$T = 1$$. At $$T = 0.5$$ the effective gap doubles to 1.2 and the odds become $$e^{1.2} = 3.32$$; at $$T = 2$$ the gap halves and the odds drop to $$e^{0.3} = 1.35$$. So $$T < 1$$ stretches every gap and sharpens the distribution (as $$T \to 0$$ all mass goes to the top token: greedy), and $$T > 1$$ shrinks every gap (as $$T \to \infty$$ all gaps vanish: uniform). Temperature never changes the *ranking* of tokens, only how much mass the top ones get. The name comes from physics: this is the Boltzmann distribution with energy $$-z_v$$, where a hot system visits many states and a cold one settles into the lowest.
+- $$T < 1$$ stretches every gap and sharpens the distribution ($$T = 0.5$$ doubles the gaps). As $$T \to 0$$ all the probability goes to the top token, which is greedy decoding.
+- $$T > 1$$ shrinks every gap and flattens the distribution ($$T = 2$$ halves the gaps). As $$T \to \infty$$ all gaps vanish and every token is equally likely.
+
+Temperature never changes the *ranking* of tokens, only how much probability the top ones get. The name comes from physics: this is the Boltzmann distribution with energy $$-z_v$$, where a hot system visits many states and a cold one settles into the lowest.
 
 Back to the cat: $$T = 0.5$$ doubles the logits: "mat" rises to 0.663 and the entropy falls from 1.57 to 1.01 nats. $$T = 2$$ halves them: "piano" rises from 0.6% to 3.3%, entropy 1.90 nats.
 

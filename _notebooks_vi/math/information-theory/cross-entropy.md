@@ -14,7 +14,9 @@ parents: [Loss Functions]
 
 ## Độ bất ngờ khi tin sai {#surprise-under-the-wrong-belief}
 
-Giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc bộ mã của mình) theo $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$, vì niềm tin sai làm tăng độ bất ngờ trung bình.
+Lấy một đồng xu ra ngửa 90% số lần. Người biết điều này bị bất ngờ trung bình 0.47 bit mỗi lần tung, đúng bằng entropy của đồng xu. Còn bạn tin đồng xu cân đối, nên lần tung nào cũng làm bạn bất ngờ 1 bit, dù ra mặt nào. Niềm tin sai khiến bạn tốn thêm khoảng 0.53 bit mỗi lần tung.
+
+Nói chung, giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc bộ mã của mình) theo $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$, vì niềm tin sai làm tăng độ bất ngờ trung bình.
 
 Phần chi phí thêm đó là **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. Nó chỉ bằng 0 khi $$q = p$$.
 
@@ -154,13 +156,28 @@ $$
 
 Không có gì bắt buộc nhãn đích $$p$$ phải là one-hot.
 
-**Label smoothing** (làm mượt nhãn) trộn nhãn one-hot với phân phối đều $$u$$ trên $$K$$ lớp: $$p_\varepsilon = (1 - \varepsilon)\, e_y + \varepsilon\, u$$. Vì tổng tuyến tính theo $$p$$, loss tách thành hai cross-entropy:
+**Vấn đề của nhãn one-hot.** Loss $$-\log q(y)$$ tiếp tục giảm khi $$q(y)$$ tiến gần 1, và chỉ bằng 0 khi đạt đúng 1. Một bộ phân loại tính xác suất từ các điểm số thô gọi là logit, bằng một hàm tên là [[Softmax|softmax]]. Muốn có xác suất bằng 1, logit của lớp đúng phải cao hơn các logit khác vô hạn. Vì vậy quá trình huấn luyện cứ đẩy các logit ra xa nhau mãi, và mô hình trở nên quá tự tin.
+
+**Label smoothing** (làm mượt nhãn) lấy một phần nhỏ $$\varepsilon$$ xác suất khỏi nhãn one-hot và chia đều cho tất cả $$K$$ lớp. Với $$\varepsilon = 0.1$$ và $$K = 10$$, lớp đúng giữ 0.9 và nhận lại một phần mười của 0.1, nên nhãn đích của nó là $$0.91$$. Mỗi lớp còn lại nhận $$0.01$$.
+
+Bảng dưới so sánh hai loss, tính bằng nat, cho một mô hình gán $$q(y)$$ cho lớp đúng và chia đều phần còn lại cho chín lớp kia:
+
+| $$q(y)$$ | Loss với nhãn one-hot | Loss với nhãn đã làm mượt |
+| --- | --- | --- |
+| 0.5 | 0.693 | 0.891 |
+| 0.91 | 0.094 | 0.500 |
+| 0.99 | 0.010 | 0.621 |
+| 0.999 | 0.001 | 0.820 |
+
+Loss với nhãn one-hot luôn thưởng cho việc tự tin hơn. Loss với nhãn đã làm mượt nhỏ nhất tại 0.91 rồi tăng trở lại, nên mô hình có lý do để dừng.
+
+**Trường hợp tổng quát.** Gọi $$e_y$$ là nhãn one-hot và $$u$$ là phân phối đều. Nhãn đã làm mượt là $$p_\varepsilon = (1 - \varepsilon)\, e_y + \varepsilon\, u$$. Cross-entropy là một tổng có trọng số lấy từ nhãn đích, nên nó tách thành hai phần theo đúng tỉ lệ ấy:
 
 $$
 H(p_\varepsilon, q) = (1 - \varepsilon)\big(-\log q(y)\big) + \varepsilon\, H(u, q) .
 $$
 
-Số hạng thứ hai tăng lên khi $$q$$ gần như không đặt xác suất nào vào một lớp nào đó, nên nó ngăn mô hình đẩy xác suất của lớp đúng lên tận 1 (và đẩy logit của nó ra vô cùng). Loss đạt cực tiểu tại $$q = p_\varepsilon$$: với $$\varepsilon = 0.1$$ và $$K = 10$$, nhãn đích là $$0.91$$ cho lớp đúng và $$0.01$$ cho mỗi lớp còn lại. Transformer nguyên bản được huấn luyện với $$\varepsilon = 0.1$$.
+Phần thứ nhất là loss thông thường. Phần thứ hai tăng lên khi $$q$$ gần như không đặt xác suất nào vào một lớp nào đó, và chính điều này ngăn mô hình đẩy xác suất của lớp đúng lên tận 1. Loss đạt cực tiểu tại $$q = p_\varepsilon$$. Transformer nguyên bản được huấn luyện với $$\varepsilon = 0.1$$.
 
 **Knowledge distillation** (chưng cất tri thức) dùng phân phối dự đoán của một mô hình teacher (thầy) lớn làm nhãn đích cho một mô hình student (trò) nhỏ hơn: mô hình student cực tiểu hóa $$H(p_{\text{teacher}}, q_{\text{student}})$$, và nhờ đó còn học được những đáp án sai nào là "gần đúng".
 
@@ -177,22 +194,35 @@ $$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.2
 
 </details>
 
-Hãy để ý trung bình được lấy theo phân phối nào.
+Hai chiều khác nhau vì mỗi chiều lấy trung bình theo một phân phối khác, nên mỗi chiều kiểm tra những chỗ khác nhau.
 
-- **KL xuôi (forward KL), $$\mathrm{KL}(p \,\Vert\, q) = \mathbb{E}_{p}[\log p/q]$$**, lấy trung bình theo *dữ liệu*. Ở bất kỳ chỗ nào $$p$$ có xác suất mà $$q$$ lại nhỏ, $$\log(p/q)$$ sẽ lớn. Vì vậy $$q$$ buộc phải phủ mọi thứ mà $$p$$ có thể sinh ra ("phủ khối xác suất", mass-covering), kể cả khi phải đặt xác suất vào khoảng giữa. Ước lượng hợp lý cực đại cực tiểu hóa KL theo chiều này.
-- **KL ngược (reverse KL), $$\mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q}[\log q/p]$$**, lấy trung bình theo *mô hình*. Chỉ những chỗ $$q$$ đặt xác suất mới bị kiểm tra; bỏ qua một phần của $$p$$ thì tốn ít, nhưng đặt xác suất vào chỗ $$p$$ rất nhỏ thì bị phạt. Vì vậy $$q$$ có xu hướng bám chặt vào một mode ("tìm mode", mode-seeking). Variational inference và VAE dùng chiều này, vì kỳ vọng theo $$q$$ là thứ ta lấy mẫu được; số hạng phạt KL trong RLHF, $$\mathrm{KL}(\pi \,\Vert\, \pi_{\text{ref}})$$, cũng được lấy theo chính policy đang được huấn luyện.
+**Một ví dụ hai mode, tính bằng nat.** Mode là chỗ phân phối có một đỉnh. Cho $$p = (0.49, 0.02, 0.49)$$: hai mode A và C với một khoảng trống ở B. Giả sử không có $$q$$ nào bạn chọn được khớp hẳn với $$p$$, và bạn phải chọn một trong hai phân phối sau:
 
-**Một ví dụ hai mode, tính bằng nat.** Cho $$p = (0.49, 0.02, 0.49)$$: hai mode A và C với một khoảng trống ở B. So sánh một $$q$$ bám vào A, $$(0.96, 0.02, 0.02)$$, với một $$q$$ trải rộng, $$(0.3, 0.4, 0.3)$$:
+| $$q$$ | KL xuôi, $$\mathrm{KL}(p \,\Vert\, q)$$ | KL ngược, $$\mathrm{KL}(q \,\Vert\, p)$$ |
+| --- | --- | --- |
+| bám vào A: $$(0.96, 0.02, 0.02)$$ | 1.24 | 0.58 |
+| trải rộng: $$(0.3, 0.4, 0.3)$$ | 0.42 | 0.90 |
 
-- Bám vào A: KL xuôi $$\approx 1.24$$, KL ngược $$\approx 0.58$$.
-- Trải rộng: KL xuôi $$\approx 0.42$$, KL ngược $$\approx 0.90$$.
+KL xuôi ưa $$q$$ trải rộng, còn KL ngược ưa phân phối bám vào một mode duy nhất. Trong mỗi tổng, một số hạng giải thích phần lớn điều này:
 
-KL xuôi ưa $$q$$ trải rộng (nó phủ cả hai mode, với cái giá là có xác suất rơi vào khoảng trống); KL ngược lại ưa phân phối bám vào một mode duy nhất. Hình 1c cho thấy cùng sự tương phản này với một Gaussian khớp trên dữ liệu thật có hai cụm.
+- **KL xuôi phạt việc bỏ sót một mode.** Phân phối $$q$$ bám vào A chỉ cho C 0.02, nhưng C xảy ra 49% số lần. Riêng số hạng đó đã là $$0.49 \ln \frac{0.49}{0.02} \approx 1.57$$.
+- **KL ngược gần như không để ý một mode bị bỏ sót.** Nó lấy trọng số của C theo $$q$$, ở đó chỉ bằng 0.02, nên số hạng này là $$0.02 \ln \frac{0.02}{0.49} \approx -0.06$$.
+- **KL ngược phạt việc đặt xác suất vào khoảng trống.** Phân phối $$q$$ trải rộng đặt 0.4 vào B, nơi $$p$$ chỉ có 0.02. Số hạng đó là $$0.4 \ln \frac{0.4}{0.02} \approx 1.20$$.
+- **KL xuôi gần như không để ý xác suất nằm trong khoảng trống.** Nó lấy trọng số của B theo $$p$$, nên số hạng này là $$0.02 \ln \frac{0.02}{0.4} \approx -0.06$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.49,0.02,0.49],"q":[0.96,0.02,0.02],"unit":"nats"}'></div>
 <figcaption>Thử xem: p có hai mode (A và C). q đang hiển thị bám vào A: KL(p ‖ q) ≈ 1.24 nat nhưng KL(q ‖ p) ≈ 0.58. Kéo q về (0.3, 0.4, 0.3) thì thứ tự đảo ngược: KL xuôi ≈ 0.42, KL ngược ≈ 0.90.</figcaption>
 </figure>
+
+**Trường hợp tổng quát:**
+
+- **KL xuôi (forward KL), $$\mathrm{KL}(p \,\Vert\, q) = \mathbb{E}_{p}[\log p/q]$$**, lấy trung bình theo *dữ liệu*. Ở bất kỳ chỗ nào $$p$$ có xác suất mà $$q$$ lại nhỏ, $$\log(p/q)$$ sẽ lớn. Vì vậy $$q$$ buộc phải phủ mọi thứ mà $$p$$ có thể sinh ra ("phủ khối xác suất", mass-covering), kể cả khi phải đặt xác suất vào khoảng giữa.
+- **KL ngược (reverse KL), $$\mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q}[\log q/p]$$**, lấy trung bình theo *mô hình*. Chỉ những chỗ $$q$$ đặt xác suất mới bị kiểm tra; bỏ qua một phần của $$p$$ thì tốn ít, nhưng đặt xác suất vào chỗ $$p$$ rất nhỏ thì bị phạt. Vì vậy $$q$$ có xu hướng bám chặt vào một mode ("tìm mode", mode-seeking).
+
+Hình 1c cho thấy cùng sự tương phản này với một Gaussian khớp trên dữ liệu thật có hai cụm.
+
+**Mỗi chiều được dùng ở đâu.** Ước lượng hợp lý cực đại cực tiểu hóa KL xuôi. Variational inference (suy luận biến phân), phương pháp thay một phân phối quá khó tính bằng một $$q$$ đơn giản hơn, dùng KL ngược, và VAE cũng vậy ([[Autoencoders and VAEs]]). Lý do mang tính thực tế: kỳ vọng theo $$q$$ là thứ ta lấy mẫu được. Số hạng phạt KL trong RLHF, tức việc huấn luyện mô hình ngôn ngữ theo sở thích của con người, là $$\mathrm{KL}(\pi \,\Vert\, \pi_{\text{ref}})$$. Ở đây $$\pi$$ là mô hình đang được huấn luyện và $$\pi_{\text{ref}}$$ là mô hình ban đầu của nó, nên trung bình này cũng được lấy theo chính mô hình đang được huấn luyện.
 
 ## Cross-entropy và KL trong cả notebook {#cross-entropy-and-kl-across-the-book}
 

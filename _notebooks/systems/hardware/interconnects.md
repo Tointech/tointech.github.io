@@ -11,7 +11,16 @@ aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
 {: .nb-path}
 
 ## What the wires carry
-A single GPU reads its own memory at 0.8–3.35 TB/s on the cards used in this note, and at 8 TB/s or more on the newest ones ([[Comparing GPUs]]). Everything that leaves the GPU goes over a much slower link. Which traffic, and how much?
+A single GPU reads its own memory at 0.8–3.35 TB/s on the cards used in this note, and at 8 TB/s or more on the newest ones ([[Comparing GPUs]]). Everything that leaves the GPU goes over a much slower link.
+
+Much of this traffic consists of **collective operations**, in which all GPUs of a job take part. [[Collective Communication]] explains how they work; here it is enough to know what they do:
+
+- **All-reduce**: add up one tensor over all GPUs and give every GPU the sum.
+- **All-gather**: each GPU holds one piece, and afterwards every GPU has all the pieces.
+- **Reduce-scatter**: add up over all GPUs, but leave each GPU with only one piece of the sum.
+- **All-to-all**: every GPU sends a different piece to every other GPU.
+
+Which traffic is there, and how much?
 
 - **Input batches**, from CPU memory to the GPU, every step. Small: a batch of 256 images of 224 × 224 × 3 in fp32 is 154 MB.
 - **Gradients** in [[Data Parallelism|data-parallel]] training: one all-reduce of all gradients per step, about $$2N$$ bytes sent per GPU for $$N$$ bytes of gradients ([[Collective Communication]]). For a 7B model in bf16, $$N = 14$$ GB.
@@ -223,13 +232,13 @@ To measure a link instead of guessing, NVIDIA's `nccl-tests` time a collective o
 It reports two bandwidths. *algbw* is message size divided by time. *busbw* multiplies algbw by $$2(p-1)/p$$ for an all-reduce, which is exactly the ring's bytes-per-GPU factor, so busbw is the per-link bandwidth actually achieved and can be compared directly with the ladder above.
 
 ## All-reducing 7B gradients on four kinds of machine
-How long does one all-reduce of a 7B model's bf16 gradients take ($$N = 14$$ GB), and does it matter? Use the ring all-reduce, in which every GPU sends
+How long does one all-reduce of a 7B model's bf16 gradients take ($$N = 14$$ GB), and does it matter? Use the ring all-reduce. The $$p$$ GPUs pass data around a circle, and the gradients are cut into $$p$$ pieces of size $$N/p$$. The pieces go around twice: once to be added up, and once to hand out the finished sums. In each round every GPU sends $$p - 1$$ pieces, so in total it sends
 
 $$
 2 \, \frac{p - 1}{p} \, N
 $$
 
-bytes over its slowest link ([[Collective Communication#Counting the bytes|derived here]]). The time is that divided by the link's per-direction bandwidth $$\beta$$; we ignore the latency term, which is small for 14 GB.
+bytes ([[Collective Communication#Counting the bytes|derived here]]). The slowest link on the circle sets the pace. The time is therefore the number of bytes divided by that link's per-direction bandwidth $$\beta$$; we ignore the latency term, which is small for 14 GB.
 
 **Two GPUs over PCIe 4.0** ($$p = 2$$, $$\beta \approx 32$$ GB/s): each GPU sends $$2 \cdot \tfrac{1}{2} \cdot 14 = 14$$ GB, so
 
@@ -243,7 +252,13 @@ $$
 
 **Eight A100s with NVLink and NVSwitch** ($$p = 8$$, $$\beta \approx 300$$ GB/s): $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB, $$24.5 / 300 \approx 82$$ ms.
 
-**Two servers of 8 A100s over 200 Gb/s InfiniBand**, one NIC per GPU ($$\beta \approx 25$$ GB/s between servers). A flat ring through the network would cost $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. NCCL gets the effect of a hierarchical all-reduce: reduce-scatter inside each server over NVLink ($$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms), all-reduce the remaining 1.75 GB chunk per GPU between the two servers ($$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms, the eight NICs working in parallel), then all-gather inside each server (another 41 ms): about 150 ms.
+**Two servers of 8 A100s over 200 Gb/s InfiniBand**, one NIC per GPU ($$\beta \approx 25$$ GB/s between servers). A flat ring through all 16 GPUs would run at the speed of the network and cost $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. NCCL gets the effect of a hierarchical all-reduce, which sends less over the network:
+
+1. **Inside each server**, a reduce-scatter over NVLink adds up the gradients of the eight GPUs and leaves each GPU with one eighth of the sum, $$14/8 = 1.75$$ GB. This takes $$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms.
+2. **Between the servers**, each GPU all-reduces its 1.75 GB with its partner in the other server. The eight NICs work in parallel, so this takes $$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms.
+3. **Inside each server**, an all-gather over NVLink gives every GPU all eight finished pieces. This takes another 41 ms.
+
+Together that is about 150 ms, about seven times faster than the flat ring.
 
 Now compare with compute. With 16K tokens per GPU per step, a step costs $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOPs per GPU, about 5.5 s on an A100 and 11 s on an A6000 at 40% MFU. So:
 

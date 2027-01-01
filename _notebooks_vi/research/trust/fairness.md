@@ -89,13 +89,29 @@ ProPublica kết luận điểm số này thiên lệch. Trong số những ngư
 
 ## Vì sao không thể có tất cả {#why-you-cannot-have-everything}
 
-Liệu một điểm số tốt hơn có làm hài lòng cả hai bên? Nói chung là không, và chỉ cần đếm là thấy lý do. Gọi $$\pi$$ là **tỉ lệ nền (base rate)**: tỉ lệ người có $$Y = 1$$ trong một nhóm. Cứ mỗi ca dương tính thật thì có $$(1 - \mathrm{PPV})/\mathrm{PPV}$$ ca dương tính giả. Chia số ca dương tính giả cho số người có $$Y = 0$$, ta được
+Liệu một điểm số tốt hơn có làm hài lòng cả hai bên? Nói chung là không, và chỉ cần đếm là thấy lý do.
+
+Lấy hai nhóm, mỗi nhóm 100 người. Ở nhóm A, 60 người có $$Y = 1$$; ở nhóm B chỉ có 20 người. Tỉ lệ này gọi là **tỉ lệ nền (base rate)**. Giả sử một mô hình tốt như nhau với cả hai nhóm theo hai thước đo: nó tìm ra 75% số người có $$Y = 1$$ (tỉ lệ dương tính thật, TPR), và 75% quyết định dương tính của nó là đúng (precision, PPV). Ta đếm số người:
+
+| | Nhóm A | Nhóm B |
+|---|---|---|
+| Người có $$Y = 1$$ | 60 | 20 |
+| Dương tính thật: 75% số đó | 45 | 15 |
+| Dương tính giả: cứ ba ca thật có một ca giả | 15 | 5 |
+| Người có $$Y = 0$$ | 40 | 80 |
+| **Tỉ lệ dương tính giả** (FPR) | 15 trên 40 = 37.5% | 5 trên 80 = 6.25% |
+
+Hàng thứ ba suy ra từ precision: nếu 75% quyết định dương tính là đúng, thì cứ ba quyết định đúng có một quyết định sai. Nhóm A có nhiều ca dương tính thật hơn nên cũng có nhiều ca giả hơn, mà lại có ít người $$Y = 0$$ hơn để chia các ca giả đó. Tỉ lệ dương tính giả của nhóm A cao gấp sáu lần, dù mô hình có precision như nhau ở hai nhóm và tìm ra cùng một tỉ lệ người ở mỗi nhóm.
+
+Cách đếm này dùng được với mọi con số. Gọi $$\pi$$ là tỉ lệ nền. Cứ mỗi ca dương tính thật thì có $$(1 - \mathrm{PPV})/\mathrm{PPV}$$ ca dương tính giả, trong ví dụ là $$0.25/0.75 = 1/3$$. Chia số ca dương tính giả cho số người có $$Y = 0$$, ta được
 
 $$
 \mathrm{FPR} = \frac{\pi}{1 - \pi} \cdot \frac{1 - \mathrm{PPV}}{\mathrm{PPV}} \cdot \mathrm{TPR} .
 $$
 
-Công thức này đúng với mọi nhóm và mọi bộ phân loại (Chouldechova, 2017). Trong dữ liệu của ProPublica, 51.4% bị cáo da đen và 39.4% bị cáo da trắng bị bắt lại, nên $$\pi/(1-\pi)$$ là 1.059 ở nhóm này và 0.649 ở nhóm kia. Giả sử có người làm ra một điểm số mới có *cùng* precision (63.0%) và *cùng* tỉ lệ dương tính thật (72.0%) ở cả hai nhóm. Khi đó công thức buộc
+Công thức này đúng với mọi nhóm và mọi bộ phân loại (Chouldechova, 2017). Nếu hai nhóm có cùng PPV và cùng TPR nhưng tỉ lệ nền khác nhau, thì chỉ thừa số đầu tiên khác, và vì thế tỉ lệ dương tính giả khác nhau.
+
+Giờ hãy xét trường hợp thật. Trong dữ liệu của ProPublica, 51.4% bị cáo da đen và 39.4% bị cáo da trắng bị bắt lại, nên $$\pi/(1-\pi)$$ là 1.059 ở nhóm này và 0.649 ở nhóm kia. Giả sử có người làm ra một điểm số mới có *cùng* precision (63.0%) và *cùng* tỉ lệ dương tính thật (72.0%) ở cả hai nhóm. Khi đó công thức buộc
 
 $$
 \mathrm{FPR}_{\text{Black}} = 1.059 \times 0.588 \times 0.720 \approx 0.448, \qquad
@@ -146,7 +162,18 @@ Với các phương pháp bảo vệ nhóm kém nhất, bức tranh cũng tươn
 
 ## Nhóm nhỏ dễ đánh lừa bạn {#small-groups-fool-you}
 
-Những nhóm bạn lo nhất thường cũng là những nhóm nhỏ nhất, nên số liệu của chúng nhiễu nhất. Tỉ lệ dương tính thật chỉ được tính trên các ca dương tính. Với tỉ lệ thật là 0.8 và $$n$$ ca dương tính, khoảng tin cậy 95% vào khoảng $$\pm 1.96\sqrt{0.8 \times 0.2 / n}$$: ±11 điểm phần trăm với 50 ca, ±2.5 điểm với 1,000 ca. Để phát hiện chắc chắn một chênh lệch 5 điểm (lực kiểm định 80%), bạn cần khoảng 1,000 ca dương tính *ở mỗi nhóm*. Nếu cứ mười người mới có một ca dương tính, đó là 10,000 người mỗi nhóm.
+Những nhóm bạn lo nhất thường cũng là những nhóm nhỏ nhất, nên số liệu của chúng nhiễu nhất. Tỉ lệ dương tính thật chỉ được tính trên các ca dương tính, mà một nhóm nhỏ có thể chỉ có vài chục ca như vậy.
+
+Nhiễu lớn đến đâu? Giả sử tỉ lệ thật là 0.8. Với $$n$$ ca dương tính, trong 95% trường hợp tỉ lệ đo được chỉ lệch khỏi nó trong khoảng $$\pm 1.96\sqrt{0.8 \times 0.2 / n}$$:
+
+| Số ca dương tính $$n$$ | Sai số của tỉ lệ đo được (khoảng 95%) |
+|---|---|
+| 50 | ±11 điểm phần trăm |
+| 1,000 | ±2.5 điểm phần trăm |
+
+Vậy với 50 ca dương tính, một mô hình thật sự tìm ra 80% có thể cho kết quả 70% hoặc 90% chỉ vì may rủi.
+
+So sánh hai nhóm cần nhiều dữ liệu hơn, vì cả hai tỉ lệ đều nhiễu. Để phát hiện một chênh lệch 5 điểm trong bốn trên năm lần thử (lực kiểm định 80%), bạn cần khoảng 1,000 ca dương tính *ở mỗi nhóm*. Nếu cứ mười người mới có một ca dương tính, đó là 10,000 người mỗi nhóm.
 
 Còn một cái bẫy thứ hai. Nếu bạn kiểm tra nhiều nhóm rồi báo cáo nhóm kém nhất, chỉ riêng ngẫu nhiên cũng cho bạn một nhóm kém. Hình 3 là một mô hình *tốt như nhau* với mọi nhóm. Với 20 nhóm, mỗi nhóm 50 ca dương tính, nhóm kém nhất được kỳ vọng có tỉ lệ dương tính thật đo được là 0.69 thay vì 0.80.
 

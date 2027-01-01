@@ -209,19 +209,30 @@ Sai số chuẩn luôn cho thanh ngắn nhất. Vì thế nó được ưa chu�
 
 ### Đừng kết luận từ chỗ chồng lấn {#do-not-judge-by-overlap}
 
-Ta rất dễ nói "hai thanh chồng lên nhau, vậy là không khác gì". Điều đó sai. Với hai trung bình độc lập có cùng sai số chuẩn $$s$$, hiệu của chúng có sai số chuẩn $$\sqrt 2\, s$$. Nếu hai khoảng 95% vừa chạm nhau, hai trung bình cách nhau $$2 \times 1.96\, s = 3.92\, s$$, tức $$3.92 / \sqrt 2 = 2.77$$ lần sai số chuẩn của hiệu: $$p \approx 0.006$$ khi có nhiều lần chạy, thấp hơn 0.05 rất nhiều. Vậy hai khoảng có thể chồng lên nhau một chút mà khác biệt vẫn rõ ràng.
+Ta rất dễ nói "hai thanh chồng lên nhau, vậy là không khác gì". Điều đó sai. Lấy hai trung bình độc lập, tính từ nhiều lần chạy, mỗi trung bình có sai số chuẩn 0.2, và hai khoảng 95% vừa chạm nhau:
+
+1. Mỗi khoảng kéo dài $$1.96 \times 0.2 = 0.392$$ về mỗi phía của trung bình. Hai khoảng chạm nhau, nên hai trung bình cách nhau $$2 \times 0.392 = 0.784$$.
+2. Hiệu của hai trung bình có sai số chuẩn riêng. Phương sai của các giá trị độc lập thì cộng lại, nên sai số chuẩn đó là $$\sqrt{0.2^2 + 0.2^2} = \sqrt 2 \times 0.2 = 0.283$$. Số này nhỏ hơn $$0.2 + 0.2 = 0.4$$, con số mà ta ngầm dùng khi so hai thanh bằng mắt.
+3. Vậy khoảng cách bằng $$0.784 / 0.283 = 2.77$$ lần sai số chuẩn của hiệu, tức $$p \approx 0.006$$, thấp hơn 0.05 rất nhiều.
+
+Kết quả này đúng với mọi sai số chuẩn, miễn là hai trung bình có cùng sai số chuẩn. Vậy hai khoảng có thể chồng lên nhau một chút mà khác biệt vẫn rõ ràng.
 
 Cách tốt hơn là vẽ thẳng hiệu số. Trong Hình 2, khoảng của A và của "ours" chồng lên nhau. Nhưng hai phương pháp dùng chung năm seed, và các hiệu là 0.9, 1.3, 0.4, 0.5 và 0.9, trung bình 0.8, khoảng tin cậy 95% từ 0.35 đến 1.25. Khoảng này không chứa số 0. [[Experiments and Statistics]] giải thích vì sao ghép cặp có ích, và nên làm gì khi có nhiều tác vụ hoặc ít lần chạy.
 
 ## Làm mượt đường cong huấn luyện {#smoothing-learning-curves}
 
-Đường cong huấn luyện thô rất nhiễu, nên các công cụ thường vẽ **trung bình trượt hàm mũ** (exponential moving average, EMA). Chẳng hạn, TensorBoard giữ một giá trị chạy
+Đường cong huấn luyện thô rất nhiễu, nên các công cụ thường vẽ **trung bình trượt hàm mũ** (exponential moving average, EMA). Ở mỗi bước, giá trị đã làm mượt $$s_t$$ là hỗn hợp của giá trị đã làm mượt trước đó $$s_{t-1}$$ và giá trị thô mới $$y_t$$. Số $$\beta$$, nằm giữa 0 và 1, cho biết giữ lại bao nhiêu phần của giá trị cũ:
 
 $$
 s_t = \beta\, s_{t-1} + (1 - \beta)\, y_t
 $$
 
-rồi chia cho $$1 - \beta^t$$ để sửa đoạn đầu. Thanh trượt trên giao diện chính là $$\beta$$. Hai điều sau cho biết cái giá phải trả. Nếu nhiễu ở các bước độc lập với nhau, độ lệch chuẩn của nó được nhân với $$\sqrt{(1-\beta)/(1+\beta)}$$. Và đường đã làm mượt chạy sau một xu hướng đều $$\beta / (1 - \beta)$$ bước:
+Ví dụ, cho $$\beta = 0.9$$ và loss đã làm mượt đang là 2.0. Nếu loss thô tiếp theo nhảy lên 3.0, loss đã làm mượt chỉ nhích lên $$0.9 \times 2.0 + 0.1 \times 3.0 = 2.1$$. Trong TensorBoard, thanh trượt làm mượt chính là $$\beta$$. TensorBoard bắt đầu từ $$s_0 = 0$$, khiến các giá trị đầu quá nhỏ, rồi chia cho $$1 - \beta^t$$ để sửa lại.
+
+$$\beta$$ càng lớn thì đường cong càng êm, nhưng phải trả giá. Hai điều sau mô tả cả hai mặt:
+
+- Nếu nhiễu ở các bước độc lập với nhau, độ lệch chuẩn của nó được nhân với $$\sqrt{(1-\beta)/(1+\beta)}$$.
+- Đường đã làm mượt chạy sau một xu hướng đều $$\beta / (1 - \beta)$$ bước.
 
 | $$\beta$$ | nhiễu còn lại | độ trễ |
 |---|---|---|

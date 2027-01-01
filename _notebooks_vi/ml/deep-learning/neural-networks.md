@@ -35,7 +35,14 @@ Mạng sâu hơn lặp lại cùng một dạng $$h^{(\ell)} = \phi(W^{(\ell)} h
 
 ## Giải XOR bằng một lớp ẩn {#solving-xor-with-one-hidden-layer}
 
-**Mô hình tuyến tính không làm được XOR.** Giả sử một hàm điểm tuyến tính $$s = w_1 x_1 + w_2 x_2 + b$$ tách được XOR với ngưỡng $$\tfrac12$$: ta cần $$s(1,0) > \tfrac12$$ và $$s(0,1) > \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b > 1$$; và cần $$s(0,0) < \tfrac12$$ và $$s(1,1) < \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b < 1$$. Mâu thuẫn.
+XOR của hai bit bằng 1 khi đúng một trong hai bit bằng 1, và bằng 0 trong các trường hợp còn lại. Vậy đầu ra phải là 1 với các đầu vào (0, 1) và (1, 0), và là 0 với (0, 0) và (1, 1).
+
+**Mô hình tuyến tính không làm được XOR.** Giả sử một hàm điểm tuyến tính $$s = w_1 x_1 + w_2 x_2 + b$$ làm được việc này, trả lời 1 mỗi khi $$s > \tfrac12$$.
+
+1. Hai đầu vào có XOR = 1 cần $$w_1 + b > \tfrac12$$ và $$w_2 + b > \tfrac12$$. Cộng hai điều kiện lại được $$w_1 + w_2 + 2b > 1$$.
+2. Hai đầu vào có XOR = 0 cần $$b < \tfrac12$$ và $$w_1 + w_2 + b < \tfrac12$$. Cộng hai điều kiện lại được $$w_1 + w_2 + 2b < 1$$.
+
+Cùng một số sẽ phải vừa lớn hơn 1 vừa nhỏ hơn 1, nên không có bộ trọng số nào như vậy.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 244" width="520" role="img" aria-label="Một mạng hai lớp gồm hai đầu vào, hai nơ-ron ẩn ReLU và một đầu ra, trọng số ghi trên các cạnh, tính được XOR">
@@ -96,7 +103,16 @@ Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô h�
 
 *Định lý xấp xỉ vạn năng* (universal approximation theorem) nói rằng một lớp ẩn với đủ nhiều nơ-ron có thể xấp xỉ mọi hàm liên tục trên một miền đóng và bị chặn với độ chính xác tùy ý. Định lý không nói gì về việc cần bao nhiêu nơ-ron, hay SGD có tìm ra được các trọng số đó hay không.
 
-Độ sâu quan trọng vì phép hợp hàm *nhân* số khúc lên, còn độ rộng chỉ *cộng* thêm. Với đầu vào vô hướng, một lớp ẩn gồm $$m$$ ReLU có nhiều nhất $$m$$ điểm gãy, tức nhiều nhất $$m + 1$$ khúc tuyến tính. Giờ hãy lấy hàm "lều" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, đi lên từ 0 đến 1 trên $$[0, \tfrac12]$$ rồi đi xuống trở lại trên $$[\tfrac12, 1]$$. Nó phủ $$[0, 1]$$ lên chính nó hai lần, nên đưa đầu ra của nó vào thêm một bản sao của $$g$$ sẽ làm số răng cưa tăng gấp đôi:
+Độ sâu quan trọng vì phép hợp hàm *nhân* số khúc lên, còn độ rộng chỉ *cộng* thêm.
+
+**Độ rộng thì cộng.** Với đầu vào vô hướng, mỗi ReLU góp một điểm gãy. Vì vậy một lớp ẩn gồm $$m$$ ReLU có nhiều nhất $$m$$ điểm gãy, tức nhiều nhất $$m + 1$$ khúc tuyến tính.
+
+**Độ sâu thì nhân.** Hãy lấy hàm "lều" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, gồm hai ReLU. Nó đi lên từ 0 đến 1 trên $$[0, \tfrac12]$$ rồi đi xuống lại 0 trên $$[\tfrac12, 1]$$. Giờ đưa đầu ra của nó vào một bản sao thứ hai của $$g$$:
+
+- Khi $$x$$ đi từ 0 đến $$\tfrac12$$, đầu ra của lều thứ nhất đi từ 0 đến 1, nên bản sao thứ hai vẽ trọn một cái lều.
+- Khi $$x$$ đi từ $$\tfrac12$$ đến 1, đầu ra của lều thứ nhất đi từ 1 về 0, nên bản sao thứ hai vẽ thêm trọn một cái lều nữa.
+
+Ví dụ, $$x = \tfrac14$$ và $$x = \tfrac34$$ đều cho $$g(x) = \tfrac12$$, rồi $$g(\tfrac12) = 1$$: hai đỉnh thay vì một. Cứ thêm một bản sao thì số đỉnh lại tăng gấp đôi:
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 190" width="560" role="img" aria-label="Hàm lều g và các hàm hợp g của g, g của g của g trên khoảng 0 đến 1, với 2, 4 và 8 khúc tuyến tính">
@@ -129,20 +145,26 @@ Lập luận đếm này mở rộng được cho các mạng tổng quát. Hìn
 
 ## Khởi tạo trọng số {#weight-initialization}
 
-Trước khi huấn luyện, trọng số là ngẫu nhiên. Độ lớn (thang đo) của chúng quyết định tín hiệu có đi qua được nhiều lớp mà không bị mất hay không. Với $$n$$ đầu vào cho mỗi đơn vị, trọng số ngẫu nhiên có phương sai $$\sigma^2$$ và ReLU, mỗi lớp nhân phương sai của tín hiệu $$z^{(\ell)}$$ với một hệ số cố định (chứng minh trong [[Initialization and Normalization]]):
+Trước khi huấn luyện, trọng số là ngẫu nhiên. Độ lớn (thang đo) của chúng quyết định tín hiệu có đi qua được nhiều lớp mà không bị mất hay không. Mỗi lớp nhân độ lớn của tín hiệu với một hệ số, và các hệ số này nhân dồn vào nhau. Qua 50 lớp, hệ số 0.9 mỗi lớp chỉ để lại 0.5% tín hiệu, còn hệ số 1.1 làm tín hiệu lớn lên 117 lần. Muốn tín hiệu giữ ổn định, hệ số phải bằng 1.
+
+Hệ số này phụ thuộc vào số đầu vào của mỗi đơn vị, $$n$$, và vào phương sai $$\sigma^2$$ của các trọng số ngẫu nhiên. Với ReLU, mỗi lớp nhân phương sai của tín hiệu $$z^{(\ell)}$$ (bình phương độ lớn điển hình của nó) như sau, chứng minh trong [[Initialization and Normalization]]:
 
 $$
 \mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
 $$
 
-Sau $$L$$ lớp, hệ số này là $$(n\sigma^2/2)^L$$: một cấp số nhân, nên bất cứ giá trị nào khác 1 cũng sẽ bùng nổ hoặc biến mất. Với độ rộng $$n = 512$$ và 50 lớp (đã kiểm tra bằng mô phỏng):
+Sau $$L$$ lớp, hệ số này là $$(n\sigma^2/2)^L$$, nên bất cứ giá trị nào khác 1 cũng sẽ bùng nổ hoặc biến mất. Với độ rộng $$n = 512$$ và 50 lớp (đã kiểm tra bằng mô phỏng):
 
 - $$\sigma^2 = 1/n$$: hệ số ½ mỗi lớp; bình phương trung bình của tín hiệu giảm xuống khoảng $$10^{-15}$$.
 - $$\sigma = 0.01$$ ("các số ngẫu nhiên nhỏ"): hệ số 0.026 mỗi lớp; đầu ra bằng 0 về mặt số học.
 - $$\sigma = 1$$: hệ số 256 mỗi lớp; các giá trị tràn số float32.
 - $$\sigma^2 = 2/n$$: hệ số đúng bằng 1; bình phương trung bình giữ gần giá trị ban đầu ở mọi độ sâu.
 
-Lựa chọn cuối cùng là **khởi tạo He (Kaiming)**, cách làm tiêu chuẩn cho các mạng ReLU. Áp dụng cùng lập luận đó theo chiều ngược (gradient đi qua $$W^\top$$, một tổng trên $$n_{\text{out}}$$ đầu ra) ta được điều kiện $$n_{\text{out}} \sigma^2 / 2 = 1$$ cho gradient. Khởi tạo *Glorot (Xavier)*, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, là cùng cách lập luận cho các hàm kích hoạt kiểu tanh (không có hệ số ½), dung hòa giữa điều kiện của forward pass và backward pass. Khởi tạo tốt chỉ lo được lúc bắt đầu huấn luyện. Các [[Initialization and Normalization|lớp chuẩn hóa]] giữ cho activation có thang đo hợp lý suốt quá trình, [[Residual Connections|kết nối tắt]] cho gradient một đường đi thẳng về các lớp đầu, còn [[Backpropagation]] cho thấy cùng hiệu ứng cấp số nhân đó trên gradient.
+Lựa chọn cuối cùng là **khởi tạo He (Kaiming)**, cách làm tiêu chuẩn cho các mạng ReLU.
+
+**Cùng vấn đề đó theo chiều ngược lại.** Để huấn luyện mạng, gradient đi từ đầu ra ngược về lớp đầu tiên, và cũng bị nhân với một hệ số ở mỗi lớp ([[Backpropagation]] giải thích cách làm). Khi đi ngược, số đầu ra $$n_{\text{out}}$$ thay chỗ cho số đầu vào, nên gradient cần $$n_{\text{out}} \sigma^2 / 2 = 1$$. Khởi tạo *Glorot (Xavier)*, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, là cách dung hòa giữa điều kiện chiều xuôi và điều kiện chiều ngược cho các hàm kích hoạt kiểu tanh, vốn không có hệ số ½.
+
+Khởi tạo tốt chỉ lo được lúc bắt đầu huấn luyện. Hai bài sau bổ sung phần còn lại: các [[Initialization and Normalization|lớp chuẩn hóa]] giữ cho activation có thang đo hợp lý suốt quá trình, và [[Residual Connections|kết nối tắt]] cho gradient một đường đi thẳng về các lớp đầu.
 
 ## Huấn luyện, và mạng lớn đến đâu {#training-it-and-how-big-it-gets}
 

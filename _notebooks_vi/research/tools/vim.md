@@ -239,7 +239,7 @@ Lần lượt: thay chữ "old" đầu tiên trên dòng hiện tại; thay mọ
 
 Dạng `/gc` là thói quen an toàn khi sửa code: nó cho bạn xem từng chỗ khớp trong ngữ cảnh trước khi thay, nhờ vậy `lr` bên trong `clr_scheduler` được giữ nguyên. Nếu bạn chọn các dòng trong chế độ Visual trước rồi mới nhấn `:`, Vim sẽ tự điền phạm vi `:'<,'>`, nên lệnh thay thế chỉ áp dụng cho vùng chọn. Sau khi tìm kiếm, `:noh` tắt phần tô sáng các chỗ khớp.
 
-Mẫu tìm kiếm là biểu thức chính quy (regular expression) theo kiểu riêng của Vim: `.` `*` `^` `$` hoạt động như bình thường, nhưng `+`, `?` và dấu ngoặc nhóm cần thêm dấu gạch chéo ngược. Mở đầu mẫu bằng `\v` ("very magic") sẽ làm nó hoạt động giống regex mở rộng mà bạn đã biết từ `grep -E`.
+Mẫu tìm kiếm là biểu thức chính quy (regular expression) theo kiểu riêng của Vim: `.` `*` `^` `$` hoạt động như bình thường, nhưng `+`, `?`, `|` và dấu ngoặc nhóm cần thêm dấu gạch chéo ngược. Mở đầu mẫu bằng `\v` ("very magic") sẽ làm nó hoạt động giống regex mở rộng mà bạn đã biết từ `grep -E`. Ví dụ, `/\(train\|val\)_loss` và `/\v(train|val)_loss` đều tìm ra `train_loss` và `val_loss`.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"cwd":"/home/alice/projects/vit","tasks":[{"prompt":"Mở config.yaml bằng vim.","hint":"vim config.yaml (vi config.yaml cũng được)","check":{"type":"editor_open","path":"/home/alice/projects/vit/config.yaml"}},{"prompt":"Đổi lr từ 3e-4 thành 1e-4, rồi lưu bằng :w (vẫn ở lại trong trình soạn thảo).","hint":"/3e rồi Enter đưa con trỏ tới chữ số 3 của 3e-4; r1 thay nó bằng số 1. Sau đó gõ :w và nhấn Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"3e-4"}]},{"prompt":"Xóa dòng debug: true bằng dd rồi lưu.","hint":"G nhảy tới dòng cuối (debug: true), dd xóa dòng đó, rồi :w và Enter.","check":[{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"debug"},{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"}]},{"prompt":"Sửa một chỗ bất kỳ (x xóa một ký tự), thử :q, rồi thoát mà không lưu.","hint":"x, rồi :q và Enter: Vim từ chối với lỗi E37 vì buffer đã thay đổi. :q! và Enter sẽ thoát và bỏ thay đổi đó.","check":[{"type":"editor_closed"},{"type":"vim_ex","regex":"^q!$"}]},{"prompt":"Mở lại config.yaml, đổi tên batch_size thành bs bằng :%s, rồi lưu và thoát.","hint":"vim config.yaml, rồi :%s/batch_size/bs/g và Enter, sau đó :wq và Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"bs: 128"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"batch_size"},{"type":"editor_closed"}]},{"prompt":"Quay lại shell, in file ra để kiểm tra cả ba chỗ đã sửa.","hint":"cat config.yaml","check":[{"type":"command_matches","regex":"^\\s*cat\\s+.*config\\.yaml"},{"type":"output_contains","text":"lr: 1e-4"},{"type":"output_contains","text":"bs: 128"},{"type":"output_not_contains","text":"debug"}]}]}'></div>
@@ -294,7 +294,20 @@ Sửa một file thuộc về root như `/etc/hosts`: thay vì chạy cả trìn
 
 ## Ghi một macro {#recording-a-macro}
 
-Khi cùng một thao tác sửa phải làm trên nhiều dòng và `.` không đủ (vì thao tác có nhiều bước), hãy ghi nó lại. `qa` bắt đầu ghi vào register `a` (dòng trạng thái hiện `recording @a`), bạn thực hiện thao tác một lần, rồi `q` để dừng. `@a` phát lại nó, `@@` phát lại macro vừa dùng, còn `10@a` phát lại mười lần. Mẹo là kết thúc lần ghi bằng việc di chuyển tới chỗ cần sửa tiếp theo (ví dụ `j0`), để mỗi lần phát lại sẽ chuẩn bị sẵn cho lần sau.
+Khi cùng một thao tác sửa phải làm trên nhiều dòng và `.` không đủ (vì thao tác có nhiều bước), hãy ghi nó lại. `qa` bắt đầu ghi vào register `a` (dòng trạng thái hiện `recording @a`), bạn thực hiện thao tác một lần, rồi `q` để dừng. `@a` phát lại nó, `@@` phát lại macro vừa dùng, còn `10@a` phát lại mười lần.
+
+Ví dụ, một file liệt kê mỗi dòng một cái tên, và bạn muốn biến mỗi dòng, chẳng hạn `batch_size`, thành một phần tử của list Python, `"batch_size",`. Đặt con trỏ ở dòng đầu rồi gõ:
+
+```text
+qa         start recording into register a
+I"         insert a quote at the start of the line, then press Esc
+A",        append a quote and a comma at the end, then press Esc
+j0         move to the start of the next line
+q          stop recording
+10@a       do the same on the next ten lines
+```
+
+Lần lượt: bắt đầu ghi vào register `a`; chèn dấu nháy ở đầu dòng rồi nhấn `Esc`; thêm dấu nháy và dấu phẩy ở cuối dòng rồi nhấn `Esc`; xuống đầu dòng tiếp theo; dừng ghi; làm y như vậy cho mười dòng tiếp theo. Bước `j0` rất quan trọng: nó kết thúc lần ghi ở đúng chỗ cần sửa tiếp theo, để mỗi lần phát lại chuẩn bị sẵn cho lần sau.
 
 Nếu bạn thấy `recording` ở dòng trạng thái mà không hề định ghi, tức là bạn đã lỡ nhấn `q`: nhấn `q` lần nữa để dừng. Tương tự, `q:` mở một "command-line window" liệt kê các lệnh cũ; `:q` để đóng nó.
 

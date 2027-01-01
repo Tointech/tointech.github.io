@@ -1,7 +1,7 @@
 ---
 title: Data Loading and Storage
 subtitle: "Nạp và lưu trữ dữ liệu huấn luyện"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [scaling, data, pytorch]
 aliases: [Input Pipeline, Data Stall, WebDataset, Shuffle Buffer]
@@ -102,13 +102,24 @@ Tập dữ liệu chỉ lớn hơn bộ nhớ một chút cũng được lợi �
 
 ## Vì sao hàng triệu file nhỏ lại chậm {#why-millions-of-small-files-are-slow}
 
-Mỗi lần đọc tốn hai khoản: một khoảng chờ cố định trước khi byte đầu tiên đến (**độ trễ**, latency, $$L$$), rồi đến việc truyền dữ liệu với **băng thông** $$B$$. Đọc $$s$$ byte mất
+Mỗi lần đọc tốn hai khoản. Trước hết là một khoảng chờ cố định trước khi byte đầu tiên đến, gọi là **độ trễ** (latency). Sau đó các byte được truyền với tốc độ gọi là **băng thông**. File nhỏ hay file lớn đều phải chờ như nhau, nên với file nhỏ, gần như toàn bộ thời gian là thời gian chờ.
+
+Lấy một hệ thống file phải chờ 11 ms cho mỗi file và có băng thông 1100 MB/s, hai giá trị khớp với Hình 2:
+
+| kích thước file | chờ | truyền | tốc độ thực nhận |
+|---|---|---|---|
+| 10 KB | 11 ms | 0.01 ms | 0.9 MB/s |
+| 1 MB | 11 ms | 0.9 ms | 84 MB/s |
+| 12 MB | 11 ms | 10.9 ms | 548 MB/s |
+| 1 GB | 11 ms | 909 ms | 1,087 MB/s |
+
+Viết bằng ký hiệu, với độ trễ $$L$$ và băng thông $$B$$, đọc $$s$$ byte mất
 
 $$
 t(s) = L + \frac{s}{B}, \qquad \text{speed} = \frac{s}{t(s)} = \frac{s}{L + s/B}.
 $$
 
-Với file lớn, số hạng thứ hai chiếm phần chính và bạn đạt được băng thông như quảng cáo. Với file nhỏ, số hạng thứ nhất chiếm phần chính, và băng thông gần như không còn quan trọng. Hai số hạng bằng nhau tại $$s = L \times B$$, khi đó bạn được một nửa tốc độ tối đa.
+Với file lớn, số hạng thứ hai chiếm phần chính và bạn đạt được băng thông như quảng cáo. Với file nhỏ, số hạng thứ nhất chiếm phần chính, và băng thông gần như không còn quan trọng. Hai số hạng bằng nhau tại $$s = L \times B$$, khi đó bạn được một nửa tốc độ tối đa. Ở đây đó là $$0.011 \times 1100 \approx 12$$ MB, hàng thứ ba.
 
 Mở một file trên hệ thống file qua mạng rất tốn kém, vì máy của bạn phải hỏi một **metadata server** (máy chủ quản lý thông tin về file) xem file nằm ở đâu và bạn có quyền đọc không, có khi phải hỏi một lần cho mỗi thư mục trong đường dẫn, rồi mới lấy các byte từ một máy chủ khác. Hình 2 cho thấy hậu quả trên cụm máy của một trường đại học.
 
@@ -215,7 +226,11 @@ Hãy đặt bộ đệm *trước* khâu giải mã. Năm nghìn ảnh JPEG chi�
 
 Kiểu tăng thứ hai trông giống rò rỉ bộ nhớ. Nếu đối tượng dataset giữ một list Python gồm một triệu tên file, mỗi worker dần dần sẽ có một bản sao riêng, vì Python ghi một bộ đếm tham chiếu ngay cạnh mỗi đối tượng mà nó đọc, và việc ghi đó buộc hệ thống phải sao chép vùng nhớ. Cách sửa là giữ những danh sách như vậy trong một mảng duy nhất. `torch.Tensor` là lựa chọn an toàn nhất: nó được đặt trong bộ nhớ dùng chung và chỉ lưu một lần, dù worker được khởi động theo cách nào (Wu, 2022).
 
-**Số ngẫu nhiên có thể bị lặp.** PyTorch hiện nay cho mỗi worker một seed khác nhau cho `torch`, `random` và bộ sinh số toàn cục của NumPy. Nhưng nó không thể đặt lại seed cho bộ sinh số do bạn tự tạo. Viết `self.rng = np.random.default_rng(0)` trong `__init__` của dataset thì worker nào cũng nhận một bản sao y hệt: chúng tôi đã thử với bốn worker, và cả bốn cho ra cùng những số "ngẫu nhiên" như nhau, rồi lặp lại đúng như thế ở epoch sau, vì mặc định các worker khởi động lại ở mỗi epoch. Khi đó dữ liệu tăng cường kém đa dạng hơn bạn nghĩ, mà không có lỗi nào được báo. Hãy tạo bộ sinh số bên trong worker, với seed lấy từ `torch.initial_seed()`, hoặc tạo riêng cho từng mẫu, từ một seed và chỉ số của mẫu.
+**Số ngẫu nhiên có thể bị lặp.** Tăng cường dữ liệu ngẫu nhiên cần một bộ sinh số ngẫu nhiên, và mỗi worker nên có một bộ khác nhau. PyTorch hiện nay lo việc này cho `torch`, `random` và bộ sinh số toàn cục của NumPy: mỗi worker nhận một seed khác nhau. Nhưng nó không thể đặt lại seed cho bộ sinh số do bạn tự tạo.
+
+Giả sử bạn viết `self.rng = np.random.default_rng(0)` trong `__init__` của dataset. Khi đó worker nào cũng nhận một bản sao y hệt. Chúng tôi đã thử với bốn worker, và cả bốn cho ra cùng những số "ngẫu nhiên" như nhau. Epoch sau lại lặp đúng những số đó, vì mặc định các worker khởi động lại ở mỗi epoch. Khi đó dữ liệu tăng cường kém đa dạng hơn bạn nghĩ, mà không có lỗi nào được báo.
+
+Cách sửa là tạo bộ sinh số bên trong worker, với seed lấy từ `torch.initial_seed()`, hoặc tạo riêng cho từng mẫu, từ một seed và chỉ số của mẫu.
 
 Dataset đọc theo luồng (`IterableDataset`) lại lặp theo một kiểu khác: worker nào cũng chạy qua toàn bộ luồng, nên hai worker sẽ đưa ra mỗi mẫu hai lần, trừ khi mỗi worker chỉ lấy các shard của riêng mình. WebDataset và thư viện `datasets` của Hugging Face tự chia shard giữa các worker cho bạn; lớp bạn tự viết thì phải tự chia bằng `torch.utils.data.get_worker_info()`.
 

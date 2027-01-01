@@ -17,7 +17,15 @@ CPU giống một nhóm nhỏ những người thợ rất giỏi: mỗi core ch
 Điều đó rất hợp với mạng nơ-ron. Một lớp như $$y = Wx$$ là hàng triệu phép nhân-cộng độc lập, còn một hàm kích hoạt như [[Activation Functions|ReLU]] là cùng một hàm nhỏ áp lên từng phần tử. Việc của GPU là giữ cho tất cả những chiếc máy tính đó luôn bận. Phép tính thì dễ; phần khó là **đưa các con số tới chúng đủ nhanh**.
 
 ## Bên trong chip {#inside-the-chip}
-Một chip GPU là một lưới các **streaming multiprocessor (SM)**, dùng chung một cache L2 và một **bộ nhớ băng thông cao (high-bandwidth memory, HBM)** nằm ngoài chip. Số liệu xấp xỉ cho NVIDIA A100 80GB (SXM):
+Một chip GPU là một lưới các bộ xử lý nhỏ, gọi là **streaming multiprocessor (SM)**. Mỗi SM có riêng
+
+- các **core FP32**, những đơn vị thông thường để tính toán với số 32-bit;
+- các **Tensor Core**, nhân những ma trận nhỏ chỉ bằng một lệnh ([giải thích bên dưới](#tensor-cores));
+- **register** và **shared memory**, những chỗ chứa nhỏ và rất nhanh cho các số đang được dùng.
+
+Mọi SM dùng chung một **cache L2** trên chip và một **bộ nhớ băng thông cao (high-bandwidth memory, HBM)** nằm ngoài chip, lớn hơn và chậm hơn nhiều. Mô hình và dữ liệu của nó nằm trong HBM.
+
+Số liệu xấp xỉ cho NVIDIA A100 80GB (SXM), trong đó 1 TFLOP/s là $$10^{12}$$ phép tính dấu phẩy động mỗi giây:
 
 - 108 SM; mỗi SM có 64 core FP32, 4 Tensor Core (xem bên dưới), một tệp register 256 KB và tới 192 KB cho cache L1 cùng shared memory gộp chung.
 - Cache L2 40 MB mà mọi SM dùng chung; 80 GB HBM2e với tốc độ khoảng 2.0 TB/s.
@@ -240,7 +248,9 @@ Xét $$C = AB$$ ở bf16 với chiều trong là $$k$$.
 
 **Kernel đơn giản (naive).** Mỗi thread lo một đầu ra $$C_{ij}$$, đọc hàng $$i$$ của $$A$$ và cột $$j$$ của $$B$$ từ HBM, rồi làm $$k$$ phép nhân-cộng. Tức là nạp $$2k$$ số để làm $$2k$$ FLOP: 1 FLOP cho mỗi số, hay 0.5 FLOP cho mỗi byte. Nếu cache không giúp được gì, kernel này sẽ chạy thấp hơn khoảng 300 lần so với mức 156 FLOP/byte mà chip cần, dù các phần tử giống hệt nhau của $$A$$ và $$B$$ vẫn bị các thread lân cận nạp đi nạp lại.
 
-**Kernel chia tile.** Mỗi block tính một tile $$T \times T$$ của $$C$$ và giữ nó trong register. Block đi dọc theo $$k$$ theo từng lát có độ rộng $$k_t$$. Với mỗi lát:
+**Dùng chung các số.** Bây giờ cho một block tính nhiều đầu ra cùng lúc, chẳng hạn một tile $$2 \times 2$$ đầu ra. Với mỗi bước dọc theo $$k$$, nó cần 2 số từ $$A$$ (mỗi hàng của tile một số) và 2 số từ $$B$$ (mỗi cột một số), tức là nạp 4 số. Cả 4 đầu ra đều dùng chúng, mỗi đầu ra cho một phép nhân-cộng, tổng cộng 8 FLOP. Như vậy là 2 FLOP cho mỗi số, gấp đôi kernel đơn giản, vì giờ mỗi số phục vụ hai đầu ra. Tile càng lớn thì mỗi số càng được nhiều đầu ra dùng chung.
+
+**Kernel chia tile.** Tổng quát, mỗi block tính một tile $$T \times T$$ của $$C$$ và giữ nó trong register. Block đi dọc theo $$k$$ theo từng lát có độ rộng $$k_t$$. Với mỗi lát:
 
 1. Các thread của block nạp một lát $$T \times k_t$$ của $$A$$ và một lát $$k_t \times T$$ của $$B$$ vào shared memory: $$2Tk_t$$ số từ HBM.
 2. Mỗi đầu ra trong $$T^2$$ đầu ra làm $$k_t$$ phép nhân-cộng với các số đó: $$2T^2 k_t$$ FLOP, tất cả đều lấy từ shared memory và register.
@@ -259,9 +269,16 @@ $$
 \frac{2T^2 k_t \text{ FLOPs}}{2Tk_t \text{ numbers}} = T \text{ FLOPs per number} = \frac{T}{2} \text{ FLOPs per byte (bf16)} .
 $$
 
-Giờ đây mỗi số được nạp sẽ được dùng $$T$$ lần thay vì một lần. Với $$T = 128$$ và $$k_t = 32$$, hai lát chiếm $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB shared memory, nên có thể nạp lát kế tiếp trong khi lát hiện tại đang được dùng (double buffering). Tile tích lũy fp32 kích thước $$128 \times 128$$ chiếm 64 KB, trải đều trên register của các thread trong block. Kích thước tile bị giới hạn bởi chính hai dung lượng này.
+Giờ đây mỗi số được nạp sẽ được dùng $$T$$ lần thay vì một lần.
 
-Với $$T = 128$$, ta có 64 FLOP mỗi byte xét từ phía HBM, nếu mọi lát đều phải lấy từ HBM. Trong thực tế, các block lân cận cần cùng những lát của $$A$$ và $$B$$ và thường tìm thấy chúng trong cache L2 40 MB, nên lưu lượng HBM thật còn thấp hơn nữa. Đó là cách một phép nhân ma trận lớn vượt qua điểm gãy và leo lên trần tính toán của [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]]. Cũng cách làm đó, nạp một tile vào SRAM và làm hết mọi việc trên nó trước khi ghi bất cứ thứ gì ra, là cốt lõi của [[FlashAttention]].
+Tile có thể lớn đến đâu? Lấy $$T = 128$$ và $$k_t = 32$$:
+
+- Hai lát chiếm $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB shared memory, nên còn chỗ để nạp lát kế tiếp trong khi lát hiện tại đang được dùng (double buffering).
+- Tile $$128 \times 128$$ chứa các tổng đang cộng dồn được giữ ở fp32 và chiếm 64 KB, trải đều trên register của các thread trong block.
+
+Kích thước tile bị giới hạn bởi chính hai dung lượng này.
+
+Với $$T = 128$$, kernel làm 64 FLOP cho mỗi byte nạp vào. Nếu mọi lát đều phải lấy từ HBM, con số đó vẫn thấp hơn mức 156 mà chip cần. Trong thực tế, các block lân cận cần cùng những lát của $$A$$ và $$B$$ và thường tìm thấy chúng trong cache L2 40 MB, nên lưu lượng HBM thật còn thấp hơn nữa. Đó là cách một phép nhân ma trận lớn vượt qua điểm gãy và leo lên trần tính toán của [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]]. Cũng cách làm đó, nạp một tile vào SRAM và làm hết mọi việc trên nó trước khi ghi bất cứ thứ gì ra, là cốt lõi của [[FlashAttention]].
 
 ## Tensor Core {#tensor-cores}
 Gần như toàn bộ số FLOP được quảng cáo của một GPU hiện đại đến từ **Tensor Core**: các đơn vị bên trong mỗi SM nhân những tile ma trận nhỏ chỉ trong một lệnh. Một warp phát ra một lệnh *nhân-tích lũy ma trận* (matrix multiply-accumulate) $$D = AB + C$$ trên một tile, chẳng hạn $$16 \times 16 \times 16$$ với $$A, B$$ ở fp16, trong khi phần tích lũy $$C, D$$ thường được giữ ở fp32.

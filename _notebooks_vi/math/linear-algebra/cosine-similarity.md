@@ -112,7 +112,7 @@ Các tính chất chính:
 
 - **Bất biến theo tỉ lệ**: $$\cos(a x, b y) = \cos(x, y)$$ với mọi $$a, b > 0$$.
 - **Liên hệ với khoảng cách Euclid**: với các vector đơn vị, $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2\cos(x, y)$$. Vậy sau khi chuẩn hóa, xếp hạng theo cosine và xếp hạng theo [[Euclidean Distance]] cho ra cùng các láng giềng.
-- **Khoảng cách cosine** (cosine distance) $$1 - \cos(x, y)$$ tiện dùng nhưng *không* phải là một metric thật sự (nó có thể vi phạm bất đẳng thức tam giác); còn góc $$\arccos(\cos(x, y))$$ thì là metric.
+- **Khoảng cách cosine** (cosine distance) $$1 - \cos(x, y)$$ tiện dùng nhưng *không* phải là một metric thật sự, vì đi đường vòng có khi lại ngắn hơn đi thẳng. Lấy ba mũi tên ở 0°, 45° và 90°. Khoảng cách trực tiếp từ mũi tên đầu đến mũi tên cuối là $$1 - \cos 90° = 1$$, nhưng đi qua mũi tên ở giữa chỉ tốn $$2(1 - \cos 45°) \approx 0.59$$. Còn bản thân góc, $$\arccos(\cos(x, y))$$, thì là một metric.
 - Với các đặc trưng không âm (số đếm, TF-IDF), giá trị nằm trong $$[0, 1]$$.
 
 Kiểm tra mối liên hệ trên ví dụ: $$2 - 2(0.5) = 1$$, và đúng là $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ có bình phương độ dài bằng $$1$$.

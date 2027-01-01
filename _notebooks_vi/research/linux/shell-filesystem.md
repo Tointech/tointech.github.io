@@ -229,7 +229,7 @@ rm notes.txt                     # xóa một file
 rm -r old_run/                   # xóa một thư mục và mọi thứ bên trong
 ```
 
-**Không có thùng rác.** `rm` gỡ file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu (thư mục home trên NFS đôi khi có snapshot; ổ scratch gần như không bao giờ có). `rm -rf` thêm chế độ "force": không hỏi gì, không báo lỗi với file không tồn tại. Mẫu nguy hiểm là một biến hay một glob được khai triển thành thứ bạn không ngờ tới, chẳng hạn `rm -rf "$OUTDIR"/*` khi `OUTDIR` tình cờ rỗng, và lệnh trở thành `rm -rf /*`. (`rm` của GNU từ chối một dấu `/` đứng một mình, nhưng ở đây glob đã biến `/*` thành `/bin`, `/home` và mọi thư mục còn lại.) Những thói quen an toàn:
+**Không có thùng rác.** `rm` gỡ file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu (thư mục home trên NFS đôi khi có snapshot; ổ scratch gần như không bao giờ có). `rm -rf` thêm chế độ "force": không hỏi gì, không báo lỗi với file không tồn tại. Mẫu nguy hiểm là một biến, hoặc một mẫu như `*` (gọi là glob, giải thích ở [phần dưới](#globbing)), được khai triển thành thứ bạn không ngờ tới, chẳng hạn `rm -rf "$OUTDIR"/*` khi `OUTDIR` tình cờ rỗng, và lệnh trở thành `rm -rf /*`. (`rm` của GNU từ chối một dấu `/` đứng một mình, nhưng ở đây glob đã biến `/*` thành `/bin`, `/home` và mọi thư mục còn lại.) Những thói quen an toàn:
 
 - Chạy `ls` với đúng những đối số đó trước, rồi bấm mũi tên lên và thay `ls` bằng `rm`.
 - Dùng `rm -i` (hỏi với từng file) hoặc `rm -I` (hỏi một lần nếu nhiều hơn ba file) khi xóa theo mẫu.
@@ -249,11 +249,25 @@ find . -name '*.pyc' -delete              # xóa những gì khớp (phá hủy:
 find /data/crops -type f -name '*.png' -exec du -ch {} + # chạy một lệnh trên tất cả kết quả cùng lúc
 ```
 
+Ở lệnh cuối, `-exec` chạy một chương trình khác trên các file mà `find` tìm được. `{}` đánh dấu chỗ đặt tên các file, còn `+` gom càng nhiều tên càng tốt vào một lần gọi. Chương trình ở đây là `du -ch`, in ra kích thước của từng file và tổng cộng (`-c`) theo đơn vị dễ đọc (`-h`).
+
 Dấu nháy quanh `'*.py'` rất quan trọng: không có chúng, shell sẽ khai triển `*.py` thành các file Python trong thư mục hiện tại trước khi `find` kịp nhìn thấy mẫu (phần tiếp theo giải thích vì sao). Thứ tự cũng quan trọng: `find` xét từ trái sang phải, nên hãy đặt `-delete` ở cuối. Nếu muốn thứ gì nhanh và dễ dùng hơn, `fd` (không bắt buộc, trên Ubuntu là gói `fd-find` và lệnh tên là `fdfind`) tôn trọng `.gitignore` và mặc định dùng biểu thức chính quy. `locate name` tìm trong một chỉ mục dựng sẵn, cho kết quả tức thì nhưng có thể đã lỗi thời.
 
 ## Shell làm gì với dòng lệnh của bạn trước khi chạy {#what-the-shell-does-to-your-line-before-running-it}
 
-Khi bạn bấm Enter, bash không đưa nguyên văn những gì bạn gõ cho chương trình. Trước hết nó viết lại dòng lệnh qua nhiều bước, theo thứ tự sau: khai triển các mẫu ngoặc nhọn; rồi `~`, các biến như `$HOME` và các phép thay thế lệnh như `$(date)`; tách giá trị của các biến và phép thay thế đó thành các từ; khai triển glob; cuối cùng bỏ đi các dấu nháy. Chỉ đến lúc đó nó mới khởi động chương trình, với danh sách từ cuối cùng làm đối số. Phần lớn những bất ngờ khi dùng shell đều đến từ bước viết lại này, và `echo` cho bạn xem trước kết quả.
+Khi bạn bấm Enter, bash không đưa nguyên văn những gì bạn gõ cho chương trình. Trước hết nó viết lại dòng lệnh, theo thứ tự sau:
+
+1. Khai triển các mẫu ngoặc nhọn: `seed{0,1}` thành `seed0 seed1`.
+2. Thay `~`, các biến như `$HOME` và các phép thay thế lệnh. Một phép thay thế lệnh như `$(date)` chạy lệnh nằm trong ngoặc rồi đặt output của nó vào dòng lệnh.
+3. Tách các giá trị đến từ biến và phép thay thế thành các từ, tại những dấu cách.
+4. Khai triển glob, tức các mẫu như `*.py`, thành tên của các file khớp với mẫu.
+5. Bỏ đi các dấu nháy.
+
+Chỉ đến lúc đó nó mới khởi động chương trình, với danh sách từ cuối cùng làm đối số.
+
+Ví dụ, trong một thư mục có `a.py` và `b.py`, biến `d` có giá trị `out`. Bạn gõ `cp *.py "$d"`. Bước 2 biến `"$d"` thành `"out"`, bước 4 biến `*.py` thành `a.py b.py`, và bước 5 bỏ các dấu nháy. Vậy `cp` khởi động với ba đối số là `a.py`, `b.py` và `out`. Nó không hề thấy dấu `*` hay dấu `$`.
+
+Phần lớn những bất ngờ khi dùng shell đều đến từ việc viết lại này. Để xem trước kết quả, hãy đặt `echo` ở đầu dòng: `echo cp *.py "$d"` in ra `cp a.py b.py out` và không chép gì cả.
 
 ### Globbing {#globbing}
 
@@ -290,7 +304,9 @@ Quy tắc chung: **đặt dấu nháy kép quanh mọi biến** (`"$f"`, `"$@"`)
 
 ## Shell tìm một chương trình thế nào {#how-the-shell-finds-a-program}
 
-Khi bạn gõ `python`, shell tìm xem có lệnh có sẵn, alias hay hàm nào mang tên đó không; nếu không có, nó tìm lần lượt trong các thư mục liệt kê ở biến môi trường `PATH`, theo đúng thứ tự, và chạy file thực thi tên `python` đầu tiên mà nó tìm thấy.
+`PATH` là một *biến môi trường*, tức một đoạn văn bản có tên mà shell lưu giữ và truyền cho các chương trình nó khởi động ([[Users, Permissions and Scripts]]). Nó chứa một danh sách thư mục, cách nhau bởi dấu hai chấm.
+
+Khi bạn gõ `python`, trước hết shell tìm xem có lệnh có sẵn, alias hay hàm nào mang tên đó không. Nếu không có, nó tìm lần lượt trong các thư mục của `PATH`, theo đúng thứ tự, và chạy file thực thi tên `python` đầu tiên mà nó tìm thấy.
 
 ```bash
 echo "$PATH"        # ví dụ /home/alice/.local/bin:/usr/local/bin:/usr/bin:/bin
@@ -306,6 +322,8 @@ mkdir -p ~/.local/bin
 export PATH="$HOME/.local/bin:$PATH"   # thêm vào đầu; đặt dòng này trong ~/.bashrc để giữ lại lâu dài
 ```
 
+Dòng thứ hai đặt `PATH` thành thư mục của bạn, một dấu hai chấm, rồi tới giá trị cũ `$PATH`, nên thư mục của bạn được tìm trước tiên. `export` khiến giá trị mới tới được các chương trình mà shell này khởi động.
+
 Thư mục hiện tại không nằm trong `PATH` (cố ý như vậy: nếu không, một file độc hại tên `ls` trong một thư mục dùng chung sẽ chạy dưới quyền của bạn). Đó là lý do bạn chạy một script trong thư mục hiện tại bằng `./run.sh`. Sau khi cài một chương trình mới vào một thư mục vốn đã nằm trong đường tìm kiếm, bash có thể vẫn nhớ vị trí cũ; `hash -r` xóa bộ nhớ đó.
 
 ## Các file khởi động {#startup-files}
@@ -315,11 +333,15 @@ Các file có tên bắt đầu bằng dấu chấm (dotfile) trong thư mục h
 - **Login shell** (shell đầu tiên sau khi đăng nhập SSH và, theo mặc định, shell trong mọi window tmux mới, hiển thị là `-bash`) đọc `~/.bash_profile`, hoặc nếu file đó không có thì `~/.bash_login`, nếu không nữa thì `~/.profile`. Ubuntu tạo sẵn `~/.profile`.
 - **Shell tương tác không phải login shell** (một tab terminal mới trên máy desktop, khi gõ `bash`) đọc `~/.bashrc`.
 
-Trên Ubuntu, `~/.profile` có nạp (source) `~/.bashrc`, nên trong thực tế bạn đặt mọi thứ vào `~/.bashrc`. Nếu bạn tự tạo một file `~/.bash_profile`, bash sẽ thôi đọc `~/.profile`, và `~/.bashrc` của bạn lặng lẽ không được nạp khi đăng nhập nữa; cách sửa là thêm một dòng vào `~/.bash_profile`:
+Trên Ubuntu, `~/.profile` nạp luôn cả `~/.bashrc`, nên trong thực tế bạn đặt mọi thứ vào `~/.bashrc`.
+
+Điều này không còn đúng nếu bạn tự tạo một file `~/.bash_profile`. Khi đó bash thôi đọc `~/.profile`, nên `~/.bashrc` của bạn lặng lẽ không được nạp khi đăng nhập nữa. Cách sửa là thêm một dòng vào `~/.bash_profile`:
 
 ```bash
 [ -f ~/.bashrc ] && . ~/.bashrc   # nạp cả .bashrc từ login shell
 ```
+
+Hãy đọc dòng này từ trái sang phải. `[ -f ~/.bashrc ]` kiểm tra xem file có tồn tại không. `&&` chỉ chạy lệnh tiếp theo nếu phép kiểm tra thành công. Dấu chấm đứng một mình, cũng có thể viết là `source`, chạy file ngay bên trong shell hiện tại.
 
 Trên macOS, shell mặc định là zsh, và zsh đọc `~/.zshrc` cho các shell tương tác.
 
@@ -346,6 +368,8 @@ history | tail -20     # 20 lệnh gần nhất, có đánh số
 !$                     # đối số cuối cùng của lệnh trước, ví dụ cd !$ sau mkdir
 !512                   # chạy lại lệnh số 512 trong lịch sử
 ```
+
+Ở dòng đầu, dấu gạch đứng chuyển output của `history` cho `tail`, và `tail` chỉ giữ lại 20 dòng cuối ([[Pipes and Text Processing]]).
 
 **Ctrl-R** là phím tắt hữu ích nhất: bấm nó, gõ một đoạn bất kỳ (`torchrun`), và bash hiện lệnh gần nhất khớp với đoạn đó; bấm Ctrl-R lần nữa để xem các lệnh cũ hơn, Enter để chạy, hoặc một phím mũi tên để sửa trước khi chạy. Lịch sử được lưu vào `~/.bash_history` khi shell thoát. File `~/.bashrc` mặc định của Ubuntu đặt `HISTCONTROL=ignoreboth`, điều này cũng có nghĩa là một lệnh bắt đầu bằng dấu cách sẽ không được lưu lại, một cách đơn giản để giữ token bạn vừa dán vào khỏi bị ghi vào file lịch sử.
 

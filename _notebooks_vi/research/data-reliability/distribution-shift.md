@@ -39,7 +39,24 @@ Covariate shift nói rằng *ý nghĩa* của một đầu vào không đổi: �
 
 ### Đẳng thức {#the-identity}
 
-Nếu $$p(y \mid x) = q(y \mid x)$$, rủi ro lúc triển khai có thể viết lại thành một trung bình trên phân phối huấn luyện. Bắt đầu từ định nghĩa, nhân rồi chia cho $$p(x)$$:
+**Một ví dụ.** Một mô hình bẫy ảnh sai ở 5% ảnh ban ngày và 30% ảnh ban đêm. Địa điểm A chủ yếu chụp ảnh ban ngày, địa điểm mới chủ yếu chụp ảnh ban đêm:
+
+| ảnh | tỉ lệ ở địa điểm A | tỉ lệ ở địa điểm mới | trọng số | tỉ lệ sai |
+|---|---|---|---|---|
+| ngày | 0.8 | 0.4 | $$0.4/0.8 = 0.5$$ | 5% |
+| đêm | 0.2 | 0.6 | $$0.6/0.2 = 3$$ | 30% |
+
+Ở địa điểm A, tỉ lệ sai là $$0.8 \cdot 0.05 + 0.2 \cdot 0.30 = 10\%$$. Ở địa điểm mới, nó sẽ là $$0.4 \cdot 0.05 + 0.6 \cdot 0.30 = 20\%$$.
+
+Bạn có thể tìm ra con số 20% đó mà không cần nhãn nào từ địa điểm mới. Lấy các ảnh có nhãn của địa điểm A, tính mỗi ảnh ngày bằng một nửa và mỗi ảnh đêm bằng ba:
+
+$$
+0.8 \cdot 0.5 \cdot 0.05 + 0.2 \cdot 3 \cdot 0.30 = 0.20 .
+$$
+
+Cách này đúng vì chỉ có tỉ lệ pha trộn giữa các loại ảnh thay đổi. Một ảnh ban đêm khó như nhau ở cả hai địa điểm.
+
+**Tổng quát.** Trọng số của một đầu vào là xác suất của nó lúc triển khai chia cho xác suất của nó lúc huấn luyện. Nếu $$p(y \mid x) = q(y \mid x)$$, rủi ro lúc triển khai có thể viết lại thành một trung bình trên phân phối huấn luyện. Bắt đầu từ định nghĩa, nhân rồi chia cho $$p(x)$$:
 
 $$
 R_q(f) = \int q(x)\, \mathbb{E}_{y \sim q(y \mid x)}\big[\ell(f(x), y)\big]\, dx
@@ -57,13 +74,23 @@ Dòng thứ hai dùng giả định covariate shift để thay $$q(y \mid x)$$ b
 
 ### Trọng số làm giảm số mẫu hiệu dụng {#weights-cost-samples}
 
-Đánh trọng số cho ước lượng không chệch nhưng phương sai có thể cực lớn. Một thước đo chuẩn là **cỡ mẫu hiệu dụng (effective sample size)** của $$n$$ mẫu có trọng số,
+Đánh trọng số cho kết quả đúng tính trung bình, nhưng ước lượng có thể rất nhiễu, vì một vài mẫu có trọng số lớn quyết định kết quả. Lấy 1,000 ảnh từ địa điểm A trong ví dụ trên: 800 ảnh ngày có trọng số 0.5 và 200 ảnh đêm có trọng số 3. Ảnh đêm chỉ là một phần năm dữ liệu, nhưng chúng chiếm 600 trong tổng trọng số 1,000.
+
+Một thước đo chuẩn cho phần bị mất là **cỡ mẫu hiệu dụng (effective sample size)**. Nó cho biết đại khái bao nhiêu mẫu có trọng số bằng nhau thì mang cùng lượng thông tin:
 
 $$
-n_{\text{eff}} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2} \approx n\, \frac{\big(\mathbb{E}_p[w]\big)^2}{\mathbb{E}_p[w^2]} = \frac{n}{\mathbb{E}_p[w^2]},
+n_{\text{eff}} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2} .
 $$
 
-ở đây dùng $$\mathbb{E}_p[w] = \int p\, (q / p) = 1$$. Lấy một ví dụ một chiều: $$p = \mathcal{N}(0, 1)$$ và $$q = \mathcal{N}(\mu, 1)$$. Tỉ số giữa hai mật độ [[Gaussian Distribution|Gauss]] là
+Ở đây tổng các trọng số là $$1{,}000$$ và tổng bình phương của chúng là $$800 \cdot 0.25 + 200 \cdot 9 = 2{,}000$$, nên $$n_{\text{eff}} = 1{,}000^2 / 2{,}000 = 500$$. Một nửa dữ liệu đã mất.
+
+**Nó tệ đi nhanh đến mức nào.** Với $$n$$ mẫu rút từ $$p$$, các tổng xấp xỉ $$n$$ lần giá trị trung bình, và trọng số trung bình là $$\mathbb{E}_p[w] = \int p\, (q / p) = 1$$. Vậy
+
+$$
+n_{\text{eff}} \approx n\, \frac{\big(\mathbb{E}_p[w]\big)^2}{\mathbb{E}_p[w^2]} = \frac{n}{\mathbb{E}_p[w^2]} .
+$$
+
+Lấy một ví dụ một chiều: $$p = \mathcal{N}(0, 1)$$ và $$q = \mathcal{N}(\mu, 1)$$. Tỉ số giữa hai mật độ [[Gaussian Distribution|Gauss]] là
 
 $$
 w(x) = \frac{e^{-(x - \mu)^2 / 2}}{e^{-x^2 / 2}} = e^{\mu x - \mu^2 / 2}.
@@ -108,25 +135,25 @@ Vậy $$n_{\text{eff}} \approx n\, e^{-\mu^2}$$. Dịch chuyển một độ l�
 
 ### Ước lượng trọng số bằng một bộ phân loại miền {#estimating-the-weights-with-a-domain-classifier}
 
-Ta không bao giờ biết $$p(x)$$ và $$q(x)$$, và ước lượng mật độ của ảnh là vô vọng. Nhưng tỉ số của chúng thì ước lượng được bằng một bộ phân loại. Gộp $$n_p$$ đầu vào huấn luyện (nhãn $$d = 0$$) với $$n_q$$ đầu vào triển khai chưa gán nhãn ($$d = 1$$), rồi huấn luyện một bộ phân loại xác suất $$c(x) \approx P(d = 1 \mid x)$$. Theo [[Bayes' Theorem]],
+Ta không bao giờ biết $$p(x)$$ và $$q(x)$$, và ước lượng mật độ của ảnh là vô vọng. Nhưng trọng số chỉ cần tỉ số của chúng, và một bộ phân loại ước lượng được tỉ số đó.
+
+Trộn 1,000 ảnh huấn luyện với 1,000 ảnh chưa gán nhãn từ địa điểm mới, rồi huấn luyện một bộ phân loại để nói một ảnh đến từ địa điểm nào. Giả sử nó cho ra 0.75 với một loại ảnh nào đó: cứ bốn ảnh loại này thì ba ảnh đến từ địa điểm mới. Khi đó loại ảnh này phổ biến gấp $$0.75 / 0.25 = 3$$ lần ở địa điểm mới, và 3 chính là trọng số chúng cần.
+
+**Tổng quát**, gộp $$n_p$$ đầu vào huấn luyện (nhãn $$d = 0$$) với $$n_q$$ đầu vào triển khai chưa gán nhãn ($$d = 1$$), rồi huấn luyện một bộ phân loại xác suất $$c(x) \approx P(d = 1 \mid x)$$. Theo [[Bayes' Theorem]],
 
 $$
 \frac{c(x)}{1 - c(x)} = \frac{n_q\, q(x)}{n_p\, p(x)} \quad\Longrightarrow\quad w(x) = \frac{n_p}{n_q} \cdot \frac{c(x)}{1 - c(x)} .
 $$
 
-Muốn cách này chạy được, bộ phân loại phải được hiệu chuẩn ([[Calibration and Uncertainty]]), và nó thường được huấn luyện trên các đặc trưng đã đóng băng của mô hình chính chứ không phải trên pixel.
+Muốn cách này chạy được, bộ phân loại phải được hiệu chuẩn: con số 0.75 của nó phải thật sự nghĩa là ba trên bốn ([[Calibration and Uncertainty]]). Nó thường được huấn luyện trên các đặc trưng đã đóng băng của mô hình chính chứ không phải trên pixel.
 
 ## Sửa label shift {#correcting-label-shift}
 
 Dưới label shift, $$p(x \mid y)$$ cố định và chỉ có tỉ lệ các lớp thay đổi từ $$\pi_p(y)$$ sang $$\pi_q(y)$$. Nếu biết tỉ lệ mới, cách sửa chính là phép hiệu chỉnh tiên nghiệm đã suy ra trong [[Data Quality]]: nhân mỗi xác suất dự đoán với $$\pi_q(y) / \pi_p(y)$$ rồi chuẩn hóa lại. Không cần huấn luyện lại, nhưng các xác suất phải được hiệu chuẩn trên miền nguồn.
 
-Nếu không biết, ta có thể ước lượng chúng từ dữ liệu triển khai chưa gán nhãn bằng chính ma trận nhầm lẫn của mô hình (**black-box shift estimation**, Lipton và cộng sự, 2018). Vì $$p(x \mid y)$$ cố định, phân phối của dự đoán theo lớp thật, $$C(\hat y \mid y)$$, cũng cố định; bạn đo nó trên dữ liệu validation có nhãn của miền nguồn. Khi đó phân phối của các dự đoán trên miền đích là
+Nếu không biết, ta có thể ước lượng chúng từ dữ liệu triển khai chưa gán nhãn và chính các tỉ lệ lỗi của mô hình. Cách này gọi là **black-box shift estimation** (Lipton và cộng sự, 2018).
 
-$$
-q(\hat y) = \sum_y C(\hat y \mid y)\, \pi_q(y),
-$$
-
-một hệ phương trình tuyến tính theo ẩn $$\pi_q$$. Ví dụ nhị phân: trên tập validation nguồn, mô hình gắn cờ 80% khung hình có động vật và 10% khung hình trống. Trên 1,000 ảnh ở miền đích, nó gắn cờ 24%. Giải
+**Một ví dụ.** Trên dữ liệu validation có nhãn của miền nguồn, mô hình gắn cờ 80% khung hình có động vật và 10% khung hình trống. Trên 1,000 ảnh ở miền đích, nó gắn cờ 24%. Tỉ lệ $$\pi$$ ảnh thật sự có động vật là bao nhiêu? Nó không nhất thiết là 24%, vì một số ảnh bị gắn cờ là ảnh trống, và một số động vật bị bỏ sót. Các cờ đến từ hai nhóm, 80% số ảnh có động vật và 10% số ảnh trống:
 
 $$
 0.8\, \pi + 0.1\, (1 - \pi) = 0.24
@@ -136,7 +163,17 @@ $$
 0.7\, \pi = 0.14 \quad\Longrightarrow\quad \pi = 0.2 .
 $$
 
-Ước lượng đơn giản, "gắn cờ 24% nên có 24% dương tính", bị sai vì dương tính giả và các ca bỏ sót không triệt tiêu nhau. Với miền nguồn có tỉ lệ dương tính 50%, trọng số ở miền đích là $$0.2 / 0.5 = 0.4$$ cho lớp dương và $$0.8 / 0.5 = 1.6$$ cho lớp âm.
+Kiểm tra lại bằng cách đếm: 200 ảnh có động vật và 160 ảnh trong đó bị gắn cờ, 800 ảnh trống và 80 ảnh trong đó bị gắn cờ, tổng cộng 240 cờ.
+
+Với miền nguồn có tỉ lệ dương tính 50%, trọng số ở miền đích là $$0.2 / 0.5 = 0.4$$ cho lớp dương và $$0.8 / 0.5 = 1.6$$ cho lớp âm.
+
+**Tổng quát.** Ta dùng lại được con số 80% và 10% ở miền đích vì $$p(x \mid y)$$ cố định dưới label shift. Do đó phân phối của dự đoán theo lớp thật, $$C(\hat y \mid y)$$, cũng cố định. Đó chính là ma trận nhầm lẫn của mô hình, đo trên dữ liệu validation của miền nguồn. Khi đó phân phối của các dự đoán trên miền đích là
+
+$$
+q(\hat y) = \sum_y C(\hat y \mid y)\, \pi_q(y),
+$$
+
+một hệ phương trình tuyến tính theo ẩn $$\pi_q$$, mỗi lớp một phương trình.
 
 Ước lượng $$\pi$$ theo cách này không cần xác suất đã hiệu chuẩn, nhưng có hai điều kiện. Mọi lớp xuất hiện ở miền đích cũng phải có ở miền nguồn, và ma trận nhầm lẫn phải khả nghịch: một mô hình gắn cờ cả hai lớp với tỉ lệ như nhau không cho biết gì về $$\pi$$. Phép chia còn khuếch đại nhiễu. Con số 24% từ 1,000 ảnh có sai số chuẩn 1.35 điểm, và sai số đó thành $$1.35 / 0.7 = 1.9$$ điểm đối với $$\pi$$, chưa kể nhiễu trong chính ma trận nhầm lẫn.
 

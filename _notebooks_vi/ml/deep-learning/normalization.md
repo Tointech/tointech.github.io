@@ -102,7 +102,15 @@ $$
 \text{Xavier/Glorot (tanh):} \quad \sigma_w^2 = \frac{1}{n_{\text{in}}}, \qquad \text{He/Kaiming (ReLU):} \quad \sigma_w^2 = \frac{2}{n_{\text{in}}} .
 $$
 
-Lượt **ngược** cho thêm một điều kiện thứ hai. Gradient theo $$h$$ là $$W^\top g$$, với $$g = \partial L / \partial z$$; mỗi phần tử của nó là một tổng trên $$n_{\text{out}}$$ đầu ra, nên cùng phép tính đó cho hệ số $$n_{\text{out}} \sigma_w^2$$ (nhân thêm $$\tfrac12$$ với ReLU, vì độ dốc của nó bằng 0 trong một nửa số trường hợp). Muốn lượt xuôi ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{in}}$$, muốn lượt ngược ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{out}}$$. Glorot và Bengio dung hòa bằng trung bình điều hòa, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, và đó là ý nghĩa của "khởi tạo Xavier" trong hầu hết các thư viện. He và cộng sự chỉ ra rằng với ReLU, chỉ cần một trong hai điều kiện là đủ. Với $$\sigma_w^2 = 2/n_{\text{in}}$$, mỗi lớp nhân phương sai của gradient với $$n_{\text{out}} / n_{\text{in}}$$, tức độ rộng đầu ra chia cho độ rộng đầu vào của nó. Trong tích trên toàn mạng, các tỉ số này triệt tiêu lẫn nhau, vì độ rộng đầu ra của lớp này chính là độ rộng đầu vào của lớp kế tiếp. Chỉ còn lại độ rộng cuối chia cho độ rộng đầu: một hằng số duy nhất, chứ không phải một hệ số cho mỗi lớp.
+Các lựa chọn này giữ cho tín hiệu ở lượt *xuôi* ổn định. Lượt **ngược** cho thêm một điều kiện thứ hai:
+
+1. Gradient theo $$h$$ là $$W^\top g$$, với $$g = \partial L / \partial z$$ ([[Backpropagation]]). Mỗi phần tử của nó là một tổng trên $$n_{\text{out}}$$ đầu ra, trong khi mỗi phần tử của $$z$$ là một tổng trên $$n_{\text{in}}$$ đầu vào.
+2. Vì vậy cùng phép tính đó cho hệ số $$n_{\text{out}} \sigma_w^2$$ ở mỗi lớp (nhân thêm $$\tfrac12$$ với ReLU, vì độ dốc của nó bằng 0 trong một nửa số trường hợp).
+3. Muốn lượt xuôi ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{in}}$$, muốn lượt ngược ổn định thì cần $$\sigma_w^2 \propto 1/n_{\text{out}}$$. Khi hai độ rộng khác nhau, một lớp không thể thỏa mãn cả hai.
+
+Lấy một lớp tanh có 400 đầu vào và 100 đầu ra. Lượt xuôi cần $$\sigma_w^2 = 1/400 = 0.0025$$ còn lượt ngược cần $$1/100 = 0.01$$. Glorot và Bengio dung hòa bằng trung bình điều hòa, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, ở đây là $$2/500 = 0.004$$. Đó là ý nghĩa của "khởi tạo Xavier" trong hầu hết các thư viện.
+
+He và cộng sự chỉ ra rằng với ReLU, chỉ cần một trong hai điều kiện là đủ. Với $$\sigma_w^2 = 2/n_{\text{in}}$$, mỗi lớp nhân phương sai của gradient với $$n_{\text{out}} / n_{\text{in}}$$, tức độ rộng đầu ra chia cho độ rộng đầu vào của nó. Độ rộng đầu ra của lớp này chính là độ rộng đầu vào của lớp kế tiếp, nên các tỉ số này triệt tiêu nhau trong tích trên toàn mạng. Với hai lớp đi từ độ rộng 400 xuống 100 rồi lên 200, tích là $$\tfrac{100}{400} \cdot \tfrac{200}{100} = \tfrac{200}{400}$$. Chỉ còn lại độ rộng cuối chia cho độ rộng đầu: một hằng số duy nhất, dù mạng có bao nhiêu lớp.
 
 Ba điểm thực hành:
 
@@ -113,7 +121,13 @@ Ba điểm thực hành:
 **Bias** bắt đầu từ 0. **Trọng số bằng 0** thì không được: mọi nơ-ron trong một lớp sẽ tính cùng một hàm và nhận cùng một gradient, nên chúng sẽ giống hệt nhau mãi mãi. Khởi tạo ngẫu nhiên phá vỡ sự đối xứng này, còn thang đo phù hợp giúp mạng huấn luyện được.
 
 ### Khởi tạo trong Transformer {#initialization-in-transformers}
-Các mô hình ngôn ngữ lớn thường dùng một độ lệch chuẩn nhỏ cố định (GPT-2 dùng 0.02) thay vì một công thức theo fan-in, và dựa vào các lớp chuẩn hóa để giữ thang đo của những gì mỗi lớp con đọc vào. Chúng thêm một mẹo phụ thuộc độ sâu. Trong một mạng [[Residual Connections|residual]], luồng residual (residual stream) là tổng đầu ra của cả $$N$$ nhánh residual (mỗi khối Transformer có hai nhánh: attention và MLP), nên lúc khởi tạo phương sai của nó tăng theo $$N$$. Vì vậy GPT-2 nhân trọng số của phép chiếu đầu ra trong mỗi nhánh với $$1/\sqrt{N}$$, giữ cho phương sai của tổng không phụ thuộc độ sâu. Một mẹo tương tự cho ResNet là đặt hệ số thang đo cuối cùng $$\gamma$$ của mỗi nhánh residual bằng 0, để mọi khối khởi đầu như hàm đồng nhất. Còn thang khởi tạo và learning rate nên thay đổi thế nào theo *độ rộng* là chủ đề của μP ([[Hyperparameter Tuning]]).
+Các mô hình ngôn ngữ lớn thường dùng một độ lệch chuẩn nhỏ cố định (GPT-2 dùng 0.02) thay vì một công thức theo fan-in, và dựa vào các lớp chuẩn hóa để giữ thang đo của những gì mỗi lớp con đọc vào. Chúng cũng điều chỉnh theo độ sâu.
+
+Trong một mạng [[Residual Connections|residual]] (bài tiếp theo), mỗi nhánh gồm vài lớp *cộng* đầu ra của mình vào một vector chạy dọc mạng, gọi là luồng residual (residual stream), thay vì thay thế vector đó. Mỗi khối Transformer có hai nhánh như vậy, attention và MLP. Với $$N$$ nhánh, luồng residual là tổng của $$N$$ đầu ra, nên lúc khởi tạo phương sai của nó tăng theo $$N$$: 24 nhánh có phương sai 1 cộng thêm phương sai khoảng 24. Vì vậy GPT-2 nhân trọng số của phép chiếu đầu ra trong mỗi nhánh với $$1/\sqrt{N}$$. Khi đó mỗi nhánh cộng thêm phương sai $$1/N$$, và cả $$N$$ nhánh cộng thêm khoảng 1, dù mạng sâu bao nhiêu.
+
+Một cách làm tương tự cho ResNet là đặt hệ số thang đo cuối cùng $$\gamma$$ của mỗi nhánh residual bằng 0 ($$\gamma$$ thuộc về batch normalization, ở mục dưới). Khi đó lúc đầu mọi nhánh đều cho ra 0, nên mọi khối khởi đầu như hàm đồng nhất.
+
+Còn thang khởi tạo và learning rate nên thay đổi thế nào theo *độ rộng* là chủ đề của μP ([[Hyperparameter Tuning]]).
 
 ## Batch normalization {#batch-normalization}
 Khởi tạo chỉ kiểm soát được bước 0. Khi trọng số thay đổi, thang đo của đầu vào mỗi lớp cũng trôi dần, và mỗi lớp phải liên tục thích nghi với một phân phối đầu vào đang thay đổi. **Batch normalization** (Ioffe và Szegedy, 2015) chuẩn hóa lại activation ở mọi bước.
@@ -138,13 +152,25 @@ Lúc test, có thể chỉ có một ví dụ duy nhất, và dự đoán cho n�
 Sự phụ thuộc vào batch còn gây ra các vấn đề khác. Với batch nhỏ (2 đến 8 ảnh, chuyện thường gặp trong phát hiện vật thể, phân đoạn ảnh và các bài toán ảnh độ phân giải cao), thống kê của batch bị nhiễu và độ chính xác giảm. Đầu ra của mỗi ví dụ phụ thuộc vào các ví dụ khác trong cùng batch, điều này làm rò rỉ thông tin trong một số thiết lập (chẳng hạn contrastive learning) và làm phức tạp việc huấn luyện trên nhiều GPU, nơi mỗi thiết bị chỉ thấy một phần batch trừ khi thống kê được đồng bộ. Còn với các chuỗi có độ dài khác nhau, không rõ nên lấy trung bình trên cái gì.
 
 ### Vì sao nó có ích {#why-it-helps}
-Động lực ban đầu là giảm "internal covariate shift" (dịch chuyển hiệp biến nội tại), tức sự trôi dần của phân phối đầu vào ở mỗi lớp. Các thí nghiệm sau này đặt nghi vấn đó có phải là cơ chế thật sự hay không; một cách giải thích khác được trích dẫn nhiều là BatchNorm làm mặt loss trơn hơn, nhờ đó learning rate lớn hơn vẫn ổn định. Có một tác dụng chứng minh được dễ dàng. Nhân các trọng số đi vào một lớp BatchNorm với một số $$a > 0$$ bất kỳ không thay đổi gì cả:
+Động lực ban đầu là giảm "internal covariate shift" (dịch chuyển hiệp biến nội tại), tức sự trôi dần của phân phối đầu vào ở mỗi lớp. Các thí nghiệm sau này đặt nghi vấn đó có phải là cơ chế thật sự hay không; một cách giải thích khác được trích dẫn nhiều là BatchNorm làm mặt loss trơn hơn, nhờ đó learning rate lớn hơn vẫn ổn định. Có một tác dụng chứng minh được dễ dàng.
+
+**Thang đo của trọng số không còn quan trọng.** Nhân đôi các trọng số đi vào một lớp BatchNorm thì các giá trị $$W h$$, trung bình và độ lệch chuẩn của chúng đều tăng gấp đôi. Phép chia sau đó khử mất số 2. Điều này đúng với mọi hệ số $$a > 0$$:
 
 $$
 \mathrm{BN}(a W h) = \frac{a W h - a \mu}{a \sigma} = \mathrm{BN}(W h)
 $$
 
-(bỏ qua $$\epsilon$$). Do đó loss không đổi dọc theo tia $$aW$$, nên gradient của nó vuông góc với $$W$$ và co lại theo $$1/\lVert W \rVert$$. Bước nhảy *hiệu dụng* theo hướng của $$W$$ là $$\eta / \lVert W \rVert^2$$: nếu trọng số lớn lên, việc học tự động chậm lại. Cơ chế tự ổn định này là một phần lý do mạng có BatchNorm chịu được learning rate cao, và nó giải thích một điều bất ngờ: với BatchNorm, weight decay hoàn toàn không chính quy hóa hàm số (thang đo không còn quan trọng); nó làm $$\lVert W \rVert$$ nhỏ đi và nhờ đó *tăng* learning rate hiệu dụng.
+(bỏ qua $$\epsilon$$). Chỉ *hướng* của $$W$$ ảnh hưởng đến đầu ra.
+
+**Điều này làm gì với một bước huấn luyện.**
+
+1. Kéo dài hay thu ngắn $$W$$ không làm loss thay đổi, nên gradient không có thành phần nào dọc theo $$W$$: nó vuông góc với $$W$$.
+2. Gradient co lại theo $$1/\lVert W \rVert$$. Khi vector trọng số dài gấp đôi, cùng một bước nhỏ chỉ làm nó xoay đi một nửa, nên loss cũng chỉ thay đổi một nửa.
+3. Vì vậy một bước có độ dài tỉ lệ với $$\eta / \lVert W \rVert$$, và nó làm xoay một vector có độ dài $$\lVert W \rVert$$. Bước nhảy *hiệu dụng* theo hướng của $$W$$ là $$\eta / \lVert W \rVert^2$$.
+
+Nếu vector trọng số dài gấp đôi, bước hiệu dụng nhỏ đi 4 lần: khi trọng số lớn lên, việc học tự động chậm lại. Đây là một phần lý do mạng có BatchNorm chịu được learning rate cao.
+
+Với BatchNorm, weight decay có một tác dụng khác thường. Nó hoàn toàn không chính quy hóa hàm số, vì thang đo của $$W$$ không có ảnh hưởng gì. Nó làm $$\lVert W \rVert$$ nhỏ đi và nhờ đó *tăng* learning rate hiệu dụng.
 
 ## Layer normalization {#layer-normalization}
 **Layer normalization** (Ba, Kiros và Hinton, 2016) chuẩn hóa theo trục còn lại: trên $$d$$ đặc trưng của **một** ví dụ, thay vì trên cả batch cho một đặc trưng. Với một vector token $$x \in \mathbb{R}^{d}$$,
@@ -192,13 +218,27 @@ Hình 3 vẽ các lựa chọn này trên một tensor activation có trục bat
 </figure>
 
 ## Gradient đi qua một lớp chuẩn hóa {#the-gradient-through-a-normalization-layer}
-Chuẩn hóa cũng thay đổi lượt ngược, theo một cách đáng xem qua một lần. Gọi $$\hat{x} = (x - \mu)/\sigma$$ trên $$d$$ tọa độ và $$g = \partial L / \partial \hat{x}$$ là gradient đi vào. Lấy đạo hàm qua cả $$\mu$$ và $$\sigma$$ (cả hai đều phụ thuộc vào mọi $$x_i$$) ta được
+Chuẩn hóa cũng thay đổi lượt ngược. Có hai kiểu thay đổi ở đầu vào $$x$$ không ảnh hưởng gì đến đầu ra đã chuẩn hóa: cộng cùng một số vào mọi tọa độ, và kéo giãn mọi độ lệch so với trung bình theo cùng một hệ số. Vì vậy gradient không nên đòi hỏi kiểu nào trong hai kiểu đó, và công thức cho thấy đúng là như vậy.
+
+Gọi $$\hat{x} = (x - \mu)/\sigma$$ trên $$d$$ tọa độ và $$g = \partial L / \partial \hat{x}$$ là gradient đi vào. Lấy đạo hàm qua cả $$\mu$$ và $$\sigma$$ (cả hai đều phụ thuộc vào mọi $$x_i$$) ta được
 
 $$
 \frac{\partial L}{\partial x} = \frac{1}{\sigma} \Big( g - \mathrm{mean}(g) \, \mathbf{1} - \mathrm{mean}(g \odot \hat{x}) \, \hat{x} \Big) .
 $$
 
-Hãy đọc từng số hạng. Thừa số $$1/\sigma$$ triệt tiêu thang đo của đầu vào: một lớp có đầu vào lớn gấp 10 lần sẽ nhận gradient nhỏ đi 10 lần; đây chính là tính bất biến theo thang đo ở trên, nhìn từ phía lượt ngược. Trừ đi $$\mathrm{mean}(g)$$ loại bỏ thành phần làm mọi tọa độ dịch chuyển cùng nhau, còn trừ đi số hạng $$\hat{x}$$ loại bỏ thành phần làm thay đổi thang đo của $$x$$; cả hai đều không thể làm thay đổi đầu ra, nên gradient không có thành phần nào theo các hướng đó. Các framework cài đặt đúng công thức này, và chính nó giữ cho thang đo của gradient ổn định khi đi ngược qua nhiều lớp đã chuẩn hóa.
+Hãy đọc từng số hạng:
+
+- Trừ đi $$\mathrm{mean}(g)$$ loại bỏ phần làm mọi tọa độ dịch chuyển cùng nhau.
+- Trừ đi số hạng $$\hat{x}$$ loại bỏ phần làm $$x$$ giãn ra quanh trung bình của nó.
+- Thừa số $$1/\sigma$$ triệt tiêu thang đo của đầu vào: một lớp có đầu vào lớn gấp 10 lần sẽ nhận gradient nhỏ đi 10 lần.
+
+**Tính tay.** Lấy $$x = (1, 1, 3, 3)$$, nên $$\mu = 2$$, $$\sigma = 1$$ và $$\hat{x} = (-1, -1, 1, 1)$$. Cho gradient đi vào là $$g = (1, 0, 0, 3)$$.
+
+1. $$\mathrm{mean}(g) = 4/4 = 1$$. Trừ đi, còn lại $$(0, -1, -1, 2)$$.
+2. $$\mathrm{mean}(g \odot \hat{x}) = (-1 + 0 + 0 + 3)/4 = 0.5$$. Trừ đi $$0.5 \, \hat{x}$$, còn lại $$(0.5, -0.5, -1.5, 1.5)$$.
+3. Chia cho $$\sigma = 1$$ không thay đổi gì, nên đây chính là gradient theo $$x$$.
+
+Các phần tử của nó có tổng bằng 0, nên nó không làm $$x$$ dịch chuyển; tích vô hướng của nó với $$\hat{x}$$ là $$-0.5 + 0.5 - 1.5 + 1.5 = 0$$, nên nó không làm $$x$$ giãn ra. Các framework cài đặt đúng công thức này, và chính nó giữ cho thang đo của gradient ổn định khi đi ngược qua nhiều lớp đã chuẩn hóa.
 
 ## Đặt lớp chuẩn hóa ở đâu {#where-the-normalization-goes}
 Trong một khối CNN, thứ tự thường gặp là tích chập, BatchNorm, ReLU. Trong Transformer, thiết kế ban đầu chuẩn hóa *sau* khi cộng residual (post-norm); phần lớn các mô hình từ GPT-2 trở đi chuyển sang chuẩn hóa đầu vào của mỗi lớp con (pre-norm), để đường residual không bị phép chuẩn hóa nào chen vào, nhờ đó các mạng rất sâu huấn luyện ổn định. Một số mô hình gần đây chuẩn hóa thêm đầu ra của mỗi lớp con trước khi cộng (Gemma 2 và 3), hoặc chỉ chuẩn hóa đầu ra đó (OLMo 2); trong các thiết kế này, đường residual vẫn không có phép chuẩn hóa nào chen vào. Sự khác biệt này chỉ có ý nghĩa khi xét cùng với [[Residual Connections]], và bài [[Transformer]] so sánh hai cách này.

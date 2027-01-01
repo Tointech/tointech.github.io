@@ -159,13 +159,25 @@ Với biến liên tục, thay tổng bằng tích phân: $$p(x) = \int p(x, y)\
 
 ### Độc lập có điều kiện {#conditional-independence}
 
-Hai biến có thể phụ thuộc nhau chỉ vì chúng có chung một nguyên nhân. Giả sử hai người lạ $$A$$ và $$B$$ cùng nhìn ra cửa sổ, và mỗi người tự quyết định mang ô với xác suất 0.8 nếu trời mưa, 0.1 nếu trời nắng. **Khi đã biết thời tiết**, họ độc lập với nhau (conditional independence):
+Hai biến có thể phụ thuộc nhau chỉ vì chúng có chung một nguyên nhân. Giả sử trời mưa với xác suất 0.3 và nắng với xác suất 0.7. Hai người lạ $$A$$ và $$B$$ cùng nhìn ra cửa sổ, và mỗi người tự quyết định. Mỗi người mang ô với xác suất 0.8 nếu trời mưa và 0.1 nếu trời nắng.
+
+**Nếu đã biết thời tiết, họ độc lập với nhau.** Vào ngày mưa, cả hai cùng mang ô với xác suất $$0.8 \cdot 0.8 = 0.64$$, còn vào ngày nắng thì với xác suất $$0.1 \cdot 0.1 = 0.01$$. Hai xác suất chỉ việc nhân với nhau, dù thời tiết $$w$$ là gì:
 
 $$
 p(a, b \mid w) = p(a \mid w)\, p(b \mid w) .
 $$
 
-Khi chưa biết thời tiết thì không. $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$, nhưng $$P(A, B) = 0.3 \cdot 0.8^2 + 0.7 \cdot 0.1^2 = 0.199$$, nên $$P(B \mid A) = 0.199/0.31 \approx 0.64$$. Thấy một người mang ô làm khả năng người kia cũng mang ô tăng gấp đôi, vì đó là dấu hiệu trời mưa. Còn khi đã biết thời tiết, chiếc ô thứ nhất không cho bạn biết thêm gì. Nhờ giả định này, naive Bayes có thể nhân bằng chứng từ nhiều đặc trưng, từng cái một, khi đã biết lớp.
+Đây là **độc lập có điều kiện** (conditional independence): độc lập khi đã biết $$w$$.
+
+**Nếu chưa biết thời tiết, họ phụ thuộc nhau.** Lấy trung bình trên những ngày mưa và ngày nắng:
+
+1. $$B$$ mang ô: $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$.
+2. Cả hai cùng mang ô: $$P(A, B) = 0.3 \cdot 0.64 + 0.7 \cdot 0.01 = 0.199$$.
+3. $$B$$ mang ô, khi bạn đã thấy $$A$$ mang ô: $$P(B \mid A) = 0.199/0.31 \approx 0.64$$.
+
+Thấy một người mang ô làm khả năng người kia cũng mang ô tăng gấp đôi, từ 0.31 lên 0.64, vì đó là dấu hiệu trời mưa. Còn khi đã biết thời tiết, chiếc ô thứ nhất không cho bạn biết thêm gì.
+
+Các bộ phân loại naive Bayes dùng giả định này: khi đã biết lớp, chúng coi các đặc trưng là độc lập, nên có thể nhân bằng chứng từ nhiều đặc trưng, từng cái một.
 
 Lấy điều kiện cũng có thể *tạo ra* sự phụ thuộc. Hai viên xúc xắc độc lập với nhau, nhưng nếu có người cho bạn biết tổng của chúng là 7 thì viên thứ nhất quyết định luôn viên thứ hai. Vậy độc lập và độc lập có điều kiện không suy ra được nhau: hãy luôn hỏi "khi đã biết điều gì?"
 
@@ -263,7 +275,16 @@ Phần lớn các phân phối có tên đều gắn với một câu chuyện. 
 
 [[Gaussian Distribution|Phân phối Gauss]], câu chuyện về tổng của nhiều tác động nhỏ, có bài riêng.
 
-**Poisson là nhị thức với rất nhiều phép thử và $$p$$ rất nhỏ.** Chia một giờ thành $$n$$ khe ngắn, mỗi khe có sự kiện với xác suất $$\lambda/n$$, rồi cho $$n$$ tăng. Khả năng không có sự kiện nào là $$(1 - \lambda/n)^n \to e^{-\lambda}$$, đúng bằng công thức tại $$k = 0$$. Một bộ dữ liệu kinh điển đếm số kỵ binh Phổ chết vì bị ngựa đá, trong 200 quan sát, mỗi quan sát là một quân đoàn trong một năm: 109 quan sát không có ai chết, 65 có một người, 22 có hai, 3 có ba và 1 có bốn. Trung bình là 0.61, và Poisson(0.61) dự đoán 108.7, 66.3, 20.2, 4.1 và 0.6. Phương sai cũng là 0.61, bằng trung bình, đúng như Poisson đòi hỏi. Số đếm thực tế có phương sai lớn hơn hẳn trung bình là dấu hiệu các sự kiện xảy ra thành cụm, hoặc tần suất thay đổi.
+**Poisson là nhị thức với rất nhiều phép thử và $$p$$ rất nhỏ.** Giả sử một sự kiện xảy ra trung bình $$\lambda$$ lần mỗi giờ. Chia giờ đó thành $$n$$ khe ngắn, mỗi khe có sự kiện với xác suất $$\lambda/n$$. Khi đó số sự kiện có phân phối nhị thức. Giờ cho $$n$$ tăng. Khả năng không có sự kiện nào là $$(1 - \lambda/n)^n \to e^{-\lambda}$$, đúng bằng công thức Poisson tại $$k = 0$$.
+
+Một bộ dữ liệu kinh điển đếm số kỵ binh Phổ chết vì bị ngựa đá. Nó có 200 quan sát, mỗi quan sát là một quân đoàn trong một năm, và trung bình là 0.61 người chết. Poisson với $$\lambda = 0.61$$ dự đoán khá sát các số đếm này:
+
+| Số người chết trong năm | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Quan sát được | 109 | 65 | 22 | 3 | 1 |
+| Poisson(0.61) dự đoán | 108.7 | 66.3 | 20.2 | 4.1 | 0.6 |
+
+Phương sai cũng là 0.61, bằng trung bình, đúng như Poisson đòi hỏi. Số đếm thực tế có phương sai lớn hơn hẳn trung bình là dấu hiệu các sự kiện xảy ra thành cụm, hoặc tần suất thay đổi.
 
 **Phân phối mũ không có trí nhớ.** Chờ lâu hơn $$t$$ nghĩa là không có sự kiện nào trong khoảng thời gian $$t$$, nên $$P(X > t) = e^{-\lambda t}$$. Dù đã chờ $$s$$, bạn vẫn đối mặt với $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, như thể vừa mới đến. Điều này hợp với phân rã phóng xạ, nhưng không hợp với một cỗ máy bị mòn dần.
 

@@ -1,6 +1,6 @@
 ---
 title: Support Vector Machines
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [supervised, classification]
 aliases: [SVM]
@@ -37,7 +37,15 @@ the **geometric margin** of point $$i$$. The margin of the classifier is the sma
 
 ### Fixing the scale
 
-$$(w, b)$$ and $$(c\,w, c\,b)$$ for any $$c > 0$$ describe the same hyperplane, so we may choose the scale. Choose it so that the closest points satisfy $$y_i (w^\top x_i + b) = 1$$. Then every point has $$y_i (w^\top x_i + b) \ge 1$$, the margin is $$1 / \lVert w \rVert$$ on each side, and the corridor between the two **margin hyperplanes** $$w^\top x + b = \pm 1$$ is $$2 / \lVert w \rVert$$ wide. Maximizing $$2 / \lVert w \rVert$$ is the same as minimizing $$\lVert w \rVert^2$$, which is smooth and convex:
+The margin formula divides by $$\lVert w \rVert$$, and the same line can be written with many different $$w$$. For example, $$w = (1, 1)$$, $$b = -5$$ and $$w = (2, 2)$$, $$b = -10$$ describe the same line. At the point $$(3, 3)$$ the first gives $$w^\top x + b = 1$$ and the second gives 2. Only the distance is the same: $$1/\sqrt2 = 2/\sqrt8 = 0.707$$.
+
+Since $$(w, b)$$ and $$(c\,w, c\,b)$$ describe the same hyperplane for any $$c > 0$$, we may choose the scale that makes the formulas simplest:
+
+1. Choose it so that the closest points satisfy $$y_i (w^\top x_i + b) = 1$$. No other point has a smaller value, so $$y_i (w^\top x_i + b) \ge 1$$ for all points.
+2. The distance from the closest points to the boundary, the margin, is now $$1 / \lVert w \rVert$$ on each side. The corridor between the two **margin hyperplanes** $$w^\top x + b = \pm 1$$ is $$2 / \lVert w \rVert$$ wide.
+3. The widest corridor is the one with the smallest $$\lVert w \rVert$$. Minimizing $$\lVert w \rVert^2$$ gives the same answer and is easier, because it is smooth and convex.
+
+This turns the geometric question into an optimization problem:
 
 $$
 \min_{w, b}\ \tfrac12 \lVert w \rVert^2 \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1, \quad i = 1, \dots, n .
@@ -117,7 +125,20 @@ $$
 \min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .
 $$
 
-So the SVM is a linear model trained with the **hinge loss** and an L2 penalty ([[Regularization]]), and could be trained with [[Stochastic Gradient Descent|SGD]] like anything else (using a subgradient at the kink). Compare logistic regression, which minimizes $$\log(1 + e^{-y f(x)})$$ plus the same penalty. Figure 1 (right) puts them side by side as functions of the margin $$m = y f(x)$$. Both punish wrong answers roughly linearly and both are convex upper bounds on the 0–1 loss (the logistic loss when measured in bits, as drawn there). The difference is on the right: the hinge loss is *exactly* zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss keeps pulling on every point, a little. That is where SVM sparsity comes from, and also why SVMs give no probabilities, while logistic regression does.
+So the SVM is a linear model trained with the **hinge loss** and an L2 penalty ([[Regularization]]). It could be trained with [[Stochastic Gradient Descent|SGD]] like anything else (using a subgradient at the kink).
+
+**Compared with logistic regression.** Logistic regression minimizes $$\log(1 + e^{-y f(x)})$$ plus the same penalty. Both losses depend only on the margin $$m = y f(x)$$, which is negative for a wrong answer and large for a confident right one (Figure 1, right, with the logistic loss in bits):
+
+| Margin $$m$$ | Hinge loss | Logistic loss (bits) |
+| --- | --- | --- |
+| −2 (wrong) | 3 | 3.07 |
+| 0.5 (right, inside the corridor) | 0.5 | 0.68 |
+| 1 (on the margin) | 0 | 0.45 |
+| 3 (right, far outside) | 0 | 0.07 |
+
+For wrong answers the two are similar: both grow roughly linearly, and both are convex upper bounds on the 0–1 loss (the logistic loss when measured in bits).
+
+They differ for right answers. The hinge loss is *exactly* zero once a point is beyond the margin, so those points contribute nothing to the gradient or to the solution. The logistic loss never reaches zero, so it keeps pulling on every point, a little. This is why an SVM depends on only some of the training points, and also why it gives no probabilities, while logistic regression does.
 
 Figure 2 shows what $$C$$ does on real, overlapping data, and (looking ahead to [the kernel trick](#the-kernel-trick)) what the same machinery does with a Gaussian kernel.
 
@@ -131,7 +152,9 @@ Figure 2 shows what $$C$$ does on real, overlapping data, and (looking ahead to 
 
 ### Deriving it
 
-The constrained problem is solved with [[Lagrange Multipliers]]: give each training point a multiplier $$\alpha_i \ge 0$$, the price of violating its constraint. Minimizing over $$w$$ and $$b$$ then gives $$w = \sum_i \alpha_i y_i x_i$$, and only the multipliers are left to find. This is the **dual problem**, written here for the hard margin:
+The hard-margin problem can be rewritten in a second form, called the **dual problem**. It has the same solution, and it shows two things that the first form hides: which training points decide the boundary, and that the data are needed only through dot products. The second one makes the kernel trick possible.
+
+The rewriting uses [[Lagrange Multipliers]]. Give each training point a multiplier $$\alpha_i \ge 0$$, the price of violating its constraint. Minimizing over $$w$$ and $$b$$ then gives $$w = \sum_i \alpha_i y_i x_i$$: the weight vector is a weighted sum of the training points. So it is enough to find the multipliers, by solving
 
 $$
 \max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
@@ -164,7 +187,18 @@ For the soft margin the only change is the box $$0 \le \alpha_i \le C$$. The pro
 
 ### What the dual says
 
-**Support vectors.** The optimality (KKT) conditions include complementary slackness: $$\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0$$. A point strictly outside the margin has a positive bracket, so its $$\alpha_i = 0$$. Only points on the margin (and, with a soft margin, inside it or misclassified) can have $$\alpha_i > 0$$. Since $$w = \sum_i \alpha_i y_i x_i$$, the solution is a combination of the support vectors alone; delete every other training point and refit, and nothing changes.
+**Support vectors.** At the solution, every training point satisfies
+
+$$
+\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0 .
+$$
+
+This is complementary slackness, one of the optimality (KKT) conditions in [[Lagrange Multipliers]]. A product is zero only if one of its factors is zero, so there are two cases:
+
+- The point is strictly outside the margin. The bracket is positive, so $$\alpha_i = 0$$. In Figure 1, the point $$(4, 3)$$ has margin 2, so its bracket is $$2 - 1 = 1$$ and its multiplier must be 0.
+- The point is on the margin. The bracket is 0, so $$\alpha_i$$ may be positive. With a soft margin, points inside the corridor or misclassified can have $$\alpha_i > 0$$ too.
+
+Since $$w = \sum_i \alpha_i y_i x_i$$, points with $$\alpha_i = 0$$ add nothing to $$w$$. The solution is a combination of the support vectors alone; delete every other training point and refit, and nothing changes.
 
 **Checking Figure 1.** The support vectors are $$(3, 3)$$ with $$y = +1$$, and $$(1, 3)$$, $$(3, 1)$$ with $$y = -1$$. Try $$\alpha = (1, 0.5, 0.5)$$ in that order. The constraint holds: $$1 - 0.5 - 0.5 = 0$$. And
 
@@ -192,7 +226,9 @@ $$
 
 Check with $$x = (1, 2)$$, $$z = (3, 1)$$: $$x^\top z = 5$$, so $$(x^\top z)^2 = 25$$; and $$\phi(x) = (1, 2\sqrt 2, 4)$$, $$\phi(z) = (9, 3\sqrt 2, 1)$$, whose dot product is $$9 + 12 + 4 = 25$$.
 
-So we never need $$\phi$$ itself: replace every $$x_i^\top x_j$$ in the dual and in $$f(x)$$ by a **kernel** $$K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)$$. The polynomial kernel $$(x^\top z + c)^p$$ corresponds to all monomials up to degree $$p$$, a feature space whose dimension grows combinatorially, at the cost of one dot product. The **RBF** (Gaussian) kernel
+So we never need $$\phi$$ itself: replace every $$x_i^\top x_j$$ in the dual and in $$f(x)$$ by a **kernel** $$K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)$$. This saves a lot of work. With 100 input features there are 5,050 different products $$x_i x_j$$, so $$\phi(x)$$ has 5,050 entries, but $$(x^\top z)^2$$ needs one dot product of length 100 and one squaring.
+
+Two kernels are used most often. The polynomial kernel $$(x^\top z + c)^p$$ corresponds to all monomials up to degree $$p$$, a feature space whose dimension grows combinatorially, still at the cost of one dot product. The **RBF** (Gaussian) kernel
 
 $$
 K(x, z) = \exp\big(-\gamma \lVert x - z \rVert^2\big)

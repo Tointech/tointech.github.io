@@ -13,7 +13,7 @@ aliases: [Convex]
 
 ## One valley or many?
 
-Gradient descent only sees the slope where it stands. On the right-hand curve of Figure 1 it can roll into the shallow valley on the right and stop there, with no local signal that a deeper valley exists. On the left-hand curve that cannot happen: there is one valley, and wherever you start, downhill leads to it.
+[[Gradient Descent]], the subject of the next note, looks for the lowest point of a loss by taking small steps downhill. It only sees the slope where it stands. On the right-hand curve of Figure 1 it can roll into the shallow valley on the right and stop there, with no local signal that a deeper valley exists. On the left-hand curve that cannot happen: there is one valley, and wherever you start, downhill leads to it.
 
 The property that separates the two is about chords. Pick any two points on the graph and join them by a straight segment. On the left the segment always lies above the graph. On the right the segment between the two minima dips below the hump between them. Functions of the first kind are **convex**, and that single geometric condition is what makes optimization easy.
 
@@ -48,7 +48,9 @@ $$
 f\big(\lambda x + (1 - \lambda) y\big) \le \lambda f(x) + (1 - \lambda) f(y) \qquad \text{for all } x, y \text{ and } 0 \le \lambda \le 1 .
 $$
 
-The left side is the function at a point between $$x$$ and $$y$$; the right side is the chord at the same point. It is **strictly convex** if the inequality is strict for $$x \neq y$$ and $$0 < \lambda < 1$$ (no flat stretches). A function is **concave** if $$-f$$ is convex; maximizing a concave function is the same problem as minimizing a convex one.
+The left side is the function at a point between $$x$$ and $$y$$; the right side is the chord at the same point. For $$f(x) = x^2$$, take the points 0 and 2 and $$\lambda = \tfrac12$$. The function at the midpoint is $$f(1) = 1$$, and the chord there has height $$(0 + 4)/2 = 2$$, which is higher.
+
+The function is **strictly convex** if the inequality is strict for $$x \neq y$$ and $$0 < \lambda < 1$$ (no flat stretches). A function is **concave** if $$-f$$ is convex; maximizing a concave function is the same problem as minimizing a convex one.
 
 Applied to many points with weights instead of two, the definition becomes **Jensen's inequality**, $$f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]$$ for convex $$f$$. That is the step that proves KL divergence is never negative ([[Cross-Entropy and KL Divergence]]) and the step behind the evidence lower bound of [[Autoencoders and VAEs|VAEs]].
 
@@ -58,7 +60,9 @@ Checking chords directly is awkward. For differentiable functions there are two 
 
 ### The first-order condition
 
-A differentiable $$f$$ is convex if and only if every tangent plane lies below the graph:
+Draw a tangent line to a convex curve at any point. The curve never drops below it. For $$f(x) = x^2$$ at $$x = 1$$ the slope is 2, so the tangent line has height $$1 + 2(y - 1) = 2y - 1$$ at $$y$$. At $$y = 3$$ the line is at 5 and the curve at 9. The gap is $$y^2 - (2y - 1) = (y - 1)^2$$, which is never negative.
+
+In general, a differentiable $$f$$ is convex if and only if every tangent plane lies below the graph:
 
 $$
 f(y) \ge f(x) + \nabla f(x)^\top (y - x) \qquad \text{for all } x, y .
@@ -109,7 +113,16 @@ Two more consequences. The set of minimizers is convex (if two points are optima
 
 ## How fast gradient descent converges
 
-Convexity says where gradient descent ends up; two extra numbers say how fast. Assume the curvature is bounded on both sides: every eigenvalue of the Hessian lies between $$\mu > 0$$ and $$\beta$$. The upper bound is **$$\beta$$-smoothness** (the [[Gradient Descent]] note uses it for the descent lemma); the lower bound is **$$\mu$$-strong convexity**. Their ratio $$\kappa = \beta/\mu$$ is the **condition number**.
+Convexity says where gradient descent ends up. How fast it gets there depends on how much the curvature differs between directions. One step of gradient descent is $$\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$$, where the **learning rate** $$\eta$$ sets the size of the step.
+
+**An example.** Take the bowl $$L(x, y) = \tfrac12(x^2 + 10y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Its gradient is $$(x, 10y)$$, so one step multiplies $$x$$ by $$1 - \eta$$ and $$y$$ by $$1 - 10\eta$$.
+
+1. The steep direction $$y$$ needs a small step. With $$\eta = 1/10$$ it reaches 0 in one step.
+2. The flat direction $$x$$ has to use the same $$\eta$$, so it shrinks only by a factor 0.9 per step.
+
+The larger the ratio between the two curvatures, here 10, the longer the flat direction takes.
+
+**In general.** Assume the curvature is bounded on both sides: every eigenvalue of the Hessian lies between $$\mu > 0$$ and $$\beta$$. The upper bound is **$$\beta$$-smoothness** (the [[Gradient Descent]] note uses it for the descent lemma); the lower bound is **$$\mu$$-strong convexity**. Their ratio $$\kappa = \beta/\mu$$ is the **condition number**.
 
 Two facts work together. Each step makes progress in proportion to the squared gradient, and strong convexity makes the gradient large whenever the loss is far above its minimum $$L^\ast$$. With learning rate $$\eta = 1/\beta$$ this gives
 

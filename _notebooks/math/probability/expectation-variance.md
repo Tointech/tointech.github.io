@@ -188,7 +188,25 @@ for every $$n$$. Writing a count as a sum of indicators and taking expectations 
 
 ## Variance of a sum
 
-Variance is *not* linear. Write $$A = X - \mu_X$$ and $$B = Y - \mu_Y$$ for the centred variables. The sum $$X + Y$$ minus its mean is $$A + B$$, so
+Means always add. Variances do not. One fair die has variance $$35/12 \approx 2.92$$, and here are three ways to add two such numbers:
+
+| What you add | Variance of the sum |
+|---|---|
+| Two separate rolls | 5.83 |
+| One roll, counted twice | 11.67 |
+| The top and bottom faces of one die, which always add up to 7 | 0 |
+
+In the second row the two numbers are high together and low together, so the sum spreads out more. In the third, one is high exactly when the other is low, so they cancel. To find the variance of a sum, you therefore need to know how the two numbers move together.
+
+Write $$A = X - \mu_X$$ and $$B = Y - \mu_Y$$ for the distances from the means. The **covariance** is the average of their product:
+
+$$
+\operatorname{Cov}(X, Y) = \mathbb{E}[AB] = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[XY] - \mu_X \mu_Y .
+$$
+
+It is positive when $$X$$ and $$Y$$ tend to be above their means together, and negative when one tends to be above while the other is below.
+
+The sum $$X + Y$$ minus its mean is $$A + B$$. Square it and take the average:
 
 $$
 \operatorname{Var}(X + Y) = \mathbb{E}\big[(A + B)^2\big] = \mathbb{E}[A^2] + \mathbb{E}[B^2] + 2\,\mathbb{E}[AB]
@@ -198,7 +216,7 @@ $$
 = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y).
 $$
 
-The **covariance** $$\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[XY] - \mu_X \mu_Y$$ is positive when $$X$$ and $$Y$$ tend to be above their means together, and negative when one tends to be above while the other is below.
+In the table, the covariances are 0, 2.92 and −2.92.
 
 The same centring gives the scaling rule. $$aX + c$$ minus its mean is $$a(X - \mu)$$, so $$\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)$$. Shifting does not change spread; scaling by $$a$$ scales the standard deviation by $$\lvert a \rvert$$.
 
@@ -218,15 +236,27 @@ For many variables, the same expansion gives $$\operatorname{Var}\big(\sum_i X_i
 
 ## Conditional expectation
 
-$$\mathbb{E}[X \mid Y = y]$$ is the ordinary mean of $$X$$ inside the group where $$Y = y$$. Before you know the group it is itself random, because it depends on $$Y$$; written $$\mathbb{E}[X \mid Y]$$, it is the best guess of $$X$$ from $$Y$$ in squared error, and so it is what a regression model tries to learn.
+Suppose 40% of deliveries go by bike, with mean 20 minutes and standard deviation 5. The other 60% go by car, with mean 35 and standard deviation 10. What are the mean and the variance over all deliveries?
 
-Averaging the group means, weighted by group size, gives the overall mean. This is the **law of total expectation**:
+Let $$X$$ be the delivery time and $$Y$$ the vehicle. The **conditional expectation** $$\mathbb{E}[X \mid Y = y]$$ is the ordinary mean of $$X$$ inside the group where $$Y = y$$: 20 for bikes and 35 for cars.
+
+**The overall mean** is the average of the group means, weighted by group size: $$0.4 \cdot 20 + 0.6 \cdot 35 = 29$$ minutes.
+
+**The overall variance** has two sources. Times vary within each group, and the two groups also have different means.
+
+1. Within groups, average the two variances: $$0.4 \cdot 5^2 + 0.6 \cdot 10^2 = 70$$.
+2. Between groups, take the variance of the group means around 29: $$0.4\,(20 - 29)^2 + 0.6\,(35 - 29)^2 = 32.4 + 21.6 = 54$$.
+3. Total: $$70 + 54 = 124$$, so $$\sigma \approx 11.1$$ minutes.
+
+Knowing the vehicle would remove 54 of the 124; the other 70 is noise that the vehicle cannot explain.
+
+**The general rules.** Before you know the group, the group mean is itself random, because it depends on $$Y$$. It is then written $$\mathbb{E}[X \mid Y]$$. Averaging it gives the **law of total expectation**:
 
 $$
 \mathbb{E}\big[\mathbb{E}[X \mid Y]\big] = \sum_y p(y) \sum_x x\, p(x \mid y) = \sum_x x \sum_y p(x, y) = \mathbb{E}[X] .
 $$
 
-The variance splits in two, the **law of total variance**:
+The split of the variance is the **law of total variance**:
 
 $$
 \operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
@@ -234,14 +264,7 @@ $$
 
 To see why, write $$m(Y) = \mathbb{E}[X \mid Y]$$. Inside a group, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Average over groups and subtract $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: what remains is the average within-group variance plus the variance of $$m(Y)$$.
 
-**By hand.** 40% of deliveries go by bike, with mean 20 minutes and standard deviation 5; 60% go by car, with mean 35 and standard deviation 10.
-
-1. Mean: $$0.4 \cdot 20 + 0.6 \cdot 35 = 29$$ minutes.
-2. Within: $$0.4 \cdot 25 + 0.6 \cdot 100 = 70$$.
-3. Between: $$0.4\,(20 - 29)^2 + 0.6\,(35 - 29)^2 = 32.4 + 21.6 = 54$$.
-4. Total: $$70 + 54 = 124$$, so $$\sigma \approx 11.1$$ minutes.
-
-Knowing the vehicle would remove 54 of the 124; the other 70 is noise that the vehicle cannot explain.
+Conditional expectations also matter for prediction. $$\mathbb{E}[X \mid Y]$$ is the best guess of $$X$$ from $$Y$$ in squared error, and so it is what a regression model tries to learn.
 
 ## Averaging shrinks noise
 
@@ -315,14 +338,25 @@ The idea is to apply Markov to $$e^{\lambda \sum_i X_i}$$, which, by independenc
 
 ## Why weight initialization divides by the fan-in
 
-A neuron computes $$z = \sum_{i=1}^{n} w_i x_i$$ over $$n$$ inputs. At initialization the weights $$w_i$$ are independent, with mean 0 and variance $$s^2$$, and independent of the inputs. Then:
+A neuron in a neural network multiplies each of its $$n$$ inputs by a weight and adds the results: $$z = \sum_{i=1}^{n} w_i x_i$$. The number of inputs $$n$$ is called the **fan-in**. Before training starts, the weights are drawn at random. How large should they be?
 
-Add up 512 independent terms and the variance is 512 times that of one term. Repeat this layer after layer and the numbers explode. If you give each weight a variance of $$1/512$$, the two effects cancel and the signal keeps its size.
+**The problem.** Take $$n = 512$$ inputs of typical size 1, and weights with mean 0 and variance 1. The neuron adds 512 independent terms of variance 1, so $$z$$ has variance 512 and a typical size of $$\sqrt{512} \approx 22.6$$. The next layer takes these larger numbers as its inputs and makes them 22.6 times larger again:
+
+| Layer | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Typical size of the outputs | 22.6 | 512 | 11,585 | 262,144 |
+
+Computers store such numbers in formats with a limited range. The largest float16 (16-bit) number is 65,504, which is passed at the 4th layer. The largest float32 number, about $$3.4 \times 10^{38}$$, is passed after about 28 layers.
+
+**The fix.** Give each weight a variance of $$1/512$$ instead of 1. The sum of 512 terms then has variance $$512 \cdot 1/512 = 1$$, and the numbers keep their size from layer to layer.
+
+**The general calculation.** Let the weights be independent of each other and of the inputs, with mean 0 and variance $$s^2$$.
 
 1. Each term has mean $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ and variance $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. The terms are uncorrelated (for $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), so their variances add: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
-3. With $$n = 512$$ and $$s = 1$$, each layer multiplies the signal's variance by 512 (its standard deviation by about 22.6). At that rate the activations pass the largest float16 number, 65,504, at the 4th layer, and the largest float32 number, about $$3.4 \times 10^{38}$$, after about 28 layers.
-4. Choosing $$s^2 = 1/n$$ keeps $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, which equals the variance of the inputs when they have mean 0. A ReLU zeroes half of a symmetric input, halving $$\mathbb{E}[x^2]$$, so He initialization uses $$s^2 = 2/n$$ to compensate.
+3. Choosing $$s^2 = 1/n$$ gives $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, which equals the variance of the inputs when they have mean 0.
+
+**With a ReLU.** Many networks apply the function ReLU between layers, which replaces negative numbers by 0. This zeroes half of a symmetric input and halves $$\mathbb{E}[x^2]$$, so He initialization uses $$s^2 = 2/n$$ to compensate ([[Initialization and Normalization]]).
 
 The same count explains the $$1/\sqrt{d_k}$$ in [[Attention]]: a dot product of two random $$d_k$$-dimensional vectors whose entries are independent, with mean 0 and variance 1, has variance $$d_k$$, and dividing by $$\sqrt{d_k}$$ brings it back to 1.
 
@@ -330,11 +364,26 @@ The same count explains the $$1/\sqrt{d_k}$$ in [[Attention]]: a dot product of 
 
 For a random vector $$\mathbf{X} \in \mathbb{R}^d$$ with mean $$\boldsymbol\mu$$, the **covariance matrix** collects all pairwise covariances, $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$, or in one formula $$\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]$$. The diagonal holds the variances of the coordinates.
 
-What is it for? It gives the variance in **every direction** at once. Project onto a vector $$\mathbf{w}$$: the projection $$\mathbf{w}^\top \mathbf{X}$$ is an ordinary random number, and
+What is it for? It gives the variance in **every direction** at once. Take two variables that each have variance 2, with covariance 1:
+
+$$
+\Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} .
+$$
+
+The rule for the variance of a sum gives:
+
+- along $$(1, 1)$$, the sum $$X_1 + X_2$$ has variance $$2 + 2 + 2 \cdot 1 = 6$$;
+- along $$(1, -1)$$, the difference $$X_1 - X_2$$ has variance $$2 + 2 - 2 \cdot 1 = 2$$.
+
+The two variables tend to move together, so the data spread more along $$(1, 1)$$ than along $$(1, -1)$$.
+
+For any vector $$\mathbf{w}$$, the weighted sum $$\mathbf{w}^\top \mathbf{X}$$ is an ordinary random number, and $$\Sigma$$ gives its variance in one formula:
 
 $$
 \operatorname{Var}(\mathbf{w}^\top \mathbf{X}) = \mathbb{E}\big[\big(\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)\big)^2\big] = \mathbb{E}\big[\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top \mathbf{w}\big] = \mathbf{w}^\top \Sigma\, \mathbf{w} .
 $$
+
+With $$\mathbf{w} = (1, 1)$$ it returns the 6 above, and with $$\mathbf{w} = (1, -1)$$ the 2. To compare directions fairly, use vectors of length 1. Both vectors here have squared length 2, so dividing by 2 gives variances 3 and 1.
 
 Two consequences. First, $$\mathbf{w}^\top \Sigma \mathbf{w} \ge 0$$ for every $$\mathbf{w}$$ (it is a variance), so $$\Sigma$$ is symmetric positive semi-definite. Second, the unit direction with the most spread maximizes $$\mathbf{w}^\top \Sigma \mathbf{w}$$; that is the top [[Eigenvalues and Eigenvectors|eigenvector]] of $$\Sigma$$, and the spread along it is the top eigenvalue. This is what [[Principal Component Analysis]] computes, and it is the geometry behind the elliptical contours of the multivariate [[Gaussian Distribution]].
 

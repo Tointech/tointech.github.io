@@ -14,23 +14,54 @@ aliases: [SSM, Mamba, Linear Recurrence]
 ## Một phép hồi quy huấn luyện song song được {#a-recurrence-that-trains-in-parallel}
 Bài [[Recurrent Neural Networks]] kết thúc bằng một sự đánh đổi. Một RNN cập nhật $$h_t = \tanh(W h_{t-1} + U x_t)$$: sinh văn bản thì rẻ (trạng thái kích thước cố định, khối lượng tính toán mỗi token không đổi), nhưng huấn luyện trên một chuỗi dài $$L$$ cần $$L$$ bước tuần tự, vì hàm tanh không cho phép tính $$h_t$$ trước $$h_{t-1}$$. Attention thì ngược lại: mọi vị trí huấn luyện cùng lúc, nhưng mỗi token được sinh ra phải đọc một cache chứa tất cả các token trước đó.
 
-Nếu bỏ hàm phi tuyến khỏi phép hồi quy, cả hai vấn đề đều thay đổi hẳn. Một phép hồi quy tuyến tính $$h_t = \bar{A} h_{t-1} + \bar{B} x_t$$ có thể trải ra thành một công thức tường minh, $$h_t = \sum_{j} \bar{A}^{\,j} \bar{B} x_{t-j}$$, tức là một phép tích chập tính được cho mọi $$t$$ cùng lúc. Phần phi tuyến được chuyển sang chỗ khác: vào các lớp nằm giữa các phép hồi quy, và trong Mamba, vào cách $$\bar{A}$$ và $$\bar{B}$$ được chọn cho từng token. State-space model (SSM) là họ mô hình này, và chúng bắt nguồn từ một công cụ lâu đời của lý thuyết điều khiển và xử lý tín hiệu.
+Giờ hãy bỏ hàm phi tuyến khỏi phép hồi quy. Lấy trạng thái là một số, $$h_t = a \, h_{t-1} + b \, x_t$$ với $$h_0 = 0$$, rồi viết ra ba bước:
+
+$$
+h_1 = b x_1 , \qquad h_2 = a b x_1 + b x_2 , \qquad h_3 = a^2 b x_1 + a b x_2 + b x_3 .
+$$
+
+Mỗi trạng thái là một tổng có trọng số của các đầu vào cho đến lúc đó, và các trọng số $$b, ab, a^2 b, \dots$$ đã biết trước. Vì vậy có thể tính thẳng $$h_3$$ từ các đầu vào mà không phải chờ $$h_2$$. Nếu mỗi bước bị bọc trong một hàm tanh thì không làm được như vậy.
+
+Khi trạng thái là vector, các số trở thành ma trận. Phép hồi quy tuyến tính $$h_t = \bar{A} h_{t-1} + \bar{B} x_t$$ trải ra thành $$h_t = \sum_{j} \bar{A}^{\,j} \bar{B} x_{t-j}$$. Đây là một phép tích chập, và có thể tính cho mọi $$t$$ cùng lúc.
+
+Mô hình vẫn cần phi tuyến ở đâu đó. Phần này được chuyển vào các lớp nằm giữa các phép hồi quy, và trong Mamba, vào cách $$\bar{A}$$ và $$\bar{B}$$ được chọn cho từng token. State-space model (SSM) là họ mô hình này, và chúng bắt nguồn từ một công cụ lâu đời của lý thuyết điều khiển và xử lý tín hiệu.
 
 ## Không gian trạng thái thời gian liên tục {#continuous-time-state-spaces}
-Một **state-space model tuyến tính** ánh xạ một tín hiệu đầu vào $$x(t)$$ thành một tín hiệu đầu ra $$y(t)$$ thông qua một trạng thái ẩn $$h(t) \in \mathbb{R}^N$$:
+Ở dạng gốc, các mô hình này chạy trong thời gian liên tục, như một hệ vật lý. Hãy bắt đầu với một trạng thái chỉ là một số $$h(t)$$:
+
+$$
+h'(t) = a \, h(t) + b \, x(t) .
+$$
+
+Ở đây $$h'(t)$$ là tốc độ thay đổi của trạng thái, và $$a$$ là số âm. Hãy hình dung một bể nước bị rò: đầu vào $$x$$ đổ nước vào, còn số hạng $$a h$$ làm nước chảy ra, bể càng đầy thì chảy càng nhanh. (Tên kỹ thuật là *bộ tích phân rò rỉ*, leaky integrator.) Khi không có đầu vào, trạng thái suy giảm theo $$e^{a t}$$. Chẳng hạn với $$a = -0.5$$, sau 2 đơn vị thời gian chỉ còn lại $$e^{-1} \approx 37\%$$. Vậy trạng thái nhớ đầu vào trong một khoảng thời gian cỡ $$1 / \lvert a \rvert$$.
+
+Một số chỉ giữ được một bộ nhớ phai dần. Một **state-space model tuyến tính** giữ $$N$$ số, $$h(t) \in \mathbb{R}^N$$, và ánh xạ một tín hiệu đầu vào $$x(t)$$ thành một tín hiệu đầu ra $$y(t)$$:
 
 $$
 h'(t) = A \, h(t) + B \, x(t), \qquad y(t) = C \, h(t),
 $$
 
-với $$A \in \mathbb{R}^{N \times N}$$, $$B \in \mathbb{R}^{N \times 1}$$, $$C \in \mathbb{R}^{1 \times N}$$ (các mô hình thường thêm một kết nối tắt trực tiếp từ đầu vào đến đầu ra, ở đây bỏ qua). Trạng thái là bộ nhớ về lịch sử của đầu vào; $$A$$ cho biết bộ nhớ đó tự biến đổi thế nào, $$B$$ cho biết đầu vào ghi vào nó ra sao, $$C$$ cho biết đầu ra đọc nó ra sao.
+với $$A \in \mathbb{R}^{N \times N}$$, $$B \in \mathbb{R}^{N \times 1}$$, $$C \in \mathbb{R}^{1 \times N}$$. Mỗi ma trận có một việc:
 
-Trường hợp đơn giản nhất, $$N = 1$$ với $$a < 0$$, là một bộ tích phân rò rỉ (leaky integrator): $$h' = a h + b x$$. Khi không có đầu vào, trạng thái suy giảm theo $$e^{a t}$$, nên nó nhớ đầu vào trong một khoảng thời gian cỡ $$1 / \lvert a \rvert$$. Một trạng thái kích thước $$N$$, với các trị riêng (phức) khác nhau của $$A$$, chứa cả một loạt bộ nhớ như vậy với các thang thời gian và tần số dao động khác nhau. Đó là lý do các trị riêng của $$A$$ ([[Eigenvalues and Eigenvectors]]) quyết định mọi thứ: chúng phải có phần thực âm để bộ nhớ phai dần thay vì bùng nổ.
+- $$A$$ cho biết bộ nhớ tự biến đổi thế nào.
+- $$B$$ cho biết đầu vào ghi vào bộ nhớ ra sao.
+- $$C$$ cho biết đầu ra đọc bộ nhớ ra sao.
+
+(Các mô hình thường thêm một kết nối tắt trực tiếp từ đầu vào đến đầu ra, ở đây bỏ qua.)
+
+Các [[Eigenvalues and Eigenvectors|trị riêng]] của $$A$$ đóng vai trò của $$a$$. Các trị riêng (phức) khác nhau cho cả một loạt bộ nhớ với các thang thời gian và tần số dao động khác nhau. Chúng phải có phần thực âm, như $$a$$ ở trên là số âm, để bộ nhớ phai dần thay vì bùng nổ.
 
 Trong một mạng sâu, mô hình được áp dụng riêng cho từng kênh trong $$D$$ kênh của vector ẩn (mỗi kênh có một đầu vào và một đầu ra vô hướng, mỗi kênh có trạng thái $$N$$ chiều riêng), và các kênh được trộn với nhau bởi các lớp tuyến tính thông thường nằm xen giữa, giống như các phép tích chập theo chiều sâu (depthwise) được trộn bởi các phép tích chập theo điểm (pointwise).
 
 ## Rời rạc hóa {#discretization}
-Token đến theo từng bước rời rạc, nên phương trình vi phân (ODE) phải được biến thành một phép hồi quy. Chọn một **bước nhảy** $$\Delta > 0$$ và giả sử đầu vào không đổi trong mỗi bước (gọi là **zero-order hold**, giữ bậc không). ODE có nghiệm chính xác
+Token đến theo từng bước rời rạc, nên phương trình vi phân (ODE) phải được biến thành một phép hồi quy: một quy tắc cho biết trạng thái ở một bước sau đó. Chọn một **bước nhảy** $$\Delta > 0$$, và lại bắt đầu với một số duy nhất, với $$a = -1$$, $$b = 1$$ và $$\Delta = 0.5$$.
+
+1. **Trạng thái cũ phai đi.** Qua một bước, nó bị nhân với $$e^{a \Delta} = e^{-0.5} \approx 0.61$$.
+2. **Đầu vào mới được cộng vào.** Giả sử đầu vào không đổi trong mỗi bước (gọi là **zero-order hold**, giữ bậc không). Phần đầu vào đến sớm trong bước đã phai đi một chút khi bước kết thúc, còn phần đến muộn thì chưa. Cộng tất cả lại cho hệ số $$\frac{e^{a\Delta} - 1}{a} \, b = 1 - e^{-0.5} \approx 0.39$$.
+
+Phép hồi quy là $$h_k = 0.61 \, h_{k-1} + 0.39 \, x_k$$.
+
+**Trường hợp tổng quát** đi theo đúng hai bước đó, với hàm mũ ma trận $$e^{A \Delta}$$ (chuỗi của $$e^x$$ với một ma trận thay cho $$x$$) thay cho một số. ODE có nghiệm chính xác
 
 $$
 h(t + \Delta) = e^{A \Delta} h(t) + \int_0^{\Delta} e^{A (\Delta - s)} B \, x(t + s) \, ds .
@@ -152,12 +183,32 @@ $$
 h_t = (1 - z_t) \, h_{t-1} + z_t \, x_t .
 $$
 
-Công thức này có dạng của cổng cập nhật (update gate) trong GRU ([[Recurrent Neural Networks]]): một tổ hợp lồi của trạng thái cũ và đầu vào mới, với một cổng $$z_t \in (0, 1)$$ được tính từ đầu vào. Với $$\Delta_t = \mathrm{softplus}(u_t) = \ln(1 + e^{u_t})$$, hai cổng thậm chí là cùng một hàm: $$z_t = 1 - e^{-\Delta_t} = 1 - 1/(1 + e^{u_t}) = \sigma(u_t)$$, một sigmoid của một hàm tuyến tính của token. Khác biệt duy nhất là cổng của GRU còn đọc cả $$h_{t-1}$$. Ở đây thì không được, vì khi đó phép hồi quy không còn tuyến tính theo trạng thái và không thể huấn luyện song song. $$\Delta_t$$ lớn cho $$z_t \approx 1$$: xóa trạng thái và tập trung vào token hiện tại. $$\Delta_t$$ nhỏ cho $$z_t \approx 0$$: bỏ qua token này và giữ lại bộ nhớ. $$B_t$$ và $$C_t$$ phụ thuộc đầu vào cho mô hình thêm khả năng quyết định, dựa trên nội dung, cái gì được ghi vào và cái gì được đọc ra, hơi giống key và query. Hình 1 cho thấy ba chế độ của $$\Delta$$; tính chọn lọc cho phép mô hình chuyển qua lại giữa chúng theo từng token.
+Trạng thái mới pha trộn trạng thái cũ với đầu vào mới, và $$z_t \in (0, 1)$$ quyết định tỉ lệ:
+
+- $$\Delta_t$$ lớn cho $$z_t \approx 1$$: xóa trạng thái và tập trung vào token hiện tại.
+- $$\Delta_t$$ nhỏ cho $$z_t \approx 0$$: bỏ qua token này và giữ lại bộ nhớ.
+
+Vì $$\Delta_t$$ được tính từ token, mô hình chọn giữa các cách này theo từng token. Hình 1 cho thấy các chế độ của $$\Delta$$. $$B_t$$ và $$C_t$$ phụ thuộc đầu vào cho mô hình thêm khả năng quyết định, dựa trên nội dung, cái gì được ghi vào và cái gì được đọc ra, hơi giống key và query.
+
+**Liên hệ với GRU.** Đây chính là dạng của cổng cập nhật (update gate) trong GRU ([[Recurrent Neural Networks]]). Với $$\Delta_t = \mathrm{softplus}(u_t) = \ln(1 + e^{u_t})$$, hai cổng thậm chí là cùng một hàm:
+
+$$
+z_t = 1 - e^{-\Delta_t} = 1 - \frac{1}{1 + e^{u_t}} = \sigma(u_t) ,
+$$
+
+một sigmoid của một hàm tuyến tính của token. Khác biệt duy nhất là cổng của GRU còn đọc cả $$h_{t-1}$$. Ở đây thì không được, vì khi đó phép hồi quy không còn tuyến tính theo trạng thái và không thể huấn luyện song song.
 
 Cái giá phải trả: giờ kernel thay đổi ở mỗi bước, nên cách nhìn tích chập không còn dùng được. Để huấn luyện, ta cần một cách khác để tính phép hồi quy song song.
 
 ## Phép quét song song {#the-parallel-scan}
-Với $$\bar{A}$$ đường chéo, phép hồi quy tách thành các phép hồi quy vô hướng độc lập có dạng
+Lấy lại ví dụ trước, $$h_t = 0.5 \, h_{t-1} + x_t$$ với $$x = (1, 0, 0, 2)$$. Trông như bước 4 phải chờ bước 3. Nhưng có thể gộp hai bước thành một trước khi biết bất kỳ trạng thái nào:
+
+- Gộp bước 1 và 2: $$h_2 = 0.5 \, (0.5 \, h_0 + 1) + 0 = 0.25 \, h_0 + 0.5$$.
+- Gộp bước 3 và 4: $$h_4 = 0.5 \, (0.5 \, h_2 + 0) + 2 = 0.25 \, h_2 + 2$$.
+
+Hai bộ xử lý có thể làm hai phép gộp này cùng lúc. Gộp hai kết quả lại cho $$h_4 = 0.25 \, (0.25 \, h_0 + 0.5) + 2 = 0.0625 \, h_0 + 2.125$$, và với $$h_0 = 0$$ ta được đúng 2.125 như trước. Bốn bước chỉ cần hai vòng. Với 1,024 bước, mười vòng là đủ, vì mỗi vòng giảm số mảnh đi một nửa.
+
+**Tổng quát.** Với $$\bar{A}$$ đường chéo, phép hồi quy tách thành các phép hồi quy vô hướng độc lập có dạng
 
 $$
 h_t = a_t \, h_{t-1} + b_t ,
@@ -177,7 +228,7 @@ $$
 
 Phép hợp hàm có tính kết hợp, nên $$\bullet$$ có tính kết hợp, và $$h_t$$ là thành phần thứ hai của $$e_1 \bullet e_2 \bullet \dots \bullet e_t$$ (bắt đầu từ $$h_0 = 0$$). Tính kết hợp nghĩa là có thể nhóm các tích theo dạng cây: kết hợp các phần tử kề nhau theo từng cặp, rồi các cặp của cặp, và cứ thế. Một **phép quét tiền tố song song** (parallel prefix scan, thuật toán của Blelloch) tính tất cả $$L$$ tiền tố với tổng khối lượng $$O(L)$$ trong $$O(\log L)$$ bước song song; đây là một trong những thao tác cơ bản của lập trình song song.
 
-**Lại ví dụ trên.** Với $$e_t = (0.5, x_t)$$ và $$x = (1, 0, 0, 2)$$: tầng thứ nhất cho $$e_1 \bullet e_2 = (0.25,\ 0.5 \cdot 1 + 0) = (0.25, 0.5)$$ và $$e_3 \bullet e_4 = (0.25,\ 0.5 \cdot 0 + 2) = (0.25, 2)$$; tầng thứ hai cho $$(0.25, 0.5) \bullet (0.25, 2) = (0.0625,\ 0.25 \cdot 0.5 + 2) = (0.0625, 2.125)$$. Hai tầng thay vì bốn bước, và vẫn ra $$h_4 = 2.125$$.
+**Ví dụ trên trong ký hiệu này.** Với $$e_t = (0.5, x_t)$$, tầng thứ nhất cho $$e_1 \bullet e_2 = (0.25,\ 0.5 \cdot 1 + 0) = (0.25, 0.5)$$ và $$e_3 \bullet e_4 = (0.25,\ 0.5 \cdot 0 + 2) = (0.25, 2)$$. Tầng thứ hai cho $$(0.25, 0.5) \bullet (0.25, 2) = (0.0625,\ 0.25 \cdot 0.5 + 2) = (0.0625, 2.125)$$, và thành phần thứ hai của nó là $$h_4$$.
 
 ### Giữ trạng thái trong SRAM {#keeping-the-state-in-sram}
 Trạng thái sau khi mở rộng rất lớn. Với $$L = 2048$$ token, $$D = 4096$$ kênh và $$N = 16$$ chiều trạng thái mỗi kênh, các trạng thái $$h_t$$ ở mọi vị trí chứa $$2048 \cdot 4096 \cdot 16 \approx 1.3 \times 10^8$$ số, khoảng 537 MB ở fp32, cho mỗi lớp và mỗi chuỗi. Ghi chúng ra HBM rồi đọc lại sẽ khiến lớp này bị giới hạn bởi bộ nhớ (memory-bound) ([[Memory Hierarchy and Bandwidth]]). Kernel của Mamba nạp $$\Delta$$, $$A$$, $$B$$, $$C$$ và $$x$$ vào SRAM trên chip, rời rạc hóa và quét ngay tại đó, rồi chỉ ghi ra các đầu ra $$y$$ (kích thước $$L \times D$$); backward pass tính lại các trạng thái thay vì lưu chúng. Đây cũng là ý tưởng của [[FlashAttention]]: kết quả trung gian lớn không bao giờ chạm tới bộ nhớ chính ([[Kernels and Compilers]]).
@@ -229,13 +280,15 @@ So sánh với [[Attention]] nhân quả, $$y_t = \sum_{j \le t} \alpha_{tj} v_j
 
 "Tính đối ngẫu" (duality) này có hai công dụng. Về mặt khái niệm, nó cho thấy SSM và attention là hai cách tính toán với cùng một loại ma trận: attention dựng ra toàn bộ ma trận $$L \times L$$ (bậc hai, truy hồi chính xác), còn SSM giữ một trạng thái chạy dọc theo chuỗi (tuyến tính, có nén). Về mặt thực hành, Mamba-2 tính lớp này theo từng khúc: bên trong một khúc, chẳng hạn 64 token, nó dùng dạng ma trận bậc hai, chạy trên Tensor Core dưới dạng các phép nhân ma trận, còn giữa các khúc thì truyền trạng thái theo kiểu hồi quy. Cách này nhanh hơn phép quét của Mamba vài lần và cho phép dùng một trạng thái $$N$$ lớn hơn nhiều.
 
-**Ghi đè thay vì cộng thêm.** Cách nhìn theo attention cũng làm lộ ra một điểm yếu của phép cập nhật này. Xếp trạng thái của mọi kênh thành một ma trận: lớp này tính $$S_t = a_t \, S_{t-1} + v_t k_t^\top$$ rồi đọc $$S_t q_t$$, với key $$k_t$$, value $$v_t$$ và query $$q_t$$ giữ vai trò của $$B_t$$, $$x_t$$ và $$C_t$$. Ghi một value thứ hai vào cùng một key thì nó được cộng vào value thứ nhất, và cách duy nhất để quên là để mọi thứ cùng suy giảm. **Quy tắc delta** (delta rule) thì xóa thứ đang lưu ở key đó trước khi ghi:
+**Ghi đè thay vì cộng thêm.** Cách nhìn theo attention cũng làm lộ ra một điểm yếu của phép cập nhật này. Giả sử trạng thái đang lưu giá trị 5 ở key $$k = (1, 0)$$, và giờ mô hình ghi giá trị 2 vào cùng key đó. Phép cập nhật ở trên chỉ cộng thêm, nên ở đó lưu khoảng 7, không phải giá trị cũ cũng không phải giá trị mới. Cách duy nhất để quên số 5 là để mọi thứ trong trạng thái cùng suy giảm.
+
+Để viết điều này thành công thức, hãy xếp trạng thái của mọi kênh thành một ma trận. Lớp này tính $$S_t = a_t \, S_{t-1} + v_t k_t^\top$$ rồi đọc $$S_t q_t$$, với key $$k_t$$, value $$v_t$$ và query $$q_t$$ giữ vai trò của $$B_t$$, $$x_t$$ và $$C_t$$. **Quy tắc delta** (delta rule) xóa thứ đang lưu ở key đó trước, rồi mới ghi:
 
 $$
 S_t = a_t \, S_{t-1} \big( I - \beta_t \, k_t k_t^\top \big) + \beta_t \, v_t k_t^\top , \qquad \beta_t \in (0, 1) .
 $$
 
-Với key có độ dài đơn vị và $$a_t$$, $$\beta_t$$ gần 1, đọc lại bằng chính key đó sẽ cho value mới, $$S_t k_t \approx v_t$$, còn những gì lưu ở các key trực giao thì được giữ nguyên. Chẳng hạn trạng thái đang lưu 5 ở $$k = (1, 0)$$ rồi ta ghi 2 vào cùng key đó: cộng thêm thì ở đó thành khoảng 7, còn quy tắc delta thì khoảng 2. Phép cập nhật vẫn tuyến tính theo $$S$$, nên vẫn huấn luyện song song được, theo từng khúc. Lớp này là **Gated DeltaNet** (Yang, Kautz và Hatamizadeh, 2024).
+Với key có độ dài đơn vị và $$a_t$$, $$\beta_t$$ gần 1, đọc lại bằng chính key đó sẽ cho value mới, $$S_t k_t \approx v_t$$: khoảng 2 trong ví dụ trên. Những gì lưu ở các key trực giao thì được giữ nguyên. Phép cập nhật vẫn tuyến tính theo $$S$$, nên vẫn huấn luyện song song được, theo từng khúc. Lớp này là **Gated DeltaNet** (Yang, Kautz và Hatamizadeh, 2024).
 
 ## Mô hình lai {#hybrids}
 Vì attention giỏi truy hồi chính xác còn các lớp SSM thì rẻ, nhiều mô hình gần đây trộn cả hai: phần lớn là các lớp SSM (hoặc các lớp hồi quy tuyến tính khác), cộng thêm vài lớp attention để tra cứu chính xác. Chẳng hạn Jamba (AI21, 2024) dùng một lớp attention cho mỗi bảy lớp Mamba, kèm theo các MLP dạng [[Mixture of Experts|MoE]]. Vài lớp attention đó vẫn giữ KV cache, nhưng cache cho một lớp trên tám nhỏ hơn tám lần so với một Transformer đầy đủ. Các mô hình lai khác ghép các lớp hồi quy tuyến tính với attention cửa sổ trượt (sliding-window attention), giới hạn cache trong một cửa sổ cố định. Trong các mô hình về sau, cứ mỗi lớp attention lại có từ ba đến chín lớp hồi quy, là Mamba-2 hoặc thuộc loại dùng quy tắc delta. Điều được quan sát nhất quán là chỉ cần một phần nhỏ attention đã lấy lại được phần lớn khả năng truy hồi mà SSM thuần túy bị mất. Trong một so sánh có kiểm soát, chất lượng mô hình hóa ngôn ngữ gần như không phụ thuộc vào tỉ lệ này, còn khả năng truy hồi thì tăng khi có thêm attention; với loại lớp hồi quy có cổng hoặc ghi đè được trạng thái, nó đạt mức của Transformer khi có từ ba đến sáu lớp hồi quy cho mỗi lớp attention (Wang và cộng sự, 2025). Mô hình lai có thay thế được Transformer hay không vẫn là câu hỏi mở: các mô hình lớn khác cùng thời giữ attention ở mọi lớp và làm cho nó thưa đi ([[Long Context]]).

@@ -62,9 +62,21 @@ The **likelihood ratio attack** (LiRA; Carlini et al., 2022) measures that. The 
 <figcaption>Figure 1. How confident a model is about one example, over many training runs without it (blue) and with it (orange). The dashed line is the value seen in the attacked model (computed from invented numbers).</figcaption>
 </figure>
 
-In Figure 1 (invented numbers, both curves with standard deviation 1), the typical example gets a high confidence of 6.5, but the two curves almost coincide. The value is only 1.1 times as likely for a member, so it tells us nothing. The unusual example gets a lower confidence, 3.5, but that is $$e^{3} \approx 20$$ times as likely for a member. So the people most at risk are those unlike the rest of the data, because the model could not have predicted them from others.
+To read Figure 1 (invented numbers, all curves with standard deviation 1), look at the dashed line, the value the attacker sees. Which of the two curves makes this value more likely, and by how much?
 
-The same paper warns about how attacks are scored. Privacy is not an average: an attack that exposes 1 person in 1,000 with near certainty is a serious leak, yet its average accuracy is about 50%. So report the **true-positive rate at a low false-positive rate**. On CIFAR-10 images, the simple loss attack is right 59.4% of the time (with as many members as non-members), close to LiRA's 63.8%. But if only 0.1% false accusations are allowed, the loss attack finds 0.0% of the members and LiRA finds 8.4%.
+- **Typical example.** The model is confident, 6.5, but it would have been nearly as confident without the example: the two curves almost coincide. The value is only 1.1 times as likely for a member, so it tells us almost nothing.
+- **Unusual example.** The confidence is lower, 3.5. But models trained without the example lie around 1, which is 2.5 away, and models trained with it lie around 4, only 0.5 away. For two bell curves of width 1, this makes the value $$e^{(2.5^2 - 0.5^2)/2} = e^{3} \approx 20$$ times as likely for a member.
+
+So the people most at risk are those unlike the rest of the data, because the model could not have predicted them from others.
+
+The same paper warns about how attacks are scored. Privacy is not an average: an attack that exposes 1 person in 1,000 with near certainty is a serious leak, yet its average accuracy is about 50%. So report the **true-positive rate at a low false-positive rate**: how many of the members does the attack find, if it may wrongly accuse only very few non-members? On CIFAR-10 images, with as many members as non-members, the two ways of scoring disagree:
+
+| Attack | Right overall | Members found at 0.1% false accusations |
+|---|---|---|
+| simple loss attack | 59.4% | 0.0% |
+| LiRA | 63.8% | 8.4% |
+
+By the first number the attacks look almost equal. By the second, only LiRA is a danger: among 10,000 members and 10,000 non-members, it would name 840 members and accuse only 10 others.
 
 Be careful with such claims about LLMs. In many studies the members were old documents and the non-members were new ones, so an attack could succeed by recognizing the *date*. Meeus et al. (2024) showed this with a classifier that only counts words and never looks at the LLM: on one popular benchmark its AUC was 0.99 (0.5 is guessing, 1 is perfect; see [[Evaluation Metrics]]). With a proper random split, even strong attacks stayed below an AUC of 0.7 in realistic training (Hayes et al., 2025).
 
@@ -86,7 +98,9 @@ The cheapest defence is to remove duplicates: in Lee et al. (2022), models train
 
 We would like a statement about *all* attackers, including future ones. **Differential privacy** (DP) gets there by changing the question. It does not ask "is this output identifying?". It asks "would the output look different if you were not in the data?".
 
-A randomized algorithm $$M$$ is **$$(\varepsilon,\delta)$$-differentially private** if, for any two datasets $$D$$ and $$D'$$ that differ in one person and any set $$S$$ of outputs,
+Suppose a study publishes a "yes" or "no" with some randomness in it. Without your data it says "yes" with probability 0.30, and with your data with probability 0.33. Someone who sees the "yes" learns almost nothing about you, because it was nearly as likely without you: the two probabilities differ by a factor of 1.1. DP demands a limit on this factor, for every outcome and every person. The limit is written $$e^{\varepsilon}$$, and a factor of 1.1 means $$\varepsilon = \ln 1.1 \approx 0.1$$.
+
+In general, a randomized algorithm $$M$$ is **$$(\varepsilon,\delta)$$-differentially private** if, for any two datasets $$D$$ and $$D'$$ that differ in one person and any set $$S$$ of outputs,
 
 $$
 P\big(M(D) \in S\big) \le e^{\varepsilon}\, P\big(M(D') \in S\big) + \delta .
@@ -104,7 +118,17 @@ $$
 P(\text{yes} \mid \text{cheated}) = \tfrac12 + \tfrac14 = \tfrac34, \qquad P(\text{yes} \mid \text{did not}) = \tfrac14 .
 $$
 
-The ratio is 3, so $$\varepsilon = \ln 3 \approx 1.1$$. Anyone can blame a "yes" on the coin. But the group is still visible: if a fraction $$\pi$$ cheated, the expected share of "yes" is $$\tfrac14 + \tfrac12\pi$$, so 40% "yes" gives $$\pi = 2(0.40-0.25) = 30\%$$. The price is noise, and it matters less as the group grows.
+Someone who cheated says "yes" in two cases: on the first heads (one half), and on tails followed by heads (one quarter). Someone who did not cheat says "yes" only in the second case.
+
+The ratio is 3, so $$\varepsilon = \ln 3 \approx 1.1$$. Anyone can blame a "yes" on the coin.
+
+But the group is still visible. If a fraction $$\pi$$ cheated, the expected share of "yes" is
+
+$$
+\tfrac34\pi + \tfrac14(1 - \pi) = \tfrac14 + \tfrac12\pi ,
+$$
+
+so 40% "yes" gives $$\pi = 2(0.40-0.25) = 30\%$$. The price is noise, and it matters less as the group grows.
 
 ### What epsilon means for an attacker
 
@@ -150,7 +174,11 @@ The rule also works backwards: a strong attack on your "private" model gives a l
 
 ### Every question costs
 
-Averaging many noisy answers removes the noise, so privacy is spent like a budget. The simple rule is that the costs add: ten questions at $$\varepsilon = 0.5$$ cost at most 5. With Gaussian noise a better count is possible, because independent noise partly cancels: ten questions that each cost 1 cost about 3.6 together, not 10 (computed at $$\delta = 10^{-5}$$).
+Suppose an attacker asks the same question many times, and each answer gets fresh noise. The average of the answers contains less and less noise and comes close to the true value. So every answer uses up some privacy, and a system has to keep a budget.
+
+The simple rule is that the costs add: ten questions at $$\varepsilon = 0.5$$ cost at most 5.
+
+With Gaussian noise a better count is possible, because independent noise partly cancels: ten questions that each cost 1 cost about 3.6 together, not 10 (computed at $$\delta = 10^{-5}$$).
 
 ## Training a network privately
 
@@ -191,13 +219,23 @@ Guidance on a good value also differs. NIST (2025) calls values below 1 reasonab
 
 ## Federated learning
 
-Phones or hospitals often cannot send their data anywhere. In **federated averaging** (McMahan et al., 2017) a server sends out the model, each client trains it for a few steps on its own data, and the server averages the returned weights. There is no central copy to steal, but this is not a privacy guarantee, because an update can contain the input. Take one linear layer $$z = Wx + b$$, one training example, and the error signal $$g = \partial L/\partial z$$. The [[Chain Rule|chain rule]] gives
+Phones or hospitals often cannot send their data anywhere. **Federated averaging** (McMahan et al., 2017) sends the model to the data instead:
+
+1. A server sends out the model.
+2. Each client trains it for a few steps on its own data and returns the new weights.
+3. The server averages the returned weights and starts the next round.
+
+There is no central copy to steal, but this is not a privacy guarantee, because an update can contain the input. One linear layer is enough to see it. The layer computes $$z = Wx + b$$ from its input $$x$$, and $$g = \partial L/\partial z$$ says how the loss changes with each output. For one training example, the [[Chain Rule|chain rule]] gives
 
 $$
 \frac{\partial L}{\partial W} = g\,x^{\top}, \qquad \frac{\partial L}{\partial b} = g .
 $$
 
-Divide a row of the first by the matching entry of the second, and $$x$$ appears. *By hand:* from the row $$(0.06,\, 0.21,\, 0.03)$$ and the bias gradient $$0.3$$, the input was $$(0.2,\, 0.7,\, 0.1)$$. Averaging over a batch hides more, but not reliably: Geiping et al. (2020) could still recover several images from a batch of 100.
+Every row of the first gradient is therefore the input $$x$$ multiplied by one number, and that number stands in the second gradient. Divide the row by it, and $$x$$ appears.
+
+*By hand:* the row is $$(0.06,\, 0.21,\, 0.03)$$ and the matching entry of the bias gradient is $$0.3$$. Dividing each number by 0.3 gives the input, $$(0.2,\, 0.7,\, 0.1)$$.
+
+Averaging over a batch hides more, but not reliably: Geiping et al. (2020) could still recover several images from a batch of 100.
 
 Two repairs solve two different problems:
 

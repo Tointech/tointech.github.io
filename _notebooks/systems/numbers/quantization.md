@@ -16,13 +16,21 @@ Quantization is **rounding onto a ruler with few marks**. An int8 ruler has 256 
 Neural network weights are mostly small and bell-shaped, so a well-placed ruler loses little. The enemy is **outliers**: one huge value stretches the ruler so much that all the ordinary values fall onto the same few marks (try the outlier switch in the widget below).
 
 ## Scale and zero-point
-The general recipe maps a real number $$x$$ to a $$b$$-bit integer $$q$$ with a **scale** $$s > 0$$ (the real-valued width of one step of the ruler) and an integer **zero-point** $$z$$ (the integer that stands for the real number 0):
+Start with the simplest case. Let the marks on the ruler be $$s = 0.02$$ apart, and take the weight $$x = 0.513$$.
+
+1. **Count the steps.** $$0.513 / 0.02 = 25.65$$.
+2. **Round.** The nearest mark is number 26. This integer, $$q = 26$$, is what gets stored.
+3. **Read it back.** $$\hat{x} = 0.02 \cdot 26 = 0.52$$, an error of 0.007.
+
+The general recipe adds two things. An integer with $$b$$ bits has a smallest and a largest value, $$q_{\min}$$ and $$q_{\max}$$, so anything beyond them is clipped (clamped) to the limit. And when the values are not centred on 0, the ruler can be shifted by an integer $$z$$, explained [below](#asymmetric-quantization); for weights it is usually 0.
+
+So a real number $$x$$ is mapped to a $$b$$-bit integer $$q$$ with a **scale** $$s > 0$$ (the real-valued width of one step of the ruler) and an integer **zero-point** $$z$$ (the integer that stands for the real number 0):
 
 $$
 q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z) .
 $$
 
-Read it left to right: divide by the step size to count steps, round to a whole number of steps, shift by $$z$$, and clip to the integers that fit in $$b$$ bits. Dequantizing undoes the shift and the division. Only the rounding and the clipping lose information.
+Going back to $$\hat{x}$$ is called dequantizing. It undoes the shift and the division. Only the rounding and the clipping lose information.
 
 ### Symmetric (absmax) quantization
 If the values are roughly centred on 0, as weights are, set $$z = 0$$ and make the ruler symmetric. The largest magnitude must land on the last level $$2^{b-1} - 1$$, so
@@ -95,7 +103,13 @@ Small groups also make 4-bit *floats* usable. With 1 sign, 2 exponent and 1 mant
 | MXFP4 | 32 | a power of two (8 bits) | $$4 + 8/32 = 4.25$$ |
 | NVFP4 | 16 | fp8 E4M3, plus one fp32 scale per tensor | $$4 + 8/16 = 4.5$$ |
 
-Take the four weights from above as one block (Figure 1). NVFP4 maps the largest to 6, the top of the grid: $$s = 2.54/6 = 0.423$$ (before $$s$$ itself is rounded to fp8), so $$x/s = (1.21,\ -3.09,\ 0.11,\ 6)$$ rounds to $$(1,\ -3,\ 0,\ 6)$$ and $$\hat{x} = (0.42,\ -1.27,\ 0,\ 2.54)$$. MXFP4 can only choose a power of two, here $$s = 0.5$$, and gets $$(0.5,\ -1.5,\ 0,\ 3)$$. int4 has $$s = 2.54/7 = 0.363$$ and gives $$(0.36,\ -1.45,\ 0,\ 2.54)$$. The float grid is finer for small values and coarser for large ones: in NVFP4 one step is 8% of the largest value up to a third of it, then 17%, then 33%, while an int4 step is 14% everywhere.
+Take the four weights from above, $$(0.513,\ -1.309,\ 0.047,\ 2.54)$$, as one block and round them to 4 bits in three ways (Figure 1):
+
+- **int4** maps the largest weight to its last level, 7. The scale is $$s = 2.54/7 = 0.363$$, and the result is $$(0.36,\ -1.45,\ 0,\ 2.54)$$.
+- **NVFP4** maps the largest weight to 6, the top of its grid. The scale is $$s = 2.54/6 = 0.423$$ (before $$s$$ itself is rounded to fp8). Then $$x/s = (1.21,\ -3.09,\ 0.11,\ 6)$$ rounds to $$(1,\ -3,\ 0,\ 6)$$, and $$\hat{x} = (0.42,\ -1.27,\ 0,\ 2.54)$$.
+- **MXFP4** has the same grid but can only choose a power of two as its scale, here $$s = 0.5$$. The result is $$(0.5,\ -1.5,\ 0,\ 3)$$.
+
+The float grid is finer for small values and coarser for large ones. In NVFP4 one step is 8% of the largest value up to a third of it, then 17%, then 33%. An int4 step is 14% everywhere.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 186" width="620" role="img" aria-label="The magnitudes of four weights, 0.047, 0.513, 1.309 and 2.54, rounded on three rulers. int4 has eight evenly spaced levels from 0 to 2.54. MXFP4 has the levels 0, 0.25, 0.5, 0.75, 1, 1.5, 2 and 3. NVFP4 has the levels 0, 0.21, 0.42, 0.64, 0.85, 1.27, 1.69 and 2.54.">
@@ -169,9 +183,16 @@ Take the four weights from above as one block (Figure 1). NVFP4 maps the largest
 NVIDIA's Blackwell GPUs multiply both formats directly, at 4 to 6 times the bf16 rate, so weights *and* activations can be 4-bit, in serving and [[Mixed-Precision Training#Going below bf16|even in training]].
 
 ## Weight-only versus weights and activations
-**Weight-only** (e.g. W4A16: int4 weights, bf16 activations). The weights are dequantized to bf16 on the chip, right before the matmul, which runs in bf16. Nothing is gained in FLOPs, but the bytes read from HBM shrink 4×. That is exactly what helps memory-bound decoding at small batch ([[Arithmetic Intensity and the Roofline Model|Roofline Model]]); at large batch the dequantization is extra work and the gain fades.
+Two things can slow a model down: reading the weights from memory, and doing the arithmetic. Which of them is the limit decides what quantization can gain.
 
-**Weights and activations** (W8A8, int8 or fp8). With per-channel weight scales $$s_j$$ and a per-token activation scale $$s_t$$, both scales factor out:
+- **Memory is the limit** when one user receives text token by token. Every new token needs all the weights once, but little arithmetic with each, so the GPU mostly waits for memory.
+- **Arithmetic is the limit** when a long prompt is read in one go (called *prefill*), or when many users are served together in a large batch. Each weight is then used many times after it has been read.
+
+The [[Arithmetic Intensity and the Roofline Model|Roofline Model]] makes this precise later.
+
+**Weight-only** (e.g. W4A16: int4 weights, bf16 activations). The weights are stored in 4 bits and dequantized to bf16 on the chip, right before the matmul, which runs in bf16. Nothing is gained in arithmetic, but the bytes read from the GPU's main memory (HBM) shrink 4×. That is exactly what helps in the first case, generating token by token at small batch. At large batch the dequantization is extra work and the gain fades.
+
+**Weights and activations** (W8A8, int8 or fp8). Here both sides of the multiplication are small numbers, so the arithmetic itself gets cheaper. With per-channel weight scales $$s_j$$ and a per-token activation scale $$s_t$$, both scales factor out:
 
 $$
 y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .
@@ -195,7 +216,7 @@ The effect on accuracy is abrupt (Figure 2). Plain 8-bit quantization of OPT mod
 The main fixes:
 
 - **Keep outliers apart.** LLM.int8() does the few outlier dimensions in fp16 and the rest in int8.
-- **Move the difficulty from activations to weights.** For any positive vector $$c$$, $$XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)$$ exactly. Dividing the outlier channels of $$X$$ by large $$c_i$$ and multiplying the matching rows of $$W$$ by them flattens the activations, and weights (with per-channel scales) absorb it easily. This is the idea of SmoothQuant.
+- **Move the difficulty from activations to weights.** Take two activations $$(1,\ 50)$$ and their weights $$(0.8,\ 0.02)$$. The product is $$1 \cdot 0.8 + 50 \cdot 0.02 = 1.8$$. Now divide the large activation by 25 and multiply its weight by 25: $$(1,\ 2)$$ and $$(0.8,\ 0.5)$$ also give $$0.8 + 1 = 1.8$$. The result is the same, and the outlier is gone. In general, for any positive vector $$c$$, $$XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)$$ exactly: each channel of $$X$$ is divided by $$c_i$$ and the matching row of $$W$$ is multiplied by it. The weights, with their per-channel scales, absorb this easily. This is the idea of SmoothQuant.
 - **Rotate.** Multiplying by an orthogonal matrix $$R$$ and its transpose, $$XW = (XR)(R^\top W)$$, spreads one large channel over many, so no single value dominates. QuaRot uses random rotations, SpinQuant learned ones.
 - **Compensate the rounding.** For 4-bit weights, methods such as GPTQ round the weights one column at a time and adjust the not-yet-rounded weights to cancel the error each rounding causes on calibration activations. AWQ instead scales up the few weight channels that see large activations before rounding.
 

@@ -37,7 +37,7 @@ What to notice:
 
 ## The likelihood and the negative log-likelihood
 
-A model $$p(x \mid \theta)$$ assigns probabilities to data, given parameters $$\theta$$. For i.i.d. data $$x_1, \dots, x_n$$, the **likelihood** is the probability of the whole dataset, viewed as a function of $$\theta$$:
+A model $$p(x \mid \theta)$$ assigns probabilities to data, given parameters $$\theta$$. Suppose the data $$x_1, \dots, x_n$$ are independent draws from the same distribution ("i.i.d."), like repeated flips of one coin. Their probabilities then multiply. The **likelihood** is the probability of the whole dataset, viewed as a function of $$\theta$$, and the maximum likelihood estimate (MLE) is the $$\theta$$ where it is largest (written $$\arg\max$$):
 
 $$
 L(\theta) = \prod_{i=1}^{n} p(x_i \mid \theta), \qquad
@@ -71,23 +71,35 @@ In general, $$\hat\theta = k / n$$ for $$k$$ heads in $$n$$ flips: the MLE is th
 
 ## How sure is the estimate?
 
-The widget shows the likelihood curve getting narrower as $$n$$ grows. The width of the peak is the uncertainty of the estimate, and the curvature of the log-likelihood measures it.
+The widget shows the likelihood curve getting narrower as $$n$$ grows. The width of the peak is the uncertainty of the estimate. A narrow peak means that only a few values of $$\theta$$ explain the data well. A wide one means that many coins are still possible.
 
-A sharp peak means a sure answer, a flat one means many coins are still possible. For the coin, the curvature at the top gives this typical error:
+For the coin, the typical error of the estimate, called the **standard error**, is
 
 $$
 \text{standard error} \approx \sqrt{\frac{\hat\theta (1 - \hat\theta)}{n}} .
 $$
 
-For the coin, the curvature of the log-likelihood is
+| Data | $$\hat\theta$$ | Standard error |
+|---|---|---|
+| 7 heads in 10 flips | 0.7 | $$\sqrt{0.21/10} \approx 0.145$$ |
+| 700 heads in 1000 flips | 0.7 | $$\sqrt{0.21/1000} \approx 0.0145$$ |
 
-$$
-\ell''(\theta) = -\frac{k}{\theta^2} - \frac{n - k}{(1 - \theta)^2} .
-$$
+With 10 flips, the data are consistent with anything from about 0.4 to 0.9. Ten times more certainty costs a hundred times more data, the same $$1/\sqrt{n}$$ law as in [[Expectation and Variance]].
 
-At $$\hat\theta = k/n$$ this simplifies to $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$: the curvature grows in proportion to $$n$$. Near its peak the log-likelihood is roughly a parabola, so the likelihood is roughly a Gaussian bell whose standard deviation is $$1/\sqrt{-\ell''(\hat\theta)}$$, which is the formula above.
+**Where the formula comes from.** A narrow peak bends sharply at the top and a wide one bends gently. The second derivative measures this bending, called the **curvature**.
 
-With 7 heads in 10 flips this is $$\sqrt{0.21/10} \approx 0.145$$: the data are consistent with anything from about 0.4 to 0.9. (Two standard errors above 0.7 would reach 0.99, but with 10 flips the parabola is only a rough guide: a coin that lands heads 99% of the time would almost never show 3 tails.) With 700 heads in 1000 flips it is $$0.0145$$. Ten times more certainty costs a hundred times more data, the same $$1/\sqrt{n}$$ law as in [[Expectation and Variance]]. (The expected curvature per example is called the **Fisher information**.)
+1. For the coin, the second derivative of the log-likelihood is
+
+   $$
+   \ell''(\theta) = -\frac{k}{\theta^2} - \frac{n - k}{(1 - \theta)^2} .
+   $$
+
+2. At the top, $$\hat\theta = k/n$$, this simplifies to $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$. So the curvature grows in proportion to $$n$$.
+3. Near its peak the log-likelihood is roughly a parabola, so the likelihood is roughly a Gaussian bell. Its standard deviation is $$1/\sqrt{-\ell''(\hat\theta)}$$, which is the formula above.
+
+With only 10 flips the parabola is a rough guide. Two standard errors above 0.7 would reach 0.99, but a coin that lands heads 99% of the time would almost never show 3 tails.
+
+(The expected curvature per example is called the **Fisher information**.)
 
 ## The MLE for a Gaussian
 
@@ -128,13 +140,27 @@ Here $$\hat\sigma^2 = (4 + 0 + 4)/3 \approx 2.67$$. The two terms pull in opposi
 
 ## Where loss functions come from
 
-In supervised learning we do not model the inputs $$\mathbf{x}$$, only the label given the input: a model $$p(y \mid \mathbf{x}, \theta)$$. By the product rule, $$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}, \theta)$$, and $$p(\mathbf{x})$$ does not depend on $$\theta$$, so maximizing the likelihood of the pairs means minimizing the **conditional NLL**
+In supervised learning, a model sees an input $$\mathbf{x}$$ and predicts its label $$y$$. Maximum likelihood then asks: how probable are the true labels according to the model?
+
+Take a spam filter and three emails. For each one, the filter gives a probability that it is spam:
+
+| Email | Predicted P(spam) | True label | Probability given to the true label | $$-\log$$ of it |
+|---|---|---|---|---|
+| 1 | 0.9 | spam | 0.9 | 0.105 |
+| 2 | 0.2 | not spam | 0.8 | 0.223 |
+| 3 | 0.6 | spam | 0.6 | 0.511 |
+
+The likelihood of the three labels is $$0.9 \cdot 0.8 \cdot 0.6 = 0.432$$. The NLL is the sum of the last column, 0.839. Training changes the filter to make this sum smaller, so this sum is the loss.
+
+In general, a model $$p(y \mid \mathbf{x}, \theta)$$ is trained by minimizing the **conditional NLL**
 
 $$
 -\sum_{i=1}^n \log p(y_i \mid \mathbf{x}_i, \theta) .
 $$
 
-Choosing the loss is choosing the noise model $$p(y \mid \mathbf{x})$$:
+The inputs themselves need no model. By the product rule, $$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}, \theta)$$, and $$p(\mathbf{x})$$ does not depend on $$\theta$$, so it does not change which $$\theta$$ is best.
+
+Different assumptions about $$p(y \mid \mathbf{x})$$, the noise model, give different losses. Each loss below has its own note later; what matters here is that they all come from the same formula:
 
 - **Gaussian noise → squared error.** $$y = f_\theta(\mathbf{x}) + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$ means $$p(y \mid \mathbf{x}) = \mathcal{N}(f_\theta(\mathbf{x}), \sigma^2)$$. Replace $$\mu$$ by $$f_\theta(\mathbf{x}_i)$$ in the derivation above: the NLL is $$\frac{1}{2\sigma^2} \sum_i (y_i - f_\theta(\mathbf{x}_i))^2 + \text{const}$$, the mean squared error of [[Linear Regression]].
 - **Laplace noise → absolute error.** With $$p(y \mid \mathbf{x}) \propto \exp(-\lvert y - f_\theta(\mathbf{x}) \rvert / b)$$, the NLL is $$\frac1b \sum_i \lvert y_i - f_\theta(\mathbf{x}_i) \rvert + \text{const}$$. Heavier tails mean outliers cost less, which is why L1 loss is more robust.
@@ -179,7 +205,15 @@ MAP is still a **point estimate**: it keeps the peak of the posterior and throws
 
 A prior is a modelling choice. With little data the MAP estimate is mostly the prior; report it as such rather than as something the data showed.
 
-Figure 1 runs the Gaussian derivation, the curvature argument and MAP on real measurements: the body masses of Gentoo penguins. For the MAP estimate of the mean with a prior $$\mathcal{N}(\mu_0, \tau^2)$$ on $$\mu$$ and $$\sigma$$ held fixed, the same algebra as above gives a precision-weighted average, $$\hat\mu_{\text{MAP}} = \big(n\bar x / \sigma^2 + \mu_0 / \tau^2\big) / \big(n / \sigma^2 + 1 / \tau^2\big)$$: the prior counts like $$\sigma^2 / \tau^2$$ extra observations at $$\mu_0$$.
+Figure 1 runs the Gaussian derivation, the curvature argument and MAP on real measurements: the body masses of Gentoo penguins.
+
+For MAP we need a prior on the mean $$\mu$$. The figure uses $$\mathcal{N}(\mu_0, \tau^2)$$ with $$\mu_0 = 3.71$$ kg and $$\tau = 0.44$$ kg, and holds $$\sigma$$ fixed at 0.502 kg. The same algebra as above gives a weighted average of the data mean $$\bar x$$ and the prior mean $$\mu_0$$:
+
+$$
+\hat\mu_{\text{MAP}} = \frac{n\bar x / \sigma^2 + \mu_0 / \tau^2}{n / \sigma^2 + 1 / \tau^2} .
+$$
+
+The prior counts like $$\sigma^2 / \tau^2$$ extra observations at $$\mu_0$$. Here that is $$0.502^2 / 0.44^2 \approx 1.3$$ extra birds of 3.71 kg. This is a lot next to 1 real bird and very little next to 123.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Three panels. a: contour lines of the Gaussian negative log-likelihood of 123 Gentoo body masses over the mean and the standard deviation, nested ovals around the minimum at mean 5.076 kg and standard deviation 0.502 kg. b: the likelihood of the mean, scaled to peak at 1, for the first 5, 20 and all 123 birds; the curves narrow as n grows, with standard errors 0.225, 0.112 and 0.045 kg. c: running estimates of the mean against the number of birds on a log axis; the sample mean (MLE) wanders inside a shrinking band, while the MAP estimate starts at 4.39 kg, pulled toward the prior mean of 3.71 kg, and is within 0.1 kg of the MLE by 20 birds." loading="lazy">
@@ -189,9 +223,13 @@ Figure 1 runs the Gaussian derivation, the curvature argument and MAP on real me
 
 ### A Gaussian prior is weight decay
 
-A Gaussian prior says: "the weights are probably small". Written as a loss, this belief becomes the penalty $$\lambda \lVert \mathbf{w} \rVert^2$$, which is weight decay. The firmer the belief, the larger $$\lambda$$.
+Large weights often mean that a model has fitted the noise in its data ([[Regularization]]). A Gaussian prior centred at 0 says: "the weights are probably small". Written as a loss, this belief becomes a penalty $$\lambda \lVert \mathbf{w} \rVert^2$$ on the squared length of the weight vector $$\mathbf{w}$$, which is **weight decay**. The firmer the belief, the larger $$\lambda$$.
 
-Put a prior $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ on the weights $$\mathbf{w}$$: then $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. With Gaussian noise of variance $$\sigma^2$$ the NLL is $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Multiply the MAP objective by $$2\sigma^2$$:
+To derive it, write down the two parts of the MAP objective and add them:
+
+1. The NLL, with Gaussian noise of variance $$\sigma^2$$, is $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$.
+2. The negative log-prior, with prior $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ on the weights, is $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$.
+3. Multiply the sum by $$2\sigma^2$$, which does not move the minimum:
 
 $$
 \hat{\mathbf{w}}_{\text{MAP}} = \arg\min_{\mathbf{w}} \; \sum_i \big(y_i - f_{\mathbf{w}}(\mathbf{x}_i)\big)^2 + \lambda \lVert \mathbf{w} \rVert^2, \qquad \lambda = \sigma^2 / \tau^2 .

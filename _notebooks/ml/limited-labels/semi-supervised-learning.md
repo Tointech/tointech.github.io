@@ -185,7 +185,23 @@ Under the cluster assumption the ideal is simple: find the clusters without labe
 </figure>
 
 ### When it cannot help
-Unlabelled data only tell us about $$p(x)$$. If $$p(x)$$ carries no information about $$p(y \mid x)$$, they are useless. A short Bayesian argument makes this exact. Suppose the model has parameters $$\theta$$ for $$p(y \mid x, \theta)$$ and separate parameters $$\mu$$ for $$p(x \mid \mu)$$, with independent priors $$p(\theta, \mu) = p(\theta)\, p(\mu)$$. The joint posterior given both sets factorizes:
+Unlabelled data only tell us which inputs are common, $$p(x)$$. They help only if that says something about the labels, $$p(y \mid x)$$.
+
+**Two cases on a line.** Inputs are numbers from 0 to 10, and the class changes somewhere in between.
+
+- The unlabelled points form two groups, one around 2 and one around 8, with nothing near 5. The class probably changes in the gap, so the unlabelled points tell us where to put the boundary.
+- The unlabelled points are spread evenly from 0 to 10, and the class changes at 7. A million such points look the same whether the change is at 3, 5 or 7. They say nothing about the boundary; only labels can.
+
+So semi-supervised learning needs a **link** between $$p(x)$$ and $$p(y \mid x)$$. Every method below builds one in, through clusters, graphs or consistency.
+
+**A wrong link hurts.** If a class boundary runs through a dense region, a method that pushes the boundary into low-density regions moves it to the wrong place, and the result can be worse than with the labels alone. In practice, unlabelled data often contain classes absent from the labelled set, or a different class balance. Both weaken or break the assumptions, and published gains often shrink in that realistic setting.
+
+**A rule of thumb from causality** (Schölkopf et al. 2012). Ask which causes which:
+
+- The label causes the input: the object in the photo causes its pixels. Then $$p(x)$$ is a mixture of one distribution per class, and its shape reveals the classes.
+- The input causes the label: predicting an outcome from its causes. Then $$p(x)$$ is often independent of the mechanism $$p(y \mid x)$$, and semi-supervised learning has little to offer.
+
+**The same point as a calculation.** This part uses [[Bayes' Theorem]]. Suppose the model has parameters $$\theta$$ for $$p(y \mid x, \theta)$$ and separate parameters $$\mu$$ for $$p(x \mid \mu)$$, and that before seeing data the two are independent: $$p(\theta, \mu) = p(\theta)\, p(\mu)$$. After seeing both datasets,
 
 $$
 p(\theta, \mu \mid D_l, D_u) \propto p(\theta)\, p(\mu) \prod_{i=1}^{n_l} p(y_i \mid x_i, \theta)\, p(x_i \mid \mu) \prod_{j=1}^{n_u} p(u_j \mid \mu)
@@ -195,9 +211,7 @@ $$
 = \Big[ p(\theta) \prod_{i} p(y_i \mid x_i, \theta) \Big] \cdot \Big[ p(\mu) \prod_{i} p(x_i \mid \mu) \prod_{j} p(u_j \mid \mu) \Big] .
 $$
 
-Integrating out $$\mu$$ leaves a posterior over $$\theta$$ that contains only the labelled data: $$D_u$$ has dropped out. So semi-supervised learning needs a **link** between $$p(x)$$ and $$p(y \mid x)$$, and every method below builds one in, through clusters, graphs or consistency. When the link is wrong, unlabelled data can even **hurt**: if a class boundary runs through a dense region, a method that pushes the boundary into low-density regions moves it to the wrong place. Causal thinking gives a rule of thumb (Schölkopf et al. 2012): when the label causes the input (the object in the photo causes its pixels), $$p(x)$$ mixes class-conditional distributions and its shape reveals the classes; when the input causes the label (predicting an outcome from its causes), $$p(x)$$ is often independent of the mechanism $$p(y \mid x)$$, and semi-supervised learning has little to offer.
-
-A practical version of the same warning: unlabelled data that contain classes absent from the labelled set, or a different class balance, weaken or break the assumptions, and published gains often shrink in that realistic setting.
+The first bracket holds everything we learn about $$\theta$$, and it contains only the labelled data. The unlabelled set $$D_u$$ appears only in the second bracket, which is about $$\mu$$. Without a link between $$\theta$$ and $$\mu$$, unlabelled data change nothing about the classifier.
 
 ## Entropy minimization
 The cluster assumption says the boundary should avoid dense regions. Equivalently, the classifier should be **confident** on unlabelled points: a point near the boundary gets an uncertain prediction. Grandvalet and Bengio (2004) turned this into a loss. With $$p_\theta(\cdot \mid u)$$ the predicted class distribution over $$C$$ classes,
@@ -335,14 +349,31 @@ $$
 With $$T = 0.5$$, the average $$(0.6, 0.3, 0.1)$$ becomes $$(0.36, 0.09, 0.01) / 0.46 = (0.783, 0.196, 0.022)$$: lower entropy, as entropy minimization asks, but still soft. Labelled and unlabelled examples with their (pseudo-)labels are then combined with MixUp, which trains on convex combinations of pairs of inputs and of their labels. FixMatch showed that most of this machinery can be replaced by a threshold and a strong augmentation.
 
 ## Label propagation on a graph
-The graph view makes the smoothness assumption explicit. Build a graph whose nodes are all $$n = n_l + n_u$$ points, labelled and unlabelled, with edge weights $$W_{ij}$$ that are large for nearby points, for example $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ for each point's $$k$$ nearest neighbours and 0 otherwise (in practice the points are embeddings from a pretrained encoder, not raw pixels). Let $$f_i$$ be a score for class 1 at node $$i$$, fixed to $$f_i = y_i \in \{0, 1\}$$ on labelled nodes. Smoothness says connected nodes should have similar scores, so minimize
+Label propagation passes labels from each point to its neighbours. Take four points in a row, $$1 - 2 - 3 - 4$$. Point 1 is labelled class 1, so its score is $$f_1 = 1$$. Point 4 is labelled class 0, so $$f_4 = 0$$. Points 2 and 3 have no label and start at 0. In each round, every unlabelled point takes the average of its two neighbours' scores from the round before:
+
+| round | $$f_1$$ | $$f_2$$ | $$f_3$$ | $$f_4$$ |
+|---|---|---|---|---|
+| start | 1 | 0 | 0 | 0 |
+| 1 | 1 | 0.5 | 0 | 0 |
+| 2 | 1 | 0.5 | 0.25 | 0 |
+| 3 | 1 | 0.625 | 0.25 | 0 |
+| 4 | 1 | 0.625 | 0.3125 | 0 |
+| after many rounds | 1 | 0.667 | 0.333 | 0 |
+
+Point 2, next to the class 1 label, ends above 0.5 and is predicted class 1. Point 3 ends below 0.5 and is predicted class 0.
+
+**With real data** the points form a graph. Its nodes are all $$n = n_l + n_u$$ points, labelled and unlabelled, and each edge has a weight $$W_{ij}$$ that is large when the two points are close. A common choice is $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ for each point's $$k$$ nearest neighbours and 0 otherwise. In practice the points are embeddings from a pretrained encoder, not raw pixels.
+
+**What the averaging achieves.** Let $$f_i$$ be the score for class 1 at node $$i$$, fixed to $$f_i = y_i \in \{0, 1\}$$ on labelled nodes. The smoothness assumption says that connected nodes should have similar scores. So we want a small value of
 
 $$
-E(f) = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2 .
+E(f) = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2 ,
 $$
+
+which grows when two strongly connected nodes have different scores.
 
 ### The iterative update
-Set the derivative with respect to an unlabelled $$f_i$$ to zero. The term $$(f_i - f_j)^2$$ appears twice in the double sum, once as $$(i, j)$$ and once as $$(j, i)$$, and $$W$$ is symmetric, so
+The scores that minimize $$E$$ are exactly those where every unlabelled node equals the average of its neighbours. To see this, set the derivative with respect to an unlabelled $$f_i$$ to zero. The term $$(f_i - f_j)^2$$ appears twice in the double sum, once as $$(i, j)$$ and once as $$(j, i)$$, and $$W$$ is symmetric, so
 
 $$
 \frac{\partial E}{\partial f_i} = 2 \sum_j W_{ij} (f_i - f_j)
@@ -356,13 +387,19 @@ $$
 f_i = \frac{1}{d_i} \sum_j W_{ij} f_j .
 $$
 
-Each unlabelled score is the weighted average of its neighbours' scores: $$f$$ is a **harmonic function** on the graph (Zhu, Ghahramani and Lafferty 2003). This suggests an iteration: with the row-normalized matrix $$P = D^{-1} W$$ ($$D$$ the diagonal matrix of degrees $$d_i$$), repeat
+This is the weighted average of the neighbours' scores, where close neighbours count more. A function with this property is called a **harmonic function** on the graph (Zhu, Ghahramani and Lafferty 2003).
+
+To update all nodes at once, divide each row of $$W$$ by its sum: $$P = D^{-1} W$$, with $$D$$ the diagonal matrix of the sums $$d_i$$. Then repeat what we did by hand:
 
 $$
 f \leftarrow P f, \quad \text{then reset } f_i = y_i \text{ on the labelled nodes} .
 $$
 
-Labels flow outward along the edges, a step at a time, which is where the name comes from. $$P_{ij}$$ is also the probability that a random walk at $$i$$ steps to $$j$$, so $$f_i$$ is the probability that a random walk from $$i$$ first hits a labelled node of class 1. For $$C$$ classes, run the same update on a matrix $$F \in \mathbb{R}^{n \times C}$$ with one column per class and predict $$\arg\max_c F_{ic}$$; that is how Figure 1 was computed.
+Labels flow outward along the edges, a step at a time, which is where the name comes from.
+
+For $$C$$ classes, run the same update on a matrix $$F \in \mathbb{R}^{n \times C}$$ with one column per class and predict $$\arg\max_c F_{ic}$$; that is how Figure 1 was computed.
+
+There is also a reading in terms of chance. $$P_{ij}$$ is the probability that a walker at node $$i$$ who picks an edge at random steps to $$j$$. Then $$f_i$$ is the probability that a walk starting at $$i$$ reaches a labelled node of class 1 before one of class 0.
 
 ### The closed form
 Order the nodes labelled first and split $$P$$ into blocks:
@@ -381,7 +418,13 @@ $$
 f_u = (I - P_{uu})^{-1} P_{ul}\, f_l .
 $$
 
-$$I - P_{uu}$$ is invertible when every unlabelled node is connected to some labelled node, because then the random walk restricted to unlabelled nodes leaks probability and $$P_{uu}^t \to 0$$; the iteration converges to this solution for the same reason. A check on a path of four nodes $$1 - 2 - 3 - 4$$ with unit weights, $$f_1 = 1$$ and $$f_4 = 0$$ labelled: the harmonic conditions are $$f_2 = (1 + f_3)/2$$ and $$f_3 = (f_2 + 0)/2$$, so $$f_2 = 2/3$$ and $$f_3 = 1/3$$: the labels interpolate linearly along the chain. The closed form costs a solve with an $$n_u \times n_u$$ matrix; for large graphs the sparse iteration is used. A popular variant, label spreading (Zhou et al. 2004), lets labelled nodes change too: $$F \leftarrow \alpha S F + (1 - \alpha) Y$$ with the symmetrically normalized $$S = D^{-1/2} W D^{-1/2}$$ and $$0 < \alpha < 1$$, converging to $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$, which tolerates a few wrong labels.
+For the four points above, the two conditions are $$f_2 = (1 + f_3)/2$$ and $$f_3 = (f_2 + 0)/2$$. Solving them gives $$f_2 = 2/3$$ and $$f_3 = 1/3$$, the values the rounds were approaching: the labels interpolate linearly along the chain.
+
+**When it works.** $$I - P_{uu}$$ is invertible when every unlabelled node is connected to some labelled node. A random walk among the unlabelled nodes then always leaves them in the end, so $$P_{uu}^t \to 0$$. The iteration converges to this solution for the same reason.
+
+**Cost.** The closed form needs a solve with an $$n_u \times n_u$$ matrix, so for large graphs the sparse iteration is used.
+
+**Label spreading** (Zhou et al. 2004) is a popular variant that lets labelled nodes change too, so it tolerates a few wrong labels. It repeats $$F \leftarrow \alpha S F + (1 - \alpha) Y$$: each node mixes its neighbours' scores with its own given label $$Y$$. Here $$S = D^{-1/2} W D^{-1/2}$$ is a symmetrically normalized $$W$$ and $$0 < \alpha < 1$$. It converges to $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$.
 
 Graph methods are only as good as the graph. On raw pixels, nearest neighbours reflect colour and background more than class; on features from a good pretrained encoder, they work well, and propagation on such features is a cheap and strong baseline.
 
@@ -438,7 +481,7 @@ Each unlabelled score is the average of its neighbours, so the labels interpolat
 <details class="nb-check" markdown="1">
 <summary markdown="span">You have 100 labelled and a million unlabelled product photos, plus a good pretrained image encoder. What should you try first, and what baseline must any semi-supervised method beat?</summary>
 
-Start from the pretrained encoder: a linear probe or fine-tuning on the 100 labels, or label propagation on its features. That transfer baseline, tuned as carefully as the method, is what a semi-supervised loss must beat; FixMatch-style consistency on top of the pretrained backbone can still add accuracy when the unlabelled photos come from the same task (see [Modern practice](#pretraining-first)).
+Start from the pretrained encoder: a linear probe or fine-tuning on the 100 labels, or label propagation on its features. That transfer baseline, tuned as carefully as the method, is what a semi-supervised loss must beat; FixMatch-style consistency on top of the pretrained backbone can still add accuracy when the unlabelled photos come from the same task (see [Pretraining first](#pretraining-first)).
 
 </details>
 

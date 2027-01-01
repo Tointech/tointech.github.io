@@ -39,40 +39,49 @@ For exact duplicates, normalize each item (lower-case, collapse whitespace, stri
 
 ### Near-duplicates
 
-Most duplicates are not exact: the same news story with a different footer, the same document scanned twice, a crop of a photo. For text, represent a document as its set $$A$$ of **shingles** (all word $$n$$-grams, say $$n = 5$$) and measure overlap by the **Jaccard similarity**
+Most duplicates are not exact: the same news story with a different footer, the same document scanned twice, a crop of a photo. Finding them in text takes three steps.
+
+**Measure the overlap.** Represent a document as its set $$A$$ of **shingles** (all word $$n$$-grams, say $$n = 5$$) and measure overlap by the **Jaccard similarity**, the shared shingles as a fraction of all the shingles that occur in either document:
 
 $$
 J(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}.
 $$
 
-Computing $$J$$ for every pair is hopeless: $$10^9$$ documents give $$5 \times 10^{17}$$ pairs. **MinHash** compresses each set into a short signature whose agreement estimates $$J$$. Take a random hash function $$h$$ that orders all possible shingles randomly, and keep only the minimum, $$m(A) = \min_{a \in A} h(a)$$. Then
+For example, two documents with 100 shingles each that share 80 of them contain 120 different shingles together, so $$J = 80/120 = 0.67$$.
+
+The problem is the number of pairs: $$10^9$$ documents give $$5 \times 10^{17}$$ of them. Comparing full sets that often is hopeless, so each document needs a short summary that is quick to compare.
+
+**Keep one shingle per document.** Put all possible shingles in a random order, and for each document keep only the one that comes first. In practice a random hash function $$h$$ gives the order, and the document keeps its smallest hash value, $$m(A) = \min_{a \in A} h(a)$$. This is a **MinHash**.
+
+How often do two documents keep the same shingle? Look at the 120 shingles of the example. Each of them is equally likely to come first. If the first one is among the 80 shared shingles, both documents keep it, and they agree. If it is among the other 40, only one document has it, and they disagree. So they agree with probability $$80/120$$, which is exactly $$J$$:
 
 $$
-P\big(m(A) = m(B)\big) = J(A, B).
+P\big(m(A) = m(B)\big) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert} = J(A, B).
 $$
 
-Why: look at the union $$A \cup B$$. Under a random ordering, each of its elements is equally likely to come first. The two minima agree exactly when that first element lies in both sets, which happens with probability
-
-$$
-\frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert} = J(A, B).
-$$
-
-With $$k$$ independent hash functions, the fraction of the $$k$$ minima that agree is an unbiased estimate of $$J$$ with standard deviation $$\sqrt{J(1 - J)/k}$$, so $$k = 100$$ gives an error of about $$\pm 0.05$$.
+**Repeat it.** One MinHash only says yes or no. With $$k$$ independent hash functions, each document gets $$k$$ values, called its **signature**. The fraction of the $$k$$ values that agree is an unbiased estimate of $$J$$ with standard deviation $$\sqrt{J(1 - J)/k}$$, so $$k = 100$$ gives an error of about $$\pm 0.05$$.
 
 ### Finding candidate pairs with banding
 
-Signatures make each comparison cheap but there are still too many pairs. **Locality-sensitive hashing** avoids comparing most of them. Split the $$k = br$$ signature values into $$b$$ **bands** of $$r$$ values each, and hash each band into a bucket. Two documents become a **candidate pair** if they land in the same bucket for at least one band. For a pair with Jaccard similarity $$s$$:
+Signatures make each comparison cheap, but there are still too many pairs. **Locality-sensitive hashing** avoids comparing most of them. It compares two documents only if some part of their signatures is identical, and a hash table finds identical parts without going through the pairs.
 
-- one band matches in all $$r$$ positions with probability $$s^r$$;
-- it fails to match with probability $$1 - s^r$$;
-- all $$b$$ bands fail with probability $$(1 - s^r)^b$$;
-- so the pair becomes a candidate with probability
+Take signatures of 100 values and cut them into 20 **bands** of 5 values each. Hash each band into a bucket. Two documents become a **candidate pair** if they land in the same bucket for at least one band. How likely is that for a pair with similarity 0.8?
+
+1. One value agrees with probability 0.8.
+2. All 5 values of a band agree with probability $$0.8^5 = 0.328$$.
+3. So a band fails to match with probability $$1 - 0.328 = 0.672$$.
+4. All 20 bands fail with probability $$0.672^{20} = 0.0004$$.
+5. So the pair is caught with probability $$0.9996$$.
+
+For a pair with similarity 0.3, the same steps give only $$0.047$$. Similar pairs are almost always compared, and dissimilar pairs rarely.
+
+**In general**, with $$b$$ bands of $$r$$ values each ($$k = br$$), a pair with Jaccard similarity $$s$$ becomes a candidate with probability
 
 $$
 P(\text{candidate}) = 1 - (1 - s^r)^b.
 $$
 
-With $$b = 20$$ and $$r = 5$$ (100 hashes), a pair at $$s = 0.8$$ is caught with probability $$1 - (1 - 0.328)^{20} = 0.9996$$, while a pair at $$s = 0.3$$ is a candidate with probability $$0.047$$. The S-curve has its steepest part near $$s \approx (1/b)^{1/r} = 0.55$$, so $$b$$ and $$r$$ set the threshold. Candidates are then checked exactly and clustered, and one member of each cluster is kept.
+Drawn against $$s$$, this is an S-curve (Figure 2). Its steepest part lies near $$s \approx (1/b)^{1/r}$$, here $$0.55$$, so $$b$$ and $$r$$ set the threshold. Candidates are then checked exactly and clustered, and one member of each cluster is kept.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 480 280" width="480" role="img" aria-label="Probability that two documents become a candidate pair versus their Jaccard similarity, for one MinHash and for 20 bands of 5 rows">
@@ -124,7 +133,14 @@ Labels are produced by people or pipelines, and both err: annotators get tired, 
 
 ### What noise does to the learned probabilities
 
-Take binary labels flipped with probability $$\varepsilon$$ independently of $$x$$. If the clean posterior is $$p(x) = P(y = 1 \mid x)$$, the noisy label is 1 either because the true label is 1 and was kept, or the true label is 0 and was flipped:
+Take binary labels, and flip each one with probability $$\varepsilon = 0.1$$, whatever the input is. Consider 100 examples that look alike, of which 90 have the true label 1.
+
+- Of the 90 true 1s, 81 keep their label and 9 become 0.
+- Of the 10 true 0s, 1 becomes 1.
+
+So 82 of the 100 now carry the label 1. A model that learns these labels perfectly says 0.82 where the right answer is 0.9.
+
+**In general**, let $$p(x) = P(y = 1 \mid x)$$ be the probability under the clean labels and $$\tilde p(x)$$ the one under the noisy labels. A noisy label is 1 either because the true label is 1 and was kept, or because the true label is 0 and was flipped:
 
 $$
 \tilde p(x) = (1 - \varepsilon)\, p(x) + \varepsilon\, \big(1 - p(x)\big)
@@ -134,7 +150,17 @@ $$
 = \varepsilon + (1 - 2\varepsilon)\, p(x).
 $$
 
-For $$\varepsilon < 0.5$$ this is an increasing function of $$p$$, and $$\tilde p = 0.5$$ exactly when $$p = 0.5$$. So a model that learns the noisy posterior perfectly still makes the right decisions: symmetric noise does not move the Bayes decision boundary. What it does is squeeze the probabilities into $$[\varepsilon, 1 - \varepsilon]$$, which matters for [[Calibration and Uncertainty|calibration]], and it adds variance: with a finite training set, a flexible network will **memorize** the wrong labels. Deep networks can fit even completely random labels (Zhang et al., 2017), but they learn the simple patterns that many examples share first (Arpit et al., 2017), so noisy examples are learned late in training, after the clean ones. That is why early stopping on a clean validation set is a cheap defence, and why examples with persistently high loss are good candidates for relabelling.
+With $$\varepsilon = 0.1$$ this gives:
+
+| clean $$p$$ | 0.1 | 0.5 | 0.6 | 0.9 |
+|---|---|---|---|---|
+| noisy $$\tilde p$$ | 0.18 | 0.5 | 0.58 | 0.82 |
+
+**The decisions stay right.** For any $$\varepsilon < 0.5$$, values above 0.5 stay above it and values below stay below. So a model that learns the noisy probabilities perfectly still makes the right decisions: symmetric noise does not move the Bayes decision boundary.
+
+**The probabilities do not.** They are squeezed into $$[\varepsilon, 1 - \varepsilon]$$, which matters for [[Calibration and Uncertainty|calibration]].
+
+**Real models also memorize.** All this assumes a model that learns the noisy probabilities exactly. With a finite training set the noise adds variance, and a flexible network will **memorize** the wrong labels. Deep networks can fit even completely random labels (Zhang et al., 2017). But they learn the simple patterns that many examples share first (Arpit et al., 2017), so noisy examples are learned late in training, after the clean ones. That is why early stopping on a clean validation set is a cheap defence, and why examples with persistently high loss are good candidates for relabelling.
 
 Figure 3 shows the memorization experiment.
 
@@ -174,29 +200,47 @@ With 1% positives, predicting "negative" always gives 99% accuracy, and the cros
 
 ### Reweighting and resampling
 
-Multiplying the loss of class $$c$$ by a weight $$w_c$$ (often $$w_c \propto 1/\pi_c$$, where $$\pi_c$$ is the class frequency) has the same expected effect as oversampling that class by the factor $$w_c$$:
+Take 1,000 payments of which 10 are fraud. In the average loss, the 990 normal payments carry 99% of the weight, so the model learns mostly from them. Two simple fixes do the same thing on average: multiply the loss of each fraud case by 99 (**weighting**), or show each fraud case 99 times (**oversampling**). Either way, the 10 fraud cases now count as much as the 990 normal ones.
+
+**In general**, let $$\pi_c$$ be the frequency of class $$c$$ and $$w_c$$ the weight on its loss. The expected loss is then
 
 $$
 \mathbb{E}_{(x, y)}\big[w_y\, \ell(x, y)\big] = \sum_c \pi_c\, w_c\, \mathbb{E}\big[\ell(x, c) \mid y = c\big].
 $$
 
-The right-hand side is the loss under a training distribution whose class proportions are $$\pi_c w_c$$ (after normalizing). With $$w_c \propto 1/\pi_c$$, every class contributes equally. Oversampling repeats rare examples (risking overfitting them); undersampling drops common ones (wasting data); weighting keeps every example but makes gradients noisier. For large networks that fit the training set exactly, the effect of weighting fades as training continues, because once every example is classified correctly the weights no longer change the minimizer much (Byrd and Lipton, 2019). Oversampling should fade in the same way, since repeating an example is the same as weighting its loss. Early stopping and weight decay keep part of the effect; undersampling the common class keeps it, because the network then sees different data.
+The right-hand side is the loss under a training distribution whose class proportions are $$\pi_c w_c$$ (after normalizing). With $$w_c \propto 1/\pi_c$$, every class contributes equally.
+
+The options differ in their side effects:
+
+- **Oversampling** repeats rare examples, at the risk of overfitting them.
+- **Undersampling** drops common examples, which wastes data.
+- **Weighting** keeps every example but makes gradients noisier.
+
+**The effect can fade.** Once a large network classifies every training example correctly, the weights no longer change the minimizer much, so the effect of weighting fades as training continues (Byrd and Lipton, 2019). Oversampling should fade in the same way, since repeating an example is the same as weighting its loss. Early stopping and weight decay keep part of the effect. Undersampling the common class keeps it, because the network then sees different data.
 
 ### What rebalancing does to the probabilities
 
-Rebalancing changes the class prior the model learns, so its probabilities no longer refer to the real prevalence. By [[Bayes' Theorem]], $$p(y \mid x) \propto p(x \mid y)\, \pi(y)$$, and $$p(x \mid y)$$ is the same under both priors. So a model trained under prior $$\pi_{\text{train}}$$ can be corrected to the deployment prior $$\pi_{\text{test}}$$ by
+A model trained on rebalanced data learns the wrong class frequencies, so its probabilities need correcting before use.
+
+Say a spam filter was trained on half spam and half normal mail, and it outputs $$0.7$$ for an email. In the real mailbox only 10% of messages are spam. What is the real probability?
+
+1. From the training data to the mailbox, spam goes from 50% to 10%, so multiply its probability by $$0.1/0.5 = 0.2$$. That gives $$0.7 \cdot 0.2 = 0.14$$.
+2. Normal mail goes from 50% to 90%, so multiply by $$0.9/0.5 = 1.8$$. That gives $$0.3 \cdot 1.8 = 0.54$$.
+3. The two numbers must add up to 1 again, so divide by their sum:
 
 $$
-p_{\text{test}}(y \mid x) \propto p_{\text{train}}(y \mid x)\, \frac{\pi_{\text{test}}(y)}{\pi_{\text{train}}(y)},
-$$
-
-which in logits is just adding $$\log \pi_{\text{test}}(y) - \log \pi_{\text{train}}(y)$$ to each class score (the idea behind **logit adjustment**). Example: a model trained on balanced data ($$\pi_{\text{train}} = 0.5$$) outputs $$0.7$$ for an email in a mailbox where 10% of messages are spam. The corrected probability is
-
-$$
-\frac{0.7 \cdot 0.1 / 0.5}{0.7 \cdot 0.1 / 0.5 + 0.3 \cdot 0.9 / 0.5} = \frac{0.14}{0.14 + 0.54} = 0.21.
+\frac{0.14}{0.14 + 0.54} = 0.21.
 $$
 
 The same score means a 21% chance, not 70%, provided that the 0.7 was calibrated for the balanced data.
+
+**In general.** By [[Bayes' Theorem]], $$p(y \mid x) \propto p(x \mid y)\, \pi(y)$$, where $$\pi(y)$$ is the class frequency, or prior. What the emails of each class look like, $$p(x \mid y)$$, is the same in both places; only the prior changes. So a model trained under prior $$\pi_{\text{train}}$$ can be corrected to the deployment prior $$\pi_{\text{test}}$$ by
+
+$$
+p_{\text{test}}(y \mid x) \propto p_{\text{train}}(y \mid x)\, \frac{\pi_{\text{test}}(y)}{\pi_{\text{train}}(y)}.
+$$
+
+In logits this is just adding $$\log \pi_{\text{test}}(y) - \log \pi_{\text{train}}(y)$$ to each class score (the idea behind **logit adjustment**).
 
 ### Threshold moving
 

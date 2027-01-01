@@ -96,10 +96,14 @@ $$
 \frac{\partial L}{\partial W_{hh}} = \sum_{t=1}^{T} \Big( \delta_t \odot (1 - h_t^2) \Big) h_{t-1}^\top , \qquad \delta_t = \frac{\partial L}{\partial h_t} ,
 $$
 
-trong đó $$1 - h_t^2$$ là đạo hàm của tanh, còn $$\delta_t$$ gom gradient từ đầu ra ở bước $$t$$ *và* từ mọi bước sau đó thông qua $$h_{t+1}$$. Lưu toàn bộ $$T$$ trạng thái ẩn cho backward pass tốn bộ nhớ tuyến tính theo $$T$$; **truncated BPTT** (BPTT cắt ngắn) chia chuỗi dài thành các đoạn (chẳng hạn 100 bước), vẫn mang trạng thái ẩn từ đoạn này sang đoạn kia ở forward pass, nhưng chặn gradient tại ranh giới giữa các đoạn.
+trong đó $$1 - h_t^2$$ là đạo hàm của tanh. Số hạng $$\delta_t$$ gom gradient từ hai nơi: từ đầu ra ở bước $$t$$, và từ mọi bước sau đó, vốn phụ thuộc vào $$h_t$$ thông qua $$h_{t+1}$$. Vì vậy phép tính bắt đầu ở bước cuối cùng rồi đi lùi về bước đầu tiên.
+
+Backward pass cần toàn bộ $$T$$ trạng thái ẩn, nên bộ nhớ tăng tuyến tính theo $$T$$. Với chuỗi dài, như vậy là quá nhiều. **Truncated BPTT** (BPTT cắt ngắn) chia chuỗi thành các đoạn (chẳng hạn 100 bước). Forward pass vẫn mang trạng thái ẩn từ đoạn này sang đoạn kia, nhưng gradient dừng lại ở ranh giới của mỗi đoạn.
 
 ## Vì sao gradient biến mất hoặc bùng nổ {#why-gradients-vanish-or-explode}
-Loss ở bước $$T$$ phụ thuộc vào trạng thái ở một bước trước đó $$t$$ như thế nào? Theo [[Chain Rule|quy tắc chuỗi]], nó đi qua mọi bước ở giữa:
+Trạng thái ở một bước sớm $$t$$ còn ảnh hưởng bao nhiêu đến loss ở một bước sau đó, $$T$$? Hãy bắt đầu với RNN vô hướng ở trên, $$h_t = \tanh(0.5 \, h_{t-1} + x_t)$$. Một thay đổi nhỏ ở $$h_{t-1}$$ bị nhân với trọng số 0.5, rồi nhân với độ dốc của tanh, không quá 1. Vậy mỗi bước chỉ truyền đi nhiều nhất một nửa thay đổi đó, và sau 30 bước chỉ còn lại nhiều nhất $$0.5^{30} \approx 10^{-9}$$ của nó. Nếu trọng số là 1.1 thay vì 0.5, và độ dốc của tanh gần 1, thay đổi đó sẽ lớn lên, tối đa $$1.1^{30} \approx 17$$ lần.
+
+Khi trạng thái là vector, lập luận vẫn vậy, chỉ thay trọng số bằng ma trận $$W_{hh}$$. Theo [[Chain Rule|quy tắc chuỗi]], ảnh hưởng đi qua mọi bước ở giữa:
 
 $$
 \frac{\partial h_T}{\partial h_t} = \prod_{k=t+1}^{T} \frac{\partial h_k}{\partial h_{k-1}} = \prod_{k=t+1}^{T} \mathrm{diag}\big(1 - h_k^2\big) \, W_{hh} .
@@ -111,7 +115,9 @@ $$
 \Big\lVert \frac{\partial h_T}{\partial h_t} \Big\rVert \le \lVert W_{hh} \rVert^{\,T-t} .
 $$
 
-Nếu giá trị kỳ dị lớn nhất của $$W_{hh}$$ nhỏ hơn 1, gradient đi ngược lại $$T - t$$ bước sẽ co lại **ít nhất** theo cấp số nhân: với 0.9 và 30 bước, $$0.9^{30} \approx 0.04$$. Nếu $$W_{hh}$$ có một [[Eigenvalues|trị riêng]] có độ lớn trên 1, tích có thể tăng theo cấp số nhân dọc theo vector riêng tương ứng: $$1.1^{30} \approx 17$$, và chỉ có các đơn vị tanh bị bão hòa mới hãm được nó. (Nếu bỏ tanh, tích chỉ còn là $$W_{hh}^{T-t}$$, và khi $$T - t$$ lớn thì nó tăng hay giảm như lũy thừa cùng bậc của độ lớn trị riêng lớn nhất.)
+Nếu giá trị kỳ dị lớn nhất của $$W_{hh}$$ nhỏ hơn 1, gradient đi ngược lại $$T - t$$ bước sẽ co lại **ít nhất** theo cấp số nhân: với 0.9 và 30 bước, $$0.9^{30} \approx 0.04$$.
+
+Nếu $$W_{hh}$$ có một [[Eigenvalues|trị riêng]] có độ lớn trên 1, tích có thể tăng theo cấp số nhân dọc theo vector riêng tương ứng, và chỉ có các đơn vị tanh bị bão hòa, với độ dốc nhỏ, mới hãm được nó. (Nếu bỏ tanh, tích chỉ còn là $$W_{hh}^{T-t}$$, và khi $$T - t$$ lớn thì nó tăng hay giảm như lũy thừa cùng bậc của độ lớn trị riêng lớn nhất.)
 
 Hệ quả rất cụ thể. Gradient *biến mất* không làm việc huấn luyện dừng lại; nó khiến mạng "mù" trước các **phụ thuộc xa** (long-range dependency). Tín hiệu gradient báo rằng "động từ ở bước 40 phải hợp với chủ ngữ ở bước 2" khi về tới nơi chỉ còn khoảng $$0.9^{38} \approx 0.02$$ độ lớn ban đầu và bị các tín hiệu cục bộ lấn át, nên trong thực tế các RNN cơ bản chỉ học được những phụ thuộc trải dài khoảng 10 đến 20 bước, xa hơn thì gần như không.
 
@@ -129,25 +135,35 @@ $$
 Hướng được giữ nguyên, chỉ độ dài bước bị giới hạn, nên một gradient khổng lồ hiếm gặp (một "vách đá" trên bề mặt loss) không thể hất văng trọng số đi quá xa. Clipping theo chuẩn toàn cục (global norm), thường với $$c = 1$$, đến nay vẫn là cách làm tiêu chuẩn khi huấn luyện Transformer. Nó không giúp gì cho gradient biến mất; vấn đề đó phải giải quyết bằng thay đổi kiến trúc.
 
 ## LSTM {#the-lstm}
-**Long short-term memory** (LSTM, Hochreiter và Schmidhuber 1997) giải quyết trực tiếp vấn đề tích các ma trận Jacobian. Vấn đề của RNN thường là trạng thái bị *ghi đè* ở mỗi bước, $$h_t = \tanh(W h_{t-1} + \dots)$$, nên trạng thái cũ lần nào cũng phải đi qua một ma trận và một hàm nén giá trị (tanh). LSTM thêm một trạng thái thứ hai, gọi là **ô nhớ** (cell) $$c_t$$, được cập nhật bằng phép cộng, dưới sự điều khiển của các **cổng** (gate) học được:
+**Long short-term memory** (LSTM, Hochreiter và Schmidhuber 1997) được thiết kế để tránh tích dài này. Trong RNN thường, trạng thái bị *ghi đè* ở mỗi bước, $$h_t = \tanh(W h_{t-1} + \dots)$$, nên trạng thái cũ lần nào cũng phải đi qua một ma trận và một hàm nén giá trị (tanh). LSTM thêm một trạng thái thứ hai, gọi là **ô nhớ** (cell) $$c_t$$, và cập nhật nó bằng phép cộng:
 
 $$
-f_t = \sigma(W_f [h_{t-1}, x_t] + b_f), \qquad i_t = \sigma(W_i [h_{t-1}, x_t] + b_i), \qquad o_t = \sigma(W_o [h_{t-1}, x_t] + b_o),
+c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t .
 $$
 
-$$
-\tilde{c}_t = \tanh(W_c [h_{t-1}, x_t] + b_c) ,
-$$
+Ở đây $$\tilde{c}_t$$ là **giá trị ứng viên** (candidate), tức nội dung mới có thể được ghi vào, còn $$\odot$$ là phép nhân từng phần tử. Các vector $$f_t$$ và $$i_t$$ là các **cổng** (gate): mỗi phần tử của chúng là một số từ 0 đến 1, cho biết để bao nhiêu đi qua. Lấy một phần tử của ô nhớ đang chứa 3, và giá trị ứng viên 0.8:
 
-$$
-c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t, \qquad h_t = o_t \odot \tanh(c_t) .
-$$
+- Với $$f_t = 1$$ và $$i_t = 0$$, phần tử đó vẫn là 3. Nó có thể được giữ như vậy qua nhiều bước.
+- Với $$f_t = 0$$ và $$i_t = 1$$, phần tử đó được thay bằng 0.8.
+- Với $$f_t = 0.5$$ và $$i_t = 1$$, phần tử đó thành $$0.5 \cdot 3 + 0.8 = 2.3$$.
 
-Ở đây $$[h_{t-1}, x_t]$$ là phép nối đầu ra trước đó với đầu vào mới, $$\sigma$$ là hàm [[Sigmoid]] (nên mỗi cổng là một vector các số nằm trong $$(0, 1)$$), còn $$\odot$$ là phép nhân từng phần tử. Hãy hiểu các cổng như những công tắc mềm:
+Cổng thứ ba $$o_t$$ quyết định phần còn lại của mạng được thấy bao nhiêu từ ô nhớ: $$h_t = o_t \odot \tanh(c_t)$$. Vậy có ba cổng:
 
 - **cổng quên** (forget gate) $$f_t$$ quyết định giữ lại bao nhiêu ở mỗi phần tử của ô nhớ;
 - **cổng vào** (input gate) $$i_t$$ quyết định ghi vào bao nhiêu từ giá trị ứng viên $$\tilde{c}_t$$;
 - **cổng ra** (output gate) $$o_t$$ quyết định đưa ra bao nhiêu từ ô nhớ để thành $$h_t$$.
+
+**Các cổng từ đâu ra.** Mạng tự học chúng. Mỗi cổng là một lớp nhỏ riêng, đọc đầu ra trước đó và đầu vào mới, được nối thành một vector $$[h_{t-1}, x_t]$$, và kết thúc bằng hàm [[Sigmoid]] $$\sigma$$ để giá trị luôn nằm trong $$(0, 1)$$:
+
+$$
+f_t = \sigma(W_f [h_{t-1}, x_t] + b_f), \qquad i_t = \sigma(W_i [h_{t-1}, x_t] + b_i), \qquad o_t = \sigma(W_o [h_{t-1}, x_t] + b_o) .
+$$
+
+Giá trị ứng viên được tính từ cùng vector đó, với hàm tanh:
+
+$$
+\tilde{c}_t = \tanh(W_c [h_{t-1}, x_t] + b_c) .
+$$
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/recurrent-networks-lstm-chain.png" alt="Ba ô LSTM nằm thành hàng, hai ô ngoài bị làm mờ. Ở ô giữa, một đường chạy ngang phía trên mang trạng thái ô nhớ đi qua một nút nhân và một nút cộng; bên dưới là bốn ô màu vàng (sigma, sigma, tanh, sigma) đọc đầu ra trước đó và đầu vào x_t từ một đường chạy ngang phía dưới, rồi đưa vào các nút nhân và cộng; tanh của trạng thái ô nhớ được nhân với cổng cuối cùng để cho ra đầu ra h_t." width="640" loading="lazy">

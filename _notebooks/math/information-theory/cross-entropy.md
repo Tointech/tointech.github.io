@@ -14,7 +14,9 @@ parents: [Loss Functions]
 
 ## Surprise under the wrong belief
 
-Suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$, because wrong beliefs add extra surprise on average.
+Take a coin that lands heads 90% of the time. Someone who knows this is surprised by 0.47 bits per flip on average, the entropy of the coin. You believe the coin is fair, so every flip surprises you by 1 bit, whatever it shows. Your wrong belief costs you about 0.53 extra bits per flip.
+
+In general, suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$, because wrong beliefs add extra surprise on average.
 
 That extra cost is the **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. It is zero only when $$q = p$$.
 
@@ -154,13 +156,28 @@ Maximum likelihood finds the model closest in KL to the data, and as $$n$$ grows
 
 Nothing forces the target $$p$$ to be one-hot.
 
-**Label smoothing** mixes the one-hot target with the uniform distribution $$u$$ over $$K$$ classes: $$p_\varepsilon = (1 - \varepsilon)\, e_y + \varepsilon\, u$$. By linearity of the sum in $$p$$, the loss splits into two cross-entropies:
+**The problem with one-hot targets.** The loss $$-\log q(y)$$ keeps falling as $$q(y)$$ gets closer to 1, and it reaches 0 only at exactly 1. A classifier computes its probabilities from raw scores called logits, using a function called [[Softmax|softmax]]. To get a probability of 1, the logit of the true class would have to be infinitely far above the others. So training never stops pushing the logits apart, and the model becomes overconfident.
+
+**Label smoothing** takes a small share $$\varepsilon$$ of the probability away from the one-hot target and spreads it evenly over all $$K$$ classes. With $$\varepsilon = 0.1$$ and $$K = 10$$, the true class keeps 0.9 and gets back a tenth of 0.1, so its target is $$0.91$$. Each other class gets $$0.01$$.
+
+The table compares the two losses in nats for a model that gives the true class $$q(y)$$ and shares the rest equally among the other nine:
+
+| $$q(y)$$ | Loss with the one-hot target | Loss with the smoothed target |
+| --- | --- | --- |
+| 0.5 | 0.693 | 0.891 |
+| 0.91 | 0.094 | 0.500 |
+| 0.99 | 0.010 | 0.621 |
+| 0.999 | 0.001 | 0.820 |
+
+The one-hot loss always rewards more confidence. The smoothed loss is smallest at 0.91 and rises again after that, so the model has a reason to stop.
+
+**In general.** Write $$e_y$$ for the one-hot target and $$u$$ for the uniform distribution. The smoothed target is $$p_\varepsilon = (1 - \varepsilon)\, e_y + \varepsilon\, u$$. Cross-entropy is a sum weighted by the target, so it splits into two parts in the same proportions:
 
 $$
 H(p_\varepsilon, q) = (1 - \varepsilon)\big(-\log q(y)\big) + \varepsilon\, H(u, q) .
 $$
 
-The second term grows when $$q$$ puts almost no mass on some class, so it stops the model from pushing the correct probability all the way to 1 (and its logits to infinity). The minimum of the loss is at $$q = p_\varepsilon$$: with $$\varepsilon = 0.1$$ and $$K = 10$$, the target is $$0.91$$ for the true class and $$0.01$$ for each other class. The original Transformer was trained with $$\varepsilon = 0.1$$.
+The first part is the usual loss. The second grows when $$q$$ puts almost no mass on some class, which is what stops the model from pushing the correct probability all the way to 1. The minimum of the loss is at $$q = p_\varepsilon$$. The original Transformer was trained with $$\varepsilon = 0.1$$.
 
 **Knowledge distillation** uses a large teacher model's predicted distribution as the target for a smaller student: the student minimizes $$H(p_{\text{teacher}}, q_{\text{student}})$$, which also teaches it which wrong answers are "nearly right".
 
@@ -177,22 +194,35 @@ $$\mathrm{KL}(q \,\Vert\, p) = 0.9\log_2 1.8 + 0.1\log_2 0.2 \approx 0.763 - 0.2
 
 </details>
 
-Look at which distribution the average is taken under.
+The two directions differ because each takes its average under a different distribution, so each one checks different places.
 
-- **Forward KL, $$\mathrm{KL}(p \,\Vert\, q) = \mathbb{E}_{p}[\log p/q]$$**, averages over the *data*. Wherever $$p$$ has mass and $$q$$ is small, $$\log(p/q)$$ is large. So $$q$$ is forced to cover everything $$p$$ can do ("mass-covering"), even if that means putting mass in between. Maximum likelihood minimizes this direction.
-- **Reverse KL, $$\mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q}[\log q/p]$$**, averages over the *model*. Only places where $$q$$ puts mass are checked; ignoring part of $$p$$ costs little, but putting mass where $$p$$ is tiny is punished. So $$q$$ tends to lock onto one mode ("mode-seeking"). Variational inference and VAEs use this direction, because expectations under $$q$$ are the ones we can sample; the KL penalty in RLHF, $$\mathrm{KL}(\pi \,\Vert\, \pi_{\text{ref}})$$, is also taken under the policy being trained.
+**A two-mode example, in nats.** A mode is a place where a distribution has a peak. Let $$p = (0.49, 0.02, 0.49)$$: two modes A and C with a gap at B. Suppose no $$q$$ you can choose fits $$p$$ exactly, and you have to pick one of these two:
 
-**A two-mode example, in nats.** Let $$p = (0.49, 0.02, 0.49)$$: two modes A and C with a gap at B. Compare a $$q$$ that locks onto A, $$(0.96, 0.02, 0.02)$$, with a $$q$$ that spreads out, $$(0.3, 0.4, 0.3)$$:
+| $$q$$ | Forward KL, $$\mathrm{KL}(p \,\Vert\, q)$$ | Reverse KL, $$\mathrm{KL}(q \,\Vert\, p)$$ |
+| --- | --- | --- |
+| locks onto A: $$(0.96, 0.02, 0.02)$$ | 1.24 | 0.58 |
+| spreads out: $$(0.3, 0.4, 0.3)$$ | 0.42 | 0.90 |
 
-- Lock onto A: forward KL $$\approx 1.24$$, reverse KL $$\approx 0.58$$.
-- Spread out: forward KL $$\approx 0.42$$, reverse KL $$\approx 0.90$$.
+Forward KL prefers the spread-out $$q$$, and reverse KL prefers the one that locks onto a single mode. One term in each sum explains most of this:
 
-Forward KL prefers the spread-out $$q$$ (it covers both modes, at the price of mass in the gap); reverse KL prefers the one that locks onto a single mode. Figure 1c shows the same contrast for a Gaussian fitted to real data with two clumps.
+- **Forward KL punishes missing a mode.** The $$q$$ that locks onto A gives C only 0.02, but C happens 49% of the time. That term alone is $$0.49 \ln \frac{0.49}{0.02} \approx 1.57$$.
+- **Reverse KL hardly notices a missed mode.** It weights C by $$q$$, which is only 0.02 there, so the term is $$0.02 \ln \frac{0.02}{0.49} \approx -0.06$$.
+- **Reverse KL punishes mass in the gap.** The spread-out $$q$$ puts 0.4 on B, where $$p$$ has only 0.02. That term is $$0.4 \ln \frac{0.4}{0.02} \approx 1.20$$.
+- **Forward KL hardly notices mass in the gap.** It weights B by $$p$$, so the term is $$0.02 \ln \frac{0.02}{0.4} \approx -0.06$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="divergence" data-config='{"labels":["A","B","C"],"p":[0.49,0.02,0.49],"q":[0.96,0.02,0.02],"unit":"nats"}'></div>
 <figcaption>Try it: p has two modes (A and C). The q shown locks onto A: KL(p ‖ q) ≈ 1.24 nats but KL(q ‖ p) ≈ 0.58. Drag q to (0.3, 0.4, 0.3) and the order flips: forward KL ≈ 0.42, reverse ≈ 0.90.</figcaption>
 </figure>
+
+**In general:**
+
+- **Forward KL, $$\mathrm{KL}(p \,\Vert\, q) = \mathbb{E}_{p}[\log p/q]$$**, averages over the *data*. Wherever $$p$$ has mass and $$q$$ is small, $$\log(p/q)$$ is large. So $$q$$ is forced to cover everything $$p$$ can do ("mass-covering"), even if that means putting mass in between.
+- **Reverse KL, $$\mathrm{KL}(q \,\Vert\, p) = \mathbb{E}_{q}[\log q/p]$$**, averages over the *model*. Only places where $$q$$ puts mass are checked; ignoring part of $$p$$ costs little, but putting mass where $$p$$ is tiny is punished. So $$q$$ tends to lock onto one mode ("mode-seeking").
+
+Figure 1c shows the same contrast for a Gaussian fitted to real data with two clumps.
+
+**Where each direction is used.** Maximum likelihood minimizes forward KL. Variational inference, which replaces a distribution that is too hard to compute with a simpler $$q$$, uses reverse KL, and so do VAEs ([[Autoencoders and VAEs]]). The reason is practical: expectations under $$q$$ are the ones we can sample. The KL penalty in RLHF, the training of a language model on human preferences, is $$\mathrm{KL}(\pi \,\Vert\, \pi_{\text{ref}})$$. Here $$\pi$$ is the model being trained and $$\pi_{\text{ref}}$$ is the model it started from, so this average is also taken under the model being trained.
 
 ## Cross-entropy and KL across the book
 

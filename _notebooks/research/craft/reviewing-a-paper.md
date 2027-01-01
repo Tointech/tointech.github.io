@@ -44,6 +44,8 @@ The running example is invented. A paper called *Easy First* trains a speech rec
 
 > Training on easy examples first lowers the word error rate from 12.0% to 11.4% and makes the model more robust to noise, because easy examples give cleaner gradients early in training.
 
+The word error rate counts the words the recognizer gets wrong, misses or adds, relative to the number of words that were spoken. Lower is better.
+
 ### Say it better than the authors did
 
 The philosopher Daniel Dennett recommends a set of rules that he credits to Anatol Rapoport. Before criticizing, restate the other side's position so clearly and fairly that they would thank you for it, list what you agree with, and say what you learned from them. Only then criticize.
@@ -79,13 +81,19 @@ These four cover a surprising share of machine learning papers: tuning, noise, l
 
 "The gain may be due to chance" is easy to write about any paper. A short calculation tells you whether to insist on it.
 
-Suppose repeated runs of the same recognizer differ with a standard deviation of 0.3 points. The authors tried 12 settings and reported the best. If none of the 12 is truly better than the baseline, how much better will the best one look? For 12 independent draws from a normal distribution, the expected maximum is 1.63 standard deviations above the mean (Figure 1), so
+Suppose repeated runs of the same recognizer differ with a standard deviation of 0.3 points. The authors tried 12 settings and reported the best. Suppose also that none of the 12 is truly better than the baseline.
+
+The 12 scores still differ. By luck, some settings look better than the baseline and some look worse, and the authors report the best one. So the paper shows a gain although nothing has improved.
+
+How large is this gain? For 12 independent draws from a normal distribution, the largest is on average 1.63 standard deviations above the mean (Figure 1). One standard deviation is 0.3 points here, so
 
 $$
 1.63 \times 0.3 \approx 0.49 \text{ points}.
 $$
 
-The paper reports a gain of 0.6 points. Most of it is what you would expect from picking the best of 12, if the choice was made on the same test score that is reported. Now the comment has force, and it also says what to do: repeat the best setting and the baseline with new seeds. The opposite can happen too. If the gain were 3 points, the same calculation would tell you to drop the complaint.
+The paper reports a gain of 0.6 points. Most of it is what you would expect from picking the best of 12, if the choice was made on the same test score that is reported.
+
+Now the comment has force, and it also says what to do: repeat the best setting and the baseline with new seeds. The opposite can happen too. If the gain were 3 points, the same calculation would tell you to drop the complaint.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 284" width="620" role="img" aria-label="Expected gain by luck against the number of settings tried. It rises from 0 at one setting to 1.16 at 5, 1.63 at 12 and 2.04 at 30 standard deviations">

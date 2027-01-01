@@ -16,7 +16,15 @@ A CPU is a handful of very smart workers: each core runs one stream of instructi
 That fits neural networks perfectly. A layer like $$y = Wx$$ is millions of independent multiply-adds, and an activation such as [[Activation Functions|ReLU]] is the same tiny function applied to every element. The GPU's job is to keep all those calculators busy. The arithmetic is easy; the hard part is **getting the numbers to them fast enough**.
 
 ## Inside the chip
-A GPU chip is a grid of **streaming multiprocessors (SMs)** that share an L2 cache and off-chip **high-bandwidth memory (HBM)**. Approximate numbers for an NVIDIA A100 80GB (SXM):
+A GPU chip is a grid of small processors, called **streaming multiprocessors (SMs)**. Each SM has its own
+
+- **FP32 cores**, the ordinary units for 32-bit arithmetic;
+- **Tensor Cores**, which multiply small matrices in a single instruction ([explained below](#tensor-cores));
+- **registers** and **shared memory**, small and very fast places for the numbers in use right now.
+
+All SMs share an **L2 cache** on the chip and the off-chip **high-bandwidth memory (HBM)**, which is much larger and slower. The model and its data live in HBM.
+
+Approximate numbers for an NVIDIA A100 80GB (SXM), where 1 TFLOP/s means $$10^{12}$$ floating-point operations per second:
 
 - 108 SMs; each has 64 FP32 cores, 4 Tensor Cores (below), a 256 KB register file and up to 192 KB of combined L1 cache / shared memory.
 - 40 MB L2 cache shared by all SMs; 80 GB of HBM2e at about 2.0 TB/s.
@@ -239,7 +247,9 @@ Take $$C = AB$$ in bf16 with an inner dimension $$k$$.
 
 **Naive kernel.** One thread per output $$C_{ij}$$ reads row $$i$$ of $$A$$ and column $$j$$ of $$B$$ from HBM and does $$k$$ multiply-adds. That is $$2k$$ numbers loaded for $$2k$$ FLOPs: 1 FLOP per number, or 0.5 FLOP per byte. If nothing were caught by a cache, it would run about 300 times below the 156 FLOPs/byte the chip needs, even though the same entries of $$A$$ and $$B$$ are being loaded over and over by neighbouring threads.
 
-**Tiled kernel.** Each block computes a $$T \times T$$ tile of $$C$$ and keeps it in registers. It walks along $$k$$ in slices of width $$k_t$$. For each slice:
+**Sharing the numbers.** Now let one block compute several outputs together, say a tile of $$2 \times 2$$ outputs. For one step along $$k$$ it needs 2 numbers from $$A$$ (one for each row of the tile) and 2 numbers from $$B$$ (one for each column), so it loads 4 numbers. All 4 outputs use them for one multiply-add each, which is 8 FLOPs. That gives 2 FLOPs per number, twice as many as the naive kernel, because every number now serves two outputs. A larger tile shares each number among more outputs.
+
+**Tiled kernel.** In general, each block computes a $$T \times T$$ tile of $$C$$ and keeps it in registers. It walks along $$k$$ in slices of width $$k_t$$. For each slice:
 
 1. The block's threads load a $$T \times k_t$$ slice of $$A$$ and a $$k_t \times T$$ slice of $$B$$ into shared memory: $$2Tk_t$$ numbers from HBM.
 2. Every one of the $$T^2$$ outputs does $$k_t$$ multiply-adds with them: $$2T^2 k_t$$ FLOPs, all from shared memory and registers.
@@ -258,9 +268,16 @@ $$
 \frac{2T^2 k_t \text{ FLOPs}}{2Tk_t \text{ numbers}} = T \text{ FLOPs per number} = \frac{T}{2} \text{ FLOPs per byte (bf16)} .
 $$
 
-Each number loaded is now used $$T$$ times instead of once. With $$T = 128$$ and $$k_t = 32$$, the two slices take $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB of shared memory, so the next slice can be loaded while the current one is used (double buffering). The $$128 \times 128$$ fp32 accumulator tile is 64 KB, spread over the registers of the block's threads. The tile size is limited by exactly these two capacities.
+Each number loaded is now used $$T$$ times instead of once.
 
-$$T = 128$$ gives 64 FLOPs per byte from HBM's point of view if every slice came from HBM. In practice neighbouring blocks need the same slices of $$A$$ and $$B$$ and often find them in the 40 MB L2 cache, so real HBM traffic is lower still. That is how a large matmul climbs past the ridge and onto the compute roof of the [[Arithmetic Intensity and the Roofline Model|Roofline Model]]. The same move, loading a tile into SRAM and doing all the work on it before writing anything back, is the core of [[FlashAttention]].
+How large can the tile be? Take $$T = 128$$ and $$k_t = 32$$:
+
+- The two slices take $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB of shared memory, so there is room to load the next slice while the current one is used (double buffering).
+- The $$128 \times 128$$ tile of running sums is kept in fp32 and takes 64 KB, spread over the registers of the block's threads.
+
+The tile size is limited by exactly these two capacities.
+
+With $$T = 128$$ the kernel does 64 FLOPs for each byte it loads. If every slice came from HBM, that would still be less than the 156 the chip needs. In practice neighbouring blocks need the same slices of $$A$$ and $$B$$ and often find them in the 40 MB L2 cache, so real HBM traffic is lower still. That is how a large matmul climbs past the ridge and onto the compute roof of the [[Arithmetic Intensity and the Roofline Model|Roofline Model]]. The same move, loading a tile into SRAM and doing all the work on it before writing anything back, is the core of [[FlashAttention]].
 
 ## Tensor Cores
 Nearly all the advertised FLOPs of a modern GPU come from **Tensor Cores**: units inside each SM that multiply small matrix tiles in a single instruction. A warp issues one *matrix multiply-accumulate* $$D = AB + C$$ on a tile (for example $$16 \times 16 \times 16$$ with $$A, B$$ in fp16), while the accumulator $$C, D$$ is usually kept in fp32.
@@ -270,7 +287,7 @@ Nearly all the advertised FLOPs of a modern GPU come from **Tensor Cores**: unit
 - **Shapes matter.** Dimensions that are multiples of 8 or 16 (better 64) map onto whole tiles; anything else is padded or falls back to slower paths. That is why vocabularies get padded, e.g. GPT-2's 50,257 tokens to 50,304 = 64 × 786.
 - **You rarely program them directly.** cuBLAS/cuDNN matmuls and convolutions use them when inputs are 16-bit (PyTorch `autocast`), or TF32 for fp32 matmuls when enabled; custom kernels reach them through warp-level `mma` / WMMA instructions or Triton tiles staged through shared memory.
 
-Only matrix multiplications fit this mould. Softmax, normalization, activations and residual adds run on the ordinary cores, and as the example below shows, their real limit is memory anyway.
+Only matrix multiplications fit this mould. Softmax, normalization, activations and residual adds run on the ordinary cores, and as the example above shows, their real limit is memory anyway.
 
 ## What the hardware means for training and serving
 Token-by-token decoding in [[Language Models]] reads all weights and the [[KV Cache]] from HBM for every step, so it is limited by HBM bandwidth.

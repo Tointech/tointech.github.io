@@ -66,7 +66,9 @@ $$
 In code this is two cross-entropy calls on the same logit matrix with labels $$0, 1, \dots, N-1$$, once along rows and once along columns.
 
 ## The learned temperature
-$$\tau$$ is a trainable parameter (stored as a log-scale), initialized at 0.07 and clipped so that $$1/\tau \le 100$$. Trained CLIP models sit at that limit, so logits are cosines times 100.
+CLIP's cosines are small and close together. The dog photo in the example below has cosine 0.32 with its own caption and 0.18 and 0.12 with the two wrong ones. Put these straight into a softmax and the probabilities are 0.37, 0.32 and 0.30, almost a three-way tie. Divide by $$\tau = 0.05$$ first and the same cosines give 0.93, 0.06 and 0.02. The temperature decides how much a small difference in cosine counts.
+
+CLIP does not fix this number by hand. $$\tau$$ is a trainable parameter, initialized at 0.07. The model stores its logarithm, so that $$\tau$$ always stays positive, and clips it so that $$1/\tau \le 100$$. Trained CLIP models sit at that limit, so their logits are cosines times 100.
 
 ## Three image–caption pairs by hand
 Three images (dog, cat, tiger) and their captions ("a dog catching a frisbee", "a cat asleep on a sofa", "a tiger in tall grass"). Typical CLIP cosines are small, around 0.1 to 0.35. With $$\tau = 0.05$$ the logits are $$20 \times$$ the cosines:
@@ -117,17 +119,28 @@ $$
 A gap of only 0.05 in cosine becomes 99% confidence. At the initial $$\tau = 0.07$$ the same cosines give $$(0.615, 0.301, 0.083)$$: same ranking, very different calibration.
 
 ## SigLIP
-The softmax ties every pair to the whole batch. Each denominator needs a full row or column of similarities, so every GPU must first gather the embeddings of all the others. **SigLIP** (2023) replaces it by $$N^2$$ separate yes/no questions, "do this image and this caption belong together?":
+In CLIP's loss, every pair depends on the whole batch: each softmax needs a full row or column of similarities. When the batch is spread over many GPUs, every GPU must first gather the embeddings of all the others. **SigLIP** (2023) avoids this by asking a separate yes/no question for each of the $$N^2$$ cells: "do this image and this caption belong together?"
+
+**How one cell is scored.** Multiply the cosine by a learned scale $$t$$ (the $$1/\tau$$ of CLIP), add a learned bias $$b$$, and pass the result through a [[Sigmoid|sigmoid]] $$\sigma$$ to get the probability of "yes". Take the three-pair matrix $$S$$ above with $$t = 20$$ and $$b = -5$$. A pair then counts as a match when its cosine is above $$5/20 = 0.25$$.
+
+- **The tiger image with its own caption** (correct answer: yes). The score is $$20 \cdot 0.28 - 5 = 0.6$$, the match probability $$\sigma(0.6) = 0.646$$, and the loss $$-\log 0.646 = 0.44$$.
+- **The tiger image with the cat caption** (correct answer: no). The score is $$20 \cdot 0.24 - 5 = -0.2$$, the match probability $$0.450$$, and the loss $$-\log(1 - 0.450) = 0.60$$, the largest of the nine cells.
+
+It is the same hard pair as before, but now its loss does not depend on the other captions.
+
+**The full loss** adds up all cells. Since $$1 - \sigma(s) = \sigma(-s)$$, both cases fit in one formula with a sign $$z_{ij}$$ that is $$+1$$ for a true pair and $$-1$$ for a wrong one:
 
 $$
 \mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{j=1}^{N} \log \sigma\big( z_{ij}\, (t\, u_i^\top v_j + b) \big), \qquad z_{ij} = \begin{cases} +1 & i = j \\ -1 & i \ne j \end{cases}
 $$
 
-Here $$\sigma$$ is the [[Sigmoid|sigmoid]], $$t$$ a learned scale (the $$1/\tau$$ of CLIP) and $$b$$ a learned bias. Nearly all cells are negatives, so $$b$$ starts at $$-10$$: the model begins by answering "no" everywhere instead of spending its first steps learning to.
+Nearly all cells are negatives, so $$b$$ starts at $$-10$$: the model begins by answering "no" everywhere instead of spending its first steps learning to.
 
-**By hand.** Take the three-pair matrix $$S$$ above with $$t = 20$$ and $$b = -5$$, so that a pair counts as a match when its cosine is above $$5/20 = 0.25$$. The tiger image with its own caption scores $$20 \cdot 0.28 - 5 = 0.6$$: match probability $$\sigma(0.6) = 0.646$$, loss $$-\log 0.646 = 0.44$$. With the cat caption it scores $$20 \cdot 0.24 - 5 = -0.2$$: match probability $$0.450$$, loss $$-\log(1 - 0.450) = 0.60$$, the largest of the nine cells. It is the same hard pair as before, but now its loss does not depend on the other captions.
+**What this changes in training.** Because the cells are independent, the matrix can be processed block by block with little memory, and smaller batches are enough: in the paper the sigmoid loss does best at a batch of 32k, while the softmax needs 98k and still does not beat it.
 
-Because the cells are independent, the matrix can be processed block by block with little memory, and smaller batches are enough: in the paper the sigmoid loss does best at a batch of 32k, while the softmax needs 98k and still does not beat it. The meaning of a score at test time changes too. A softmax over prompts always sums to 1, even when no prompt fits; the sigmoid scores each prompt on its own and can reject them all. SigLIP and SigLIP 2 (2025, which adds captioning and self-supervised losses) are the image encoders of many open [[Vision-Language Models]], among them PaliGemma, Gemma 3 and Qwen3-VL.
+**What it changes at test time.** A softmax over prompts always sums to 1, even when no prompt fits. The sigmoid scores each prompt on its own and can reject them all.
+
+SigLIP and SigLIP 2 (2025, which adds captioning and self-supervised losses) are the image encoders of many open [[Vision-Language Models]], among them PaliGemma, Gemma 3 and Qwen3-VL.
 
 ## Where CLIP falls short
 - **Weak compositionality.** CLIP embeddings behave partly like a bag of concepts: counting, spatial relations ("left of") and negation are unreliable.

@@ -129,19 +129,35 @@ $$
 The same number directly from the likelihoods: $$\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894$$. One reliable LF outweighs two weak ones, and the label is a probability rather than a hard vote (calibrated only if the estimated accuracies and the independence assumption hold; correlated LFs make it overconfident); if all three had voted spam, it would be 0.977.
 
 ### Learning the accuracies without labels
-The accuracies were given above, but in practice nobody knows them; there is no ground truth. They can be estimated from how often LFs **agree with each other**. Write each vote as $$\lambda_j = y\, s_j$$, where $$s_j = +1$$ if the LF is right ($$P = a_j$$) and $$-1$$ if wrong. Restrict to examples where both LFs $$i$$ and $$j$$ vote and assume no abstentions there for clarity. Then, using $$y^2 = 1$$ and conditional independence,
+The accuracies were given above, but in practice nobody knows them, because there is no ground truth. They can still be estimated from how often the LFs **agree with each other**.
+
+**What agreement reveals.** Take the three spam LFs, with true accuracies 0.95, 0.6 and 0.6, and look only at examples where all of them vote. Two LFs agree when both are right or both are wrong:
+
+- LF₁ and LF₂ agree with probability $$0.95 \cdot 0.6 + 0.05 \cdot 0.4 = 0.59$$.
+- LF₁ and LF₃ agree equally often, 0.59.
+- LF₂ and LF₃ agree with probability $$0.6 \cdot 0.6 + 0.4 \cdot 0.4 = 0.52$$.
+
+LF₁ agrees with the others more often than they agree with each other. That is a sign that LF₁ is the most accurate, and we saw it without a single true label.
+
+**From agreement to accuracy.** Votes are $$+1$$ or $$-1$$, so the product $$\lambda_i \lambda_j$$ is $$+1$$ when two LFs agree and $$-1$$ when they disagree. Its average is the agreement rate minus the disagreement rate: $$0.59 - 0.41 = 0.18$$ for LF₁ and LF₂, the same for LF₁ and LF₃, and $$0.52 - 0.48 = 0.04$$ for LF₂ and LF₃.
+
+To connect these averages to the accuracies, write each vote as $$\lambda_j = y\, s_j$$, where $$s_j = +1$$ if the LF is right (probability $$a_j$$) and $$-1$$ if it is wrong. The average of $$s_j$$ is $$\mu_j = 2a_j - 1$$. Since $$y^2 = 1$$ and the LFs err independently,
 
 $$
-\mathbb{E}[\lambda_i \lambda_j] = \mathbb{E}[y^2 s_i s_j] = \mathbb{E}[s_i]\, \mathbb{E}[s_j] = \mu_i \mu_j, \qquad \mu_j = 2a_j - 1 .
+\mathbb{E}[\lambda_i \lambda_j] = \mathbb{E}[y^2 s_i s_j] = \mathbb{E}[s_i]\, \mathbb{E}[s_j] = \mu_i \mu_j .
 $$
 
-Agreement rates are observable; $$\mu_j$$ are not. With three LFs there are three observable products and three unknowns, so
+The left side can be counted from the votes. Three LFs give three such averages and three unknowns $$\mu_1, \mu_2, \mu_3$$, so we can solve for each:
 
 $$
-\mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} ,
+\mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} .
 $$
 
-taking the positive root by assuming LFs are better than random. For the spam LFs, $$\mu = (0.9, 0.2, 0.2)$$, so the observed agreement products would be $$0.18$$, $$0.18$$ and $$0.04$$, and $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, i.e. $$a_1 = 0.95$$: the LF that agrees most with the others is recognized as the most accurate. Snorkel fits the generative model by maximizing the marginal likelihood of $$\Lambda$$ (or with a matrix-completion method based on the same moments); closed-form triplet estimates like the one above are a fast alternative. The estimates need enough LFs, enough overlap, and LFs that are not all copies of one heuristic: two correlated LFs look like independent confirmations and get double-counted, which is why modelling dependencies matters.
+The positive root assumes that LFs are better than random. For the spam LFs, $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, so $$a_1 = (1 + 0.9)/2 = 0.95$$, the correct accuracy.
+
+**In Snorkel.** Snorkel fits the generative model by choosing the accuracies that make the observed votes $$\Lambda$$ most likely, or with a matrix-completion method based on the same averages. Closed-form estimates from three LFs, like the one above, are a fast alternative.
+
+**When it fails.** The estimates need enough LFs, enough overlap, and LFs that are not all copies of one heuristic. Two correlated LFs look like independent confirmations and get double-counted, which is why modelling dependencies matters.
 
 Whether the label model is worth fitting depends on how many LFs vote on each example (Figure 2). With very few LFs most examples get one vote or none, so there is nothing to weigh; with very many, the majority is almost always right anyway. The gain from learned weights is largest in between.
 
@@ -167,13 +183,22 @@ which is [[Cross-Entropy and KL Divergence|cross-entropy]] with a soft target, s
 [[Data Quality]] covers where label noise comes from, the kinds of noise (symmetric, class-conditional, instance-dependent), what symmetric noise does to the learned probabilities and to test-set measurements, and the practical first steps (find suspicious labels with out-of-fold predictions, relabel). This section covers the methods that train through noise rather than cleaning it first.
 
 ### The noise transition matrix
-Assume the noise depends on the true class but not on the input: a label of class $$i$$ is flipped to class $$j$$ with probability
+Suppose the labels of class 0 are wrong 20% of the time and those of class 1 are wrong 30% of the time. Does a model trained on them still pick the right class?
+
+**Count the labels.** Take 1,000 inputs that all look alike, where 450 are truly class 0 and 550 are truly class 1. The best prediction for them is class 1. Now add the noise:
+
+- Of the 450 in class 0, 80% keep their label: 360 are labelled 0, and 90 are labelled 1.
+- Of the 550 in class 1, 30% are flipped: 165 are labelled 0, and 385 are labelled 1.
+
+In total 525 are labelled 0 and 475 are labelled 1. A model that learns from these labels predicts class 0. The noise has moved the decision boundary.
+
+**As a matrix.** Assume the noise depends on the true class but not on the input. A label of class $$i$$ is turned into class $$j$$ with probability
 
 $$
-T_{ij} = P(\tilde y = j \mid y = i) ,
+T_{ij} = P(\tilde y = j \mid y = i) , \qquad T = \begin{pmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{pmatrix} \text{ in the example.}
 $$
 
-a $$C \times C$$ row-stochastic matrix (each row sums to 1). Write $$p(x)$$ for the column vector of clean posteriors $$P(y = i \mid x)$$. The noisy posterior sums over the true class:
+Each row belongs to one true class and sums to 1. With $$C$$ classes, $$T$$ is a $$C \times C$$ matrix. Write $$p(x)$$ for the column of true class probabilities $$P(y = i \mid x)$$, and $$\tilde p(x)$$ for the probabilities of the noisy labels. The count above adds up, for each label $$j$$, what comes from every true class:
 
 $$
 P(\tilde y = j \mid x) = \sum_{i} P(\tilde y = j \mid y = i)\, P(y = i \mid x)
@@ -183,19 +208,13 @@ $$
 = \sum_{i} T_{ij}\, p_i(x) , \qquad \text{so} \qquad \tilde p(x) = T^\top p(x) .
 $$
 
-A model trained with cross-entropy on noisy labels learns $$\tilde p(x)$$, not $$p(x)$$, and class-conditional noise can move the decision boundary (symmetric noise does not, as shown in [[Data Quality]]). Take two classes with
+With $$p = (0.45, 0.55)$$ this gives the same numbers as the count:
 
 $$
-T = \begin{pmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{pmatrix} :
+\tilde p = T^\top p = (0.8 \cdot 0.45 + 0.3 \cdot 0.55,\; 0.2 \cdot 0.45 + 0.7 \cdot 0.55) = (0.525, 0.475) .
 $$
 
-class 0 is mislabelled 20% of the time, class 1 30% of the time. For an input with clean posterior $$p = (0.45, 0.55)$$, the true class is 1, but
-
-$$
-\tilde p = T^\top p = (0.8 \cdot 0.45 + 0.3 \cdot 0.55,\; 0.2 \cdot 0.45 + 0.7 \cdot 0.55) = (0.525, 0.475) ,
-$$
-
-so a model of the noisy labels predicts class 0.
+So a model trained with cross-entropy on noisy labels learns $$\tilde p(x)$$, not $$p(x)$$. Noise that differs between classes can move the decision boundary, as here. Symmetric noise, the same for every class, does not ([[Data Quality]] shows why).
 
 ### Forward correction
 If $$T$$ is known, put it into the model (Patrini et al. 2017). Let the network output $$\hat p_\theta(x) = \mathrm{softmax}(f_\theta(x))$$, interpreted as the **clean** posterior, and train on the noisy labels with
@@ -223,11 +242,19 @@ The alternative **backward correction** reweights the loss vector instead: with 
 **Estimating $$T$$.** With a small clean subset, count how its true labels map to noisy labels. Without one, use **anchor points**: an input $$x$$ that surely belongs to class $$i$$ has $$p(x) = e_i$$, so $$\tilde p(x) = T^\top e_i$$ is row $$i$$ of $$T$$. Train a model on the noisy labels, take for each class the example with the highest predicted probability of that class as its anchor, and read off the row. The weakness of the whole approach is the assumption that noise does not depend on $$x$$; real noise concentrates on hard, ambiguous inputs.
 
 ### Robust losses
-Another route changes the loss so that wrong labels do less damage. Call a loss **symmetric** if its sum over all possible labels is a constant, $$\sum_{k=1}^{C} \ell(f(x), k) = A$$. Under symmetric noise with rate $$\eta$$ (the label is kept with probability $$1 - \eta$$ and flipped to each of the other $$C - 1$$ classes with probability $$\eta / (C - 1)$$), the expected noisy loss for true class $$y$$ is
+Another route needs no matrix $$T$$. It changes the loss so that wrong labels do less damage.
+
+**Why cross-entropy is sensitive.** Suppose a photo of a cat is wrongly labelled "dog", and a good model gives "dog" a probability of only 0.01. Cross-entropy charges $$-\log 0.01 = 4.61$$, against $$0.69$$ for a label with probability 0.5. The more certain the model is that the label is wrong, the larger the loss, and there is no upper limit. A few wrong labels can therefore dominate the gradient.
+
+**A bounded loss.** The mean absolute error (MAE) adds up the differences between the one-hot label and the softmax output, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$. It is never more than 2. It also has a useful property. For three classes and $$\hat p = (0.7, 0.2, 0.1)$$, the losses for the three possible labels are 0.6, 1.6 and 1.8, which sum to 4. Any other $$\hat p$$ gives the same sum. A loss whose sum over all labels is a constant, $$\sum_{k=1}^{C} \ell(f(x), k) = A$$, is called **symmetric**. For MAE, $$A = 2(C - 1)$$. Cross-entropy is not symmetric.
+
+**Why a symmetric loss ignores symmetric noise.** Let the label be kept with probability $$1 - \eta$$ and flipped to each of the other $$C - 1$$ classes with probability $$\eta / (C - 1)$$. The expected loss for true class $$y$$ is
 
 $$
-\mathbb{E}_{\tilde y}\, \ell(f, \tilde y) = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \sum_{k \ne y} \ell(f, k)
+\mathbb{E}_{\tilde y}\, \ell(f, \tilde y) = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \sum_{k \ne y} \ell(f, k) .
 $$
+
+The losses for all labels sum to $$A$$, so those for the wrong labels sum to $$A - \ell(f, y)$$:
 
 $$
 = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \big(A - \ell(f, y)\big)
@@ -237,13 +264,15 @@ $$
 = \Big(1 - \frac{\eta C}{C - 1}\Big)\, \ell(f, y) + \frac{\eta A}{C - 1} .
 $$
 
-The noisy risk is a positive multiple of the clean risk plus a constant whenever $$\eta < (C - 1)/C$$, so both have the same minimizer (Ghosh et al. 2017). The mean absolute error between the one-hot label and the softmax output, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$, is symmetric with $$A = 2(C - 1)$$. Cross-entropy is not: $$-\log \hat p_k$$ is unbounded, so a few confidently wrong labels can dominate the gradient. MAE has the opposite problem: it learns slowly and underfits on hard datasets. The **generalized cross-entropy** (Zhang and Sabuncu 2018) interpolates:
+This is the clean loss times a number, plus a constant. The number is positive whenever $$\eta < (C - 1)/C$$, so the model that is best on clean labels is also best on noisy ones (Ghosh et al. 2017).
+
+**A compromise.** MAE has the opposite problem: it learns slowly and underfits on hard datasets. The **generalized cross-entropy** (Zhang and Sabuncu 2018) lies between the two:
 
 $$
 \ell_q(\hat p, y) = \frac{1 - \hat p_y^{\,q}}{q}, \qquad 0 < q \le 1 .
 $$
 
-As $$q \to 0$$ it tends to $$-\log \hat p_y$$ (cross-entropy); at $$q = 1$$ it is $$1 - \hat p_y$$ (MAE up to a factor 2). Its gradient is $$-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)$$: the cross-entropy gradient weighted by $$\hat p_y^{\,q}$$, so examples on which the model assigns low probability to the given label, the likely mislabelled ones, are down-weighted.
+As $$q \to 0$$ it tends to $$-\log \hat p_y$$ (cross-entropy); at $$q = 1$$ it is $$1 - \hat p_y$$ (MAE up to a factor 2). Its gradient is $$-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)$$, which is the cross-entropy gradient multiplied by $$\hat p_y^{\,q}$$. With $$q = 0.7$$, a label to which the model gives probability 0.9 keeps $$0.9^{0.7} = 0.93$$ of its gradient, and one with probability 0.01 keeps only $$0.01^{0.7} = 0.04$$. The likely mislabelled examples are turned down.
 
 ### Early learning, memorization and small-loss selection
 Deep networks can fit any labelling, even random labels (Zhang et al. 2017), so with enough training they memorize the wrong labels too. But they do not learn everything at once. Arpit et al. (2017) showed that networks first fit the simple patterns shared by many examples and only later memorize individual exceptions. With noisy labels this produces a characteristic curve: accuracy on a clean test set rises during an **early-learning** phase, peaks, and then falls as the network starts fitting the wrong labels. Three practical consequences:
@@ -256,13 +285,17 @@ Deep networks can fit any labelling, even random labels (Zhang et al. 2017), so 
 Sometimes only one class is ever labelled. A user bookmarks pages they like but never marks the ones they dislike; a database lists known fraud cases but the rest of the transactions are not verified to be clean; an ecological survey records where a species was seen, not where it is absent. We have a set of labelled positives and a large unlabelled set that contains both positives and negatives. Treating all unlabelled examples as negatives biases the classifier: hidden positives are trained as negatives, so the model underestimates the positive class everywhere.
 
 ### The unbiased PU risk
-Let $$\pi = P(y = +1)$$ be the class prior, assumed known or estimated. Write $$\mathbb{E}_P$$, $$\mathbb{E}_N$$ and $$\mathbb{E}_U$$ for expectations over the positive, negative and unlabelled (marginal) distributions. The risk we would minimize with full labels is
+To train a classifier we need two averages: the loss on positives when the target is "positive", and the loss on negatives when the target is "negative". We have no labelled negatives, so the second average cannot be measured directly. It can be computed by subtraction.
+
+**With numbers.** Take 1,000 unverified transactions, and suppose we know that 10% of them, 100, are fraud. Score all 1,000 as if they were negatives, and say their average loss is 0.38, a total of 380. The known fraud cases tell us what a fraud case costs when it is treated as a negative: say 2.0 on average. The 100 hidden frauds then account for about $$100 \cdot 2.0 = 200$$ of the total. The remaining 180 belongs to the 900 true negatives, 0.2 each. We have measured the loss on the negatives without knowing which ones they are.
+
+**In symbols.** Let $$\pi = P(y = +1)$$ be the share of positives, assumed known or estimated (0.1 in the example). Write $$\mathbb{E}_P$$, $$\mathbb{E}_N$$ and $$\mathbb{E}_U$$ for averages over the positives, the negatives and the unlabelled data. The risk we would minimize with full labels is
 
 $$
 R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + (1 - \pi)\, \mathbb{E}_N\big[\ell(f(x), -1)\big] .
 $$
 
-The negative term needs negatives, which we do not have. But the marginal is a mixture of the two classes, $$p(x) = \pi\, p_P(x) + (1 - \pi)\, p_N(x)$$, so for any function $$g$$:
+The unlabelled data are a mixture of the two classes, so for any function $$g$$:
 
 $$
 \mathbb{E}_U[g(x)] = \pi\, \mathbb{E}_P[g(x)] + (1 - \pi)\, \mathbb{E}_N[g(x)]
@@ -272,13 +305,15 @@ $$
 (1 - \pi)\, \mathbb{E}_N[g(x)] = \mathbb{E}_U[g(x)] - \pi\, \mathbb{E}_P[g(x)] .
 $$
 
-Apply it with $$g(x) = \ell(f(x), -1)$$ and substitute:
+This is the subtraction from the example: $$0.38 - 0.1 \cdot 2.0 = 0.18 = 0.9 \cdot 0.2$$. Apply it with $$g(x) = \ell(f(x), -1)$$ and substitute:
 
 $$
 R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + \mathbb{E}_U\big[\ell(f(x), -1)\big] - \pi\, \mathbb{E}_P\big[\ell(f(x), -1)\big] .
 $$
 
-Every term can now be estimated: the first and last from the labelled positives, the middle one from the unlabelled data. This is the **unbiased PU risk** (du Plessis, Niu and Sugiyama). The last term is the correction: it subtracts the contribution of the positives hidden in the unlabelled set, which the middle term wrongly treats as negatives. It requires that the labelled positives are a random sample of all positives, the **SCAR** assumption (selected completely at random); if only the easiest positives get labelled, the correction is wrong.
+Every term can now be estimated: the first and last from the labelled positives, the middle one from the unlabelled data. This is the **unbiased PU risk** (du Plessis, Niu and Sugiyama).
+
+It requires that the labelled positives are a random sample of all positives, the **SCAR** assumption (selected completely at random). If only the easiest positives get labelled, they do not tell us what the hidden ones cost, and the correction is wrong.
 
 ### The nnPU estimator
 With a flexible model the unbiased estimator overfits in a recognizable way. The combination $$\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]$$ estimates $$(1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]$$, which can never be negative. On a finite sample, a network can make it negative by assigning very high positive scores to the training positives: their loss for label $$-1$$ grows, the subtracted term grows faster than the unlabelled term, and the estimated risk drops below zero while the classifier gets worse. **nnPU** (Kiryo et al. 2017) clamps it:

@@ -94,23 +94,39 @@ $$
 
 Stretching the curve sideways by $$\sigma$$ multiplies its area by $$\sigma$$, so the height must be divided by $$\sigma$$. That is why a wider Gaussian is lower (the widget above).
 
-The constant matters in ML whenever $$\sigma$$ is *learned*. The negative log-density is
+**Why the constant matters in ML.** Some models predict their own uncertainty: for each input they output a mean $$\mu$$ and also a $$\sigma$$. They are trained by minimizing the negative log-density of the true value, so a true value with a high density gives a small loss. ([[Maximum Likelihood and MAP Estimation]] explains this choice of loss.) For a Gaussian it is
 
 $$
 -\log p(x) = \frac{(x - \mu)^2}{2\sigma^2} + \log \sigma + \tfrac12 \log 2\pi .
 $$
 
-Without the $$\log \sigma$$ term (which comes from the constant), a model could make the first term vanish by sending $$\sigma \to \infty$$ and claim every point is fine. With it, a large $$\sigma$$ is penalized, and the best $$\sigma$$ balances the two: setting the derivative with respect to $$\sigma$$ to zero gives $$\sigma^2 = (x - \mu)^2$$ for one point, the average squared error over many. Models that predict their own uncertainty (a regression head that outputs a mean and a variance, the decoder of a VAE) rely on this balance.
+The term $$\log \sigma$$ comes from the normalizing constant. Here is what it does when the prediction is off by 2, so $$(x - \mu)^2 = 4$$ (the last term is always the same, so it is left out):
+
+| $$\sigma$$ | First term alone | First term $$+ \log \sigma$$ |
+|---|---|---|
+| 1 | 2.00 | 2.00 |
+| 2 | 0.50 | 1.19 |
+| 10 | 0.02 | 2.32 |
+
+With the first term alone, the model could make its loss vanish by claiming a huge $$\sigma$$ for every point. With $$\log \sigma$$, a large $$\sigma$$ costs something too, and the best value in the table is $$\sigma = 2$$, the size of the error.
+
+This holds in general. Setting the derivative with respect to $$\sigma$$ to zero gives $$\sigma^2 = (x - \mu)^2$$ for one point, and the average squared error over many. The decoder of a VAE ([[Autoencoders and VAEs]]) relies on the same balance.
 
 ## The central limit theorem
 
-There are two separate reasons the bell is everywhere, one about **sums** and one about **assumptions**. The first is the **central limit theorem (CLT)**. Let $$X_1, \dots, X_n$$ be independent copies of any random variable with mean $$\mu$$ and finite variance $$\sigma^2$$, and let $$S_n = X_1 + \dots + X_n$$. From [[Expectation and Variance]], $$S_n$$ has mean $$n\mu$$ and variance $$n\sigma^2$$; those two numbers are forced. The CLT says that the *shape* is forced too: the standardized sum
+There are two separate reasons the bell is everywhere. This section covers the first, which is about **sums**. The next section covers the second, which is about **assumptions**.
+
+Roll 100 dice and add them up. Each die has mean 3.5 and variance 2.92, and both add up over independent dice ([[Expectation and Variance]]). So the total has mean 350, variance 292 and standard deviation $$\sqrt{292} \approx 17.1$$. These two numbers say where the totals are centred and how widely they spread, but not what shape their distribution has.
+
+The **central limit theorem (CLT)** gives the shape: it is close to a Gaussian. So the 68–95–99.7 rule applies, and about 95% of the totals lie within $$2 \cdot 17.1$$ of 350, between about 316 and 384.
+
+**The general statement.** Let $$X_1, \dots, X_n$$ be independent copies of any random variable with mean $$\mu$$ and finite variance $$\sigma^2$$, and let $$S_n = X_1 + \dots + X_n$$ be their sum. It has mean $$n\mu$$ and standard deviation $$\sigma\sqrt{n}$$. Subtract the mean and divide by the standard deviation, as for a z-score:
 
 $$
-Z_n = \frac{S_n - n\mu}{\sigma \sqrt{n}}
+Z_n = \frac{S_n - n\mu}{\sigma \sqrt{n}} .
 $$
 
-approaches $$\mathcal{N}(0, 1)$$ as $$n$$ grows, whatever the distribution of each $$X_i$$.
+As $$n$$ grows, the distribution of $$Z_n$$ approaches $$\mathcal{N}(0, 1)$$, whatever the distribution of each $$X_i$$.
 
 Why a bell? Each new term smooths the shape (the distribution of a sum is a blurred, convolved version of the old one). Everything that made the original distribution special beyond its mean and variance, such as lopsidedness, washes out: the skewness of the sum, for example, shrinks like $$1/\sqrt{n}$$. What is left is a shape determined by its mean and variance alone, and that shape is the Gaussian. Figure 1 shows it happening with dice.
 
@@ -207,25 +223,30 @@ This depends only on the variance, so it is the same for $$p$$ and for $$g$$ its
 
 ## Why squared error comes from Gaussians
 
-Suppose $$y = f(\mathbf{x}) + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. The negative log-density of one observation is
+Suppose a model $$f$$ predicts a number $$y$$ from an input $$\mathbf{x}$$, and each observation is the prediction plus Gaussian noise: $$y = f(\mathbf{x}) + \varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. We look for the $$f$$ under which the observed $$y$$ is most probable. This is called maximizing the **likelihood**, and it is the same as minimizing the negative log-density. For one observation that is
 
 $$
 -\log p(y \mid \mathbf{x}) = \frac{(y - f(\mathbf{x}))^2}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2).
 $$
 
-The second term does not depend on $$f$$, so maximizing the likelihood is the same as minimizing the squared error. That is [[Linear Regression]]'s loss, derived. [[Maximum Likelihood and MAP Estimation]] does the full derivation, including the estimate of $$\sigma$$.
+The second term does not depend on $$f$$. Only the squared error in the first term does, so maximizing the likelihood is the same as minimizing the squared error. That is [[Linear Regression]]'s loss, derived. [[Maximum Likelihood and MAP Estimation]] does the full derivation, including the estimate of $$\sigma$$.
 
 ## The multivariate Gaussian
 
-For a vector $$\mathbf{x} \in \mathbb{R}^d$$ with mean $$\boldsymbol\mu$$ and covariance matrix $$\Sigma$$:
+A Gaussian can also describe several numbers at once, such as the length and the weight of an animal. In two dimensions its density looks like a hill.
+
+Start with independent bells along perpendicular axes: together they make an oval hill, longer in one direction than in the other. Then turn the hill. Every multivariate Gaussian is made this way.
+
+Two things describe the hill: where its top is (the mean vector $$\boldsymbol\mu$$), and how far it spreads in each direction (the covariance matrix $$\Sigma$$ from [[Expectation and Variance]]). For a vector $$\mathbf{x} \in \mathbb{R}^d$$ the density is
 
 $$
 p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \det \Sigma}} \exp\!\left( -\tfrac12 (\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) \right).
 $$
 
-Read it by building it up.
+It has the same two parts as the one-dimensional formula:
 
-Start with independent bells along perpendicular axes: together they make an oval hill, longer in one direction than in the other. Then turn the hill. Every multivariate Gaussian is made this way.
+- The exponent is again a squared distance from the mean. In one dimension we divided by $$\sigma^2$$; here the inverse matrix $$\Sigma^{-1}$$ does that job.
+- The factor in front again makes the total equal to 1, with the determinant $$\det \Sigma$$ in place of $$\sigma^2$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Building the formula in two steps</summary>
@@ -248,9 +269,24 @@ Three things to read off the picture of the hill:
 - **The normalizer measures volume:** $$\det \Sigma = \prod_i \lambda_i$$, so $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ is the product of the standard deviations along the axes, the multivariate version of dividing by $$\sigma$$.
 - **The exponent is a distance.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ is the **Mahalanobis distance**: Euclidean distance after rescaling each axis by its standard deviation. A step along a high-variance direction counts for less (Figure 2).
 
-**Sampling (the reparameterization).** To draw $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, factor $$\Sigma = L L^\top$$ (for example with a Cholesky decomposition), draw $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ and set $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. It has the right covariance: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Writing a sample as a deterministic function of parameters plus fixed noise is what lets [[Autoencoders and VAEs|VAEs]] backpropagate through sampling. [[Diffusion Models]] use the same form to make a noisy training example in one line and then predict its noise; with the usual fixed noise schedule the noising step has no parameters to learn, so no gradient needs to pass through it.
+**Sampling (the reparameterization).** In one dimension, you get a sample of $$\mathcal{N}(\mu, \sigma^2)$$ by drawing $$z$$ from $$\mathcal{N}(0, 1)$$ and computing $$\mu + \sigma z$$: stretch, then shift. In several dimensions, a matrix $$L$$ does the stretching:
 
-**Marginals and conditionals stay Gaussian.** Any subset of the coordinates is Gaussian (just keep the matching entries of $$\boldsymbol\mu$$ and $$\Sigma$$), and so is any coordinate given the others. In two dimensions, knowing $$X_1 = a$$ gives
+1. Find a matrix $$L$$ with $$\Sigma = L L^\top$$. It plays the role of $$\sigma$$, the square root of the variance. A standard method is the Cholesky decomposition.
+2. Draw $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$, that is, $$d$$ independent standard normal numbers.
+3. Set $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$.
+
+The result has the right covariance: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$.
+
+This way of writing a sample, as a fixed function of the parameters plus separate noise, is used in two models taught later. It lets [[Autoencoders and VAEs|VAEs]] backpropagate through sampling. [[Diffusion Models]] use the same form to make a noisy training example in one line and then predict its noise; with the usual fixed noise schedule the noising step has no parameters to learn, so no gradient needs to pass through it.
+
+**Marginals and conditionals stay Gaussian.** Any subset of the coordinates is Gaussian (just keep the matching entries of $$\boldsymbol\mu$$ and $$\Sigma$$), and so is any coordinate given the others.
+
+For example, let $$X_1$$ be a student's maths score and $$X_2$$ the physics score. Both have mean 60 and variance 100, and their covariance is 50. You learn that a student scored 80 in maths. What do you now expect in physics?
+
+- The best guess rises from 60 to $$60 + \frac{50}{100}(80 - 60) = 70$$.
+- The variance falls from 100 to $$100 - \frac{50^2}{100} = 75$$, because you know more than before.
+
+In general, knowing $$X_1 = a$$ gives
 
 $$
 X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_{11}} (a - \mu_1),\; \Sigma_{22} - \frac{\Sigma_{12}^2}{\Sigma_{11}} \right).

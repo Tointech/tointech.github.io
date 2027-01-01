@@ -50,13 +50,24 @@ The divisor is $$n - 1$$, not $$n$$, because the deviations are measured from $$
 
 ### Confidence intervals with few seeds
 
-If the scores are roughly Gaussian, $$(\bar x - \mu) / (s / \sqrt{n})$$ follows a Student $$t$$ distribution with $$n - 1$$ degrees of freedom. It has heavier tails than the [[Gaussian Distribution|normal]] because $$s$$ itself is noisy when $$n$$ is small. A 95% confidence interval is
+A **95% confidence interval** is a range around $$\bar x$$, built so that in 95% of repeated experiments it contains the true mean $$\mu$$. For Gaussian scores with a known $$\sigma$$, it is $$\bar x$$ plus or minus 1.96 standard errors, often rounded to "± 2 standard errors".
+
+With few seeds this rule is too optimistic, because we do not know $$\sigma$$ and use the estimate $$s$$ instead. Three seeds can land close together by luck. Then $$s$$ is too small, and so is the interval. To still be right 95% of the time, the interval has to be wider, and the fewer the seeds, the wider:
+
+| seeds $$n$$ | standard errors on each side |
+|---|---|
+| 3 | 4.303 |
+| 5 | 2.776 |
+| 10 | 2.262 |
+| very many | 1.96 |
+
+With only 3 seeds the interval is more than twice as wide as the "± 2 standard errors" rule suggests.
+
+These numbers come from the **Student $$t$$ distribution**, which $$(\bar x - \mu) / (s / \sqrt{n})$$ follows when the scores are roughly Gaussian. It looks like the [[Gaussian Distribution|normal]] with heavier tails. Its shape depends on $$n - 1$$, called the **degrees of freedom**: how many independent deviations went into $$s$$. Writing $$t_{n-1,\,0.975}$$ for the number in the table (it leaves 2.5% above it, and by symmetry 2.5% below its negative), the interval is
 
 $$
-\bar x \pm t_{n-1,\,0.975} \cdot \frac{s}{\sqrt{n}},
+\bar x \pm t_{n-1,\,0.975} \cdot \frac{s}{\sqrt{n}} .
 $$
-
-with $$t_{2,\,0.975} = 4.303$$ (3 seeds), $$t_{4,\,0.975} = 2.776$$ (5 seeds) and $$t_{9,\,0.975} = 2.262$$ (10 seeds), against 1.96 for the normal. With only 3 seeds the interval is more than twice as wide as the "± 2 standard errors" rule suggests.
 
 **Five seeds by hand.** Method A gives accuracies 84.9, 85.4, 85.0, 85.8, 85.3.
 
@@ -78,7 +89,7 @@ $$
 \sqrt{\frac{s_A^2}{n} + \frac{s_B^2}{n}} = \sqrt{\frac{0.127}{5} + \frac{0.097}{5}} = 0.212 .
 $$
 
-The ratio $$t = 0.40 / 0.212 = 1.89$$ (Welch's $$t$$ test, about 7.9 degrees of freedom) gives a two-sided p-value of about 0.10. Not convincing: the two clouds of points overlap (Figure 1, left).
+So the gap is $$t = 0.40 / 0.212 = 1.89$$ standard errors wide. Is that a lot? A **p-value** answers this: it is the probability of a gap at least this large, in either direction, if the two methods were in truth equally good ([more on p-values](#p-values-power-and-how-many-seeds)). Here it is about 0.10 (Welch's $$t$$ test, about 7.9 degrees of freedom), so luck alone would produce such a gap in about one experiment in ten. Not convincing: the two clouds of points overlap (Figure 1, left).
 
 **Paired comparison.** But the runs are not independent: seed $$i$$ of A and seed $$i$$ of B share the initialization and data order, and in Figure 1 the seeds that are good for A are good for B too. Look at the per-seed differences $$d_i = x_i^B - x_i^A$$: 0.5, 0.3, 0.6, 0.4, 0.2. Their mean is 0.40, their standard deviation $$s_d = 0.158$$, so
 
@@ -160,7 +171,11 @@ $$
 
 When the seed affects both methods the same way, the covariance is positive and subtracts. Here the correlation between A and B across seeds is 0.90: $$0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2$$. The unpaired test ignores the covariance and so overstates the noise by a factor of $$\sqrt{0.224 / 0.025} \approx 3$$.
 
-Pairing pays off only if the pairs share something that moves both scores: the same data splits, the same test examples, the same batch order and, where the architectures allow it, the same initialization. A shared seed number does not guarantee any of this. The two networks behind Figure 2 (below) have different widths, so one seed gives them different initial weights, and different batch orders too, because scikit-learn draws the weights and the shuffling from one generator. Over 200 shared seeds the correlation between their accuracies is $$-0.08$$, with a 95% interval of $$[-0.21, 0.06]$$. Pairing such runs is still valid, but it removes no noise and costs degrees of freedom: with 5 seeds drawn from these runs, the paired test finds the better network half of the time, the unpaired test nearly two thirds of the time. Estimate the correlation from earlier runs before you count on it.
+Pairing pays off only if the pairs share something that moves both scores: the same data splits, the same test examples, the same batch order and, where the architectures allow it, the same initialization. A shared seed number does not guarantee any of this.
+
+The two networks behind Figure 2 (below) are an example. They have different widths, so one seed gives them different initial weights. It also gives them different batch orders, because scikit-learn draws the weights and the shuffling from one generator. Over 200 shared seeds the correlation between their accuracies is $$-0.08$$, with a 95% interval of $$[-0.21, 0.06]$$: no sign that a good seed for one is a good seed for the other.
+
+Pairing such runs is still valid, but it removes no noise. It even costs something, because five differences leave only 4 degrees of freedom, fewer than the unpaired test has, and the test has to be more cautious. With 5 seeds drawn from these runs, the paired test finds the better network half of the time, the unpaired test nearly two thirds of the time. Estimate the correlation from earlier runs before you count on it.
 
 ### McNemar's test
 
@@ -189,25 +204,45 @@ To compare two models, use the **paired bootstrap**: draw the resample indices o
 
 ### Resampling groups
 
-The bootstrap assumes the resampled units are independent. Often they are not: 50 photos uploaded by one user share the user's camera, lighting and favourite subjects; 50 utterances from one speaker share the voice and the microphone; 50 image patches from one patient's scan share the patient. Call the shared source a **group**. Suppose each group contributes $$m$$ items with variance $$\sigma^2$$ each, and two items from the same group have correlation $$\rho$$. The sum over one group has variance $$m\sigma^2 + m(m-1)\rho\sigma^2$$, so for $$k$$ independent groups the mean over all $$km$$ items has variance
+The bootstrap assumes the resampled units are independent. Often they are not: 50 photos uploaded by one user share the user's camera, lighting and favourite subjects; 50 utterances from one speaker share the voice and the microphone; 50 image patches from one patient's scan share the patient. Call the shared source a **group**.
+
+Items from one group repeat part of the same information. In the extreme case where a user's 50 photos are all identical, they count as one photo, not as 50. Real photos lie in between, and the correlation $$\rho$$ between two items of the same group says where: 0 means independent, 1 means identical.
+
+The **design effect** turns this into a number. With $$m$$ items per group, it is $$1 + (m-1)\rho$$, and it says by what factor the variance of the mean is larger than for independent items. Take 100 users with 50 photos each and $$\rho = 0.3$$:
+
+1. The design effect is $$1 + 49 \times 0.3 = 15.7$$.
+2. The 5,000 photos carry about as much information as $$5000 / 15.7 \approx 318$$ independent photos.
+3. A photo-level bootstrap, or a photo-level standard error, would make the interval about $$\sqrt{15.7} \approx 4$$ times too narrow.
+
+The fix is to resample **groups** (a cluster bootstrap): draw users with replacement and keep all their photos. More generally, resample at the level at which the data are independent, the same level at which you split ([[Train, Validation and Test Sets]]).
+
+**Where the formula comes from.** Let each item have variance $$\sigma^2$$. The sum over one group has $$m$$ variances $$\sigma^2$$ and $$m(m-1)$$ covariances $$\rho\sigma^2$$, one for each ordered pair of items. With $$k$$ independent groups, the mean over all $$km$$ items has variance
 
 $$
 \operatorname{Var}(\bar x) = \frac{k\big(m\sigma^2 + m(m-1)\rho\sigma^2\big)}{(km)^2} = \frac{\sigma^2}{km}\,\big(1 + (m - 1)\rho\big).
 $$
 
-The factor $$1 + (m-1)\rho$$ is the **design effect**. With 100 users, 50 photos each and $$\rho = 0.3$$, it is $$1 + 49 \times 0.3 = 15.7$$: the 5,000 photos carry about as much information as $$5000 / 15.7 \approx 318$$ independent photos. A photo-level bootstrap, or a photo-level standard error, would make the interval about $$\sqrt{15.7} \approx 4$$ times too narrow. Resample **groups** (a cluster bootstrap): draw users with replacement and keep all their photos. More generally, resample at the level at which the data are independent, the same level at which you split ([[Train, Validation and Test Sets]]).
+The first factor is the variance for independent items, and the second is the design effect.
 
 ## p-values, power, and how many seeds
 
 A **p-value** is the probability, if there were no real difference, of a result at least as extreme as the one observed. It is not the probability that the null hypothesis is true, and a large p-value does not show the methods are equal; it may only show that the experiment was too small to tell. Confidence intervals usually say more: the paired interval $$[0.20, 0.60]$$ above says both that B is better and by roughly how much.
 
-Before running, ask how many seeds you need. To detect a true difference $$\delta$$ between two methods with seed standard deviation $$\sigma$$, using an unpaired two-sided test at level $$\alpha = 0.05$$ with power 80% (an 80% chance of detecting the difference when it is real), the usual normal approximation gives, per method,
+Before running, ask how many seeds you need. The answer depends on two sizes: the true difference $$\delta$$ you want to detect, and the seed standard deviation $$\sigma$$ that hides it.
+
+1. With $$n$$ seeds per method, the difference of the two means has standard error $$\sigma\sqrt{2/n}$$. More seeds make it smaller.
+2. At the usual level $$\alpha = 0.05$$, a difference counts as significant when it is at least 1.96 standard errors from zero.
+3. A true difference of exactly 1.96 standard errors would pass only half of the time, since the measured value falls below the true one as often as above it. For an 80% chance of passing, called a **power** of 80%, the true difference must lie another 0.84 standard errors higher.
+
+So $$\delta$$ has to be $$1.96 + 0.84 = 2.8$$ standard errors, that is $$\delta = 2.8\,\sigma\sqrt{2/n}$$. Solving for $$n$$ gives the number of seeds per method:
 
 $$
 n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2} = \frac{2 \times (1.96 + 0.84)^2\, \sigma^2}{\delta^2} \approx \frac{15.7\, \sigma^2}{\delta^2}.
 $$
 
-To detect a gain equal to one seed standard deviation ($$\delta = \sigma$$) takes about 16 seeds per method. Half a standard deviation takes about 63. That is why single-seed comparisons of small gains are mostly noise. Pairing helps when the paired scores are correlated: the formula becomes $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, where the differences have variance $$\sigma_d^2 = 2\sigma^2(1 - \rho)$$. By this formula $$\rho = 0.9$$ cuts the number of seeds to a tenth, and $$\rho = 0$$ saves nothing. With only a few pairs a t test needs more than the formula says: 4 seeds instead of 1.6 for $$\rho = 0.9$$ and $$\delta = \sigma$$. When runs are expensive, spend effort on making comparisons paired and the test set large before buying more seeds.
+Here $$z_{1-\alpha/2} = 1.96$$ and $$z_{1-\beta} = 0.84$$ are the two numbers above, read from the normal distribution, with $$1 - \beta = 0.8$$ the power. To detect a gain equal to one seed standard deviation ($$\delta = \sigma$$) takes about 16 seeds per method. Half a standard deviation takes about 63. That is why single-seed comparisons of small gains are mostly noise.
+
+**Pairing can save seeds.** The formula becomes $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, where the paired differences have variance $$\sigma_d^2 = 2\sigma^2(1 - \rho)$$ and $$\rho$$ is the correlation between the paired scores. By this formula $$\rho = 0.9$$ cuts the number of seeds to a tenth, and $$\rho = 0$$ saves nothing. With only a few pairs a t test needs more than the formula says: 4 seeds instead of 1.6 for $$\rho = 0.9$$ and $$\delta = \sigma$$. When runs are expensive, spend effort on making comparisons paired and the test set large before buying more seeds.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="seed-variance" data-config='{"gap":0.4,"sd":0.35,"seeds":3,"rho":0}'></div>
@@ -246,19 +281,33 @@ Figure 2 checks three claims of this note (the two kinds of noise, the number of
 
 ## Test-set reuse
 
-Every time you look at the test score and then change something, the test set leaks a little into your choices. How much can a fixed test set tolerate? For a fixed model, the test error $$\widehat{\text{err}}$$ on $$n$$ independent cases is an average of bounded losses, and Hoeffding's inequality gives
+Every time you look at the test score and then change something, the test set leaks a little into your choices. How much can a fixed test set tolerate?
+
+Start with models that were all fixed *in advance*, before anyone saw a test result. With $$n = 10{,}000$$ test cases, this is how far the measured error can be from the true one, for all models at once, with 95% probability:
+
+| models tested | largest gap $$\varepsilon$$ |
+|---|---|
+| 1 | 0.014 |
+| 20 | 0.018 |
+| 1,000 | 0.023 |
+
+A thousand models cost little more than one, which is why large shared test sets stay useful for a long time.
+
+**Where the numbers come from.** For one fixed model, the measured error $$\widehat{\text{err}}$$ is an average over $$n$$ independent cases, each between 0 and 1. Hoeffding's inequality says that such an average is rarely far from the true error:
 
 $$
 P\big(\lvert \widehat{\text{err}} - \text{err} \rvert > \varepsilon\big) \le 2 e^{-2 n \varepsilon^2}.
 $$
 
-If you evaluate $$k$$ models chosen *in advance*, the union bound says all $$k$$ estimates are within $$\varepsilon$$ of the truth with probability at least $$1 - \delta$$ when $$2k\, e^{-2n\varepsilon^2} = \delta$$, that is
+With $$k$$ models, the chance that at least one estimate is off by more than $$\varepsilon$$ is at most $$k$$ times as large. Setting this total to $$\delta$$, the failure probability you accept (here 0.05), gives $$2k\, e^{-2n\varepsilon^2} = \delta$$, and so
 
 $$
 \varepsilon = \sqrt{\frac{\ln(2k/\delta)}{2n}} .
 $$
 
-With $$n = 10{,}000$$ and $$\delta = 0.05$$: $$\varepsilon = 0.014$$ for one model, 0.018 for 20 models and 0.023 for 1,000. The cost of many comparisons grows only logarithmically, which is why large shared test sets stay useful for a long time. But the bound assumes the $$k$$ models were fixed before seeing any test results. When each new model is designed after looking at the previous scores (**adaptive** reuse, which is how research actually works), the guarantee no longer holds and overfitting to the test set can be much faster.
+The number of models $$k$$ appears only inside the logarithm, so the gap grows very slowly.
+
+**What breaks the guarantee.** Research rarely works with models fixed in advance. Each new model is designed after looking at the previous scores, which is called **adaptive** reuse. Then the guarantee no longer holds, and overfitting to the test set can be much faster.
 
 Practical rules:
 

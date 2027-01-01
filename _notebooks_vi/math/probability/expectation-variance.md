@@ -189,7 +189,25 @@ với mọi $$n$$. Viết một số đếm thành tổng các biến chỉ th�
 
 ## Phương sai của một tổng {#variance-of-a-sum}
 
-Phương sai *không* tuyến tính. Đặt $$A = X - \mu_X$$ và $$B = Y - \mu_Y$$ là các biến đã trừ trung bình. Tổng $$X + Y$$ trừ đi trung bình của nó bằng $$A + B$$, nên
+Trung bình thì luôn cộng được với nhau. Phương sai thì không. Một viên xúc xắc cân đối có phương sai $$35/12 \approx 2.92$$, và dưới đây là ba cách cộng hai con số như vậy:
+
+| Bạn cộng gì | Phương sai của tổng |
+|---|---|
+| Hai lần gieo riêng biệt | 5.83 |
+| Một lần gieo, tính hai lần | 11.67 |
+| Mặt trên và mặt dưới của cùng một viên, luôn có tổng bằng 7 | 0 |
+
+Ở hàng thứ hai, hai con số cùng cao hoặc cùng thấp, nên tổng phân tán nhiều hơn. Ở hàng thứ ba, số này cao đúng lúc số kia thấp, nên chúng triệt tiêu nhau. Vậy muốn tính phương sai của một tổng, bạn cần biết hai con số thay đổi cùng nhau như thế nào.
+
+Đặt $$A = X - \mu_X$$ và $$B = Y - \mu_Y$$ là độ lệch so với trung bình. **Hiệp phương sai** (covariance) là trung bình của tích hai độ lệch này:
+
+$$
+\operatorname{Cov}(X, Y) = \mathbb{E}[AB] = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[XY] - \mu_X \mu_Y .
+$$
+
+Nó dương khi $$X$$ và $$Y$$ có xu hướng cùng lớn hơn trung bình của chúng, và âm khi một biến có xu hướng lớn hơn trung bình trong lúc biến kia nhỏ hơn.
+
+Tổng $$X + Y$$ trừ đi trung bình của nó bằng $$A + B$$. Bình phương lên rồi lấy trung bình:
 
 $$
 \operatorname{Var}(X + Y) = \mathbb{E}\big[(A + B)^2\big] = \mathbb{E}[A^2] + \mathbb{E}[B^2] + 2\,\mathbb{E}[AB]
@@ -199,7 +217,7 @@ $$
 = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y).
 $$
 
-**Hiệp phương sai** (covariance) $$\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \mathbb{E}[XY] - \mu_X \mu_Y$$ dương khi $$X$$ và $$Y$$ có xu hướng cùng lớn hơn trung bình của chúng, và âm khi một biến có xu hướng lớn hơn trung bình trong lúc biến kia nhỏ hơn.
+Trong bảng trên, các hiệp phương sai lần lượt là 0, 2.92 và −2.92.
 
 Cũng cách trừ trung bình đó cho ta quy tắc nhân với hằng số. $$aX + c$$ trừ đi trung bình của nó bằng $$a(X - \mu)$$, nên $$\operatorname{Var}(aX + c) = a^2 \operatorname{Var}(X)$$. Cộng thêm một hằng số (dịch chuyển) không làm thay đổi độ phân tán; nhân với $$a$$ thì độ lệch chuẩn nhân lên $$\lvert a \rvert$$ lần.
 
@@ -219,15 +237,27 @@ Với nhiều biến, khai triển tương tự cho $$\operatorname{Var}\big(\su
 
 ## Kỳ vọng có điều kiện {#conditional-expectation}
 
-$$\mathbb{E}[X \mid Y = y]$$ chỉ là trung bình thông thường của $$X$$ trong nhóm có $$Y = y$$. Khi chưa biết nhóm, bản thân nó cũng ngẫu nhiên vì phụ thuộc vào $$Y$$; viết là $$\mathbb{E}[X \mid Y]$$, nó là dự đoán tốt nhất về $$X$$ dựa trên $$Y$$ theo sai số bình phương, nên cũng là thứ mà một mô hình hồi quy cố học.
+Giả sử 40% đơn hàng được giao bằng xe đạp, trung bình 20 phút, độ lệch chuẩn 5. 60% còn lại được giao bằng ô tô, trung bình 35 phút, độ lệch chuẩn 10. Trung bình và phương sai tính trên tất cả các đơn hàng là bao nhiêu?
 
-Lấy trung bình các trung bình nhóm, với trọng số là kích thước nhóm, ta được trung bình chung. Đó là **công thức kỳ vọng toàn phần** (law of total expectation):
+Gọi $$X$$ là thời gian giao hàng và $$Y$$ là loại xe. **Kỳ vọng có điều kiện** (conditional expectation) $$\mathbb{E}[X \mid Y = y]$$ chỉ là trung bình thông thường của $$X$$ trong nhóm có $$Y = y$$: 20 với xe đạp và 35 với ô tô.
+
+**Trung bình chung** là trung bình của các trung bình nhóm, với trọng số là kích thước nhóm: $$0.4 \cdot 20 + 0.6 \cdot 35 = 29$$ phút.
+
+**Phương sai chung** đến từ hai nguồn. Thời gian dao động bên trong mỗi nhóm, và hai nhóm cũng có trung bình khác nhau.
+
+1. Trong nhóm, lấy trung bình hai phương sai: $$0.4 \cdot 5^2 + 0.6 \cdot 10^2 = 70$$.
+2. Giữa các nhóm, tính phương sai của các trung bình nhóm quanh 29: $$0.4\,(20 - 29)^2 + 0.6\,(35 - 29)^2 = 32.4 + 21.6 = 54$$.
+3. Tổng: $$70 + 54 = 124$$, nên $$\sigma \approx 11.1$$ phút.
+
+Biết loại xe sẽ bớt được 54 trong 124; 70 còn lại là nhiễu mà loại xe không giải thích được.
+
+**Quy tắc tổng quát.** Khi chưa biết nhóm, bản thân trung bình nhóm cũng ngẫu nhiên, vì nó phụ thuộc vào $$Y$$. Khi đó ta viết nó là $$\mathbb{E}[X \mid Y]$$. Lấy trung bình của nó, ta được **công thức kỳ vọng toàn phần** (law of total expectation):
 
 $$
 \mathbb{E}\big[\mathbb{E}[X \mid Y]\big] = \sum_y p(y) \sum_x x\, p(x \mid y) = \sum_x x \sum_y p(x, y) = \mathbb{E}[X] .
 $$
 
-Phương sai tách thành hai phần, theo **công thức phương sai toàn phần** (law of total variance), gồm phần trong nhóm (within groups) và phần giữa các nhóm (between groups):
+Cách tách phương sai là **công thức phương sai toàn phần** (law of total variance), gồm phần trong nhóm (within groups) và phần giữa các nhóm (between groups):
 
 $$
 \operatorname{Var}(X) = \underbrace{\mathbb{E}\big[\operatorname{Var}(X \mid Y)\big]}_{\text{within groups}} + \underbrace{\operatorname{Var}\big(\mathbb{E}[X \mid Y]\big)}_{\text{between groups}} .
@@ -235,14 +265,7 @@ $$
 
 Vì sao? Đặt $$m(Y) = \mathbb{E}[X \mid Y]$$. Trong một nhóm, $$\mathbb{E}[X^2 \mid Y] = \operatorname{Var}(X \mid Y) + m(Y)^2$$. Lấy trung bình trên các nhóm rồi trừ đi $$(\mathbb{E}[X])^2 = (\mathbb{E}[m(Y)])^2$$: phần còn lại là phương sai trung bình trong nhóm cộng với phương sai của $$m(Y)$$.
 
-**Tính tay.** 40% đơn hàng được giao bằng xe đạp, trung bình 20 phút, độ lệch chuẩn 5; 60% được giao bằng ô tô, trung bình 35 phút, độ lệch chuẩn 10.
-
-1. Trung bình: $$0.4 \cdot 20 + 0.6 \cdot 35 = 29$$ phút.
-2. Trong nhóm: $$0.4 \cdot 25 + 0.6 \cdot 100 = 70$$.
-3. Giữa các nhóm: $$0.4\,(20 - 29)^2 + 0.6\,(35 - 29)^2 = 32.4 + 21.6 = 54$$.
-4. Tổng: $$70 + 54 = 124$$, nên $$\sigma \approx 11.1$$ phút.
-
-Biết loại xe sẽ bớt được 54 trong 124; 70 còn lại là nhiễu mà loại xe không giải thích được.
+Kỳ vọng có điều kiện cũng quan trọng khi dự đoán. $$\mathbb{E}[X \mid Y]$$ là dự đoán tốt nhất về $$X$$ dựa trên $$Y$$ theo sai số bình phương, nên cũng là thứ mà một mô hình hồi quy cố học.
 
 ## Lấy trung bình làm giảm nhiễu {#averaging-shrinks-noise}
 
@@ -316,14 +339,25 @@ $$
 
 ## Vì sao khởi tạo trọng số lại chia cho fan-in {#why-weight-initialization-divides-by-the-fan-in}
 
-Một nơ-ron tính $$z = \sum_{i=1}^{n} w_i x_i$$ trên $$n$$ đầu vào. Lúc khởi tạo, các trọng số $$w_i$$ độc lập với nhau, có trung bình 0 và phương sai $$s^2$$, và độc lập với các đầu vào. Khi đó:
+Một nơ-ron trong mạng nơ-ron nhân mỗi đầu vào trong $$n$$ đầu vào của nó với một trọng số rồi cộng các kết quả lại: $$z = \sum_{i=1}^{n} w_i x_i$$. Số đầu vào $$n$$ được gọi là **fan-in**. Trước khi huấn luyện, các trọng số được lấy ngẫu nhiên. Chúng nên lớn cỡ nào?
 
-Cộng 512 số hạng độc lập thì phương sai gấp 512 lần của một số hạng. Lặp lại qua từng tầng, các con số sẽ bùng nổ. Nếu cho mỗi trọng số phương sai $$1/512$$, hai hiệu ứng triệt tiêu nhau và tín hiệu giữ nguyên độ lớn.
+**Vấn đề.** Lấy $$n = 512$$ đầu vào có độ lớn điển hình bằng 1, và các trọng số có trung bình 0, phương sai 1. Nơ-ron cộng 512 số hạng độc lập, mỗi số hạng có phương sai 1, nên $$z$$ có phương sai 512 và độ lớn điển hình $$\sqrt{512} \approx 22.6$$. Lớp tiếp theo nhận những con số đã lớn hơn này làm đầu vào và lại làm chúng lớn thêm 22.6 lần:
+
+| Lớp | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Độ lớn điển hình của đầu ra | 22.6 | 512 | 11,585 | 262,144 |
+
+Máy tính lưu những con số này trong các định dạng có phạm vi giới hạn. Số lớn nhất của float16 (16 bit) là 65,504, bị vượt qua ngay ở lớp thứ 4. Số lớn nhất của float32, khoảng $$3.4 \times 10^{38}$$, bị vượt qua sau khoảng 28 lớp.
+
+**Cách khắc phục.** Cho mỗi trọng số phương sai $$1/512$$ thay vì 1. Khi đó tổng của 512 số hạng có phương sai $$512 \cdot 1/512 = 1$$, và các con số giữ nguyên độ lớn từ lớp này sang lớp khác.
+
+**Phép tính tổng quát.** Giả sử các trọng số độc lập với nhau và với các đầu vào, có trung bình 0 và phương sai $$s^2$$.
 
 1. Mỗi số hạng có trung bình $$\mathbb{E}[w_i]\,\mathbb{E}[x_i] = 0$$ và phương sai $$\mathbb{E}[w_i^2 x_i^2] = s^2\,\mathbb{E}[x_i^2]$$.
 2. Các số hạng không tương quan với nhau (với $$i \ne j$$, $$\mathbb{E}[w_i x_i w_j x_j] = \mathbb{E}[w_i]\,\mathbb{E}[w_j]\,\mathbb{E}[x_i x_j] = 0$$), nên phương sai của chúng cộng lại: $$\operatorname{Var}(z) = n\, s^2\, \mathbb{E}[x^2]$$.
-3. Với $$n = 512$$ và $$s = 1$$, mỗi lớp nhân phương sai của tín hiệu lên 512 lần (độ lệch chuẩn lên khoảng 22.6 lần). Với tốc độ đó, các activation vượt quá số lớn nhất của float16, 65,504, ngay ở lớp thứ 4, và vượt quá số lớn nhất của float32, khoảng $$3.4 \times 10^{38}$$, sau khoảng 28 lớp.
-4. Chọn $$s^2 = 1/n$$ sẽ giữ $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, bằng đúng phương sai của đầu vào khi đầu vào có trung bình 0. Với đầu vào đối xứng quanh 0, ReLU đưa một nửa giá trị về 0, làm $$\mathbb{E}[x^2]$$ giảm một nửa, nên He initialization dùng $$s^2 = 2/n$$ để bù lại.
+3. Chọn $$s^2 = 1/n$$ cho $$\operatorname{Var}(z) = \mathbb{E}[x^2]$$, bằng đúng phương sai của đầu vào khi đầu vào có trung bình 0.
+
+**Khi có ReLU.** Nhiều mạng áp dụng hàm ReLU giữa các lớp, hàm này thay các số âm bằng 0. Với đầu vào đối xứng quanh 0, nó đưa một nửa giá trị về 0 và làm $$\mathbb{E}[x^2]$$ giảm một nửa, nên He initialization dùng $$s^2 = 2/n$$ để bù lại ([[Initialization and Normalization]]).
 
 Cách đếm tương tự giải thích hệ số $$1/\sqrt{d_k}$$ trong [[Attention]]: tích vô hướng của hai vector ngẫu nhiên $$d_k$$ chiều, với các thành phần độc lập có trung bình 0 và phương sai 1, có phương sai $$d_k$$, và chia cho $$\sqrt{d_k}$$ đưa nó về lại 1.
 
@@ -331,11 +365,26 @@ Cách đếm tương tự giải thích hệ số $$1/\sqrt{d_k}$$ trong [[Atten
 
 Với một vector ngẫu nhiên $$\mathbf{X} \in \mathbb{R}^d$$ có trung bình $$\boldsymbol\mu$$, **ma trận hiệp phương sai** (covariance matrix) gom tất cả các hiệp phương sai từng cặp, $$\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)$$, hay viết gọn trong một công thức $$\Sigma = \mathbb{E}\big[(\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top\big]$$. Đường chéo chứa phương sai của từng tọa độ.
 
-Nó dùng để làm gì? Nó cho biết phương sai theo **mọi hướng** cùng một lúc. Chiếu lên một vector $$\mathbf{w}$$: hình chiếu $$\mathbf{w}^\top \mathbf{X}$$ chỉ là một biến ngẫu nhiên một chiều thông thường, và
+Nó dùng để làm gì? Nó cho biết phương sai theo **mọi hướng** cùng một lúc. Lấy hai biến, mỗi biến có phương sai 2, với hiệp phương sai bằng 1:
+
+$$
+\Sigma = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} .
+$$
+
+Quy tắc tính phương sai của một tổng cho ta:
+
+- theo hướng $$(1, 1)$$, tổng $$X_1 + X_2$$ có phương sai $$2 + 2 + 2 \cdot 1 = 6$$;
+- theo hướng $$(1, -1)$$, hiệu $$X_1 - X_2$$ có phương sai $$2 + 2 - 2 \cdot 1 = 2$$.
+
+Hai biến có xu hướng thay đổi cùng nhau, nên dữ liệu phân tán theo hướng $$(1, 1)$$ nhiều hơn theo hướng $$(1, -1)$$.
+
+Với một vector $$\mathbf{w}$$ bất kỳ, tổng có trọng số $$\mathbf{w}^\top \mathbf{X}$$ chỉ là một biến ngẫu nhiên một chiều thông thường, và $$\Sigma$$ cho phương sai của nó trong một công thức:
 
 $$
 \operatorname{Var}(\mathbf{w}^\top \mathbf{X}) = \mathbb{E}\big[\big(\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)\big)^2\big] = \mathbb{E}\big[\mathbf{w}^\top (\mathbf{X} - \boldsymbol\mu)(\mathbf{X} - \boldsymbol\mu)^\top \mathbf{w}\big] = \mathbf{w}^\top \Sigma\, \mathbf{w} .
 $$
+
+Với $$\mathbf{w} = (1, 1)$$, nó trả lại số 6 ở trên, và với $$\mathbf{w} = (1, -1)$$ là số 2. Để so sánh các hướng một cách công bằng, hãy dùng các vector có độ dài 1. Cả hai vector ở đây có bình phương độ dài bằng 2, nên chia cho 2 ta được phương sai 3 và 1.
 
 Có hai hệ quả. Thứ nhất, $$\mathbf{w}^\top \Sigma \mathbf{w} \ge 0$$ với mọi $$\mathbf{w}$$ (vì nó là một phương sai), nên $$\Sigma$$ là ma trận đối xứng nửa xác định dương. Thứ hai, hướng đơn vị có độ phân tán lớn nhất là hướng làm cực đại $$\mathbf{w}^\top \Sigma \mathbf{w}$$; đó là [[Eigenvalues and Eigenvectors|vector riêng]] ứng với trị riêng lớn nhất của $$\Sigma$$, và độ phân tán theo hướng đó chính là trị riêng lớn nhất. Đây là thứ mà [[Principal Component Analysis]] tính, và cũng là hình học đằng sau các đường đồng mức hình elip của [[Gaussian Distribution|phân phối Gauss]] nhiều chiều.
 

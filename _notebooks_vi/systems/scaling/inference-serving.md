@@ -35,7 +35,14 @@ Hình 1 cho thấy sự đánh đổi này, đo trên các mô hình thật.
 
 Với batch size 1, mỗi bước decode phải đọc toàn bộ trọng số từ HBM chỉ để sinh ra một token. Với mô hình 7B ở bf16, đó là 14 GB đọc với tốc độ khoảng 2.0 TB/s trên A100 80GB, mất khoảng 7 ms ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|Mô hình 7B "nói" nhanh đến đâu?]]). Tensor Core ngồi không hơn 99% thời gian.
 
-Bây giờ hãy decode $$B$$ chuỗi trong cùng một bước. Mỗi ma trận trọng số được nhân với một khối $$B \times d$$ thay vì một vector duy nhất: trọng số chỉ đọc một lần nhưng được dùng $$B$$ lần. Theo mô hình [[Arithmetic Intensity and the Roofline Model|roofline]], thời gian một bước là giá trị lớn hơn giữa thời gian tính toán và thời gian truy cập bộ nhớ:
+Bây giờ hãy decode $$B$$ chuỗi trong cùng một bước. Mỗi ma trận trọng số được nhân với một khối $$B \times d$$ thay vì một vector duy nhất: trọng số chỉ đọc một lần nhưng được dùng $$B$$ lần. Chỉ có KV cache là phải đọc riêng cho từng chuỗi. Giả sử mỗi cache nặng 0.27 GB:
+
+- **Một chuỗi** đọc $$14 + 0.27 = 14.27$$ GB, mất 7.1 ms.
+- **32 chuỗi** đọc $$14 + 32 \cdot 0.27 \approx 22.6$$ GB, mất 11.3 ms.
+
+Bước này lâu hơn 1.6 lần nhưng sinh ra số token gấp 32 lần.
+
+Tổng quát, một bước cần thời gian để tính toán và thời gian để đọc bộ nhớ, và hai việc này chồng lên nhau. Theo mô hình [[Arithmetic Intensity and the Roofline Model|roofline]], thời gian một bước là giá trị lớn hơn trong hai giá trị đó:
 
 $$
 T_{\text{step}}(B) \approx \max\!\left( \frac{2NB}{\pi},\ \frac{2N + B \cdot c}{\beta} \right) ,
@@ -133,7 +140,13 @@ Ba điều giúp continuous batching chạy được trong thực tế:
 
 ## Speculative decoding {#speculative-decoding}
 
-Batching tăng thông lượng, nhưng token của một người dùng vẫn ra từng cái một, mỗi cái một forward pass. Vì bước decode bị giới hạn bởi bộ nhớ, kiểm tra nhiều token trong một lần chạy tốn gần bằng sinh một token: dù thế nào thì trọng số cũng chỉ đọc một lần. **Speculative decoding** (decode phỏng đoán) khai thác đúng điều này.
+Batching tăng thông lượng, nhưng token của một người dùng vẫn ra từng cái một, mỗi cái một forward pass. Vì bước decode bị giới hạn bởi bộ nhớ, kiểm tra nhiều token trong một lần chạy tốn gần bằng sinh một token: dù thế nào thì trọng số cũng chỉ đọc một lần. **Speculative decoding** (decode phỏng đoán) khai thác đúng điều này. Một mô hình nhỏ, nhanh đoán vài token tiếp theo, rồi mô hình lớn kiểm tra mọi phỏng đoán trong một lần chạy duy nhất.
+
+**Một ví dụ.** Văn bản đến lúc này là "The cat sat", và mô hình nhỏ đoán "on the red mat". Mô hình lớn đọc cả bốn từ này cùng lúc và cho biết, ở mỗi vị trí, chính nó sẽ viết gì. Nó đồng ý với "on" và "the", nhưng ở vị trí thứ ba nó sẽ viết "warm". Vậy ta giữ "on the", thay "red" bằng "warm" và bỏ "mat", vì đó là phỏng đoán về từ đứng sau "red". Một lần chạy mô hình lớn cho ra ba từ thay vì một.
+
+**Khi lấy mẫu,** mô hình lớn không có một đáp án cố định, mà chỉ có xác suất cho từng token. Giả sử mô hình nhỏ đề xuất một token nào đó với xác suất 0.6, nhưng mô hình lớn chỉ cho nó 0.3. Khi đó mô hình nhỏ đề xuất token này nhiều gấp đôi mức cần thiết, nên ta chỉ chấp nhận nó một nửa số lần. Nếu mô hình lớn cho token đó xác suất ít nhất bằng mô hình nhỏ, ta luôn chấp nhận.
+
+Quy trình đầy đủ:
 
 1. Một **mô hình nháp (draft model)** $$q$$ rẻ tiền (một mô hình nhỏ hơn nhiều cùng họ, hoặc vài head dự đoán thêm) đề xuất $$k$$ token theo kiểu tự hồi quy: $$\tilde x_1, \dots, \tilde x_k$$.
 2. **Mô hình đích (target model)** $$p$$ lớn chạy một forward pass trên prefix cộng với cả $$k$$ token nháp, cho ra phân phối riêng $$p(\cdot)$$ tại mỗi vị trí trong $$k + 1$$ vị trí.

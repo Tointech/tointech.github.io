@@ -110,11 +110,25 @@ Cụ thể, với ViT-B/16 ở độ phân giải 224×224:
 5. Nếu dùng patch kích thước 8: $$28^2 = 784$$ token, chi phí attention gấp $$(784/196)^2 = 16$$ lần. Patch kích thước 32: 49 token, chỉ còn 1/16 chi phí.
 
 ## Kích thước patch quyết định chi phí {#how-patch-size-sets-the-cost}
-Self-attention trên $$N$$ token tốn $$O(N^2 D)$$ cho mỗi lớp, và $$N$$ tỉ lệ với $$1/P^2$$, nên **giảm kích thước patch đi một nửa thì chi phí attention tăng 16 lần**. Các MLP và phép chiếu tốn $$O(N D^2)$$, nên chỉ tăng 4 lần. Đó là lý do kích thước patch, chứ không phải số tham số, mới là yếu tố chính quyết định lượng tính toán của một ViT.
+Patch hẹp đi một nửa cho cái nhìn chi tiết hơn về bức ảnh. Cái giá là bao nhiêu? Lấy ViT-B trên ảnh 224 pixel và chuyển từ patch 16 pixel sang patch 8 pixel:
 
-Vậy kích thước patch không phải chi tiết nhỏ: ViT-B/16 và ViT-B/8 có số tham số gần như bằng nhau, nhưng chi phí attention chênh nhau 16 lần.
+- **Số token.** Lưới tăng từ 14×14 lên 28×28, nên số patch tăng 4 lần: 784 thay vì 196.
+- **Attention** so mỗi token với mọi token khác. Số token tăng 4 lần thì số cặp tăng $$4^2 = 16$$ lần, nên **giảm kích thước patch đi một nửa thì chi phí attention tăng 16 lần**.
+- **Các phép chiếu và MLP** xử lý riêng từng token, nên chi phí của chúng chỉ tăng 4 lần.
+- **Số tham số** gần như không đổi, vì cùng một bộ trọng số được áp dụng cho mọi token.
 
-Tuy vậy, cả mô hình không đắt lên tới 16 lần, vì ở các kích thước này phần $$N D^2$$ vẫn lớn hơn. Tính theo số phép nhân-cộng, mỗi lớp tốn $$2 N^2 D$$ cho hai phép nhân ma trận của attention và $$12 N D^2$$ cho các phép chiếu và MLP, nên phần thứ nhất chỉ vượt phần thứ hai từ $$N = 6D$$ trở lên, tức 4,608 token với $$D = 768$$. Với ảnh 224 pixel, 12 lớp của ViT-B/16 cần khoảng 17.4 tỉ phép nhân-cộng, 4% trong đó thuộc phần $$N^2$$; 12 lớp của ViT-B/8 cần khoảng 78 tỉ, với 15% thuộc phần này, tức tổng cộng gấp khoảng 4.5 lần ([[FLOPs and Memory of a Transformer]] trình bày cách đếm này từng bước).
+Viết bằng ký hiệu, với $$N$$ token có độ rộng $$D$$, attention tốn $$O(N^2 D)$$ cho mỗi lớp và phần còn lại tốn $$O(N D^2)$$. Số token $$N$$ tăng theo $$1/P^2$$ khi kích thước patch $$P$$ giảm.
+
+**Cả mô hình chỉ tốn gấp khoảng 4.5 lần**, không phải 16, vì ở các kích thước này attention là phần nhỏ hơn. Tính theo số phép nhân-cộng (một phép nhân và một phép cộng), mỗi lớp tốn $$2 N^2 D$$ cho hai phép nhân ma trận của attention và $$12 N D^2$$ cho các phép chiếu và MLP. Với 12 lớp, tính bằng tỉ phép nhân-cộng:
+
+| mô hình | phép nhân của attention | phép chiếu và MLP | tổng |
+|---|---|---|---|
+| ViT-B/16 | 0.7 | 16.7 | 17.4 |
+| ViT-B/8 | 11.4 | 66.7 | 78.0 |
+
+Attention chiếm 4% tổng chi phí với patch 16 và 15% với patch 8. Nó chỉ vượt phần còn lại từ $$N = 6D$$ trở lên, tức 4,608 token với $$D = 768$$. [[FLOPs and Memory of a Transformer]] trình bày cách đếm này từng bước.
+
+Vậy kích thước patch, chứ không phải số tham số, là yếu tố chính quyết định lượng tính toán của một ViT.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="patches" data-config='{"image":224,"patch":16,"options":[8,14,16,32]}'></div>
@@ -137,9 +151,16 @@ Tiền xử lý cũng cần cẩn thận như vậy: mỗi checkpoint cần đú
 Nhiều ViT mới không cần đổi kích thước position embedding như vậy, vì chúng bỏ hẳn bảng embedding học được và dùng rotary embedding (RoPE, xem [[Positional Encoding]]) theo hai chiều. Ở mỗi lớp attention, một nửa số cặp tọa độ của mỗi query và key được xoay một góc do hàng của patch quyết định, nửa còn lại một góc do cột quyết định. Các góc này được tính ra chứ không tra bảng, nên lưới kích thước nào cũng dùng được. DINOv3 (2025) được xây dựng theo cách này.
 
 ## Vì sao ViT cần nhiều dữ liệu hơn {#why-vits-need-more-data}
-Ngược lại, một CNN cài sẵn hai giả định mạnh (gọi là *thiên kiến quy nạp*, inductive bias): **tính cục bộ (locality)**, tức một bộ lọc chỉ nhìn một vùng lân cận nhỏ, và **tính đẳng biến với phép tịnh tiến (translation equivariance)**, tức cùng một bộ lọc được dùng ở mọi nơi. ViT gần như không có giả định nào: ngay từ lớp 1, mọi patch đều có thể attend vào mọi patch khác, và bố cục 2 chiều chỉ được gợi ý qua các position embedding học được. Chính sự linh hoạt này khiến ViT cần nhiều dữ liệu hơn.
+Một bộ lọc CNN học được cách phát hiện một cạnh ở góc trên bên trái thì cũng phát hiện được cạnh đó ở mọi nơi, vì cùng một bộ trọng số trượt khắp bức ảnh. Một ví dụ dạy được cho mọi vị trí. ViT không có sự trợ giúp này. Nó phải tự khám phá từ các ví dụ rằng các pixel gần nhau quan trọng hơn các pixel xa nhau, và rằng một con mèo ở góc ảnh vẫn là con mèo.
 
-Hãy coi inductive bias là kiến thức mà kiến trúc có được miễn phí. Một bộ lọc CNN học được cách phát hiện một cạnh ở góc trên bên trái thì cũng phát hiện được cạnh đó ở mọi nơi, vì cùng một bộ trọng số trượt khắp bức ảnh; một ví dụ dạy được cho mọi vị trí. Còn ViT phải tự khám phá từ các ví dụ rằng các pixel gần nhau quan trọng hơn các pixel xa nhau, và rằng một con mèo ở góc ảnh vẫn là con mèo. Tập giả thuyết (hypothesis class) của nó lớn hơn, nên (như trong [[Bias-Variance Tradeoff]]) nó có độ chệch thấp hơn nhưng phương sai cao hơn, và cần nhiều dữ liệu hơn để xác định đúng hàm cần học. Bài báo cho thấy với đủ dữ liệu, ViT thật sự tự học được các giả định này: position embedding học được cuối cùng mã hóa hàng và cột (các patch gần nhau có embedding giống nhau), và ở các lớp đầu, một số head chỉ attend cục bộ, giống như phép tích chập, trong khi các head khác đã attend khắp cả bức ảnh.
+Những giả định mà một kiến trúc cài sẵn trước khi thấy dữ liệu gọi là *thiên kiến quy nạp* (inductive bias). CNN có hai giả định mạnh:
+
+- **Tính cục bộ (locality)**: một bộ lọc chỉ nhìn một vùng lân cận nhỏ.
+- **Tính đẳng biến với phép tịnh tiến (translation equivariance)**: cùng một bộ lọc được dùng ở mọi nơi, nên khi một vật di chuyển, các đặc trưng của nó di chuyển theo.
+
+ViT gần như không có giả định nào. Ngay từ lớp 1, mọi patch đều có thể attend vào mọi patch khác, và bố cục 2 chiều chỉ được gợi ý qua các position embedding học được. Vì vậy nó biểu diễn được nhiều hàm hơn CNN, trong đó có nhiều hàm sai, và cần nhiều dữ liệu hơn để xác định đúng hàm cần học. Nói theo [[Bias-Variance Tradeoff]], nó có độ chệch thấp hơn nhưng phương sai cao hơn.
+
+Với đủ dữ liệu, ViT thật sự tự học được các tính chất này, như bài báo cho thấy. Position embedding học được cuối cùng mã hóa hàng và cột (các patch gần nhau có embedding giống nhau). Ở các lớp đầu, một số head chỉ attend cục bộ, giống như phép tích chập, trong khi các head khác đã attend khắp cả bức ảnh.
 
 Trong bài báo gốc, khi chỉ huấn luyện trên ImageNet (1.3M ảnh), ViT thua các ResNet tương đương; khi được pretrain trên hàng trăm triệu ảnh, nó vượt lên. Các công trình về sau đã thu hẹp phần lớn khoảng cách trên dữ liệu nhỏ nhờ augmentation và chính quy hóa (regularization) mạnh, hoặc nhờ pretrain self-supervised ([[Contrastive Learning]]).
 

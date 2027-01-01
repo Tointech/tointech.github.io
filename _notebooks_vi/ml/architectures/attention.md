@@ -97,7 +97,11 @@ $$
 tức một dạng song tuyến tính học được, với ma trận $$W_Q W_K^\top$$ (kích thước $$d \times d$$, hạng không quá $$d_k$$). Dạng này không cần đối xứng, và có thể bỏ qua phần lớn đặc trưng: chẳng hạn một head có thể so khớp các token chỉ dựa trên những đặc trưng kiểu "là danh từ". Sau đó, phép chiếu value $$W_V$$ quyết định thông tin nào được *gửi đi*, và thông tin đó có thể khác với thứ đã được dùng để *so khớp*. Vì hạng không quá $$d_k$$, mỗi head so sánh các token trong một không gian con nhỏ $$d_k$$ chiều; nhờ vậy mới dùng được nhiều head nhỏ và rẻ (xem bên dưới).
 
 ## Vì sao chia cho √d_k {#why-divide-by-d_k}
-Xét một điểm trước khi chia tỉ lệ, lúc khởi tạo. Giả sử các thành phần $$q_1, \dots, q_{d_k}$$ và $$k_1, \dots, k_{d_k}$$ độc lập, có kỳ vọng 0 và phương sai 1 (điều này gần đúng khi đầu vào đã được chuẩn hóa và trọng số được khởi tạo đúng thang đo). Điểm là tổng của $$d_k$$ tích:
+Mục [[Dot Product and Norms#Why attention divides by √d|Vì sao attention chia cho √d]] giới thiệu ý này bằng ví dụ tung đồng xu. Mục này trình bày lập luận đầy đủ, và ý nghĩa của nó đối với việc học.
+
+**Nếu không chia thì sao.** Vector dài hơn cho điểm lớn hơn, và softmax phản ứng mạnh với khoảng cách lớn giữa các điểm. Với $$d_k = 64$$, điểm thô có độ lớn điển hình (độ lệch chuẩn) là 8. Hai key có điểm chênh nhau 8 sẽ có trọng số chênh nhau $$e^8 \approx 2981$$ lần, nên một key chiếm gần hết. Với 10 key ngẫu nhiên, trọng số lớn nhất trung bình khoảng 0.87 nếu không chia và 0.32 nếu có chia (theo một mô phỏng nhanh).
+
+**Vì sao độ lớn điển hình là $$\sqrt{d_k}$$.** Xét một điểm lúc khởi tạo. Giả sử các thành phần $$q_1, \dots, q_{d_k}$$ và $$k_1, \dots, k_{d_k}$$ độc lập, có kỳ vọng 0 và phương sai 1 (điều này gần đúng khi đầu vào đã được chuẩn hóa và trọng số được khởi tạo đúng thang đo). Điểm là tổng của $$d_k$$ tích:
 
 $$
 q^\top k = \sum_{m=1}^{d_k} q_m k_m .
@@ -109,7 +113,7 @@ $$
 \mathrm{Var}(q_m k_m) = \mathbb{E}[q_m^2 k_m^2] - 0^2 = \mathbb{E}[q_m^2]\,\mathbb{E}[k_m^2] = 1 \cdot 1 = 1 .
 $$
 
-$$d_k$$ tích này độc lập nên phương sai của chúng cộng lại:
+$$d_k$$ tích này độc lập nên phương sai của chúng cộng lại ([[Expectation and Variance]]):
 
 $$
 \mathrm{Var}(q^\top k) = d_k , \qquad \text{std}(q^\top k) = \sqrt{d_k} .
@@ -117,13 +121,15 @@ $$
 
 Chia cho $$\sqrt{d_k}$$ cho ta $$\mathrm{Var}(q^\top k / \sqrt{d_k}) = d_k / d_k = 1$$, bất kể kích thước head là bao nhiêu.
 
-**Nếu không chia thì sao.** Với $$d_k = 64$$, điểm thô có độ lệch chuẩn là 8. Khi đó hai key cách nhau một độ lệch chuẩn sẽ có trọng số chênh nhau $$e^8 \approx 2981$$ lần, nên softmax gần như one-hot: với 10 key ngẫu nhiên, trọng số lớn nhất trung bình khoảng 0.87 nếu không chia, so với 0.32 nếu có chia (theo một mô phỏng nhanh). Softmax gần one-hot còn làm việc học dừng lại. Đạo hàm của nó là
+**Vì sao softmax gần one-hot làm việc học dừng lại.** Đạo hàm của một trọng số theo một điểm là
 
 $$
-\frac{\partial \alpha_i}{\partial s_j} = \alpha_i (\mathbb{1}[i = j] - \alpha_j) ,
+\frac{\partial \alpha_i}{\partial s_j} = \alpha_i (\mathbb{1}[i = j] - \alpha_j) .
 $$
 
-và khi một $$\alpha$$ gần 1 còn các giá trị khác gần 0, thì mọi phần tử đều gần 0, nên gần như không có gradient nào đến được query và key. Chia cho $$\sqrt{d_k}$$ cũng giống như chạy softmax ở nhiệt độ (temperature) $$\sqrt{d_k}$$, được chọn sao cho nhiệt độ tăng theo độ trải rộng của các điểm.
+Khi $$i = j$$, nó bằng $$\alpha_i (1 - \alpha_i)$$. Trọng số 0.5 cho 0.25, nhưng trọng số 0.999 chỉ cho 0.001, và trọng số 0.001 cũng vậy. Khi một $$\alpha$$ gần 1 còn các giá trị khác gần 0, mọi phần tử đều gần 0, nên gần như không có gradient nào đến được query và key.
+
+Chia cho $$\sqrt{d_k}$$ cũng giống như chạy softmax ở nhiệt độ (temperature) $$\sqrt{d_k}$$ (số mà các điểm được chia cho, xem [[Softmax]]), được chọn sao cho nhiệt độ tăng theo độ trải rộng của các điểm.
 
 **Về sau trong quá trình huấn luyện.** Lập luận trên chỉ đúng cho lúc mới bắt đầu huấn luyện. Về sau, query và key có thể lớn dần, điểm lớn theo, và softmax lại bão hòa: ở một Vision Transformer có 8 tỉ tham số, điểm đã vượt 50,000 và loss phân kỳ ([Dehghani et al., 2023](https://arxiv.org/abs/2302.05442)). Vì vậy nhiều mô hình gần đây còn chuẩn hóa từng query và key bằng [[Layer Normalization|LayerNorm hoặc RMSNorm]] trước khi lấy tích vô hướng. Với **QK-norm** này, cả hai vector có độ dài $$\sqrt{d_k}$$ (chưa kể hệ số thang đo học được), nên theo bất đẳng thức Cauchy–Schwarz, điểm đã chia tỉ lệ luôn nằm giữa $$-\sqrt{d_k}$$ và $$\sqrt{d_k}$$, tức ±8 khi $$d_k = 64$$.
 
@@ -191,7 +197,14 @@ Mỗi head query vẫn tự tính điểm và trọng số của riêng nó bằ
 Dùng chung head không phải là cách duy nhất để thu nhỏ cache. **Multi-head latent attention (MLA)** vẫn giữ key và value riêng cho từng head nhưng lưu chúng ở dạng nén: mỗi lớp gần như chỉ lưu một vector ngắn cho mỗi token, rồi các ma trận học được dựng lại mọi key và value từ vector đó. Trong DeepSeek-V2, mô hình đầu tiên dùng cách này, một lớp có 128 head chỉ cần lượng cache bằng GQA với khoảng hai head KV (xem [[KV Cache#Making the cache smaller|KV Cache]]).
 
 ## Chi phí bậc hai {#the-quadratic-cost}
-$$Q K^\top$$ là ma trận $$n \times n$$, mỗi phần tử là một tích vô hướng, nên attention tốn thời gian $$O(n^2 d)$$ và phải lưu $$O(n^2)$$ điểm cho mỗi head. Độ dài ngữ cảnh tăng gấp đôi thì phần này tăng gấp bốn. Cụ thể, trong một lớp attention, hai phép nhân $$Q K^\top$$ và $$\alpha V$$ tốn khoảng $$4 n^2 d$$ FLOP, so với $$8 n d^2$$ cho bốn phép chiếu, nên số hạng bậc hai chiếm ưu thế khi $$n$$ vượt quá khoảng $$2d$$ (8,192 token với $$d = 4096$$). Tính cả MLP của khối (thêm $$16 n d^2$$) thì mốc này dời đến $$6d$$, và nếu kernel bỏ qua nửa số điểm đã bị che thì dời đến $$12d$$. Số hạng bậc hai này là lý do ngữ cảnh dài tốn kém.
+Mọi token được so sánh với mọi token, nên $$Q K^\top$$ là một ma trận $$n \times n$$. Với 1,000 token, đó là 1 triệu điểm cho mỗi head; với 2,000 token, đó là 4 triệu. Độ dài ngữ cảnh tăng gấp đôi thì phần này tăng gấp bốn. Mỗi điểm là một tích vô hướng, nên tính trên mọi head, attention tốn thời gian $$O(n^2 d)$$ và phải lưu $$O(n^2)$$ điểm cho mỗi head.
+
+**Khi nào phần này chiếm ưu thế?** Một lớp attention có hai loại công việc:
+
+- Hai phép nhân $$Q K^\top$$ và $$\alpha V$$ tốn khoảng $$4 n^2 d$$ FLOP.
+- Bốn phép chiếu tốn $$8 n d^2$$ FLOP, chỉ tăng tuyến tính theo $$n$$.
+
+Hai phần bằng nhau khi $$n = 2d$$, nên phần bậc hai chiếm ưu thế khi vượt quá độ dài đó (8,192 token với $$d = 4096$$). Có hai chi tiết làm mốc này dịch chuyển. Tính cả MLP của khối (thêm $$16 n d^2$$) thì mốc dời đến $$6d$$, và nếu kernel bỏ qua nửa số điểm đã bị che thì mốc dời đến $$12d$$. Số hạng bậc hai này là lý do ngữ cảnh dài tốn kém.
 
 [[FlashAttention]] tính ra đúng kết quả đó mà không bao giờ phải lưu ma trận điểm $$n \times n$$, nhờ vậy giải quyết được vấn đề bộ nhớ (dù vẫn còn $$n^2$$ FLOP). Khi sinh văn bản, [[KV Cache]] ở mục trước giúp mỗi token mới chỉ tốn $$O(n d)$$ thay vì phải tính lại mọi thứ.
 

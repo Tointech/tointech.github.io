@@ -21,13 +21,18 @@ A fourth problem only shows up once the first three are solved: the model accept
 
 ## What a longer window costs
 ### Compute grows quadratically
-From [[FLOPs and Memory of a Transformer#Attention FLOPs|counting FLOPs]], a token that attends to $$n$$ earlier tokens costs $$4 n d$$ attention FLOPs per layer (scores plus weighted sum, $$d$$ the model width), against about $$24 d^2$$ FLOPs per layer for the weight matrices. Their ratio is
+For each token, a layer does two kinds of work. Let $$d$$ be the model width and $$n$$ the number of earlier tokens.
+
+- **Multiplying by the weight matrices** costs the same at any length, about $$24 d^2$$ FLOPs.
+- **Attending to the earlier tokens** costs more as the text grows. One score takes about $$2d$$ FLOPs ($$d$$ multiplications and $$d$$ additions), and adding one value to the weighted sum takes another $$2d$$. For $$n$$ tokens that is $$4nd$$.
+
+([[FLOPs and Memory of a Transformer#Attention FLOPs|Counting FLOPs]] derives both numbers.) The ratio of attention to weights is
 
 $$
 \frac{4 n d}{24 d^2} = \frac{n}{6d} .
 $$
 
-With a causal mask, the token at position $$t$$ sees $$t$$ earlier tokens, so over a sequence of length $$n$$ the average is $$n/2$$ and the ratio of total attention FLOPs to total weight FLOPs is about $$n / (12 d)$$. For a 7B-class model with $$d = 4096$$:
+This is for one token with $$n$$ tokens before it. When a whole text of length $$n$$ is read with a causal mask, the first tokens have almost nothing before them and the last ones have almost $$n$$, so the average is $$n/2$$. For the whole text the ratio is therefore half as large, about $$n / (12 d)$$. For a 7B-class model with $$d = 4096$$:
 
 | context $$n$$ | attention / weight FLOPs, $$n/(12d)$$ |
 |---|---|
@@ -57,8 +62,9 @@ Long context therefore pushes architectures toward fewer KV heads, quantized cac
 Since attention cost per token grows with $$n$$, and long documents are a small fraction of web text, models are pretrained mostly at a few thousand tokens and given long context in a short final stage: continued pretraining on long documents (books, code repositories, long papers), often in several steps of increasing length, mixed with ordinary short data so short-context skills do not degrade. Llama 3.1, for example, was pretrained at 8K and extended to 128K late in pretraining. The extension stage is cheap compared with pretraining, but it only works if the position encoding can be stretched. That is the next problem.
 
 ## Why RoPE fails past the trained length
-RoPE splits each query and key of size $$d$$ (here the head size) into $$d/2$$ coordinate pairs and rotates pair $$i$$ at position $$m$$ by the angle $$m\,\omega_i$$, with
+RoPE marks a position by rotation. It splits each query and key into pairs of coordinates, and each pair turns like a clock hand as the position grows. Some hands are fast and some are slow. Within 4,096 tokens a fast hand goes round many times, so the model has seen it point in every direction. A slow hand covers only a small part of the circle. Past the trained length, the slow hands point in directions that the model has never seen.
 
+Here is the same in numbers. A query or key of size $$d$$ (here the head size) has $$d/2$$ pairs, and at position $$m$$ pair $$i$$ has turned by the angle $$m\,\omega_i$$, with
 $$
 \omega_i = b^{-2i/d}, \qquad i = 0, 1, \dots, d/2 - 1 ,
 $$
@@ -71,7 +77,15 @@ $$
 
 positions, its **wavelength**.
 
-Take $$d = 128$$ and a training length $$L = 4096$$. The fastest pair ($$i = 0$$) has $$\lambda_0 = 2\pi \approx 6.3$$ and turns about 650 times within 4,096 tokens: during training it has seen every angle many times over, so a larger distance shows it nothing new. The slowest pair ($$i = 63$$) has $$\lambda_{63} \approx 54{,}000$$ and turns only $$0.08$$ of a circle. Its largest training angle is $$4095 \cdot \omega_{63} \approx 0.47$$ radians; at distance 32,768 the angle would be $$3.8$$ radians, a region the model has never seen.
+Take $$d = 128$$ and a training length $$L = 4096$$:
+
+| Pair | Wavelength (positions) | Turns within 4,096 tokens |
+|---|---|---|
+| $$i = 0$$, the fastest | 6.3 | 652 |
+| $$i = 32$$ | 628 | 6.5 |
+| $$i = 63$$, the slowest | about 54,000 | 0.08 |
+
+During training, pair 0 has seen every angle many times over, so a larger distance shows it nothing new. Pair 63 has only seen angles up to $$4095 \cdot \omega_{63} \approx 0.47$$ radians. At distance 32,768 its angle would be $$3.8$$ radians, far outside that range.
 
 Which pairs are at risk? Those whose wavelength exceeds the training length:
 
@@ -110,7 +124,11 @@ Why squeezing is safer than extending is shown in Figure 1. An attention score, 
 </figure>
 
 ### Raising the base (NTK-aware scaling)
-The fast pairs never needed help: they already see every angle at short range. A better plan slows down only the slow pairs. Changing the base from $$b$$ to $$b'$$ does exactly this, because $$\omega_i = b^{-2i/d}$$ depends on $$b$$ more strongly for larger $$i$$. Choose $$b'$$ so that the slowest pair, $$i = d/2 - 1$$, is slowed by the full factor $$s$$:
+The fast pairs never needed help: they already see every angle at short range. A better plan slows down only the slow pairs.
+
+Raising the base $$b$$ does exactly this. The speed of pair $$i$$ is $$\omega_i = b^{-2i/d}$$. For pair 0 the exponent is 0, so its speed is 1 whatever the base. For pair 63, with $$d = 128$$, the exponent is $$-126/128$$, almost $$-1$$, so a base 8 times larger makes it almost 8 times slower ($$8^{126/128} = 7.7$$). The pairs in between are slowed by something in between.
+
+To slow the slowest pair, $$i = d/2 - 1$$, by the full factor $$s$$, the new base $$b'$$ must be a little larger than $$s$$ times the old one:
 
 $$
 b'^{-(d-2)/d} = \frac{1}{s}\, b^{-(d-2)/d}
@@ -141,7 +159,9 @@ YaRN (Peng et al., 2023) makes the decision explicit. For each pair, count how m
 - $$r_i$$ small (less than one turn, $$r_i < \alpha$$): interpolate it fully, $$\omega_i \to \omega_i/s$$.
 - in between: blend linearly between the two.
 
-With the paper's values for Llama, $$\alpha = 1$$ and $$\beta = 32$$, at $$L = 4096$$ the 18 pairs that make less than one turn are fully interpolated, the 21 fastest pairs are untouched and the 25 in between are blended. YaRN also sharpens attention slightly: in the paper both queries and keys are scaled by $$0.1 \ln s + 1$$, which at $$s = 8$$ is $$1.21$$, so the logits grow by $$1.21^2 \approx 1.46$$. The reason is that a longer context spreads the softmax over more keys and flattens it, and the factor restores its sharpness. Llama 3.1's RoPE scaling is a frequency-dependent scheme of the same kind.
+With the paper's values for Llama, $$\alpha = 1$$ and $$\beta = 32$$, at $$L = 4096$$ the 18 pairs that make less than one turn are fully interpolated, the 21 fastest pairs are untouched and the 25 in between are blended. Llama 3.1's RoPE scaling is a frequency-dependent scheme of the same kind.
+
+YaRN also corrects a side effect of length. A longer context spreads the softmax over more keys and flattens it. To restore its sharpness, the paper multiplies both queries and keys by $$0.1 \ln s + 1$$. At $$s = 8$$ this is $$1.21$$, so the logits, which are products of a query and a key, grow by $$1.21^2 \approx 1.46$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 280" width="520" role="img" aria-label="Per-pair frequency scale factor for position interpolation, NTK-aware scaling and YaRN when extending a 4K RoPE model eight times">

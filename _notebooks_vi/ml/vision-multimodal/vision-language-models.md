@@ -23,7 +23,11 @@ $$
 Z_v = g(X_v) \in \mathbb{R}^{N_v \times d_v}, \qquad H_v = Z_v W \in \mathbb{R}^{N_v \times d_{\text{LLM}}} .
 $$
 
-LLaVA dùng toàn bộ đầu ra patch của lớp áp chót trong ViT (không chỉ vector [CLS] đã gộp), nên $$N_v$$ bằng số patch. Trong thử nghiệm của bài báo, lớp cuối cho kết quả thấp hơn khoảng một điểm. Các tác giả phỏng đoán rằng lớp cuối của CLIP chú trọng hơn đến những tính chất toàn cục và trừu tượng của ảnh, còn lớp ngay trước nó giữ được nhiều hơn các chi tiết cục bộ mà câu hỏi về một vùng cụ thể cần đến. Các visual token $$H_v$$ và phần chỉ dẫn văn bản đã embedding $$H_q$$ tạo thành một chuỗi (khi huấn luyện, bài báo đặt ảnh trước hoặc sau câu hỏi đầu tiên một cách ngẫu nhiên), và LLM được huấn luyện với loss dự đoán token tiếp theo quen thuộc, chỉ tính trên các token câu trả lời $$X_a$$:
+**Dùng đặc trưng nào.** LLaVA giữ toàn bộ đầu ra patch, không chỉ vector [CLS] đã gộp, nên $$N_v$$ bằng số patch. Nó lấy chúng từ lớp áp chót trong ViT, vì trong thử nghiệm của bài báo, lớp cuối cho kết quả thấp hơn khoảng một điểm. Các tác giả phỏng đoán rằng lớp cuối của CLIP chú trọng hơn đến những tính chất toàn cục và trừu tượng của ảnh, còn lớp ngay trước nó giữ được nhiều hơn các chi tiết cục bộ mà câu hỏi về một vùng cụ thể cần đến.
+
+**LLM nhìn thấy gì.** Các visual token $$H_v$$ và phần chỉ dẫn văn bản đã embedding $$H_q$$ tạo thành một chuỗi. Khi huấn luyện, bài báo đặt ảnh trước hoặc sau câu hỏi đầu tiên một cách ngẫu nhiên.
+
+**Nó học từ đâu.** LLM được huấn luyện với loss dự đoán token tiếp theo quen thuộc, chỉ tính trên các token của câu trả lời $$X_a$$. Mỗi token câu trả lời $$x_i$$ được dự đoán từ ảnh, câu hỏi $$X_q$$ và các token câu trả lời đứng trước nó:
 
 $$
 p(X_a \mid X_v, X_q) = \prod_{i=1}^{L} p_\theta\big(x_i \mid X_v,\ X_q,\ X_{a, < i}\big) .
@@ -140,8 +144,8 @@ Lấy một LLM 7B (độ rộng 4096, 32 lớp, 32 head kích thước 128, gi�
 1. **Số visual token.** Ở 224 pixel: $$(224/14)^2 = 16^2 = 256$$. Ở 336 pixel: $$(336/14)^2 = 24^2 = 576$$.
 2. **Kích thước projector.** Tuyến tính 1024 → 4096: $$1024 \cdot 4096 + 4096 = 4{,}198{,}400$$ tham số. MLP 1024 → 4096 → 4096: $$4{,}198{,}400 + 4096 \cdot 4096 + 4096 = 20{,}979{,}712$$, khoảng 21M, tức 0.3% của LLM. Giai đoạn 1 chỉ huấn luyện chừng này tham số.
 3. **Ngữ cảnh.** Chỉ một ảnh 336 pixel đã dùng $$576/4096 = 14\%$$ ngữ cảnh. Cắt ảnh thành 2×2 ô cộng thêm một ảnh tổng quan thu nhỏ sẽ tốn $$5 \cdot 576 = 2{,}880$$ token (70%). Tám khung hình video sẽ tốn $$8 \cdot 576 = 4{,}608$$ token và hoàn toàn không vừa, đó là lý do các mô hình video phải gộp (pool) hoặc lấy mẫu lại (resample) từng khung hình.
-4. **KV cache.** Mỗi token lưu một key và một value ở mỗi lớp: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ byte = 0.5 MiB. Riêng 576 visual token đã chiếm $$288$$ MiB cho mỗi chuỗi trong [[KV Cache]].
-5. **Tính toán prefill.** Khoảng $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOP chỉ để đọc các token ảnh (chưa kể attention), trước khi sinh ra dù chỉ một token câu trả lời.
+4. **KV cache.** Trong lúc viết câu trả lời, LLM giữ trong bộ nhớ các key và value của attention cho mọi token trước đó, để không phải tính lại. Mỗi token lưu một key và một value ở mỗi lớp: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ byte = 0.5 MiB. Riêng 576 visual token đã chiếm $$288$$ MiB cho mỗi chuỗi trong [[KV Cache]].
+5. **Tính toán prefill.** Prefill là lượt chạy đầu tiên, khi LLM đọc toàn bộ prompt. Nó tốn khoảng $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOP chỉ để đọc các token ảnh (chưa kể attention), trước khi sinh ra dù chỉ một token câu trả lời.
 6. **Một ảnh gigapixel.** Một ảnh 100,000 × 100,000 pixel (một cảnh vệ tinh lớn hay một bản quét kính hiển vi) với patch 14 pixel sẽ cho $$(100{,}000/14)^2 \approx 51$$ triệu token. Không context window nào chứa nổi; muốn suy luận trên những ảnh như vậy, trước hết phải tổng hợp các ô (tile), ví dụ bằng [[Multiple Instance Learning]].
 
 Bài học: chia ô, dùng nhiều ảnh hay nhiều khung hình video sẽ nhanh chóng vượt quá ngữ cảnh và nhân chi phí lên nhiều lần; hãy tính ngân sách visual token như mọi tài nguyên khác. Ngữ cảnh dài hơn chỉ dời giới hạn ra xa: 128K token chứa được $$131{,}072/576 \approx 227$$ ảnh như vậy, tức chưa đến bốn phút video với một khung hình mỗi giây.

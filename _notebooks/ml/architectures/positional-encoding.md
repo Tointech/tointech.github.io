@@ -41,13 +41,20 @@ The same formula is reused outside language: [[Diffusion Models]] encode the noi
 
 ## Relative positions are rotations
 
-For each pair of coordinates, moving $$k$$ steps ahead is a fixed rotation, independent of $$pos$$:
+Order often matters as a distance: "the word just before this one", "the word 3 tokens back". It helps if the encoding treats such a distance in the same way everywhere in the text.
+
+The clock hands do this. A hand with frequency $$\omega = 0.5$$ turns by 0.5 radians per position. From position 2 to position 5 its angle goes from 1 to 2.5, and from position 10 to position 13 it goes from 5 to 6.5. Both times it turns by 1.5: three steps always mean the same turn.
+
+In general, moving $$k$$ steps ahead turns a hand by the angle $$\omega k$$, whatever the starting position $$pos$$. Written for one pair of coordinates, this is a rotation matrix that does not contain $$pos$$:
 
 $$
 \begin{pmatrix} \sin(\omega (pos+k)) \\ \cos(\omega (pos+k)) \end{pmatrix} = \begin{pmatrix} \cos \omega k & \sin \omega k \\ -\sin \omega k & \cos \omega k \end{pmatrix} \begin{pmatrix} \sin(\omega \, pos) \\ \cos(\omega \, pos) \end{pmatrix} .
 $$
 
-As a consequence, the dot product between two encodings depends only on their distance: $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$, which is largest at $$k = 0$$. This makes "look 3 tokens back" easy to express. The query matrix $$W_Q$$ only has to contain one fixed rotation, by $$-3$$ steps. It turns $$PE(p)$$ into $$PE(p-3)$$, so the score is highest for the key at position $$p - 3$$, and the same matrix works at every $$p$$.
+Two useful facts follow:
+
+- **The dot product between two encodings depends only on their distance:** $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$, which is largest at $$k = 0$$.
+- **"Look 3 tokens back" is easy to express.** In [[Attention]], the query matrix $$W_Q$$ only has to contain one fixed rotation, by $$-3$$ steps. It turns $$PE(p)$$ into $$PE(p-3)$$, so the score is highest for the key at position $$p - 3$$, and the same matrix works at every $$p$$.
 
 ## The sinusoids for d = 4, by hand
 
@@ -82,7 +89,7 @@ What does such a table learn? Figure 1 opens the one in the original GPT-2 (smal
 <span class="nb-credit">Data: GPT-2 small position embeddings (Radford et al. 2019; openai-community/gpt2, MIT licence). Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
-**What adding does to the score.** With any additive encoding $$p_m$$, the attention score between positions $$m$$ and $$n$$ is
+**What adding does to the score.** Adding has a side effect. Let $$x_m$$ be the content of the token at position $$m$$ and $$p_m$$ its position vector, learned or sinusoidal. Attention sees only the sum $$x_m + p_m$$, so the score between positions $$m$$ and $$n$$ multiplies out into four terms:
 
 $$
 \begin{aligned}
@@ -92,13 +99,17 @@ M &= W_Q W_K^\top .
 \end{aligned}
 $$
 
-Content and absolute position are mixed in four terms, and even the last one depends on the distance $$n - m$$ alone only for special $$M$$. The network can learn to extract relative order, but nothing forces it to, and the position signal, added once at the bottom, must survive through every layer of the residual stream.
+The first term compares content with content, which is what we want. The next two compare content with an absolute position, such as "this word" with "slot 57". The last compares two positions, but it depends on the distance $$n - m$$ alone only for special $$M$$.
+
+So the network can learn to extract relative order, but nothing forces it to. The position signal is also added only once, at the bottom, and must survive through every layer above. (Each layer adds its output to the same running vector, the residual stream, see [[Residual Connections]].)
 
 ## Rotary position embedding (RoPE)
 
 Most modern LLMs (the Llama family and most open models since) use **RoPE**. It adds nothing to the input. Instead, inside *every* attention layer, it rotates each query and key by an angle proportional to its own position, using the same frequencies $$\omega_i$$ as the sinusoids.
 
-Split $$q$$ and $$k$$ into $$d/2$$ coordinate pairs. Here $$d$$ is the size of one head's query, called $$d_k$$ in [[Attention]], not the model width, and the $$\omega_i$$ are computed with this $$d$$. Let $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$ rotate a 2-D vector by angle $$\theta$$. For pair $$i$$, the query at position $$m$$ and the key at position $$n$$ become
+**Why rotating works.** We want the score of a query and a key to depend on their content and on the distance between them, and not on where in the text the pair sits. The dot product of two 2-D vectors depends only on their lengths and on the angle between them. Rotate the query by 3 (radians) because it sits at position 3, and the key by 1 because it sits at position 1. The angle between them has changed by 2, the distance between the two positions. Now move the same pair to positions 7 and 5. Both vectors turn by 4 more, so the angle between them stays the same, and so does the score. Figure 2 below draws this example.
+
+**The same argument as a formula.** Split $$q$$ and $$k$$ into $$d/2$$ coordinate pairs. Here $$d$$ is the size of one head's query, called $$d_k$$ in [[Attention]], not the model width, and the $$\omega_i$$ are computed with this $$d$$. Let $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$ rotate a 2-D vector by angle $$\theta$$. For pair $$i$$, the query at position $$m$$ and the key at position $$n$$ become
 
 $$
 \tilde q_m = R(m\,\omega_i)\, q, \qquad \tilde k_n = R(n\,\omega_i)\, k .

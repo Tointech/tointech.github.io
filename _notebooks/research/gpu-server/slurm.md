@@ -17,7 +17,7 @@ Imagine a lab server with 8 GPUs and five students, with no rules. Two students 
 
 A **scheduler** replaces the free-for-all with a queue:
 
-- **Reservation.** A job states what it needs. While it runs, those GPUs, CPU cores and memory are its alone. Slurm enforces this: your job sees only its own GPUs (it sets `CUDA_VISIBLE_DEVICES`, and on most clusters Linux cgroups hide the others), and a job that exceeds its memory is killed instead of slowing down its neighbours.
+- **Reservation.** A job states what it needs. While it runs, those GPUs, CPU cores and memory are its alone. Slurm enforces this: your job sees only its own GPUs (it sets `CUDA_VISIBLE_DEVICES`, and on most clusters cgroups, a feature of the Linux kernel that limits what a process may use, hide the others), and a job that exceeds its memory is killed instead of slowing down its neighbours.
 - **Queueing.** If the resources are busy, the job waits instead of failing. You can submit work at midnight and sleep.
 - **Fair share.** Priority falls for users and groups who have used a lot recently and rises for those who have not, so nobody monopolises the cluster for long.
 - **Limits.** Partitions have maximum run times (often 24 to 72 hours) so that the queue keeps moving, plus per-user caps on GPUs or running jobs.
@@ -219,7 +219,14 @@ Many clusters also let you SSH to a compute node *while you have a job on it*, w
 
 ## Multi-node training with torchrun
 
-Distributed training ([[Data Parallelism]], [[Collective Communication]]) needs one process per GPU, and every process must know the total number of processes (world size), its own global rank, its local rank on the node, and the address of a rendezvous point to meet the others. Slurm knows all of this; you only have to hand it over to PyTorch. The common pattern runs **one `torchrun` per node**, and each `torchrun` starts one process per GPU:
+Distributed training ([[Data Parallelism]], [[Collective Communication]]) needs one process per GPU. On 2 nodes with 8 GPUs each, that makes 16 processes. Every process must know four things:
+
+- the **world size**, which is the total number of processes: 2 × 8 = 16;
+- its **local rank**, which is its number on its own node, from 0 to 7. It decides which GPU the process uses;
+- its **global rank**, which is its number among all processes, from 0 to 15. For example, local rank 3 on the second node is global rank 8 + 3 = 11;
+- the address of a **rendezvous** point, where the processes meet when they start.
+
+Slurm knows which nodes belong to the job; you only have to hand this information over to PyTorch. The common pattern runs **one `torchrun` per node**, and each `torchrun` starts one process per GPU:
 
 ```bash
 #!/bin/bash
@@ -298,7 +305,12 @@ trap on_usr1 USR1
 wait "$PID"                            # returns early when the signal arrives, then the trap runs
 ```
 
-Two details make this work. First, bash runs a trap only between commands; if Python ran in the foreground, the trap would wait until Python finished, which is too late. Running Python in the background and blocking in `wait` lets the signal interrupt the wait immediately. Second, `train.py` must handle SIGUSR1 itself, for example by setting a flag in a `signal.signal(signal.SIGUSR1, handler)` callback that the training loop checks after each step, then saving and exiting cleanly ([[Processes and Resources]] has such a handler in code). Five minutes is a margin for writing a large checkpoint; increase it for big models on slow filesystems.
+Five minutes before the limit, this happens: the signal arrives, the last `wait` returns, the trap runs `on_usr1`, Python saves and exits, and the job goes back into the queue. Two details make this work:
+
+1. Python must run in the background. Bash runs a trap only between commands, so if Python ran in the foreground, the trap would wait until Python finished, which is too late. With `&`, Python runs in the background, `$!` gives its PID, and bash itself sits in `wait`. A signal interrupts `wait` immediately.
+2. `train.py` must handle SIGUSR1 itself. For example, a `signal.signal(signal.SIGUSR1, handler)` callback sets a flag. The training loop checks the flag after each step, and if it is set, saves and exits cleanly ([[Processes and Resources]] has such a handler in code).
+
+Five minutes is a margin for writing a large checkpoint; increase it for big models on slow filesystems.
 
 If you start the training with `torchrun` on one node, `$PID` is the launcher, and SIGUSR1 kills it before any worker has saved. Signal its child processes, the workers, instead: `pkill -USR1 -P "$PID"`. The workers must also stop at the same step, so let them agree on the flag with an all-reduce; otherwise some of them hang in a collective that the others have already left.
 

@@ -87,9 +87,11 @@ Vector cuối cùng bằng embedding cộng với tổng đóng góp của mọi
 - **Một độ rộng cố định.** Mọi lớp dùng chung một luồng $$d$$ chiều. Độ rộng mô hình $$d$$ là nút thắt mà qua đó mọi lớp giao tiếp với nhau.
 
 ## Pre-norm, post-norm và RMSNorm {#pre-norm-post-norm-and-rmsnorm}
-Vị trí đặt LayerNorm quyết định đường đồng nhất có thật sự thông suốt (không bị gì chen vào) hay không.
+Mục trước dựa vào một đường đồng nhất thông suốt: mỗi lớp con cộng vào luồng residual, và gradient chảy ngược theo luồng đó mà không đổi. Vị trí đặt LayerNorm quyết định đường này có thật sự thông suốt hay không.
 
-**Post-norm** (thiết kế gốc, Hình 1) đặt LN *trên* đường residual: $$x \leftarrow \mathrm{LN}(x + f(x))$$. Luồng được chuẩn hóa lại sau mỗi lớp con, nên gradient đi xuống theo đường residual phải qua $$2N$$ Jacobian của LayerNorm. Trong thực tế, các mạng post-norm khá khó huấn luyện: lúc khởi tạo, gradient gần đầu ra rất lớn, và các mô hình sâu thường phân kỳ nếu không có giai đoạn warm-up tăng learning rate từ từ.
+**Post-norm** (thiết kế gốc, Hình 1) đặt LN *trên* đường residual: $$x \leftarrow \mathrm{LN}(x + f(x))$$. Sau mỗi lớp con, cả luồng residual, chứ không chỉ phần cập nhật $$f(x)$$, phải đi qua một LayerNorm. Một chồng $$N$$ khối có $$2N$$ lớp con, nên gradient đi xuống theo đường residual bị nhân với Jacobian của $$2N$$ LayerNorm trên đường về lớp đầu tiên. Nó không còn đến nơi nguyên vẹn nữa.
+
+Trong thực tế, các mạng post-norm khá khó huấn luyện. Lúc khởi tạo, gradient gần đầu ra rất lớn, và các mô hình sâu thường phân kỳ nếu không có giai đoạn warm-up, tức tăng learning rate từ từ từ gần 0 trong những bước đầu.
 
 **Pre-norm** (GPT-2 và phần lớn các LLM sau đó) chỉ chuẩn hóa *bản sao* mà một lớp con đọc vào, rồi cộng kết quả vào một luồng không được chuẩn hóa:
 
@@ -97,7 +99,10 @@ $$
 X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)), \qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)) .
 $$
 
-Giờ luồng residual đúng bằng tổng ở phần trước, và đường đồng nhất đi xuyên qua mọi khối mà không gặp phép chuẩn hóa nào; các mạng pre-norm sâu huấn luyện ổn định. Có hai hệ quả phụ: chuẩn (norm) của luồng tăng theo độ sâu (vì nó là tổng của các cập nhật), nên mỗi cập nhật về sau tương đối nhỏ hơn, và cần một **LayerNorm cuối** trước lớp đầu ra.
+Giờ luồng residual đúng bằng tổng ở mục trước, và đường đồng nhất đi xuyên qua mọi khối mà không gặp phép chuẩn hóa nào. Các mạng pre-norm sâu huấn luyện ổn định. Có hai hệ quả phụ:
+
+- Luồng residual là tổng của các cập nhật, nên chuẩn (norm) của nó tăng theo độ sâu, và mỗi cập nhật về sau tương đối nhỏ hơn.
+- Khi lên đến lớp trên cùng, luồng vẫn chưa được chuẩn hóa lần nào, nên cần một **LayerNorm cuối** trước lớp đầu ra.
 
 **Chuẩn hóa đầu ra.** Phép chuẩn hóa cũng có thể đặt ở *đầu ra* của lớp con, vẫn nằm trong nhánh: $$x \leftarrow x + \mathrm{Norm}(f(x))$$. [OLMo 2](https://arxiv.org/abs/2501.00656) dùng cách này thay cho chuẩn hóa đầu vào; [Gemma 2](https://arxiv.org/abs/2408.00118) dùng cả hai, $$x \leftarrow x + \mathrm{Norm}(f(\mathrm{Norm}(x)))$$. Luồng residual vẫn là một tổng thuần túy, còn phép chuẩn hóa cố định độ lớn của mỗi cập nhật, giúp các lần huấn luyện lớn ổn định hơn. Cách này đôi khi cũng được gọi là "post-norm", nên hãy nhìn xem phép chuẩn hóa nằm ở đâu: trên đường residual như trong Hình 1, hay bên trong nhánh.
 

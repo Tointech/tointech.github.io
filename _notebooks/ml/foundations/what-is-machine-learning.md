@@ -43,7 +43,9 @@ $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-This recipe is **empirical risk minimization (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it. In one benchmark, a model that recognizes animals in camera-trap photos scored a macro F1 of 47.0 at the cameras it was trained on and 31.0 at new ones (Koh et al., 2021). [[Distribution Shift]] covers what to do about it.
+This recipe is **empirical risk minimization (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]].
+
+ERM also assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it. In one benchmark, a model that recognizes animals in camera-trap photos scored a macro F1 (a score from 0 to 100 that counts every class equally, see [[Evaluation Metrics]]) of 47.0 at the cameras it was trained on and 31.0 at new ones (Koh et al., 2021). [[Distribution Shift]] covers what to do about it.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference">
@@ -124,7 +126,16 @@ The best line (solved exactly in [[Linear Regression]]) is $$\theta = (0.667, 1.
 
 ## Three sources of error
 
-Let $$R^\ast$$ be the lowest risk any function could reach (the noise sets a floor). The model we actually ship, $$\tilde\theta$$, falls short of it for three separate reasons. Write $$\theta_{\mathcal{H}}$$ for the best parameter in our model family (lowest true risk) and $$\hat\theta$$ for the exact minimizer of the empirical risk. Adding and subtracting gives an exact identity:
+Suppose the model we ship has risk 0.12, while the best possible function would have risk 0.05 (the noise sets this floor). Where does the other 0.07 come from? Compare four models:
+
+| Model | Symbol | Risk in this example |
+|---|---|---|
+| the best function of any kind | risk $$R^\ast$$ | 0.05 |
+| the best one in our model family | $$\theta_{\mathcal{H}}$$ | 0.08 |
+| the exact minimizer of the empirical risk | $$\hat\theta$$ | 0.11 |
+| the model we ship | $$\tilde\theta$$ | 0.12 |
+
+Each step down the table adds one error: $$0.03 + 0.03 + 0.01 = 0.07$$. The three steps have names, and they always add up exactly:
 
 $$
 R(\tilde\theta) - R^\ast = \underbrace{R(\theta_{\mathcal{H}}) - R^\ast}_{\text{approximation}} + \underbrace{R(\hat\theta) - R(\theta_{\mathcal{H}})}_{\text{estimation}} + \underbrace{R(\tilde\theta) - R(\hat\theta)}_{\text{optimization}}.

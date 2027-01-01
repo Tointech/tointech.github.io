@@ -110,7 +110,16 @@ Giới hạn ổn định không chỉ phụ thuộc vào learning rate. Hình 2
 
 Giả sử bạn đủ ngân sách cho $$n$$ lần thử để tinh chỉnh $$d$$ siêu tham số. **Grid search** (tìm kiếm lưới) đặt $$n^{1/d}$$ giá trị trên mỗi trục và thử mọi tổ hợp. **Random search** (tìm kiếm ngẫu nhiên) rút $$d$$ giá trị của mỗi lần thử một cách độc lập từ khoảng của chúng (phân phối đều trên thang log khi thích hợp).
 
-Khi cả $$d$$ siêu tham số quan trọng như nhau, hai cách cho kết quả xấp xỉ nhau. Nhưng thường chỉ có vài siêu tham số là quan trọng, và bạn không biết trước đó là những cái nào. Giả sử chỉ $$k$$ trong số $$d$$ siêu tham số ảnh hưởng đến kết quả. Khi đó grid search chỉ kiểm tra $$n^{k/d}$$ tổ hợp phân biệt của những siêu tham số quan trọng: mọi lần thử còn lại đều lặp lại một giá trị quan trọng, chỉ khác ở thiết lập không liên quan của phần còn lại. Random search kiểm tra $$n$$ giá trị phân biệt của mọi siêu tham số, dù quan trọng hay không. Với $$n = 9$$, $$d = 2$$, $$k = 1$$: grid search thử 3 giá trị của siêu tham số quan trọng, random search thử 9 (Hình 3). Với $$n = 81$$ và $$d = 4$$, grid search chỉ thử 3 giá trị trên mỗi trục.
+Khi cả $$d$$ siêu tham số quan trọng như nhau, hai cách cho kết quả xấp xỉ nhau. Nhưng thường chỉ có vài siêu tham số là quan trọng, và bạn không biết trước đó là những cái nào.
+
+Lấy 9 lần thử và hai siêu tham số, trong đó chỉ cái thứ nhất ảnh hưởng đến kết quả (Hình 3):
+
+- **Grid search**: 3 giá trị của cái thứ nhất nhân 3 giá trị của cái thứ hai. Siêu tham số quan trọng chỉ có 3 giá trị khác nhau, và mỗi giá trị được thử ba lần với một thiết lập khác của cái không quan trọng.
+- **Random search**: mỗi lần thử rút giá trị mới cho cả hai, nên siêu tham số quan trọng có 9 giá trị khác nhau.
+
+Càng nhiều siêu tham số, grid search càng kém. Với 81 lần thử và 4 siêu tham số, nó vẫn chỉ thử 3 giá trị của mỗi cái, vì $$3^4 = 81$$, trong khi random search thử 81.
+
+Tổng quát, nếu chỉ $$k$$ trong số $$d$$ siêu tham số là quan trọng, $$n$$ lần thử của grid search chỉ kiểm tra $$n^{k/d}$$ tổ hợp phân biệt của những cái quan trọng, còn random search kiểm tra $$n$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Chín lần thử theo lưới so với chín lần thử ngẫu nhiên trong hai chiều, khi chỉ siêu tham số theo trục ngang là quan trọng">
@@ -239,13 +248,25 @@ Nếu gradient thay đổi ít trong $$k$$ bước đó, $$\hat g_j(\theta_{j-1}
 
 **Co giãn theo căn bậc hai cho Adam.** Bước của Adam không tăng theo độ lớn gradient, nên lập luận ở trên không áp dụng được. Một heuristic phổ biến thay vào đó giữ cho phương sai của bước cập nhật không đổi: phương sai nhiễu của mini-batch giảm theo $$1/b$$, một bước cập nhật tỷ lệ với $$\eta$$ nhân nhiễu đó có phương sai tỷ lệ với $$\eta^2 / b$$, và giữ đại lượng này cố định cho $$\eta \propto \sqrt{b}$$. Hãy coi nó là điểm xuất phát cho việc tìm kiếm, chứ không phải một định luật.
 
-**Batch size tới hạn.** Không quy tắc nào đúng mãi được. McCandlish và cộng sự ("An Empirical Model of Large-Batch Training") mô hình hóa sự đánh đổi này bằng **thang nhiễu gradient** (gradient noise scale) $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, trong đó $$G$$ là gradient thật và $$\Sigma$$ là ma trận hiệp phương sai của gradient trên từng mẫu đơn lẻ. Đó là batch size mà tại đó nhiễu trong ước lượng gradient lớn xấp xỉ bằng tín hiệu. Số bước $$S$$ và số mẫu $$E$$ cần để đạt một mức loss cho trước biến thiên như sau
+**Batch size tới hạn.** Không quy tắc nào đúng mãi được. Batch lớn hơn có ích vì lấy trung bình trên nhiều mẫu hơn sẽ bớt nhiễu trong gradient. Khi nhiễu đã nhỏ, lấy trung bình trên nhiều mẫu hơn nữa cho gradient gần như không đổi, và các mẫu thêm vào bị lãng phí.
+
+Sự thay đổi này xảy ra quanh một batch size nhất định, gọi là **thang nhiễu gradient** (gradient noise scale) $$B_{\text{noise}}$$, tại đó nhiễu trong ước lượng gradient lớn xấp xỉ bằng chính gradient. McCandlish và cộng sự ("An Empirical Model of Large-Batch Training") mô hình hóa số bước $$S$$ và số mẫu $$E$$ cần để đạt một mức loss cho trước như sau
 
 $$
 S = S_{\min}\Big(1 + \frac{B_{\text{noise}}}{b}\Big), \qquad E = E_{\min}\Big(1 + \frac{b}{B_{\text{noise}}}\Big).
 $$
 
-Khi batch size nhỏ hơn nhiều so với $$B_{\text{noise}}$$, gấp đôi $$b$$ sẽ giảm một nửa số bước mà không tốn thêm dữ liệu (co giãn hoàn hảo). Khi batch size lớn hơn nhiều, gấp đôi $$b$$ gần như không tiết kiệm được bước nào mà lượng dữ liệu dùng lại tăng gấp đôi. Tại $$b = B_{\text{noise}}$$, bạn trả gấp đôi mức tối thiểu cho cả hai. Thang nhiễu tăng khi loss giảm, đó là một lý do các lần chạy lớn tăng batch size trong quá trình huấn luyện.
+Ở đây $$S_{\min}$$ là số bước nhỏ nhất có thể và $$E_{\min}$$ là số mẫu nhỏ nhất có thể. Giả sử $$B_{\text{noise}} = 1{,}000$$:
+
+| batch $$b$$ | số bước | số mẫu |
+|---|---|---|
+| 100 | $$11\, S_{\min}$$ | $$1.1\, E_{\min}$$ |
+| 1,000 | $$2\, S_{\min}$$ | $$2\, E_{\min}$$ |
+| 10,000 | $$1.1\, S_{\min}$$ | $$11\, E_{\min}$$ |
+
+Khi batch size nhỏ hơn nhiều so với $$B_{\text{noise}}$$, gấp đôi $$b$$ giảm gần một nửa số bước mà hầu như không tốn thêm dữ liệu. Khi batch size lớn hơn nhiều, gấp đôi $$b$$ gần như không tiết kiệm được bước nào mà lượng dữ liệu dùng lại tăng gần gấp đôi.
+
+Có thể ước lượng thang nhiễu từ các gradient: $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, trong đó $$G$$ là gradient thật và $$\operatorname{tr}(\Sigma)$$ là tổng phương sai của gradient trên từng mẫu đơn lẻ, cộng qua mọi tọa độ. Nó tăng khi loss giảm, đó là một lý do các lần chạy lớn tăng batch size trong quá trình huấn luyện.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":4,"steps":60}'></div>
@@ -260,13 +281,21 @@ Tinh chỉnh trực tiếp một mô hình 7 tỷ tham số là quá đắt. Hy 
 
 ### Vì sao learning rate tốt nhất dịch chuyển theo độ rộng {#why-the-best-learning-rate-moves-with-width}
 
-Xét một lớp ẩn $$h = W x$$ với fan-in $$n$$, trong đó các phần tử của $$x$$ có độ lớn cỡ 1. Gradient của nó là một tích ngoài $$\delta x^\top$$, trong đó $$\delta$$ là sai số truyền ngược về qua backpropagation. Với Adam, mỗi phần tử của bước cập nhật có độ lớn khoảng $$\eta$$ và, khi gradient nhất quán, mang dấu của gradient, nên $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. Thay đổi ở đầu ra của lớp là
+Xét một lớp ẩn $$h = W x$$. Mỗi đầu ra $$h_i$$ là một tổng trên $$n$$ đầu vào, trong đó $$n$$ là độ rộng của lớp ngay trước (fan-in), và các phần tử của $$x$$ có độ lớn cỡ 1. Câu hỏi là một lần cập nhật làm $$h_i$$ thay đổi bao nhiêu.
+
+**Một trường hợp nhỏ.** Giả sử $$x = (1, -1, 1, 1)$$, và gradient cho biết $$h_i$$ nên tăng. Với Adam, mỗi trọng số dịch chuyển khoảng $$\eta$$ theo hướng có ích: tăng ở chỗ $$x_j = 1$$, giảm ở chỗ $$x_j = -1$$. Vì vậy mỗi trọng số trong 4 trọng số đều nâng $$h_i$$ lên $$\eta$$, và cộng lại chúng nâng nó lên $$4\eta$$. Với 1,000 đầu vào, cùng kiểu cập nhật đó nâng nó lên $$1{,}000\,\eta$$. Learning rate vẫn vậy, nhưng đầu ra dịch chuyển xa gấp 250 lần.
+
+**Tổng quát.** Gọi $$\delta$$ là sai số truyền ngược về qua backpropagation, khi đó gradient của $$W$$ là tích ngoài $$\delta x^\top$$. Khi gradient nhất quán, bước cập nhật của Adam là $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. Thay đổi ở đầu ra của lớp là
 
 $$
 \Delta h_i = \sum_{j=1}^{n} \Delta W_{ij}\, x_j \approx -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} \lvert x_j \rvert \approx -\eta\, \operatorname{sign}(\delta_i)\, n\, \mathbb{E}\lvert x \rvert .
 $$
 
-Cả $$n$$ số hạng đều cùng dấu, vì bước cập nhật thẳng hàng với $$x$$. Vì thế chúng cộng dồn với nhau, và thay đổi tăng tuyến tính theo độ rộng $$n$$. (Kiểm tra nhanh bằng numpy với $$x \sim \mathcal{N}(0, 1)$$ và $$\eta = 10^{-3}$$ cho $$\lvert \Delta h \rvert$$ = 0.21, 0.80 và 3.3 khi $$n$$ = 256, 1,024 và 4,096, khớp với $$\eta\, n \sqrt{2/\pi}$$.) Hãy so với trọng số ban đầu: dấu ngẫu nhiên cho tổng cỡ $$\sqrt{n}$$, và phép khởi tạo đã triệt tiêu điều đó bằng độ lệch chuẩn $$1/\sqrt{n}$$. Bước cập nhật tương quan với đầu vào; trọng số ban đầu thì không. Vì vậy với một $$\eta$$ chung, mô hình càng rộng thì bước đi thực tế ở các lớp ẩn càng lớn, và $$\eta$$ tốt nhất phải giảm khi độ rộng tăng.
+Cả $$n$$ số hạng đều cùng dấu, vì bước cập nhật thẳng hàng với $$x$$. Chúng cộng dồn với nhau, và thay đổi tăng tuyến tính theo độ rộng $$n$$. (Kiểm tra nhanh bằng numpy với $$x \sim \mathcal{N}(0, 1)$$ và $$\eta = 10^{-3}$$ cho $$\lvert \Delta h \rvert$$ = 0.21, 0.80 và 3.3 khi $$n$$ = 256, 1,024 và 4,096, khớp với $$\eta\, n \sqrt{2/\pi}$$.)
+
+**Vì sao phép khởi tạo không gặp vấn đề này.** Trọng số ban đầu có dấu ngẫu nhiên, không liên quan gì đến $$x$$, nên phần lớn các số hạng triệt tiêu nhau và tổng chỉ cỡ $$\sqrt{n}$$. Phép khởi tạo đã bù lại điều đó bằng cách cho trọng số độ lệch chuẩn $$1/\sqrt{n}$$.
+
+Vì vậy với một $$\eta$$ chung, mô hình càng rộng thì bước đi thực tế ở các lớp ẩn càng lớn, và $$\eta$$ tốt nhất phải giảm khi độ rộng tăng.
 
 ### Cách μP khắc phục {#the-μp-fix}
 

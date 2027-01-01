@@ -13,9 +13,15 @@ aliases: [Adam, Momentum]
 
 ## One step size in a narrow valley
 
-Recall the elongated bowl from [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Gradient descent multiplies the error along each direction by $$1 - \eta\lambda$$ per step, where $$\lambda$$ is that direction's curvature. Stability in the steep direction forces $$\eta < 2/10$$; with such an $$\eta$$ the error along the shallow direction is still multiplied by more than $$1 - 0.2 = 0.8$$ at every step, and in practice, to avoid zig-zag, it shrinks much more slowly. The gap between the curvatures, the condition number $$\kappa = \lambda_{\max}/\lambda_{\min}$$, sets the cost: about $$\kappa$$ steps per factor $$e$$ of progress ([[Convexity]]).
+Recall the elongated bowl from [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Gradient descent multiplies the error along each direction by $$1 - \eta\lambda$$ per step, where $$\lambda$$ is that direction's curvature. This makes the bowl slow:
 
-Real losses are far worse: $$\kappa$$ in the thousands, and gradients whose sizes differ wildly between an embedding row seen once per batch and a layer-norm gain seen every step. Two ideas help, and Adam combines them.
+1. The steep direction limits the step. To stay stable it needs $$\eta < 2/10$$.
+2. The shallow direction has to use the same $$\eta$$. Even at the limit, its error is still multiplied by $$1 - 0.2 = 0.8$$ at every step.
+3. In practice $$\eta$$ is smaller, to avoid zig-zag. At $$\eta = 0.03$$ the factor is 0.97, and after 20 steps more than half of the error is still there ($$0.97^{20} \approx 0.54$$).
+
+The gap between the curvatures, the condition number $$\kappa = \lambda_{\max}/\lambda_{\min}$$, sets the cost: about $$\kappa$$ steps to shrink the error by a factor $$e \approx 2.7$$ ([[Convexity]]).
+
+Real losses are far worse. $$\kappa$$ can be in the thousands, and the gradients of different parameters can have wildly different sizes. In a language model, an embedding row (the numbers that stand for one word) may be used once per batch, while the gain of a normalization layer (one scaling factor) is used at every position ([[Initialization and Normalization]]). Two ideas help, and Adam combines them.
 
 - Use the **history** of gradients: directions where the gradient keeps pointing the same way deserve bigger steps, directions where it flips sign deserve smaller ones. That is momentum.
 - Use a **per-coordinate scale**: divide each parameter's step by the typical size of its own gradients. That is RMSProp.
@@ -52,13 +58,24 @@ In the narrow valley this is exactly what is needed: the shallow $$x$$ direction
 
 ### How much momentum helps
 
-On a quadratic, the analysis can be done exactly (Polyak's heavy-ball method). Along an eigen-direction with curvature $$\lambda$$, the pair (error now, error before) evolves by a fixed $$2 \times 2$$ matrix, and the method converges when its eigenvalues are inside the unit circle. That gives the stability range quoted in the widget caption, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum tolerates larger steps. With the best choices,
+Momentum helps most when the valley is narrow. With the best settings, the number of steps grows with $$\sqrt\kappa$$ instead of $$\kappa$$. For $$\kappa = 100$$:
+
+| Method | Error factor per step | Steps to cut the error by $$10^6$$ |
+|---|---|---|
+| best plain gradient descent | 0.980 | 691 |
+| best momentum | 0.818 | 69 |
+
+These step counts use the long-run rates alone. An actual run with momentum from rest takes about 90 steps, because the first steps are slower.
+
+**Where these rates come from.** On a quadratic, the analysis can be done exactly (Polyak's heavy-ball method). Along an eigen-direction with curvature $$\lambda$$, the pair (error now, error before) evolves by a fixed $$2 \times 2$$ matrix, and the method converges when the eigenvalues of this matrix are smaller than 1 in size. That gives the stability range quoted in the widget caption, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum tolerates larger steps. The best choices are
 
 $$
-\eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 ,
+\eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 .
 $$
 
-the error shrinks in the long run by a factor $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ per step in every direction, against $$(\kappa - 1)/(\kappa + 1)$$ for the best plain gradient descent. For $$\kappa = 100$$: $$0.818$$ against $$0.980$$. From these rates alone, reducing the error by $$10^6$$ takes about 69 steps instead of 691; an actual run from rest takes about 90, because the first steps are slower than the long-run rate. Momentum replaces $$\kappa$$ by $$\sqrt\kappa$$. (The optimal $$\beta$$ here is $$0.67$$; with noisy mini-batch gradients the theory is less clean, and $$0.9$$ is the standard default.)
+With them the error shrinks in the long run by a factor $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ per step in every direction, against $$(\kappa - 1)/(\kappa + 1)$$ for the best plain gradient descent.
+
+For $$\kappa = 100$$ the optimal $$\beta$$ is $$0.67$$. With noisy mini-batch gradients the theory is less clean, and $$0.9$$ is the standard default.
 
 ### Nesterov momentum
 
@@ -88,19 +105,24 @@ The cost of this rescaling: dividing by a per-coordinate magnitude is a crude di
 
 ## Adam
 
-Adam keeps both running averages, of the gradient (the first moment) and of its square (the second moment), for every parameter:
+Adam combines the two ideas. For every parameter it keeps two running averages:
+
+- $$m_t$$, the average of recent gradients (the first moment). It says which way the gradient has been pointing, as in momentum.
+- $$v_t$$, the average of recent squared gradients (the second moment). Its square root says how large the gradient usually is, as in RMSProp. This $$v$$ is not the velocity of the momentum section.
+
+In symbols,
 
 $$
 m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 ,
 $$
 
-corrects them for their start at zero,
+Both averages start at zero, so at first they are too small. Adam corrects this by dividing (explained [below](#why-bias-correction)):
 
 $$
 \hat m_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat v_t = \frac{v_t}{1 - \beta_2^t} ,
 $$
 
-and steps
+Then each parameter steps along its average gradient, divided by the usual size of its gradient:
 
 $$
 \theta_t = \theta_{t-1} - \eta\, \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} .
@@ -126,7 +148,16 @@ $$
 \frac{\hat m_t}{\sqrt{\hat v_t}} \approx \frac{\mathbb{E}[g]}{\sqrt{\mathbb{E}[g^2]}} .
 $$
 
-Since $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, this ratio has magnitude at most about 1, and it is near 1 only when the gradient is consistent across steps (mean large compared with the noise). When the gradient is mostly noise, the mean is small relative to the RMS and the step shrinks. So:
+Two examples show what this ratio does:
+
+| Gradients over four steps | $$\mathbb{E}[g]$$ | $$\mathbb{E}[g^2]$$ | Ratio |
+|---|---|---|---|
+| 1, 1, 1, 1 | 1 | 1 | 1 |
+| 3, −1, 3, −1 | 1 | 5 | 0.45 |
+
+Both have the same average gradient. The second keeps changing direction, so its parameter takes steps less than half as long.
+
+In general, $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, so this ratio has magnitude at most about 1, and it is near 1 only when the gradient is consistent across steps (mean large compared with the noise). When the gradient is mostly noise, the mean is small relative to the RMS and the step shrinks. So:
 
 - each parameter moves at most about $$\eta$$ per step, so $$\eta$$ is a step length in **parameter units**, not a multiplier of the gradient;
 - the update is **invariant to rescaling the loss**: multiply $$L$$ by 100 and $$m$$ grows 100-fold, $$\sqrt v$$ too, and the step is unchanged;
@@ -203,13 +234,17 @@ with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shr
 
 ## Muon
 
-Adam treats a weight matrix as a list of separate numbers, so it cannot fix a valley that is narrow along a diagonal direction (see [RMSProp](#rmsprop)). Matrix-preconditioned optimizers rescale the whole matrix at once. Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) and SOAP ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)) accumulate $$GG^\top$$ and $$G^\top G$$ over the steps, where $$G$$ is the gradient matrix: a matrix version of Adam's $$v$$. **Muon** ([Jordan et al., 2024](https://kellerjordan.github.io/posts/muon/)) keeps only the momentum, as a matrix $$M$$. It takes the SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, drops $$\Sigma$$, and steps
+Adam treats a weight matrix as a list of separate numbers, so it cannot fix a valley that is narrow along a diagonal direction (see [RMSProp](#rmsprop)). **Muon** ([Jordan et al., 2024](https://kellerjordan.github.io/posts/muon/)) rescales the whole matrix at once:
+
+1. Keep the momentum of the gradient, as a matrix $$M$$.
+2. Take its SVD, $$M = U \Sigma V^\top$$ ([[Singular Value Decomposition]]). $$U$$ and $$V$$ hold the directions in which $$M$$ acts, and the singular values in $$\Sigma$$ say how strongly it acts along each one.
+3. Drop $$\Sigma$$ and step:
 
 $$
 W_t = W_{t-1} - \eta\, U V^\top .
 $$
 
-The directions in $$U$$ and $$V$$ stay, and dropping $$\Sigma$$ sets every singular value to 1.
+Dropping $$\Sigma$$ sets every singular value to 1. The directions stay, and the step is equally strong along all of them.
 
 **By hand.** Tilt the bowl. Give every column $$w$$ of a $$2 \times 2$$ matrix $$W$$ the loss $$\tfrac12 w^\top A w$$ with
 
@@ -223,9 +258,13 @@ The curvature is 3 along $$(1, 1)/\sqrt2$$ and 1 along $$(1, -1)/\sqrt2$$, both 
 - Adam's first step is $$\eta$$ times the sign of each entry, here a matrix of ones. Its singular values are 2 and 0, so the shallow direction gets no step at all.
 - Muon's first step has $$UV^\top = I$$, so $$W_1 = (1 - \eta)\, I$$: from this start it heads straight for the minimum.
 
-An SVD at every step would be slow on a GPU, so Muon approximates $$UV^\top$$ using matrix products only, with the **Newton–Schulz iteration**. Scale $$M$$ so that its singular values are at most 1, then repeat $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Each pass keeps $$U$$ and $$V$$ and maps every singular value $$s$$ to $$\tfrac32 s - \tfrac12 s^3$$, which pushes it towards 1: 0.5 becomes 0.688, then 0.869, 0.975 and 0.999. Muon uses a tuned fifth-degree version and stops after about five passes, with singular values only roughly equal to 1. It stores one extra matrix per weight matrix, where Adam stores two.
+**Avoiding the SVD.** An SVD at every step would be slow on a GPU, so Muon approximates $$UV^\top$$ using matrix products only, with the **Newton–Schulz iteration**. Scale $$M$$ so that its singular values are at most 1, then repeat $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Each pass keeps $$U$$ and $$V$$ and maps every singular value $$s$$ to $$\tfrac32 s - \tfrac12 s^3$$, which pushes it towards 1: 0.5 becomes 0.688, then 0.869, 0.975 and 0.999. Muon uses a tuned fifth-degree version and stops after about five passes, with singular values only roughly equal to 1. It stores one extra matrix per weight matrix, where Adam stores two.
 
-Muon is meant for the weight matrices of hidden layers. Embeddings, the output layer, biases and normalization gains usually stay with AdamW, so one training run uses both. By the end of 2026, several of the largest open language models had been pretrained with Muon or a close variant: Kimi K2 and GLM-4.5 in 2025, GLM-5 and DeepSeek-V4 in 2026. Others stay with AdamW, for example Nemotron 3 Super (2026). How much Muon saves is less settled. The study that scaled it up, by adding AdamW-style weight decay and rescaling each update ([Liu et al., 2025](https://arxiv.org/abs/2502.16982)), reports about twice the compute efficiency of AdamW. A comparison that tuned every optimizer ([Wen et al., 2025](https://arxiv.org/abs/2509.02046)) finds a speedup of 1.4 times at 0.1 billion parameters and only 1.1 times at 1.2 billion.
+**Related optimizers.** Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) and SOAP ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)) also rescale the whole matrix. They accumulate $$GG^\top$$ and $$G^\top G$$ over the steps, where $$G$$ is the gradient matrix: a matrix version of Adam's $$v$$. Muon keeps only the momentum.
+
+**Where it is used.** Muon is meant for the weight matrices of hidden layers. Embeddings, the output layer, biases and normalization gains usually stay with AdamW, so one training run uses both. By the end of 2026, several of the largest open language models had been pretrained with Muon or a close variant: Kimi K2 and GLM-4.5 in 2025, GLM-5 and DeepSeek-V4 in 2026. Others stay with AdamW, for example Nemotron 3 Super (2026).
+
+**How much it saves** is less settled. The study that scaled it up, by adding AdamW-style weight decay and rescaling each update ([Liu et al., 2025](https://arxiv.org/abs/2502.16982)), reports about twice the compute efficiency of AdamW. A comparison that tuned every optimizer ([Wen et al., 2025](https://arxiv.org/abs/2509.02046)) finds a speedup of 1.4 times at 0.1 billion parameters and only 1.1 times at 1.2 billion.
 
 ## Adam in practice
 

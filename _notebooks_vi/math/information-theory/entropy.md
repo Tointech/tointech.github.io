@@ -84,14 +84,6 @@ $$
 
 Với $$K$$ kết quả, $$H(p) \le \log K$$, và dấu bằng chỉ xảy ra với phân phối đều $$u(x) = 1/K$$. Nếu không biết điều gì khiến một kết quả dễ xảy ra hơn các kết quả khác, bạn bất định đến mức tối đa.
 
-Chứng minh dùng KL divergence trong [[Cross-Entropy and KL Divergence]], đại lượng không bao giờ âm:
-
-$$
-0 \le \mathrm{KL}(p \,\Vert\, u) = \sum_x p(x) \log \frac{p(x)}{1/K} = \log K - H(p) .
-$$
-
-Vậy entropy của bất kỳ phân phối nào cũng thấp hơn $$\log K$$ đúng bằng KL divergence của nó so với phân phối đều.
-
 - **Xúc xắc cân đối:** $$H = \log_2 6 \approx 2.585$$ bit ($$= \ln 6 \approx 1.792$$ nat).
 - **Đầu ra của một bộ phân loại** $$(0.7, 0.2, 0.1)$$ có entropy $$\approx 0.80$$ nat ($$1.16$$ bit), so với mức tối đa $$\ln 3 \approx 1.10$$ nat cho 3 lớp: khá tự tin, nhưng chưa chắc chắn.
 
@@ -100,36 +92,67 @@ Vậy entropy của bất kỳ phân phối nào cũng thấp hơn $$\log K$$ đ
 <figcaption>Thử xem: các logit là log của đầu ra bộ phân loại ở trên, nên tại T = 1 các cột cho (0.7, 0.2, 0.1) với entropy khoảng 0.80 nat (1.16 bit). Tăng nhiệt độ (temperature) thì entropy tăng dần về mức tối đa ln 3 ≈ 1.10 nat (1.58 bit), tức phân phối đều; giảm về 0 thì entropy tụt về 0 vì một kết quả trở nên chắc chắn.</figcaption>
 </figure>
 
+**Vì sao không phân phối nào vượt được phân phối đều.** Phần này dùng KL divergence, được dạy trong bài tiếp theo, [[Cross-Entropy and KL Divergence]]. Nó đo một phân phối cách một phân phối khác bao xa: bằng 0 khi hai phân phối giống nhau và không bao giờ âm. Hãy đo xem $$p$$ cách phân phối đều $$u$$ bao xa, rồi tách log của tỉ số:
+
+$$
+0 \le \mathrm{KL}(p \,\Vert\, u) = \sum_x p(x) \log \frac{p(x)}{1/K} = \log K - H(p) .
+$$
+
+Vậy entropy của bất kỳ phân phối nào cũng thấp hơn $$\log K$$ đúng bằng KL divergence của nó so với phân phối đều. Với bộ phân loại ở trên, phần thiếu là $$1.10 - 0.80 = 0.30$$ nat.
+
 ## Entropy là độ dài của mã tốt nhất {#entropy-is-the-length-of-the-best-code}
 
 **Ba chữ cái, hai ký hiệu.** Bạn phải gửi một danh sách dài gồm các chữ A, B, C mà chỉ dùng số 0 và 1. A chiếm một nửa, B và C mỗi chữ một phần tư. Ba chữ có nên dùng từ mã dài bằng nhau không?
 
-Không: hãy dành từ mã ngắn cho chữ hay gặp. Với xác suất $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bit. Một mã đạt được mức này: A → `0`, B → `10`, C → `11`. Độ dài trung bình $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bit, và tính trung bình thì không mã nào làm tốt hơn được.
+Nếu các từ mã dài bằng nhau, mỗi chữ cần hai ký hiệu, chẳng hạn `00`, `01`, `10`. Như vậy tốn 2 bit cho mỗi chữ.
 
-Mỗi từ mã dài đúng bằng độ bất ngờ của chữ đó. **Độ bất ngờ và độ dài mã là cùng một con số**, và entropy là độ dài trung bình của bộ mã tốt nhất có thể.
+Dành từ mã ngắn cho chữ hay gặp thì rẻ hơn: A → `0`, B → `10`, C → `11`. Giờ một nửa số chữ tốn 1 bit và nửa còn lại tốn 2 bit:
 
-Cách hiểu "số câu hỏi có/không trung bình" thực ra là một định lý. Giả sử bạn phải gửi các kết quả của $$X$$ dưới dạng từ mã nhị phân, và không từ mã nào được là phần đầu của từ mã khác (nhờ vậy một chuỗi từ mã có thể giải mã mà không cần dấu phân cách). **Định lý mã hóa nguồn** (source coding theorem) của Shannon nói rằng:
+| Chữ | Xác suất | Độ bất ngờ (bit) | Từ mã | Độ dài |
+| --- | --- | --- | --- | --- |
+| A | 1/2 | 1 | `0` | 1 |
+| B | 1/4 | 2 | `10` | 2 |
+| C | 1/4 | 2 | `11` | 2 |
+
+Độ dài trung bình là $$0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bit. Mỗi từ mã dài đúng bằng độ bất ngờ của chữ đó, nên entropy cũng là chính tổng này: $$H = 1.5$$ bit. Tính trung bình thì không mã nào làm tốt hơn được.
+
+**Sao không dùng từ mã ngắn hơn nữa?** Với B → `1` và C → `01`, thông điệp `01` có thể là C, cũng có thể là A rồi đến B. Để tránh điều này, không từ mã nào được là phần đầu của từ mã khác. Khi đó một chuỗi từ mã có thể giải mã mà không cần dấu phân cách.
+
+Với các mã tuân theo quy tắc này, **định lý mã hóa nguồn** (source coding theorem) của Shannon nói rằng:
 
 - Không có mã nào như vậy có độ dài trung bình dưới $$H(p)$$ bit.
 - Bạn có thể đạt độ dài trung bình cách nó không quá 1 bit (ví dụ với mã Huffman); nếu mã hóa cả những khối dài gồm nhiều kết quả cùng lúc thì số bit trên mỗi ký hiệu tiến sát tùy ý tới mức đó.
 
-Từ mã lý tưởng cho $$x$$ có độ dài $$-\log_2 p(x)$$: kết quả hay gặp được mã ngắn, kết quả hiếm được mã dài (như ví dụ ở trên). Nếu thiết kế mã theo một phân phối *sai* $$q$$ thì mỗi kết quả tốn $$-\log_2 q(x)$$ bit; trung bình của nó là cross-entropy, và phần tốn thêm chính là KL divergence ([[Cross-Entropy and KL Divergence]]). Đây cũng là lý do một mô hình ngôn ngữ tốt cũng là một bộ nén tốt: loss của nó tính bằng bit trên mỗi token chính là độ dài của mã mà nó sẽ gán cho văn bản.
+Vậy entropy là độ dài trung bình của bộ mã tốt nhất có thể. Đây cũng là ý nghĩa của cách hiểu "số câu hỏi có/không trung bình": mỗi số 0 hoặc 1 trong từ mã trả lời một câu hỏi.
+
+Từ mã lý tưởng cho $$x$$ có độ dài $$-\log_2 p(x)$$: kết quả hay gặp được mã ngắn, kết quả hiếm được mã dài.
+
+**Bộ mã thiết kế cho phân phối sai.** Nếu bạn thiết kế mã theo một phân phối *sai* $$q$$ thì kết quả $$x$$ lại tốn $$-\log_2 q(x)$$ bit. Trung bình của chi phí đó là cross-entropy, và phần tốn thêm là KL divergence; cả hai là chủ đề của bài [[Cross-Entropy and KL Divergence]]. Đây cũng là lý do một mô hình ngôn ngữ tốt cũng là một bộ nén tốt: loss của nó tính bằng bit trên mỗi token chính là độ dài của mã mà nó sẽ gán cho văn bản.
 
 ## Entropy đồng thời và entropy có điều kiện {#joint-and-conditional-entropy}
 
-Với hai biến, **entropy đồng thời** (joint entropy) $$H(X, Y)$$ đơn giản là entropy của cặp biến. **Entropy có điều kiện** (conditional entropy) là độ bất định còn lại trong $$Y$$ khi bạn đã biết $$X$$, lấy trung bình theo các giá trị của $$X$$:
+**Một trò chơi nhỏ.** Tung một đồng xu cân đối và gọi kết quả là $$X$$. Nếu ra ngửa, tung đồng xu cân đối thứ hai và lấy $$Y$$ là kết quả của nó. Nếu ra sấp, bỏ qua lần tung thứ hai và cho $$Y$$ là ngửa. Bạn được cho biết $$X$$. Bạn còn bất định bao nhiêu về $$Y$$?
+
+- Nếu $$X$$ là ngửa, $$Y$$ là một đồng xu cân đối: 1 bit.
+- Nếu $$X$$ là sấp, $$Y$$ đã chắc chắn: 0 bit.
+
+Mỗi trường hợp xảy ra một nửa số lần, nên trung bình còn lại $$0.5 \cdot 1 + 0.5 \cdot 0 = 0.5$$ bit. Trung bình này là **entropy có điều kiện** (conditional entropy): độ bất định còn lại trong $$Y$$ khi bạn đã biết $$X$$, lấy trung bình theo các giá trị của $$X$$:
 
 $$
 H(Y \mid X) = \sum_x p(x)\, H(Y \mid X = x) = \mathbb{E}\big[-\log p(Y \mid X)\big] .
 $$
 
-Quy tắc nhân $$p(x, y) = p(x)\, p(y \mid x)$$ trong [[Random Variables and Distributions]] trở thành một tổng khi đặt trong log: $$-\log p(x, y) = -\log p(x) - \log p(y \mid x)$$. Lấy kỳ vọng ta được **quy tắc chuỗi cho entropy** (chain rule):
+**Entropy đồng thời** (joint entropy) $$H(X, Y)$$ đơn giản là entropy của cặp biến. Trong trò chơi, cặp này có ba kết quả có thể xảy ra, với xác suất $$(\tfrac14, \tfrac14, \tfrac12)$$, nên $$H(X, Y) = 1.5$$ bit. Đó là 1 bit của đồng xu thứ nhất cộng với 0.5 bit còn lại trong $$Y$$. Điều này luôn đúng, và được gọi là **quy tắc chuỗi cho entropy** (chain rule):
 
 $$
 H(X, Y) = H(X) + H(Y \mid X) .
 $$
 
-"Độ bất định của cả hai = độ bất định của biến thứ nhất + phần còn lại của biến thứ hai." Tính trung bình, biết $$X$$ không bao giờ làm tăng độ bất định về $$Y$$: $$H(Y \mid X) \le H(Y)$$, và dấu bằng chỉ xảy ra khi chúng độc lập. Khoảng chênh $$H(Y) - H(Y \mid X)$$ là **độ lợi thông tin** (information gain); [[Decision Trees and Ensembles|decision tree]] chọn cách tách nút sao cho nó lớn nhất, và bài [[Mutual Information]] nghiên cứu riêng đại lượng này.
+"Độ bất định của cả hai = độ bất định của biến thứ nhất + phần còn lại của biến thứ hai." Lý do là quy tắc nhân $$p(x, y) = p(x)\, p(y \mid x)$$ trong [[Random Variables and Distributions]]. Khi đặt trong log, nó trở thành một tổng, $$-\log p(x, y) = -\log p(x) - \log p(y \mid x)$$, và lấy kỳ vọng hai vế ta được quy tắc chuỗi.
+
+Tính trung bình, biết $$X$$ không bao giờ làm tăng độ bất định về $$Y$$: $$H(Y \mid X) \le H(Y)$$, và dấu bằng chỉ xảy ra khi chúng độc lập. Trong trò chơi, $$Y$$ là ngửa với xác suất $$0.75$$, nên $$H(Y) \approx 0.811$$ bit khi bạn chưa biết $$X$$, và còn $$0.5$$ khi đã biết.
+
+Khoảng chênh $$H(Y) - H(Y \mid X)$$, ở đây là $$0.311$$ bit, là **độ lợi thông tin** (information gain). [[Decision Trees and Ensembles|Decision tree]] chọn cách tách nút sao cho nó lớn nhất, và bài [[Mutual Information]] nghiên cứu riêng đại lượng này.
 
 Chẳng hạn, nhìn xem người ta có mang ô hay không đã xóa đi khoảng 40% độ bất định về thời tiết.
 

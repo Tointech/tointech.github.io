@@ -18,6 +18,11 @@ Hàm mất mát (loss function) là một quy tắc tính phạt. Loss bình ph�
 
 Một loss $$\ell(\hat{y}, y)$$ so sánh một dự đoán với giá trị đích của nó; huấn luyện là cực tiểu hóa trung bình của loss trên dữ liệu (rủi ro thực nghiệm). Với bài toán hồi quy, ta gọi **phần dư (residual)** là $$r = \hat{y} - y$$.
 
+Bảng dưới đây liệt kê các loss thông dụng. Hai cột trong bảng dùng những ý sẽ được giải thích sau:
+
+- **Gradient.** Ở hai hàng cuối, gradient được tính theo **logit**, tức điểm số thô mà bộ phân loại biến thành xác suất ([[Logistic Regression]]). Với $$K$$ lớp thì mỗi lớp có một logit, và $$\text{onehot}(y)$$ là một dãy số có 1 ở lớp đúng và 0 ở các lớp khác.
+- **Mô hình nhiễu.** Cột này được giải thích ở mục [Mỗi loss là một negative log-likelihood](#each-loss-is-a-negative-log-likelihood).
+
 | Loss | Công thức | Gradient | Mô hình nhiễu được giả định (MLE) |
 |---|---|---|---|
 | Bình phương (L2), MSE | $$r^2$$ | $$2r$$ | Gauss |
@@ -92,7 +97,22 @@ Chỉ riêng phần dư bằng 2 đã chiếm $$4 / 5.25 = 76\%$$ MSE, nhưng ch
 
 ## Một lỗi sai tự tin, tính bằng số {#one-confident-mistake-by-the-numbers}
 
-Một bộ phân loại gán xác suất cho lớp đúng là $$p = 0.9, 0.6, 0.1$$ trên ba ví dụ. Cross-entropy của từng ví dụ: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; trung bình $$0.973$$. Sai số bình phương trên cùng các xác suất đó, $$(1-p)^2$$, cho $$0.01, 0.16, 0.81$$. Lỗi sai tự tin bị phạt 2.3 theo cross-entropy nhưng chưa tới 1 theo sai số bình phương. Gradient theo logit cũng nói lên điều tương tự: với ví dụ thứ ba, cross-entropy cho $$p - 1 = -0.9$$, còn sai số bình phương trên $$p = \sigma(z)$$ cho $$2(p - 1)\,p(1 - p) = -0.162$$, vì nó bị nhân với độ dốc $$p(1 - p)$$ của hàm sigmoid (xem cách tính trong bài [[Logistic Regression]]). Cross-entropy học nhiều nhất từ những lỗi tệ nhất của nó. Sai số bình phương trên xác suất thì ngược lại: khi $$p$$ xuống dưới 1/3, lỗi càng tự tin nó càng học được ít, vì thừa số $$p(1 - p)$$ tiến về 0 khi $$p \to 0$$. Đó là lý do các bộ phân loại được huấn luyện bằng cross-entropy.
+Một bộ phân loại gán xác suất cho lớp đúng là $$p = 0.9, 0.6, 0.1$$ trên ba ví dụ. Ví dụ thứ ba là một lỗi sai tự tin. Mỗi ví dụ bị phạt như sau:
+
+| $$p$$ | Cross-entropy, $$-\log p$$ | Sai số bình phương, $$(1-p)^2$$ |
+|---|---|---|
+| 0.9 | 0.105 | 0.01 |
+| 0.6 | 0.511 | 0.16 |
+| 0.1 | 2.303 | 0.81 |
+
+Cross-entropy trung bình là $$0.973$$. Lỗi sai tự tin bị phạt 2.3 theo cross-entropy nhưng chưa tới 1 theo sai số bình phương.
+
+Huấn luyện đi theo gradient, nên hãy so sánh cả gradient. Trước hết bộ phân loại tính một logit $$z$$. Sau đó hàm sigmoid biến nó thành xác suất, $$p = \sigma(z)$$, và độ dốc của hàm sigmoid là $$p(1 - p)$$ (xem cách tính trong bài [[Logistic Regression]]). Với ví dụ thứ ba, gradient theo $$z$$ là:
+
+- **Cross-entropy:** $$p - 1 = -0.9$$.
+- **Sai số bình phương:** $$2(p - 1)\,p(1 - p) = -0.162$$. Ở đây có thêm một thừa số là độ dốc của hàm sigmoid.
+
+Thừa số đó tiến về 0 khi $$p \to 0$$. Vì vậy khi $$p$$ xuống dưới 1/3, lỗi càng tự tin thì sai số bình phương càng học được ít từ nó. Cross-entropy thì học nhiều nhất từ những lỗi tệ nhất của nó. Đó là lý do các bộ phân loại được huấn luyện bằng cross-entropy.
 
 ## Mỗi loss là một negative log-likelihood {#each-loss-is-a-negative-log-likelihood}
 
@@ -152,15 +172,30 @@ Hình 2 cho thấy cả hai hành vi trên dữ liệu thật: vài giá trị �
 
 Các loss ở trên trả về một con số cho mỗi đầu vào. Có hai loss thông dụng còn cho biết con số đó có thể lệch bao xa.
 
-**Quantile loss** (loss phân vị, còn gọi là pinball loss) phạt hai hướng sai khác nhau. Với một mức $$q$$ chọn trước giữa 0 và 1,
+**Quantile loss** (loss phân vị, còn gọi là pinball loss) dành cho trường hợp hai hướng sai bị phạt khác nhau.
+
+*Ví dụ.* Một tiệm bánh mất 3 € cho mỗi ổ bánh đáng lẽ bán được mà không có, và 1 € cho mỗi ổ bị ế. Trong năm ngày vừa qua, tiệm có thể bán được $$8, 10, 12, 14, 30$$ ổ. Mỗi ngày tiệm nên làm bao nhiêu ổ?
+
+| Số ổ làm ra | Tổng thiệt hại trong năm ngày |
+|---|---|
+| 10 | $$2 + 0 + 6 + 12 + 60 = 80$$ € |
+| 12 (trung vị) | $$4 + 2 + 0 + 6 + 54 = 66$$ € |
+| 14 | $$6 + 4 + 2 + 0 + 48 = 60$$ € |
+| 30 | $$22 + 20 + 18 + 16 + 0 = 76$$ € |
+
+Làm 14 ổ là rẻ nhất trong mọi lựa chọn. Thiếu một ổ thiệt hại gấp ba lần ế một ổ, nên làm nhiều hơn trung vị thì có lợi.
+
+Loss tổng quát có một mức $$q$$ nằm giữa 0 và 1. Dự đoán quá thấp bị phạt $$q$$ cho mỗi đơn vị, còn dự đoán quá cao bị phạt $$1 - q$$:
 
 $$
 \ell_q(\hat y, y) = \begin{cases} q\,(y - \hat y) & y \ge \hat y \\ (1 - q)\,(\hat y - y) & y < \hat y \end{cases}
 $$
 
-Khi $$q = 0.5$$, nó bằng một nửa loss trị tuyệt đối, nên cho ra trung vị. Với các giá trị khác, lặp lại lập luận về độ dốc ở trên: tổng độ dốc bằng $$(1 - q)$$ nhân số giá trị đích nằm dưới $$\hat y$$, trừ $$q$$ nhân số nằm trên, và nó cân bằng khi một tỉ lệ $$q$$ số giá trị đích nằm bên dưới. Điểm cực tiểu là **phân vị mức $$q$$**.
+Với tiệm bánh, $$q = 3/(3 + 1) = 0.75$$ (thiệt hại của tiệm bằng loss này nhân 4).
 
-*Ví dụ.* Một tiệm bánh mất 3 € cho mỗi ổ bánh đáng lẽ bán được mà không có, và 1 € cho mỗi ổ bị ế. Đó chính là quantile loss với $$q = 3/(3 + 1) = 0.75$$, nhân 4. Trong năm ngày vừa qua, tiệm có thể bán được $$8, 10, 12, 14, 30$$ ổ. Nếu làm theo trung vị, 12 ổ, tổng thiệt hại là $$4 + 2 + 0 + 6 + 54 = 66$$ €; làm theo phân vị 0.75, 14 ổ, thì mất $$6 + 4 + 2 + 0 + 48 = 60$$ €, thấp nhất trong mọi lựa chọn. Chính các chi phí chọn ra $$q$$, không cần chạy thử để tinh chỉnh. Huấn luyện một đầu ra ở $$q = 0.05$$ và một đầu ra ở $$q = 0.95$$ sẽ cho một khoảng 90% trên danh nghĩa mà không cần giả định gì về hình dạng của nhiễu; hãy kiểm tra độ phủ thật của nó trên dữ liệu giữ lại, hoặc hiệu chỉnh bằng conformal prediction ([[Calibration and Uncertainty]]).
+Dự đoán tốt nhất là **phân vị mức $$q$$**, tức giá trị có một tỉ lệ $$q$$ số giá trị đích nằm dưới nó. Để thấy vì sao, hãy lặp lại lập luận về độ dốc ở trên. Tổng độ dốc bằng $$(1 - q)$$ nhân số giá trị đích nằm dưới $$\hat y$$, trừ $$q$$ nhân số nằm trên, và nó cân bằng khi một tỉ lệ $$q$$ số giá trị đích nằm bên dưới. Khi $$q = 0.5$$, loss này bằng một nửa loss trị tuyệt đối, và phân vị chính là trung vị.
+
+Vậy chính các chi phí chọn ra $$q$$, không cần chạy thử để tinh chỉnh. Huấn luyện một đầu ra ở $$q = 0.05$$ và một đầu ra ở $$q = 0.95$$ sẽ cho một khoảng 90% trên danh nghĩa mà không cần giả định gì về hình dạng của nhiễu; hãy kiểm tra độ phủ thật của nó trên dữ liệu giữ lại, hoặc hiệu chỉnh bằng conformal prediction ([[Calibration and Uncertainty]]).
 
 **Hợp lý Gauss với phương sai được học.** Phép suy ra loss bình phương ở trên giả định một $$\sigma$$ cố định. Nếu nhiễu thay đổi theo đầu vào (nhiễu **heteroscedastic**, tức phương sai không đều: chuyến đi 5 phút dễ đoán giờ hơn chuyến đi 5 tiếng), hãy để mạng xuất ra cả $$\mu(x)$$ lẫn $$\sigma(x)^2$$, và giữ lại các số hạng ta đã bỏ:
 

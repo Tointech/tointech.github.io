@@ -143,7 +143,18 @@ $$
 
 In the figure at the top this is the distance from the current square to the square with aligned rows, the one where the umbrella says nothing.
 
-**Derivation.** Start from $$H(X) - H(X \mid Y)$$ and write both as expectations over the joint distribution:
+**The umbrella table, cell by cell.** Under independence the cells would be $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ and $$0.70 \cdot 0.69 = 0.483$$. The KL terms $$p \log_2(p / p_{\text{indep}})$$ are:
+
+| cell | p | if independent | contribution (bits) |
+|---|---|---|---|
+| rain, umbrella | 0.24 | 0.093 | +0.328 |
+| rain, no umbrella | 0.06 | 0.207 | −0.107 |
+| dry, umbrella | 0.07 | 0.217 | −0.114 |
+| dry, no umbrella | 0.63 | 0.483 | +0.241 |
+
+They sum to $$0.348$$ bits. This is the same number as before. The two "agreeing" cells are more common than independence predicts, so their terms are positive. The two "disagreeing" cells are less common, so their terms are negative.
+
+**Derivation.** The two definitions always agree. Start from $$H(X) - H(X \mid Y)$$ and write both as expectations over the joint distribution:
 
 $$
 H(X) - H(X \mid Y) = \mathbb{E}\big[-\log p(X)\big] - \mathbb{E}\big[-\log p(X \mid Y)\big] = \mathbb{E}\left[\log \frac{p(X \mid Y)}{p(X)}\right] .
@@ -159,18 +170,7 @@ Three facts follow at once from properties of [[KL Divergence]].
 
 - $$I(X; Y) \ge 0$$, because KL is never negative. Equivalently, $$H(X \mid Y) \le H(X)$$: conditioning never increases uncertainty *on average*. (A particular observation can: seeing an umbrella on a dry-looking day might make you less sure.)
 - $$I(X; Y) = 0$$ exactly when $$p(x, y) = p(x)\, p(y)$$ everywhere, i.e. when $$X$$ and $$Y$$ are independent. This is the property correlation lacks.
-- The log ratio $$\log \frac{p(x, y)}{p(x) p(y)}$$ for one pair of values is the **pointwise mutual information** (PMI). It can be negative; only its average is guaranteed nonnegative.
-
-**The umbrella table, cell by cell.** Under independence the cells would be $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ and $$0.70 \cdot 0.69 = 0.483$$. The KL terms $$p \log_2(p / p_{\text{indep}})$$ are:
-
-| cell | p | if independent | contribution (bits) |
-|---|---|---|---|
-| rain, umbrella | 0.24 | 0.093 | +0.328 |
-| rain, no umbrella | 0.06 | 0.207 | −0.107 |
-| dry, umbrella | 0.07 | 0.217 | −0.114 |
-| dry, no umbrella | 0.63 | 0.483 | +0.241 |
-
-They sum to $$0.348$$ bits. The two "agreeing" cells are more common than independence predicts (positive PMI), the two "disagreeing" ones less common.
+- The log ratio $$\log \frac{p(x, y)}{p(x) p(y)}$$ for one pair of values is the **pointwise mutual information** (PMI). It can be negative, as it is for the two "disagreeing" cells of the table; only its average is guaranteed nonnegative.
 
 ## Properties worth knowing
 
@@ -187,15 +187,30 @@ which is $$0$$ at $$\rho = 0$$ and grows without bound as $$\lvert\rho\rvert \to
 
 ### Conditional mutual information and the chain rule
 
-How much does $$Y$$ add once you already know $$Z$$? That is the **conditional mutual information**, $$I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z)$$. Information then adds up in steps, whichever variable you look at first:
+How much does $$Y$$ tell you about $$X$$ once you already know $$Z$$? That is the **conditional mutual information**. It is the same difference as before, with $$Z$$ known in both terms:
+
+$$
+I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z) .
+$$
+
+Knowing $$Z$$ can lower the information or raise it:
+
+- **Lower.** Two people carry umbrellas only because of the rain. Seeing one umbrella tells you something about the other. Once you know the weather, it tells you nothing more.
+- **Higher.** Let $$X$$ and $$Y$$ be two fair coin flips, and let $$Z$$ say whether they differ. On its own, $$Y$$ tells you nothing about $$X$$, so $$I(X; Y) = 0$$. Now suppose you know that they differ. You are still unsure about $$X$$, so $$H(X \mid Z) = 1$$ bit. But if you then see that $$Y$$ is heads, $$X$$ must be tails, so $$H(X \mid Y, Z) = 0$$. Therefore $$I(X; Y \mid Z) = 1$$ bit.
+
+The second case is a warning for feature selection: scoring features one at a time can miss a pair that is decisive together.
+
+**The chain rule.** What $$Y$$ and $$Z$$ tell you together is what the first one tells you, plus what the second one adds. You may look at either of them first:
 
 $$
 I(X; Y, Z) = I(X; Z) + I(X; Y \mid Z) = I(X; Y) + I(X; Z \mid Y) .
 $$
 
-Conditioning can lower the information or raise it. If two people carry umbrellas only because of the rain, each umbrella is informative about the other, but not once you know the weather. In the other direction, let $$X$$ and $$Y$$ be fair coin flips and $$Z$$ say whether they differ. Then $$I(X; Y) = 0$$ but $$I(X; Y \mid Z) = 1$$ bit. So scoring features one at a time can miss a pair that is decisive together.
+**Why processing cannot add information.** The chain rule also proves the data processing inequality from the list above:
 
-The chain rule also proves the data processing inequality. If $$Z$$ is computed from $$Y$$ alone, then $$I(X; Z \mid Y) = 0$$, and the two expansions above give $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
+1. If $$Z$$ is computed from $$Y$$ alone, then once you know $$Y$$, $$Z$$ has nothing to add: $$I(X; Z \mid Y) = 0$$.
+2. The two expansions above then give $$I(X; Y) = I(X; Z) + I(X; Y \mid Z)$$.
+3. The last term is never negative, so $$I(X; Y) \ge I(X; Z)$$.
 
 ## Information gain in decision trees
 
@@ -215,19 +230,36 @@ One known bias: a feature with many distinct values (an ID number) can split the
 
 Estimating mutual information between high-dimensional variables, two views of an image or an image and its caption, from samples is hard: you would need their densities. [[Contrastive Learning]] sidesteps this with a classification task whose loss bounds the mutual information.
 
-Draw a pair $$(x, y)$$ from the joint distribution (two views of the same image) and $$N - 1$$ other $$y_j$$ from the marginal (views of other images). A critic $$f(x, y)$$, in practice $$\exp(\text{similarity}/\tau)$$ of two embeddings, scores each candidate, and the loss is the cross-entropy of picking the true partner among the $$N$$:
+**The task.** Find the true partner of $$x$$ among $$N$$ candidates.
+
+1. Draw a pair $$(x, y)$$ from the joint distribution, for example two views of the same image. Here $$y$$ is the true partner of $$x$$.
+2. Draw $$N - 1$$ other candidates $$y_j$$ from the marginal $$p(y)$$, that is, without looking at $$x$$: views of other images.
+3. Give every candidate a positive score $$f(x, y)$$. The scoring function $$f$$ is called a **critic**. In practice a network turns each input into a vector, its embedding, and the score is $$\exp(\text{similarity}/\tau)$$ of the two embeddings, where $$\tau$$ is a positive constant called the temperature.
+4. Divide each score by the sum of all $$N$$ scores. This gives a probability for each candidate.
+
+The loss is the cross-entropy of picking the true partner:
 
 $$
 \mathcal{L}_{\text{InfoNCE}} = -\,\mathbb{E}\left[\log \frac{f(x, y)}{f(x, y) + \sum_{j=1}^{N-1} f(x, y_j)}\right] .
 $$
 
-The result, due to van den Oord et al. (the CPC paper), is
+**A small example.** Take $$N = 4$$ candidates. The critic gives the true partner a score of 6, and the others 1, 0.5 and 0.5. The scores sum to 8, so the true partner gets probability $$6/8 = 0.75$$ and the loss is $$-\ln 0.75 \approx 0.29$$ nats. A critic that only guesses gives each candidate probability $$1/4$$, and its loss is $$\ln 4 \approx 1.39$$ nats.
+
+**The bound.** Guessing costs $$\log N$$. How far the loss falls below that tells you something about the mutual information. The result, due to van den Oord et al. (the CPC paper), is
 
 $$
 I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
 $$
 
-**Why it holds, intuitively.** The best critic for this task is proportional to the density ratio $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, the exponentiated PMI: it should score a candidate by how much more likely it is under the pairing than by chance. With that critic, if the true partner's ratio is large (strongly dependent variables), the loss is small; if the variables are independent, every ratio is exactly 1, no candidate stands out, and the loss sits at chance level, $$\log N$$. The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; Poole et al. (2019) showed it is not needed. The proof below holds for any critic.)
+If 0.29 were the average loss over many such draws, the mutual information would be at least $$1.39 - 0.29 = 1.10$$ nats.
+
+**Why it holds, intuitively.**
+
+1. A good critic should score a candidate by how much more likely it is as the partner of $$x$$ than by chance. The best critic is proportional to exactly this ratio, $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, which is the exponentiated PMI. In the umbrella table, seeing an umbrella gives rain the ratio $$0.24/0.093 \approx 2.58$$ and dry weather the ratio $$0.07/0.217 \approx 0.32$$.
+2. If the variables are independent, every ratio is exactly 1. No candidate stands out, the loss is $$\log N$$, and the bound says only that $$I(X; Y) \ge 0$$.
+3. If the variables depend strongly on each other, the true partner's ratio is large and the loss is small.
+
+The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; Poole et al. (2019) showed it is not needed. The proof below holds for any critic.)
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof for any critic</summary>

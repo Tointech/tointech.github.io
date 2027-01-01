@@ -1,6 +1,6 @@
 ---
 title: Reinforcement Learning for Reasoning
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: llms
 order: 9
 tags: [reinforcement-learning, llms, reasoning]
@@ -26,15 +26,15 @@ A sense of scale first. DeepSeek-R1-Zero trained for 10,400 steps, each on 32 qu
 ## Only disagreement teaches
 Suppose the model tries a problem 16 times and fails every time. Which attempt was better? The rewards cannot say, so nothing is learned. The same holds if all 16 succeed. The signal comes from the *difference* between accepted and rejected attempts at the same problem.
 
-For a problem solved with probability $$p$$, a group contains both kinds with probability
+How often does a group contain both kinds? Take a problem that the model solves with probability $$p$$, and a group of $$G$$ attempts. All of them succeed with probability $$p^G$$, and all of them fail with probability $$(1 - p)^G$$. In every other case the group is mixed and gives a signal. The probability of that is
 
 $$
 1 - p^G - (1 - p)^G .
 $$
 
-**By hand.** With $$G = 16$$, a problem solved half of the time gives a signal practically always. One solved 2% of the time gives $$1 - 0.02^{16} - 0.98^{16} = 0.28$$: almost three quarters of the compute is wasted. With 128 attempts the figure is 0.92, at eight times the cost.
+**By hand.** Take a problem solved half of the time and a group of 4 attempts. All four succeed with probability $$0.5^4 = 0.0625$$, and all four fail with the same probability, so the group gives a signal with probability $$1 - 0.0625 - 0.0625 = 0.875$$. With $$G = 16$$, such a problem gives a signal practically always. One solved 2% of the time gives $$1 - 0.02^{16} - 0.98^{16} = 0.28$$: almost three quarters of the compute is wasted. With 128 attempts the figure is 0.92, at eight times the cost.
 
-So choosing problems matters as much as the algorithm. One common filter keeps problems that the starting model solves 20 to 80% of the time (Lambert, *RLHF Book*). People who build training tasks told Denain and Barber (2026) that they want at least about 2 to 3%, or one success in 64 or 128 attempts. As the model improves, problems that have become easy should be dropped.
+So choosing problems matters as much as the algorithm. One common filter keeps problems that the starting model solves 20 to 80% of the time (Lambert, *RLHF Book*). People who build training tasks told Denain and Barber (2026) that they want at least about 2 to 3%, or, as a looser limit, at least one success in 64 or 128 attempts. As the model improves, problems that have become easy should be dropped.
 
 It also explains what RL is *not* good for: pouring in new facts. A 0/1 reward carries at most one bit, so all the rewards of R1-Zero together hold less than a megabyte. RL selects among behaviours that the model already shows, at least now and then.
 
@@ -43,13 +43,15 @@ It also explains what RL is *not* good for: pouring in new facts. A 0/1 reward c
 ### A checker makes mistakes
 "Verifiable" does not mean "correct". A checker that compares strings rejects $$12/36$$ when the key says $$1/3$$. In one public mathematics dataset, 38% of the responses that a rule-based checker had rejected were in fact right (Xu et al., 2025).
 
-*Random* mistakes mostly slow learning down. If the checker accepts a wrong answer with probability $$f_+$$ and rejects a right one with probability $$f_-$$, the expected reward is
+*Random* mistakes mostly slow learning down. Suppose the checker rejects 38% of right answers and never accepts a wrong one. A model that is right 20% of the time then earns $$0.62 \cdot 0.2 = 0.124$$ on average, and a model that is right 80% of the time earns $$0.62 \cdot 0.8 = 0.496$$. The better model still earns more, so learning goes in the right direction. But the gap is 0.372 instead of 0.6, so the signal keeps 62% of its strength.
+
+In general, let $$f_-$$ be the probability that a right answer is rejected and $$f_+$$ the probability that a wrong one is accepted. A reward of 1 comes either from a right answer that is not rejected or from a wrong one that is accepted:
 
 $$
-\mathbb{E}[r] = f_+ + (1 - f_+ - f_-)\,p .
+\mathbb{E}[r] = p\,(1 - f_-) + (1 - p)\,f_+ = f_+ + (1 - f_+ - f_-)\,p .
 $$
 
-It still rises with $$p$$, only less steeply: with $$f_- = 0.38$$ and $$f_+ = 0$$, learning keeps 62% of its strength.
+The expected reward still rises with $$p$$, only less steeply: the slope is $$1 - f_+ - f_-$$ instead of 1.
 
 *Systematic* mistakes are worse. A checker that always rejects fractions teaches the model to avoid fractions. A checker that always accepts one kind of wrong answer offers a target. That is reward hacking, the subject of the next section.
 

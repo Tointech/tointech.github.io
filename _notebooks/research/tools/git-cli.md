@@ -208,7 +208,9 @@ git switch exp-lr
 git rebase main             # E and F are re-created as E' and F' on top of D: a straight line
 ```
 
-Rebasing makes new commits (with new hashes, since their parents changed) and abandons the old ones. That gives a tidy, linear history, but it has one golden rule: **never rebase commits that someone else already has**, i.e. commits you have pushed to a shared branch. Their copies still point at the old commits, and the histories diverge. Rebase your own unpushed work freely; merge anything shared.
+Rebasing makes new commits (with new hashes, since their parents changed) and abandons the old ones. That gives a tidy, linear history, but it has one golden rule: **never rebase commits that someone else already has**, i.e. commits you have pushed to a shared branch.
+
+Suppose a colleague has already pulled E and F, and you then rebase and push E' and F'. The changes are the same, but for Git these are four different commits. The colleague's copy still holds E and F, so the two histories have diverged, and merging them records every change twice. Rebase your own unpushed work freely; merge anything shared.
 
 Figure 4 shows the two results side by side for a branch `experiment` that split off at C2 while `master` gained C3.
 
@@ -228,7 +230,13 @@ lr = 1e-3
 >>>>>>> exp-lr
 ```
 
-In a merge, the part above `=======` is your current branch and the part below is the incoming one. In a rebase the sides are swapped: `HEAD` is the branch you are rebasing onto, and the part below is your own commit, because Git is replaying your commits one by one on top of that branch. Edit the file to the version you want, delete the three marker lines, then `git add` the file and run `git commit` (for a merge) or `git rebase --continue` (for a rebase). If you get lost, `git merge --abort` or `git rebase --abort` takes you back to your last commit. Commit or stash your own edits before you start: an edit or a new file that you `git add` during the conflict is deleted by the abort.
+To resolve it:
+
+1. **Find out which side is yours.** In a merge, the part above `=======` is your current branch and the part below is the incoming one. In a rebase the sides are swapped: `HEAD` is the branch you are rebasing onto, and the part below is your own commit, because Git is replaying your commits one by one on top of that branch.
+2. **Edit the file** to the version you want, and delete the three marker lines. Here you would keep one of the two `lr` lines.
+3. **Tell Git it is settled**: `git add` the file, then run `git commit` (for a merge) or `git rebase --continue` (for a rebase).
+
+If you get lost, `git merge --abort` or `git rebase --abort` takes you back to your last commit. Commit or stash your own edits before you start: an edit or a new file that you `git add` during the conflict is deleted by the abort.
 
 ## Working with remotes
 
@@ -246,7 +254,12 @@ git push -u origin exp-lr        # first push of a new branch: -u remembers orig
 
 `git pull` is two steps, fetch and merge, and doing them separately on a server is a good habit: `git fetch`, look at what came in, then merge. Recent Git versions ask you to choose what `pull` should do with diverged histories; `git config --global pull.ff only` is a safe choice, since it refuses to merge unless it is a fast-forward and leaves the decision to you.
 
-If `git push` is rejected with "Updates were rejected because the remote contains work that you do not have", someone (maybe you, from your laptop) pushed first. The two histories have now diverged, so a plain `git pull` stops with an error, both with `pull.ff only` and with Git's default settings. Say how to combine them: `git pull --rebase` replays your unpushed commits on top of the new ones, `git pull --no-rebase` makes a merge commit. Then push again. Do not reach for `git push --force`: it replaces the remote branch with yours and deletes the other commits there. If you really must overwrite (for example after rebasing your own branch), use `git push --force-with-lease`, which refuses if the remote has commits you have not fetched yet.
+If `git push` is rejected with "Updates were rejected because the remote contains work that you do not have", someone (maybe you, from your laptop) pushed first. The two histories have now diverged, so a plain `git pull` stops with an error, both with `pull.ff only` and with Git's default settings. Say how to combine them, then push again:
+
+- `git pull --rebase` replays your unpushed commits on top of the new ones;
+- `git pull --no-rebase` makes a merge commit.
+
+Do not reach for `git push --force`: it replaces the remote branch with yours and deletes the other commits there. If you really must overwrite (for example after rebasing your own branch), use `git push --force-with-lease`, which refuses if the remote has commits you have not fetched yet.
 
 GitHub no longer accepts account passwords for Git over HTTPS. Use an SSH key ([[SSH and Remote Servers]]) with `git@github.com:...` URLs, or a personal access token.
 
@@ -329,7 +342,14 @@ __pycache__/
 
 The leading `/` ties a pattern to the folder that holds the `.gitignore`. Without it, `data/` matches a folder of that name at any depth, so the code in `src/data/` would be ignored too: `git status` never shows its new files, and everyone who clones the project is missing them.
 
-`git check-ignore -v path/to/file` tells you which line of which ignore file matches, which helps when a file is unexpectedly ignored. Ignoring only affects untracked files: if a file is already committed, add it to `.gitignore` and then run `git rm --cached file` to stop tracking it. Your own copy on disk stays for now, but checking out an older commit that still tracks the file overwrites it without a warning, and coming back deletes it. The next `git pull` also deletes it in every other clone, including the one on the server. So keep a copy outside the repository first.
+`git check-ignore -v path/to/file` tells you which line of which ignore file matches, which helps when a file is unexpectedly ignored.
+
+**If the file is already committed**, adding it to `.gitignore` changes nothing, because ignoring only affects untracked files. Do this instead:
+
+1. Keep a copy of the file outside the repository. The next steps explain why.
+2. Add the file to `.gitignore`, then run `git rm --cached file` to stop tracking it, and commit. Your own copy on disk stays for now.
+3. Be careful with older commits. Checking out one that still tracks the file overwrites your copy without a warning, and coming back deletes it.
+4. Expect the file to disappear elsewhere. The next `git pull` deletes it in every other clone, including the one on the server.
 
 What to do with what you ignored:
 
@@ -366,7 +386,14 @@ def git_state():
 print(git_state())   # e.g. {'commit': '3f9a1c2e...', 'dirty': False}
 ```
 
-A "dirty" run is not reproducible from its hash alone, because the hash does not include the uncommitted edits. So either commit before launching (a quick work-in-progress commit is fine), or save the output of `git diff HEAD` into the run directory too. That diff leaves out files Git has never seen (the `??` lines of `git status --porcelain`), so run `git add -N new_loss.py` on each of them first: it tells Git about the file without staging its content. Experiment trackers such as Weights & Biases can record the commit automatically, but it costs nothing to log it yourself. Months later, `git switch --detach 3f9a1c2` (or a new branch at that hash) brings back exactly the code of that run. Detached HEAD just means HEAD points to a commit directly instead of a branch; make a branch if you want to commit from there.
+A "dirty" run is not reproducible from its hash alone, because the hash does not include the uncommitted edits. There are two ways out:
+
+- **Commit before launching.** A quick work-in-progress commit is fine.
+- **Save the edits with the run**: write the output of `git diff HEAD` into the run directory. That diff leaves out files Git has never seen (the `??` lines of `git status --porcelain`), so run `git add -N new_loss.py` on each of them first. It tells Git about the file without staging its content, and the diff then includes it.
+
+Experiment trackers such as Weights & Biases can record the commit automatically, but it costs nothing to log it yourself.
+
+Months later, `git switch --detach 3f9a1c2` (or a new branch at that hash) brings back exactly the code of that run. Detached HEAD just means HEAD points to a commit directly instead of a branch; make a branch if you want to commit from there.
 
 **Tag the commits behind reported results.** When a table goes into a paper, tag the commit:
 

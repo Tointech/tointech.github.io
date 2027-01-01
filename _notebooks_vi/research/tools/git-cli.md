@@ -209,7 +209,9 @@ git switch exp-lr
 git rebase main             # E và F được tạo lại thành E' và F' nằm trên D: thành một đường thẳng
 ```
 
-Rebase tạo ra các commit mới (với hash mới, vì cha của chúng đã đổi) và bỏ lại các commit cũ. Kết quả là một lịch sử gọn gàng, thẳng hàng, nhưng có một quy tắc vàng: **không bao giờ rebase những commit mà người khác đã có**, tức là những commit bạn đã push lên một branch dùng chung. Bản sao của họ vẫn trỏ tới các commit cũ, và hai lịch sử sẽ tách rời nhau. Hãy thoải mái rebase phần việc chưa push của riêng bạn; còn thứ gì đã dùng chung thì merge.
+Rebase tạo ra các commit mới (với hash mới, vì cha của chúng đã đổi) và bỏ lại các commit cũ. Kết quả là một lịch sử gọn gàng, thẳng hàng, nhưng có một quy tắc vàng: **không bao giờ rebase những commit mà người khác đã có**, tức là những commit bạn đã push lên một branch dùng chung.
+
+Giả sử một đồng nghiệp đã pull E và F về, rồi bạn rebase và push E' và F'. Nội dung thay đổi vẫn vậy, nhưng với Git đây là bốn commit khác nhau. Bản của đồng nghiệp vẫn giữ E và F, nên hai lịch sử đã rẽ nhánh, và khi merge chúng lại, mỗi thay đổi bị ghi hai lần. Hãy thoải mái rebase phần việc chưa push của riêng bạn; còn thứ gì đã dùng chung thì merge.
 
 Hình 4 đặt hai kết quả cạnh nhau cho một branch `experiment` tách ra tại C2 trong khi `master` có thêm C3.
 
@@ -229,7 +231,13 @@ lr = 1e-3
 >>>>>>> exp-lr
 ```
 
-Khi merge, phần phía trên `=======` là của branch hiện tại, phần phía dưới là của branch đang được đưa vào. Khi rebase thì hai phía đổi chỗ cho nhau: `HEAD` là branch mà bạn đang rebase lên, còn phần phía dưới là commit của chính bạn, vì Git đang áp lại lần lượt từng commit của bạn lên trên branch đó. Hãy sửa file thành phiên bản bạn muốn, xóa ba dòng đánh dấu, rồi `git add` file đó và chạy `git commit` (nếu đang merge) hoặc `git rebase --continue` (nếu đang rebase). Nếu bị rối, `git merge --abort` hoặc `git rebase --abort` sẽ đưa bạn về commit gần nhất. Hãy commit hoặc stash những sửa đổi của mình trước khi bắt đầu: một sửa đổi hay một file mới mà bạn đã `git add` trong lúc xử lý xung đột sẽ bị lệnh abort xóa mất.
+Cách xử lý:
+
+1. **Xác định phía nào là của bạn.** Khi merge, phần phía trên `=======` là của branch hiện tại, phần phía dưới là của branch đang được đưa vào. Khi rebase thì hai phía đổi chỗ cho nhau: `HEAD` là branch mà bạn đang rebase lên, còn phần phía dưới là commit của chính bạn, vì Git đang áp lại lần lượt từng commit của bạn lên trên branch đó.
+2. **Sửa file** thành phiên bản bạn muốn, và xóa ba dòng đánh dấu. Ở đây bạn sẽ giữ lại một trong hai dòng `lr`.
+3. **Báo cho Git là đã xong**: `git add` file đó, rồi chạy `git commit` (nếu đang merge) hoặc `git rebase --continue` (nếu đang rebase).
+
+Nếu bị rối, `git merge --abort` hoặc `git rebase --abort` sẽ đưa bạn về commit gần nhất. Hãy commit hoặc stash những sửa đổi của mình trước khi bắt đầu: một sửa đổi hay một file mới mà bạn đã `git add` trong lúc xử lý xung đột sẽ bị lệnh abort xóa mất.
 
 ## Làm việc với remote {#working-with-remotes}
 
@@ -247,7 +255,12 @@ git push -u origin exp-lr        # lần push đầu của một branch mới: -
 
 `git pull` gồm hai bước, fetch và merge, và tách riêng hai bước khi làm trên server là một thói quen tốt: `git fetch`, xem những gì vừa về, rồi mới merge. Các phiên bản Git gần đây yêu cầu bạn chọn `pull` sẽ làm gì khi hai lịch sử đã rẽ nhánh; `git config --global pull.ff only` là một lựa chọn an toàn, vì nó từ chối merge nếu không phải fast-forward và để bạn tự quyết định.
 
-Nếu `git push` bị từ chối với thông báo "Updates were rejected because the remote contains work that you do not have", nghĩa là ai đó (có thể chính bạn, từ laptop) đã push trước. Lúc này hai lịch sử đã rẽ nhánh, nên một lệnh `git pull` không kèm gì sẽ dừng lại và báo lỗi, cả khi bạn đặt `pull.ff only` lẫn khi để Git ở cấu hình mặc định. Hãy nói rõ muốn gộp thế nào: `git pull --rebase` áp lại các commit chưa push của bạn lên trên các commit mới, còn `git pull --no-rebase` tạo một merge commit. Sau đó push lại. Đừng vội dùng `git push --force`: lệnh này thay branch trên remote bằng branch của bạn và xóa các commit khác ở đó. Nếu thật sự phải ghi đè (ví dụ sau khi rebase branch của riêng bạn), hãy dùng `git push --force-with-lease`, lệnh này sẽ từ chối nếu remote có commit bạn chưa fetch về.
+Nếu `git push` bị từ chối với thông báo "Updates were rejected because the remote contains work that you do not have", nghĩa là ai đó (có thể chính bạn, từ laptop) đã push trước. Lúc này hai lịch sử đã rẽ nhánh, nên một lệnh `git pull` không kèm gì sẽ dừng lại và báo lỗi, cả khi bạn đặt `pull.ff only` lẫn khi để Git ở cấu hình mặc định. Hãy nói rõ muốn gộp thế nào, rồi push lại:
+
+- `git pull --rebase` áp lại các commit chưa push của bạn lên trên các commit mới;
+- `git pull --no-rebase` tạo một merge commit.
+
+Đừng vội dùng `git push --force`: lệnh này thay branch trên remote bằng branch của bạn và xóa các commit khác ở đó. Nếu thật sự phải ghi đè (ví dụ sau khi rebase branch của riêng bạn), hãy dùng `git push --force-with-lease`, lệnh này sẽ từ chối nếu remote có commit bạn chưa fetch về.
 
 GitHub không còn chấp nhận mật khẩu tài khoản cho Git qua HTTPS. Hãy dùng SSH key ([[SSH and Remote Servers]]) với URL dạng `git@github.com:...`, hoặc một personal access token.
 
@@ -330,7 +343,14 @@ __pycache__/
 
 Dấu `/` ở đầu gắn một mẫu với đúng thư mục chứa file `.gitignore`. Nếu không có nó, `data/` khớp với thư mục tên đó ở mọi độ sâu, nên code trong `src/data/` cũng bị bỏ qua: `git status` không bao giờ hiện các file mới ở đó, và ai clone dự án về cũng thiếu chúng.
 
-`git check-ignore -v path/to/file` cho bạn biết dòng nào của file ignore nào đang khớp, rất tiện khi một file bị bỏ qua một cách khó hiểu. Việc ignore chỉ ảnh hưởng đến các file chưa được theo dõi: nếu một file đã được commit, hãy thêm nó vào `.gitignore` rồi chạy `git rm --cached file` để ngừng theo dõi nó. Bản trên đĩa của bạn tạm thời vẫn còn, nhưng nếu checkout một commit cũ còn theo dõi file này, bản đó bị ghi đè mà không có cảnh báo, và khi quay lại thì file bị xóa. Lần `git pull` tiếp theo cũng xóa nó ở mọi bản clone khác, kể cả bản trên server. Vì vậy trước hết hãy giữ một bản sao ở ngoài repository.
+`git check-ignore -v path/to/file` cho bạn biết dòng nào của file ignore nào đang khớp, rất tiện khi một file bị bỏ qua một cách khó hiểu.
+
+**Nếu file đã được commit**, thêm nó vào `.gitignore` không thay đổi gì, vì việc ignore chỉ ảnh hưởng đến các file chưa được theo dõi. Thay vào đó hãy làm như sau:
+
+1. Giữ một bản sao của file ở ngoài repository. Các bước sau cho thấy vì sao.
+2. Thêm file vào `.gitignore`, chạy `git rm --cached file` để ngừng theo dõi nó, rồi commit. Bản trên đĩa của bạn tạm thời vẫn còn.
+3. Cẩn thận với các commit cũ. Checkout một commit còn theo dõi file này sẽ ghi đè bản của bạn mà không có cảnh báo, và khi quay lại thì file bị xóa.
+4. File sẽ biến mất ở những nơi khác. Lần `git pull` tiếp theo xóa nó ở mọi bản clone khác, kể cả bản trên server.
 
 Làm gì với những thứ bạn đã ignore:
 
@@ -367,7 +387,14 @@ def git_state():
 print(git_state())   # ví dụ {'commit': '3f9a1c2e...', 'dirty': False}
 ```
 
-Một lần chạy "dirty" không thể tái lập chỉ từ hash, vì hash không bao gồm những chỉnh sửa chưa commit. Vậy nên hoặc commit trước khi chạy (một commit tạm cho phần việc dang dở cũng được), hoặc lưu thêm output của `git diff HEAD` vào thư mục của lần chạy. Diff đó không có những file Git chưa từng thấy (các dòng `??` của `git status --porcelain`), nên hãy chạy `git add -N new_loss.py` cho từng file như vậy trước: lệnh này chỉ báo cho Git biết là có file, chứ chưa stage nội dung của nó. Các công cụ theo dõi thí nghiệm như Weights & Biases có thể tự ghi lại commit, nhưng tự log nó cũng chẳng tốn gì. Nhiều tháng sau, `git switch --detach 3f9a1c2` (hoặc một branch mới tại hash đó) sẽ đưa về đúng code của lần chạy ấy. Detached HEAD chỉ có nghĩa là HEAD trỏ thẳng vào một commit thay vì vào một branch; hãy tạo một branch nếu bạn muốn commit tiếp từ đó.
+Một lần chạy "dirty" không thể tái lập chỉ từ hash, vì hash không bao gồm những chỉnh sửa chưa commit. Có hai cách giải quyết:
+
+- **Commit trước khi chạy.** Một commit tạm cho phần việc dang dở cũng được.
+- **Lưu các chỉnh sửa cùng lần chạy**: ghi output của `git diff HEAD` vào thư mục của lần chạy. Diff đó không có những file Git chưa từng thấy (các dòng `??` của `git status --porcelain`), nên hãy chạy `git add -N new_loss.py` cho từng file như vậy trước. Lệnh này chỉ báo cho Git biết là có file, chứ chưa stage nội dung của nó, và nhờ vậy diff sẽ có cả file đó.
+
+Các công cụ theo dõi thí nghiệm như Weights & Biases có thể tự ghi lại commit, nhưng tự log nó cũng chẳng tốn gì.
+
+Nhiều tháng sau, `git switch --detach 3f9a1c2` (hoặc một branch mới tại hash đó) sẽ đưa về đúng code của lần chạy ấy. Detached HEAD chỉ có nghĩa là HEAD trỏ thẳng vào một commit thay vì vào một branch; hãy tạo một branch nếu bạn muốn commit tiếp từ đó.
 
 **Gắn tag cho các commit đứng sau những kết quả đã báo cáo.** Khi một bảng số liệu được đưa vào bài báo, hãy gắn tag cho commit đó:
 

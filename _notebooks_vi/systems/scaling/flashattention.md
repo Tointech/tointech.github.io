@@ -68,7 +68,9 @@ $$
 
 trong đó trừ đi max là cách quen thuộc để tránh tràn số ([[Numerical Stability#Softmax without overflow|dịch theo max]]) và không làm thay đổi gì, vì nó triệt tiêu giữa tử và mẫu. Rắc rối là $$m$$ phụ thuộc vào cả $$n$$ điểm, mà các ô lại đến từng khối một.
 
-Cách làm ([[Numerical Stability#Online softmax|online softmax]]) là giữ ba đại lượng tích lũy (running) cho mỗi hàng và hiệu chỉnh chúng khi max thay đổi:
+**Làm gì khi max thay đổi.** Giả sử các điểm của một hàng đến theo hai khối, đầu tiên là 1 và 2, sau đó là 3 và 0. Sau khối đầu, điểm lớn nhất là 2, nên ta đã lưu tổng $$e^{1-2} + e^{2-2} = 1.3679$$. Rồi số 3 đến, và hóa ra đáng lẽ ta phải trừ 3 ngay từ đầu: $$e^{1-3} + e^{2-3} = 0.5032$$. Ta không cần đến các điểm cũ nữa để sửa. Mọi số hạng cũ đều lớn hơn mức đúng theo cùng một hệ số, nên một phép nhân là sửa được cả tổng: $$e^{2-3} \cdot 1.3679 = 0.5032$$.
+
+Đó là **online softmax** ([[Numerical Stability#Online softmax|Numerical Stability]]). Nó giữ ba đại lượng tích lũy (running) cho mỗi hàng và hiệu chỉnh chúng khi max thay đổi:
 
 - $$m$$: max của các điểm đã thấy cho đến giờ;
 - $$\ell = \sum_{\text{seen}} e^{s_j - m}$$: mẫu số đã dịch cho đến giờ;
@@ -127,7 +129,13 @@ $$
 
 Với $$B_r = 128$$, lượng đọc lại là $$4 \cdot 4096^2 \cdot 128 / 128 \approx 67$$ MB *nếu lần nào cũng đọc từ HBM*. Nhưng đó là những lần đọc lặp lại cùng $$K$$ và $$V$$, mà với một head chỉ chiếm $$2 \cdot 2nd = 2.1$$ MB, và cache L2 40 MB hứng được phần lớn số đó. Trong thực tế, lưu lượng gần với mức bắt buộc 4.2 MB, ít hơn khoảng 30 lần so với 138 MB của cách làm thông thường, và cường độ số học tăng từ 62 lên cao hơn hẳn điểm gãy. Cùng số FLOP đó giờ chạy gần trần tính toán.
 
-Bài báo FlashAttention phát biểu kết quả tổng quát: với SRAM kích thước $$M$$, thuật toán chia ô cần $$\Theta(n^2 d^2 / M)$$ lần truy cập HBM, so với $$\Theta(nd + n^2)$$ của attention tiêu chuẩn. Cận này suy ra từ phép đếm ở trên: khối lớn nhất vừa SRAM có $$B_r \propto M / d$$, nên lượng đọc lại $$n^2 d / B_r$$ trở thành $$n^2 d^2 / M$$. Với $$d$$ điển hình (64–128) và $$M$$ (khoảng 100 KB), $$d^2 / M$$ nhỏ hơn 1 nhiều, nên phiên bản chia ô luôn chuyển ít byte hơn, và nó không bao giờ lưu thứ gì có kích thước $$n^2$$. Bộ nhớ phụ chỉ là $$m$$ và $$\ell$$ cho mỗi hàng: $$O(n)$$.
+Bài báo FlashAttention phát biểu kết quả tổng quát: với SRAM kích thước $$M$$, thuật toán chia ô cần $$\Theta(n^2 d^2 / M)$$ lần truy cập HBM, so với $$\Theta(nd + n^2)$$ của attention tiêu chuẩn. ($$\Theta$$ nghĩa là "tăng tỉ lệ với", bỏ qua các hệ số hằng.) Cận này suy ra từ phép đếm ở trên:
+
+1. Một khối $$Q$$ chứa $$B_r \times d$$ số và phải vừa SRAM, nên $$B_r$$ lớn nhất có thể tỉ lệ với $$M / d$$.
+2. Thế vào lượng đọc lại: $$n^2 d / B_r$$ trở thành $$n^2 d^2 / M$$.
+3. So với $$n^2$$ của attention tiêu chuẩn. Với $$d = 128$$ và $$M$$ khoảng 100,000, $$d^2 / M \approx 0.16$$; với $$d = 64$$ thì khoảng 0.04. Vậy với các kích thước head điển hình, phiên bản chia ô luôn chuyển ít byte hơn.
+
+Nó cũng không bao giờ lưu thứ gì có kích thước $$n^2$$. Bộ nhớ phụ chỉ là $$m$$ và $$\ell$$ cho mỗi hàng: $$O(n)$$.
 
 Hình 2 cho thấy cả hai hiệu ứng, đo trên A100. FlashAttention làm nhiều FLOP hơn attention tiêu chuẩn một chút (vì nó tính lại trong backward pass), nhưng đọc và ghi ít hơn khoảng 9 lần số byte và chạy nhanh hơn khoảng 6 lần. (Mức này thấp hơn con số 30 lần ở trên, vì ở đây $$n/d$$ là 16 thay vì 32, và vì thứ tự vòng lặp trong bài báo phải đọc lại $$Q$$ cùng các đầu ra đang tính dở từ HBM với mỗi khối $$K/V$$.) Khối lớn hơn tiếp tục giảm lưu lượng HBM, gần như tỉ lệ nghịch với kích thước khối giống lượng đọc lại đã đếm ở trên, cho đến kích thước khối khoảng 256 thì thời gian chạy ngừng cải thiện: lưu lượng bộ nhớ không còn là thứ giới hạn kernel nữa.
 
@@ -138,7 +146,9 @@ Hình 2 cho thấy cả hai hiệu ứng, đo trên A100. FlashAttention làm nh
 </figure>
 
 ## Tính lại trong backward pass {#recomputing-in-the-backward-pass}
-Huấn luyện cần gradient theo $$Q$$, $$K$$, $$V$$ khi biết $$dO = \partial L / \partial O$$. Theo từng hàng, với $$P$$ là trọng số attention:
+Khi huấn luyện, backward pass cần các trọng số attention $$P$$, chính ma trận $$n \times n$$ mà forward pass đã cố tình không lưu. FlashAttention tính nó lần thứ hai, từng ô một. Mục này trước hết cho thấy $$P$$ cần ở đâu, rồi cách tính lại nó thật rẻ.
+
+**Cần các trọng số này ở đâu.** Backward pass nhận $$dO = \partial L / \partial O$$ và phải cho ra gradient theo $$Q$$, $$K$$ và $$V$$. Các tên khác cũng theo mẫu này: $$dP = \partial L / \partial P$$, v.v. Nó đi ngược qua ba bước của attention: đầu tiên là phép nhân $$PV$$, rồi softmax, rồi các điểm:
 
 $$
 dV = P^\top dO , \qquad dP = dO\, V^\top ,
@@ -158,13 +168,15 @@ $$
 dS_{ik} = \sum_j dP_{ij}\, P_{ij} (\mathbb{1}[j = k] - P_{ik}) = P_{ik}\, dP_{ik} - P_{ik} \sum_j P_{ij}\, dP_{ij} = P_{ik} (dP_{ik} - D_i) .
 $$
 
-Dòng nào cũng cần $$P$$, chính ma trận $$n \times n$$ mà forward pass đã cố tình không lưu. Câu trả lời của FlashAttention là **tính lại** nó, từng ô một, từ $$Q$$ và $$K$$, vốn đã nằm sẵn trong HBM. Ở forward pass, nó đã lưu một con số cho mỗi hàng, log-sum-exp $$L_i = m_i + \log \ell_i$$, cho phép tính trực tiếp từng trọng số mà không cần max tích lũy:
+Hai dòng đầu dùng trực tiếp $$P$$, còn dòng thứ ba dùng $$dS$$, vốn được tính từ ma trận đó.
+
+**Tính lại các trọng số.** $$Q$$ và $$K$$ đã nằm sẵn trong HBM, nên có thể tính lại từng ô điểm $$s_{ij}$$. Muốn biến một điểm thành trọng số, ta chia $$e^{s_{ij}}$$ cho tổng các lũy thừa trên cả hàng. Forward pass đã lưu tổng đó thành một con số cho mỗi hàng, dưới dạng logarit $$L_i = m_i + \log \ell_i$$ (log-sum-exp). Chia cho tổng cũng giống như trừ $$L_i$$ ở số mũ, nên lần này không cần max tích lũy:
 
 $$
 P_{ij} = e^{s_{ij} - L_i} .
 $$
 
-$$D_i$$ cũng có một dạng rẻ, tránh được các ma trận $$n \times n$$. Thế $$dP_{ij} = dO_i \cdot v_j$$ vào:
+**Tổng trên một hàng.** Số hạng $$D_i$$ cộng cả một hàng, mà một ô riêng lẻ thì không chứa đủ hàng. Nó có một dạng rẻ, tránh được các ma trận $$n \times n$$. Thế $$dP_{ij} = dO_i \cdot v_j$$ vào:
 
 $$
 D_i = \sum_j P_{ij}\, (dO_i \cdot v_j) = dO_i \cdot \sum_j P_{ij} v_j = dO_i \cdot o_i ,
@@ -172,7 +184,9 @@ $$
 
 tức tích vô hướng của hai vector độ dài $$d$$, cả hai đều đã được lưu. Vì vậy backward pass, giống forward pass, cũng duyệt qua từng ô, chỉ giữ các khối $$Q, K, V, dO$$ và các con số theo hàng trong SRAM.
 
-**Nhiều FLOP hơn, ít thời gian hơn.** Forward pass làm 2 phép matmul kích thước $$n \times n \times d$$; backward pass tiêu chuẩn làm 4 phép ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); tính lại $$S$$ thêm phép thứ năm. Tổng FLOP attention tăng từ 6 lên 7 phép matmul như vậy, khoảng 17%. Nhưng bước này vốn bị giới hạn bởi bộ nhớ, nên đổi một ít FLOP lấy rất nhiều byte giúp nó nhanh hơn về tổng thể. Đây cũng là logic của activation checkpointing, chỉ là áp dụng bên trong một kernel. Và bộ nhớ activation mỗi lớp giảm từ $$O(n^2)$$ mỗi head xuống $$O(n)$$: với mô hình 7B ở 4096 token, 34 GB điểm attention đã lưu (không có dropout), tức 1.1 GB mỗi lớp, chỉ còn là $$32 \cdot 4096 \cdot 4$$ byte $$\approx 0.5$$ MB log-sum-exp mỗi lớp.
+**Nhiều FLOP hơn, ít thời gian hơn.** Forward pass làm 2 phép matmul kích thước $$n \times n \times d$$; backward pass tiêu chuẩn làm 4 phép ($$dV$$, $$dP$$, $$dQ$$, $$dK$$); tính lại $$S$$ thêm phép thứ năm. Tổng FLOP attention tăng từ 6 lên 7 phép matmul như vậy, khoảng 17%. Nhưng bước này vốn bị giới hạn bởi bộ nhớ, nên đổi một ít FLOP lấy rất nhiều byte giúp nó nhanh hơn về tổng thể. Đây cũng là logic của [[Activation Checkpointing|activation checkpointing]], chỉ là áp dụng bên trong một kernel.
+
+**Ít bộ nhớ hơn nhiều.** Bộ nhớ activation mỗi lớp giảm từ $$O(n^2)$$ mỗi head xuống $$O(n)$$. Với mô hình 7B ở 4096 token, 34 GB điểm attention đã lưu (không có dropout), tức 1.1 GB mỗi lớp, chỉ còn là $$32 \cdot 4096 \cdot 4$$ byte $$\approx 0.5$$ MB log-sum-exp mỗi lớp.
 
 ## Trong thực tế {#in-practice}
 - **Chính xác, và thay thế trực tiếp được.** Đầu ra bằng attention tiêu chuẩn, chỉ sai khác do làm tròn số dấu phẩy động, nên FlashAttention đã thay thế kernel tiêu chuẩn mà không cần sửa gì ở mô hình. `scaled_dot_product_attention` của PyTorch tự chọn một kernel gộp kiểu này khi kích thước và kiểu dữ liệu cho phép: FlashAttention-2, hoặc trên các GPU trung tâm dữ liệu cỡ H100 và Blackwell là kernel tương tự trong cuDNN của NVIDIA. Truyền `attn_mask` tường minh thì không dùng được kernel FlashAttention, nên với mô hình causal hãy đặt `is_causal=True` thay vì đưa mask vào. Muốn chắc kernel nào được chạy, bọc lời gọi trong `sdpa_kernel(SDPBackend.FLASH_ATTENTION)` của `torch.nn.attention`: nếu kernel đó không chạy được, PyTorch sẽ báo lý do rồi dừng.

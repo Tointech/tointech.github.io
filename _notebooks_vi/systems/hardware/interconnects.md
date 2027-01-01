@@ -12,7 +12,16 @@ aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
 {: .nb-path}
 
 ## Dây nối chở những gì {#what-the-wires-carry}
-Một GPU đọc bộ nhớ của chính nó ở tốc độ 0.8–3.35 TB/s với các card dùng trong bài này, và từ 8 TB/s trở lên với các card mới nhất ([[Comparing GPUs]]). Mọi thứ rời khỏi GPU đều phải đi qua một đường kết nối chậm hơn nhiều. Vậy đó là những loại lưu lượng nào, và nhiều đến đâu?
+Một GPU đọc bộ nhớ của chính nó ở tốc độ 0.8–3.35 TB/s với các card dùng trong bài này, và từ 8 TB/s trở lên với các card mới nhất ([[Comparing GPUs]]). Mọi thứ rời khỏi GPU đều phải đi qua một đường kết nối chậm hơn nhiều.
+
+Phần lớn lưu lượng này là các **phép truyền tập thể** (collective operation), trong đó mọi GPU của job cùng tham gia. [[Collective Communication]] giải thích cách chúng hoạt động; ở đây chỉ cần biết chúng làm gì:
+
+- **All-reduce**: cộng một tensor trên mọi GPU rồi đưa tổng cho từng GPU.
+- **All-gather**: mỗi GPU giữ một mảnh, và sau đó GPU nào cũng có đủ mọi mảnh.
+- **Reduce-scatter**: cộng trên mọi GPU, nhưng mỗi GPU chỉ giữ lại một mảnh của tổng.
+- **All-to-all**: mỗi GPU gửi cho từng GPU khác một mảnh khác nhau.
+
+Vậy có những loại lưu lượng nào, và nhiều đến đâu?
 
 - **Batch đầu vào**, từ bộ nhớ CPU lên GPU, ở mọi bước. Lượng này nhỏ: một batch 256 ảnh kích thước 224 × 224 × 3 ở fp32 chỉ là 154 MB.
 - **Gradient** khi huấn luyện [[Data Parallelism|song song dữ liệu]]: mỗi bước có một lần all-reduce toàn bộ gradient, mỗi GPU gửi khoảng $$2N$$ byte cho $$N$$ byte gradient ([[Collective Communication]]). Với mô hình 7B ở bf16, $$N = 14$$ GB.
@@ -224,13 +233,13 @@ Muốn đo một đường kết nối thay vì đoán, bộ `nccl-tests` của 
 Công cụ này báo hai loại băng thông. *algbw* là kích thước thông điệp chia cho thời gian. *busbw* nhân algbw với $$2(p-1)/p$$ đối với all-reduce, đúng bằng hệ số byte-mỗi-GPU của ring. Vì vậy busbw là băng thông thực đạt được trên mỗi đường kết nối, và có thể so trực tiếp với bậc thang ở trên.
 
 ## All-reduce gradient của mô hình 7B trên bốn kiểu máy {#all-reducing-7b-gradients-on-four-kinds-of-machine}
-Một lần all-reduce gradient bf16 của mô hình 7B ($$N = 14$$ GB) mất bao lâu, và điều đó có đáng kể không? Ta dùng ring all-reduce, trong đó mỗi GPU gửi
+Một lần all-reduce gradient bf16 của mô hình 7B ($$N = 14$$ GB) mất bao lâu, và điều đó có đáng kể không? Ta dùng ring all-reduce. $$p$$ GPU chuyền dữ liệu cho nhau theo vòng tròn, và gradient được cắt thành $$p$$ mảnh kích thước $$N/p$$. Các mảnh đi quanh vòng hai lượt: một lượt để cộng dồn, và một lượt để phát các tổng đã xong. Ở mỗi lượt, mỗi GPU gửi $$p - 1$$ mảnh, nên tổng cộng nó gửi
 
 $$
 2 \, \frac{p - 1}{p} \, N
 $$
 
-byte qua đường kết nối chậm nhất của nó ([[Collective Communication#Counting the bytes|chứng minh ở đây]]). Thời gian bằng lượng đó chia cho băng thông mỗi chiều $$\beta$$ của đường kết nối; ta bỏ qua số hạng độ trễ, vốn rất nhỏ khi truyền 14 GB.
+byte ([[Collective Communication#Counting the bytes|chứng minh ở đây]]). Đường kết nối chậm nhất trên vòng quyết định tốc độ. Vì vậy thời gian bằng số byte đó chia cho băng thông mỗi chiều $$\beta$$ của đường này; ta bỏ qua số hạng độ trễ, vốn rất nhỏ khi truyền 14 GB.
 
 **Hai GPU qua PCIe 4.0** ($$p = 2$$, $$\beta \approx 32$$ GB/s): mỗi GPU gửi $$2 \cdot \tfrac{1}{2} \cdot 14 = 14$$ GB, nên
 
@@ -244,7 +253,13 @@ $$
 
 **Tám A100 với NVLink và NVSwitch** ($$p = 8$$, $$\beta \approx 300$$ GB/s): $$2 \cdot \tfrac{7}{8} \cdot 14 = 24.5$$ GB, $$24.5 / 300 \approx 82$$ ms.
 
-**Hai server, mỗi server 8 A100, nối qua InfiniBand 200 Gb/s**, mỗi GPU một NIC ($$\beta \approx 25$$ GB/s giữa các server). Một ring phẳng đi qua mạng sẽ tốn $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. NCCL đạt được hiệu quả của một all-reduce phân cấp: reduce-scatter bên trong mỗi server qua NVLink ($$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms), all-reduce phần 1.75 GB còn lại của mỗi GPU giữa hai server ($$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms, tám NIC làm việc song song), rồi all-gather bên trong mỗi server (thêm 41 ms): tổng cộng khoảng 150 ms.
+**Hai server, mỗi server 8 A100, nối qua InfiniBand 200 Gb/s**, mỗi GPU một NIC ($$\beta \approx 25$$ GB/s giữa các server). Một ring phẳng đi qua cả 16 GPU sẽ chạy ở tốc độ của mạng và tốn $$2 \cdot \tfrac{15}{16} \cdot 14 / 25 \approx 1.05$$ s. NCCL đạt được hiệu quả của một all-reduce phân cấp, vốn gửi ít dữ liệu hơn qua mạng:
+
+1. **Bên trong mỗi server**, một reduce-scatter qua NVLink cộng gradient của tám GPU và để lại cho mỗi GPU một phần tám của tổng, $$14/8 = 1.75$$ GB. Bước này mất $$\tfrac{7}{8} \cdot 14 / 300 \approx 41$$ ms.
+2. **Giữa hai server**, mỗi GPU all-reduce phần 1.75 GB của mình với GPU tương ứng ở server kia. Tám NIC làm việc song song, nên bước này mất $$2 \cdot \tfrac{1}{2} \cdot 1.75 / 25 = 70$$ ms.
+3. **Bên trong mỗi server**, một all-gather qua NVLink đưa cho mỗi GPU đủ cả tám mảnh đã xong. Bước này mất thêm 41 ms.
+
+Tổng cộng khoảng 150 ms, nhanh hơn ring phẳng khoảng bảy lần.
 
 Giờ hãy so với phần tính toán. Với 16K token mỗi GPU mỗi bước, một bước tốn $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOP mỗi GPU, khoảng 5.5 s trên A100 và 11 s trên A6000 ở mức MFU 40%. Vậy:
 

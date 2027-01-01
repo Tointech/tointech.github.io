@@ -44,7 +44,16 @@ How would you compute $$e^{0.1}$$ with only multiplication and addition? You kno
 
 Each coefficient controls exactly one derivative at $$h = 0$$, so they can be chosen one at a time without disturbing each other. That is why adding a term in the animation never spoils the match at 0.
 
-Differentiate $$h^k$$ exactly $$k$$ times and you get the constant $$k!$$; differentiate it fewer times and a power of $$h$$ survives, which is $$0$$ at $$h = 0$$; differentiate it more times and you get $$0$$. So
+Do this for $$e^h$$, where the value and every derivative at 0 must be 1:
+
+1. **Value.** At $$h = 0$$ only $$c_0$$ is left of $$p$$, so $$c_0 = 1$$.
+2. **Slope.** $$p'(h) = c_1 + 2c_2 h + 3c_3 h^2 + \dots$$, which is $$c_1$$ at $$h = 0$$. So $$c_1 = 1$$.
+3. **Second derivative.** $$p''(h) = 2c_2 + 6c_3 h + \dots$$, which is $$2c_2$$ at $$h = 0$$. So $$c_2 = \tfrac12$$.
+4. **Third derivative.** $$p^{(3)}(h) = 6c_3 + \dots$$, which is $$6c_3$$ at $$h = 0$$. So $$c_3 = \tfrac16$$.
+
+With these four terms, $$e^{0.1} \approx 1 + 0.1 + 0.005 + 0.000167 = 1.105167$$. The true value is $$1.105171$$.
+
+The pattern holds for every $$k$$. Differentiating $$h^k$$ exactly $$k$$ times brings down the factors $$k, k-1, \dots, 1$$ and leaves the constant $$k!$$. All lower powers have become 0 by then, and all higher powers still contain $$h$$, so they are 0 at $$h = 0$$. What is left is
 
 $$
 p^{(k)}(0) = k!\, c_k .
@@ -78,13 +87,15 @@ These are the terms the animation adds: the flat line, the bend down, the correc
 
 ## How many terms do you need?
 
-A good rule of thumb: **the error is about as big as the first term you dropped.** Two examples make this concrete.
+A good rule of thumb: **the error is about as big as the first term you dropped.** The two examples below show this in numbers.
 
-The error after the order-$$n$$ term has a clean form: for some point $$\xi$$ between $$a$$ and $$a + h$$,
+The exact statement looks almost the same. After the order-$$n$$ term, the error equals the next term with one change: its derivative is taken at some point $$\xi$$ between $$a$$ and $$a + h$$, instead of at $$a$$ itself:
 
 $$
 f(a + h) - \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\, h^k = \frac{f^{(n+1)}(\xi)}{(n+1)!}\, h^{n+1} .
 $$
+
+You do not know $$\xi$$, but for a small $$h$$ it is close to $$a$$. The error is then close to the next term of the series, which is the rule of thumb.
 
 ### e to the 0.1
 
@@ -181,15 +192,29 @@ $$
 L(\theta - \eta g) \approx L(\theta) - \eta\, \lVert g \rVert^2 + \frac{\eta^2}{2}\, g^\top H g .
 $$
 
-This is a parabola in $$\eta$$. The linear part pulls the loss down, the quadratic part (if $$g^\top H g > 0$$) pushes it back up. Read off three facts:
+**An example.** Take $$L(w) = (w - 3)^2$$ at $$w = 1$$. The loss is 4, the gradient is $$g = -4$$ and the second derivative is 2, so the formula gives $$4 - 16\eta + 16\eta^2$$:
 
-- The best step along $$-g$$ minimizes the parabola: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$.
+| $$\eta$$ | Loss after one step |
+| --- | --- |
+| 0.1 | 2.56 |
+| 0.5 | 0 |
+| 0.9 | 2.56 |
+| 1 | 4 |
+| 1.25 | 9 |
+
+The loss falls until $$\eta = 0.5$$, then rises. At $$\eta = 1$$ it is back where it started, and beyond that the step makes things worse.
+
+The general formula behaves the same way. It is a parabola in $$\eta$$: the linear part pulls the loss down, and the quadratic part (if $$g^\top H g > 0$$) pushes it back up. Three facts follow:
+
+- The best step along $$-g$$ minimizes the parabola: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$. In the example, $$16/32 = 0.5$$.
 - The loss goes *up* once $$\eta > 2\lVert g \rVert^2 / (g^\top H g)$$, twice the best step.
-- Because $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$ (the largest [[Eigenvalues|eigenvalue]] of $$H$$ bounds the curvature in every direction), any $$\eta < 2/\lambda_{\max}$$ is safe in every direction.
+- Any $$\eta < 2/\lambda_{\max}$$ is safe whatever the direction of $$g$$. Here $$\lambda_{\max}$$ is the largest [[Eigenvalues|eigenvalue]] of $$H$$, the strongest curvature in any direction, so $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$. The limit in the previous point is therefore never smaller than $$2/\lambda_{\max}$$.
 
 Figure 1c shows the parabola on a real logistic-regression loss: it tracks the true loss closely from $$\eta = 0$$ to past $$2\eta^\ast$$.
 
-On a quadratic loss the expansion is exact, and the last point is the familiar rule $$\eta < 2/\lambda_{\max}$$. For $$L(w) = (w - 3)^2$$ the curvature is $$2$$, so any $$\eta$$ below $$1$$ converges and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note. The ratio $$\lambda_{\max} / \lambda_{\min}$$, the condition number, then decides how slowly the flat directions converge; [[Momentum and Adam]] are attempts to fix that.
+On a quadratic loss the expansion is exact, and the last point is the familiar rule $$\eta < 2/\lambda_{\max}$$. In the example the curvature is $$2$$, so any $$\eta$$ below $$1$$ converges and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note.
+
+The largest curvature limits the step, but the directions with small curvature would need a larger one. The ratio $$\lambda_{\max} / \lambda_{\min}$$, the condition number, then decides how slowly these flat directions converge; [[Momentum and Adam]] are attempts to fix that.
 
 ## Newton's method
 
@@ -233,10 +258,10 @@ What survives are cheap stand-ins: quasi-Newton methods such as L-BFGS build a l
 
 ## Other places the expansion appears
 
-The same "keep two terms" move shows up all over ML.
+Keeping only the first two or three terms is useful in many other parts of ML. These examples use ideas from later notes, so you can skip them on a first reading.
 
 - **Propagating uncertainty (the delta method).** If $$X$$ has mean $$\mu$$ and small spread, $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$, so $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). For $$X$$ with mean 10 and standard deviation 1, $$\ln X$$ has standard deviation about $$1/10 = 0.1$$.
-- **KL divergence is locally quadratic.** Expanding $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ to second order in $$\delta$$ gives $$\tfrac12\, \delta^\top F \delta$$, where $$F$$ is the Fisher information matrix (the zeroth- and first-order terms vanish because KL is 0 and minimal at $$\delta = 0$$). For a coin with $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, so moving to $$p = 0.6$$ costs about $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nats; the exact value is $$0.0204$$. This is the basis of natural-gradient methods and of trust regions in [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
+- **KL divergence is locally quadratic.** KL measures how far one distribution is from another. Expanding $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ to second order in $$\delta$$ gives $$\tfrac12\, \delta^\top F \delta$$, where $$F$$ is the Fisher information matrix (the zeroth- and first-order terms vanish because KL is 0 and minimal at $$\delta = 0$$). For a coin with $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, so moving to $$p = 0.6$$ costs about $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nats; the exact value is $$0.0204$$. This is the basis of natural-gradient methods and of trust regions in [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
 - **Linearizing a network.** A network $$f(x; \theta)$$ expanded to first order in its weights around $$\theta_0$$ is linear in $$\theta - \theta_0$$. When very wide networks barely move their weights during training, this linear model describes training well (the neural tangent kernel view); real networks usually move far enough that it breaks down.
 - **Where it fails.** ReLU networks are only piecewise smooth, so the expansion holds within one linear region, and the loss of a deep network can change curvature within a single step. Learning-rate warmup and gradient clipping are used partly because the quadratic model is reliable only close to the current point.
 

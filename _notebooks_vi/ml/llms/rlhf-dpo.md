@@ -97,13 +97,15 @@ RL sẽ lùng ra các lỗi của reward model, nên hãy tìm chúng trước, 
 
 ## Bước 3: RL với khoản phạt KL {#step-3-rl-with-a-kl-penalty}
 
-Tối đa hóa phần thưởng nhưng vẫn ở gần mô hình tham chiếu:
+Cách đơn giản nhất là chỉ tối đa hóa phần thưởng. Cách này hỏng, vì reward model được huấn luyện trên những câu trả lời trông giống câu trả lời của mô hình SFT, và nó chỉ đáng tin trong vùng đó. Nếu được thả tự do, policy sẽ trôi tới những đoạn văn mà reward model chưa từng thấy và tình cờ chấm quá cao (reward hacking), đồng thời co cụm vào một vài câu trả lời điểm cao.
+
+Vì vậy ta trừ đi một khoản phạt, càng lớn khi policy $$\pi_\theta$$ càng rời xa mô hình tham chiếu:
 
 $$
 \max_{\pi_\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot \mid x)} \big[ r_\phi(x, y) \big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\big\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big) .
 $$
 
-Vì sao cần số hạng KL: reward model được huấn luyện trên những câu trả lời trông giống câu trả lời của mô hình SFT, và nó chỉ đáng tin trong vùng đó. Không có dây xích, policy sẽ trôi tới những đoạn văn mà reward model chưa từng thấy và tình cờ chấm quá cao (reward hacking), đồng thời co cụm vào một vài câu trả lời điểm cao. $$\beta$$ đặt ra "tỷ giá": mỗi nat độ lệch tốn $$\beta$$ đơn vị phần thưởng.
+Số hạng thứ nhất là phần thưởng trung bình của các câu trả lời do chính policy viết. Số hạng thứ hai là dây xích: độ lệch KL đo xem policy đã đi xa bao nhiêu, còn $$\beta$$ đặt ra "tỷ giá". Mỗi nat độ lệch tốn $$\beta$$ đơn vị phần thưởng.
 
 Gao và cộng sự (2022) đã đo trực tiếp hiện tượng trôi này (Hình 3). Họ dùng một reward model "chuẩn vàng" (gold) cỡ lớn thay cho người gán nhãn, huấn luyện các reward model đại diện (proxy) nhỏ hơn trên nhãn của nó, rồi tối ưu một policy theo từng proxy. Điểm proxy cứ tăng mãi theo độ lệch KL so với policy ban đầu, trong khi điểm gold đạt đỉnh rồi giảm: qua điểm đó, policy đang khai thác lỗi của proxy. Proxy reward model càng lớn thì đạt đỉnh càng muộn và càng cao. Các lần chạy này không có số hạng phạt KL. Bật nó lên chỉ khiến policy dừng sớm hơn trên cùng đường cong đó: ở đây, dây xích hạn chế thiệt hại, còn muốn nâng đỉnh thì cần reward model tốt hơn.
 
@@ -113,13 +115,20 @@ Gao và cộng sự (2022) đã đo trực tiếp hiện tượng trôi này (H�
 <span class="nb-credit">Nguồn: Gao và cộng sự (2022), <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Hình 1(b).</span></figcaption>
 </figure>
 
-Mỗi token là một hành động, cả câu trả lời là một episode, và PPO (một phương pháp [[Policy Gradients|policy gradient]] có clipping, tức cắt ngưỡng bước cập nhật) lo phần tối ưu. Trong thực tế, KL được áp dụng theo từng token, dưới dạng một số hạng phạt $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ trên mỗi token được lấy mẫu, còn điểm của reward model được cộng vào ở token cuối cùng. Cách này chạy được, nhưng cần bốn mô hình trong bộ nhớ (policy, mô hình tham chiếu, reward model, value function), phải lấy mẫu ngay trong vòng lặp huấn luyện, và phải chỉnh siêu tham số rất cẩn thận. GRPO và các biến thể khác bỏ đi value function.
+Phần tối ưu do PPO đảm nhận, một phương pháp [[Policy Gradients|policy gradient]] có clipping (cắt ngưỡng bước cập nhật). Mỗi token là một hành động, còn cả câu trả lời là một episode. Policy được trả công làm hai phần:
+
+- ở mỗi token được lấy mẫu, một khoản phạt KL $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$, mang giá trị âm khi policy ưa token đó hơn mô hình tham chiếu;
+- ở token cuối cùng, điểm của reward model cho cả câu trả lời.
+
+Cách này chạy được, nhưng nặng nề. Nó cần bốn mô hình trong bộ nhớ (policy, mô hình tham chiếu, reward model, value function), phải lấy mẫu ngay trong vòng lặp huấn luyện, và phải chỉnh siêu tham số rất cẩn thận. GRPO và các biến thể khác bỏ đi value function.
 
 Ngay cả khi có dây xích, **reward hacking** vẫn là kiểu thất bại chính: câu trả lời dài hơn, nịnh người dùng, giọng điệu tự tin. Một reward model thứ hai không tham gia huấn luyện và việc kiểm soát độ dài là những cách phòng thủ bổ sung thường dùng.
 
 ## Policy tối ưu là mô hình tham chiếu được "nghiêng" đi {#the-optimal-policy-is-a-tilted-reference}
 
-DPO bắt đầu từ một sự thật về bước 3: với một phần thưởng $$r$$ cố định, policy tốt nhất có công thức dạng đóng, trong đó $$Z(x)$$ là hằng số làm cho các xác suất có tổng bằng 1:
+Bước 3 kéo về hai phía: về phía phần thưởng cao, và ngược lại về phía mô hình tham chiếu. Với một phần thưởng $$r$$ cố định, sự dung hòa tốt nhất viết ra được chính xác, và DPO bắt đầu từ đó.
+
+Lấy xác suất của mỗi câu trả lời theo mô hình tham chiếu rồi nhân với $$e^{r/\beta}$$. Với $$\beta = 1$$, câu trả lời có phần thưởng 0 được nhân với 1, còn câu có phần thưởng 2 được nhân với $$e^2 \approx 7.4$$. Các kết quả không còn có tổng bằng 1, nên ta chia chúng cho tổng của chúng, $$Z(x)$$:
 
 $$
 \pi^*(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x)\, \exp\big(r(x, y) / \beta\big) .
@@ -156,7 +165,7 @@ $$\beta \log Z$$ không phụ thuộc vào $$\pi$$, còn [[KL Divergence]] thì 
 
 </details>
 
-Nói cách khác: **lấy mô hình tham chiếu rồi nghiêng nó về phía phần thưởng cao**, bằng cách nhân xác suất của mỗi câu trả lời với $$e^{r/\beta}$$. $$\beta$$ nhỏ thì nghiêng mạnh; $$\beta$$ lớn thì gần như không rời khỏi $$\pi_{\text{ref}}$$. Ta không thể dùng trực tiếp công thức này, vì $$Z(x)$$ là tổng trên mọi câu trả lời có thể có, một tập lớn khủng khiếp.
+Vậy policy tốt nhất là mô hình tham chiếu **được nghiêng về phía phần thưởng cao**. $$\beta$$ nhỏ thì nghiêng mạnh; $$\beta$$ lớn thì gần như không rời khỏi $$\pi_{\text{ref}}$$. Ta không thể dùng trực tiếp công thức này, vì $$Z(x)$$ là tổng trên mọi câu trả lời có thể có, một tập lớn khủng khiếp.
 
 **Tính tay một nghiệm tối ưu đã nghiêng.** Một prompt có ba câu trả lời khả dĩ, xác suất tham chiếu $$\pi_{\text{ref}} = (0.5, 0.3, 0.2)$$ và phần thưởng $$r = (0, 1, 2)$$. Với $$\beta = 1$$:
 
@@ -168,7 +177,9 @@ Với $$\beta = 0.5$$, hệ số nghiêng là $$e^{2r}$$ và $$\pi^* = (0.037, 0
 
 ## Suy ra loss của DPO {#deriving-the-dpo-loss}
 
-**DPO (Rafailov và cộng sự, 2023)** đảo ngược công thức trên. Lấy log rồi giải ra phần thưởng:
+Công thức trên đi từ một phần thưởng đến policy tốt nhất của nó. **DPO (Rafailov và cộng sự, 2023)** đọc nó theo chiều ngược lại: cho trước một policy, nó là policy tốt nhất của phần thưởng nào? Nếu bản thân policy cho ta biết phần thưởng, nó có thể thay chỗ reward model ở bước 2, và không cần một reward model riêng nữa. Việc này gồm ba bước.
+
+**1. Giải ra phần thưởng.** Lấy log của công thức rồi chuyển phần thưởng sang vế trái:
 
 $$
 \log \pi^*(y \mid x) = \log \pi_{\text{ref}}(y \mid x) + \frac{r(x, y)}{\beta} - \log Z(x)
@@ -178,19 +189,19 @@ $$
 r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x) .
 $$
 
-Mỗi hàm phần thưởng ứng với một policy tối ưu, và dòng trên cho ta lấy lại phần thưởng từ policy. Giờ thay nó vào Bradley–Terry. Số hạng khó tính $$\beta \log Z(x)$$ là một hằng số theo từng prompt, giống nhau cho $$y_w$$ và $$y_l$$, nên nó triệt tiêu khi lấy hiệu (đây chính là tính bất biến khi tịnh tiến đã nói ở bước 2):
+**2. So sánh hai câu trả lời.** Số hạng $$\beta \log Z(x)$$ không tính được. Nhưng Bradley–Terry chỉ dùng *hiệu* giữa phần thưởng của $$y_w$$ và $$y_l$$, mà số hạng này giống nhau cho cả hai câu trả lời của một prompt, nên nó triệt tiêu (đây chính là tính bất biến khi tịnh tiến đã nói ở bước 2):
 
 $$
 r(x, y_w) - r(x, y_l) = \beta \log \frac{\pi^*(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi^*(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} .
 $$
 
-Cuối cùng, thay vì huấn luyện một reward model rồi mới đi tìm policy tối ưu của nó, ta tham số hóa trực tiếp policy thành $$\pi_\theta$$ và huấn luyện nó bằng ước lượng hợp lý cực đại trên dữ liệu so sánh ưa thích (preference data), y hệt loss của reward model nhưng lấy hiệu này làm logit:
+**3. Khớp policy với các phép so sánh.** Viết hiệu này theo policy đang được huấn luyện, $$\pi_\theta$$, rồi đặt nó vào loss của reward model, đúng chỗ trước đây là hiệu của hai điểm số:
 
 $$
 \mathcal{L}_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right] .
 $$
 
-Nếu policy đạt cực tiểu, phần thưởng ngầm của nó khớp với preference data tốt ngang với reward model tốt nhất có thể, và theo cách xây dựng, policy đó chính là nghiệm tối ưu có chính quy hóa KL cho phần thưởng ấy. Bước 2 và bước 3 đã gộp lại thành một loss có giám sát duy nhất.
+Để tính nó, bạn chỉ cần xác suất của hai câu trả lời cho trước theo hai mô hình: không cần reward model, không cần $$Z(x)$$ và không cần lấy mẫu. Nếu policy đạt cực tiểu, phần thưởng ngầm của nó (phần thưởng mà bước thứ nhất đọc ra từ policy) khớp với dữ liệu so sánh tốt ngang với reward model tốt nhất có thể, và theo cách xây dựng, policy đó chính là nghiệm tối ưu có chính quy hóa KL cho phần thưởng ấy. Bước 2 và bước 3 của RLHF đã thành một loss có giám sát duy nhất.
 
 ## Đọc hiểu loss của DPO {#reading-the-dpo-loss}
 
@@ -247,7 +258,7 @@ Không bên nào luôn thắng: nhóm tác giả Llama 3 thấy DPO rẻ hơn v�
 
 Gọi $$m$$ là lề (margin), khi đó loss là $$-\log \sigma(m)$$. Mỗi biến thể chính thay đổi một hoặc vài lựa chọn.
 
-- **Dừng ở đâu.** Nếu một tỷ lệ $$p$$ số người thích $$y_w$$ hơn, loss nhỏ nhất tại $$m = \log \frac{p}{1 - p}$$: bằng 1.1 khi $$p = 0.75$$, và vô cùng khi $$p = 1$$. Phần lớn các cặp chỉ được gán nhãn một lần, nên theo dữ liệu thì $$p = 1$$: lề sẽ phải tăng mãi, bất kể $$\beta$$ là bao nhiêu, và policy bị overfitting. **IPO** (Azar và cộng sự, 2023) thay vào đó cực tiểu hóa $$(m - \tfrac{1}{2})^2$$ (sai khác một hệ số nhân). Tại $$m = \tfrac{1}{2}$$, cặp đó ngừng kéo, trong khi trọng số của DPO vẫn là $$\sigma(-\tfrac{1}{2}) = 0.378$$.
+- **Dừng ở đâu.** Nếu 75% số người thích $$y_w$$ hơn, loss nhỏ nhất tại lề $$\log \frac{0.75}{0.25} = 1.1$$, nên lề dừng lại ở đó. Tổng quát, lề tốt nhất ứng với tỷ lệ $$p$$ là $$m = \log \frac{p}{1 - p}$$. Nhưng phần lớn các cặp chỉ được gán nhãn một lần, nên theo dữ liệu thì $$p = 1$$ và lề tốt nhất là vô cùng: lề sẽ phải tăng mãi, bất kể $$\beta$$ là bao nhiêu, và policy bị overfitting. **IPO** (Azar và cộng sự, 2023) đặt ra một đích hữu hạn. Nó cực tiểu hóa $$(m - \tfrac{1}{2})^2$$ thay vào đó (sai khác một hệ số nhân). Tại $$m = \tfrac{1}{2}$$, cặp đó ngừng kéo, trong khi trọng số của DPO vẫn là $$\sigma(-\tfrac{1}{2}) = 0.378$$.
 - **Cái gì được tính là phần thưởng.** Trong dữ liệu của Park và cộng sự (2024), câu được ưa thích chỉ dài hơn câu bị loại 5 đến 8%, vậy mà các mô hình DPO lại viết những câu dài gấp đôi cả hai loại đó. Một cách sửa là cộng vào lề một bội số của độ chênh chiều dài, $$\alpha (\lvert y_w \rvert - \lvert y_l \rvert)$$, để những cặp mà câu thắng là câu dài hơn có ít ảnh hưởng hơn. **SimPO** (Meng và cộng sự, 2024) lấy trung bình log-xác suất trên các token thay vì lấy tổng, bỏ mô hình tham chiếu, và đòi câu thắng phải dẫn trước một khoảng cố định.
 - **So câu trả lời với cái gì.** Người dùng thường chỉ chấm một câu trả lời đơn lẻ, không chấm theo cặp. **KTO** (Ethayarajh và cộng sự, 2024) so log-ratio của từng câu trả lời với mức trung bình của policy: câu tốt phải nằm trên mức đó, câu kém nằm dưới.
 

@@ -85,7 +85,17 @@ The model has already met many tasks. The examples tell it *which one* this page
 | 3 → 9 | 0.50 | 0.30 | 0.20 |
 | 2 → 8 | 0.03 | 0.02 | **0.96** |
 
-"3 → 9" is correct and teaches nothing, because all three rules give 9. "2 → 8" settles it: $$0.2 \cdot 0.9$$ against $$0.5 \cdot 0.01$$ and $$0.3 \cdot 0.01$$. So choose examples that *tell the possible tasks apart*. One such example is worth more than several that do not.
+"3 → 9" is correct and teaches nothing, because all three rules give 9.
+
+"2 → 8" settles it, because only *add six* gives 8. Multiply each belief by the probability that the rule produces this answer:
+
+- square: $$0.5 \cdot 0.01 = 0.005$$
+- triple: $$0.3 \cdot 0.01 = 0.003$$
+- add six: $$0.2 \cdot 0.9 = 0.18$$
+
+These add up to 0.188. Divide each by this sum, so that the beliefs add up to 1 again, and *add six* gets $$0.18 / 0.188 = 0.96$$.
+
+So choose examples that *tell the possible tasks apart*. One such example is worth more than several that do not.
 
 The model did not learn to add six here. It *found* a rule it already knew. For a task that no page ever contained, this picture is weaker.
 
@@ -118,13 +128,25 @@ Part of the machinery has been found inside the network. An **induction head** i
 These heads form early in training, just when models begin to profit from a long context (Olsson et al., 2022). Copying does not explain everything, though. In larger models, some heads squeeze the examples into one vector that says which task this is. Put that vector into a prompt with *no* examples, and the model keeps 80–90% of its few-shot accuracy, against 10–20% without it (Hendel et al., 2023). [[Mechanistic Interpretability]] shows how such parts are found.
 
 ### Is it gradient descent in disguise?
-Attention can also *run* a learning algorithm. Say the hidden rule is $$y = wx$$. Start from $$w = 0$$ and take one [[Gradient Descent|gradient step]] of size $$\eta$$ on the squared error $$\frac{1}{2N}\sum_i (w x_i - y_i)^2$$ of the $$N$$ examples. The new weight is $$w = \frac{\eta}{N}\sum_i y_i x_i$$, so the answer for a query $$x$$ is
+Attention can also *run* a learning algorithm. Take the rule "double the number", with the examples $$1 \to 2$$ and $$2 \to 4$$ in the prompt and the query 3. Here are two ways to reach the answer.
+
+**With gradient descent.** Write the rule as $$y = wx$$ and learn $$w$$. Start from $$w = 0$$ and take one [[Gradient Descent|gradient step]] of size $$\eta$$ on the squared error $$\frac{1}{2N}\sum_i (w x_i - y_i)^2$$ of the $$N$$ examples. The new weight is
+
+$$
+w = \frac{\eta}{N} \sum_{i=1}^{N} y_i\, x_i .
+$$
+
+With the two examples and $$\eta = 0.4$$ this is $$\frac{0.4}{2}(2 \cdot 1 + 4 \cdot 2) = 2$$, the right rule. The answer for the query 3 is $$2 \cdot 3 = 6$$.
+
+**With attention.** The answer for a query $$x$$ is $$wx$$. Put $$x$$ inside the sum:
 
 $$
 \hat y = \frac{\eta}{N} \sum_{i=1}^{N} y_i\, (x_i\, x) .
 $$
 
-Read it again as attention: compare the query $$x$$ with each key $$x_i$$, then add up the values $$y_i$$ with those weights. Only the softmax is missing. With the examples $$1 \to 2$$ and $$2 \to 4$$, the query 3 and $$\eta = 0.4$$, it gives $$\frac{0.4}{2}(2 \cdot 3 + 4 \cdot 6) = 6$$, the right answer for "double it", and no weight of the network has changed. Small Transformers trained on such problems do end up close to this solution (von Oswald et al., 2022).
+Read it again as attention: compare the query $$x$$ with each key $$x_i$$, then add up the values $$y_i$$ with those weights. Only the softmax is missing. For the query 3 it gives $$\frac{0.4}{2}(2 \cdot 3 + 4 \cdot 6) = 6$$, the same answer, and no weight of the network has changed.
+
+Small Transformers trained on such problems do end up close to this solution (von Oswald et al., 2022).
 
 This shows what attention *can* do, not what a language model *does*. A gradient step adds up the examples, so their order cannot matter, while in-context learning does depend on order. Whether the two are the same in real models is still open (Shen et al., 2023).
 

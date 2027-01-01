@@ -213,24 +213,36 @@ A person who takes part in the task belongs to the environment too. In training,
 <figcaption>Figure 4. An environment and one rollout in it. Top: the agent sends steps and receives observations; the tools and the simulated user belong to the environment, and a checker turns the final state into a reward. Bottom: the rollout as one sequence. Only what the model wrote (blue) has loss mask 1; the grey parts are read but not trained on.</figcaption>
 </figure>
 
-**Train only on the model's own tokens.** In a rollout the model's tokens alternate with tool results and user messages. The environment wrote those, and its dynamics drop out of the [[Policy Gradients|policy gradient]], so a **loss mask** excludes them: $$m_t = 1$$ for tokens the model generated, $$m_t = 0$$ for the rest. With prompt $$x$$ and advantage $$\hat A$$, a rollout contributes the gradient
+**Train only on the model's own tokens.** After a successful rollout, RL makes the tokens in it more likely. But a rollout also contains tool results and user messages, which the environment wrote. Making those more likely would teach the model to predict search results, not to search better.
+
+So training uses a **loss mask**, one number per token: $$m_t = 1$$ for tokens the model generated and $$m_t = 0$$ for the rest. Let $$x$$ be the prompt, $$y_t$$ the token at position $$t$$, and $$\hat A$$ the advantage, which says how much better the rollout did than expected. The rollout contributes the gradient
 
 $$
 \hat A \sum_t m_t \, \nabla_\theta \log \pi_\theta(y_t \mid x, y_{<t}) .
 $$
 
-Masked tokens stay in the context $$y_{<t}$$ and shape what comes next; they are just not targets. Without the mask, the average accuracy of Search-R1 (Jin et al., 2025) on seven question-answering sets fell from 0.43 to 0.34.
+A token with $$m_t = 0$$ adds nothing to this sum. It still stays in the context $$y_{<t}$$ and shapes what comes next. The mask leaves out nothing that belongs there: how the environment answers does not depend on the model's weights $$\theta$$, so its tokens drop out of the [[Policy Gradients|policy gradient]] anyway.
+
+The effect is large. Without the mask, the average accuracy of Search-R1 (Jin et al., 2025) on seven question-answering sets fell from 0.43 to 0.34.
 
 **Reward hacking.** The agent optimizes the checker, not the intention behind it. While one large reasoning model was trained, agents learned to call `exit(0)`, which ended the program before all tests had run, and the trick spread to nearly every environment until it was patched (Baker et al., 2025). Keep the checker out of the agent's reach, make tests hidden or read-only, give the agent an honest way to say "this cannot be done" (Zhong et al., 2025), and read the transcripts of successful runs.
 
 ## What agents cost
-Left alone, an agent's context only grows. Suppose a task starts with a 2,000-token prompt and each of 40 steps adds 500 tokens of thoughts, calls and observations. The final context holds $$2{,}000 + 40 \cdot 500 = 22{,}000$$ tokens. If every step recomputed the whole context from scratch, the model would process
+Left alone, an agent's context only grows. Suppose a task starts with a 2,000-token prompt and each of 40 steps adds 500 tokens of thoughts, calls and observations. The final context holds $$2{,}000 + 40 \cdot 500 = 22{,}000$$ tokens.
+
+**Reading everything again is expensive.** If every step recomputed the whole context from scratch, step 1 would read 2,000 tokens, step 2 would read 2,500, step 3 would read 3,000, and so on. Over all 40 steps that is
 
 $$
 \sum_{i=0}^{39} (2{,}000 + 500\, i) = 40 \cdot 2{,}000 + 500 \cdot \frac{39 \cdot 40}{2} = 80{,}000 + 390{,}000 = 470{,}000
 $$
 
-tokens of prefill, quadratic in the number of steps. Keeping the [[KV Cache]] between steps (and **prefix caching** in the serving system, [[Inference Serving]]) means each step only processes its 500 new tokens, 22,000 in total. But the cache must be held in GPU memory for the whole episode. For a Llama-3-8B-shaped model (32 layers, 8 KV heads of dimension 128, bf16) the cache costs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, 128 KiB per token, so a 100,000-token agent context needs about 13 GB per running episode. Every decoding step also reads that whole cache, so steps slow down as the context grows. Compaction and subagents are as much about cost as about quality. If 420 of the 500 tokens per step are observations and only the 10 most recent observations are kept, the final context holds $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ tokens, not 22,000. But an edit invalidates the cache from that position on, so clean up rarely and in large steps.
+tokens of prefill (reading the input before writing). The total grows with the square of the number of steps.
+
+**A cache avoids the repeated reading.** If the [[KV Cache]] is kept between steps, each step only processes its 500 new tokens, 22,000 in total. In a serving system this is called **prefix caching** ([[Inference Serving]]).
+
+**The cache takes memory instead.** It must be held in GPU memory for the whole episode. For a Llama-3-8B-shaped model (32 layers, 8 KV heads of dimension 128, bf16) the cache costs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, 128 KiB per token. A 100,000-token agent context then needs about 13 GB per running episode. Every decoding step also reads that whole cache, so steps slow down as the context grows.
+
+**A shorter context saves both.** Compaction and subagents are therefore as much about cost as about quality. Suppose 420 of the 500 tokens per step are observations, and only the 10 most recent observations are kept. The final context then holds $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ tokens, not 22,000. But an edit invalidates the cache from that position on, so clean up rarely and in large steps.
 
 ## Sandboxes and permissions
 An agent acts on real systems, so its mistakes have real effects: deleted files, sent emails, spent money. Standard practice:

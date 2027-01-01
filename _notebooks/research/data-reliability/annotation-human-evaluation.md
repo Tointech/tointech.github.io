@@ -57,7 +57,7 @@ If 95% of comments are harmless, two annotators who always click "harmless" agre
 
 ### Krippendorff's alpha by hand
 
-Alpha is one minus the ratio of observed to expected *disagreement*:
+Alpha compares how often the labels *disagree* with how often random labels would. It is one minus the ratio of observed to expected disagreement, so 1 means no disagreement at all and 0 means no better than chance:
 
 $$
 \alpha = 1 - \frac{D_o}{D_e} .
@@ -71,21 +71,32 @@ Three people rate eight comments as 0 (fine), 1 (rude) or 2 (abusive). Two label
 | B | 0 | 0 | 2 | 1 | 0 | 2 | – | 1 |
 | C | 0 | 1 | 2 | – | 0 | 2 | 0 | 1 |
 
-**Observed.** Only comments 2 and 6 have a disagreement. In comment 2, A and B say 0 and C says 1. Count ordered pairs of labels that differ: A–C, C–A, B–C, C–B, so 4. Divide by the number of labels minus one, $$4 / 2 = 2$$. Comment 6 also gives 2. There are 22 labels in total, so
+**Observed.** How often do two labels of the same comment differ?
+
+1. Only comments 2 and 6 have a disagreement.
+2. In comment 2, A and B say 0 and C says 1. Count the pairs of labels that differ, in both directions: A–C, C–A, B–C, C–B, so 4.
+3. Divide by the number of labels minus one: $$4 / 2 = 2$$. Each label was compared with two others, and without this step a comment with many labels would count too much.
+4. Comment 6 also gives 2.
+
+There are 22 labels in total, so
 
 $$
 D_o = \frac{2 + 2}{22} = 0.182 .
 $$
 
-**Expected.** Put all 22 labels in a bag: ten 0s, seven 1s, five 2s. Draw two without replacement. The chance that they differ is
+**Expected.** How often would two labels differ if they had nothing to do with the comment? Put all 22 labels in a bag: ten 0s, seven 1s, five 2s. Draw two without replacement.
+
+1. There are $$22 \cdot 21 = 462$$ ways to draw a first and a second label.
+2. A 0 and a 1 can be drawn in $$10 \cdot 7$$ ways, a 0 and a 2 in $$10 \cdot 5$$, a 1 and a 2 in $$7 \cdot 5$$.
+3. Each of these can also come in the opposite order, so count them twice:
 
 $$
 D_e = \frac{2\,(10 \cdot 7 + 10 \cdot 5 + 7 \cdot 5)}{22 \cdot 21} = \frac{310}{462} = 0.671 .
 $$
 
-So $$\alpha = 1 - 0.182 / 0.671 = 0.73$$, while the plain agreement is 16 of 20 pairs, or 80%.
+**Result.** $$\alpha = 1 - 0.182 / 0.671 = 0.73$$: these people disagree about a quarter as often as random labels would. The plain agreement is 16 of 20 pairs, or 80%.
 
-This treats 0 against 2 as no worse than 0 against 1. If the scale is ordered, weight each disagreement by its squared distance. Both disagreements here are between neighbours, so $$D_o$$ stays the same, but $$D_e$$ rises to $$610/462 = 1.320$$ and $$\alpha$$ to 0.86. Always say which version you used.
+**Ordered scales.** So far, 0 against 2 is no worse than 0 against 1. If the scale is ordered, weight each disagreement by its squared distance: 1 for neighbours, 4 for 0 against 2. Both disagreements here are between neighbours, so $$D_o$$ stays the same, but $$D_e$$ rises to $$610/462 = 1.320$$ and $$\alpha$$ to 0.86. Always say which version you used.
 
 ### What counts as good
 
@@ -138,13 +149,18 @@ Majority vote is the usual way to combine labels. It assumes that everyone is eq
 - A is careful: right 90% of the time on both kinds of comment.
 - B and C flag nearly everything: they catch 95% of toxic comments but pass only 40% of the harmless ones.
 
-A says "fine", B and C say "toxic". The majority says toxic. Now use what we know about each person, with [[Bayes' Theorem]]:
+A says "fine", B and C say "toxic". The majority says toxic. Now use what we know about each person. Imagine 1,000 comments, 300 toxic and 700 harmless, and count how many would get exactly these three votes:
+
+- **Toxic comments.** A wrongly says "fine" for 10% of the 300, which leaves 30. B and C each flag 95% of those: $$30 \cdot 0.95 \cdot 0.95 = 27$$.
+- **Harmless comments.** A rightly says "fine" for 90% of the 700, which leaves 630. B and C each wrongly flag 60% of those: $$630 \cdot 0.60 \cdot 0.60 = 227$$.
+
+So only 27 of these 254 comments are toxic, a probability of 0.11. Two votes from people who always raise the alarm carry little information.
+
+This is [[Bayes' Theorem]], if the three people make their errors independently:
 
 $$
-\frac{P(\text{toxic} \mid \text{votes})}{P(\text{fine} \mid \text{votes})} = \frac{0.3 \cdot 0.10 \cdot 0.95 \cdot 0.95}{0.7 \cdot 0.90 \cdot 0.60 \cdot 0.60} = \frac{0.027}{0.227} ,
+\frac{P(\text{toxic} \mid \text{votes})}{P(\text{fine} \mid \text{votes})} = \frac{0.3 \cdot 0.10 \cdot 0.95 \cdot 0.95}{0.7 \cdot 0.90 \cdot 0.60 \cdot 0.60} = \frac{0.027}{0.227} .
 $$
-
-so the comment is toxic with probability only 0.11. Two votes from people who always raise the alarm carry little information.
 
 In practice nobody hands you these error rates. The **Dawid–Skene** model estimates them from the labels alone: guess the true labels by majority vote, estimate each person's error rates against that guess, use the rates to improve the guess, and repeat. It needs enough labels per person to learn their habits. [[Weak Supervision]] explains why this works without any ground truth, and the [Crowd-Kit](https://github.com/Toloka/crowd-kit) library implements it.
 

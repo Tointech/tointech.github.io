@@ -1,6 +1,6 @@
 ---
 title: Data Loading and Storage
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [scaling, data, pytorch]
 aliases: [Input Pipeline, Data Stall, WebDataset, Shuffle Buffer]
@@ -101,13 +101,24 @@ A dataset slightly too big for memory gains less than you might hope. In Mohan e
 
 ## Why millions of small files are slow
 
-Every read has two costs: a fixed waiting time before the first byte arrives (**latency**, $$L$$), and then the transfer itself at the **bandwidth** $$B$$. Reading $$s$$ bytes takes
+Every read has two costs. First comes a fixed waiting time before the first byte arrives, the **latency**. Then the bytes are transferred at the **bandwidth**. The wait is the same for a small file as for a large one, so small files spend nearly all their time waiting.
+
+Take a file system with a wait of 11 ms per file and a bandwidth of 1100 MB/s, the values that fit Figure 2:
+
+| file size | wait | transfer | speed you get |
+|---|---|---|---|
+| 10 KB | 11 ms | 0.01 ms | 0.9 MB/s |
+| 1 MB | 11 ms | 0.9 ms | 84 MB/s |
+| 12 MB | 11 ms | 10.9 ms | 548 MB/s |
+| 1 GB | 11 ms | 909 ms | 1,087 MB/s |
+
+In symbols, with latency $$L$$ and bandwidth $$B$$, reading $$s$$ bytes takes
 
 $$
 t(s) = L + \frac{s}{B}, \qquad \text{speed} = \frac{s}{t(s)} = \frac{s}{L + s/B}.
 $$
 
-For large files the second term dominates and you get the advertised bandwidth. For small files the first dominates, and bandwidth hardly matters. The two are equal at $$s = L \times B$$, where you get half the full speed.
+For large files the second term dominates and you get the advertised bandwidth. For small files the first dominates, and bandwidth hardly matters. The two are equal at $$s = L \times B$$, where you get half the full speed. Here that is $$0.011 \times 1100 \approx 12$$ MB, the third row.
 
 Opening a file on a network file system is expensive because the client must first ask a **metadata server** where the file is and whether you may read it, sometimes once per folder in the path, and only then fetch the bytes from another server. Figure 2 shows the result on a university cluster.
 
@@ -214,7 +225,11 @@ Put the buffer *before* decoding. Five thousand JPEGs take about 0.6 GB; the sam
 
 A second kind of growth looks like a leak. If the dataset object holds a Python list of a million file names, every worker slowly ends up with its own copy, because Python writes a reference count next to each object it reads, and that forces the system to copy the memory. The fix is to keep such lists in one array. A `torch.Tensor` is the safest choice: it is placed in shared memory and stored once, however the workers are started (Wu, 2022).
 
-**Randomness can repeat.** Current PyTorch gives each worker different seeds for `torch`, `random` and NumPy's global generator. It cannot reseed a generator that you create yourself. Write `self.rng = np.random.default_rng(0)` in the dataset's `__init__`, and every worker gets an identical copy: we checked with four workers, and all four produced the same "random" numbers, and again in the next epoch, because workers restart every epoch by default. Your augmentation is then less varied than you think, and nothing reports an error. Create the generator inside the worker, seeded from `torch.initial_seed()`, or per example, from a seed and the example's index.
+**Randomness can repeat.** Random augmentation needs a random number generator, and every worker should have a different one. Current PyTorch takes care of this for `torch`, `random` and NumPy's global generator: each worker gets different seeds. It cannot reseed a generator that you create yourself.
+
+Suppose you write `self.rng = np.random.default_rng(0)` in the dataset's `__init__`. Every worker then gets an identical copy. We checked with four workers, and all four produced the same "random" numbers. The next epoch repeated them again, because workers restart every epoch by default. Your augmentation is then less varied than you think, and nothing reports an error.
+
+The fix is to create the generator inside the worker, seeded from `torch.initial_seed()`, or per example, from a seed and the example's index.
 
 A dataset you stream (`IterableDataset`) repeats in another way: each worker runs the whole stream, so two workers deliver every example twice unless each takes its own shards. WebDataset and Hugging Face `datasets` split shards between workers for you; your own class must do it with `torch.utils.data.get_worker_info()`.
 

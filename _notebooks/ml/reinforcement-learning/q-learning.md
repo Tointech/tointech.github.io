@@ -56,13 +56,20 @@ $$
 
 ### Temporal-difference learning
 
-Apply this to values. For estimating $$V^\pi$$ while following $$\pi$$, the "sample" of $$V^\pi(s)$$ could be the full return $$G_t$$ observed until the episode ends (the **Monte Carlo** target), or it could be one real reward plus our current guess for the rest, $$r + \gamma V(s')$$ (the **temporal-difference** or TD target):
+Now apply this to values. The quantity to estimate is $$V^\pi(s)$$, the average return from $$s$$ while following $$\pi$$. What should count as one sample of it? There are two choices:
+
+- **Wait and see.** Play until the episode ends and use the full return $$G_t$$ that was observed. This is the **Monte Carlo** target.
+- **Take one step, then guess.** Use the one real reward and our current estimate for the rest, $$r + \gamma V(s')$$. This is the **temporal-difference** or TD target.
+
+For example, suppose we currently believe $$V(s) = 5$$ and $$V(s') = 6$$. The agent moves from $$s$$ to $$s'$$ and receives $$r = 1$$. With $$\gamma = 0.9$$ the TD target is $$1 + 0.9 \cdot 6 = 6.4$$. The step went better than expected by $$6.4 - 5 = 1.4$$, and with $$\alpha = 0.1$$ we move a tenth of the way: $$V(s)$$ becomes $$5 + 0.1 \cdot 1.4 = 5.14$$. In general,
 
 $$
 V(s) \leftarrow V(s) + \alpha \big[ r + \gamma V(s') - V(s) \big] .
 $$
 
-The bracket is the **TD error** $$\delta$$: how much better or worse the step went than expected. Using our own estimate inside the target is called **bootstrapping**. It has a price and a benefit. The target is biased while $$V$$ is wrong, but it depends on one random transition instead of a whole random future, so its [[Variance]] is much lower; and the agent can learn after every step instead of waiting for the episode to end.
+The bracket is the **TD error** $$\delta$$: how much better or worse the step went than expected.
+
+Using our own estimate inside the target is called **bootstrapping**. Its price is bias: while $$V$$ is wrong, the target is wrong too. It has two benefits. The target depends on one random transition instead of a whole random future, so its [[Variance]] is much lower. And the agent can learn after every step instead of waiting for the episode to end.
 
 ## The Q-learning update
 
@@ -254,26 +261,32 @@ Figure 2 reruns that experiment: both algorithms with the same step size and the
 
 A table needs one entry per state–action pair, which is hopeless for images: an Atari screen has more possible states than could ever be visited. The fix is to approximate $$Q^*$$ with a [[Neural Networks|neural network]] $$Q_\theta(s, a)$$ that generalizes across similar states. For discrete actions the network takes the state and outputs one value per action, so one forward pass gives the whole row of the Q-table.
 
-Turn the tabular update into a regression problem: the TD target is the label and the squared TD error the [[Loss Functions|loss]], minimized by [[SGD]] over sampled transitions:
+Training this network looks like ordinary regression. The input is the state $$s$$, the prediction is $$Q_\theta(s, a)$$, and the label is the TD target. We minimize the squared difference, the squared TD error, with [[SGD]]. DQN (Mnih et al., 2013 and 2015) learned to play many Atari games from raw pixels this way, with a convolutional network over a stack of the last four frames.
+
+Done naively, this training diverges. Two things differ from ordinary regression, and each needs its own fix:
+
+- **The examples are not independent: experience replay.** Consecutive frames are highly correlated, which breaks the i.i.d. assumption behind SGD. So store transitions in a buffer $$\mathcal{D}$$ of the last million or so steps and train on random mini-batches from it. Random sampling decorrelates the examples, and every transition is reused many times. Replay is only possible because Q-learning is off-policy: old transitions came from an older policy, and the max-target does not care.
+- **The labels move: a target network.** The label is computed with the network itself. Every update that changes the prediction also changes the label it is chasing, and errors can feed back into themselves. So compute the labels with a frozen copy $$\theta^-$$ of the weights, refreshed every few thousand steps (or slowly averaged toward $$\theta$$).
+
+With both fixes, the [[Loss Functions|loss]] is
 
 $$
 \mathcal{L}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \Big[ \big( r + \gamma \max_{a'} Q_{\theta^-}(s', a') - Q_\theta(s, a) \big)^2 \Big] .
 $$
 
-Here $$\mathcal{D}$$ is a buffer of stored transitions and $$\theta^-$$ an older copy of the weights; both are explained below. The gradient flows only through $$Q_\theta(s, a)$$; the target is treated as a constant label. With a table, one transition at a time and $$\theta^- = \theta$$, this gradient step is the tabular update above, with $$\alpha$$ equal to twice the gradient step size (the 2 comes from the square). DQN (Mnih et al., 2013 and 2015) learned to play many Atari games from raw pixels this way, with a convolutional network over a stack of the last four frames. Naive versions diverge; two stabilizers made it work:
-
-- **Experience replay.** Store transitions in a buffer $$\mathcal{D}$$ of the last million or so steps and train on random mini-batches from it. Consecutive frames are highly correlated, which breaks the i.i.d. assumption behind SGD; random sampling decorrelates them, and every transition is reused many times. Replay is only possible because Q-learning is off-policy: old transitions came from an older policy, and the max-target does not care.
-- **A target network.** The target uses a frozen copy $$\theta^-$$ of the weights, refreshed every few thousand steps (or slowly averaged toward $$\theta$$). Without it, every update moves the label it is chasing, since target and prediction share weights, and errors can feed back into themselves.
+The gradient flows only through $$Q_\theta(s, a)$$; the target is treated as a constant label. With a table, one transition at a time and $$\theta^- = \theta$$, this gradient step is the tabular update above, with $$\alpha$$ equal to twice the gradient step size (the 2 comes from the square).
 
 ## Overestimation and Double DQN
 
-The max in the target has a systematic bias. Suppose the estimates are noisy but unbiased, $$\hat Q(s', a') = Q(s', a') + \epsilon_{a'}$$ with $$\mathbb{E}[\epsilon_{a'}] = 0$$. Because the max is a convex function, Jensen's inequality gives
+The max in the target makes values come out too high, even when the estimates are right on average.
+
+Take four actions that are all truly worth 0. The agent does not know this. It has four noisy estimates, some a little above 0 and some a little below. The max picks the highest one, which is almost always above 0. If the noise is independent with standard deviation 1, the largest of the four is about 1.03 on average. So the target says 1.03 where the truth is 0. Through bootstrapping the inflated target becomes the next state's estimate, and the error propagates backward.
+
+In general, suppose the estimates are noisy but unbiased, $$\hat Q(s', a') = Q(s', a') + \epsilon_{a'}$$ with $$\mathbb{E}[\epsilon_{a'}] = 0$$. Because the max is a convex function, Jensen's inequality ([[Convexity]]) gives
 
 $$
 \mathbb{E}\Big[ \max_{a'} \hat Q(s', a') \Big] \ge \max_{a'} \mathbb{E}\big[ \hat Q(s', a') \big] = \max_{a'} Q(s', a') .
 $$
-
-The max preferentially picks whichever estimate happens to be too high. Concretely: four actions that are all truly worth 0, with independent estimation noise of standard deviation 1. The expected maximum of four standard normals is about 1.03, so the target overestimates by about one full standard deviation of the noise. Through bootstrapping the inflated target becomes the next state's estimate, and the error propagates backward.
 
 **Double Q-learning** (van Hasselt) separates *choosing* the action from *evaluating* it. Double DQN reuses the two networks DQN already has: the online network picks the action, the target network scores it:
 

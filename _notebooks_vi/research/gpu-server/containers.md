@@ -177,7 +177,12 @@ Từng dòng một:
 - `RUN` chạy một lệnh shell trong lúc build. `apt-get update`, việc cài đặt và việc xóa danh sách gói tạo thành một lệnh, tức một layer, nên các danh sách đó không bao giờ lọt vào image.
 - `WORKDIR` đặt (và tạo) thư mục mà các lệnh tiếp theo và tiến trình của container bắt đầu chạy trong đó.
 - `COPY src dest` chép file từ **build context** (thư mục bạn đưa cho `docker build`) vào image. `--no-cache-dir` giữ cache tải về của pip ra khỏi layer.
-- `CMD` là lệnh mặc định khi container khởi động. Dạng danh sách (`["python", ...]`) chạy Python trực tiếp làm PID 1, nên nó nhận được SIGTERM của `docker stop`. Linux bỏ qua tín hiệu này nếu PID 1 không có hàm xử lý cho nó, nên `train.py` cần tự bắt SIGTERM, ví dụ để lưu checkpoint (bài [[Processes and Resources]] có sẵn đoạn code); Dù thế nào Docker cũng giết nó sau 10 giây, nên nếu lưu checkpoint mất nhiều thời gian, hãy cho nó thêm giờ: `docker stop -t 300 NAME`. (`docker run --init` đặt một tiến trình init nhỏ ở phía trước, nhờ đó chương trình không có hàm xử lý cũng dừng ngay.) Mọi lệnh bạn đưa cho `docker run` sẽ thay thế `CMD`.
+- `CMD` là lệnh mặc định khi container khởi động. Mọi lệnh bạn đưa cho `docker run` sẽ thay thế nó. Dạng danh sách (`["python", ...]`) chạy Python trực tiếp làm PID 1, nên Python nhận được tín hiệu mà `docker stop` gửi.
+
+`docker stop` trước hết gửi SIGTERM, và sau 10 giây thì giết container. Trong 10 giây đó `train.py` làm gì là tùy nó có hàm xử lý SIGTERM hay không, vì Linux bỏ qua tín hiệu này nếu PID 1 không có hàm xử lý:
+
+- Nếu không có hàm xử lý, chương trình cứ chạy tiếp cho tới khi bị giết. Nếu bạn khởi động container bằng `docker run --init`, một tiến trình init nhỏ sẽ làm PID 1 thay cho nó, và khi đó chương trình không có hàm xử lý cũng dừng ngay.
+- Nếu có hàm xử lý, `train.py` có thể lưu checkpoint trước khi thoát (bài [[Processes and Resources]] có sẵn đoạn code). Nếu việc lưu mất hơn 10 giây, hãy cho nó thêm thời gian: `docker stop -t 300 NAME`.
 
 Đừng đưa `torch` vào `requirements.txt`: base image đã có sẵn một bản build CUDA của nó. Một dòng `torch` không kèm phiên bản thì không thay đổi gì, nhưng một dòng ghi rõ phiên bản khác như `torch==2.6.0` (dễ lọt vào khi chép từ `pip freeze`) khiến pip thay bản build đó bằng bản trên PyPI. Comment trong Dockerfile phải nằm trên dòng riêng; một dấu `#` đặt sau một lệnh sẽ được truyền cho lệnh đó như một tham số.
 
@@ -272,7 +277,17 @@ docker run --rm --gpus '"device=2,3"' proj:v1 nvidia-smi                    # ch
 
 Cách đặt dấu nháy ở dòng cuối là bắt buộc vì có dấu phẩy. Bên trong container đó, hai GPU được đánh số 0 và 1, nên code dùng `cuda:0` và `cuda:1` bất kể số thứ tự của chúng trên host.
 
-Image mang theo CUDA runtime và các thư viện (cuBLAS, cuDNN, NCCL), nhưng driver là của host. Vì vậy quy tắc trong [[CUDA, Drivers and Python Environments]] vẫn đúng: **driver của host phải đủ mới so với phiên bản CUDA bên trong image**. Một image có CUDA 12.4 chạy được trên host có `nvidia-smi` báo 12.4 hoặc mới hơn, và thường cũng chạy được trên host báo 12.2, vì cùng phiên bản chính. Image có CUDA 13 thì không: nó cần driver 580 trở lên. (Trên GPU trung tâm dữ liệu, gói `cuda-compat`, có sẵn trong các image `nvidia/cuda`, có thể gỡ giới hạn này.) Với Docker hoặc toolkit đời cũ, image build trên `nvidia/cuda` có thể từ chối khởi động, ví dụ trên một card GeForce, kèm một thông báo như `unsatisfied condition: cuda>=13.0`. Với Docker từ 29.2 và toolkit từ 1.18, bước kiểm tra này thường bị bỏ qua: container vẫn khởi động như các image khác, rồi mới lỗi khi PyTorch chạm vào GPU lần đầu, kèm cảnh báo rằng driver quá cũ. Cách sửa là dùng một image có CUDA cũ hơn (ví dụ một tag `cuda12.6`) hoặc nâng cấp driver, không bao giờ là cài driver vào trong image.
+Image mang theo CUDA runtime và các thư viện (cuBLAS, cuDNN, NCCL), nhưng driver là của host. Vì vậy quy tắc trong [[CUDA, Drivers and Python Environments]] vẫn đúng: **driver của host phải đủ mới so với phiên bản CUDA bên trong image**. Hai ví dụ:
+
+- Một image có CUDA 12.4 chạy được trên host có `nvidia-smi` báo 12.4 hoặc mới hơn. Nó thường cũng chạy được trên host báo 12.2, vì cùng phiên bản chính.
+- Một image có CUDA 13 không chạy được trên cả hai driver CUDA 12 này: nó cần driver 580 trở lên. (Trên GPU trung tâm dữ liệu, gói `cuda-compat`, có sẵn trong các image `nvidia/cuda`, có thể gỡ giới hạn này.)
+
+Khi driver quá cũ, bạn thấy gì là tùy phiên bản Docker:
+
+- Với Docker hoặc toolkit đời cũ, image build trên `nvidia/cuda` có thể từ chối khởi động, ví dụ trên một card GeForce, kèm một thông báo như `unsatisfied condition: cuda>=13.0`.
+- Với Docker từ 29.2 và toolkit từ 1.18, bước kiểm tra này thường bị bỏ qua. Container vẫn khởi động như các image khác, rồi mới lỗi khi PyTorch chạm vào GPU lần đầu, kèm cảnh báo rằng driver quá cũ.
+
+Cách sửa giống nhau cho cả hai trường hợp: dùng một image có CUDA cũ hơn (ví dụ một tag `cuda12.6`) hoặc nâng cấp driver trên host. Cài driver vào trong image không giúp được gì.
 
 ## Apptainer trên cluster dùng chung {#apptainer-on-shared-clusters}
 
@@ -292,7 +307,13 @@ Những điểm khác Docker phần lớn đều tiện lợi:
 - `--nv` đóng vai trò của `--gpus`: nó gắn các thư viện NVIDIA của host và những GPU mà tiến trình được dùng vào container.
 - Thư mục home, thư mục hiện tại và `/tmp` được mount tự động; các đường dẫn khác cần `--bind`. File bạn ghi ra thuộc về bạn, nên vấn đề checkpoint thuộc về root không xảy ra.
 - Image là chỉ đọc. Bạn không thể `pip install` vào một container đang chạy; hãy sửa image.
-- Mặc định các biến môi trường của host được truyền vào container. Điều này tiện cho `CUDA_VISIBLE_DEVICES`, nhưng một `PYTHONPATH` của host hoặc các package trong `~/.local` (từ `pip install --user`) có thể lọt vào và che mất package của image. Khi còn nghi ngờ, hãy dùng `--cleanenv`: nó bỏ gần hết các biến đó, rồi bạn đặt lại những biến cần giữ bằng tiền tố `APPTAINERENV_`: `export APPTAINERENV_PYTHONNOUSERSITE=1` khiến Python bỏ qua `~/.local`, và `export APPTAINERENV_CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"` giữ lựa chọn GPU của bạn (chỉ dùng khi biến này đã được đặt trên host: nếu chưa, dòng này che mất mọi GPU).
+- Mặc định các biến môi trường của host được truyền vào container. Điều này tiện cho `CUDA_VISIBLE_DEVICES`, nhưng cũng có thể gây lỗi, như mô tả ngay sau đây.
+
+Các lỗi này đến từ những package Python trên host. Nếu ở đó có đặt `PYTHONPATH`, hoặc bạn có package trong `~/.local` (từ `pip install --user`), Python bên trong container có thể nạp chúng thay vì các package của image. Khi nghi ngờ điều này:
+
+1. Chạy với `--cleanenv`, tùy chọn này bỏ gần hết các biến của host.
+2. Đặt lại những biến cần giữ bằng tiền tố `APPTAINERENV_`. Ví dụ, `export APPTAINERENV_CUDA_VISIBLE_DEVICES="$CUDA_VISIBLE_DEVICES"` giữ lựa chọn GPU của bạn. Chỉ dùng dòng này khi biến đã được đặt trên host: nếu chưa, nó che mất mọi GPU.
+3. Khiến Python bỏ qua `~/.local` bằng `export APPTAINERENV_PYTHONNOUSERSITE=1`.
 
 Bạn có thể tự build image từ một definition file (`apptainer build proj.sif proj.def`) mà không cần quyền root: khi đó Apptainer tự dùng chế độ `--fakeroot`, và chế độ này thường cần user namespace của Linux. Không phải cluster nào cũng cho phép. Một con đường luôn chạy được: build bằng Docker trên một máy bạn có Docker, lưu image ra file, chép sang cluster rồi chuyển đổi.
 

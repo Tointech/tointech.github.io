@@ -61,7 +61,13 @@ $$
 
 The **determinant** $$\det A$$ is the factor by which $$A$$ scales areas (volumes in 3-D and up), with a minus sign if it flips orientation. For a $$2 \times 2$$ matrix $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$$ the unit square goes to the parallelogram spanned by the columns $$(a, c)$$ and $$(b, d)$$, whose signed area is $$ad - bc$$. For our $$A$$: $$\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$$, which is the area of the shaded parallelogram in the widget.
 
-The **identity** $$I$$ leaves every vector alone; the **inverse** $$A^{-1}$$ (if it exists) undoes $$A$$: $$A^{-1}A = I$$. $$\det A = 0$$ means space is squashed onto a lower-dimensional set. Then two different inputs land on the same output, the information that separated them is gone, and no matrix can undo $$A$$: there is no inverse. In code, don't invert to solve: for $$A\mathbf{x} = \mathbf{b}$$ use a solver (`np.linalg.solve`), not `inv(A) @ b`, because it is faster and more accurate.
+The **identity** $$I$$ leaves every vector alone. The **inverse** $$A^{-1}$$, if it exists, undoes $$A$$: $$A^{-1}A = I$$.
+
+Some matrices cannot be undone. Take the projection $$P = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$$, which keeps the first coordinate and sets the second to 0. It sends $$(2, 1)$$ to $$(2, 0)$$, and it also sends $$(2, 5)$$ to $$(2, 0)$$. If you are only given the output $$(2, 0)$$, you cannot tell which input it came from, so no matrix can bring you back.
+
+The determinant detects this. $$P$$ flattens the whole plane onto a line, so every area becomes 0 and $$\det P = 0$$. In general, a square matrix has an inverse exactly when its determinant is not 0.
+
+In code, don't compute the inverse to solve $$A\mathbf{x} = \mathbf{b}$$. Use a solver (`np.linalg.solve`), not `inv(A) @ b`, because it is faster and more accurate.
 
 ## Matrix multiplication is composition
 
@@ -114,13 +120,26 @@ In the sum $$\sum_l A_{il} B_{lj}$$, the index $$l$$ runs over the $$k$$ interme
 
 ### The outer-product view
 
-There is a third way to read a product, and ML uses it constantly. Group the sum by the inner index $$l$$ instead of by the entry $$(i, j)$$:
+There is a third way to read a product. It starts from a column times a row, called an **outer product**. For example,
+
+$$
+\begin{bmatrix} 2 \\ 1 \end{bmatrix} \begin{bmatrix} 3 & 4 \end{bmatrix} = \begin{bmatrix} 6 & 8 \\ 3 & 4 \end{bmatrix}.
+$$
+
+The result is a full matrix, but it holds little information: both rows are multiples of $$(3, 4)$$, and both columns are multiples of $$(2, 1)$$. Such a matrix has only one independent direction. We say it has **rank 1** ([[Span, Basis and Rank]] explains rank in full).
+
+Every matrix product is a sum of such pieces. In the usual formula you fix an entry $$(i, j)$$ and sum over the inner index $$l$$. Here you fix $$l$$ first, and take the whole matrix that it contributes:
 
 $$
 AB = \sum_{l=1}^{k} (\text{column } l \text{ of } A)\,(\text{row } l \text{ of } B).
 $$
 
-Each term is a column times a row, an $$m \times n$$ matrix of rank 1. So a product with inner size $$k$$ is a sum of $$k$$ rank-1 pieces, and its rank is at most $$k$$. That is the idea behind [[Fine-Tuning and LoRA|LoRA]] (a $$d \times d$$ update written as $$(d \times r)(r \times d)$$ with small $$r$$) and behind the batch weight gradient in [[Jacobian, Hessian and Matrix Calculus]] (a sum of one outer product per example).
+Each term is an $$m \times n$$ matrix of rank 1. So a product with inner size $$k$$ is a sum of $$k$$ rank-1 pieces, and its rank is at most $$k$$.
+
+ML uses this view in two places you will meet later:
+
+- [[Fine-Tuning and LoRA|LoRA]] writes a large $$d \times d$$ update as $$(d \times r)(r \times d)$$ with a small $$r$$. The update is then a sum of only $$r$$ pieces, so there are far fewer numbers to train.
+- The gradient of a weight matrix over a batch is a sum of one outer product per example ([[Jacobian, Hessian and Matrix Calculus]]).
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Try it: do the rank-1 pieces of the running example add up to $$AB$$?</summary>
@@ -149,7 +168,11 @@ The transpose reverses the order: $$(AB)^\top = B^\top A^\top$$. Entry $$(i, j)$
 
 ## Layers, batches and the rest of ML
 
-A neural layer with 3 inputs and 2 outputs has a weight matrix $$W \in \mathbb{R}^{2 \times 3}$$ and bias $$\mathbf{b}$$, and computes $$W\mathbf{x} + \mathbf{b}$$. For a batch of 64 inputs stacked as rows of $$X \in \mathbb{R}^{64 \times 3}$$, the whole batch is one product $$X W^\top \in \mathbb{R}^{64 \times 2}$$ — check the shapes: $$(64 \times 3)(3 \times 2)$$.
+A neural layer with 3 inputs and 2 outputs has a weight matrix $$W \in \mathbb{R}^{2 \times 3}$$ and a bias $$\mathbf{b}$$. For one input $$\mathbf{x}$$, written as a column, it computes $$W\mathbf{x} + \mathbf{b}$$.
+
+In practice many inputs are processed together. A batch of 64 inputs is stored with one input per **row**, as $$X \in \mathbb{R}^{64 \times 3}$$. Because the inputs are now rows, the formula is transposed: $$(W\mathbf{x})^\top = \mathbf{x}^\top W^\top$$. Doing this for all 64 rows at once gives one product, $$X W^\top$$, and then $$\mathbf{b}$$ is added to every row. The shapes agree: $$(64 \times 3)(3 \times 2) \to (64 \times 2)$$, one row of 2 outputs per input.
+
+The same few products appear all over ML:
 
 - [[Neural Networks]]: every fully connected layer is $$\mathbf{h} = \sigma(W\mathbf{x} + \mathbf{b})$$, a matrix product followed by a nonlinearity.
 - [[Linear Regression]] stacks the data into a design matrix $$X$$ and predicts $$\hat{\mathbf{y}} = X\mathbf{w}$$; the closed-form solution solves $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$.

@@ -21,7 +21,7 @@ Khi `model.cuda()` chạy, yêu cầu của bạn đi xuống qua nhiều tầng
 - **User-mode driver** (`libcuda.so`) là thư viện mà các chương trình gọi tới; giao diện của nó là **CUDA driver API**. Nó được cài cùng với kernel driver thành một *gói driver*, và hai thành phần này phải có phiên bản giống hệt nhau.
 - **CUDA runtime** (`libcudart.so`) là một lớp dễ dùng hơn nằm trên driver API, và bên cạnh nó là các **thư viện CUDA**: cuBLAS (nhân ma trận), cuDNN (tích chập, attention và các kernel khác cho mạng nơ-ron), NCCL (truyền thông giữa các GPU, xem [[Collective Communication]]). Đây chính là "CUDA 12.1" hay "CUDA 11.8" mà mọi người hay nhắc tới.
 - **CUDA toolkit** là bộ công cụ cho lập trình viên: runtime và các thư viện, cộng thêm trình biên dịch `nvcc` và các file header. Bạn chỉ cần `nvcc` khi phải *biên dịch* code CUDA: một CUDA extension tự viết, hoặc một package như flash-attn được build từ mã nguồn.
-- **PyTorch** được biên dịch với một phiên bản CUDA cụ thể, và các wheel PyTorch bạn cài bằng pip **mang theo bản sao riêng** của runtime, cuBLAS, cuDNN và NCCL dưới dạng các package Python (tên kiểu `nvidia-cublas-cu12`).
+- **PyTorch** được biên dịch với một phiên bản CUDA cụ thể, và các wheel PyTorch (file package đã build sẵn) bạn cài bằng pip **mang theo bản sao riêng** của runtime, cuBLAS, cuDNN và NCCL dưới dạng các package Python (tên kiểu `nvidia-cublas-cu12`).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 324" width="600" role="img" aria-label="Chồng phần mềm CUDA từ phần cứng GPU lên tới code của bạn, kèm ai là người cài từng lớp">
@@ -89,12 +89,23 @@ Trên một server hoàn toàn bình thường, ba con số này thường khác
 
 NVIDIA giữ cho driver **tương thích ngược** (backward compatible): driver mới hơn chạy được chương trình build với bất kỳ bản CUDA cũ hơn nào. Một driver mà nvidia-smi báo 12.4 chạy được PyTorch build cho CUDA 12.1, 11.8 hay 11.3. Chiều ngược lại nói chung không đúng: driver CUDA 12 không chạy được PyTorch build cho CUDA 13.
 
-Trong cùng một phiên bản chính, NVIDIA bổ sung **tương thích phiên bản phụ** (minor version compatibility): phần mềm build với bất kỳ CUDA 12.x nào chạy được trên mọi driver từ bản driver 12.x đầu tiên trở lên (bản 525.60.13 trên Linux), chỉ thiếu một số tính năng. Vì vậy PyTorch build cho CUDA 12.4 vẫn chạy trên driver báo 12.2; thứ có thể lỗi là một lời gọi cần tính năng mới của driver, hoặc một extension phân phối code dưới dạng PTX. Với 11.x, mức sàn là 450.80.02, còn với 13.x là 580.65.06. Đó là lý do các lỗi "driver quá cũ" giờ chủ yếu liên quan tới phiên bản *chính*: phần mềm CUDA 13 chạy trên driver CUDA 12.
+Trong cùng một phiên bản chính, NVIDIA bổ sung **tương thích phiên bản phụ** (minor version compatibility): phần mềm build với bất kỳ CUDA 12.x nào chạy được trên mọi driver từ bản driver 12.x đầu tiên trở lên (bản 525.60.13 trên Linux), chỉ thiếu một số tính năng. Với 11.x, mức sàn là 450.80.02, còn với 13.x là 580.65.06.
+
+Lấy một server mà nvidia-smi báo 12.2. Hai quy tắc trên cho kết quả:
+
+| PyTorch build cho | Có chạy không? | Vì sao |
+|---|---|---|
+| CUDA 11.8 | có | cũ hơn 12.2 |
+| CUDA 12.1 | có | cũ hơn 12.2 |
+| CUDA 12.4 | thường là có | mới hơn 12.2, nhưng cùng phiên bản chính |
+| CUDA 13.0 | không | phiên bản chính mới hơn |
+
+Ở hàng thứ ba, vẫn có hai thứ có thể lỗi: một lời gọi cần tính năng mới của driver, hoặc một extension phân phối code dưới dạng PTX, một dạng trung gian mà driver phải biên dịch tiếp cho GPU. Bảng này cũng cho thấy vì sao các lỗi "driver quá cũ" giờ chủ yếu liên quan tới phiên bản *chính*: phần mềm CUDA 13 chạy trên driver CUDA 12.
 
 Ngoài ra còn có gói **tương thích xuôi** (forward compatibility, `cuda-compat`) cho phép một bản CUDA mới hơn chạy trên driver cũ hơn, nhưng nó chỉ dùng được trên GPU trung tâm dữ liệu và phải do quản trị viên hoặc container thiết lập. Trong thực tế:
 
 - **Driver là quyết định của quản trị viên**, và trên server dùng chung thì hiếm khi được nâng cấp, vì nâng cấp cần khởi động lại máy và làm dừng job của mọi người.
-- **Bạn chọn bản build PyTorch cho khớp với driver.** Lựa chọn an toàn là biến thể CUDA mới nhất mà không vượt quá phiên bản nvidia-smi in ra. Nếu nvidia-smi báo 12.2 thì đó là `cu121`. Một bản 12.x mới hơn như `cu126` thường cũng chạy được; `cu130` thì không.
+- **Bạn chọn bản build PyTorch cho khớp với driver.** Lựa chọn an toàn là biến thể CUDA mới nhất mà không vượt quá phiên bản nvidia-smi in ra. Nếu nvidia-smi báo 12.2 thì đó là `cu121`, tên PyTorch đặt cho bản build CUDA 12.1. Một bản 12.x mới hơn như `cu126` thường cũng chạy được; `cu130` thì không.
 - **Lệnh `pip install torch` không kèm gì thêm có thể cài bản quá mới so với server của bạn.** Trên Linux, từ PyTorch 2.11 (tháng 3/2026), nó cài bản build CUDA 13, và bản này cần driver 580 trở lên. Nếu driver của bạn thuộc CUDA 12, hãy cài từ index `cu126` (với card Blackwell thì từ `cu128`). PyTorch 2.14 là bản cuối cùng còn có index này.
 - **GPU mới cần bản build mới, GPU cũ cần bản build cũ.** Phần mềm phải chứa code được biên dịch cho compute capability của GPU. Một bản PyTorch cũ build từ trước khi có H100 sẽ không có code `sm_90`, còn các GPU Blackwell cần wheel build với CUDA 12.8 trở lên. Theo chiều ngược lại, các wheel CUDA 13 không có code cho Volta (V100) và các card cũ hơn.
 
@@ -138,6 +149,8 @@ python -m pip install torch --index-url https://download.pytorch.org/whl/cu121  
 python -m pip install -r requirements.txt
 deactivate                            # rời khỏi môi trường
 ```
+
+Ở dòng cài `torch`, `--index-url` cho pip biết tải từ server nào. PyTorch có một index riêng cho mỗi phiên bản CUDA, và phần cuối của URL là tên của nó: `cu121` là CUDA 12.1. Hãy chọn theo quy tắc tương thích ở trên.
 
 Dùng `python -m pip` thay vì `pip` trơn đảm bảo pip cài vào đúng Python bạn đang chạy, chứ không phải một Python khác tình cờ đứng trước trên `PATH`. venv dùng phiên bản Python nào có sẵn trên hệ thống; nó không cài được phiên bản khác.
 
@@ -187,7 +200,11 @@ conda env export --from-history > environment.yml   # conda: chỉ các package 
 conda env create -f environment.yml
 ```
 
-`pip freeze` ghi cố định *mọi thứ*, chính xác nhưng dễ vỡ khi chuyển sang hệ điều hành khác. File conda ngắn gọn thì dễ mang đi hơn, nhưng bỏ sót mọi thứ bạn cài bằng pip, nên hãy giữ cả hai file. Nếu trong file có một bản build CUDA như `torch==2.5.1+cu121`, hãy thêm `--extra-index-url https://download.pytorch.org/whl/cu121` vào lệnh cài, vì PyPI không có bản build đó. **Lock file** là công cụ tốt hơn: bạn ghi vài package mà mình trực tiếp phụ thuộc (`pyproject.toml` hoặc `requirements.in`), rồi một công cụ sẽ giải ra và ghi lại phiên bản chính xác của mọi dependency, thường kèm cả mã hash. `uv.lock` (từ `uv add` / `uv lock`), `pip-compile` của pip-tools và `conda-lock` làm việc này.
+`pip freeze` ghi cố định *mọi thứ*, chính xác nhưng dễ vỡ khi chuyển sang hệ điều hành khác. File conda ngắn gọn thì dễ mang đi hơn, nhưng bỏ sót mọi thứ bạn cài bằng pip, nên hãy giữ cả hai file.
+
+Nếu trong file có một bản build CUDA như `torch==2.5.1+cu121`, hãy thêm `--extra-index-url https://download.pytorch.org/whl/cu121` vào lệnh cài, vì PyPI không có bản build đó.
+
+**Lock file** là công cụ tốt hơn. Bạn chỉ ghi vài package mà mình trực tiếp phụ thuộc (`pyproject.toml` hoặc `requirements.in`). Sau đó một công cụ tìm ra mọi package khác mà chúng cần và ghi lại phiên bản chính xác của từng cái, thường kèm mã hash của file để lần cài sau kiểm tra được rằng nó nhận đúng file đó. `uv.lock` (từ `uv add` / `uv lock`), `pip-compile` của pip-tools và `conda-lock` làm việc này.
 
 Hãy lưu môi trường cùng với mỗi **lần chạy**, chứ không chỉ cùng với code. Khi bắt đầu huấn luyện, ghi commit git, kết quả `pip freeze` và thông tin GPU/driver vào thư mục output của lần chạy đó:
 
@@ -271,13 +288,18 @@ ldd path/to/extension.so | grep "not found"
 
 **`CUDA error: device-side assert triggered`.** Một phép kiểm tra bên trong kernel GPU bị thất bại, thường gặp nhất là chỉ số vượt phạm vi: một nhãn lớp ≥ số lớp trong cross-entropy, hoặc một token ID ≥ kích thước embedding. Vì kernel chạy bất đồng bộ, traceback của Python sẽ chỉ vào một dòng phía sau, vô can. Hãy chạy lại với `CUDA_LAUNCH_BLOCKING=1 python train.py` (mỗi kernel chờ kernel trước xong, chậm nhưng traceback giờ sẽ đúng), hoặc chạy cùng batch đó trên CPU để có thông báo lỗi dễ đọc. Sau một device-side assert, CUDA context đã hỏng; hãy khởi động lại tiến trình.
 
-**Job nhiều GPU bị treo** ở phép collective đầu tiên (hoặc sau vài bước). NCCL, thư viện chuyển gradient giữa các GPU, đang chờ một đối tác không bao giờ tới, và PyTorch chỉ dừng job sau một khoảng timeout (mặc định 10 phút). Trước hết hãy bật log:
+**Job nhiều GPU bị treo** ở phép collective đầu tiên (hoặc sau vài bước). Collective là một phép mà mọi tiến trình huấn luyện, gọi là các rank, phải cùng gọi, chẳng hạn phép all-reduce cộng gradient của chúng lại ([[Collective Communication]]). NCCL, thư viện thực hiện phép đó, đang chờ một rank không bao giờ tới, và PyTorch chỉ dừng job sau một khoảng timeout (mặc định 10 phút). Trước hết hãy bật log:
 
 ```bash
 NCCL_DEBUG=INFO torchrun --nproc_per_node=4 train.py 2>&1 | tee nccl.log
 ```
 
-Log cho thấy NCCL đã chọn kênh truyền nào (NVLink/P2P, bộ nhớ dùng chung, socket, InfiniBand; xem [[NVLink, PCIe and Interconnects]]) và nó dừng ở đâu. Các nguyên nhân thường gặp: một rank bỏ qua một phép collective mà các rank khác đã gọi (một nhánh code phụ thuộc vào rank, ví dụ chỉ rank 0 chạy đánh giá và gọi một all-reduce); chép peer-to-peer bị lỗi trên một số máy workstation PCIe (thử với `NCCL_P2P_DISABLE=1`); với job nhiều node, NCCL chọn sai card mạng (`NCCL_SOCKET_IFNAME=eth0`, lấy đúng tên từ `ip addr`) hoặc có tường lửa giữa các node. `TORCH_DISTRIBUTED_DEBUG=DETAIL` khiến PyTorch kiểm tra xem mọi rank có gọi cùng các phép collective hay không.
+Log cho thấy NCCL đã chọn kênh truyền nào (NVLink/P2P, bộ nhớ dùng chung, socket, InfiniBand; xem [[NVLink, PCIe and Interconnects]]) và nó dừng ở đâu. Các nguyên nhân thường gặp:
+
+- Một rank bỏ qua một phép collective mà các rank khác đã gọi, vì có nhánh code phụ thuộc vào rank. Ví dụ, chỉ rank 0 chạy đánh giá và gọi một all-reduce. `TORCH_DISTRIBUTED_DEBUG=DETAIL` khiến PyTorch kiểm tra xem mọi rank có gọi cùng các phép collective hay không.
+- Việc chép trực tiếp giữa các GPU (peer-to-peer) bị lỗi, như trên một số máy workstation PCIe. Hãy thử với `NCCL_P2P_DISABLE=1`, biến này tắt cách chép đó.
+- Với job nhiều node, NCCL chọn sai card mạng. Hãy chỉ định card đúng bằng `NCCL_SOCKET_IFNAME=eth0`, dùng tên mà `ip addr` hiện ra.
+- Với job nhiều node, một tường lửa chặn lưu lượng giữa các node.
 
 ## Tóm tắt nhanh {#cheat-sheet}
 
@@ -355,7 +377,7 @@ Các wheel của PyTorch tự mang theo CUDA runtime, cuBLAS, cuDNN và NCCL dư
 
 **Hình 2: toàn bộ số đo.** Những gì <code>pip install torch</code> tải về trên Linux x86\_64 (wheel cho Python 3.11, dung lượng nén theo PyPI; dung lượng sau khi cài lớn hơn).
 
-(a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các thư viện mà nó phụ thuộc, dưới dạng các package <code>nvidia-\*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh lá trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ dưới đây lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1.
+(a) Với bản 2.5.1, phiên bản dùng trong các ví dụ của bài này: wheel torch nặng 906 MB, còn CUDA runtime và các thư viện mà nó phụ thuộc, dưới dạng các package <code>nvidia-\*</code> riêng, cộng thêm 1.88 GB, nhiều nhất là cuDNN (665 MB) và cuBLAS (363 MB); tính cả trình biên dịch Triton thì tổng là 3.00 GB. Đây chính là các lớp màu xanh lá trong Hình 1, và không lớp nào cần CUDA toolkit trên máy. Bản build mặc định trên PyPI của 2.5.1 đóng gói kèm CUDA 12.4; bản build <code>+cu121</code> trong các ví dụ ở trên lấy từ package index riêng của PyTorch và đóng gói kèm CUDA 12.1.
 
 (b) Cùng cách tra cứu cho mọi bản phát hành 2.y.0. Một môi trường mới tốn 2.3 GB với bản 2.0 (CUDA 11.7) và 3.9 đến 4.1 GB với các bản build CUDA 12.8 của 2.8 đến 2.10, rồi còn 2.7 GB khi 2.11 chuyển sang CUDA 13.0, và 3.0 GB với 2.15. Với mỗi dự án một môi trường, con số này nhân lên theo số dự án; đó là một lý do để đặt cache và môi trường trên ổ đĩa lớn và xóa những môi trường cũ.
 

@@ -72,19 +72,28 @@ The parallel steps in Figure 1 are the famous *king − man + woman ≈ queen* e
 ## Where the geometry comes from
 Why should training put "cat" next to "dog"? The answer is the *distributional hypothesis*: words that occur in similar contexts tend to have similar meanings ("you shall know a word by the company it keeps"). Gradient descent turns that into geometry, and word2vec shows the mechanism most clearly.
 
-**Skip-gram with negative sampling.** Every word $$w$$ gets two vectors: $$v_w$$ (used when it is the centre word) and $$u_w$$ (used when it is a context word). For each pair $$(w, c)$$ that occurs within a few words of each other, and $$k$$ random "negative" words $$n_1, \dots, n_k$$, the loss is
+**Skip-gram with negative sampling.** The model is trained on a simple question: do these two words occur near each other? In "I fed my cat", the pair (cat, fed) is real. A pair such as (cat, piano), made by picking a random word, is called a *negative*. The model should say yes to the first and no to the second.
+
+Every word $$w$$ gets two vectors: $$v_w$$, used when it is the centre word, and $$u_w$$, used when it is a context word. The score of a pair is the dot product $$u_c^\top v_w$$, and the [[Sigmoid]] $$\sigma$$ turns it into a probability that the pair is real. For each real pair $$(w, c)$$, two words at most a few words apart, and $$k$$ random words $$n_1, \dots, n_k$$, the loss is
 
 $$
-\ell = -\log \sigma(u_c^\top v_w) - \sum_{i=1}^{k} \log \sigma(-u_{n_i}^\top v_w) ,
+\ell = -\log \sigma(u_c^\top v_w) - \sum_{i=1}^{k} \log \sigma(-u_{n_i}^\top v_w) .
 $$
 
-where $$\sigma$$ is the [[Sigmoid]]: the model should score the real pair high and the random pairs low. Using $$\frac{d}{dx} \log \sigma(x) = 1 - \sigma(x)$$ and $$\frac{d}{dx} \log \sigma(-x) = -\sigma(x)$$, the gradient with respect to the centre vector is
+The first term is small when the real pair scores high, the second when the random pairs score low.
+
+Using $$\frac{d}{dx} \log \sigma(x) = 1 - \sigma(x)$$ and $$\frac{d}{dx} \log \sigma(-x) = -\sigma(x)$$, the gradient with respect to the centre vector is
 
 $$
 \frac{\partial \ell}{\partial v_w} = -\big(1 - \sigma(u_c^\top v_w)\big)\, u_c + \sum_{i=1}^{k} \sigma(u_{n_i}^\top v_w)\, u_{n_i} .
 $$
 
-A gradient step $$v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w$$ therefore moves $$v_w$$ *toward* the context vector $$u_c$$ (strongly when the model still underrates the pair, i.e. when $$\sigma(u_c^\top v_w)$$ is small) and *away from* the random words' vectors. Over many updates, each word's vector is pulled toward the context vectors of the words it appears with. "cat" and "dog" share contexts ("fed", "pet", "vet"), so they are pulled toward the same targets and end up close; "apple" is pulled elsewhere.
+A gradient step $$v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w$$ subtracts this, so it does two things:
+
+- **It pulls $$v_w$$ toward the real context vector $$u_c$$.** The pull has strength $$1 - \sigma(u_c^\top v_w)$$. If the model gives the real pair a probability of only 0.1, the strength is 0.9. Once the probability is 0.95, the strength is only 0.05.
+- **It pushes $$v_w$$ away from the random words' vectors.** The push has strength $$\sigma(u_{n_i}^\top v_w)$$, so a random pair that wrongly gets a probability of 0.7 is pushed apart with strength 0.7.
+
+Over many updates, each word's vector is pulled toward the context vectors of the words it appears with. "cat" and "dog" share contexts ("fed", "pet", "vet"), so they are pulled toward the same targets and end up close; "apple" is pulled elsewhere.
 
 Skip-gram is one of the two models of the original word2vec paper (Figure 2); the other, CBOW, runs the prediction the other way.
 
@@ -94,7 +103,14 @@ Skip-gram is one of the two models of the original word2vec paper (Figure 2); th
 <span class="nb-credit">Source: Mikolov, Chen, Corrado and Dean (2013), <a href="https://arxiv.org/abs/1301.3781">Efficient Estimation of Word Representations in Vector Space</a>, Fig. 1.</span></figcaption>
 </figure>
 
-**The same mechanism in a language model.** The output layer scores token $$j$$ with $$e_j^\top h_t$$, where $$h_t$$ summarizes the context. With softmax and cross-entropy, the gradient for row $$e_j$$ is $$(p_j - y_j)\, h_t$$ (predicted minus true probability, see [[Softmax]]): the correct token's row moves toward the context vector $$h_t$$, and every other row moves away in proportion to the probability it wrongly received. Tokens that are predicted from similar contexts end up with similar rows. Only the notion of context changes between methods: word2vec uses a window of nearby words, a language model the whole prefix, a contrastive model (such as CLIP) a matching image. Figure 3 shows the outcome in a small character-level model.
+**The same mechanism in a language model.** A [[Language Models|language model]] predicts the next token from the text before it. It summarizes that text in a vector $$h_t$$, and its output layer scores token $$j$$ with the dot product $$e_j^\top h_t$$, where $$e_j$$ is a learned row for that token. With softmax and cross-entropy, the gradient for row $$e_j$$ is $$(p_j - y_j)\, h_t$$: the predicted probability minus the true one (see [[Softmax]]).
+
+- The correct token has $$y_j = 1$$. If it was predicted with probability 0.2, its row moves toward $$h_t$$ with strength 0.8.
+- Every other token has $$y_j = 0$$. A wrong token predicted with probability 0.5 has its row moved away from $$h_t$$ with strength 0.5.
+
+Tokens that are predicted from similar contexts therefore end up with similar rows.
+
+Only the notion of context changes between methods: word2vec uses a window of nearby words, a language model the whole prefix, a contrastive model (such as CLIP) a matching image. Figure 3 shows the outcome in a small character-level model.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/embeddings-makemore-2d.png" alt="Scatter plot of 27 labelled dots, the 26 lowercase letters and a period, at their learned 2-D embedding coordinates. The vowels a, e, i, o and u sit together at the far left; q lies alone at the far right, g alone at the top, and the period near the bottom." width="400" loading="lazy">

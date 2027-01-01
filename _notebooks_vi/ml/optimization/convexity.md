@@ -14,7 +14,7 @@ aliases: [Convex]
 
 ## Một thung lũng hay nhiều thung lũng? {#one-valley-or-many}
 
-Gradient descent chỉ nhìn thấy độ dốc tại chỗ nó đang đứng. Trên đường cong bên phải của Hình 1, nó có thể lăn vào thung lũng nông bên phải rồi dừng lại ở đó, mà không có tín hiệu cục bộ nào cho biết còn một thung lũng sâu hơn. Trên đường cong bên trái, điều đó không thể xảy ra: chỉ có một thung lũng, và dù bắt đầu từ đâu, cứ đi xuống dốc là sẽ tới nó.
+[[Gradient Descent]], chủ đề của bài tiếp theo, tìm điểm thấp nhất của một hàm loss bằng cách đi từng bước nhỏ xuống dốc. Nó chỉ nhìn thấy độ dốc tại chỗ nó đang đứng. Trên đường cong bên phải của Hình 1, nó có thể lăn vào thung lũng nông bên phải rồi dừng lại ở đó, mà không có tín hiệu cục bộ nào cho biết còn một thung lũng sâu hơn. Trên đường cong bên trái, điều đó không thể xảy ra: chỉ có một thung lũng, và dù bắt đầu từ đâu, cứ đi xuống dốc là sẽ tới nó.
 
 Điều phân biệt hai trường hợp này nằm ở các dây cung. Chọn hai điểm bất kỳ trên đồ thị và nối chúng bằng một đoạn thẳng. Ở bên trái, đoạn thẳng luôn nằm phía trên đồ thị. Ở bên phải, đoạn thẳng nối hai điểm cực tiểu lại chui xuống dưới cái gò ở giữa chúng. Các hàm thuộc loại thứ nhất được gọi là **lồi** (convex), và chỉ riêng điều kiện hình học đó đã làm cho việc tối ưu trở nên dễ dàng.
 
@@ -49,7 +49,9 @@ $$
 f\big(\lambda x + (1 - \lambda) y\big) \le \lambda f(x) + (1 - \lambda) f(y) \qquad \text{for all } x, y \text{ and } 0 \le \lambda \le 1 .
 $$
 
-Vế trái là giá trị của hàm tại một điểm nằm giữa $$x$$ và $$y$$; vế phải là giá trị của dây cung tại cùng điểm đó. Hàm là **lồi chặt** (strictly convex) nếu bất đẳng thức là chặt với $$x \neq y$$ và $$0 < \lambda < 1$$ (không có đoạn nào phẳng). Hàm là **lõm** (concave) nếu $$-f$$ lồi; tìm cực đại của một hàm lõm cũng chính là bài toán tìm cực tiểu của một hàm lồi.
+Vế trái là giá trị của hàm tại một điểm nằm giữa $$x$$ và $$y$$; vế phải là giá trị của dây cung tại cùng điểm đó. Với $$f(x) = x^2$$, lấy hai điểm 0 và 2 và $$\lambda = \tfrac12$$. Giá trị của hàm tại trung điểm là $$f(1) = 1$$, còn dây cung tại đó có độ cao $$(0 + 4)/2 = 2$$, cao hơn.
+
+Hàm là **lồi chặt** (strictly convex) nếu bất đẳng thức là chặt với $$x \neq y$$ và $$0 < \lambda < 1$$ (không có đoạn nào phẳng). Hàm là **lõm** (concave) nếu $$-f$$ lồi; tìm cực đại của một hàm lõm cũng chính là bài toán tìm cực tiểu của một hàm lồi.
 
 Áp dụng cho nhiều điểm có trọng số thay vì chỉ hai điểm, định nghĩa trở thành **bất đẳng thức Jensen**, $$f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]$$ với $$f$$ lồi. Đó là bước chứng minh KL divergence không bao giờ âm ([[Cross-Entropy and KL Divergence]]) và cũng là bước then chốt để có evidence lower bound (ELBO, cận dưới của evidence) của [[Autoencoders and VAEs|VAE]].
 
@@ -59,7 +61,9 @@ Kiểm tra trực tiếp từng dây cung khá bất tiện. Với hàm khả vi
 
 ### Điều kiện bậc nhất {#the-first-order-condition}
 
-Một hàm khả vi $$f$$ là lồi khi và chỉ khi mọi mặt phẳng tiếp xúc đều nằm dưới đồ thị:
+Hãy vẽ một tiếp tuyến của đường cong lồi tại một điểm bất kỳ. Đường cong không bao giờ xuống thấp hơn tiếp tuyến đó. Với $$f(x) = x^2$$ tại $$x = 1$$, độ dốc là 2, nên tiếp tuyến có độ cao $$1 + 2(y - 1) = 2y - 1$$ tại $$y$$. Tại $$y = 3$$, tiếp tuyến ở độ cao 5 còn đường cong ở độ cao 9. Khoảng chênh là $$y^2 - (2y - 1) = (y - 1)^2$$, không bao giờ âm.
+
+Tổng quát, một hàm khả vi $$f$$ là lồi khi và chỉ khi mọi mặt phẳng tiếp xúc đều nằm dưới đồ thị:
 
 $$
 f(y) \ge f(x) + \nabla f(x)^\top (y - x) \qquad \text{for all } x, y .
@@ -110,7 +114,16 @@ Thêm hai hệ quả nữa. Tập các điểm cực tiểu là tập lồi (n�
 
 ## Gradient descent hội tụ nhanh đến đâu {#how-fast-gradient-descent-converges}
 
-Tính lồi cho biết gradient descent sẽ dừng ở đâu; hai con số nữa cho biết nó đến đó nhanh thế nào. Giả sử độ cong bị chặn cả hai phía: mọi trị riêng của Hessian nằm giữa $$\mu > 0$$ và $$\beta$$. Chặn trên gọi là **tính $$\beta$$-trơn** (smoothness; bài [[Gradient Descent]] dùng nó cho bổ đề giảm dần); chặn dưới gọi là **tính $$\mu$$-lồi mạnh** (strong convexity). Tỷ số $$\kappa = \beta/\mu$$ của chúng là **số điều kiện** (condition number).
+Tính lồi cho biết gradient descent sẽ dừng ở đâu. Nó đến đó nhanh thế nào thì tùy vào độ cong chênh nhau bao nhiêu giữa các hướng. Một bước của gradient descent là $$\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$$, trong đó **learning rate** $$\eta$$ quyết định độ lớn của bước.
+
+**Một ví dụ.** Lấy cái bát $$L(x, y) = \tfrac12(x^2 + 10y^2)$$, có độ cong 1 theo $$x$$ và 10 theo $$y$$. Gradient của nó là $$(x, 10y)$$, nên một bước nhân $$x$$ với $$1 - \eta$$ và $$y$$ với $$1 - 10\eta$$.
+
+1. Hướng dốc $$y$$ cần bước nhỏ. Với $$\eta = 1/10$$, nó về 0 sau một bước.
+2. Hướng thoải $$x$$ phải dùng cùng $$\eta$$ đó, nên nó chỉ co lại theo hệ số 0.9 mỗi bước.
+
+Tỷ số giữa hai độ cong, ở đây là 10, càng lớn thì hướng thoải càng mất nhiều thời gian.
+
+**Tổng quát.** Giả sử độ cong bị chặn cả hai phía: mọi trị riêng của Hessian nằm giữa $$\mu > 0$$ và $$\beta$$. Chặn trên gọi là **tính $$\beta$$-trơn** (smoothness; bài [[Gradient Descent]] dùng nó cho bổ đề giảm dần); chặn dưới gọi là **tính $$\mu$$-lồi mạnh** (strong convexity). Tỷ số $$\kappa = \beta/\mu$$ của chúng là **số điều kiện** (condition number).
 
 Có hai điều kết hợp với nhau. Mỗi bước tiến được một đoạn tỉ lệ với bình phương gradient, và tính lồi mạnh buộc gradient phải lớn mỗi khi loss còn cao hơn nhiều so với cực tiểu $$L^\ast$$. Với learning rate $$\eta = 1/\beta$$, ta được
 

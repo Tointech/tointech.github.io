@@ -24,13 +24,21 @@ Vì số chữ số có nghĩa là cố định, sai số *tương đối* của
 
 ## Dấu, số mũ và mantissa {#sign-exponent-and-mantissa}
 
-Một số float chuẩn (normal) có bit dấu $$s$$, trường số mũ $$E$$ ($$k$$ bit, đọc như một số nguyên không dấu) và trường mantissa $$f$$ ($$p$$ bit, cũng đọc như một số nguyên không dấu) biểu diễn giá trị
+Lấy lại $$6.25 = 1.1001_2 \times 2^2$$ và lưu nó bằng fp16, định dạng có 16 bit: 1 bit cho dấu, 5 bit cho số mũ và 10 bit cho mantissa.
+
+1. **Dấu.** Số này dương nên bit dấu là 0. Bit 1 nghĩa là số âm.
+2. **Số mũ.** Ở đây số mũ là 2, nhưng nhiều số khác cần số mũ âm, mà 5 bit chỉ lưu được các số nguyên từ 0 đến 31. Vì vậy định dạng cộng thêm một số cố định, gọi là **độ lệch (bias)**, trước khi lưu. Với fp16, độ lệch là 15, nên trường số mũ chứa $$2 + 15 = 17$$.
+3. **Mantissa.** Mọi số nhị phân khác 0 đều bắt đầu bằng chữ số 1, nên chữ số 1 đứng đầu đó không cần lưu: nó là bit **ẩn** (implicit hay hidden bit). Ta chỉ lưu các chữ số sau dấu phẩy, thêm số 0 cho đủ 10 bit: $$1001000000_2 = 576$$. Tính theo phân số, chúng có giá trị $$576 / 2^{10} = 0.5625$$.
+
+Đọc ngược lại, ta được $$(1 + 0.5625) \times 2^{17 - 15} = 6.25$$.
+
+Công thức tổng quát làm đúng như vậy. Gọi $$s$$ là bit dấu, $$E$$ là $$k$$ bit số mũ đọc như một số nguyên, và $$f$$ là $$p$$ bit mantissa đọc như một số nguyên. Một số float **chuẩn** (normal) có giá trị
 
 $$
 x = (-1)^s \times \left(1 + \frac{f}{2^{p}}\right) \times 2^{E - \text{bias}}, \qquad \text{bias} = 2^{k-1} - 1 .
 $$
 
-Nói bằng lời: các bit mantissa là các chữ số nhị phân sau dấu phẩy, $$1 + f/2^p = 1.f_1 f_2 \ldots f_p$$ trong hệ cơ số 2, còn số mũ cho biết phải dời dấu phẩy đi bao xa. Mọi số nhị phân khác 0 đều bắt đầu bằng chữ số 1, nên chữ số 1 đứng đầu đó không cần lưu: nó là bit **ẩn** (implicit hay hidden bit). Nhờ vậy ta có $$p+1$$ bit độ chính xác mà chỉ tốn $$p$$ bit.
+Số chuẩn là loại thông thường; [số 0 và vài loại khác](#zero-subnormals-infinity-and-nan) có quy tắc riêng. Vì chữ số 1 đứng đầu không phải lưu, một số float có $$p+1$$ bit độ chính xác mà chỉ tốn $$p$$ bit.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 630 335" width="630" role="img" aria-label="Bố cục bit của fp32, fp16, bf16 và hai định dạng fp8">
@@ -133,14 +141,22 @@ nhỏ hơn một chút so với $$2^{\text{bias}+1} = 2^{16}$$. Giá trị chu�
 
 ### Số 0, số dưới chuẩn, vô cực và NaN {#zero-subnormals-infinity-and-nan}
 
+Công thức ở trên luôn đặt một chữ số 1 trước dấu phẩy, nên nó không bao giờ cho ra đúng số 0, và cũng không biểu diễn được vô cực. Vì vậy hai giá trị của trường số mũ được tách khỏi cách dùng thông thường và mang ý nghĩa riêng:
+
 - **$$E$$ toàn bit 1** biểu diễn $$\pm\infty$$ (khi $$f = 0$$) và NaN (khi $$f \ne 0$$). Tràn số (overflow) cho ra `inf`; các kết quả không xác định như $$\infty - \infty$$ hay $$0/0$$ cho ra NaN.
-- **$$E$$ toàn bit 0** biểu diễn số 0 (khi $$f = 0$$) và các **số dưới chuẩn** (subnormal). Với chúng, bit ẩn là 0 thay vì 1, và số mũ bị giữ cố định ở giá trị nhỏ nhất:
+- **$$E$$ toàn bit 0** biểu diễn số 0 (khi $$f = 0$$) và các **số dưới chuẩn** (subnormal, khi $$f \ne 0$$).
+
+**Vì sao cần số dưới chuẩn.** Trong fp16, số chuẩn nhỏ nhất là $$2^{-14}$$, và số kế tiếp chỉ cao hơn nó $$2^{-24}$$. Nếu giữa 0 và $$2^{-14}$$ không có gì, bước nhảy xuống 0 sẽ lớn gấp nghìn lần các bước ngay phía trên. Khi đó hai số khác nhau ở gần $$2^{-14}$$ có thể có hiệu bị lưu thành 0.
+
+**Chúng hoạt động thế nào.** Với số dưới chuẩn, bit ẩn là 0 thay vì 1, và số mũ bị giữ cố định ở giá trị nhỏ nhất:
 
 $$
 x = (-1)^s \times \frac{f}{2^{p}} \times 2^{1 - \text{bias}} .
 $$
 
-Các số dưới chuẩn lấp khoảng trống giữa 0 và số chuẩn nhỏ nhất bằng những giá trị cách đều nhau một khoảng $$2^{1-\text{bias}-p}$$: với fp16 là $$2^{-24} \approx 6.0 \times 10^{-8}$$. Nếu không có chúng, bước nhảy từ 0 lên $$2^{-14}$$ sẽ lớn gấp nghìn lần khoảng cách ngay phía trên $$2^{-14}$$, và $$x - y$$ có thể bằng 0 dù $$x \ne y$$. Cái giá phải trả: số dưới chuẩn có ít bit có nghĩa hơn (các số 0 đứng đầu trong $$f$$ làm phí độ chính xác), và một số chế độ phần cứng ép chúng về 0 để chạy nhanh hơn.
+Cho $$f = 1, 2, 3, \ldots$$ ta được các giá trị cách đều nhau, lấp đầy khoảng trống phía trên 0. Chúng cách nhau $$2^{1-\text{bias}-p}$$, với fp16 là $$2^{-24} \approx 6.0 \times 10^{-8}$$.
+
+**Cái giá phải trả.** Số dưới chuẩn có ít bit có nghĩa hơn (các số 0 đứng đầu trong $$f$$ làm phí độ chính xác), và một số chế độ phần cứng ép chúng về 0 để chạy nhanh hơn.
 
 Các định dạng fp8 không theo hẳn những quy tắc này. E4M3 không có vô cực và chỉ có một dãy bit NaN cho mỗi dấu, nên nó dùng cả giá trị số mũ cao nhất cho các số bình thường. Giá trị lớn nhất của nó là $$1.75 \times 2^{8} = 448$$, chứ không phải $$(2 - 2^{-3}) \times 2^{7} = 240$$ như khi áp dụng quy tắc ở trên. E5M2 thì theo đúng quy ước IEEE: $$1.75 \times 2^{15} = 57{,}344$$.
 
@@ -157,7 +173,17 @@ Vì mantissa có số bit cố định, mỗi lũy thừa của 2 mở ra một 
 
 ### Machine epsilon và sai số làm tròn {#machine-epsilon-and-the-rounding-error}
 
-Xét một "binade", tức các số float nằm giữa $$2^e$$ và $$2^{e+1}$$. Số mũ cố định và mantissa nhận đủ $$2^p$$ giá trị, nên có $$2^p$$ số float cách đều nhau với khoảng cách
+Khi lưu một số, ta dịch nó về số float gần nhất. Nó có thể bị dịch đi bao xa? Đây là bf16, với $$p = 7$$ bit mantissa, ở ba vị trí:
+
+| Bắt đầu từ | Khoảng cách tới số float kế tiếp | Sai số làm tròn lớn nhất (nửa khoảng cách) | Sai số so với chính số đó |
+| --- | --- | --- | --- |
+| 1 | 1/128 ≈ 0.0078 | 0.0039 | 0.39% |
+| 8 | 8/128 = 0.0625 | 0.031 | 0.39% |
+| 1,024 | 1,024/128 = 8 | 4 | 0.39% |
+
+Số càng lớn thì khoảng cách càng lớn, nên sai số tăng theo độ lớn của số. Nhưng tính theo tỉ lệ so với chính số đó thì sai số giữ nguyên.
+
+**Tổng quát**, xét các số float nằm giữa $$2^e$$ và $$2^{e+1}$$, một đoạn gọi là "binade". Số mũ cố định và mantissa nhận đủ $$2^p$$ giá trị, nên có $$2^p$$ số float cách đều nhau với khoảng cách
 
 $$
 \text{gap} = \frac{2^{e+1} - 2^e}{2^p} = 2^{e} \cdot 2^{-p} .

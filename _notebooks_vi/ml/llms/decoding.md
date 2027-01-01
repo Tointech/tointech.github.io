@@ -33,7 +33,15 @@ Với $$T = 1$$: $$e^{z} = (24.53, 13.46, 8.17, 6.69, 2.72, 2.23, 0.61, 0.37)$$,
 ## Greedy và beam search {#greedy-and-beam-search}
 **Greedy decoding (giải mã tham lam).** $$x_{t+1} = \arg\max_v p_v$$. Cách này tất định và rẻ, nhưng chọn cái tốt nhất ở từng bước có thể dẫn tới cả chuỗi kém hơn (Hình 1).
 
-**Beam search.** Giữ $$B$$ chuỗi dở dang tốt nhất theo tổng log-xác suất $$\sum_t \log p(x_t \mid x_{<t})$$. Ở mỗi bước, mở rộng mọi beam bằng mọi token rồi giữ lại $$B$$ chuỗi tốt nhất. Với $$B = 1$$ thì đó chính là greedy. Beam search hợp với các bài toán chỉ có một đáp án đúng (dịch máy, nhận dạng tiếng nói); với việc sinh văn bản mở, nó làm văn bản càng nhạt và càng hay lặp hơn. Vì mỗi token thêm vào lại cộng một log-xác suất âm, beam search ưu tiên các đầu ra ngắn, trừ khi điểm được chuẩn hóa theo độ dài, chẳng hạn chia tổng log-xác suất cho số token (hoặc cho một lũy thừa của số token).
+**Beam search.** Greedy chốt ngay một token và không quay lại được. Beam search thì giữ $$B$$ chuỗi dở dang tốt nhất, gọi là các beam:
+
+1. Mở rộng mỗi beam bằng mọi token kế tiếp có thể có.
+2. Chấm điểm mỗi chuỗi dài hơn bằng tổng log-xác suất $$\sum_t \log p(x_t \mid x_{<t})$$ của nó.
+3. Giữ lại $$B$$ chuỗi tốt nhất rồi lặp lại.
+
+Với $$B = 1$$ thì đó chính là greedy. Beam search hợp với các bài toán chỉ có một đáp án đúng (dịch máy, nhận dạng tiếng nói); với việc sinh văn bản mở, nó làm văn bản càng nhạt và càng hay lặp hơn.
+
+Nó cũng ưu tiên các đầu ra ngắn, vì mỗi token thêm vào lại cộng một log-xác suất âm. Trong Hình 1, "dog has" có điểm $$\ln 0.36 = -1.02$$. Thêm token thứ ba có xác suất 0.8 làm điểm giảm xuống $$-1.24$$, dù đó là một token tốt. Cách khắc phục thường dùng là chuẩn hóa theo độ dài, chẳng hạn chia tổng log-xác suất cho số token (hoặc cho một lũy thừa của số token). Hai điểm số trở thành $$-0.51$$ và $$-0.41$$, và giờ chuỗi dài hơn thắng.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 260" width="560" role="img" aria-label="Cây tìm kiếm sau từ The: greedy chọn nice rồi woman với xác suất 0.20, beam search với độ rộng 2 tìm ra dog has với xác suất 0.36">
@@ -94,19 +102,26 @@ Lấy mẫu phá được vòng lặp vì ngay cả khi khả năng lặp là 90
 **Phạt lặp (repetition penalty).** Một cách chữa vòng lặp thô hơn: trước softmax, hạ logit của những token đã xuất hiện trong đầu ra (hạ một lần, hoặc hạ thêm sau mỗi lần xuất hiện). Các API cung cấp cách này dưới tên presence penalty và frequency penalty. Chúng chống vòng lặp trực tiếp nhưng cũng phạt cả những lần lặp chính đáng, chẳng hạn một tên biến trong code.
 
 ## Temperature {#temperature}
-Chia các logit cho $$T > 0$$ trước softmax:
+Lấy mẫu từ $$p$$ tức là dùng nguyên các xác suất của mô hình. Có lúc bạn muốn văn bản an toàn hơn, với nhiều xác suất hơn dồn vào các token đứng đầu; có lúc lại muốn văn bản đa dạng hơn, với xác suất trải rộng ra. **Temperature** $$T$$ là một con số điều khiển việc này.
+
+Nó tác động lên khoảng chênh giữa các logit. "mat" có logit 3.2 và "floor" có 2.6, chênh nhau 0.6, nên "mat" có xác suất gấp $$e^{0.6} = 1.82$$ lần "floor". Nếu khoảng chênh tăng gấp đôi thành 1.2, con số là $$e^{1.2} = 3.32$$ lần. Nếu khoảng chênh giảm một nửa còn 0.3, chỉ còn $$e^{0.3} = 1.35$$ lần.
+
+Để thay đổi mọi khoảng chênh cùng lúc, chia mọi logit cho $$T > 0$$ trước softmax:
 
 $$
 p_v(T) = \frac{\exp(z_v / T)}{\sum_{u} \exp(z_u / T)} .
 $$
 
-Vì sao phép chia này có tác dụng: softmax chỉ quan tâm đến *hiệu* giữa các logit. Với hai token bất kỳ
+Với hai token bất kỳ, tổng ở mẫu số triệt tiêu, và tỷ số xác suất của chúng chỉ phụ thuộc vào khoảng chênh chia cho $$T$$:
 
 $$
 \frac{p_i(T)}{p_j(T)} = \exp\!\left(\frac{z_i - z_j}{T}\right) .
 $$
 
-Chênh lệch logit 0.6 nghĩa là tỷ lệ cược $$e^{0.6} = 1.82$$ khi $$T = 1$$. Khi $$T = 0.5$$, khoảng chênh thực tế tăng gấp đôi thành 1.2 và tỷ lệ cược thành $$e^{1.2} = 3.32$$; khi $$T = 2$$, khoảng chênh giảm một nửa và tỷ lệ cược còn $$e^{0.3} = 1.35$$. Như vậy $$T < 1$$ kéo giãn mọi khoảng chênh và làm phân phối nhọn hơn (khi $$T \to 0$$, toàn bộ khối xác suất dồn về token đứng đầu: đó là greedy), còn $$T > 1$$ thu hẹp mọi khoảng chênh (khi $$T \to \infty$$, mọi khoảng chênh biến mất: phân phối đều). Temperature không bao giờ thay đổi *thứ hạng* của các token, chỉ thay đổi lượng xác suất mà các token đứng đầu nhận được. Cái tên này đến từ vật lý: đây là phân phối Boltzmann với năng lượng $$-z_v$$, trong đó một hệ nóng đi qua nhiều trạng thái, còn một hệ lạnh nằm yên ở trạng thái năng lượng thấp nhất.
+- $$T < 1$$ kéo giãn mọi khoảng chênh và làm phân phối nhọn hơn ($$T = 0.5$$ tăng gấp đôi các khoảng chênh). Khi $$T \to 0$$, toàn bộ xác suất dồn về token đứng đầu, tức là greedy.
+- $$T > 1$$ thu hẹp mọi khoảng chênh và làm phân phối phẳng hơn ($$T = 2$$ giảm một nửa các khoảng chênh). Khi $$T \to \infty$$, mọi khoảng chênh biến mất và mọi token đều có xác suất như nhau.
+
+Temperature không bao giờ thay đổi *thứ hạng* của các token, chỉ thay đổi lượng xác suất mà các token đứng đầu nhận được. Cái tên này đến từ vật lý: đây là phân phối Boltzmann với năng lượng $$-z_v$$, trong đó một hệ nóng đi qua nhiều trạng thái, còn một hệ lạnh nằm yên ở trạng thái năng lượng thấp nhất.
 
 Quay lại con mèo: $$T = 0.5$$ nhân đôi các logit: "mat" tăng lên 0.663 và entropy giảm từ 1.57 xuống 1.01 nat. $$T = 2$$ chia đôi chúng: "piano" tăng từ 0.6% lên 3.3%, entropy 1.90 nat.
 

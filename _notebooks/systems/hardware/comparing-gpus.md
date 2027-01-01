@@ -54,13 +54,15 @@ so a 7B model needs $$7 \times 10^9 \times 16 = 112$$ GB before anything else. O
 - **the allocator's cache**: PyTorch keeps freed blocks reserved for reuse instead of returning them to the driver, so `nvidia-smi` shows more memory in use than `torch.cuda.memory_allocated()` reports; `torch.cuda.memory_reserved()` gives the cached total. Fragmentation can leave free memory in pieces too small for a big tensor.
 
 ### What fills it during inference
-Serving needs the weights (2 bytes per parameter in bf16, about 0.5 in 4-bit [[Quantization|int4]]) plus the [[KV Cache]], which grows with batch size and context length. A 7B model with 32 layers and 32 KV heads of size 128 stores
+Serving needs the weights (2 bytes per parameter in bf16, about 0.5 in 4-bit [[Quantization|int4]]) plus the [[KV Cache]]. This cache exists because every new token looks back at all earlier tokens: for each token of the conversation, every attention head in every layer stores two vectors, a key and a value, so that they need not be computed again.
+
+Count this for a 7B model with 32 layers and 32 KV heads of size 128 in bf16. The factors below are 2 vectors (key and value), 32 layers, 32 heads, 128 numbers per vector and 2 bytes per number:
 
 $$
-2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288 \text{ bytes} = 0.5 \text{ MiB per token},
+2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288 \text{ bytes} = 0.5 \text{ MiB per token}.
 $$
 
-so one 4096-token conversation holds 2 GiB of cache. No optimizer state, no gradients, small activations: inference needs roughly one eighth of the memory of training the same model.
+One 4096-token conversation therefore holds 2 GiB of cache, and the cache grows with batch size and context length. No optimizer state, no gradients, small activations: inference needs roughly one eighth of the memory of training the same model.
 
 ### "CUDA out of memory"
 The error means one allocation could not be satisfied: the sum of everything above, at its peak (usually during the backward pass), exceeded the card. The first fixes, in the order to try them:

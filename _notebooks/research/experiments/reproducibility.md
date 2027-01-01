@@ -1,6 +1,6 @@
 ---
 title: Experiment Tracking and Reproducibility
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [experiments, reproducibility, tools]
 aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
@@ -16,10 +16,17 @@ aliases: [Reproducibility, Experiment Tracking, Seeding, Determinism]
 Run the same training script twice and the final accuracy often differs. The reasons fall into a few groups, from the easiest to control to the hardest.
 
 - **Random choices in the code.** The weight initialization, the order in which the data loader shuffles examples, random augmentations (crops, flips, token masking), dropout masks, and random sampling of negatives or subsets. Each comes from a pseudo-random number generator, and each generator starts from a **seed**. Same seed, same sequence of "random" numbers.
-- **Nondeterministic kernels.** Floating-point addition is not associative: the result depends on the order of the additions. In float64, $$(0.1 + 0.2) + 0.3 = 0.6000000000000001$$ but $$0.1 + (0.2 + 0.3) = 0.6$$. In float32 the effect is larger: $$((10^8 + 1) - 10^8) + 1 = 1$$, because $$10^8 + 1$$ rounds back to $$10^8$$, while $$(10^8 - 10^8) + (1 + 1) = 2$$ ([[Floating-Point Numbers]] explains the rounding). A GPU reduction that sums with atomic additions from thousands of threads adds in whatever order the threads finish, so the last bits of a gradient can change from run to run even with a fixed seed. cuDNN's autotuner (`torch.backends.cudnn.benchmark = True`) may also pick a different convolution algorithm in each run, with a different summation order.
+- **Nondeterministic kernels.** A kernel is a small program that runs on the GPU. Some kernels add the same numbers in a different order in each run, and the order changes the rounding, as explained below the list.
 - **Software versions.** A new PyTorch, CUDA or cuDNN release can change a kernel, a default argument or the random stream behind a function. A new version of a data-processing library can change how images are resized or text is tokenized.
 - **Hardware and parallelism.** A different GPU model, a different number of GPUs (which changes the per-device batch and the order of the gradient all-reduce), or even a different number of CPU threads changes how sums are split, and with them the rounding.
 - **Silent changes to the inputs.** The dataset gained or lost files, a preprocessing cache was rebuilt, a config default changed in the code. These are not randomness at all, but they are the most common reason a number cannot be reproduced months later.
+
+**Why the order of a sum matters.** On paper, the order of additions changes nothing. A computer keeps only a limited number of digits and rounds after every addition ([[Floating-Point Numbers]] explains how), so a different order gives different rounding. Two examples:
+
+- In float64, $$(0.1 + 0.2) + 0.3 = 0.6000000000000001$$ but $$0.1 + (0.2 + 0.3) = 0.6$$.
+- In float32 the effect is larger. $$((10^8 + 1) - 10^8) + 1 = 1$$, because $$10^8 + 1$$ rounds back to $$10^8$$ and the first 1 is lost. In another order, $$(10^8 - 10^8) + (1 + 1) = 2$$.
+
+A GPU often computes a sum with thousands of threads, and each adds its number whenever it finishes ("atomic additions"). The order depends on timing, so the last bits of a gradient can change from run to run even with a fixed seed. cuDNN, the library PyTorch uses for convolutions on NVIDIA GPUs, is a second source. Its autotuner (`torch.backends.cudnn.benchmark = True`) may pick a different convolution algorithm in each run, with a different summation order.
 
 Figure 1 measures the first groups on a small problem: a two-layer network trained 30 times on the scikit-learn digits, on a CPU. The test accuracy has a standard deviation of 0.31 points across seeds (panel a), and varying only the initialization (0.34) or only the data order (0.30) gives about the same spread as varying both (panel b): either source alone is enough to produce the full run-to-run variation. With the same seeds, 30 reruns gave bitwise identical weights. Running the same seeds with 2 or 8 CPU threads instead of 1 changed the final weights by up to $$6 \times 10^{-7}$$: a real, measured instance of summation order at work. Here it changed no prediction.
 

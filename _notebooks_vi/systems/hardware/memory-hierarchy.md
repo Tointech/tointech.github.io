@@ -91,19 +91,25 @@ Hình ảnh quen thuộc là đường cao tốc: độ trễ là thời gian l�
 
 ### Muốn che độ trễ, phải có đủ byte "đang trên đường" {#hiding-latency-needs-bytes-in-flight}
 
-GPU đối phó với độ trễ bằng cách không chờ nó. Mỗi SM giữ sẵn nhiều warp (trên A100 là tới 64 warp, tức 2048 thread) và chuyển sang một warp đã có dữ liệu trong khi các warp khác chờ ([[How a GPU Works#Hiding latency|che độ trễ]]). Vậy cần bao nhiêu việc song song là đủ? **Định luật Little** trong lý thuyết hàng đợi nói rằng một đường ống có băng thông $$\beta$$ và độ trễ $$\lambda$$ chỉ được lấp đầy khi
+GPU đối phó với độ trễ bằng cách không chờ nó. Mỗi SM giữ sẵn nhiều warp (trên A100 là tới 64 warp, tức 2048 thread) và chuyển sang một warp đã có dữ liệu trong khi các warp khác chờ ([[How a GPU Works#Hiding latency|che độ trễ]]). Vậy cần bao nhiêu việc song song là đủ?
+
+Hãy quay lại đường cao tốc. Nếu đi hết đường mất 10 phút và ta muốn mỗi phút có 30 xe đến nơi, thì lúc nào trên đường cũng phải có $$10 \times 30 = 300$$ xe. Ít xe hơn thì sẽ có khoảng trống, dù đường có bao nhiêu làn. Bộ nhớ cũng vậy, chỉ thay xe bằng byte. Một bộ nhớ có băng thông $$\beta$$ và độ trễ $$\lambda$$ chỉ được dùng hết khi
 
 $$
 \text{bytes in flight} = \beta \times \lambda .
 $$
 
-Giả sử một lần đọc HBM mất 600 chu kỳ ở 1.41 GHz, khoảng 425 ns (đây là một con số tròn giả định; điều quan trọng là bậc độ lớn). Khi đó, để giữ cho 2.0 TB/s luôn bận, cần
+Đây là **định luật Little** trong lý thuyết hàng đợi.
+
+Giờ hãy thay số của A100 vào. Giả sử một lần đọc HBM mất 600 chu kỳ ở 1.41 GHz, khoảng 425 ns (đây là một con số tròn giả định; điều quan trọng là bậc độ lớn). Khi đó, để giữ cho 2.0 TB/s luôn bận, cần
 
 $$
-2.0 \times 10^{12}\ \text{B/s} \times 425 \times 10^{-9}\ \text{s} \approx 850\ \text{KB in flight},
+2.0 \times 10^{12}\ \text{B/s} \times 425 \times 10^{-9}\ \text{s} \approx 850\ \text{KB in flight}.
 $$
 
-tức khoảng 7.9 KB mỗi SM. Con số đó tương đương mỗi thread trong 2048 thread của một SM có một lệnh đọc 4 byte đang chờ. Một kernel có quá ít thread, hoặc có thread phát một lệnh đọc rồi ngồi chờ, sẽ không đạt được băng thông tối đa dù băng thông vẫn có sẵn. Đây là một lý do khiến các kernel nhỏ chạy trên tensor nhỏ đạt hiệu năng thấp hơn hẳn mọi trần (roofline).
+Chia cho 108 SM, đó là khoảng 7.9 KB mỗi SM. Một SM giữ tới 2048 thread, nên lúc nào mỗi thread cũng phải có khoảng một lệnh đọc 4 byte đang trên đường.
+
+Một kernel có quá ít thread, hoặc có thread phát một lệnh đọc rồi ngồi chờ, sẽ không đạt được băng thông tối đa dù băng thông vẫn có sẵn. Đây là một lý do khiến các kernel nhỏ chạy trên tensor nhỏ đạt hiệu năng thấp hơn hẳn mọi trần (roofline).
 
 ### Những gì che độ trễ không cứu được {#what-latency-hiding-cannot-fix}
 

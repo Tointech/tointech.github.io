@@ -1,6 +1,6 @@
 ---
 title: Organizing a Research Project
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: craft
 order: 3
 tags: [experiments, workflow, code]
@@ -27,7 +27,22 @@ Only the core of that question has to be real. Everything around it can be borro
 | C. The idea shows a signal on a small public subset | 3 | 0.4 |
 | D. Full-scale training works (needs A) | 15 | 0.7 |
 
-In the order A, B, C, D we always pay 10 days for A. We reach B with probability 0.9, C with $$0.9 \times 0.8 = 0.72$$ and D with $$0.72 \times 0.4 = 0.288$$. The expected cost is $$10 + 0.9 \cdot 4 + 0.72 \cdot 3 + 0.288 \cdot 15 = 20.1$$ days. In the order C, B, A, D it is $$3 + 0.4 \cdot 4 + 0.32 \cdot 10 + 0.288 \cdot 15 = 12.1$$ days. The chance that everything works is the same, about 0.20. Only the price of failure changed (Figure 1).
+We pay for a task only if we reach it, and we reach it only if every task before it succeeded. So the expected cost of a task is its length times the chance of reaching it. In the order A, B, C, D:
+
+| Task | Chance of reaching it | Expected cost in days |
+|---|---|---|
+| A | 1 | $$1 \times 10 = 10$$ |
+| B | 0.9 | $$0.9 \times 4 = 3.6$$ |
+| C | $$0.9 \times 0.8 = 0.72$$ | $$0.72 \times 3 \approx 2.2$$ |
+| D | $$0.72 \times 0.4 = 0.288$$ | $$0.288 \times 15 \approx 4.3$$ |
+
+The total is 20.1 days. Now put the cheap, risky task C first, in the order C, B, A, D. We reach B only with probability 0.4, and the long task A only with $$0.4 \times 0.8 = 0.32$$:
+
+$$
+3 + 0.4 \cdot 4 + 0.32 \cdot 10 + 0.288 \cdot 15 = 12.1 \text{ days}.
+$$
+
+The chance that everything works is the same, about 0.20. The second order is cheaper because a failure now usually comes before the 10 days of A are spent (Figure 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 680 336" width="680" role="img" aria-label="Two staircase diagrams of the same four tasks. In the planned order A, B, C, D the filled area is 20.1 expected days. In the order C, B, A, D it is 12.1.">
@@ -59,7 +74,14 @@ In the order A, B, C, D we always pay 10 days for A. We reach B with probability
 <figcaption>Figure 1. Width is the length of a task and height is the probability of ever reaching it, so area is expected cost in days (the number in each block). With C in front, the long task A is rarely necessary (computed). <span class="nb-credit">After the model in Steinhardt, <a href="https://cs.stanford.edu/~jsteinhardt/ResearchasaStochasticDecisionProcess.html">Research as a Stochastic Decision Process</a>. Task numbers invented; figure drawn for this notebook.</span></figcaption>
 </figure>
 
-The rule behind the example: as far as dependencies allow (D needs A), put the task with the highest $$(1-p)/t$$ first, where $$p$$ is its chance of success and $$t$$ its length. This is the chance of failure bought per day of work. So the rule is not "hardest first". A very risky task that takes two months can wait behind a fairly risky one that takes a day.
+The same idea gives a rule for any list of tasks. Write $$p$$ for a task's chance of success and $$t$$ for its length. Then $$(1-p)/t$$ is the chance of failure you can uncover per day of work, and the task with the highest value goes first. In the example:
+
+- C: $$0.6/3 = 0.20$$
+- B: $$0.2/4 = 0.05$$
+- D: $$0.3/15 = 0.02$$
+- A: $$0.1/10 = 0.01$$
+
+This gives C, then B. D scores higher than A but needs it, so A comes before D. Note that the rule is not "hardest first": a very risky task that takes two months can wait behind a fairly risky one that takes a day.
 
 The probabilities are guesses, so rough values such as 90%, 60% and 30% are enough. A small pilot is also noisy: it can kill a good idea or pass a bad one. Treat it as a filter, not as a proof.
 
@@ -76,7 +98,7 @@ The mix-up produces false results. Suppose you try 20 useless changes once each,
 The code differs as well. John Hughes and Ethan Perez [describe two modes](https://www.lesswrong.com/posts/6P8GYb4AjtPXx6LLB/tips-and-code-for-empirical-research-workflows): quick notebooks without careful review while an idea is being tested, then scripts, tests and review once it becomes a real project. Polishing code for an idea that dies on Friday is waste. Publishing from a notebook that was never meant to last is dangerous. Between the two, **rewrite the pilot cleanly and check that the effect is still there**. If it disappears, one of the versions has a bug, and you found it early.
 
 ### Write the rule before the result
-Keep one log, and write half of each entry *before* the run:
+Keep one log, and write half of each entry *before* the run. In the entry below, time masking means hiding short stretches of each recording during training, and paired seeds means that each seed is run once with masking and once without:
 
 > **E07. Does time masking help when only 10% of the labels are used?** (12 May)<br>
 > **Prediction:** +1 point on validation accuracy.<br>
@@ -140,9 +162,11 @@ hydra:
       seed: range(0,5)
 ```
 
-Anyone can read what is compared (0 or 2 masks), on which data, and with how many seeds. Hydra also saves the complete final settings with every run, including the defaults that nobody typed. That record matters more than the choice of tool. A small project does well with plain command-line arguments, if the script saves them.
+The `override` line picks the dataset with 10% of the labels, and `steps` replaces one default value. The `sweeper` part lists the values to try: 2 mask settings (0 or 2) with each of 5 seeds (0 to 4), so 10 runs.
 
-One trap deserves a warning. Hydra builds each config when its job *starts*, not when you submit it ([documentation](https://hydra.cc/docs/tutorials/basic/running_your_app/multi-run/)). If you edit the code or a config while ten jobs wait in a queue, the later jobs use the edited version. Launch from a frozen copy of the committed code, for example a second folder made with `git worktree add --detach ../e07-code HEAD`.
+Anyone can read this file and see what is compared, on which data, and with how many seeds. Hydra also saves the complete final settings with every run, including the defaults that nobody typed. That record matters more than the choice of tool. A small project does well with plain command-line arguments, if the script saves them.
+
+One trap deserves a warning. Hydra builds each config when its job *starts*, not when you submit it ([documentation](https://hydra.cc/docs/tutorials/basic/running_your_app/multi-run/)). If you edit the code or a config while ten jobs wait in a queue, the later jobs use the edited version. Launch from a frozen copy of the committed code. For example, `git worktree add --detach ../e07-code HEAD` makes a second folder that holds the last commit ([[Git on the Command Line]]), and your edits in the first folder do not reach it.
 
 ## Keep a path from data to every number
 Think of the results as a chain (Figure 2). Each step reads the output of the step before and writes down which version it read. A **hash**, a short fingerprint that changes when any byte of a file changes, is an easy way to name a version.
@@ -174,7 +198,14 @@ Think of the results as a chain (Figure 2). Each step reads the output of the st
 <figcaption>Figure 2. The path from data to a published number. Under each box is what it must record so that the path can be followed backwards (schematic). <span class="nb-credit">Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-**Freeze the data.** Code has versions by default; data do not. Suppose a test set has 2,000 clips and model A gets 1,700 right: 85.0%. Someone removes 60 corrupted clips, of which A had 15 right. The same model now scores $$1685/1940 = 86.9\%$$. If model B is evaluated only after the clean-up and scores 86.5%, the table says that B wins by 1.5 points. In fact B is worse. So never edit a version of the data: make a new one, note it in the decision list, and evaluate every model again.
+**Freeze the data.** Code has versions by default; data do not. Suppose a test set has 2,000 clips and model A gets 1,700 right. Then someone removes 60 corrupted clips, of which A had 15 right. Model B is evaluated only after the clean-up:
+
+| Model | Original test set (2,000 clips) | After the clean-up (1,940 clips) |
+|---|---|---|
+| A | $$1700/2000 = 85.0\%$$ | $$1685/1940 = 86.9\%$$ |
+| B | not evaluated | 86.5% |
+
+If the paper puts the old 85.0% next to 86.5%, B seems to win by 1.5 points. On the same clips, A is ahead. So never edit a version of the data: make a new one, note it in the decision list, and evaluate every model again.
 
 **Save splits as lists of IDs**, not as a seed. The same seed gives another split when a file is added or the library changes. Split by the unit that must be new at test time, such as the speaker, the customer or the house.
 

@@ -61,28 +61,43 @@ Lấy một túi gồm năm mảnh ảnh có điểm số "chim" (ở mức th�
 Không quy tắc cố định nào đúng cho mọi bài toán. Cách khắc phục là *học* các trọng số.
 
 ## Attention-based MIL {#attention-based-mil}
-Attention-based MIL (ABMIL, Ilse, Tomczak và Welling, 2018) gộp bằng một trung bình có trọng số được học. Mỗi embedding của thể hiện nhận một điểm số vô hướng từ một mạng nhỏ, các điểm số đi qua một hàm [[Softmax]] trên các thể hiện của túi, và kết quả dùng làm trọng số cho phép lấy trung bình:
+Attention-based MIL (ABMIL, Ilse, Tomczak và Welling, 2018) gộp bằng một trung bình có trọng số, trong đó các trọng số được học. Nó gồm ba bước:
+
+1. **Chấm điểm từng thể hiện.** Một mạng nhỏ biến embedding $$h_k$$ của thể hiện $$k$$ thành một con số $$e_k$$. Điểm số cao hơn nghĩa là thể hiện đó quan trọng hơn với túi.
+2. **Biến điểm số thành trọng số.** Một hàm [[Softmax]] trên mọi thể hiện của túi cho ra các trọng số $$a_k$$ dương và có tổng bằng 1.
+3. **Lấy trung bình.** Vector của túi $$z$$ là trung bình của các embedding với những trọng số này.
 
 $$
 e_k = w^\top \tanh(V h_k), \qquad a_k = \frac{\exp(e_k)}{\sum_{j=1}^{K} \exp(e_j)}, \qquad z = \sum_{k=1}^{K} a_k h_k .
 $$
 
-Ở đây $$h_k \in \mathbb{R}^d$$ là embedding của thể hiện (thường đi sau một lớp tuyến tính huấn luyện được để giảm $$d$$), $$V \in \mathbb{R}^{L \times d}$$ chiếu nó xuống kích thước ẩn $$L$$ (chẳng hạn 128), và $$w \in \mathbb{R}^L$$ đọc ra điểm số. Các trọng số đều dương và có tổng bằng 1, nên $$z$$ là một tổ hợp lồi của các embedding thể hiện, và một bộ phân loại trên $$z$$ cho xác suất của túi $$\hat Y = \sigma(c^\top z + b)$$, được huấn luyện bằng [[Cross-Entropy|cross-entropy]] nhị phân trên nhãn túi. Đây chính là [[Attention|attention]] của Transformer rút gọn còn một query duy nhất là $$w$$ (được học), với key là $$\tanh(V h_k)$$ và value là $$h_k$$.
+Trong mạng chấm điểm, $$V \in \mathbb{R}^{L \times d}$$ ánh xạ embedding $$h_k \in \mathbb{R}^d$$ sang $$L$$ đơn vị ẩn (chẳng hạn 128), và $$w \in \mathbb{R}^L$$ kết hợp chúng thành điểm số. Thường có thêm một lớp tuyến tính huấn luyện được ở trước để giảm $$d$$. Một bộ phân loại trên $$z$$ cho xác suất của túi $$\hat Y = \sigma(c^\top z + b)$$. Tất cả được huấn luyện bằng [[Cross-Entropy|cross-entropy]] nhị phân trên nhãn túi, nên $$V$$ và $$w$$ học được thể hiện nào quan trọng mà không cần nhãn của từng thể hiện.
 
-Phép pooling này bất biến với hoán vị (một tổng trên các thể hiện, với trọng số chỉ phụ thuộc vào nội dung của chính từng thể hiện) và nó nằm ở khoảng giữa hai quy tắc cố định: điểm số bằng nhau thì cho ra trung bình, còn một điểm số vượt xa phần còn lại thì tiến gần tới max.
+Đây chính là [[Attention|attention]] của Transformer rút gọn còn một query duy nhất là $$w$$ (được học), với key là $$\tanh(V h_k)$$ và value là $$h_k$$.
+
+Phép pooling này bất biến với hoán vị: nó là một tổng trên các thể hiện, và mỗi điểm số chỉ phụ thuộc vào nội dung của chính thể hiện đó. Nó cũng nằm giữa hai quy tắc cố định. Điểm số bằng nhau thì cho ra trung bình; một điểm số vượt xa phần còn lại thì tiến gần tới max.
 
 **Quay lại năm mảnh ảnh.** Giả sử bộ chấm điểm đã học được $$e = (0, 0, 0, 0, 3)$$. Khi đó $$a_5 = e^3/(4 + e^3) = 20.09/24.09 = 0.834$$ và mỗi mảnh nền nhận 0.042. Với bộ phân loại tuyến tính, điểm số sau khi gộp là $$0.834 \cdot 0.9 + 0.166 \cdot 0.1 = 0.767$$: gần với max, trong khi vẫn dùng đến mọi thể hiện.
 
 **Cùng mảnh dương tính đó trong 1,000 mảnh.** Với cùng điểm số 3 so với 999 điểm số 0, $$a = 20.09 / (999 + 20.09) = 0.020$$, và điểm số sau khi gộp chỉ còn $$0.116$$. Chuẩn hóa softmax cũng gây pha loãng, trừ khi khoảng cách điểm số tăng theo kích thước túi: để mảnh dương tính chiếm một nửa trọng số, nó cần $$e^{e_{\text{pos}}} = 999$$, tức một khoảng cách $$\ln 999 \approx 6.9$$. Khoảng cách điểm số phải tăng theo cỡ $$\log K$$. Mạng có thể học được điều này, nhưng đó là lý do kích thước túi và tỉ lệ thể hiện mang thông tin lại quan trọng trong thực tế.
 
 ### Các điểm attention học như thế nào {#how-the-attention-scores-learn}
-Trong lúc huấn luyện, những thể hiện nào được tăng trọng số? Lấy đạo hàm của $$z$$ theo một điểm số $$e_k$$. Dùng đạo hàm của softmax $$\partial a_j / \partial e_k = a_j (\delta_{jk} - a_k)$$:
+Chỉ có túi được gán nhãn, vậy làm sao mô hình biết những thể hiện nào đáng được trọng số cao?
+
+**Quay lại năm mảnh ảnh, lúc mới bắt đầu huấn luyện.** Mọi điểm số bằng nhau, nên mỗi mảnh có trọng số 0.2 và điểm số sau khi gộp là trung bình, 0.26. Túi này dương tính, nên loss giảm nếu điểm số sau khi gộp tăng. Điều gì xảy ra nếu ta tăng nhẹ điểm attention của một mảnh?
+
+- Tăng cho mảnh có chim, ở mức 0.9. Nó cao hơn 0.26 hiện tại, nên thêm trọng số cho nó sẽ kéo điểm số sau khi gộp lên. Cứ mỗi đơn vị điểm attention của nó, điểm số sau khi gộp thay đổi $$0.2 \cdot (0.9 - 0.26) = +0.128$$.
+- Tăng cho một mảnh nền, ở mức 0.1. Nó thấp hơn 0.26, nên điểm số sau khi gộp giảm, với mức $$0.2 \cdot (0.1 - 0.26) = -0.032$$.
+
+Vì vậy gradient làm tăng điểm attention của mảnh có chim và làm giảm điểm của các mảnh khác, dù không ai nói cho mô hình biết mảnh nào có con chim.
+
+**Trong trường hợp tổng quát**, lấy đạo hàm của $$z$$ theo một điểm số $$e_k$$. Dùng đạo hàm của softmax $$\partial a_j / \partial e_k = a_j (\delta_{jk} - a_k)$$, trong đó $$\delta_{jk}$$ bằng 1 nếu $$j = k$$ và bằng 0 nếu không:
 
 $$
 \frac{\partial z}{\partial e_k} = \sum_j a_j (\delta_{jk} - a_k)\, h_j = a_k h_k - a_k \sum_j a_j h_j = a_k\, (h_k - z) .
 $$
 
-Tăng điểm số của thể hiện $$k$$ sẽ kéo $$z$$ về phía $$h_k$$. Nếu loss sẽ tốt lên khi dịch $$z$$ theo hướng đó, chẳng hạn về phía đặc trưng của con chim trên một túi dương tính, gradient sẽ làm tăng $$e_k$$. Những thể hiện khác với bản tóm tắt hiện tại theo một hướng có ích sẽ được tăng trọng số; những thể hiện trông giống mức trung bình thì nhận được rất ít tín hiệu. Khác với max pooling, mọi thể hiện đều nhận được một phần gradient, tỉ lệ với trọng số hiện tại của nó.
+Tăng điểm số của thể hiện $$k$$ sẽ kéo $$z$$ về phía $$h_k$$. Những thể hiện khác với trung bình hiện tại theo một hướng có ích sẽ được tăng trọng số; những thể hiện trông giống mức trung bình thì nhận được rất ít tín hiệu. Khác với max pooling, mọi thể hiện đều nhận được một phần gradient, tỉ lệ với trọng số hiện tại của nó.
 
 ### Biến thể gated {#the-gated-variant}
 Ilse và cộng sự nhận thấy $$\tanh$$ gần như tuyến tính khi đầu vào nhỏ, điều này có thể hạn chế độ phức tạp của hàm chấm điểm mà một lớp duy nhất học được. Phiên bản **gated** (có cổng) nhân từng phần tử với một cổng sigmoid có trọng số riêng $$U \in \mathbb{R}^{L \times d}$$:

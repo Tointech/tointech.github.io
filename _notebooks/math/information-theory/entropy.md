@@ -84,14 +84,6 @@ This is the curve on the right of the figure above.
 
 For $$K$$ outcomes, $$H(p) \le \log K$$, with equality only for the uniform distribution $$u(x) = 1/K$$. If you know nothing that favours one outcome, you are as unsure as you can be.
 
-The proof uses the KL divergence from [[Cross-Entropy and KL Divergence]], which is never negative:
-
-$$
-0 \le \mathrm{KL}(p \,\Vert\, u) = \sum_x p(x) \log \frac{p(x)}{1/K} = \log K - H(p) .
-$$
-
-So the entropy of any distribution falls short of $$\log K$$ by exactly its KL divergence from uniform.
-
 - **Fair die:** $$H = \log_2 6 \approx 2.585$$ bits ($$= \ln 6 \approx 1.792$$ nats).
 - **A classifier's output** $$(0.7, 0.2, 0.1)$$ has entropy $$\approx 0.80$$ nats ($$1.16$$ bits), against a maximum of $$\ln 3 \approx 1.10$$ nats for 3 classes: fairly confident, not certain.
 
@@ -100,36 +92,67 @@ So the entropy of any distribution falls short of $$\log K$$ by exactly its KL d
 <figcaption>Try it: the logits are the logs of the classifier output above, so at T = 1 the bars read (0.7, 0.2, 0.1) with entropy about 0.80 nats (1.16 bits). Raise the temperature and the entropy climbs toward its maximum ln 3 ≈ 1.10 nats (1.58 bits), the uniform distribution; lower it toward 0 and the entropy drops to 0 as one outcome becomes certain.</figcaption>
 </figure>
 
+**Why nothing beats the uniform distribution.** This part uses the KL divergence, which is taught in the next note, [[Cross-Entropy and KL Divergence]]. It measures how far one distribution is from another: it is 0 when they are equal and never negative. Measure how far $$p$$ is from the uniform distribution $$u$$, and split the log of the ratio:
+
+$$
+0 \le \mathrm{KL}(p \,\Vert\, u) = \sum_x p(x) \log \frac{p(x)}{1/K} = \log K - H(p) .
+$$
+
+So the entropy of any distribution falls short of $$\log K$$ by exactly its KL divergence from uniform. For the classifier above, the shortfall is $$1.10 - 0.80 = 0.30$$ nats.
+
 ## Entropy is the length of the best code
 
 **Three letters, two symbols.** You must send a long list of A, B and C using only 0s and 1s. A comes up half the time, B and C a quarter each. Should all three get codewords of the same length?
 
-No: give the common letter the short word. With probabilities $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bits. A code that achieves this: A → `0`, B → `10`, C → `11`. Average length $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits, and no code can do better on average.
+With codewords of the same length you need two symbols per letter, for example `00`, `01`, `10`. That costs 2 bits per letter.
 
-Each codeword is exactly as long as the surprise of its letter. **Surprise and code length are the same number**, and entropy is the average length of the best possible code.
+It is cheaper to give the common letter the short word: A → `0`, B → `10`, C → `11`. Half of the letters now cost 1 bit and the other half cost 2:
 
-The "average number of yes/no questions" reading is a theorem. Suppose you must send outcomes of $$X$$ as binary codewords, and no codeword may be the beginning of another (so a stream of them can be decoded without separators). Shannon's **source coding theorem** says:
+| Letter | Probability | Surprise (bits) | Codeword | Length |
+| --- | --- | --- | --- | --- |
+| A | 1/2 | 1 | `0` | 1 |
+| B | 1/4 | 2 | `10` | 2 |
+| C | 1/4 | 2 | `11` | 2 |
+
+The average length is $$0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits. Each codeword is exactly as long as the surprise of its letter, so the entropy is the same sum: $$H = 1.5$$ bits. No code can do better on average.
+
+**Why not use even shorter words?** With B → `1` and C → `01`, the message `01` could mean C, or A followed by B. To avoid this, no codeword may be the beginning of another. A stream of codewords can then be decoded without separators.
+
+For codes that obey this rule, Shannon's **source coding theorem** says:
 
 - No such code has an average length below $$H(p)$$ bits.
 - You can get within 1 bit of it (for example with a Huffman code), and arbitrarily close per symbol by coding long blocks of outcomes together.
 
-The ideal codeword for $$x$$ has length $$-\log_2 p(x)$$: frequent outcomes get short codes, rare ones long codes (as in the example above). Designing the code for the *wrong* distribution $$q$$ costs $$-\log_2 q(x)$$ bits per outcome instead; that average is the cross-entropy, and the extra cost is the KL divergence ([[Cross-Entropy and KL Divergence]]). This is also why a good language model is a good compressor: its loss in bits per token is the length of the code it would give the text.
+So entropy is the average length of the best possible code. This is also what the "average number of yes/no questions" reading means: each 0 or 1 in a codeword answers one question.
+
+The ideal codeword for $$x$$ has length $$-\log_2 p(x)$$: frequent outcomes get short codes, rare ones long codes.
+
+**A code for the wrong distribution.** If you design the code for a *wrong* distribution $$q$$, outcome $$x$$ costs $$-\log_2 q(x)$$ bits instead. The average of that cost is the cross-entropy, and the extra cost is the KL divergence; both are the subject of [[Cross-Entropy and KL Divergence]]. This is also why a good language model is a good compressor: its loss in bits per token is the length of the code it would give the text.
 
 ## Joint and conditional entropy
 
-For two variables, the **joint entropy** $$H(X, Y)$$ is just the entropy of the pair. The **conditional entropy** is the uncertainty left in $$Y$$ once you know $$X$$, averaged over the values of $$X$$:
+**A small game.** Flip a fair coin and call the result $$X$$. If it is heads, flip a second fair coin and let $$Y$$ be its result. If it is tails, skip the second flip and set $$Y$$ to heads. You are told $$X$$. How uncertain are you still about $$Y$$?
+
+- If $$X$$ is heads, $$Y$$ is a fair coin: 1 bit.
+- If $$X$$ is tails, $$Y$$ is certain: 0 bits.
+
+Each case happens half the time, so on average $$0.5 \cdot 1 + 0.5 \cdot 0 = 0.5$$ bits are left. This average is the **conditional entropy**: the uncertainty left in $$Y$$ once you know $$X$$, averaged over the values of $$X$$:
 
 $$
 H(Y \mid X) = \sum_x p(x)\, H(Y \mid X = x) = \mathbb{E}\big[-\log p(Y \mid X)\big] .
 $$
 
-The product rule $$p(x, y) = p(x)\, p(y \mid x)$$ from [[Random Variables and Distributions]] turns into a sum under the log, $$-\log p(x, y) = -\log p(x) - \log p(y \mid x)$$. Taking expectations gives the **chain rule for entropy**:
+The **joint entropy** $$H(X, Y)$$ is just the entropy of the pair. In the game the pair has three possible outcomes, with probabilities $$(\tfrac14, \tfrac14, \tfrac12)$$, so $$H(X, Y) = 1.5$$ bits. That is the 1 bit of the first coin plus the 0.5 bits left in $$Y$$. This always holds, and it is called the **chain rule for entropy**:
 
 $$
 H(X, Y) = H(X) + H(Y \mid X) .
 $$
 
-"The uncertainty of both = the uncertainty of the first + what is left of the second." On average, knowing $$X$$ never increases the uncertainty about $$Y$$: $$H(Y \mid X) \le H(Y)$$, with equality only if they are independent. The gap $$H(Y) - H(Y \mid X)$$ is the **information gain**, which [[Decision Trees and Ensembles|decision trees]] maximize when they choose a split and which [[Mutual Information]] studies in its own right.
+"The uncertainty of both = the uncertainty of the first + what is left of the second." The reason is the product rule $$p(x, y) = p(x)\, p(y \mid x)$$ from [[Random Variables and Distributions]]. Under the log it turns into a sum, $$-\log p(x, y) = -\log p(x) - \log p(y \mid x)$$, and taking expectations of both sides gives the chain rule.
+
+On average, knowing $$X$$ never increases the uncertainty about $$Y$$: $$H(Y \mid X) \le H(Y)$$, with equality only if they are independent. In the game, $$Y$$ is heads with probability $$0.75$$, so $$H(Y) \approx 0.811$$ bits before you know $$X$$, and $$0.5$$ after.
+
+The gap $$H(Y) - H(Y \mid X)$$, here $$0.311$$ bits, is the **information gain**. [[Decision Trees and Ensembles|Decision trees]] maximize it when they choose a split, and [[Mutual Information]] studies it in its own right.
 
 For example, seeing whether people carry umbrellas removes about 40% of the uncertainty about the weather.
 

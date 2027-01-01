@@ -179,7 +179,13 @@ Done naively, each all-gather stalls the GPU. FSDP instead **prefetches**: while
 </figure>
 
 ### When does prefetching hide the gathers?
-Take one unit with $$n_u$$ parameters and let each GPU process $$b$$ tokens per micro-batch. The forward pass of the unit costs about $$2 n_u b$$ FLOPs ([[FLOPs and Memory of a Transformer#FLOPs of the forward pass|2 FLOPs per parameter per token]]); at peak $$\pi$$ and utilization $$u$$ that takes
+The next unit's weights must arrive before the current unit has finished computing. Otherwise the GPU waits. Take one Transformer block of a 7B model, about $$2 \times 10^8$$ parameters, on an A100 running at half its peak (156 TFLOP/s) with NVLink at 300 GB/s:
+
+- **Gathering** its bf16 weights moves 0.4 GB, which takes about 1.3 ms.
+- **Computing** its forward pass on 4,096 tokens costs $$2 \cdot 2 \times 10^8 \cdot 4{,}096 \approx 1.6 \times 10^{12}$$ FLOPs, which takes about 10.5 ms. The gather is hidden.
+- With only 256 tokens the computation takes 0.66 ms. The gather is now the longer of the two, and the GPU waits.
+
+So what matters is how many tokens each GPU processes. The general condition gives the smallest number that is enough. Take one unit with $$n_u$$ parameters and let each GPU process $$b$$ tokens per micro-batch. The forward pass of the unit costs about $$2 n_u b$$ FLOPs ([[FLOPs and Memory of a Transformer#FLOPs of the forward pass|2 FLOPs per parameter per token]]); at peak $$\pi$$ (FLOPs per second) and utilization $$u$$ (the fraction of the peak really reached) that takes
 
 $$
 t_{\text{comp}} = \frac{2 n_u b}{u \pi} .
@@ -239,7 +245,12 @@ The same machinery covers the whole family:
 
 With `fully_shard`, full sharding is the default (`reshard_after_forward=True` for every unit but the root). Setting `reshard_after_forward=False` keeps the gathered weights until the backward pass, which gives the second row. A 2D device mesh, replicas first and shards second, gives the last.
 
-**Hybrid sharding** (HSDP) uses the network's shape. With groups of $$g$$ GPUs, typically one 8-GPU server, the weights are sharded only within the group, so all-gathers stay on NVLink. Across the $$p/g$$ groups the model is replicated, and each GPU all-reduces only the gradients of its own shard with the GPUs holding the same shard in other servers: about $$2\Psi/g$$ bytes per GPU over the slow network. With full sharding all $$3\Psi$$ cross between servers, still $$3\Psi/g$$ per GPU when the adapters of a server share the load, and two thirds of that are gathers that a layer has to wait for. The price is memory: $$16N/g$$ instead of $$16N/p$$.
+**Hybrid sharding** (HSDP) uses the network's shape. With full sharding over many servers, every gather crosses the slow network between them. Hybrid sharding keeps the gathers inside one server:
+
+1. Form groups of $$g$$ GPUs, typically one 8-GPU server. The weights are sharded only within the group, so all-gathers stay on NVLink.
+2. Across the $$p/g$$ groups the model is replicated, as in DDP. Each GPU all-reduces only the gradients of its own shard with the GPUs holding the same shard in other servers: about $$2\Psi/g$$ bytes per GPU over the slow network.
+
+With full sharding all $$3\Psi$$ cross between servers, still $$3\Psi/g$$ per GPU when the adapters of a server share the load, and two thirds of that are gathers that a layer has to wait for. The price of hybrid sharding is memory: $$16N/g$$ instead of $$16N/p$$.
 
 Figure 3 draws this layout for two 8-GPU servers.
 
@@ -260,7 +271,13 @@ FSDP usually keeps each shard of the parameters in fp32, casts it to bf16 *befor
 ## CPU and NVMe offload
 When even $$16N/p$$ is too much, or there are few GPUs, ZeRO-Offload moves the optimizer state and the optimizer step to the CPU. Each step the GPUs send their gradient shards to host memory over PCIe, the CPU runs Adam on the fp32 state, and the updated bf16 weights come back. The GPU then holds only bf16 weights (sharded or not) and activations.
 
-Whether this is affordable is again a bandwidth question. For the 7B model under ZeRO-3 on 8 GPUs, each GPU's gradient shard is $$2N / 8 = 1.75$$ GB. At about 32 GB/s over PCIe 4.0 x16 ([[Memory Hierarchy and Bandwidth]]) it takes about 55 ms down and as long back up, against a step of several seconds when each GPU processes a few 4096-token sequences: affordable, especially since the transfers overlap with the backward pass. The CPU Adam step itself is limited by host memory bandwidth, since it reads and writes the 12 bytes per parameter of state. With one GPU and no sharding, the transfer is the full 14 GB each way, about 0.44 s per direction, and the CPU update of 84 GB of state dominates. That is why offload is the tool for fine-tuning a large model on a small machine, not for large clusters. ZeRO-Infinity extends the same idea to NVMe SSDs for models whose state does not fit in host memory either.
+Whether this is affordable is again a bandwidth question. Take the 7B model and PCIe 4.0 x16 at about 32 GB/s ([[Memory Hierarchy and Bandwidth]]).
+
+**ZeRO-3 on 8 GPUs.** Each GPU's gradient shard is $$2N / 8 = 1.75$$ GB. It takes about 55 ms down and as long back up, against a step of several seconds when each GPU processes a few 4096-token sequences. That is affordable, especially since the transfers overlap with the backward pass. The CPU Adam step itself is limited by host memory bandwidth, since it reads and writes the 12 bytes per parameter of state.
+
+**One GPU and no sharding.** The transfer is the full 14 GB each way, about 0.44 s per direction, and the CPU update of 84 GB of state dominates.
+
+That is why offload is the tool for fine-tuning a large model on a small machine, not for large clusters. ZeRO-Infinity extends the same idea to NVMe SSDs for models whose state does not fit in host memory either.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/zero-fsdp-offload-dataflow.png" alt="Left: a dataflow graph of one training step with nodes FWD, BWD, param update and float2half, and data nodes for 16-bit activations, parameters and gradients and 32-bit parameters, momentum and variance, with edges labelled 2M, 4M and 12M. Right: the same graph split into a GPU part holding a FWD-BWD super node and a CPU part holding an update super node with the 32-bit state, connected by a 2M gradient edge down and a 2M parameter edge up." width="640" loading="lazy">
@@ -269,9 +286,11 @@ Whether this is affordable is again a bandwidth question. For the 7B model under
 </figure>
 
 ## When to add tensor parallelism
-FSDP alone takes most runs a long way. Three things eventually force a second dimension of parallelism ([[Tensor and Pipeline Parallelism]]):
+FSDP alone takes most runs a long way. Three things eventually force a second dimension of parallelism, **tensor parallelism**: cutting each weight matrix into $$t$$ pieces, so that $$t$$ GPUs compute every layer together on the same tokens. The next note explains how ([[Tensor and Pipeline Parallelism]]); here only the reasons matter.
 
-**The global batch.** Data parallelism cannot split a sequence, so every GPU processes at least one. On 4,096 GPUs with 4096-token sequences that is about 17M tokens per step, five times what the gathers need and often beyond the batch size at which more data per step still speeds up training. Tensor parallelism of degree $$t$$ fixes this: $$t$$ GPUs share one micro-batch, so the smallest global batch is $$t$$ times smaller. It does not make the gathers any easier to hide. Each GPU gathers only a $$1/t$$ slice of every matrix, but does only $$1/t$$ of the FLOPs, so a server still needs its $$8 \times 780 = 6{,}240$$ tokens. With $$t = 8$$ that is two sequences per server instead of eight, about 4M tokens per step on the 4,096 GPUs.
+**The global batch.** Data parallelism cannot split a sequence, so every GPU processes at least one. On 4,096 GPUs with 4096-token sequences that is about 17M tokens per step, five times what the gathers need and often beyond the batch size at which more data per step still speeds up training. With tensor parallelism of degree $$t$$, $$t$$ GPUs share one micro-batch, so the smallest global batch is $$t$$ times smaller.
+
+It does not make the gathers any easier to hide. Each GPU gathers only a $$1/t$$ slice of every matrix, but does only $$1/t$$ of the FLOPs, so a server still needs its $$8 \times 780 = 6{,}240$$ tokens. With $$t = 8$$ that is two sequences per server instead of eight, about 4M tokens per step on the 4,096 GPUs.
 
 **Activations.** FSDP shards state, not activations. Every GPU stores the activations of its own micro-batch for every layer, about 18 GB for one 4096-token sequence of a 7B model without recomputation. Tensor parallelism (with sequence parallelism) divides most of them by $$t$$; checkpointing trades them for compute.
 

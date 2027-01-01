@@ -54,7 +54,14 @@ At test time the student runs at $$T = 1$$. The factor $$T^2$$ looks arbitrary; 
 
 ### Where the T² comes from
 
-Raising $$T$$ shrinks the gradient of the soft loss twice: once because the logits are divided by $$T$$, and once more because the softened teacher and student probabilities move closer together. For $$K$$ classes and a $$T$$ much larger than the logits, the gradient with respect to the student logit $$v_i$$ becomes
+Softening has a side effect: the higher the temperature, the weaker the gradient that the soft loss sends to the student. In the worked numbers below, going from $$T = 1$$ to $$T = 4$$ makes it about 14 times smaller. Without a correction, raising $$T$$ would also make the teacher count for less in the weighted sum.
+
+The gradient shrinks for two reasons, and each gives about one factor $$1/T$$:
+
+1. The logits are divided by $$T$$, so a change in a logit has only $$1/T$$ of its usual effect.
+2. The softened probabilities of teacher and student move closer together, so there is less difference left to correct.
+
+For $$K$$ classes and a $$T$$ much larger than the logits, the gradient with respect to the student logit $$v_i$$ becomes
 
 $$
 \frac{\partial \mathcal{L}_{\text{soft}}}{\partial v_i} \approx \frac{1}{T} \cdot \frac{v_i - z_i}{K T} = \frac{1}{K T^2}\,\big(v_i - z_i\big) .
@@ -81,7 +88,17 @@ The same holds for $$p_i$$ with $$z_i$$. Substituting gives the formula above.
 
 Two conclusions. First, at high temperature distillation becomes **logit matching**: this is the gradient of $$\frac{1}{2 K T^2} \sum_i (v_i - z_i)^2$$, a squared error between student and teacher logits. Second, the gradient shrinks like $$1/T^2$$. Multiplying the soft loss by $$T^2$$ cancels that, so the balance between the two terms set by $$\alpha$$ does not change when you change $$T$$.
 
-**Checking it with numbers.** Take student logits $$v = (4, 4, 1, 0)$$, which wrongly tie cat and dog. At $$T = 1$$ the soft gradient is $$(-0.425, 0.409, 0.007, 0.008)$$, with norm 0.59. At $$T = 4$$ it is $$(-0.032, 0.024, -0.003, 0.012)$$, norm 0.042: about 14 times smaller, close to $$T^2 = 16$$. After multiplying by $$T^2 = 16$$ it becomes $$(-0.52, 0.38, -0.04, 0.18)$$. Compare the two directions: at $$T = 1$$ the gradient on fox and car is about 2% of the gradient on cat, so the student learns almost nothing about them; at $$T = 4$$ the car entry is a third of the cat entry and pushes the student's car logit down toward the teacher's. That is the dark knowledge being transferred.
+**Checking it with numbers.** Use the teacher logits from above and take student logits $$v = (4, 4, 1, 0)$$, which wrongly tie cat and dog. The gradient of the soft loss is:
+
+| | cat | dog | fox | car | norm |
+|---|---|---|---|---|---|
+| $$T = 1$$ | −0.425 | 0.409 | 0.007 | 0.008 | 0.59 |
+| $$T = 4$$ | −0.032 | 0.024 | −0.003 | 0.012 | 0.042 |
+| $$T = 4$$, multiplied by $$T^2 = 16$$ | −0.52 | 0.38 | −0.04 | 0.18 | 0.67 |
+
+At $$T = 4$$ the gradient is about 14 times smaller, close to $$T^2 = 16$$. Multiplying by 16 brings it back to about the size it had at $$T = 1$$.
+
+The direction changes too. At $$T = 1$$ the gradient on fox and car is about 2% of the gradient on cat, so the student learns almost nothing about them. At $$T = 4$$ the car entry is a third of the cat entry and pushes the student's car logit down toward the teacher's. That is the dark knowledge being transferred.
 
 In practice $$T$$ between 1 and about 5 is common, and when the teacher is strong the soft term usually gets most of the weight. For language models, $$T = 1$$ with no hard-label term at all is common: the teacher's next-token distribution is already spread over many plausible tokens.
 
@@ -103,7 +120,19 @@ For a [[Language Models|language model]] the output is a sequence $$y = (y_1, \d
 
 ### A sequence KL is a sum of token KLs
 
-Take the forward KL over whole sequences and expand the log of each product into a sum:
+Start with the forward KL between whole sequences. It compares the probabilities of every possible sequence, which are far too many to list. But it splits into KLs between next-token distributions, which are easy to compute.
+
+A tiny example shows how. Every token is A or B, and a sequence has two tokens:
+
+| Probability of A | teacher $$p$$ | student $$q$$ | token KL |
+|---|---|---|---|
+| first token | 0.8 | 0.6 | 0.092 |
+| second token, after A | 0.9 | 0.6 | 0.226 |
+| second token, after B | 0.5 | 0.5 | 0 |
+
+Computed directly over the four sequences AA, AB, BA and BB, the KL is 0.273. The token KLs give the same number: $$0.092 + 0.8 \cdot 0.226 + 0.2 \cdot 0 = 0.273$$. The weights 0.8 and 0.2 are how often the *teacher* starts with A or with B.
+
+For the general case, expand the log of each product into a sum:
 
 $$
 \mathrm{KL}(P \,\Vert\, Q) = \mathbb{E}_{y \sim P}\left[ \log \frac{P(y \mid x)}{Q(y \mid x)} \right]
@@ -215,7 +244,16 @@ $$
 
 Maximizing this is reinforcement learning ([[Policy Gradients]]) in which every token earns the reward "log-probability the teacher assigns to it", plus an entropy bonus. Compare RLHF ([[RLHF and DPO]]): one scalar reward for a whole answer from a reward model. Here the reward is dense, one per token, which makes learning far more sample-efficient, and the teacher can tell the student exactly where it went wrong.
 
-**Why reverse KL for a small student.** A teacher's distribution often has several modes (different valid phrasings or solution paths). A student too small to represent all of them, trained with forward KL, must spread mass to cover every mode, including the low-probability space between them, and at sampling time it produces blends that no mode would. Reverse KL lets it commit to the modes it can represent well and penalizes it only for writing what the teacher finds unlikely. This is the mass-covering versus mode-seeking trade-off of [[Cross-Entropy and KL Divergence#Forward and reverse KL|forward and reverse KL]], now at the level of whole answers. The cost of on-policy distillation is that the student must generate during training, which is slower than teacher forcing on fixed text. The teacher must also give a probability for every token the student wrote, so an API that returns only text is not enough, and the two models normally have to share a tokenizer.
+**Why reverse KL for a small student.** A teacher's distribution often has several modes, such as different valid phrasings or solution paths. A small student may not be able to represent all of them. Suppose a prompt has two good answers, X and Y, and the teacher gives each of them 0.49 and gives 0.02 to a mixture of the two, which is wrong. The student can only do one of two things (numbers invented for this example):
+
+| Student | X | mixture | Y | forward KL | reverse KL |
+|---|---|---|---|---|---|
+| spreads out | 0.30 | 0.40 | 0.30 | 0.42 | 0.90 |
+| commits to X | 0.96 | 0.02 | 0.02 | 1.24 | 0.58 |
+
+Forward KL prefers the first student, because it punishes the second for almost never writing Y. But the first student writes the wrong mixture 40% of the time. Reverse KL prefers the second student: it punishes a student mainly for writing what the teacher finds unlikely, and lets it leave Y out. This is the mass-covering versus mode-seeking trade-off of [[Cross-Entropy and KL Divergence#Forward and reverse KL|forward and reverse KL]], now at the level of whole answers.
+
+**What it costs.** The student must generate during training, which is slower than teacher forcing on fixed text. The teacher must also give a probability for every token the student wrote, so an API that returns only text is not enough, and the two models normally have to share a tokenizer.
 
 **One after the other.** Sequence-level and on-policy distillation work well in sequence. First fine-tune the student on answers the teacher wrote, so that its own answers start to look like the teacher's; then switch to on-policy distillation to fix what it still gets wrong. The Qwen3 report (2025) trains its smaller models this way: starting from the same first-stage 8B model, the on-policy stage gave better maths and coding results than reinforcement learning, for about a tenth of the GPU hours.
 

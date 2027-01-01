@@ -1,7 +1,7 @@
 ---
 title: Logistic Regression
 subtitle: "Hồi quy logistic"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [supervised, classification]
 aliases: [Sigmoid]
@@ -99,13 +99,25 @@ Vài tính chất hữu ích của sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 
 
 ## Sigmoid từ đâu mà ra {#where-the-sigmoid-comes-from}
 
-Sigmoid không phải là một hàm nén được chọn tùy tiện. Với mọi bài toán hai lớp, [[Bayes' Theorem|định lý Bayes]] cho ta
+Vì sao lại là đúng hàm hình chữ S này? Nó tự xuất hiện khi bạn tính xác suất của một lớp bằng [[Bayes' Theorem|định lý Bayes]].
+
+Lấy 1,000 tin nhắn, trong đó 400 tin là spam. Một từ nào đó xuất hiện trong 20% số tin spam và trong 2% số tin còn lại. Vậy có 80 tin spam và 12 tin thường chứa từ này, và một tin chứa từ này là spam với xác suất $$80 / (80 + 12) = 0.87$$. Tỉ lệ cược (odds) là 80 trên 12, và log của nó là $$\log(80/12) = 1.90$$. Đưa số này vào sigmoid: $$\sigma(1.90) = 0.87$$, đúng bằng xác suất ở trên.
+
+Điều này đúng với mọi bài toán hai lớp. Chỉ cần thay các số đếm bằng hai tích "lớp đó phổ biến đến đâu" nhân với "$$x$$ dễ xuất hiện đến đâu trong lớp đó":
 
 $$
 P(y = 1 \mid x) = \frac{p(x \mid 1)\,\pi_1}{p(x \mid 1)\,\pi_1 + p(x \mid 0)\,\pi_0} = \frac{1}{1 + e^{-a(x)}}, \qquad a(x) = \log\frac{p(x \mid 1)\,\pi_1}{p(x \mid 0)\,\pi_0},
 $$
 
-trong đó $$\pi_k$$ là xác suất tiên nghiệm (prior) của các lớp (chia cả tử và mẫu cho tử số là thấy ngay). Như vậy xác suất hậu nghiệm (posterior) thật *luôn luôn* là sigmoid của log-odds $$a(x)$$. Logistic regression chỉ đặt thêm một giả định: $$a(x)$$ tuyến tính theo $$x$$. Ví dụ, giả định này đúng hoàn toàn khi cả hai lớp đều có phân phối Gauss với cùng một ma trận hiệp phương sai: các số hạng bậc hai trong log-mật độ của hai lớp triệt tiêu nhau và chỉ còn lại một số hạng tuyến tính.
+trong đó $$\pi_k$$ là xác suất tiên nghiệm (prior) của các lớp (chia cả tử và mẫu cho tử số là thấy ngay). Như vậy xác suất hậu nghiệm (posterior) thật *luôn luôn* là sigmoid của log-odds $$a(x)$$.
+
+Logistic regression chỉ đặt thêm một giả định: $$a(x)$$ tuyến tính theo $$x$$. Đây là một trường hợp mà giả định này đúng hoàn toàn. Cho $$x$$ là một con số, có phân phối $$\mathcal{N}(2, 1)$$ ở lớp 1 và $$\mathcal{N}(0, 1)$$ ở lớp 0, với hai xác suất tiên nghiệm bằng nhau. Khi đó
+
+$$
+a(x) = -\tfrac12 (x - 2)^2 + \tfrac12 x^2 = 2x - 2 .
+$$
+
+Các số hạng $$x^2$$ triệt tiêu nhau và chỉ còn lại một đường thẳng. Điều tương tự xảy ra với số chiều bất kỳ khi cả hai lớp đều có phân phối Gauss với cùng một ma trận hiệp phương sai.
 
 ## Cross-entropy từ hàm hợp lý Bernoulli {#cross-entropy-from-the-bernoulli-likelihood}
 
@@ -145,7 +157,11 @@ $$
 \nabla_\theta \ell = \frac{p - y}{p(1 - p)} \cdot p(1 - p) \cdot x = (p - y)\, x.
 $$
 
-"Sai số nhân đầu vào" — cùng dạng với gradient của linear regression. Một cách kiểm tra nhanh hơn: thay $$p = \sigma(z)$$ vào loss, ta được $$\ell = \log(1 + e^{z}) - yz$$, và đạo hàm theo $$z$$ ra ngay $$\sigma(z) - y$$. (Dạng này không bao giờ phải lấy log của một $$p$$ hay $$1 - p$$ đã bị làm tròn về 0. Các hàm gộp "BCE with logits" trong thư viện tính nó dưới dạng $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, để $$e^{z}$$ cũng không thể bị tràn số; xem [[Numerical Stability]].) Trên $$n$$ mẫu, loss trung bình có gradient $$\frac{1}{n} X^\top (p - y)$$, với $$p$$ và $$y$$ giờ là các vector.
+Đây là "sai số nhân đầu vào", cùng dạng với gradient của linear regression. Trên $$n$$ mẫu, loss trung bình có gradient $$\frac{1}{n} X^\top (p - y)$$, với $$p$$ và $$y$$ giờ là các vector.
+
+**Một cách kiểm tra nhanh hơn.** Thay $$p = \sigma(z)$$ vào loss. Nó rút gọn thành $$\ell = \log(1 + e^{z}) - yz$$, và đạo hàm theo $$z$$ ra ngay $$\sigma(z) - y$$.
+
+Đây cũng là dạng nên dùng khi viết code, vì nó không bao giờ phải lấy log của một $$p$$ hay $$1 - p$$ đã bị làm tròn về 0. Các thư viện cung cấp nó dưới dạng một hàm gộp, thường gọi là "BCE with logits". Chúng tính nó theo công thức $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, để $$e^{z}$$ cũng không thể bị tràn số; xem [[Numerical Stability]].
 
 **Vì sao sự triệt tiêu này quan trọng.** Sigmoid phẳng ở hai đầu: $$p(1 - p)$$ rất nhỏ khi $$p$$ gần 0 hoặc gần 1. Nếu ta dùng sai số bình phương $$(p - y)^2$$ trên xác suất, gradient theo $$z$$ sẽ là $$2(p - y)\,p(1 - p)$$ và vẫn mang thừa số nhỏ đó. Với một dự đoán sai mà rất tự tin, $$p = 0.01$$ trong khi $$y = 1$$, gradient này là $$-0.0196$$, còn cross-entropy cho $$p - y = -0.99$$, lớn hơn năm mươi lần. Hàm log trong cross-entropy bù trừ đúng phần phẳng của sigmoid, nhờ vậy mô hình học nhanh nhất từ chính những lỗi mà nó tự tin nhất ([[Loss Functions]]).
 
@@ -174,9 +190,16 @@ $$
 H = \frac{1}{n} \sum_{i=1}^n p_i (1 - p_i)\, x_i x_i^\top = \frac{1}{n} X^\top S X, \qquad S = \operatorname{diag}\big(p_i(1 - p_i)\big).
 $$
 
-Với mọi hướng $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, nên loss là hàm [[Convexity|lồi]] theo $$\theta$$: không có cực tiểu cục bộ xấu nào. Bài toán không có nghiệm dạng đóng (cho $$X^\top(p - y) = 0$$ ta được các phương trình phi tuyến theo $$\theta$$), nhưng [[Gradient Descent]] vẫn đến được cực tiểu toàn cục. Vì $$p(1 - p) \le \tfrac14$$, độ cong không bao giờ lớn hơn độ cong của hàm bậc hai cố định có Hessian $$\frac{1}{4n} X^\top X$$, nên một learning rate nhỏ hơn $$2$$ chia cho trị riêng lớn nhất của ma trận đó là an toàn (xem [[Gradient Descent]]). Các bộ giải cổ điển thì dùng phương pháp Newton, $$\theta \leftarrow \theta - H^{-1}\nabla$$; mỗi bước Newton giải một bài toán bình phương tối thiểu có trọng số $$S$$, vì thế cách làm này còn có tên là iteratively reweighted least squares (bình phương tối thiểu có trọng số lặp lại).
+Với mọi hướng $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, vì mọi thừa số trong tổng đều bằng 0 hoặc dương. Vậy loss không cong xuống theo bất kỳ hướng nào: nó là hàm [[Convexity|lồi]] theo $$\theta$$, và không có cực tiểu cục bộ xấu nào.
+
+Bài toán không có nghiệm dạng đóng, vì cho $$X^\top(p - y) = 0$$ ta được các phương trình phi tuyến theo $$\theta$$. Nhưng [[Gradient Descent]], tức lặp lại bước nhỏ đã tính tay ở trên, vẫn đến được cực tiểu toàn cục.
 
 Có một ngoại lệ: nếu các lớp tách được hoàn toàn, sẽ không có cực tiểu hữu hạn. Nhân $$\theta$$ với một số lớn thì biên vẫn nằm yên chỗ cũ nhưng mọi dự đoán đều tự tin hơn, nên loss cứ giảm mãi khi $$\lVert \theta \rVert \to \infty$$ và các trọng số tăng không giới hạn. [[Regularization|Chính quy hóa]] giúp lấy lại một nghiệm tối ưu hữu hạn.
+
+Có hai điểm thực hành về các bộ giải, được giải thích đầy đủ trong những bài sau:
+
+- **Bước lớn đến đâu thì an toàn.** Vì $$p(1 - p) \le \tfrac14$$, độ cong không bao giờ lớn hơn độ cong của hàm bậc hai cố định có Hessian $$\frac{1}{4n} X^\top X$$. Do đó một learning rate nhỏ hơn $$2$$ chia cho trị riêng lớn nhất của ma trận đó là an toàn (xem [[Gradient Descent]]).
+- **Phương pháp Newton.** Các bộ giải cổ điển dùng độ cong để chọn bước đi, $$\theta \leftarrow \theta - H^{-1}\nabla$$. Mỗi bước Newton giải một bài toán bình phương tối thiểu có trọng số $$S$$, vì thế cách làm này còn có tên là iteratively reweighted least squares (bình phương tối thiểu có trọng số lặp lại).
 
 Hình 3 đưa tất cả những điều trên vào dữ liệu thật: các xác suất mà mô hình đưa ra, có thể tin chúng như xác suất thật hay không, và chuyện gì xảy ra khi các lớp tách được hoàn toàn.
 

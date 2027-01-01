@@ -65,7 +65,14 @@ On this corpus the merges happen to find a stem, "low", and a suffix, "est". But
 ### WordPiece and Unigram
 BPE is the most common subword method, but not the only one.
 
-**WordPiece** (BERT) also merges pairs, but scores a pair by its count divided by the counts of its two parts. On the toy corpus, (e, s) scores $$9 / (17 \cdot 9) \approx 0.06$$, because e is common everywhere, while (i, d) scores $$3 / (3 \cdot 3) \approx 0.33$$: rarer, but its parts never appear apart. WordPiece asks "do these belong together?" where BPE asks "is this frequent?". To encode a word it takes the longest vocabulary piece that fits, then continues from there.
+**WordPiece** (BERT) also merges pairs, but it does not simply take the most frequent one. A pair can be frequent only because its parts are common everywhere. So WordPiece divides the count of the pair by the counts of its two parts. On the toy corpus:
+
+| pair | count of the pair | counts of the two parts | score |
+|---|---|---|---|
+| e + s | 9 | e: 17, s: 9 | $$9 / (17 \cdot 9) \approx 0.06$$ |
+| i + d | 3 | i: 3, d: 3 | $$3 / (3 \cdot 3) \approx 0.33$$ |
+
+BPE merges e + s first, because it occurs more often. WordPiece prefers i + d: this pair is rarer, but here i and d never appear apart, while e also appears in many other places. To encode a word, WordPiece takes the longest vocabulary piece that fits, then continues from there.
 
 **Unigram** (T5, through the SentencePiece library) works in the opposite direction. It starts with far too many candidate pieces, gives each a probability, and repeatedly deletes the ones whose loss hurts the likelihood of the corpus least. To encode, it picks the most probable way to split the word, so it weighs whole splits instead of replaying greedy merges. In one comparison that trained otherwise identical models, Unigram matched or beat BPE and its pieces followed word structure more closely (Bostrom and Durrett, 2020).
 

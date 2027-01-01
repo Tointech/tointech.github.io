@@ -23,13 +23,21 @@ Because the number of significant digits is fixed, floats have a roughly constan
 
 ## Sign, exponent and mantissa
 
-A normal float with sign bit $$s$$, exponent field $$E$$ ($$k$$ bits, read as an unsigned integer) and mantissa field $$f$$ ($$p$$ bits, also read as an unsigned integer) stores
+Take $$6.25 = 1.1001_2 \times 2^2$$ again and store it in fp16, which has 16 bits: 1 for the sign, 5 for the exponent and 10 for the mantissa.
+
+1. **Sign.** The number is positive, so the sign bit is 0. A 1 would mean negative.
+2. **Exponent.** The exponent here is 2, but other numbers need a negative one, and 5 bits can only hold the whole numbers 0 to 31. So the format adds a fixed number, called the **bias**, before storing. In fp16 the bias is 15, and the field holds $$2 + 15 = 17$$.
+3. **Mantissa.** Every nonzero binary number starts with a 1, so that leading 1 is not stored: it is the **implicit** (or hidden) bit. Only the digits after the point are stored, filled up with zeros to 10 bits: $$1001000000_2 = 576$$. As a fraction they are worth $$576 / 2^{10} = 0.5625$$.
+
+Reading the number back gives $$(1 + 0.5625) \times 2^{17 - 15} = 6.25$$.
+
+The general formula does the same thing. Let $$s$$ be the sign bit, $$E$$ the $$k$$ exponent bits read as a whole number, and $$f$$ the $$p$$ mantissa bits read as a whole number. A **normal** float is worth
 
 $$
 x = (-1)^s \times \left(1 + \frac{f}{2^{p}}\right) \times 2^{E - \text{bias}}, \qquad \text{bias} = 2^{k-1} - 1 .
 $$
 
-In words: the mantissa bits are the binary digits after the point, $$1 + f/2^p = 1.f_1 f_2 \ldots f_p$$ in base 2, and the exponent says how far to move the point. Every nonzero binary number starts with a 1, so that leading 1 is not stored: it is the **implicit** (or hidden) bit. This gives $$p+1$$ bits of precision for the price of $$p$$.
+Normal means the ordinary kind; [zero and a few others](#zero-subnormals-infinity-and-nan) have their own rules. Because the leading 1 is not stored, a float gets $$p+1$$ bits of precision for the price of $$p$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 630 335" width="630" role="img" aria-label="Bit layouts of fp32, fp16, bf16 and two fp8 formats">
@@ -132,14 +140,22 @@ just under $$2^{\text{bias}+1} = 2^{16}$$. The smallest normal value uses $$E = 
 
 ### Zero, subnormals, infinity and NaN
 
+The formula above always puts a 1 in front of the point, so it can never give exactly 0, and it cannot express infinity either. So two values of the exponent field are taken out of normal use and get their own meaning:
+
 - **$$E$$ all ones** encodes $$\pm\infty$$ (when $$f = 0$$) and NaN (when $$f \ne 0$$). Overflow produces `inf`; undefined results such as $$\infty - \infty$$ or $$0/0$$ produce NaN.
-- **$$E$$ all zeros** encodes 0 (when $$f = 0$$) and the **subnormal** numbers. For them the hidden bit is 0 instead of 1 and the exponent is pinned at its minimum:
+- **$$E$$ all zeros** encodes 0 (when $$f = 0$$) and the **subnormal** numbers (when $$f \ne 0$$).
+
+**Why subnormals are needed.** In fp16 the smallest normal number is $$2^{-14}$$, and the next one is only $$2^{-24}$$ further up. With nothing between 0 and $$2^{-14}$$, the step down to 0 would be a thousand times larger than the steps just above. Two different numbers near $$2^{-14}$$ could then have a difference that is stored as 0.
+
+**How they work.** For subnormals the hidden bit is 0 instead of 1, and the exponent is pinned at its minimum:
 
 $$
 x = (-1)^s \times \frac{f}{2^{p}} \times 2^{1 - \text{bias}} .
 $$
 
-Subnormals fill the gap between 0 and the smallest normal number with evenly spaced values, $$2^{1-\text{bias}-p}$$ apart: $$2^{-24} \approx 6.0 \times 10^{-8}$$ in fp16. Without them, the jump from 0 to $$2^{-14}$$ would be a thousand times larger than the gap just above $$2^{-14}$$, and $$x - y$$ could be 0 for $$x \ne y$$. The price: a subnormal has fewer significant bits (leading zeros in $$f$$ waste precision), and some hardware modes flush them to zero for speed.
+Counting $$f = 1, 2, 3, \ldots$$ gives evenly spaced values that fill the gap above 0. They are $$2^{1-\text{bias}-p}$$ apart, which is $$2^{-24} \approx 6.0 \times 10^{-8}$$ in fp16.
+
+**What they cost.** A subnormal has fewer significant bits (leading zeros in $$f$$ waste precision), and some hardware modes flush them to zero for speed.
 
 The fp8 formats bend these rules. E4M3 has no infinities and only one NaN pattern per sign, so it uses the top exponent for ordinary numbers too. Its largest value is $$1.75 \times 2^{8} = 448$$, not the $$(2 - 2^{-3}) \times 2^{7} = 240$$ that the rule above would give. E5M2 follows the IEEE conventions: $$1.75 \times 2^{15} = 57{,}344$$.
 
@@ -156,7 +172,17 @@ Because the mantissa has a fixed number of bits, every power of two starts a new
 
 ### Machine epsilon and the rounding error
 
-Look at one "binade", the floats between $$2^e$$ and $$2^{e+1}$$. The exponent is fixed and the mantissa takes all $$2^p$$ values, so there are $$2^p$$ evenly spaced floats with gap
+Storing a number moves it to the nearest float. How far can it move? Here is bf16, which has $$p = 7$$ mantissa bits, at three places:
+
+| Starting at | Gap to the next float | Largest rounding error (half a gap) | Error as a share of the number |
+| --- | --- | --- | --- |
+| 1 | 1/128 ≈ 0.0078 | 0.0039 | 0.39% |
+| 8 | 8/128 = 0.0625 | 0.031 | 0.39% |
+| 1,024 | 1,024/128 = 8 | 4 | 0.39% |
+
+Larger numbers have larger gaps, so the error grows with the number. As a share of the number it stays the same.
+
+**In general**, look at the floats between $$2^e$$ and $$2^{e+1}$$, a range called a "binade". The exponent is fixed and the mantissa takes all $$2^p$$ values, so there are $$2^p$$ evenly spaced floats with gap
 
 $$
 \text{gap} = \frac{2^{e+1} - 2^e}{2^p} = 2^{e} \cdot 2^{-p} .

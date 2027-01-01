@@ -38,7 +38,24 @@ Covariate shift says the *meaning* of an input is unchanged: a photo of a deer s
 
 ### The identity
 
-If $$p(y \mid x) = q(y \mid x)$$, the deployment risk can be rewritten as a training-distribution average. Starting from the definition and multiplying and dividing by $$p(x)$$:
+**An example.** A camera-trap model is wrong on 5% of day photos and on 30% of night photos. Site A takes mostly day photos, the new site mostly night photos:
+
+| photo | share at site A | share at the new site | weight | error |
+|---|---|---|---|---|
+| day | 0.8 | 0.4 | $$0.4/0.8 = 0.5$$ | 5% |
+| night | 0.2 | 0.6 | $$0.6/0.2 = 3$$ | 30% |
+
+At site A the error is $$0.8 \cdot 0.05 + 0.2 \cdot 0.30 = 10\%$$. At the new site it will be $$0.4 \cdot 0.05 + 0.6 \cdot 0.30 = 20\%$$.
+
+You can find that 20% without any label from the new site. Take the labelled photos from site A, count each day photo half and each night photo three times:
+
+$$
+0.8 \cdot 0.5 \cdot 0.05 + 0.2 \cdot 3 \cdot 0.30 = 0.20 .
+$$
+
+This works because only the mix of photos changed. A night photo is as hard at one site as at the other.
+
+**In general.** The weight of an input is its probability at deployment divided by its probability in training. If $$p(y \mid x) = q(y \mid x)$$, the deployment risk can be rewritten as a training-distribution average. Starting from the definition and multiplying and dividing by $$p(x)$$:
 
 $$
 R_q(f) = \int q(x)\, \mathbb{E}_{y \sim q(y \mid x)}\big[\ell(f(x), y)\big]\, dx
@@ -56,13 +73,23 @@ The second line used the covariate-shift assumption to replace $$q(y \mid x)$$ b
 
 ### Weights cost samples
 
-Weighting is unbiased but can have enormous variance. A standard measure is the **effective sample size** of $$n$$ weighted examples,
+Weighting is right on average, but the estimate can be very noisy, because a few examples with large weights decide the result. Take 1,000 photos from site A in the example above: 800 day photos with weight 0.5 and 200 night photos with weight 3. The night photos are a fifth of the data, but they hold 600 of the total weight of 1,000.
+
+A standard measure of the loss is the **effective sample size**. It says roughly how many equally weighted examples would be as informative:
 
 $$
-n_{\text{eff}} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2} \approx n\, \frac{\big(\mathbb{E}_p[w]\big)^2}{\mathbb{E}_p[w^2]} = \frac{n}{\mathbb{E}_p[w^2]},
+n_{\text{eff}} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^2} .
 $$
 
-using $$\mathbb{E}_p[w] = \int p\, (q / p) = 1$$. Take a one-dimensional example: $$p = \mathcal{N}(0, 1)$$ and $$q = \mathcal{N}(\mu, 1)$$. The ratio of the two [[Gaussian Distribution|Gaussian]] densities is
+Here the weights sum to $$1{,}000$$ and their squares to $$800 \cdot 0.25 + 200 \cdot 9 = 2{,}000$$, so $$n_{\text{eff}} = 1{,}000^2 / 2{,}000 = 500$$. Half of the data is lost.
+
+**How fast it gets worse.** For $$n$$ examples drawn from $$p$$, the sums are about $$n$$ times the averages, and the average weight is $$\mathbb{E}_p[w] = \int p\, (q / p) = 1$$. So
+
+$$
+n_{\text{eff}} \approx n\, \frac{\big(\mathbb{E}_p[w]\big)^2}{\mathbb{E}_p[w^2]} = \frac{n}{\mathbb{E}_p[w^2]} .
+$$
+
+Take a one-dimensional example: $$p = \mathcal{N}(0, 1)$$ and $$q = \mathcal{N}(\mu, 1)$$. The ratio of the two [[Gaussian Distribution|Gaussian]] densities is
 
 $$
 w(x) = \frac{e^{-(x - \mu)^2 / 2}}{e^{-x^2 / 2}} = e^{\mu x - \mu^2 / 2}.
@@ -107,25 +134,25 @@ So $$n_{\text{eff}} \approx n\, e^{-\mu^2}$$. A shift of one standard deviation 
 
 ### Estimating the weights with a domain classifier
 
-We never know $$p(x)$$ and $$q(x)$$, and estimating densities of images is hopeless. But their ratio can be estimated by a classifier. Pool $$n_p$$ training inputs (label $$d = 0$$) with $$n_q$$ unlabelled deployment inputs ($$d = 1$$) and train a probabilistic classifier $$c(x) \approx P(d = 1 \mid x)$$. By [[Bayes' Theorem]],
+We never know $$p(x)$$ and $$q(x)$$, and estimating densities of images is hopeless. But the weight only needs their ratio, and a classifier can estimate that.
+
+Mix 1,000 training photos with 1,000 unlabelled photos from the new site, and train a classifier to tell which site a photo comes from. Suppose it says 0.75 for a certain kind of photo: three in four of them come from the new site. Then such photos are $$0.75 / 0.25 = 3$$ times as common there, and 3 is exactly the weight they need.
+
+**In general**, pool $$n_p$$ training inputs (label $$d = 0$$) with $$n_q$$ unlabelled deployment inputs ($$d = 1$$) and train a probabilistic classifier $$c(x) \approx P(d = 1 \mid x)$$. By [[Bayes' Theorem]],
 
 $$
 \frac{c(x)}{1 - c(x)} = \frac{n_q\, q(x)}{n_p\, p(x)} \quad\Longrightarrow\quad w(x) = \frac{n_p}{n_q} \cdot \frac{c(x)}{1 - c(x)} .
 $$
 
-The classifier must be calibrated for this to work ([[Calibration and Uncertainty]]), and it is usually trained on frozen features of the main model rather than on pixels.
+The classifier must be calibrated for this to work: its 0.75 must really mean three in four ([[Calibration and Uncertainty]]). It is usually trained on frozen features of the main model rather than on pixels.
 
 ## Correcting label shift
 
 Under label shift, $$p(x \mid y)$$ is fixed and only the class proportions move from $$\pi_p(y)$$ to $$\pi_q(y)$$. If the new proportions are known, the correction is the prior adjustment derived in [[Data Quality]]: multiply each predicted probability by $$\pi_q(y) / \pi_p(y)$$ and renormalize. No retraining is needed, but the probabilities must be calibrated on the source.
 
-If they are unknown, they can be estimated from unlabelled deployment data with the model's own confusion matrix (**black-box shift estimation**, Lipton et al., 2018). Because $$p(x \mid y)$$ is fixed, so is the distribution of predictions given the true class, $$C(\hat y \mid y)$$, which you measure on labelled source validation data. The distribution of predictions on the target is then
+If they are unknown, they can be estimated from unlabelled deployment data and the model's own error rates. This is called **black-box shift estimation** (Lipton et al., 2018).
 
-$$
-q(\hat y) = \sum_y C(\hat y \mid y)\, \pi_q(y),
-$$
-
-a linear system in the unknown $$\pi_q$$. Binary example: on source validation, the model flags 80% of frames with an animal and 10% of empty frames. On 1,000 target photos it flags 24%. Solving
+**An example.** On labelled validation data from the source site, the model flags 80% of frames with an animal and 10% of empty frames. On 1,000 photos from the target site it flags 24%. What share $$\pi$$ of them really shows an animal? It need not be 24%, because some flagged photos are empty and some animals are missed. The flags come from two groups, 80% of the animal photos and 10% of the empty ones:
 
 $$
 0.8\, \pi + 0.1\, (1 - \pi) = 0.24
@@ -135,7 +162,17 @@ $$
 0.7\, \pi = 0.14 \quad\Longrightarrow\quad \pi = 0.2 .
 $$
 
-The naive estimate, "24% flagged so 24% positive", is off because false positives and misses do not cancel. With the source at 50% prevalence, the target weights are $$0.2 / 0.5 = 0.4$$ for positives and $$0.8 / 0.5 = 1.6$$ for negatives.
+Check it with counts: 200 photos show an animal and 160 of them are flagged, 800 are empty and 80 of them are flagged, 240 flags in all.
+
+With the source at 50% prevalence, the target weights are $$0.2 / 0.5 = 0.4$$ for positives and $$0.8 / 0.5 = 1.6$$ for negatives.
+
+**In general.** We could reuse the 80% and the 10% at the target because $$p(x \mid y)$$ is fixed under label shift. So the distribution of predictions given the true class, $$C(\hat y \mid y)$$, is fixed too. It is the model's confusion matrix, measured on source validation data. The distribution of predictions on the target is then
+
+$$
+q(\hat y) = \sum_y C(\hat y \mid y)\, \pi_q(y),
+$$
+
+a linear system in the unknown $$\pi_q$$, with one equation per class.
 
 The estimate of $$\pi$$ does not need calibrated probabilities, but it has two conditions. Every class that occurs at the target must also occur in the source, and the confusion matrix must be invertible: a model that flags both classes equally often says nothing about $$\pi$$. The division also amplifies noise. The 24% from 1,000 photos has a standard error of 1.35 points, which becomes $$1.35 / 0.7 = 1.9$$ points for $$\pi$$, before counting the noise in the confusion matrix itself.
 

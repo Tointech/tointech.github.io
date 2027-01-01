@@ -1,7 +1,7 @@
 ---
 title: Reimplementing a Paper
 subtitle: "Tự viết lại phương pháp trong một bài báo"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [research-craft, reproducibility, implementation]
 aliases: [Replicating a Paper, Paper Replication]
@@ -45,7 +45,7 @@ $$
 \underbrace{50257\,d}_{38{,}597{,}376} + \underbrace{1024\,d}_{786{,}432} + 12 \times \underbrace{7{,}087{,}872}_{\text{one block}} + \underbrace{2d}_{1{,}536} = 124{,}439{,}808 .
 $$
 
-Kết quả là 124M, không phải 117M. [Repository](https://github.com/openai/gpt-2) của tác giả xác nhận rằng các con số ban đầu "were wrong due to an error" (bị sai do nhầm lẫn). Ai tin vào bài báo sẽ đi tìm bug trong một đoạn code đúng.
+Bốn số hạng lần lượt là embedding của token, embedding của vị trí, 12 block và lớp layer norm cuối cùng. Tổng là 124M, không phải 117M. [Repository](https://github.com/openai/gpt-2) của tác giả xác nhận rằng các con số ban đầu "were wrong due to an error" (bị sai do nhầm lẫn). Ai tin vào bài báo sẽ đi tìm bug trong một đoạn code đúng.
 
 ## Làm theo thứ tự giúp cô lập lỗi {#work-in-an-order-that-isolates-mistakes}
 
@@ -131,9 +131,13 @@ Hình 2 so ba trong số các lỗi này theo từng lớp, và giờ lỗi nào
 <figcaption>Hình 2. Mỗi lỗi bắt đầu từ đâu (tính toán trên GPT-2 124M). Mỗi đường là độ lệch so với bản 64 bit đúng, chia cho độ lớn của các giá trị đúng (trung vị trên các từ). Code đúng nằm ở mức làm tròn. Hai hằng số sai lộ ra ngay từ block đầu tiên. Ma trận bị chuyển vị cho sai số đúng bằng 0 đến hết block 5, nên đường của nó bắt đầu ở block 6 và chỉ thẳng vào bug.</figcaption>
 </figure>
 
-Hình này cũng trả lời một câu hỏi hay gặp: khớp đến đâu là đủ? Code đúng cũng không bao giờ khớp tuyệt đối, vì máy tính làm tròn số ([[Floating-Point Numbers]]). Ở đây, việc làm tròn trong số học 32 bit gây sai số tương đối khoảng một phần triệu. Các lỗi thật nằm cao hơn từ hàng trăm đến hàng trăm nghìn lần. Hugging Face yêu cầu khớp trong khoảng 0.001 tính theo giá trị tuyệt đối. Đó là mặc định hợp lý, nhưng còn phải xét độ lớn của số. Đầu ra của GPT-2 là những số cỡ 100, và ngay cả bản 32 bit đúng cũng lệch bản 64 bit tới 0.0017. Vì vậy hãy nhìn sai số *tương đối*, và tìm **bước nhảy** giữa hai lớp thay vì tìm một ngưỡng thần kỳ.
+Hình này cũng trả lời một câu hỏi hay gặp: khớp đến đâu là đủ? Code đúng cũng không bao giờ khớp tuyệt đối, vì máy tính làm tròn số ([[Floating-Point Numbers]]).
 
-Trong PyTorch, dùng hook thì script này khá ngắn:
+Đặt một giới hạn cố định cho độ lệch thì không ổn lắm, vì nó phụ thuộc vào độ lớn của các số. Hugging Face yêu cầu khớp trong khoảng 0.001, một mặc định hợp lý. Nhưng đầu ra của GPT-2 là những số cỡ 100, và ngay cả bản 32 bit đúng cũng lệch bản 64 bit tới 0.0017. Nó sẽ vượt giới hạn đó dù không có bug nào.
+
+Vì vậy hãy chia độ lệch cho độ lớn của các giá trị. Đó là sai số *tương đối*: $$0.0017 / 100 = 0.000017$$, rất nhỏ. Trong Hình 2, việc làm tròn trong số học 32 bit gây sai số tương đối khoảng một phần triệu, còn các lỗi thật nằm cao hơn từ hàng trăm đến hàng trăm nghìn lần. Bạn không cần một ngưỡng chính xác. Hãy tìm **bước nhảy** giữa hai lớp.
+
+Trong PyTorch, **hook** là một hàm bạn gắn vào một lớp và nó chạy mỗi khi lớp đó chạy. Ở đây mỗi hook lưu đầu ra của lớp nó gắn vào, nên một lần forward ghi lại được mọi giá trị bên trong. Sau đó script in ra sai số tương đối tại từng điểm:
 
 ```python
 import torch

@@ -119,13 +119,26 @@ What a mismatch means:
 
 ### Starting from the class prior
 
-With imbalanced classes there is a better starting point than uniform. Suppose 1% of the images in a defect-inspection dataset show a defect. If the final layer's bias is set so that the initial prediction equals the class frequencies $$\pi_k$$, the expected loss is
+With imbalanced classes there is a better starting point than uniform. Suppose 1% of the images in a defect-inspection dataset show a defect. A network that starts at 50% for every image first has to learn that defects are rare. It spends hundreds of steps on this one fact, and the large early gradients can destabilize everything else.
+
+You already know this fact, so put it into the network. Set the bias of the final layer so that the first prediction is 1% for every image. For a sigmoid output, the bias that gives $$p = 0.01$$ is $$b = \ln\big(0.01 / 0.99\big) = -4.60$$.
+
+The expected first loss changes too:
+
+- 99% of the images have no defect, and each costs $$-\ln 0.99 = 0.010$$;
+- 1% have a defect, and each costs $$-\ln 0.01 = 4.605$$.
+
+The average is $$0.99 \cdot 0.010 + 0.01 \cdot 4.605 = 0.056$$, against $$\ln 2 = 0.693$$ for the uniform start. So a first loss near 0.056 means the bias is set correctly.
+
+In general, if class $$k$$ has frequency $$\pi_k$$ and the initial prediction equals these frequencies, the expected loss is
 
 $$
 \mathbb{E}[\ell] = -\sum_k \pi_k \log \pi_k = H(\pi),
 $$
 
-the [[Entropy]] of the label distribution. For $$\pi = (0.99, 0.01)$$ that is $$0.056$$, against $$\ln 2 = 0.693$$ for the uniform start. For a sigmoid output, the bias that gives $$p = 0.01$$ is $$b = \ln\big(0.01 / 0.99\big) = -4.60$$. Without it, the first hundreds of steps are spent learning only that defects are rare, and those large early gradients can destabilize everything else. The same check works for regression: a network that outputs about 0 at initialization on standardized targets (mean 0, variance 1) should start with a mean squared error of about 1.
+the [[Entropy]] of the label distribution.
+
+The same check works for regression. A network that outputs about 0 at initialization on standardized targets (mean 0, variance 1) should start with a mean squared error of about 1.
 
 ## Overfit a single batch
 
@@ -148,17 +161,41 @@ A useful companion is the **random-label test**. Replace the labels with random 
 
 See [[Train, Validation and Test Sets]] on leakage.
 
-**Check what depends on what.** The tests so far cannot see a missing causal mask: the loss at step 0 is still $$\ln C$$, and one batch is memorized with or without the mask. So test the dependence directly. Run one batch forward, sum the logits at one position $$t$$ of one example, call `backward`, and look at the gradient with respect to the input embeddings. In a language model it must be exactly zero at every position after $$t$$ and for every other example in the batch. A non-zero value after $$t$$ means the mask is missing or off by one. A non-zero value in another example means that a reshape or a transpose has mixed up the batch dimension, or that [[Batch Normalization|batch normalization]] is in training mode, which mixes examples by design. Karpathy's recipe, listed under [Learn more](#learn-more), recommends this check.
+**Check what depends on what.** The tests so far cannot see a missing causal mask: the loss at step 0 is still $$\ln C$$, and one batch is memorized with or without the mask. So ask directly which inputs an output depends on. The gradient answers this: if changing an input cannot change the output, the gradient of the output with respect to that input is exactly zero.
+
+1. Run one batch forward.
+2. Pick one example and one position $$t$$, and sum the logits there.
+3. Call `backward` on that sum, and look at the gradient with respect to the input embeddings.
+
+In a language model the gradient must be exactly zero at every position after $$t$$, and for every other example in the batch. If it is not:
+
+- **Non-zero after $$t$$**: the mask is missing or off by one.
+- **Non-zero in another example**: a reshape or a transpose has mixed up the batch dimension, or [[Batch Normalization|batch normalization]] is in training mode, which mixes examples by design.
+
+Karpathy's recipe, listed under [Learn more](#learn-more), recommends this check.
 
 ### Checking a gradient by finite differences
 
-If you write a custom layer with its own backward pass, compare the analytic gradient with a numerical one. For a scalar function $$f$$ and a small $$h$$, the **central difference**
+If you write a custom layer with its own backward pass, its gradient can be wrong without any error message. To check it, estimate the gradient a second way: nudge the input by a small $$h$$ and see how much the output changes.
+
+Try it on $$f(x) = x^3$$ at $$x = 2$$, where the true derivative is 12. There are two ways to nudge:
+
+| | formula | $$h = 0.1$$ | $$h = 0.01$$ |
+|---|---|---|---|
+| one-sided difference | $$\big(f(x+h) - f(x)\big)/h$$ | 12.61 | 12.0601 |
+| **central difference** | $$\big(f(x+h) - f(x-h)\big)/(2h)$$ | 12.01 | 12.0001 |
+
+The central difference is closer, and it improves faster: when $$h$$ gets 10 times smaller, its error falls 100 times, while the one-sided error falls only about 10 times. So use the central difference.
+
+The reason is in the [[Taylor Series]]. Expanding both $$f(x + h)$$ and $$f(x - h)$$ and subtracting, the even-order terms cancel:
 
 $$
 \frac{f(x + h) - f(x - h)}{2h} = f'(x) + \frac{h^2}{6} f'''(x) + O(h^4)
 $$
 
-has an error of order $$h^2$$, while the one-sided difference $$\big(f(x+h) - f(x)\big)/h$$ has an error of order $$h$$. (Expand both $$f(x \pm h)$$ by [[Taylor Series]]; the even-order terms cancel in the central difference.) For $$f = \tanh$$ at $$x = 0.7$$ with $$h = 10^{-4}$$, the central difference has relative error $$3 \times 10^{-10}$$ and the one-sided one $$6 \times 10^{-5}$$. Compare with the **relative error** $$\lvert g_a - g_n \rvert / \max(\lvert g_a \rvert, \lvert g_n \rvert)$$, in float64: around $$10^{-7}$$ or smaller is right; $$10^{-2}$$ means the backward pass is wrong. Check a few random coordinates of every parameter tensor, not just one.
+The error is of order $$h^2$$, while the one-sided difference has an error of order $$h$$. For $$f = \tanh$$ at $$x = 0.7$$ with $$h = 10^{-4}$$, the central difference has relative error $$3 \times 10^{-10}$$ and the one-sided one $$6 \times 10^{-5}$$.
+
+Now compare the gradient from your backward pass, $$g_a$$, with the numerical one, $$g_n$$. Use the **relative error** $$\lvert g_a - g_n \rvert / \max(\lvert g_a \rvert, \lvert g_n \rvert)$$, computed in float64. Around $$10^{-7}$$ or smaller is right; $$10^{-2}$$ means the backward pass is wrong. Check a few random coordinates of every parameter tensor, not just one.
 
 ## Signals to watch during a run
 
@@ -174,13 +211,21 @@ $$
 
 The direction is unchanged, only the length is capped at $$c$$ (1.0 is a common choice for Transformers). Clipping is a seatbelt for rare bad batches; if it triggers on most steps, the learning rate is too high and clipping is hiding it.
 
-**The update-to-parameter ratio.** For each weight tensor, $$\lVert \Delta\theta \rVert / \lVert \theta \rVert$$ per step says how fast it is changing. The CS231n notes suggest a ratio of around $$10^{-3}$$ as a rough rule of thumb: much smaller and the layer barely learns, much larger and it is being overwritten every few hundred steps. With [[Momentum and Adam|Adam]] the ratio is easy to predict. Adam's step for coordinate $$i$$ is $$\eta\, \hat m_i / (\sqrt{\hat v_i} + \epsilon)$$, and when gradients are consistent $$\hat m_i / \sqrt{\hat v_i} \approx \pm 1$$, so each coordinate moves by about $$\eta$$. For a tensor with $$n$$ entries,
+**The update-to-parameter ratio.** A step of 0.001 is small for a weight of 1 and huge for a weight of 0.001. So compare the size of the step with the size of the weights: for each weight tensor, log $$\lVert \Delta\theta \rVert / \lVert \theta \rVert$$ per step. The CS231n notes suggest a ratio of around $$10^{-3}$$ as a rough rule of thumb. Much smaller, and the layer barely learns; much larger, and it is being overwritten every few hundred steps.
+
+With [[Momentum and Adam|Adam]] the ratio is easy to predict:
+
+1. Adam's step for coordinate $$i$$ is $$\eta\, \hat m_i / (\sqrt{\hat v_i} + \epsilon)$$. When gradients are consistent, $$\hat m_i / \sqrt{\hat v_i} \approx \pm 1$$, so each coordinate moves by about $$\eta$$.
+2. A tensor with $$n$$ entries that each move by $$\eta$$ has an update of length $$\eta \sqrt{n}$$.
+3. Let $$\operatorname{rms}(\theta)$$ be the root mean square of the entries, their typical size. The tensor itself then has length $$\sqrt{n}\, \operatorname{rms}(\theta)$$.
+
+Dividing the two lengths, $$\sqrt{n}$$ cancels:
 
 $$
-\frac{\lVert \Delta\theta \rVert}{\lVert \theta \rVert} \approx \frac{\eta \sqrt{n}}{\sqrt{n}\, \operatorname{rms}(\theta)} = \frac{\eta}{\operatorname{rms}(\theta)},
+\frac{\lVert \Delta\theta \rVert}{\lVert \theta \rVert} \approx \frac{\eta \sqrt{n}}{\sqrt{n}\, \operatorname{rms}(\theta)} = \frac{\eta}{\operatorname{rms}(\theta)} .
 $$
 
-where $$\operatorname{rms}(\theta)$$ is the root mean square of the entries. With $$\eta = 3 \times 10^{-4}$$ and weights of RMS 0.02 this is 0.015 per step, an upper bound: noisy gradients make $$\lvert \hat m_i \rvert / \sqrt{\hat v_i}$$ well below 1. The ratio is most useful *per layer*: one layer whose ratio is 100 times the others (often the embedding or the output layer) is where instability starts.
+With $$\eta = 3 \times 10^{-4}$$ and weights of RMS 0.02 this is 0.015 per step. It is an upper bound: noisy gradients make $$\lvert \hat m_i \rvert / \sqrt{\hat v_i}$$ well below 1. The ratio is most useful *per layer*: one layer whose ratio is 100 times the others (often the embedding or the output layer) is where instability starts.
 
 **Activation statistics.** The mean and standard deviation of each layer's output, the fraction of ReLUs that are zero for the whole batch ("dead"), the fraction of tanh or sigmoid units saturated near ±1, the largest logit. [[Initialization and Normalization]] explains what healthy values look like: standard deviations of order 1 that do not grow or shrink with depth. In Transformers, watch the attention logits $$q^\top k / \sqrt{d}$$ and the output logits: a steady upward drift is a known precursor of divergence.
 
@@ -241,7 +286,11 @@ Common causes:
 
 ### Why Adam can take a huge step
 
-Adam divides by $$\sqrt{v}$$, a running average of squared gradients with decay $$\beta_2$$. Suppose a coordinate had small gradients for a long time and then suddenly gets a gradient $$k$$ times larger, $$k = 100$$, say from a rare token or a rare feature. Start from a steady state with gradient $$g_0$$, so that $$m = g_0$$ and $$v = g_0^2$$, and apply one update with gradient $$100\, g_0$$ ($$\beta_1 = 0.9$$):
+[[Momentum and Adam|Adam]] moves each coordinate by $$\eta\, m / \sqrt{v}$$. Here $$m$$ is a running average of the gradients and $$v$$ a running average of their squares. Dividing by $$\sqrt{v}$$, the recent typical gradient size, normally keeps every step near $$\eta$$.
+
+The problem is the word "recent". With the default decay $$\beta_2 = 0.999$$, $$v$$ changes by only 0.1% of the way per step. If the gradient suddenly becomes much larger, $$m$$ reacts first and $$v$$ is still small, so the step is too large.
+
+**By hand.** A coordinate has had the gradient $$g_0$$ for a long time, so $$m = g_0$$, $$v = g_0^2$$ and the step is $$\eta$$. Then a rare token or a rare feature gives one gradient of $$100\, g_0$$. With $$\beta_1 = 0.9$$, one update gives
 
 $$
 m = 0.9\, g_0 + 0.1 \cdot 100\, g_0 = 10.9\, g_0,
@@ -251,9 +300,16 @@ $$
 v = \beta_2\, g_0^2 + (1 - \beta_2)\, 10^4 g_0^2 .
 $$
 
-For $$\beta_2 = 0.999$$: $$v = (0.999 + 10)\, g_0^2 = 11.0\, g_0^2$$, and the step is $$\eta\, m / \sqrt{v} = \eta \cdot 10.9 / 3.32 = 3.3\,\eta$$, more than three times the normal step size of $$\eta$$. For $$\beta_2 = 0.95$$: $$v = (0.95 + 500)\, g_0^2 = 501\, g_0^2$$, and the step is $$\eta \cdot 10.9 / 22.4 = 0.49\,\eta$$. The shorter memory lets $$v$$ catch up with the new gradient scale at once.
+The size of the step depends on $$\beta_2$$:
 
-In the extreme case of a coordinate whose gradient was zero for thousands of steps ($$m \approx 0$$, $$v \approx 0$$), the first non-zero gradient gives a step of $$\eta (1 - \beta_1) / \sqrt{1 - \beta_2}$$, which is $$3.2\,\eta$$ for $$\beta_2 = 0.999$$ and $$0.45\,\eta$$ for $$\beta_2 = 0.95$$. This is one reason large language models are commonly trained with $$\beta_2 = 0.95$$ instead of the default 0.999.
+| $$\beta_2$$ | $$v$$ | $$\sqrt{v}$$ | step $$\eta\, m / \sqrt{v}$$ |
+|---|---|---|---|
+| 0.999 | $$(0.999 + 10)\, g_0^2 = 11.0\, g_0^2$$ | $$3.32\, g_0$$ | $$\eta \cdot 10.9 / 3.32 = 3.3\,\eta$$ |
+| 0.95 | $$(0.95 + 500)\, g_0^2 = 501\, g_0^2$$ | $$22.4\, g_0$$ | $$\eta \cdot 10.9 / 22.4 = 0.49\,\eta$$ |
+
+With the long memory, the step is more than three times the normal size. With the shorter memory, $$v$$ catches up with the new gradient scale at once.
+
+**The extreme case.** Suppose the gradient was zero for thousands of steps, so $$m \approx 0$$ and $$v \approx 0$$. The first non-zero gradient then gives a step of $$\eta (1 - \beta_1) / \sqrt{1 - \beta_2}$$, whatever its size. That is $$3.2\,\eta$$ for $$\beta_2 = 0.999$$ and $$0.45\,\eta$$ for $$\beta_2 = 0.95$$. This is one reason large language models are commonly trained with $$\beta_2 = 0.95$$ instead of the default 0.999.
 
 ### What to do about spikes
 

@@ -58,7 +58,17 @@ $$
 
 This is the [[Cross-Entropy]] between the data distribution and the model, measured in nats per token (bits if you use $$\log_2$$).
 
-**What the loss can reach.** Let $$p^*$$ be the true distribution of the next token given the context. The expected loss at a position is the cross-entropy $$H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)$$. Add and subtract $$\sum_v p^*(v) \log p^*(v)$$:
+**What the loss can reach.** Even a perfect model cannot bring this loss to zero, because text is not fully predictable: "the cat sat on the ..." has several good continuations. Suppose that after some prefix the true next token is A 50% of the time, B 30% and C 20%. Here is the average loss of three models at that position:
+
+| Model's probabilities for A, B, C | Average loss (nats) | Above the best possible |
+|---|---|---|
+| 0.5, 0.3, 0.2 | 1.030 | 0 |
+| 0.4, 0.4, 0.2 | 1.055 | 0.025 |
+| 0.8, 0.1, 0.1 | 1.263 | 0.233 |
+
+The first model knows the true probabilities exactly and still pays 1.030. This is the [[Entropy|entropy]] of the next token. The other two pay the same 1.030 plus something extra for being wrong about the probabilities.
+
+The loss splits this way in general. Let $$p^*$$ be the true distribution of the next token given the context. The expected loss at a position is the cross-entropy $$H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)$$. Add and subtract $$\sum_v p^*(v) \log p^*(v)$$:
 
 $$
 H(p^*, p_\theta) = -\sum_v p^*(v) \log p^*(v) + \sum_v p^*(v) \log \frac{p^*(v)}{p_\theta(v)}
@@ -68,7 +78,12 @@ $$
 = H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta) .
 $$
 
-The first term, the entropy of the text itself, does not depend on $$\theta$$. The second, the [[KL Divergence]], is at least 0 and equals 0 only when $$p_\theta = p^*$$. So minimizing the loss (maximum likelihood) is the same as minimizing the KL divergence from the true distribution, and the best possible loss is the entropy of language, not zero: "the cat sat on the ..." genuinely has several good continuations. This is also why a raw loss value says little on its own: you see entropy plus gap, and cannot tell how much of it is gap. For a sense of scale, Shannon (1951) used a guessing game in which a person predicts a text letter by letter. Given the previous 100 letters, the guesses put the entropy of printed English between 0.6 and 1.3 bits per letter. The best counting model in Figure 2 needs 2.41 bits per character, on a larger alphabet.
+- The first term is the entropy of the text itself. It does not depend on $$\theta$$, so training cannot reduce it.
+- The second term is the [[KL Divergence]], the extra cost in the table. It is at least 0 and equals 0 only when $$p_\theta = p^*$$.
+
+So minimizing the loss (maximum likelihood) is the same as minimizing the KL divergence from the true distribution, and the best possible loss is the entropy of language, not zero. This is also why a raw loss value says little on its own: you see only the sum of the two terms, and cannot tell how much of it a better model could still remove.
+
+For a sense of scale, Shannon (1951) used a guessing game in which a person predicts a text letter by letter. Given the previous 100 letters, the guesses put the entropy of printed English between 0.6 and 1.3 bits per letter. The best counting model in Figure 2 needs 2.41 bits per character, on a larger alphabet.
 
 ## Teacher forcing
 
@@ -123,7 +138,11 @@ Two things follow from this set-up. First, the shift must be right: the logits c
 
 ## Perplexity
 
-The **perplexity** is the exponential of the loss. Why that particular transformation? Follow the algebra, writing $$p_t = p_\theta(x_t \mid x_{<t})$$:
+A loss in nats is hard to picture. The **perplexity** turns it into a number of choices. It is the exponential of the loss.
+
+Suppose a model gives two true tokens the probabilities 0.5 and 0.02. The losses are $$-\ln 0.5 = 0.693$$ and $$-\ln 0.02 = 3.912$$, the mean is 2.303, and the perplexity is $$e^{2.303} = 10$$. A model that always chooses evenly among 10 tokens gives every true token probability 0.1, and its loss is also $$-\ln 0.1 = 2.303$$. So a perplexity of 10 means "as unsure, on average, as an even choice among 10 tokens".
+
+To see why this works for any text, write $$p_t = p_\theta(x_t \mid x_{<t})$$ and expand the exponential:
 
 $$
 \mathrm{PPL} = \exp(\mathcal{L}) = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p_t \Big)

@@ -88,7 +88,17 @@ Each step removes the same fraction of the remaining error: $$3 - w_t = 3 \cdot 
 
 ## Narrow valleys
 
-Near a minimum $$\theta^\ast$$ where every Hessian eigenvalue is positive, a smooth loss looks like a quadratic bowl (second-order [[Taylor Expansion]]), so the quadratic case tells us how GD behaves there. (Along a direction with eigenvalue 0 the higher-order terms decide, and GD can be much slower.) Take
+Real models have many parameters, and the loss is steeper in some directions than in others. One learning rate has to serve all of them. Take the bowl of Figure 1, $$L = \tfrac12(x^2 + 10y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. By the 1-D rule, each step multiplies $$x$$ by $$1 - \eta$$ and $$y$$ by $$1 - 10\eta$$:
+
+| $$\eta$$ | Factor for $$x$$ | Factor for $$y$$ | What happens |
+|---|---|---|---|
+| 0.03 | 0.97 | 0.7 | $$y$$ shrinks quickly, $$x$$ crawls |
+| 0.19 | 0.81 | −0.9 | both shrink, and $$y$$ flips sign at every step |
+| 0.21 | 0.79 | −1.1 | $$y$$ grows at every step: GD diverges |
+
+The steep direction limits how large $$\eta$$ can be, and the flat direction then has to wait.
+
+**The general case.** Near a minimum $$\theta^\ast$$ where every Hessian eigenvalue is positive, a smooth loss looks like a quadratic bowl (second-order [[Taylor Expansion]]), so the quadratic case tells us how GD behaves there. (Along a direction with eigenvalue 0 the higher-order terms decide, and GD can be much slower.) Take
 
 $$
 L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
@@ -123,13 +133,22 @@ $$
 0 < \eta < \frac{2}{\lambda_{\max}}.
 $$
 
-**Speed.** The slowest coordinate sets the pace. With rate $$\rho(\eta) = \max_i \lvert 1 - \eta\lambda_i \rvert$$, only the two extremes matter: $$1 - \eta\lambda_{\min}$$ (the flattest direction, too slow if $$\eta$$ is small) and $$\eta\lambda_{\max} - 1$$ (the steepest, overshooting if $$\eta$$ is large). The best $$\eta$$ balances them:
+**Speed.** The slowest direction sets the pace. Its factor is the largest one in size, $$\rho(\eta) = \max_i \lvert 1 - \eta\lambda_i \rvert$$. Only the two extreme directions matter:
+
+- The flattest direction has the factor $$1 - \eta\lambda_{\min}$$, which is close to 1 (slow) if $$\eta$$ is small.
+- The steepest direction overshoots, and its factor has size $$\eta\lambda_{\max} - 1$$, which is large if $$\eta$$ is large.
+
+Raising $$\eta$$ improves the first and worsens the second, so the best $$\eta$$ makes them equal:
 
 $$
 1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1 \quad\Longrightarrow\quad \eta^\ast = \frac{2}{\lambda_{\min} + \lambda_{\max}}, \qquad \rho^\ast = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
 $$
 
-where $$\kappa = \lambda_{\max} / \lambda_{\min}$$ is the **condition number**. In Figure 1, $$\lambda = 1$$ and $$10$$, so $$\eta^\ast = 2/11 = 0.18$$ and the error shrinks by $$\rho^\ast = 9/11 = 0.82$$ per step. To shrink the error 1000-fold takes about 34 steps at $$\kappa = 10$$, about 345 at $$\kappa = 100$$, and about 3,450 at $$\kappa = 1000$$: the number of steps grows in proportion to $$\kappa$$. Long, narrow valleys are slow because one learning rate must serve every direction. Feature scaling, preconditioning (Adam's per-parameter step sizes) and [[Momentum and Adam|momentum]] all attack $$\kappa$$.
+where $$\kappa = \lambda_{\max} / \lambda_{\min}$$ is the **condition number**. In Figure 1, $$\lambda = 1$$ and $$10$$, so $$\eta^\ast = 2/11 = 0.18$$ and the error shrinks by $$\rho^\ast = 9/11 = 0.82$$ per step.
+
+To shrink the error 1000-fold takes about 34 steps at $$\kappa = 10$$, about 345 at $$\kappa = 100$$, and about 3,450 at $$\kappa = 1000$$: the number of steps grows in proportion to $$\kappa$$.
+
+So long, narrow valleys are slow because one learning rate must serve every direction. Feature scaling (below) makes $$\kappa$$ smaller. [[Momentum and Adam]] covers two other remedies: momentum, and a separate step size for each parameter.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"play":true,"start":[-4,2.5]}'></div>
@@ -148,7 +167,11 @@ Figure 2 measures this on a real least-squares problem, where the loss is exactl
 
 ## Smoothness and the descent lemma
 
-Real losses are not quadratic, but the same bound holds if the curvature never exceeds some $$\beta$$ (often written $$L$$ in the literature): the loss is **$$\beta$$-smooth** when its gradient changes at most $$\beta$$ times as fast as $$\theta$$, $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Then the loss lies under a quadratic around any point:
+On a quadratic the curvature is the same everywhere, and it tells us how large $$\eta$$ can be. In a real loss the curvature changes from place to place. We can still get a guarantee if the curvature never exceeds some number $$\beta$$ (often written $$L$$ in the literature).
+
+Such a loss is called **$$\beta$$-smooth**. Precisely, its gradient changes at most $$\beta$$ times as fast as $$\theta$$: $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. For example, $$(w - 3)^2$$ has gradient $$2(w - 3)$$, so $$\beta = 2$$.
+
+Then the loss lies under a quadratic around any point $$\theta$$, where $$g = \nabla L(\theta)$$:
 
 $$
 L(\theta') \le L(\theta) + g^\top (\theta' - \theta) + \frac{\beta}{2}\lVert \theta' - \theta \rVert^2 .
@@ -177,9 +200,9 @@ The loss cannot keep dropping forever, so over many steps the gradient must beco
 
 ## Setting the learning rate
 
-In deep learning the curvature is not fixed. Full-batch GD on neural networks has been observed to increase the sharpness $$\lambda_{\max}$$ until it hovers around $$2/\eta$$, the edge of stability, where the loss keeps falling but not monotonically. This is one reason learning rates in practice are found by trying a few values and are changed over training by a schedule ([[Stochastic Gradient Descent]]).
+In practice, try values on a log scale (1e-1, 1e-2, 1e-3, ...). If the loss explodes or becomes NaN, $$\eta$$ is usually too big. If the loss barely moves, $$\eta$$ is too small.
 
-Loss exploding or becoming NaN usually means $$\eta$$ is too big; loss barely moving means too small. Try values on a log scale (1e-1, 1e-2, 1e-3, ...).
+Why not compute the limit $$2/\lambda_{\max}$$ instead? In deep learning the curvature is not fixed. Full-batch GD on neural networks has been observed to increase the largest curvature $$\lambda_{\max}$$, called the **sharpness**, until it hovers around $$2/\eta$$. This is the **edge of stability**: the loss keeps falling, but not at every step. It is one reason learning rates are found by trying a few values, and are changed over training by a schedule ([[Stochastic Gradient Descent]]).
 
 ## Check yourself
 

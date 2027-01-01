@@ -70,7 +70,9 @@ $$
 
 parameters (weights plus one bias per output channel), **independent of the image size**. For 64 to 128 channels: $$9 \cdot 64 \cdot 128 + 128 = 73{,}856$$. The same layer works on a 32×32 or a 1024×1024 image.
 
-**Translation equivariance.** Shift the input by $$(a, b)$$ pixels, $$x'_{i,j} = x_{i-a,\, j-b}$$. Then
+**Translation equivariance.** What happens to the output when the object in the image moves? Take the 1-D edge detector from above. The signal $$(0, 0, 0, 1, 1, 1)$$ gave the output $$(0, 1, 1, 0)$$. Shift the signal one step to the right, $$(0, 0, 0, 0, 1, 1)$$, and the output becomes $$(0, 0, 1, 1)$$: the same response, one step to the right.
+
+This holds for every kernel. Shift the input by $$(a, b)$$ pixels, $$x'_{i,j} = x_{i-a,\, j-b}$$. Then
 
 $$
 y'_{i,j} = \sum_{u,v} K_{u,v} \, x'_{i+u,\, j+v} = \sum_{u,v} K_{u,v} \, x_{i-a+u,\, j-b+v} = y_{i-a,\, j-b} .
@@ -113,13 +115,27 @@ Examples:
 ## Pooling and the receptive field
 **Pooling** summarizes each small window by a fixed function, most often the maximum. A 2×2 max pool with stride 2 halves height and width and keeps the strongest response in each window. It has no parameters, and it makes the output insensitive to small shifts within a window: an edge detected one pixel to the left still wins the same max. Many modern CNNs replace pooling by strided convolutions, which downsample with learned weights, and end with **global average pooling** (one average per channel over the whole map) before the classifier.
 
-The **receptive field** of a unit is the region of the input that can influence it. One 3×3 layer sees 3×3 pixels. A second 3×3 layer on top sees 3×3 positions of the first, each covering 3×3 pixels, overlapping: 5×5 in total. In general, with $$j_\ell$$ the product of the strides of layers $$1, \dots, \ell$$ (the spacing, in input pixels, between neighbouring units of layer $$\ell$$),
+The **receptive field** of a unit is the region of the input that can influence it. One 3×3 layer sees 3×3 pixels. A unit of a second 3×3 layer on top sees 3×3 units of the first. The middle one covers 3 pixels across, and its neighbours reach one pixel further on each side, so the receptive field is 5×5. Every further 3×3 layer adds another 2 pixels to the width.
+
+**Downsampling makes it grow faster.** After a pooling layer with stride 2, neighbouring units are 2 input pixels apart. The next 3×3 layer still reaches one unit to each side, but that is now a distance of 2 pixels, so it adds 4 pixels instead of 2. After a second pooling layer the units are 4 pixels apart, and a 3×3 layer adds 8. Here is the count for a stack of seven layers:
+
+| Layer | Spacing of its inputs, in pixels | Width it adds | Receptive field |
+|---|---|---|---|
+| 3×3 conv | 1 | 2 | 3 |
+| 3×3 conv | 1 | 2 | 5 |
+| 2×2 pool | 1 | 1 | 6 |
+| 3×3 conv | 2 | 4 | 10 |
+| 3×3 conv | 2 | 4 | 14 |
+| 2×2 pool | 2 | 2 | 16 |
+| 3×3 conv | 4 | 8 | 24 |
+
+In general, a layer with kernel size $$k_\ell$$ adds $$k_\ell - 1$$ steps, and each step is as wide as the spacing of its inputs. That spacing is the product of the strides of all earlier layers. Write $$j_\ell$$ for the product of the strides of layers $$1, \dots, \ell$$, and the receptive field is
 
 $$
 r_\ell = r_{\ell-1} + (k_\ell - 1) \, j_{\ell-1}, \qquad r_0 = 1, \quad j_0 = 1 .
 $$
 
-Each layer adds $$k - 1$$ steps, and each step is as wide as the current spacing. Take conv3, conv3, pool2, conv3, conv3, pool2, conv3: the receptive field grows $$3, 5, 6, 10, 14, 16, 24$$. Downsampling is what makes it grow fast: after the pools, every 3×3 layer adds 8 pixels instead of 2. Deep layers thus see large regions and can respond to whole objects, while early layers see edges. This edges → textures → parts → objects hierarchy is visible when one visualizes what units in trained CNNs respond to.
+Deep layers thus see large regions and can respond to whole objects, while early layers see edges. This edges → textures → parts → objects hierarchy is visible when one visualizes what units in trained CNNs respond to.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-receptive-field.png" alt="Four diagrams of a 1-D network drawn as columns of circles: an input column of 11 units and hidden layers with several channels each. Gray wedges trace which inputs influence the highlighted units. (a) First hidden layer: 3 inputs. (b) Second hidden layer: 5 inputs. (c) Third hidden layer, with stride 2: 7 inputs. (d) Fourth hidden layer: the entire input." width="520" loading="lazy">
@@ -132,7 +148,18 @@ Each layer adds $$k - 1$$ steps, and each step is as wide as the current spacing
 **Why stacks of 3×3.** Two 3×3 layers have a 5×5 receptive field, like one 5×5 layer, but with $$2 \cdot 9 = 18$$ instead of 25 weights per channel pair, and an extra nonlinearity in between. Three 3×3 layers match a 7×7 layer with 27 instead of 49. This observation (from VGG) is why the CNNs that followed, such as ResNet and U-Net, do almost all their spatial filtering with 3×3 kernels. Larger kernels came back with depthwise convolutions (below), where a $$k \times k$$ kernel costs only $$k^2$$ weights per channel: ConvNeXt uses 7×7.
 
 ## Backpropagation through a convolution
-A convolution is a linear map, a large sparse matrix with the kernel weights repeated along its diagonals, so [[Backpropagation]] applies directly. Two results are worth knowing:
+A convolution only multiplies and adds, so the rules of [[Backpropagation]] apply directly. Here is the smallest useful case: a 1-D input $$(x_0, x_1, x_2)$$ and a kernel $$(K_0, K_1)$$ give two outputs,
+
+$$
+y_0 = K_0 x_0 + K_1 x_1 , \qquad y_1 = K_0 x_1 + K_1 x_2 .
+$$
+
+Let $$x = (1, 2, 3)$$ and let the gradients arriving at the two outputs be 1 and 0.5.
+
+- The weight $$K_0$$ is used in both outputs, so its two contributions add: $$1 \cdot x_0 + 0.5 \cdot x_1 = 1 + 1 = 2$$. In the same way $$K_1$$ gets $$1 \cdot x_1 + 0.5 \cdot x_2 = 2 + 1.5 = 3.5$$.
+- The input $$x_1$$ is also used in both outputs, once with $$K_1$$ and once with $$K_0$$. Its gradient is $$1 \cdot K_1 + 0.5 \cdot K_0$$. The kernel weights appear here in reverse order.
+
+The same two patterns hold in 2-D, where the convolution is still one linear map: a large sparse matrix with the kernel weights repeated along its diagonals.
 
 - **Gradient with respect to the kernel.** Weight $$K_{u,v}$$ is used at every output position, so its gradient is a sum over positions: $$\partial L / \partial K_{u,v} = \sum_{i,j} (\partial L / \partial y_{i,j}) \, x_{i+u,\, j+v}$$. That is itself a correlation, of the input with the output gradient. Weight sharing means every position contributes to training the same detector.
 - **Gradient with respect to the input.** Each input pixel feeds every output whose window covers it, so its gradient is a correlation of the output gradient with the *flipped* kernel: a "transposed convolution". The same operation, used in the forward direction with stride, is the **transposed convolution** layer that decoders use to upsample ([[Autoencoders and VAEs]], U-Nets).

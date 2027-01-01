@@ -186,7 +186,23 @@ Theo giả định cụm, trường hợp lý tưởng rất đơn giản: tìm 
 </figure>
 
 ### Khi nào nó không giúp được {#when-it-cannot-help}
-Dữ liệu không nhãn chỉ cho ta biết về $$p(x)$$. Nếu $$p(x)$$ không chứa thông tin gì về $$p(y \mid x)$$, chúng vô dụng. Một lập luận Bayes ngắn cho thấy chính xác điều này. Giả sử mô hình có tham số $$\theta$$ cho $$p(y \mid x, \theta)$$ và các tham số riêng $$\mu$$ cho $$p(x \mid \mu)$$, với phân phối tiên nghiệm độc lập $$p(\theta, \mu) = p(\theta)\, p(\mu)$$. Phân phối hậu nghiệm đồng thời khi biết cả hai tập dữ liệu tách thành tích:
+Dữ liệu không nhãn chỉ cho ta biết những đầu vào nào hay gặp, tức $$p(x)$$. Chúng chỉ giúp được nếu điều đó nói lên gì đó về nhãn, tức $$p(y \mid x)$$.
+
+**Hai trường hợp trên một đường thẳng.** Đầu vào là các số từ 0 đến 10, và lớp thay đổi ở đâu đó trong khoảng này.
+
+- Các điểm không nhãn tạo thành hai nhóm, một nhóm quanh 2 và một nhóm quanh 8, không có điểm nào gần 5. Lớp nhiều khả năng thay đổi ở khoảng trống, nên các điểm không nhãn cho ta biết nên đặt biên ở đâu.
+- Các điểm không nhãn trải đều từ 0 đến 10, và lớp thay đổi ở 7. Một triệu điểm như vậy trông vẫn y hệt dù chỗ thay đổi là 3, 5 hay 7. Chúng không nói gì về biên; chỉ có nhãn mới nói được.
+
+Vậy semi-supervised learning cần một **mối liên hệ** giữa $$p(x)$$ và $$p(y \mid x)$$. Mọi phương pháp dưới đây đều cài sẵn một mối liên hệ như thế, thông qua cụm, đồ thị hoặc tính nhất quán.
+
+**Mối liên hệ sai thì gây hại.** Nếu biên giữa các lớp chạy qua một vùng dày đặc, một phương pháp đẩy biên về vùng mật độ thấp sẽ dời nó đến sai chỗ, và kết quả có thể tệ hơn so với chỉ dùng dữ liệu có nhãn. Trong thực tế, dữ liệu không nhãn thường chứa những lớp không có trong tập có nhãn, hoặc có tỉ lệ giữa các lớp khác đi. Cả hai đều làm yếu hoặc phá vỡ các giả định, và mức cải thiện được công bố thường co lại trong bối cảnh thực tế đó.
+
+**Một quy tắc kinh nghiệm từ quan hệ nhân quả** (Schölkopf et al. 2012). Hãy hỏi cái nào sinh ra cái nào:
+
+- Nhãn sinh ra đầu vào: vật thể trong ảnh sinh ra các pixel của ảnh. Khi đó $$p(x)$$ là hỗn hợp gồm mỗi lớp một phân phối, và hình dạng của nó để lộ ra các lớp.
+- Đầu vào sinh ra nhãn: dự đoán một kết cục từ các nguyên nhân của nó. Khi đó $$p(x)$$ thường độc lập với cơ chế $$p(y \mid x)$$, và semi-supervised learning không giúp được bao nhiêu.
+
+**Cũng điều đó, viết thành phép tính.** Phần này dùng [[Bayes' Theorem]]. Giả sử mô hình có tham số $$\theta$$ cho $$p(y \mid x, \theta)$$ và các tham số riêng $$\mu$$ cho $$p(x \mid \mu)$$, và trước khi thấy dữ liệu, hai nhóm này độc lập: $$p(\theta, \mu) = p(\theta)\, p(\mu)$$. Sau khi thấy cả hai tập dữ liệu,
 
 $$
 p(\theta, \mu \mid D_l, D_u) \propto p(\theta)\, p(\mu) \prod_{i=1}^{n_l} p(y_i \mid x_i, \theta)\, p(x_i \mid \mu) \prod_{j=1}^{n_u} p(u_j \mid \mu)
@@ -196,9 +212,7 @@ $$
 = \Big[ p(\theta) \prod_{i} p(y_i \mid x_i, \theta) \Big] \cdot \Big[ p(\mu) \prod_{i} p(x_i \mid \mu) \prod_{j} p(u_j \mid \mu) \Big] .
 $$
 
-Lấy tích phân theo $$\mu$$, ta còn lại phân phối hậu nghiệm của $$\theta$$ chỉ chứa dữ liệu có nhãn: $$D_u$$ đã biến mất. Vậy semi-supervised learning cần một **mối liên hệ** giữa $$p(x)$$ và $$p(y \mid x)$$, và mọi phương pháp dưới đây đều cài sẵn một mối liên hệ như thế, thông qua cụm, đồ thị hoặc tính nhất quán. Khi mối liên hệ đó sai, dữ liệu không nhãn thậm chí có thể **gây hại**: nếu biên giữa các lớp chạy qua một vùng dày đặc, một phương pháp đẩy biên về vùng mật độ thấp sẽ dời nó đến sai chỗ. Tư duy nhân quả cho ta một quy tắc kinh nghiệm (Schölkopf et al. 2012): khi nhãn là nguyên nhân sinh ra đầu vào (vật thể trong ảnh sinh ra các pixel của ảnh), $$p(x)$$ là hỗn hợp của các phân phối theo từng lớp và hình dạng của nó để lộ ra các lớp; khi đầu vào là nguyên nhân sinh ra nhãn (dự đoán một kết cục từ các nguyên nhân của nó), $$p(x)$$ thường độc lập với cơ chế $$p(y \mid x)$$, và semi-supervised learning không giúp được bao nhiêu.
-
-Một phiên bản thực tế của cùng lời cảnh báo này: dữ liệu không nhãn có chứa những lớp không có trong tập có nhãn, hoặc có tỉ lệ giữa các lớp khác đi, sẽ làm yếu hoặc phá vỡ các giả định, và mức cải thiện được công bố thường co lại trong bối cảnh thực tế đó.
+Ngoặc thứ nhất chứa mọi điều ta học được về $$\theta$$, và nó chỉ gồm dữ liệu có nhãn. Tập không nhãn $$D_u$$ chỉ xuất hiện trong ngoặc thứ hai, vốn nói về $$\mu$$. Không có mối liên hệ giữa $$\theta$$ và $$\mu$$, dữ liệu không nhãn chẳng thay đổi gì ở bộ phân loại.
 
 ## Cực tiểu hóa entropy {#entropy-minimization}
 Giả định cụm nói rằng biên nên tránh các vùng dày đặc. Nói cách khác, bộ phân loại nên **tự tin** trên các điểm không nhãn: một điểm nằm gần biên sẽ nhận một dự đoán không chắc chắn. Grandvalet và Bengio (2004) biến ý này thành một hàm mất mát, gọi là cực tiểu hóa entropy (entropy minimization). Gọi $$p_\theta(\cdot \mid u)$$ là phân phối lớp được dự đoán trên $$C$$ lớp,
@@ -336,14 +350,31 @@ $$
 Với $$T = 0.5$$, trung bình $$(0.6, 0.3, 0.1)$$ trở thành $$(0.36, 0.09, 0.01) / 0.46 = (0.783, 0.196, 0.022)$$: entropy thấp hơn, đúng như cực tiểu hóa entropy đòi hỏi, nhưng vẫn mềm. Sau đó các ví dụ có nhãn và không nhãn cùng với nhãn (giả) của chúng được kết hợp bằng MixUp, phương pháp huấn luyện trên các tổ hợp lồi của từng cặp đầu vào và của nhãn tương ứng. FixMatch cho thấy phần lớn bộ máy này có thể thay bằng một ngưỡng và một augmentation mạnh.
 
 ## Label propagation trên đồ thị {#label-propagation-on-a-graph}
-Góc nhìn đồ thị làm cho giả định trơn trở nên tường minh. Dựng một đồ thị có các đỉnh là toàn bộ $$n = n_l + n_u$$ điểm, cả có nhãn lẫn không nhãn, với trọng số cạnh $$W_{ij}$$ lớn khi hai điểm gần nhau, ví dụ $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ với $$k$$ láng giềng gần nhất của mỗi điểm và bằng 0 với các cặp còn lại (trong thực tế, các điểm là embedding từ một encoder đã pretrain, chứ không phải pixel thô). Gọi $$f_i$$ là điểm số của lớp 1 tại đỉnh $$i$$, được cố định $$f_i = y_i \in \{0, 1\}$$ trên các đỉnh có nhãn. Tính trơn nói rằng các đỉnh nối với nhau nên có điểm số gần nhau, nên ta cực tiểu hóa
+Label propagation (lan truyền nhãn) chuyển nhãn từ mỗi điểm sang các láng giềng của nó. Lấy bốn điểm xếp thành hàng, $$1 - 2 - 3 - 4$$. Điểm 1 có nhãn lớp 1, nên điểm số của nó là $$f_1 = 1$$. Điểm 4 có nhãn lớp 0, nên $$f_4 = 0$$. Điểm 2 và 3 không có nhãn và bắt đầu ở 0. Ở mỗi vòng, mỗi điểm không nhãn nhận trung bình điểm số của hai láng giềng ở vòng trước:
+
+| vòng | $$f_1$$ | $$f_2$$ | $$f_3$$ | $$f_4$$ |
+|---|---|---|---|---|
+| bắt đầu | 1 | 0 | 0 | 0 |
+| 1 | 1 | 0.5 | 0 | 0 |
+| 2 | 1 | 0.5 | 0.25 | 0 |
+| 3 | 1 | 0.625 | 0.25 | 0 |
+| 4 | 1 | 0.625 | 0.3125 | 0 |
+| sau nhiều vòng | 1 | 0.667 | 0.333 | 0 |
+
+Điểm 2, nằm cạnh nhãn lớp 1, kết thúc ở trên 0.5 và được dự đoán là lớp 1. Điểm 3 kết thúc ở dưới 0.5 và được dự đoán là lớp 0.
+
+**Với dữ liệu thật**, các điểm tạo thành một đồ thị. Các đỉnh của nó là toàn bộ $$n = n_l + n_u$$ điểm, cả có nhãn lẫn không nhãn, và mỗi cạnh có một trọng số $$W_{ij}$$, lớn khi hai điểm gần nhau. Một lựa chọn phổ biến là $$W_{ij} = \exp(-\lVert x_i - x_j \rVert^2 / 2\sigma^2)$$ với $$k$$ láng giềng gần nhất của mỗi điểm và bằng 0 với các cặp còn lại. Trong thực tế, các điểm là embedding từ một encoder đã pretrain, chứ không phải pixel thô.
+
+**Phép lấy trung bình đạt được điều gì.** Gọi $$f_i$$ là điểm số của lớp 1 tại đỉnh $$i$$, được cố định $$f_i = y_i \in \{0, 1\}$$ trên các đỉnh có nhãn. Giả định trơn nói rằng các đỉnh nối với nhau nên có điểm số gần nhau. Vậy ta muốn đại lượng sau có giá trị nhỏ:
 
 $$
-E(f) = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2 .
+E(f) = \frac{1}{2} \sum_{i, j} W_{ij} (f_i - f_j)^2 ,
 $$
+
+nó tăng lên khi hai đỉnh nối chặt với nhau lại có điểm số khác nhau.
 
 ### Phép cập nhật lặp {#the-iterative-update}
-Cho đạo hàm theo một $$f_i$$ không nhãn bằng 0. Số hạng $$(f_i - f_j)^2$$ xuất hiện hai lần trong tổng kép, một lần dưới dạng $$(i, j)$$ và một lần dưới dạng $$(j, i)$$, và $$W$$ đối xứng, nên
+Các điểm số làm $$E$$ nhỏ nhất chính là các điểm số mà mỗi đỉnh không nhãn bằng trung bình của các láng giềng. Để thấy điều này, cho đạo hàm theo một $$f_i$$ không nhãn bằng 0. Số hạng $$(f_i - f_j)^2$$ xuất hiện hai lần trong tổng kép, một lần dưới dạng $$(i, j)$$ và một lần dưới dạng $$(j, i)$$, và $$W$$ đối xứng, nên
 
 $$
 \frac{\partial E}{\partial f_i} = 2 \sum_j W_{ij} (f_i - f_j)
@@ -357,13 +388,19 @@ $$
 f_i = \frac{1}{d_i} \sum_j W_{ij} f_j .
 $$
 
-Điểm số của mỗi đỉnh không nhãn là trung bình có trọng số của điểm số các láng giềng: $$f$$ là một **hàm điều hòa (harmonic function)** trên đồ thị (Zhu, Ghahramani và Lafferty 2003). Điều này gợi ý một phép lặp: với ma trận chuẩn hóa theo hàng $$P = D^{-1} W$$ ($$D$$ là ma trận đường chéo chứa các bậc $$d_i$$), lặp lại
+Đây là trung bình có trọng số của điểm số các láng giềng, trong đó láng giềng gần được tính nhiều hơn. Một hàm có tính chất này gọi là **hàm điều hòa (harmonic function)** trên đồ thị (Zhu, Ghahramani và Lafferty 2003).
+
+Để cập nhật mọi đỉnh cùng lúc, chia mỗi hàng của $$W$$ cho tổng của hàng đó: $$P = D^{-1} W$$, với $$D$$ là ma trận đường chéo chứa các tổng $$d_i$$. Rồi lặp lại điều ta vừa làm bằng tay:
 
 $$
 f \leftarrow P f, \quad \text{then reset } f_i = y_i \text{ on the labelled nodes} .
 $$
 
-Nhãn chảy dần ra ngoài dọc theo các cạnh, mỗi lần một bước, và đó là nguồn gốc của cái tên "label propagation" (lan truyền nhãn). $$P_{ij}$$ cũng là xác suất để một bước đi ngẫu nhiên đang ở $$i$$ bước sang $$j$$, nên $$f_i$$ là xác suất để một bước đi ngẫu nhiên xuất phát từ $$i$$ chạm tới một đỉnh có nhãn thuộc lớp 1 trước tiên. Với $$C$$ lớp, ta chạy cùng phép cập nhật trên một ma trận $$F \in \mathbb{R}^{n \times C}$$ có mỗi cột cho một lớp, rồi dự đoán $$\arg\max_c F_{ic}$$; Hình 1 được tính đúng theo cách đó.
+Nhãn chảy dần ra ngoài dọc theo các cạnh, mỗi lần một bước, và đó là nguồn gốc của cái tên.
+
+Với $$C$$ lớp, ta chạy cùng phép cập nhật trên một ma trận $$F \in \mathbb{R}^{n \times C}$$ có mỗi cột cho một lớp, rồi dự đoán $$\arg\max_c F_{ic}$$; Hình 1 được tính đúng theo cách đó.
+
+Cũng có thể hiểu điều này theo xác suất. $$P_{ij}$$ là xác suất để một người đang đứng ở đỉnh $$i$$, chọn ngẫu nhiên một cạnh để đi, bước sang $$j$$. Khi đó $$f_i$$ là xác suất để một đường đi ngẫu nhiên xuất phát từ $$i$$ chạm tới một đỉnh có nhãn lớp 1 trước khi chạm tới một đỉnh lớp 0.
 
 ### Nghiệm dạng đóng {#the-closed-form}
 Sắp xếp các đỉnh có nhãn lên trước và chia $$P$$ thành các khối:
@@ -382,7 +419,13 @@ $$
 f_u = (I - P_{uu})^{-1} P_{ul}\, f_l .
 $$
 
-$$I - P_{uu}$$ khả nghịch khi mọi đỉnh không nhãn đều nối được tới một đỉnh có nhãn nào đó, vì khi đó bước đi ngẫu nhiên bị giới hạn trong các đỉnh không nhãn sẽ bị rò rỉ xác suất và $$P_{uu}^t \to 0$$; phép lặp hội tụ về nghiệm này cũng vì lý do đó. Kiểm tra trên một đường đi gồm bốn đỉnh $$1 - 2 - 3 - 4$$ với trọng số bằng 1, có nhãn $$f_1 = 1$$ và $$f_4 = 0$$: điều kiện điều hòa là $$f_2 = (1 + f_3)/2$$ và $$f_3 = (f_2 + 0)/2$$, nên $$f_2 = 2/3$$ và $$f_3 = 1/3$$: nhãn được nội suy tuyến tính dọc theo chuỗi. Nghiệm dạng đóng đòi hỏi giải một hệ với ma trận $$n_u \times n_u$$; với đồ thị lớn, người ta dùng phép lặp thưa. Một biến thể phổ biến, label spreading (Zhou et al. 2004), cho phép cả các đỉnh có nhãn thay đổi: $$F \leftarrow \alpha S F + (1 - \alpha) Y$$ với ma trận chuẩn hóa đối xứng $$S = D^{-1/2} W D^{-1/2}$$ và $$0 < \alpha < 1$$, hội tụ về $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$, nhờ đó chịu được một vài nhãn sai.
+Với bốn điểm ở trên, hai điều kiện là $$f_2 = (1 + f_3)/2$$ và $$f_3 = (f_2 + 0)/2$$. Giải ra ta được $$f_2 = 2/3$$ và $$f_3 = 1/3$$, đúng các giá trị mà các vòng lặp đang tiến tới: nhãn được nội suy tuyến tính dọc theo chuỗi.
+
+**Khi nào dùng được.** $$I - P_{uu}$$ khả nghịch khi mọi đỉnh không nhãn đều nối được tới một đỉnh có nhãn nào đó. Khi đó một đường đi ngẫu nhiên giữa các đỉnh không nhãn cuối cùng luôn rời khỏi chúng, nên $$P_{uu}^t \to 0$$. Phép lặp hội tụ về nghiệm này cũng vì lý do đó.
+
+**Chi phí.** Nghiệm dạng đóng đòi hỏi giải một hệ với ma trận $$n_u \times n_u$$, nên với đồ thị lớn, người ta dùng phép lặp thưa.
+
+**Label spreading** (Zhou et al. 2004) là một biến thể phổ biến cho phép cả các đỉnh có nhãn thay đổi, nhờ đó chịu được một vài nhãn sai. Nó lặp lại $$F \leftarrow \alpha S F + (1 - \alpha) Y$$: mỗi đỉnh trộn điểm số của các láng giềng với nhãn $$Y$$ đã cho của chính nó. Ở đây $$S = D^{-1/2} W D^{-1/2}$$ là $$W$$ được chuẩn hóa đối xứng và $$0 < \alpha < 1$$. Nó hội tụ về $$F^* = (1 - \alpha)(I - \alpha S)^{-1} Y$$.
 
 Các phương pháp đồ thị chỉ tốt bằng chính đồ thị. Trên pixel thô, láng giềng gần nhất phản ánh màu sắc và nền ảnh nhiều hơn là lớp; trên đặc trưng từ một encoder đã pretrain tốt, chúng hoạt động tốt, và label propagation trên những đặc trưng như vậy là một baseline rẻ mà mạnh.
 
@@ -439,7 +482,7 @@ Mỗi điểm chưa có nhãn bằng trung bình của các nút kề, nên nhã
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn có 100 ảnh sản phẩm có nhãn, một triệu ảnh không nhãn và một image encoder đã pretrain tốt. Nên thử cách nào trước, và baseline nào mà mọi phương pháp semi-supervised phải vượt qua?</summary>
 
-Hãy bắt đầu từ encoder đã pretrain: linear probe hoặc fine-tune trên 100 nhãn, hoặc label propagation trên đặc trưng của nó. Baseline transfer đó, được tinh chỉnh cẩn thận như phương pháp cần so sánh, là thứ mà một loss semi-supervised phải vượt qua; consistency kiểu FixMatch đặt trên backbone đã pretrain vẫn có thể tăng thêm accuracy khi ảnh không nhãn đến từ cùng bài toán (xem [Thực tế hiện nay](#pretraining-first)).
+Hãy bắt đầu từ encoder đã pretrain: linear probe hoặc fine-tune trên 100 nhãn, hoặc label propagation trên đặc trưng của nó. Baseline transfer đó, được tinh chỉnh cẩn thận như phương pháp cần so sánh, là thứ mà một loss semi-supervised phải vượt qua; consistency kiểu FixMatch đặt trên backbone đã pretrain vẫn có thể tăng thêm accuracy khi ảnh không nhãn đến từ cùng bài toán (xem [Pretrain trước](#pretraining-first)).
 
 </details>
 

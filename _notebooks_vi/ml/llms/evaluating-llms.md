@@ -75,13 +75,25 @@ $$
 \widehat{\text{pass@}k}_{\text{naive}} = 1 - \left(1 - \frac{c}{n}\right)^k .
 $$
 
-Ước lượng này bị chệch. Hàm $$f(p) = (1 - p)^k$$ lồi khi $$k \ge 2$$, nên theo bất đẳng thức Jensen $$\mathbb{E}[f(\hat p)] \ge f(\mathbb{E}[\hat p]) = f(p)$$: tính trung bình, ước lượng ngây thơ (naive) cho xác suất thất bại quá cao, và vì thế pass@k của nó quá thấp.
+Ước lượng này quá thấp nếu tính trung bình. Lấy một bài mà một mẫu giải được với xác suất $$p = 0.5$$, và $$k = 2$$. pass@2 thật là $$1 - 0.5^2 = 0.75$$. Giờ rút $$n = 2$$ mẫu và áp dụng công thức:
 
-Cách sửa là đặt một câu hỏi về chính $$n$$ mẫu mà ta đang có. Chọn ngẫu nhiên đều $$k$$ mẫu trong số đó, không hoàn lại. Xác suất để cả $$k$$ mẫu được chọn đều thất bại bằng số tập con $$k$$ phần tử lấy từ $$n - c$$ mẫu thất bại chia cho số tất cả các tập con $$k$$ phần tử. Vì vậy ta định nghĩa
+| số mẫu qua $$c$$ | tần suất | ước lượng ngây thơ |
+|---|---|---|
+| 0 | 0.25 | 0 |
+| 1 | 0.50 | 0.75 |
+| 2 | 0.25 | 1 |
+
+Trung bình là $$0.5 \cdot 0.75 + 0.25 \cdot 1 = 0.625$$, không phải 0.75. Hãy nhìn hàng giữa. Ta đã thử hai lần và một lần qua test, nên cặp hai lần thử này thật sự thành công, vậy mà công thức chỉ cho 0.75.
+
+Tổng quát, hàm $$f(p) = (1 - p)^k$$ lồi khi $$k \ge 2$$, nên theo bất đẳng thức Jensen $$\mathbb{E}[f(\hat p)] \ge f(\mathbb{E}[\hat p]) = f(p)$$: tính trung bình, ước lượng ngây thơ (naive) cho xác suất thất bại quá cao, và vì thế pass@k của nó quá thấp.
+
+**Cách sửa** là đặt một câu hỏi về chính $$n$$ mẫu mà ta đang có: nếu chọn ngẫu nhiên $$k$$ mẫu trong số đó, không hoàn lại, khả năng cả $$k$$ mẫu đều thất bại là bao nhiêu? Có $$n - c$$ mẫu thất bại, nên đó là số cách chọn $$k$$ mẫu thất bại chia cho số cách chọn $$k$$ mẫu bất kỳ. Vì vậy ta định nghĩa
 
 $$
 \widehat{\text{pass@}k} = 1 - \frac{\binom{n - c}{k}}{\binom{n}{k}} .
 $$
+
+Trong ví dụ nhỏ, công thức này cho 0, 1 và 1 ở ba hàng, và trung bình là $$0.50 \cdot 1 + 0.25 \cdot 1 = 0.75$$, đúng bằng giá trị thật.
 
 **Vì sao nó không chệch.** Nếu chọn ngẫu nhiên $$k$$ mẫu từ $$n$$ mẫu độc lập, thứ bạn có trong tay cũng chỉ là $$k$$ mẫu độc lập. Vì vậy, tính trung bình, ước lượng này đúng cho từng bài; điểm benchmark là trung bình của nó trên tất cả các bài.
 
@@ -339,7 +351,23 @@ Chênh lệch một điểm trên HumanEval không thể phân biệt được v
 
 ### Thêm câu hỏi có lợi hơn thêm mẫu {#more-questions-beat-more-samples}
 
-Khi lấy mẫu với $$T > 0$$, điểm số còn nhiễu vì một lý do thứ hai: cùng một mô hình trả lời cùng một câu hỏi theo những cách khác nhau. Giả sử câu hỏi $$i$$ có xác suất thành công $$p_i$$ (thay đổi giữa các câu hỏi), và được chấm bằng trung bình $$s_i$$ của $$m$$ mẫu. Định luật phương sai toàn phần tách phương sai điểm của một câu hỏi thành phần do câu hỏi nào được rút ra và phần do lấy mẫu:
+Khi lấy mẫu với $$T > 0$$, điểm số nhiễu vì hai lý do:
+
+- **Câu hỏi nào được rút ra.** Do may rủi, benchmark có thể chứa nhiều câu dễ hơn bình thường.
+- **May rủi trong từng câu trả lời.** Cùng một mô hình trả lời cùng một câu hỏi mỗi lần một khác.
+
+Hỏi mỗi câu nhiều lần thì loại may rủi thứ hai được trung bình hóa bớt đi. Việc đó không giúp gì cho loại thứ nhất. Giả sử một mô hình giải được một nửa số câu hỏi với xác suất 0.9 và nửa còn lại với xác suất 0.3, nên điểm thật của nó là 60%. Khi đó sai số chuẩn của điểm đo được là:
+
+| số câu hỏi | số mẫu mỗi câu | sai số chuẩn |
+|---|---|---|
+| 100 | 1 | 4.9 điểm |
+| 100 | 10 | 3.2 điểm |
+| 100 | không giới hạn | 3.0 điểm |
+| 1,000 | 1 | 1.5 điểm |
+
+Hàng thứ hai và hàng cuối tốn cùng 1,000 câu trả lời. Dùng chúng cho các câu hỏi mới có lợi hơn nhiều.
+
+**Tổng quát**, giả sử câu hỏi $$i$$ có xác suất thành công $$p_i$$ (thay đổi giữa các câu hỏi), và được chấm bằng trung bình $$s_i$$ của $$m$$ mẫu. Định luật phương sai toàn phần tách phương sai điểm của một câu hỏi thành hai phần đó, phần do câu hỏi trước, phần do lấy mẫu sau:
 
 $$
 \mathrm{Var}(s_i) = \mathrm{Var}\big(\mathbb{E}[s_i \mid p_i]\big) + \mathbb{E}\big[\mathrm{Var}(s_i \mid p_i)\big]
@@ -349,13 +377,15 @@ $$
 = \mathrm{Var}(p_i) + \frac{\mathbb{E}[p_i (1 - p_i)]}{m} .
 $$
 
-Lấy trung bình trên $$n$$ câu hỏi độc lập sẽ chia cả hai số hạng cho $$n$$. Lấy thêm mẫu cho mỗi câu hỏi chỉ làm nhỏ số hạng thứ hai; số hạng thứ nhất, đến từ việc những câu hỏi nào tình cờ có mặt trong benchmark, vẫn giữ nguyên. Rút vài mẫu cho mỗi câu hỏi là một cách bảo hiểm rẻ trước nhiễu do giải mã, nhưng không thể làm một benchmark 164 câu chính xác ngang một benchmark 14,000 câu.
+Trong ví dụ, tổng này là $$0.09 + 0.15/m$$. Lấy trung bình trên $$n$$ câu hỏi độc lập sẽ chia cả hai số hạng cho $$n$$, và căn bậc hai cho ra bảng trên. Lấy thêm mẫu cho mỗi câu hỏi chỉ làm nhỏ số hạng thứ hai. Vì vậy rút vài mẫu cho mỗi câu hỏi là một cách bảo hiểm rẻ trước nhiễu do giải mã, nhưng không thể làm một benchmark 164 câu chính xác ngang một benchmark 14,000 câu.
 
 ### So sánh hai mô hình trên cùng câu hỏi {#comparing-two-models-on-the-same-questions}
 
-Cả hai mô hình trả lời cùng một bộ câu hỏi, và độ khó giữa các câu hỏi chênh lệch rất nhiều, nên lỗi của chúng tương quan với nhau. Khi so sánh, nên dùng hiệu theo từng câu hỏi $$D_i = X_i^{B} - X_i^{A} \in \{-1, 0, 1\}$$ thay vì hai khoảng tin cậy riêng rẽ. Phương sai của một hiệu là $$\mathrm{Var}(X^B) + \mathrm{Var}(X^A) - 2\,\mathrm{Cov}(X^A, X^B)$$, và hiệp phương sai dương giữa hai mô hình làm nó nhỏ hơn tổng khi không ghép cặp.
+Có những câu hỏi khó với mọi mô hình. Nếu một benchmark tình cờ chứa nhiều câu như vậy, điểm của cả hai mô hình cùng giảm, còn khoảng cách giữa chúng hầu như không đổi. Hai khoảng tin cậy riêng rẽ bỏ qua điều này và làm khoảng cách trông kém chắc chắn hơn thực tế. Vì vậy hãy so sánh hai mô hình theo từng câu hỏi.
 
-**Tính tay.** Trên 500 câu hỏi, mô hình A đạt 70% và mô hình B đạt 75%. Có 45 câu B đúng mà A sai, 20 câu A đúng mà B sai, và hai mô hình cho cùng kết quả ở 435 câu còn lại. Hiệu trung bình là $$\bar D = (45 - 20)/500 = 0.05$$. Vì $$D_i^2 = 1$$ đúng ở 65 câu bất đồng,
+**Tính tay.** Trên 500 câu hỏi, mô hình A đạt 70% và mô hình B đạt 75%. Có 45 câu B đúng mà A sai, 20 câu A đúng mà B sai, và hai mô hình cho cùng kết quả ở 435 câu còn lại.
+
+Gán cho mỗi câu hỏi một hiệu $$D_i = X_i^{B} - X_i^{A}$$: bằng $$1$$ nếu chỉ B đúng, $$-1$$ nếu chỉ A đúng, $$0$$ nếu hai mô hình cho cùng kết quả. Hiệu trung bình là $$\bar D = (45 - 20)/500 = 0.05$$. Vì $$D_i^2 = 1$$ đúng ở 65 câu bất đồng,
 
 $$
 \mathrm{Var}(D) = \overline{D^2} - \bar D^2 = \frac{65}{500} - 0.05^2 = 0.1275 ,
@@ -365,7 +395,11 @@ $$
 \mathrm{SE}(\bar D) = \sqrt{0.1275 / 500} = 0.016 ,
 $$
 
-nên $$z = 0.05 / 0.016 = 3.1$$ và khoảng tin cậy 95% cho mức cải thiện là từ 1.9 đến 8.1 điểm: một cải thiện thật. Nếu coi đây là hai mẫu độc lập, sai số chuẩn sẽ là $$\sqrt{0.7 \cdot 0.3/500 + 0.75 \cdot 0.25/500} = 0.028$$, cho $$z = 1.8$$ và một khoảng tin cậy chứa cả số 0. Chỉ 65 câu mà hai mô hình bất đồng mới mang thông tin về việc mô hình nào tốt hơn; đây chính là kiểm định McNemar, và bài [[Experiments and Statistics]] trình bày chung về kiểm định ghép cặp, seed và so sánh bội.
+nên $$z = 0.05 / 0.016 = 3.1$$ và khoảng tin cậy 95% cho mức cải thiện là từ 1.9 đến 8.1 điểm: một cải thiện thật.
+
+Nếu coi đây là hai mẫu độc lập, sai số chuẩn sẽ là $$\sqrt{0.7 \cdot 0.3/500 + 0.75 \cdot 0.25/500} = 0.028$$, cho $$z = 1.8$$ và một khoảng tin cậy chứa cả số 0.
+
+**Vì sao ghép cặp có lợi.** Phương sai của một hiệu là $$\mathrm{Var}(X^B) + \mathrm{Var}(X^A) - 2\,\mathrm{Cov}(X^A, X^B)$$. Các mô hình thường sai ở cùng những câu hỏi, nên hiệp phương sai dương, và trừ nó đi làm phương sai nhỏ lại. Chỉ 65 câu mà hai mô hình bất đồng mới mang thông tin về việc mô hình nào tốt hơn; đây chính là kiểm định McNemar, và bài [[Experiments and Statistics]] trình bày chung về kiểm định ghép cặp, seed và so sánh bội.
 
 ## Contamination: câu hỏi test lọt vào dữ liệu huấn luyện {#contamination}
 

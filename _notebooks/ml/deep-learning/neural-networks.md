@@ -34,7 +34,14 @@ Deeper networks repeat the pattern $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} +
 
 ## Solving XOR with one hidden layer
 
-**XOR cannot be done by a linear model.** Suppose a linear score $$s = w_1 x_1 + w_2 x_2 + b$$ separated XOR at threshold $$\tfrac12$$: we need $$s(1,0) > \tfrac12$$ and $$s(0,1) > \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b > 1$$; and $$s(0,0) < \tfrac12$$ and $$s(1,1) < \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b < 1$$. Contradiction.
+The XOR of two bits is 1 when exactly one of them is 1, and 0 otherwise. So the output must be 1 for the inputs (0, 1) and (1, 0), and 0 for (0, 0) and (1, 1).
+
+**XOR cannot be done by a linear model.** Suppose a linear score $$s = w_1 x_1 + w_2 x_2 + b$$ could do it, answering 1 whenever $$s > \tfrac12$$.
+
+1. The two inputs with XOR = 1 need $$w_1 + b > \tfrac12$$ and $$w_2 + b > \tfrac12$$. Adding the two gives $$w_1 + w_2 + 2b > 1$$.
+2. The two inputs with XOR = 0 need $$b < \tfrac12$$ and $$w_1 + w_2 + b < \tfrac12$$. Adding the two gives $$w_1 + w_2 + 2b < 1$$.
+
+The same number would have to be above 1 and below 1, so no such weights exist.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 244" width="520" role="img" aria-label="A two-layer network with two inputs, two ReLU hidden units and one output, weights written on the edges, which computes XOR">
@@ -95,7 +102,16 @@ Figure 2 builds such a function step by step for a scalar input and three hidden
 
 The *universal approximation theorem* says that one hidden layer with enough neurons can approximate any continuous function on a closed, bounded region as closely as you like. The theorem says nothing about how many neurons are needed or whether SGD will find the weights.
 
-Depth matters because composition *multiplies* pieces while width only *adds* them. For a scalar input, a single hidden layer of $$m$$ ReLUs has at most $$m$$ kinks, so at most $$m + 1$$ linear pieces. Now take the "tent" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, which rises from 0 to 1 on $$[0, \tfrac12]$$ and falls back on $$[\tfrac12, 1]$$. It maps $$[0, 1]$$ onto itself twice, so feeding its output into another copy of $$g$$ doubles the number of teeth:
+Depth matters because composition *multiplies* pieces while width only *adds* them.
+
+**Width adds.** For a scalar input, each ReLU contributes one kink. A single hidden layer of $$m$$ ReLUs therefore has at most $$m$$ kinks, so at most $$m + 1$$ linear pieces.
+
+**Depth multiplies.** Take the "tent" $$g(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x - \tfrac12)$$, made of two ReLUs. It rises from 0 to 1 on $$[0, \tfrac12]$$ and falls back to 0 on $$[\tfrac12, 1]$$. Now feed its output into a second copy of $$g$$:
+
+- While $$x$$ goes from 0 to $$\tfrac12$$, the first tent's output goes from 0 to 1, so the second copy draws one whole tent.
+- While $$x$$ goes from $$\tfrac12$$ to 1, the first tent's output goes from 1 back to 0, so the second copy draws another whole tent.
+
+For example, $$x = \tfrac14$$ and $$x = \tfrac34$$ both give $$g(x) = \tfrac12$$, and then $$g(\tfrac12) = 1$$: two peaks instead of one. Every further copy doubles the number of peaks again:
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 190" width="560" role="img" aria-label="The tent map g and its compositions g of g and g of g of g on the interval 0 to 1, with 2, 4 and 8 linear pieces">
@@ -128,20 +144,26 @@ The counting argument extends to general networks. Figure 4 plots how many linea
 
 ## Weight initialization
 
-Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. With $$n$$ inputs per unit, random weights of variance $$\sigma^2$$ and ReLU, each layer multiplies the variance of its signal $$z^{(\ell)}$$ by a fixed factor (derived in [[Initialization and Normalization]]):
+Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. Each layer multiplies the size of the signal by some factor, and the factors multiply together. Over 50 layers, a factor of 0.9 per layer leaves only 0.5% of the signal, and a factor of 1.1 makes it 117 times larger. To keep the signal steady, the factor should be 1.
+
+The factor depends on the number of inputs per unit, $$n$$, and on the variance $$\sigma^2$$ of the random weights. With ReLU, each layer multiplies the variance of its signal $$z^{(\ell)}$$ (its typical squared size) as follows, derived in [[Initialization and Normalization]]:
 
 $$
 \mathrm{Var}\big(z^{(\ell)}\big) = \frac{n \sigma^2}{2} \, \mathrm{Var}\big(z^{(\ell-1)}\big) .
 $$
 
-After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$: a geometric progression, so anything other than 1 explodes or vanishes. With width $$n = 512$$ and 50 layers (checked by simulation):
+After $$L$$ layers the factor is $$(n\sigma^2/2)^L$$, so anything other than 1 explodes or vanishes. With width $$n = 512$$ and 50 layers (checked by simulation):
 
 - $$\sigma^2 = 1/n$$: factor ½ per layer; the signal's mean square falls to about $$10^{-15}$$.
 - $$\sigma = 0.01$$ ("small random numbers"): factor 0.026 per layer; the output is numerically zero.
 - $$\sigma = 1$$: factor 256 per layer; the values overflow float32.
 - $$\sigma^2 = 2/n$$: factor exactly 1; the mean square stays near its starting value at every depth.
 
-The last choice is **He (Kaiming) initialization**, the standard choice for ReLU networks. The same argument run backwards (the gradient passes through $$W^\top$$, a sum over the $$n_{\text{out}}$$ outputs) gives the condition $$n_{\text{out}} \sigma^2 / 2 = 1$$ for gradients. *Glorot (Xavier)* initialization, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, is the same reasoning for tanh-like activations (no factor ½), compromising between the forward and backward conditions. Good initialization only fixes the start of training. [[Initialization and Normalization|Normalization layers]] keep activations well-scaled throughout, [[Residual Connections|residual connections]] give the gradient a direct path back, and [[Backpropagation]] shows the same geometric effect on gradients.
+The last choice is **He (Kaiming) initialization**, the standard choice for ReLU networks.
+
+**The same problem in the other direction.** To train the network, gradients travel from the output back to the first layer, and they are multiplied by a factor at every layer too ([[Backpropagation]] shows how). Going backwards, the number of outputs $$n_{\text{out}}$$ takes the place of the number of inputs, so gradients need $$n_{\text{out}} \sigma^2 / 2 = 1$$. *Glorot (Xavier)* initialization, $$\sigma^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, is a compromise between the forward and the backward condition for tanh-like activations, which have no factor ½.
+
+Good initialization only fixes the start of training. Two later notes add the rest: [[Initialization and Normalization|normalization layers]] keep activations well-scaled throughout, and [[Residual Connections|residual connections]] give the gradient a direct path back.
 
 ## Training it, and how big it gets
 

@@ -147,7 +147,11 @@ python train.py 2>&1 | tee -a train.log     # append instead of overwrite
 
 ### Why the log is empty
 
-You start `python train.py > train.log` and `tail -f train.log` shows nothing for minutes, or for hours. The program is fine. When stdout is a terminal, Python flushes after every line; when it is a file or a pipe, Python collects output in a buffer and writes it in chunks, which is faster but delays what you see. On a local disk the buffer holds about 8 KiB up to Python 3.13 and 128 KiB since 3.14; on a network file system (NFS) it can be 1 MiB in every version. With 3.14 on a local disk, a log like the one above stays empty for its first 2,000 lines or so, which is 18 hours of training. Fix it with any of:
+You start `python train.py > train.log`, and `tail -f train.log`, which prints new lines of a file as they arrive, shows nothing for minutes, or for hours. The program is fine. Its output is waiting in a **buffer**, a piece of memory that collects text before it is written out.
+
+When stdout is a terminal, Python empties (flushes) the buffer after every line. When stdout is a file or a pipe, Python waits until the buffer is full and then writes everything at once. This is faster, but it delays what you see.
+
+The delay depends on the size of the buffer. On a local disk it holds about 8 KiB up to Python 3.13 and 128 KiB since 3.14; on a network file system (NFS) it can be 1 MiB in every version. A line of the log above has about 66 characters, so 128 KiB holds about 2,000 lines. This run prints a line every 34 seconds on average, so with Python 3.14 on a local disk the file stays empty for the first 18 hours of training. Fix it with any of:
 
 ```bash
 python -u train.py > train.log              # -u: unbuffered stdout and stderr
@@ -240,7 +244,18 @@ tr ',' '\t' < a.csv       # translate characters: commas to tabs
 
 `cut` splits on exactly one delimiter character, so runs of spaces confuse it; `awk` (below) splits on any run of whitespace and is usually the better choice for logs.
 
-The histogram idiom scales well beyond toy logs. Figure 2 runs a word count (`tr -cs 'A-Za-z' '\n' | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn`) on real text and measures how its time and memory grow with the input, next to a one-line awk program and a Python script that do the same job.
+The histogram idiom scales well beyond toy logs. This pipeline counts how often each word occurs in a text:
+
+```bash
+tr -cs 'A-Za-z' '\n' < text.txt | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn
+```
+
+1. The first `tr` replaces every run of characters that are not letters with one line break, so each word gets its own line. `-c` means "everything except these characters", and `-s` merges repeated line breaks into one.
+2. The second `tr` makes all letters lowercase, so "The" and "the" count as the same word.
+3. `sort` puts identical words next to each other, and `uniq -c` counts them.
+4. `sort -rn` puts the most frequent word first.
+
+Figure 2 runs this on real text and measures how its time and memory grow with the input, next to a one-line awk program and a Python script that do the same job.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Three panels. a: horizontal bar chart of the twelve most frequent words in tiny-shakespeare as counted by the pipeline, led by the (6,287), and, i and to; 208,503 words, 11,455 distinct. b: log-log plot of wall time against input size from 5.6 to 178 MB; the sort pipeline and Python rise together to about 14 and 12 seconds, awk to 6 seconds, and grep -c, which only reads the file, to 0.3 seconds. c: log-log plot of peak memory against input size; awk and grep stay near 3 MiB, the pipeline near 8 MiB and Python near 12 MiB at every size, while sort given a file of words (dashed) grows from about 100 MiB to 3,200 MiB." loading="lazy">
@@ -293,6 +308,13 @@ head -3 loss.txt
 300 1.8403
 ```
 
+Read the awk program from left to right:
+
+1. `$3 == "train"` selects the training lines.
+2. `split($5, s, "=")` cuts `step=100` at the `=`. The word `step` goes into `s[1]` and the number `100` into `s[2]`.
+3. `split($6, l, "=")` does the same with `loss=2.4176`, so `l[2]` is `2.4176`.
+4. `print s[2], l[2]` prints the two numbers.
+
 A two-column text file like this loads with one line of NumPy (`np.loadtxt("loss.txt")`), or plots right in the terminal with optional tools such as `gnuplot`.
 
 **Count and locate NaN losses:**
@@ -315,7 +337,11 @@ awk '$3 == "val" { split($6, a, "="); if (a[2] > best) { best = a[2]; line = $0 
 [2026-12-06 10:08:24] val epoch=3 loss=0.7031 acc=0.7521
 ```
 
-The `sort` version splits each line at `=` signs (`-t=`), so the fourth field is the accuracy, and sorts it numerically, largest first. The `awk` version keeps a running maximum. Note that the last epoch (0.7488) is not the best one: if you evaluate the final checkpoint you are not reporting the model selected on validation.
+The `sort` version splits each line at `=` signs (`-t=`), so the fourth field is the accuracy, and sorts it numerically, largest first.
+
+The `awk` version keeps the best accuracy seen so far. The variable `best` starts out empty, which counts as 0 here. Whenever a line has a larger accuracy, `best` takes that number and `line` takes the whole line (`$0`). After the last line, `END` prints the saved line.
+
+Note that the last epoch (0.7488) is not the best one: if you evaluate the final checkpoint you are not reporting the model selected on validation.
 
 **Average training loss, skipping the NaN:**
 
@@ -328,9 +354,11 @@ awk '$3 == "train" && $6 != "loss=nan" { split($6, kv, "="); s += kv[2]; n++ }
 mean train loss 1.2132 over 15 steps
 ```
 
+For each training line that is not NaN, `s += kv[2]` adds the loss to a running sum and `n++` adds 1 to a counter. At the end, `s / n` is the mean.
+
 Excluding the NaN explicitly matters: depending on the awk version, the string `nan` is read either as 0 or as NaN, and either way the mean is wrong.
 
-**Summarize many runs at once.** With one directory per run (`runs/seed0/train.log`, `runs/seed1/train.log`, ...):
+**Summarize many runs at once.** Suppose there is one directory per run (`runs/seed0/train.log`, `runs/seed1/train.log`, ...). A `for` loop runs the same commands once per file, with the file name in the variable `f` ([[Users, Permissions and Scripts]] has more on loops):
 
 ```bash
 for f in runs/*/train.log; do
@@ -367,6 +395,11 @@ jq -r 'select(.split == "val") | "\(.epoch) \(.acc)"' metrics.jsonl   # epoch an
 jq -s 'map(select(.split == "val")) | max_by(.acc)' metrics.jsonl     # -s: read all lines into one array
 jq '.' config.json                                              # pretty-print any JSON file
 ```
+
+In these filters, `.split` means the field `split` of the current record, and `select(...)` keeps a record only if the condition in the parentheses is true. The vertical bar passes the result on to the next filter, as in a shell pipe.
+
+- In the second command, each `\(...)` puts a value into the printed text.
+- In the third, `-s` first collects all records into one array. `map` then applies `select` to each of them, and `max_by(.acc)` returns the one with the highest accuracy.
 
 On the same data as the text log, the third command prints the epoch 3 record. Parsing JSON is more robust than splitting text: fields can be reordered or added without breaking your one-liners. One trap: Python's `json.dumps` writes a NaN as a bare `NaN`, which is not valid JSON and which strict parsers reject; log `null` (or a string) instead.
 

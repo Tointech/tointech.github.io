@@ -61,13 +61,25 @@ Trở lại 1,000 bệnh nhân với 10 người bị bệnh. Một mô hình đ
 
 ### Precision phụ thuộc vào độ hiếm của lớp dương {#precision-depends-on-how-rare-positives-are}
 
-Recall và FPR là các tỉ lệ tính trong một lớp thật, nên chúng không phụ thuộc vào việc lớp đó phổ biến đến đâu. Precision trộn cả hai lớp, nên nó có phụ thuộc. Theo [[Bayes' Theorem|định lý Bayes]], với tỉ lệ mẫu dương (prevalence) $$\pi = P(\text{positive})$$:
+Recall và FPR là các tỉ lệ tính trong một lớp thật, nên chúng không phụ thuộc vào việc lớp đó phổ biến đến đâu. Precision trộn cả hai lớp, nên nó có phụ thuộc.
+
+Hãy đem cùng mô hình đó tới một nhóm dân số nguy cơ cao hơn, nơi có 100 trong 1,000 người mắc bệnh thay vì 10. Recall của nó vẫn là 0.80 và FPR vẫn là 0.022:
+
+| | 10 người bệnh trong 1,000 | 100 người bệnh trong 1,000 |
+|---|---|---|
+| người bệnh bị báo động | $$0.8 \times 10 = 8$$ | $$0.8 \times 100 = 80$$ |
+| người khỏe bị báo động | $$0.022 \times 990 \approx 22$$ | $$0.022 \times 900 \approx 20$$ |
+| precision | $$8/30 = 0.267$$ | $$80/100 = 0.80$$ |
+
+Mô hình không hề thay đổi; chỉ có nhóm dân số thay đổi. Vì vậy một con số precision sẽ vô nghĩa nếu không kèm tỉ lệ mẫu dương lúc đo, gọi là **prevalence**. Một tập validation có các lớp được cân bằng nhân tạo sẽ báo cáo precision tốt hơn nhiều so với khi triển khai thật.
+
+[[Bayes' Theorem|Định lý Bayes]] cho cùng phép tính này dưới dạng công thức, với tỉ lệ mẫu dương $$\pi = P(\text{positive})$$:
 
 $$
 \text{precision} = P(\text{positive} \mid \text{flagged}) = \frac{\mathrm{TPR}\cdot \pi}{\mathrm{TPR} \cdot \pi + \mathrm{FPR} \cdot (1 - \pi)} .
 $$
 
-Với $$\mathrm{TPR} = 0.8$$ và $$\mathrm{FPR} = 0.022$$: tại $$\pi = 0.01$$, ta được $$0.008 / (0.008 + 0.022) = 0.267$$, đúng như khi đếm ở trên. Cũng bộ phân loại đó, dùng cho một nhóm dân số nguy cơ cao hơn với $$\pi = 0.1$$, có precision $$0.08 / (0.08 + 0.02) = 0.80$$. Mô hình không hề thay đổi; chỉ có nhóm dân số thay đổi. Vì vậy một con số precision sẽ vô nghĩa nếu không kèm tỉ lệ mẫu dương lúc đo, và một tập validation có các lớp được cân bằng nhân tạo sẽ báo cáo precision tốt hơn nhiều so với khi triển khai thật.
+Với $$\mathrm{TPR} = 0.8$$ và $$\mathrm{FPR} = 0.022$$, ta được $$0.008 / (0.008 + 0.022) = 0.267$$ tại $$\pi = 0.01$$ và $$0.08 / (0.08 + 0.02) = 0.80$$ tại $$\pi = 0.1$$, đúng như trong bảng.
 
 Phép tính này giả định rằng mỗi lớp trông như nhau ở cả hai nhóm dân số và chỉ có tỉ lệ pha trộn là thay đổi (đây là *label shift*, xem [[Distribution Shift]]). Nếu nhóm mới còn có những ca dương khó hơn hoặc những ca âm khác hẳn, TPR và FPR cũng thay đổi và phải được đo lại.
 
@@ -196,13 +208,34 @@ Vậy AUC chỉ đo chất lượng **xếp hạng**. Mọi phép biến đổi 
 
 Đường cong ROC không nhạy với sự cân bằng giữa các lớp, vì TPR và FPR đều được tính riêng trong từng lớp. Đó là một điểm mạnh khi so sánh mô hình giữa các tập dữ liệu, nhưng khi lớp dương hiếm, biểu đồ có thể che mất việc có bao nhiêu báo động là giả. Với 990 ca âm, FPR bằng 0.022 trông có vẻ nhỏ trên biểu đồ ROC, vậy mà 22 báo động giả đó nhiều gần gấp ba lần 8 ca bắt đúng. **Đường cong precision-recall** (precision theo recall khi quét $$t$$) cho thấy điều này trực tiếp, vì precision phụ thuộc vào tỉ lệ mẫu dương. Diện tích dưới đường cong này, **average precision** (AP), là con số tóm tắt chuẩn trong truy xuất thông tin (information retrieval) và object detection. Một bộ chấm điểm ngẫu nhiên có AP bằng tỉ lệ mẫu dương $$\pi$$, không phải 0.5, nên phải đọc giá trị AP so với mức nền đó.
 
-**ROC AUC hay AP?** Cả hai đều chấm cùng một thứ tự xếp hạng. Trên cùng một tập test, nếu đường cong của một mô hình nằm phía trên đường cong của mô hình kia ở mọi nơi trong không gian ROC, thì trong không gian precision-recall cũng vậy, và ngược lại (Davis và Goadrich, 2006). Khi hai đường cong cắt nhau, hai con số có thể cho kết luận khác nhau, vì chúng đặt trọng số cho các sai lầm theo những cách khác nhau. Lấy mười ví dụ, trong đó có hai ca dương. Mô hình A xếp hai ca dương ở vị trí thứ 1 và thứ 6, mô hình B xếp chúng ở vị trí thứ 3 và thứ 4. Mỗi mô hình thắng 12 trong 16 cặp dương–âm, nên cả hai đều có AUC $$0.75$$. AP là trung bình của precision tại từng ca dương: $$(1/1 + 2/6)/2 = 0.67$$ với A và $$(1/3 + 2/4)/2 = 0.42$$ với B. AUC tính mọi cặp bị xếp sai như nhau, còn AP thường phạt một sai lầm càng nặng khi nó càng gần đầu danh sách (McDermott et al., 2024). Vì vậy, chỉ riêng việc lớp dương hiếm chưa phải là lý do để chọn AP; điều quyết định là điểm số được dùng vào việc gì. Nếu chỉ phần đầu danh sách được xử lý, như trong tìm kiếm, hãy báo cáo AP. Nếu toàn bộ thứ hạng đều quan trọng, hoặc các tập test có tỉ lệ mẫu dương khác nhau, hãy báo cáo AUC.
+**ROC AUC hay AP?** Cả hai đều chấm cùng một thứ tự xếp hạng. Trên cùng một tập test, nếu đường cong của một mô hình nằm phía trên đường cong của mô hình kia ở mọi nơi trong không gian ROC, thì trong không gian precision-recall cũng vậy, và ngược lại (Davis và Goadrich, 2006). Khi hai đường cong cắt nhau, hai con số có thể cho kết luận khác nhau, vì chúng đặt trọng số cho các sai lầm theo những cách khác nhau.
+
+Lấy mười ví dụ, trong đó có hai ca dương, nên có $$2 \times 8 = 16$$ cặp dương–âm. Hai mô hình xếp hạng các ví dụ từ điểm cao nhất đến thấp nhất. AP là trung bình của precision tại từng ca dương:
+
+| Mô hình | Thứ hạng của các ca dương | Số cặp thắng | AUC | AP |
+|---|---|---|---|---|
+| A | thứ 1 và thứ 6 | 12 trong 16 | $$0.75$$ | $$(1/1 + 2/6)/2 = 0.67$$ |
+| B | thứ 3 và thứ 4 | 12 trong 16 | $$0.75$$ | $$(1/3 + 2/4)/2 = 0.42$$ |
+
+AUC tính mọi cặp bị xếp sai như nhau, nên hai mô hình hòa. AP thường phạt một sai lầm càng nặng khi nó càng gần đầu danh sách (McDermott et al., 2024), nên nó chọn A, mô hình có một ca dương ở vị trí đầu tiên.
+
+Vì vậy, chỉ riêng việc lớp dương hiếm chưa phải là lý do để chọn AP; điều quyết định là điểm số được dùng vào việc gì:
+
+- Nếu chỉ phần đầu danh sách được xử lý, như trong tìm kiếm, hãy báo cáo AP.
+- Nếu toàn bộ thứ hạng đều quan trọng, hoặc các tập test có tỉ lệ mẫu dương khác nhau, hãy báo cáo AUC.
 
 ## Xác suất có đúng không? Hiệu chuẩn (calibration) {#are-the-probabilities-right-calibration}
 
 Một mô hình được **hiệu chuẩn tốt (well calibrated)** nếu trong tất cả các ca nó dự đoán xác suất 0.8, có khoảng 80% là dương. Hiệu chuẩn quan trọng mỗi khi chính xác suất được dùng đến: quyết định điều trị cho ai, kết hợp các mô hình, hay từ chối trả lời khi không chắc chắn. AUC không nhìn thấy điều này, vì nó chỉ dùng thứ hạng.
 
-Để kiểm tra, hãy chia các dự đoán vào các khoảng (bin) theo xác suất dự đoán (0 đến 0.1, 0.1 đến 0.2, ...), và trong mỗi khoảng, so sánh xác suất dự đoán trung bình với tỉ lệ ca dương quan sát được. Vẽ đại lượng này theo đại lượng kia ta được **biểu đồ độ tin cậy (reliability diagram)**; một mô hình hiệu chuẩn tốt nằm trên đường chéo. **Sai số hiệu chuẩn kỳ vọng (expected calibration error, ECE)** tóm tắt biểu đồ này thành khoảng chênh trung bình, có trọng số theo kích thước từng khoảng,
+Để kiểm tra, hãy chia các dự đoán vào các khoảng (bin) theo xác suất dự đoán (0 đến 0.1, 0.1 đến 0.2, ...), và trong mỗi khoảng, so sánh xác suất dự đoán trung bình với tỉ lệ ca dương quan sát được. Vẽ đại lượng này theo đại lượng kia ta được **biểu đồ độ tin cậy (reliability diagram)**; một mô hình hiệu chuẩn tốt nằm trên đường chéo.
+
+**Sai số hiệu chuẩn kỳ vọng (expected calibration error, ECE)** tóm tắt biểu đồ này thành một con số: khoảng chênh trung bình, có trọng số theo kích thước từng khoảng. Giả sử 100 dự đoán rơi vào hai khoảng:
+
+- 60 dự đoán có trung bình 0.9, và 80% trong số đó là dương: chênh 0.1.
+- 40 dự đoán có trung bình 0.3, và 35% trong số đó là dương: chênh 0.05.
+
+ECE là $$0.6 \times 0.1 + 0.4 \times 0.05 = 0.08$$. Tổng quát,
 
 $$
 \mathrm{ECE} = \sum_{b} \frac{n_b}{N} \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert ,

@@ -37,7 +37,7 @@ In terms of [[Overfitting and Generalization|bias and variance]], a penalty lowe
 
 ## Ridge regression in closed form
 
-For [[Linear Regression]] with design matrix $$X \in \mathbb{R}^{n \times d}$$ and targets $$y \in \mathbb{R}^n$$, the ridge objective is
+Take [[Linear Regression]], which predicts each target as a weighted sum of the features. Put the features of the $$n$$ examples in the rows of a matrix $$X \in \mathbb{R}^{n \times d}$$ (the design matrix) and the targets in $$y \in \mathbb{R}^n$$. The predictions are then $$Xw$$, and the ridge objective is
 
 $$
 J(w) = \lVert y - Xw \rVert_2^2 + \lambda \lVert w \rVert_2^2 .
@@ -61,7 +61,17 @@ Compare ordinary least squares, $$(X^\top X)^{-1} X^\top y$$. The only change is
 
 ### What ridge does, direction by direction
 
-Write the eigendecomposition $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): orthonormal directions $$u_j$$ in weight space, with $$s_j \ge 0$$ measuring how much the data vary along $$u_j$$. The matrix $$X^\top X + \lambda I$$ has the same eigenvectors and eigenvalues $$s_j + \lambda$$, so
+Ridge does not shrink every direction in weight space by the same amount. Call $$s$$ how much the data vary along a direction. Ridge multiplies the least-squares coefficient in that direction by $$s/(s + \lambda)$$. With $$\lambda = 1$$:
+
+| $$s$$ | Factor $$s/(s + 1)$$ | Effect |
+|---|---|---|
+| 100 | 0.99 | almost untouched |
+| 1 | 0.5 | halved |
+| 0.01 | 0.0099 | almost zero |
+
+So ridge shrinks most where the data vary least. That is where the least-squares estimate is unreliable: it divides by $$s$$, and dividing by a tiny $$s$$ blows up the noise.
+
+**Where the factor comes from.** Write the eigendecomposition $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): orthonormal directions $$u_j$$ in weight space, with $$s_j \ge 0$$ measuring how much the data vary along $$u_j$$. The matrix $$X^\top X + \lambda I$$ has the same eigenvectors and eigenvalues $$s_j + \lambda$$, so
 
 $$
 \hat w_{\text{ridge}} = \sum_j \frac{u_j^\top X^\top y}{s_j + \lambda}\, u_j, \qquad \hat w_{\text{OLS}} = \sum_j \frac{u_j^\top X^\top y}{s_j}\, u_j .
@@ -73,7 +83,7 @@ $$
 \frac{s_j}{s_j + \lambda} .
 $$
 
-Directions where the data vary a lot ($$s_j \gg \lambda$$) are almost untouched. Directions where the data barely vary ($$s_j \ll \lambda$$) are shrunk almost to zero. Those are exactly the directions where the least-squares estimate is unreliable: dividing by a tiny $$s_j$$ blows up the noise. Ridge is a soft version of "keep only the top principal components" ([[Principal Component Analysis]]).
+Directions with $$s_j \gg \lambda$$ are almost untouched, and directions with $$s_j \ll \lambda$$ are shrunk almost to zero. Ridge is a soft version of "keep only the top principal components", the directions along which the data vary the most ([[Principal Component Analysis]]).
 
 ### Two nearly identical features, by hand
 
@@ -107,19 +117,36 @@ With a **Laplace prior** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, the lo
 
 ## Why L1 gives exactly zero weights
 
-**The one-dimensional case shows the mechanism.** Minimize a squared distance to some value $$z$$ plus a penalty. With L2:
+**The one-dimensional case shows the mechanism.** Suppose the loss alone would give a weight the value $$z$$. Model the loss as a squared distance to $$z$$ and add a penalty that pulls the weight toward 0. With $$\lambda = 1$$ the best weights are:
+
+| $$z$$ | Weight with L2 | Weight with L1 |
+|---|---|---|
+| 3 | 1.5 | 2 |
+| 0.6 | 0.3 | 0 |
+
+L2 divides $$z$$ by 2. L1 subtracts 1 and stops at 0.
+
+**L2.** Set the derivative to zero:
 
 $$
 \min_w \tfrac12 (w - z)^2 + \tfrac{\lambda}{2} w^2 \quad\Rightarrow\quad w - z + \lambda w = 0 \quad\Rightarrow\quad w = \frac{z}{1 + \lambda}.
 $$
 
-The weight shrinks by a constant factor but is never exactly zero unless $$z$$ is. With L1, for $$w > 0$$ the derivative of $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$ is $$w - z + \lambda$$, zero at $$w = z - \lambda$$; this is valid only if $$z > \lambda$$. Symmetrically for $$w < 0$$. Otherwise the minimum sits at the kink $$w = 0$$. Together, the **soft-thresholding** rule:
+The weight shrinks by a constant factor but is never exactly zero unless $$z$$ is.
+
+**L1.** Minimize $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$. The penalty has a kink at 0, so there are three cases:
+
+1. For $$w > 0$$ the derivative is $$w - z + \lambda$$, which is zero at $$w = z - \lambda$$. This is positive only if $$z > \lambda$$.
+2. For $$w < 0$$, by symmetry, $$w = z + \lambda$$. This is negative only if $$z < -\lambda$$.
+3. Otherwise, when $$\lvert z \rvert \le \lambda$$, the minimum sits at the kink, $$w = 0$$.
+
+Together they give the **soft-thresholding** rule:
 
 $$
 w = \operatorname{sign}(z)\, \max(\lvert z \rvert - \lambda, 0).
 $$
 
-With $$\lambda = 1$$: $$z = 3$$ gives $$w = 2$$ under L1 and $$w = 1.5$$ under L2; $$z = 0.6$$ gives $$w = 0$$ under L1 and $$w = 0.3$$ under L2. L1 subtracts a constant and clips at zero; L2 divides. The reason is in the penalty's slope: the L2 penalty's pull, $$\lambda w$$, fades as $$w$$ approaches zero, while the L1 pull stays $$\lambda$$ all the way down, enough to hold a weak weight at exactly zero.
+The reason for the difference is in the penalty's slope: the L2 penalty's pull, $$\lambda w$$, fades as $$w$$ approaches zero, while the L1 pull stays $$\lambda$$ all the way down, enough to hold a weak weight at exactly zero.
 
 **The geometry shows it in several dimensions.** Penalized minimization is equivalent to minimizing the loss inside a ball $$\Omega(w) \le t$$ (each $$\lambda$$ corresponds to some radius $$t$$, by [[Lagrange Multipliers]]). The solution is where the smallest loss contour first touches the ball.
 
@@ -171,13 +198,15 @@ Two practical points. Standardize the features first: the penalty treats all wei
 
 In deep learning, much of the regularization is implicit: it comes from how you train rather than a term in the loss.
 
-**Weight decay.** One gradient step on $$\hat{R}(w) + \frac{\lambda}{2} \lVert w \rVert^2$$ with learning rate $$\eta$$ is
+**Weight decay.** Training moves the weights in small steps against the gradient, and the learning rate $$\eta$$ sets the size of a step ([[Gradient Descent]]). One such step on $$\hat{R}(w) + \frac{\lambda}{2} \lVert w \rVert^2$$ is
 
 $$
 w \leftarrow w - \eta \big(\nabla \hat{R}(w) + \lambda w\big) = (1 - \eta\lambda)\, w - \eta \nabla \hat{R}(w),
 $$
 
-so every step first shrinks ("decays") the weights by a factor $$1 - \eta\lambda$$. For plain SGD, L2 penalty and weight decay are the same thing. For adaptive optimizers such as [[Momentum and Adam|Adam]] they are not: an L2 term in the loss is divided by Adam's per-parameter scale, so weights with large gradients get much less decay than intended. **AdamW** decouples the two and applies the decay $$-\eta \lambda w$$ directly, outside the adaptive update. AdamW, often with a weight decay around 0.1, is a common default for training [[Transformer|Transformers]], including large language models.
+so every step first shrinks ("decays") the weights by a factor $$1 - \eta\lambda$$. For plain gradient steps (SGD), L2 penalty and weight decay are the same thing.
+
+For adaptive optimizers such as [[Momentum and Adam|Adam]] they are not. Adam divides each weight's step by the typical size of that weight's past gradients. An L2 term in the loss is divided by this scale too, so weights with large gradients get much less decay than intended. **AdamW** decouples the two and applies the decay $$-\eta \lambda w$$ directly, outside the adaptive update. AdamW, often with a weight decay around 0.1, is a common default for training [[Transformer|Transformers]], including large language models.
 
 **Early stopping.** Train while watching the validation loss and keep the checkpoint where it was lowest. Starting from small weights, gradient descent fits the directions where the data barely vary (small $$s_j$$) last, so stopping early leaves them near zero, like ridge. For a quadratic loss the two are approximately equivalent, with $$\lambda$$ roughly $$1/(\eta t)$$ after $$t$$ steps (Deep Learning book, section 7.8). The number of epochs is a hyperparameter like any other.
 
@@ -189,7 +218,7 @@ so every step first shrinks ("decays") the weights by a factor $$1 - \eta\lambda
 
 ### The rule
 
-During training, each unit's activation $$a_i$$ is multiplied by an independent random mask $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: with probability $$p$$ (the **dropout rate**) the unit outputs zero for this example, otherwise it passes through. A fresh mask is drawn for every example and every step. At test time all units are used.
+A neural network is built from many small **units**. Each one computes a number, its **activation**, and passes it on to the next layer ([[Neural Networks]]). During training, each unit's activation $$a_i$$ is multiplied by an independent random mask $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: with probability $$p$$ (the **dropout rate**) the unit outputs zero for this example, otherwise it passes through. A fresh mask is drawn for every example and every step. At test time all units are used.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 230" width="560" role="img" aria-label="The same network with two different random dropout masks: crossed-out units and their connections are removed">

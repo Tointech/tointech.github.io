@@ -95,7 +95,7 @@ Luận điểm có nhiều mức mạnh yếu, và mỗi mức cần một loạ
 - **"Có một trường hợp mà..."** cần một ví dụ không thể nghi ngờ.
 - **"X thường cải thiện Y"** cần nhiều tập dữ liệu hoặc nhiều thiết lập, và phải nói rõ chúng được chọn thế nào.
 - **"X tốt hơn Z"** cần Z được tinh chỉnh kỹ ngang X, kèm khoảng tin cậy hoặc kiểm định theo cặp ([[Experiments and Statistics]]).
-- **"X có tác dụng nhờ M"** cần can thiệp vào M: thay đổi M và cho thấy tác dụng cũng thay đổi. Bỏ một thành phần đi chỉ cho biết nó *có* quan trọng, không cho biết *vì sao*.
+- **"X có tác dụng nhờ M"** cần can thiệp vào M: thay đổi M và cho thấy tác dụng cũng thay đổi. Trong ví dụ, M là nhiễu của optimizer. Nhóm nghiên cứu hạ learning rate cuối xuống gần 0, khiến còn rất ít nhiễu để triệt tiêu, và mức cải thiện giảm từ 4.5% xuống 1.1%. Bỏ một thành phần đi chỉ cho biết nó *có* quan trọng, không cho biết *vì sao*.
 
 Mức cuối cùng dễ bị vi phạm nhất. Lipton và Steinhardt (2018) xếp việc trình bày phỏng đoán như lời giải thích vào các lỗi phổ biến của bài báo học máy. Sửa lỗi này không tốn gì: cứ giữ phỏng đoán, nhưng gọi đúng tên nó. "Chúng tôi ngờ rằng..." là trung thực; "Đó là vì..." cần một thí nghiệm.
 
@@ -199,7 +199,15 @@ Dàn ý sửa trong vài phút, tám trang đã viết thì không. Vì vậy h�
 
 Ở một hội nghị học máy lớn, thường có ba người phản biện (reviewer) viết nhận xét và cho điểm. Sau đó một **area chair** đọc các nhận xét, điều hành thảo luận và đề xuất quyết định. Ở NeurIPS, người phản biện đánh giá chất lượng (các luận điểm có được bảo vệ không?), độ rõ ràng, ý nghĩa và tính mới. NeurIPS 2026 nhận đăng 25.7% trong 30,709 bài nộp vào main track.
 
-Quyết định đó đáng tin đến mức nào? Năm 2021, NeurIPS gửi 882 bài nộp cho hai hội đồng độc lập. Họ bất đồng ở 203 bài, tức 23.0% (Hình 4). Cả hai cộng lại nhận 401 lượt trong $$2 \times 882 = 1764$$ quyết định, tức tỉ lệ $$p = 0.227$$. Hai hội đồng nhận bài ngẫu nhiên theo tỉ lệ đó sẽ bất đồng ở $$2p(1-p) = 35.1\%$$ số bài, nên phản biện tốt hơn bốc thăm, nhưng không hơn nhiều. Và trong số bài mà một hội đồng nhận, $$203/401 = 50.6\%$$ bị hội đồng kia loại.
+Quyết định đó đáng tin đến mức nào? Năm 2021, NeurIPS gửi 882 bài nộp cho hai hội đồng độc lập. Họ bất đồng ở 203 bài, tức 23.0% (Hình 4).
+
+Để biết con số đó là lớn hay nhỏ, hãy so với hai hội đồng nhận bài ngẫu nhiên theo cùng tỉ lệ:
+
+1. Hai hội đồng thật cộng lại nhận 401 lượt trong $$2 \times 882 = 1764$$ quyết định, tức tỉ lệ $$p = 401/1764 = 0.227$$.
+2. Hai hội đồng ngẫu nhiên bất đồng khi hội đồng đầu nhận còn hội đồng sau loại, với xác suất $$p(1-p) = 0.227 \times 0.773 = 0.176$$, hoặc ngược lại, với xác suất bằng như vậy.
+3. Vậy họ sẽ bất đồng ở $$2p(1-p) = 35.1\%$$ số bài.
+
+Phản biện tốt hơn bốc thăm, 23.0% so với 35.1%, nhưng không hơn nhiều. Nhiễu dễ thấy hơn ở các bài được nhận: trong số bài mà một hội đồng nhận, $$203/401 = 50.6\%$$ bị hội đồng kia loại.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 208" width="640" role="img" aria-label="Hai thanh xếp chồng cho 882 bài nộp. Hai hội đồng NeurIPS 2021: 99 bài cả hai nhận, 203 bài một bên nhận, 580 bài không bên nào nhận. Quyết định ngẫu nhiên: 46 cả hai, 310 một bên, 527 không bên nào">

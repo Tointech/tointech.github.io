@@ -1,7 +1,7 @@
 ---
 title: Markov Decision Processes
 subtitle: "Quá trình quyết định Markov"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [reinforcement-learning]
 aliases: [MDP]
@@ -121,7 +121,17 @@ $$
 
 ## Phương trình Bellman {#the-bellman-equation}
 
-Giá trị bây giờ = phần thưởng tức thời + giá trị đã chiết khấu của nơi bạn tới. Dưới đây là chứng minh, mỗi dòng một bước. Bắt đầu từ định nghĩa và dùng công thức truy hồi của return:
+Giá trị bây giờ = phần thưởng tức thời + giá trị đã chiết khấu của nơi bạn tới.
+
+Lấy trạng thái B của Hình 1 với hành động *stay* và $$\gamma = 0.9$$. Phần thưởng là 2. Sau đó agent lại ở B với xác suất 0.9 và ở A với xác suất 0.1. Giả sử ta đã biết B đáng giá khoảng 17 và A khoảng 14. Khi đó giá trị của B phải là
+
+$$
+2 + 0.9 \cdot (0.9 \cdot 17 + 0.1 \cdot 14) = 2 + 0.9 \cdot 16.7 = 17.03 ,
+$$
+
+khớp với con số 17 mà ta giả sử. Giá trị của các trạng thái lân cận phải ăn khớp với nhau như vậy ở mọi trạng thái, và yêu cầu đó chính là phương trình Bellman.
+
+Dưới đây là chứng minh, mỗi dòng một bước. Bắt đầu từ định nghĩa và dùng công thức truy hồi của return:
 
 $$
 V^\pi(s) = \mathbb{E}_\pi \big[ r_{t+1} + \gamma G_{t+1} \mid s_t = s \big] .
@@ -139,13 +149,21 @@ $$
 V^\pi(s) = \sum_a \pi(a \mid s) \Big[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^\pi(s') \Big] .
 $$
 
-Đây là **phương trình kỳ vọng Bellman (Bellman expectation equation)**. Mỗi trạng thái cho một phương trình tuyến tính. Với $$n = \lvert \mathcal{S} \rvert$$ trạng thái, gom các giá trị vào một vector $$V^\pi \in \mathbb{R}^n$$, các phần thưởng đã lấy trung bình theo policy vào $$R^\pi$$, và các xác suất chuyển đã lấy trung bình theo policy vào ma trận $$P^\pi$$ với $$P^\pi_{ss'} = \sum_a \pi(a \mid s) P(s' \mid s, a)$$:
+Đây là **phương trình kỳ vọng Bellman (Bellman expectation equation)**. Mỗi trạng thái cho một phương trình tuyến tính, nên với $$n = \lvert \mathcal{S} \rvert$$ trạng thái ta có $$n$$ phương trình cho $$n$$ giá trị chưa biết, và giải được chúng. Mục tiếp theo làm việc này bằng tay cho hai trạng thái.
+
+Với nhiều trạng thái, viết bằng ma trận thì gọn hơn. Ta gom:
+
+- các giá trị vào một vector $$V^\pi \in \mathbb{R}^n$$;
+- các phần thưởng đã lấy trung bình theo policy vào một vector $$R^\pi$$;
+- các xác suất chuyển đã lấy trung bình theo policy vào một ma trận $$P^\pi$$, với $$P^\pi_{ss'} = \sum_a \pi(a \mid s) P(s' \mid s, a)$$.
+
+Khi đó
 
 $$
 V^\pi = R^\pi + \gamma P^\pi V^\pi \quad\Longrightarrow\quad (I - \gamma P^\pi)\, V^\pi = R^\pi \quad\Longrightarrow\quad V^\pi = (I - \gamma P^\pi)^{-1} R^\pi .
 $$
 
-Ma trận nghịch đảo tồn tại vì mỗi hàng của $$P^\pi$$ có tổng bằng 1, nên mọi trị riêng của $$\gamma P^\pi$$ có môđun không quá $$\gamma < 1$$, và do đó $$I - \gamma P^\pi$$ không thể có trị riêng bằng 0.
+Ma trận nghịch đảo luôn tồn tại. Mỗi hàng của $$P^\pi$$ có tổng bằng 1, nên mọi trị riêng của $$\gamma P^\pi$$ có môđun không quá $$\gamma < 1$$, và $$I - \gamma P^\pi$$ không thể có trị riêng bằng 0 ([[Eigenvalues and Eigenvectors]]).
 
 ### Đánh giá một policy trên MDP hai trạng thái {#evaluating-a-policy-on-the-two-state-mdp}
 
@@ -215,13 +233,22 @@ Sau lượt quét 1, chỉ những ô kề đích mới "biết" về đích; sa
 
 ## Vì sao value iteration hội tụ {#why-value-iteration-converges}
 
-Khẳng định: $$\mathcal{T}$$ là một **ánh xạ co (contraction)** theo chuẩn max $$\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert$$. Với hai vector giá trị bất kỳ $$V$$ và $$U$$:
+Value iteration bắt đầu từ những giá trị hoàn toàn tự đặt ra, chẳng hạn toàn số 0. Vì sao lặp lại phép cập nhật lại sửa được chúng?
+
+Giả sử mọi giá trị ban đầu sai nhiều nhất là 10, và $$\gamma = 0.9$$. Một lượt quét tính mỗi giá trị mới từ hai phần:
+
+1. phần thưởng, vốn được biết chính xác và không thêm sai số nào;
+2. $$\gamma$$ nhân với trung bình của các giá trị cũ. Trung bình của các sai số không bao giờ lớn hơn sai số lớn nhất, nên nó sai nhiều nhất là 10, và nhân với 0.9 thì còn nhiều nhất là 9.
+
+Việc chọn hành động tốt nhất không làm điều này tệ hơn. Vậy sau một lượt quét mọi giá trị sai nhiều nhất là 9, sau hai lượt nhiều nhất là 8.1, và cứ thế tiến về 0.
+
+Để viết điều này thành công thức, ta đo khoảng cách giữa hai vector giá trị bằng phần tử lớn nhất của hiệu, tức chuẩn max $$\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert$$. Với hai vector giá trị bất kỳ $$V$$ và $$U$$:
 
 $$
 \lVert \mathcal{T} V - \mathcal{T} U \rVert_\infty \le \gamma\, \lVert V - U \rVert_\infty .
 $$
 
-Nói bằng lời: một lượt quét thay mỗi giá trị bằng một trung bình trên các trạng thái kế tiếp, nhân với $$\gamma$$. Trung bình của các khoảng cách không bao giờ lớn hơn khoảng cách lớn nhất, và $$\gamma$$ làm nó nhỏ thêm.
+Một phép cập nhật thu nhỏ mọi khoảng cách theo một hệ số cố định nhỏ hơn 1 được gọi là **ánh xạ co (contraction)**.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Chứng minh: vì sao một lượt quét thu hẹp khoảng cách</summary>
@@ -244,7 +271,9 @@ Bước cuối dùng việc các xác suất có tổng bằng 1: trung bình c�
 
 </details>
 
-Theo định lý điểm bất động Banach, một ánh xạ co có đúng một điểm bất động, và lặp ánh xạ đó từ bất kỳ điểm xuất phát nào cũng hội tụ về điểm này. Điểm bất động của $$\mathcal{T}$$ là $$V^*$$, vì $$V^*$$ thỏa phương trình tối ưu. Áp dụng bất đẳng thức với $$U = V^*$$ (khi đó $$\mathcal{T}U = U$$) $$k$$ lần, ta được một tốc độ hội tụ cụ thể:
+Điểm bất động của $$\mathcal{T}$$ là một vector giá trị mà một lượt quét không làm thay đổi. Các giá trị thật $$V^*$$ là một điểm như vậy, vì chúng thỏa phương trình tối ưu. Theo định lý điểm bất động Banach, một ánh xạ co có đúng một điểm bất động, và lặp ánh xạ đó từ bất kỳ điểm xuất phát nào cũng hội tụ về điểm này. Vậy value iteration luôn kết thúc ở $$V^*$$.
+
+Tốc độ được suy ra như trong ví dụ. Áp dụng bất đẳng thức $$k$$ lần với $$U = V^*$$ (khi đó $$\mathcal{T}U = U$$):
 
 $$
 \lVert V_k - V^* \rVert_\infty \le \gamma^k \lVert V_0 - V^* \rVert_\infty .

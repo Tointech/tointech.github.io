@@ -17,6 +17,11 @@ A loss is a penalty schedule. Squared loss is a strict teacher: being off by 2 c
 
 A loss $$\ell(\hat{y}, y)$$ compares one prediction with its target; training minimizes the average over the data (the empirical risk). For regression, write the **residual** $$r = \hat{y} - y$$.
 
+The table lists the common losses. Two of its columns use ideas that come later:
+
+- **Gradient.** In the last two rows the gradient is taken with respect to the **logit**, the raw score that a classifier turns into a probability ([[Logistic Regression]]). With $$K$$ classes there is one logit per class, and $$\text{onehot}(y)$$ is a list with 1 for the true class and 0 for the others.
+- **Noise model.** This is explained in [Each loss is a negative log-likelihood](#each-loss-is-a-negative-log-likelihood).
+
 | Loss | Formula | Gradient | Noise model it assumes (MLE) |
 |---|---|---|---|
 | Squared (L2), MSE | $$r^2$$ | $$2r$$ | Gaussian |
@@ -91,7 +96,22 @@ The single residual of 2 makes up $$4 / 5.25 = 76\%$$ of the MSE but only $$2 / 
 
 ## One confident mistake, by the numbers
 
-A classifier gives the true class probability $$p = 0.9, 0.6, 0.1$$ on three examples. Cross-entropy per example: $$-\log 0.9 = 0.105$$, $$-\log 0.6 = 0.511$$, $$-\log 0.1 = 2.303$$; mean $$0.973$$. Squared error on the same probabilities, $$(1-p)^2$$, gives $$0.01, 0.16, 0.81$$. The confident mistake costs 2.3 under cross-entropy but less than 1 under squared error. The gradients with respect to the logit tell the same story: for the third example, cross-entropy gives $$p - 1 = -0.9$$, while squared error on $$p = \sigma(z)$$ gives $$2(p - 1)\,p(1 - p) = -0.162$$, because the sigmoid's slope $$p(1 - p)$$ multiplies it (derived in [[Logistic Regression]]). Cross-entropy learns most from its worst mistakes. Squared error on a probability learns less and less from a mistake once $$p$$ falls below 1/3, because the factor $$p(1 - p)$$ goes to 0 as $$p \to 0$$. That is why classifiers are trained with cross-entropy.
+A classifier gives the true class probability $$p = 0.9, 0.6, 0.1$$ on three examples. The third is a confident mistake. Here is what each one costs:
+
+| $$p$$ | Cross-entropy, $$-\log p$$ | Squared error, $$(1-p)^2$$ |
+|---|---|---|
+| 0.9 | 0.105 | 0.01 |
+| 0.6 | 0.511 | 0.16 |
+| 0.1 | 2.303 | 0.81 |
+
+The mean cross-entropy is $$0.973$$. The confident mistake costs 2.3 under cross-entropy but less than 1 under squared error.
+
+Training follows the gradient, so compare the gradients too. The classifier first computes a logit $$z$$. The sigmoid function then turns it into a probability, $$p = \sigma(z)$$, and the slope of the sigmoid is $$p(1 - p)$$ (derived in [[Logistic Regression]]). For the third example, the gradients with respect to $$z$$ are:
+
+- **Cross-entropy:** $$p - 1 = -0.9$$.
+- **Squared error:** $$2(p - 1)\,p(1 - p) = -0.162$$. The slope of the sigmoid is an extra factor here.
+
+That extra factor goes to 0 as $$p \to 0$$. So once $$p$$ falls below 1/3, squared error learns less and less from a mistake the more confident the mistake is. Cross-entropy learns most from its worst mistakes. That is why classifiers are trained with cross-entropy.
 
 ## Each loss is a negative log-likelihood
 
@@ -151,15 +171,30 @@ Figure 2 shows both behaviours on real data: how a few bad targets pull each reg
 
 The losses above return one number per input. Two common losses also say how far off that number may be.
 
-**Quantile loss** (also called pinball loss) makes the two directions of error cost different amounts. For a chosen level $$q$$ between 0 and 1,
+**Quantile loss** (also called pinball loss) is for cases where the two directions of error cost different amounts.
+
+*Example.* A bakery loses 3 € for each loaf it could have sold and 1 € for each loaf left over. On five past days it could have sold $$8, 10, 12, 14, 30$$ loaves. How many should it bake each day?
+
+| Loaves baked | Total cost over the five days |
+|---|---|
+| 10 | $$2 + 0 + 6 + 12 + 60 = 80$$ € |
+| 12 (the median) | $$4 + 2 + 0 + 6 + 54 = 66$$ € |
+| 14 | $$6 + 4 + 2 + 0 + 48 = 60$$ € |
+| 30 | $$22 + 20 + 18 + 16 + 0 = 76$$ € |
+
+Baking 14 is the cheapest of all. Running out is three times as expensive as a leftover loaf, so it pays to bake more than the median.
+
+The general loss has a level $$q$$ between 0 and 1. Predicting too low costs $$q$$ per unit, and predicting too high costs $$1 - q$$:
 
 $$
 \ell_q(\hat y, y) = \begin{cases} q\,(y - \hat y) & y \ge \hat y \\ (1 - q)\,(\hat y - y) & y < \hat y \end{cases}
 $$
 
-At $$q = 0.5$$ it is half the absolute loss, so it gives the median. For other values, repeat the slope argument above: the total slope is $$(1 - q)$$ times the number of targets below $$\hat y$$ minus $$q$$ times the number above, and it balances when a fraction $$q$$ of the targets lies below. The minimizer is the **$$q$$-quantile**.
+The bakery has $$q = 3/(3 + 1) = 0.75$$ (its costs are this loss times 4).
 
-*Example.* A bakery loses 3 € for each loaf it could have sold and 1 € for each loaf left over. That is the quantile loss with $$q = 3/(3 + 1) = 0.75$$, times 4. On five past days it could have sold $$8, 10, 12, 14, 30$$ loaves. Baking the median, 12, would have cost $$4 + 2 + 0 + 6 + 54 = 66$$ € in total; baking the 0.75-quantile, 14, costs $$6 + 4 + 2 + 0 + 48 = 60$$ €, the lowest of all. The costs choose $$q$$, not a tuning run. Training one output at $$q = 0.05$$ and another at $$q = 0.95$$ gives a nominal 90% interval with no assumption about the shape of the noise; check its real coverage on held-out data, or correct it with conformal prediction ([[Calibration and Uncertainty]]).
+The best prediction is the **$$q$$-quantile**, the value that has a fraction $$q$$ of the targets below it. To see why, repeat the slope argument above. The total slope is $$(1 - q)$$ times the number of targets below $$\hat y$$ minus $$q$$ times the number above, and it balances when a fraction $$q$$ of the targets lies below. At $$q = 0.5$$ the loss is half the absolute loss, and the quantile is the median.
+
+So the costs choose $$q$$, and no tuning run is needed. Training one output at $$q = 0.05$$ and another at $$q = 0.95$$ gives a nominal 90% interval with no assumption about the shape of the noise; check its real coverage on held-out data, or correct it with conformal prediction ([[Calibration and Uncertainty]]).
 
 **Gaussian likelihood with a learned variance.** The derivation of squared loss above assumed one fixed $$\sigma$$. If the noise changes with the input (**heteroscedastic** noise: a 5-minute trip is easier to time than a 5-hour one), let the network output both $$\mu(x)$$ and $$\sigma(x)^2$$, and keep the terms we dropped:
 

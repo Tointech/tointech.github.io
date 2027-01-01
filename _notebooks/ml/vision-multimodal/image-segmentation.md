@@ -53,7 +53,14 @@ Semantic segmentation is the simplest to set up and is what the next sections bu
 ## Per-pixel classification with a fully convolutional network
 Semantic segmentation is image classification done at every pixel. If an image classifier outputs $$K$$ class scores, a segmentation network outputs a $$K$$-channel map of the same height and width as the image, $$\hat Y \in \mathbb{R}^{H \times W \times K}$$, one [[Softmax]] per pixel. The predicted label map is the argmax over channels at each pixel.
 
-The **fully convolutional network** (FCN, 2015) showed how to get such a map from an ordinary classifier. A classification CNN ends with dense layers that need a fixed input size and throw away position. But a dense layer on a $$7 \times 7 \times C$$ map is the same as a $$7 \times 7$$ convolution, and later dense layers are $$1 \times 1$$ convolutions. Rewritten this way, the network accepts any image size and outputs a *grid* of class scores instead of one vector: a coarse segmentation. Pre-trained classification weights carry over unchanged, which is why [[Transfer Learning]] from ImageNet was immediately useful for segmentation.
+A classification CNN cannot do this directly. It ends with dense layers that need a fixed input size and mix all positions together, so the output says "car" but not where. The **fully convolutional network** (FCN, 2015) showed how to get a map from such a classifier without changing its weights.
+
+1. **Look at the first dense layer.** Its input is a feature map of size $$7 \times 7 \times C$$, and each of its units takes a weighted sum of all $$7 \cdot 7 \cdot C$$ numbers.
+2. **See it as a filter.** A $$7 \times 7$$ convolution filter takes the same weighted sum of the $$7 \times 7$$ window under it. On a $$7 \times 7$$ map there is only one window, so the two give the same result.
+3. **Use a larger image.** Now the feature map is larger than $$7 \times 7$$. The dense layer no longer fits, but the filter slides over the map and gives one result per position.
+4. **Treat the later dense layers the same way.** They see only the outputs at one position, so they become $$1 \times 1$$ convolutions.
+
+The network now accepts any image size and outputs a *grid* of class scores instead of one vector: a coarse segmentation. Pre-trained classification weights carry over unchanged, which is why [[Transfer Learning]] from ImageNet was immediately useful for segmentation.
 
 The catch is resolution. A typical backbone downsamples by 32, so a $$512 \times 1024$$ street image gives a $$16 \times 32$$ score map, each cell covering $$32 \times 32$$ pixels. Upsampling it to full size gives blobs with no sharp edges and no thin objects. FCN improved this by adding score maps from earlier, finer layers (stride 16 and 8) before upsampling. That idea, combining coarse "what" with fine "where", is used in most segmentation architectures since.
 
@@ -77,24 +84,36 @@ With padded convolutions and four 2× downsamplings, a $$256 \times 256$$ input 
 Modern segmentation models keep this shape with stronger parts: a ResNet or [[Vision Transformer]] encoder pre-trained on large datasets, and a light decoder. DeepLab-style models use a different route to resolution, described next.
 
 ## Upsampling and the transposed convolution
-The decoder needs to make maps *larger*. Two common choices:
+The decoder needs to make maps *larger*. There are two common choices.
 
-- **Interpolation then convolution.** Resize by nearest-neighbour or bilinear interpolation (no parameters), then apply a normal convolution to refine.
-- **Transposed convolution** (sometimes misleadingly called "deconvolution"): a learned upsampling layer. Each input value multiplies the whole kernel and "stamps" it onto the output, the stamps moving $$s$$ output pixels for every input pixel; where stamps overlap, they add up. It is exactly the operation that [[Backpropagation]] performs to send gradients back through a strided convolution, run forwards ([[Convolutional Neural Networks]] derives it).
+**Interpolation then convolution.** Resize by nearest-neighbour or bilinear interpolation (no parameters), then apply a normal convolution to refine.
 
-Along one axis, with input length $$n$$, kernel size $$k$$, stride $$s$$ and padding $$p$$, the output length is
+**Transposed convolution** (sometimes misleadingly called "deconvolution"). This is upsampling with learned weights. Each input value multiplies the whole kernel and "stamps" the result onto the output. The stamp moves $$s$$ output positions for every input position, and where stamps overlap, they add up.
 
-$$
-n_{\text{out}} = (n - 1)\, s - 2p + k ,
-$$
+**By hand.** Take a 1-D input $$x = (1, 2)$$, kernel $$w = (1, 2, 1)$$ and stride $$s = 2$$ (Figure 3).
 
-the inverse of the convolution formula $$n = \lfloor (n_{\text{out}} + 2p - k)/s \rfloor + 1$$. Two standard settings double the size: $$k = 2, s = 2, p = 0$$ gives $$(n - 1) \cdot 2 + 2 = 2n$$, and $$k = 4, s = 2, p = 1$$ gives $$(n - 1) \cdot 2 - 2 + 4 = 2n$$. For a $$16 \times 16$$ map, both give $$32 \times 32$$.
-
-**By hand.** A 1-D input $$x = (1, 2)$$, kernel $$w = (1, 2, 1)$$, stride 2, no padding. The output has $$(2 - 1) \cdot 2 + 3 = 5$$ entries. The first input stamps $$1 \cdot w = (1, 2, 1)$$ at positions 0 to 2; the second stamps $$2 \cdot w = (2, 4, 2)$$ at positions 2 to 4, two steps further. Summing:
+1. The first input stamps $$1 \cdot w = (1, 2, 1)$$ at positions 0 to 2.
+2. The second stamps $$2 \cdot w = (2, 4, 2)$$ two steps further, at positions 2 to 4.
+3. Position 2 gets a value from both. Adding up gives
 
 $$
 y = (1,\ 2,\ 1 + 2,\ 4,\ 2) = (1,\ 2,\ 3,\ 4,\ 2) .
 $$
+
+Two inputs became five outputs. This is exactly the operation that [[Backpropagation]] performs to send gradients back through a strided convolution, run forwards ([[Convolutional Neural Networks]] derives it).
+
+**The output size.** With $$n$$ inputs, the last stamp starts $$(n - 1)\, s$$ positions after the first and is $$k$$ long, where $$k$$ is the kernel size. Padding $$p$$ cuts $$p$$ positions off each end. So the output length along one axis is
+
+$$
+n_{\text{out}} = (n - 1)\, s - 2p + k .
+$$
+
+In the example, $$(2 - 1) \cdot 2 - 0 + 3 = 5$$. This is the inverse of the convolution formula $$n = \lfloor (n_{\text{out}} + 2p - k)/s \rfloor + 1$$. Two standard settings double the size:
+
+- $$k = 2, s = 2, p = 0$$ gives $$(n - 1) \cdot 2 + 2 = 2n$$.
+- $$k = 4, s = 2, p = 1$$ gives $$(n - 1) \cdot 2 - 2 + 4 = 2n$$.
+
+For a $$16 \times 16$$ map, both give $$32 \times 32$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 230" width="640" role="img" aria-label="Transposed convolution in one dimension. Input cells 1 and 2. The first stamps the kernel times 1, values 1, 2, 1, at output positions 0 to 2; the second stamps the kernel times 2, values 2, 4, 2, at positions 2 to 4. Their sum is 1, 2, 3, 4, 2; position 2 receives two contributions.">
@@ -191,7 +210,15 @@ where $$TP_c$$ counts pixels correctly labelled $$c$$, $$FP_c$$ pixels wrongly l
 
 Pixel accuracy cannot tell the two models apart; mIoU shows that B found most of the pole and A none of it. Check the Dice relation: $$2 \cdot 0.429 / 1.429 = 0.60$$.
 
-Two conventions matter when comparing numbers. Benchmarks such as Cityscapes and PASCAL VOC accumulate $$TP$$, $$FP$$ and $$FN$$ for each class over the *whole* test set and compute IoU once; averaging per-image IoUs gives a different number, and per-image IoU is undefined for a class absent from both the image and the prediction. For panoptic segmentation, **panoptic quality** (PQ) first matches predicted and true segments (IoU above 0.5) and then combines segmentation quality and detection quality: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert)$$. Here $$TP$$, $$FP$$ and $$FN$$ are matched, extra and missed segments, not pixels.
+**When comparing numbers, check how IoU was averaged.** Benchmarks such as Cityscapes and PASCAL VOC accumulate $$TP$$, $$FP$$ and $$FN$$ for each class over the *whole* test set and compute IoU once. Averaging per-image IoUs gives a different number, and per-image IoU is undefined for a class absent from both the image and the prediction.
+
+**Panoptic segmentation has its own metric**, because it must judge both how well segments are outlined and whether each object was found. **Panoptic quality** (PQ) first matches predicted and true segments whose IoU is above 0.5. Here $$TP$$, $$FP$$ and $$FN$$ count matched, extra and missed segments, not pixels:
+
+$$
+\mathrm{PQ} = \frac{\sum_{\text{TP}} \mathrm{IoU}}{\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert} .
+$$
+
+Suppose a photo has 3 cars. The model matches two of them, with IoU 0.8 and 0.6, misses the third, and predicts one car that is not there. Then $$\mathrm{PQ} = 1.4 / (2 + 0.5 + 0.5) = 0.47$$. Looser outlines lower the top of the fraction; missed or invented objects raise the bottom.
 
 ## Segment Anything
 Every model so far segments a fixed list of classes it was trained on. **Segment Anything** (SAM, 2023) instead segments whatever the user points at. It has three parts: a large [[Vision Transformer]] image encoder that runs once per image; a prompt encoder for points, boxes or a rough mask; and a light mask decoder that combines the two with [[Attention]] and outputs a mask in a fraction of a second, so a user can click interactively. A single click is ambiguous (a wheel, the car, or the car and its trailer?), so SAM outputs three candidate masks with a predicted IoU for each.
@@ -221,7 +248,7 @@ $$n_{\text{out}} = (32 - 1) \cdot 2 - 2 + 3 = 63$$, so $$63 \times 63$$. Framewo
 <details class="nb-check" markdown="1">
 <summary markdown="span">A road-scene model has 98% pixel accuracy but an mIoU of 0.45. How can both be true?</summary>
 
-Pixel accuracy is dominated by the large classes (road, building, sky), which the model gets right. mIoU averages the IoU over classes, so small classes such as poles, signs and bicycles count as much as the road; if the model segments those badly, their low IoUs pull the mean down. The by-hand example in [Metrics](#pixel-accuracy-iou-and-dice) shows the same effect.
+Pixel accuracy is dominated by the large classes (road, building, sky), which the model gets right. mIoU averages the IoU over classes, so small classes such as poles, signs and bicycles count as much as the road; if the model segments those badly, their low IoUs pull the mean down. The by-hand example in [Pixel accuracy, IoU and Dice](#pixel-accuracy-iou-and-dice) shows the same effect.
 
 </details>
 

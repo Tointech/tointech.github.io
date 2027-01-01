@@ -63,9 +63,21 @@ Huấn luyện làm loss trên các mẫu huấn luyện giảm xuống, nên c�
 <figcaption>Hình 1. Độ tự tin của mô hình trên một mẫu, qua nhiều lần huấn luyện không có mẫu đó (xanh) và có mẫu đó (cam). Đường đứt nét là giá trị đo được ở mô hình bị tấn công (tính toán từ số liệu giả định).</figcaption>
 </figure>
 
-Trong Hình 1 (số liệu giả định, cả hai đường có độ lệch chuẩn bằng 1), mẫu điển hình có độ tự tin cao, 6.5, nhưng hai đường cong gần như trùng nhau. Nếu mẫu là thành viên thì giá trị này chỉ dễ xảy ra hơn 1.1 lần, nên nó không cho biết gì. Mẫu khác thường có độ tự tin thấp hơn, 3.5, nhưng giá trị đó dễ xảy ra hơn tới $$e^{3} \approx 20$$ lần nếu mẫu là thành viên. Vậy người gặp rủi ro nhiều nhất là người khác với phần còn lại của dữ liệu, vì mô hình không thể đoán ra họ từ những người khác.
+Để đọc Hình 1 (số liệu giả định, mọi đường cong có độ lệch chuẩn bằng 1), hãy nhìn đường đứt nét, tức giá trị mà kẻ tấn công thấy. Đường nào trong hai đường cong làm giá trị này dễ xảy ra hơn, và hơn bao nhiêu?
 
-Cũng bài báo đó cảnh báo về cách chấm điểm các cuộc tấn công. Quyền riêng tư không phải là một con số trung bình: một cách tấn công làm lộ 1 người trong 1,000 người với độ chắc chắn gần tuyệt đối là một rò rỉ nghiêm trọng, nhưng accuracy trung bình của nó chỉ khoảng 50%. Vì vậy, hãy báo cáo **tỉ lệ dương tính thật ở mức dương tính giả thấp**. Trên ảnh CIFAR-10, cách tấn công đơn giản dựa vào loss đúng 59.4% số lần (với số thành viên bằng số người ngoài), gần bằng 63.8% của LiRA. Nhưng nếu chỉ cho phép 0.1% quy kết sai, cách dựa vào loss tìm được 0.0% số thành viên, còn LiRA tìm được 8.4%.
+- **Mẫu điển hình.** Mô hình tự tin, 6.5, nhưng không có mẫu này nó cũng tự tin gần bằng vậy: hai đường cong gần như trùng nhau. Nếu mẫu là thành viên thì giá trị này chỉ dễ xảy ra hơn 1.1 lần, nên nó hầu như không cho biết gì.
+- **Mẫu khác thường.** Độ tự tin thấp hơn, 3.5. Nhưng các mô hình không học mẫu này nằm quanh 1, cách 2.5, còn các mô hình có học nó nằm quanh 4, chỉ cách 0.5. Với hai đường hình chuông có độ rộng 1, điều này làm giá trị đó dễ xảy ra hơn $$e^{(2.5^2 - 0.5^2)/2} = e^{3} \approx 20$$ lần nếu mẫu là thành viên.
+
+Vậy người gặp rủi ro nhiều nhất là người khác với phần còn lại của dữ liệu, vì mô hình không thể đoán ra họ từ những người khác.
+
+Cũng bài báo đó cảnh báo về cách chấm điểm các cuộc tấn công. Quyền riêng tư không phải là một con số trung bình: một cách tấn công làm lộ 1 người trong 1,000 người với độ chắc chắn gần tuyệt đối là một rò rỉ nghiêm trọng, nhưng accuracy trung bình của nó chỉ khoảng 50%. Vì vậy, hãy báo cáo **tỉ lệ dương tính thật ở mức dương tính giả thấp**: cách tấn công tìm được bao nhiêu thành viên, nếu chỉ được quy kết sai rất ít người ngoài? Trên ảnh CIFAR-10, với số thành viên bằng số người ngoài, hai cách chấm điểm cho kết quả khác nhau:
+
+| Cách tấn công | Đúng tính chung | Thành viên tìm được khi cho phép 0.1% quy kết sai |
+|---|---|---|
+| cách đơn giản dựa vào loss | 59.4% | 0.0% |
+| LiRA | 63.8% | 8.4% |
+
+Theo con số đầu, hai cách tấn công gần như ngang nhau. Theo con số sau, chỉ LiRA là nguy hiểm: trong 10,000 thành viên và 10,000 người ngoài, nó sẽ chỉ ra 840 thành viên mà chỉ quy kết sai 10 người.
 
 Hãy cẩn thận với những khẳng định như vậy về LLM. Trong nhiều nghiên cứu, thành viên là tài liệu cũ còn mẫu ngoài là tài liệu mới, nên cách tấn công có thể thành công chỉ nhờ nhận ra *thời gian*. Meeus và cộng sự (2024) cho thấy điều này bằng một bộ phân loại chỉ đếm từ và không hề nhìn vào LLM: trên một benchmark phổ biến, AUC của nó là 0.99 (0.5 là đoán mò, 1 là hoàn hảo; xem [[Evaluation Metrics]]). Khi chia ngẫu nhiên đúng cách, ngay cả các cách tấn công mạnh cũng chỉ đạt AUC dưới 0.7 trong điều kiện huấn luyện thực tế (Hayes và cộng sự, 2025).
 
@@ -87,7 +99,9 @@ Cách phòng vệ rẻ nhất là xóa các bản trùng lặp: trong nghiên c�
 
 Ta muốn một khẳng định về *mọi* kẻ tấn công, kể cả trong tương lai. **Differential privacy** (DP, quyền riêng tư vi phân) làm được điều này bằng cách đổi câu hỏi. Nó không hỏi "đầu ra này có làm lộ ai không?". Nó hỏi "đầu ra có khác đi không nếu bạn không có trong dữ liệu?".
 
-Một thuật toán ngẫu nhiên $$M$$ là **$$(\varepsilon,\delta)$$-differentially private** nếu với mọi cặp tập dữ liệu $$D$$ và $$D'$$ chỉ khác nhau ở một người, và mọi tập đầu ra $$S$$,
+Giả sử một nghiên cứu công bố "có" hoặc "không", với một chút ngẫu nhiên trong câu trả lời. Không có dữ liệu của bạn, nó nói "có" với xác suất 0.30; có dữ liệu của bạn thì xác suất là 0.33. Người nhìn thấy câu "có" hầu như không biết thêm gì về bạn, vì không có bạn thì câu đó cũng dễ xảy ra gần như vậy: hai xác suất chỉ chênh nhau 1.1 lần. DP đòi hỏi một giới hạn cho tỉ số này, với mọi kết quả và mọi người. Giới hạn đó được viết là $$e^{\varepsilon}$$, và tỉ số 1.1 ứng với $$\varepsilon = \ln 1.1 \approx 0.1$$.
+
+Tổng quát, một thuật toán ngẫu nhiên $$M$$ là **$$(\varepsilon,\delta)$$-differentially private** nếu với mọi cặp tập dữ liệu $$D$$ và $$D'$$ chỉ khác nhau ở một người, và mọi tập đầu ra $$S$$,
 
 $$
 P\big(M(D) \in S\big) \le e^{\varepsilon}\, P\big(M(D') \in S\big) + \delta .
@@ -105,7 +119,17 @@ $$
 P(\text{yes} \mid \text{cheated}) = \tfrac12 + \tfrac14 = \tfrac34, \qquad P(\text{yes} \mid \text{did not}) = \tfrac14 .
 $$
 
-Tỉ số là 3, nên $$\varepsilon = \ln 3 \approx 1.1$$. Ai cũng có thể đổ câu "có" cho đồng xu. Nhưng ta vẫn thấy được cả nhóm: nếu tỉ lệ gian lận là $$\pi$$ thì tỉ lệ "có" kỳ vọng là $$\tfrac14 + \tfrac12\pi$$, nên 40% "có" cho ta $$\pi = 2(0.40-0.25) = 30\%$$. Cái giá là nhiễu, và nhóm càng đông thì nhiễu càng ít quan trọng.
+Người đã gian lận nói "có" trong hai trường hợp: lần tung đầu ngửa (một nửa), và lần đầu sấp rồi lần sau ngửa (một phần tư). Người không gian lận chỉ nói "có" trong trường hợp thứ hai.
+
+Tỉ số là 3, nên $$\varepsilon = \ln 3 \approx 1.1$$. Ai cũng có thể đổ câu "có" cho đồng xu.
+
+Nhưng ta vẫn thấy được cả nhóm. Nếu tỉ lệ gian lận là $$\pi$$ thì tỉ lệ "có" kỳ vọng là
+
+$$
+\tfrac34\pi + \tfrac14(1 - \pi) = \tfrac14 + \tfrac12\pi ,
+$$
+
+nên 40% "có" cho ta $$\pi = 2(0.40-0.25) = 30\%$$. Cái giá là nhiễu, và nhóm càng đông thì nhiễu càng ít quan trọng.
 
 ### Epsilon có nghĩa gì với kẻ tấn công {#what-epsilon-means-for-an-attacker}
 
@@ -151,7 +175,11 @@ Quy tắc này cũng dùng ngược lại được: một cuộc tấn công m�
 
 ### Mỗi câu hỏi đều tốn ngân sách {#every-question-costs}
 
-Lấy trung bình nhiều câu trả lời có nhiễu sẽ làm mất nhiễu, nên quyền riêng tư bị tiêu dần như một ngân sách. Quy tắc đơn giản là cộng các chi phí lại: mười câu hỏi, mỗi câu $$\varepsilon = 0.5$$, tốn nhiều nhất là 5. Với nhiễu Gauss ta có thể tính sát hơn, vì các nhiễu độc lập triệt tiêu nhau một phần: mười câu hỏi, mỗi câu tốn 1, tổng cộng chỉ tốn khoảng 3.6 chứ không phải 10 (tính toán ở $$\delta = 10^{-5}$$).
+Giả sử kẻ tấn công hỏi cùng một câu nhiều lần, và mỗi câu trả lời có nhiễu mới. Trung bình của các câu trả lời chứa ngày càng ít nhiễu và tiến gần đến giá trị thật. Vậy mỗi câu trả lời đều tiêu một phần quyền riêng tư, và hệ thống phải giữ một ngân sách.
+
+Quy tắc đơn giản là cộng các chi phí lại: mười câu hỏi, mỗi câu $$\varepsilon = 0.5$$, tốn nhiều nhất là 5.
+
+Với nhiễu Gauss ta có thể tính sát hơn, vì các nhiễu độc lập triệt tiêu nhau một phần: mười câu hỏi, mỗi câu tốn 1, tổng cộng chỉ tốn khoảng 3.6 chứ không phải 10 (tính toán ở $$\delta = 10^{-5}$$).
 
 ## Huấn luyện mạng nơ-ron một cách riêng tư {#training-a-network-privately}
 
@@ -192,13 +220,23 @@ Các hướng dẫn về giá trị nào là tốt cũng khác nhau. NIST (2025)
 
 ## Federated learning {#federated-learning}
 
-Điện thoại hay bệnh viện thường không thể gửi dữ liệu đi đâu. Trong **federated averaging** (McMahan và cộng sự, 2017), máy chủ gửi mô hình đi, mỗi bên tham gia (client) huấn luyện vài bước trên dữ liệu của mình, rồi máy chủ lấy trung bình các trọng số gửi về. Không có bản sao tập trung nào để đánh cắp, nhưng đây chưa phải là bảo đảm về quyền riêng tư, vì một bản cập nhật có thể chứa chính đầu vào. Lấy một lớp tuyến tính $$z = Wx + b$$, một mẫu huấn luyện, và tín hiệu lỗi $$g = \partial L/\partial z$$. [[Chain Rule|Quy tắc chuỗi]] cho
+Điện thoại hay bệnh viện thường không thể gửi dữ liệu đi đâu. **Federated averaging** (McMahan và cộng sự, 2017) làm ngược lại, gửi mô hình đến chỗ dữ liệu:
+
+1. Máy chủ gửi mô hình đi.
+2. Mỗi bên tham gia (client) huấn luyện mô hình vài bước trên dữ liệu của mình rồi gửi trọng số mới về.
+3. Máy chủ lấy trung bình các trọng số gửi về và bắt đầu vòng tiếp theo.
+
+Không có bản sao tập trung nào để đánh cắp, nhưng đây chưa phải là bảo đảm về quyền riêng tư, vì một bản cập nhật có thể chứa chính đầu vào. Chỉ cần một lớp tuyến tính là thấy. Lớp này tính $$z = Wx + b$$ từ đầu vào $$x$$, và $$g = \partial L/\partial z$$ cho biết loss thay đổi thế nào theo từng đầu ra. Với một mẫu huấn luyện, [[Chain Rule|quy tắc chuỗi]] cho
 
 $$
 \frac{\partial L}{\partial W} = g\,x^{\top}, \qquad \frac{\partial L}{\partial b} = g .
 $$
 
-Chia một hàng của ma trận thứ nhất cho phần tử tương ứng của vector thứ hai, và $$x$$ hiện ra. *Tính tay:* từ hàng $$(0.06,\, 0.21,\, 0.03)$$ và gradient của bias $$0.3$$, đầu vào là $$(0.2,\, 0.7,\, 0.1)$$. Lấy trung bình trên một batch che được nhiều hơn, nhưng không chắc chắn: Geiping và cộng sự (2020) vẫn khôi phục được vài ảnh từ một batch 100 ảnh.
+Vậy mỗi hàng của gradient thứ nhất là đầu vào $$x$$ nhân với một số, và số đó nằm ngay trong gradient thứ hai. Chia hàng cho số ấy, và $$x$$ hiện ra.
+
+*Tính tay:* hàng là $$(0.06,\, 0.21,\, 0.03)$$ và phần tử tương ứng trong gradient của bias là $$0.3$$. Chia từng số cho 0.3, ta được đầu vào $$(0.2,\, 0.7,\, 0.1)$$.
+
+Lấy trung bình trên một batch che được nhiều hơn, nhưng không chắc chắn: Geiping và cộng sự (2020) vẫn khôi phục được vài ảnh từ một batch 100 ảnh.
 
 Có hai cách sửa cho hai vấn đề khác nhau:
 

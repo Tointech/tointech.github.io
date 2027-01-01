@@ -171,7 +171,29 @@ vì $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^
 
 ## Kiểm tra đạo hàm bằng số {#checking-derivatives-numerically}
 
-Sai phân hữu hạn (finite difference) chỉ dùng để kiểm tra, không dùng để huấn luyện. Chúng cần thêm một lần tính hàm cho mỗi tham số, và bị sai số làm tròn khi $$h$$ quá nhỏ. Khi kiểm tra gradient (gradient checking), hãy dùng **sai phân trung tâm** (central difference) $$\frac{f(x + h) - f(x - h)}{2h}$$: các số hạng sai số $$h^2$$ của hai phía triệt tiêu nhau, nên sai số của nó co lại theo $$h^2$$ thay vì theo $$h$$. Với $$x^2$$ tại $$x = 1$$ và $$h = 0.1$$, nó cho đúng $$(1.21 - 0.81)/0.2 = 2$$, trong khi công thức một phía cho $$2.1$$. Bài [[Debugging Training#Checking a gradient by finite differences|Debugging Training]] biến cách này thành một phép thử cho những lớp bạn tự viết: nên dùng $$h$$ bao nhiêu, và sai số phải nhỏ đến đâu.
+Giả sử bạn đã tính một đạo hàm bằng tay, hoặc viết code cho nó. Làm sao biết nó đúng? Hãy so nó với một độ dốc đo trực tiếp: thay đổi đầu vào một lượng nhỏ $$h$$, xem đầu ra thay đổi bao nhiêu, rồi chia. Cách này gọi là **sai phân hữu hạn** (finite difference).
+
+Dạng đơn giản nhất là thương ở đầu bài, $$\frac{f(x + h) - f(x)}{h}$$, chỉ bước về một phía. **Sai phân trung tâm** (central difference) bước về cả hai phía:
+
+$$
+\frac{f(x + h) - f(x - h)}{2h} .
+$$
+
+Dưới đây là cả hai cách với $$f(x) = x^3$$ tại $$x = 1$$, nơi đạo hàm đúng là 3:
+
+| $$h$$ | Một phía | Trung tâm |
+| --- | --- | --- |
+| 0.1 | 3.31 | 3.01 |
+| 0.01 | 3.0301 | 3.0001 |
+
+Khi bước nhỏ đi 10 lần, sai số của cách một phía nhỏ đi khoảng 10 lần, còn sai số của cách trung tâm nhỏ đi 100 lần. Lý do nằm ở số hạng sai số $$\tfrac12 f''(x)\, h^2$$ của tiếp tuyến. Số hạng này như nhau khi bước sang phải và khi bước sang trái, nên nó triệt tiêu khi bạn lấy hiệu hai giá trị. Phần sai số còn lại co theo $$h^2$$ thay vì theo $$h$$. (Với $$x^2$$ thì không còn lại gì: tại $$x = 1$$ với $$h = 0.1$$, bạn được đúng $$(1.21 - 0.81)/0.2 = 2$$, trong khi công thức một phía cho $$2.1$$.) Vì vậy, hãy dùng sai phân trung tâm khi kiểm tra gradient.
+
+Sai phân hữu hạn có hai hạn chế:
+
+- **Quá chậm để huấn luyện.** Chúng cần thêm ít nhất một lần tính hàm cho mỗi tham số, mà một mô hình có thể có hàng triệu tham số.
+- **$$h$$ không được quá nhỏ.** Máy tính làm tròn mọi con số. Khi $$h$$ rất nhỏ, hai giá trị của hàm giống nhau ở gần như mọi chữ số, và sai số làm tròn lớn hơn cả phần chênh lệch bạn muốn đo.
+
+Bài [[Debugging Training#Checking a gradient by finite differences|Debugging Training]] biến cách này thành một phép thử cho những lớp bạn tự viết: nên dùng $$h$$ bao nhiêu, và sai số phải nhỏ đến đâu.
 
 ## Từ một biến đến hàng triệu biến {#from-one-variable-to-millions}
 

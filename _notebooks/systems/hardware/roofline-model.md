@@ -23,13 +23,22 @@ $$
 **Count the right bytes.** Intensity is about traffic to the memory level that is the bottleneck (usually HBM). Data reused from cache or shared memory does not count. This is how tiling raises intensity.
 
 ## The roofline formula
-A processor with peak compute $$\pi$$ (FLOP/s) and memory bandwidth $$\beta$$ (bytes/s) needs at least $$F/\pi$$ seconds for the math and $$B/\beta$$ for the data. Since the two overlap, the time is roughly the larger one:
+A processor has two limits: its peak compute $$\pi$$ (FLOP/s) and its memory bandwidth $$\beta$$ (bytes/s). An A100 has about $$\pi = 312$$ TFLOP/s in bf16 and $$\beta = 2.0$$ TB/s. Give it a kernel that does $$F = 10^{11}$$ FLOPs and moves $$B = 10^9$$ bytes:
+
+- The math needs at least $$F/\pi = 10^{11} / (312 \times 10^{12}) \approx 0.32$$ ms.
+- The data need at least $$B/\beta = 10^9 / (2.0 \times 10^{12}) = 0.5$$ ms.
+
+The two overlap, so the time is roughly the longer one, 0.5 ms, and the kernel is memory-bound. Doing $$10^{11}$$ FLOPs in 0.5 ms is a speed of 200 TFLOP/s, less than the 312 the chip could do.
+
+The intensity gives the same speed directly. This kernel does $$I = 10^{11}/10^9 = 100$$ FLOPs per byte, and $$2.0 \times 10^{12}$$ bytes arrive per second, so it does $$2.0 \times 10^{12} \times 100 = 200 \times 10^{12}$$ FLOPs per second. With a higher intensity it would get faster, until it reached the peak of 312.
+
+In general:
 
 $$
 T \approx \max\!\left(\frac{F}{\pi}, \frac{B}{\beta}\right), \qquad \text{attainable FLOP/s} = \frac{F}{T} = \min(\pi,\ \beta \cdot I).
 $$
 
-On a log-log plot, $$\min(\pi, \beta I)$$ is a slanted line (slope = bandwidth) meeting a flat ceiling (peak compute): the **roofline**. They meet at the **ridge point** $$I^\star = \pi / \beta$$. Kernels with $$I < I^\star$$ are memory-bound; with $$I > I^\star$$ compute-bound.
+On a log-log plot, $$\min(\pi, \beta I)$$ is a slanted line (the higher the bandwidth, the higher the line) meeting a flat ceiling (peak compute): the **roofline**. They meet at the **ridge point** $$I^\star = \pi / \beta$$. Kernels with $$I < I^\star$$ are memory-bound; with $$I > I^\star$$ compute-bound.
 
 Figure 1 shows the knee in a measurement: a fused kernel that reads a tensor once, multiplies it by 2 `repeat` times, and writes it once, so each extra repeat adds FLOPs without adding bytes.
 
@@ -62,19 +71,23 @@ $$
 which grows with $$n$$, so big matmuls are compute-bound. Elementwise ops do $$O(1)$$ FLOPs per element no matter the size, so their intensity does not grow: it is $$1/6$$ for an add and only a few FLOPs per byte for costlier functions.
 
 ### Only as intense as the smallest dimension
+What happens if the matrices are not square? Multiply an $$8 \times 4096$$ matrix (8 tokens) by a $$4096 \times 4096$$ weight matrix. Almost all the bytes belong to the weights, and each weight is used for only 8 multiply-adds, one per token. That is 16 FLOPs for a 2-byte number, so the intensity is about 8, although two of the three dimensions are large. A square matmul with $$n = 4096$$ has $$4096/3 \approx 1365$$.
+
 For general shapes, cancel the 2s and divide the numerator and the denominator by $$mkn$$:
 
 $$
 I = \frac{2mkn}{2(mk + kn + mn)} = \frac{mkn}{mk + kn + mn} = \frac{1}{\frac{1}{n} + \frac{1}{m} + \frac{1}{k}} .
 $$
 
-The sum in the denominator is dominated by its largest term, $$1/\min(m, k, n)$$, so $$I < \min(m, k, n)$$. Square matrices give $$1/(3/n) = n/3$$. But if one dimension is small, the matmul is memory-bound no matter how large the others are. In a Transformer layer, $$k$$ and $$n$$ are model widths (thousands) and $$m$$ is the number of tokens processed together. With $$m = b$$ tokens and a $$d \times d$$ weight:
+The sum in the denominator is dominated by its largest term, $$1/\min(m, k, n)$$, so $$I < \min(m, k, n)$$. In the example, $$1/8$$ is far larger than the two terms $$1/4096$$, and $$I$$ comes out just below 8. Square matrices give $$1/(3/n) = n/3$$. But if one dimension is small, the matmul is memory-bound no matter how large the others are.
+
+In a Transformer layer, $$k$$ and $$n$$ are model widths (thousands) and $$m$$ is the number of tokens processed together. With $$m = b$$ tokens and a $$d \times d$$ weight:
 
 $$
 I = \frac{1}{\frac{1}{b} + \frac{2}{d}} = \frac{bd}{d + 2b} \approx b \quad (b \ll d) .
 $$
 
-Training and prefill process thousands of tokens at once and are compute-bound; decoding one token per sequence is not (examples 3 and 4).
+So the intensity is roughly the number of tokens that share the weights. Training and prefill process thousands of tokens at once and are compute-bound; decoding one token per sequence is not (examples 3 and 4).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"matmul","size":4096}'></div>

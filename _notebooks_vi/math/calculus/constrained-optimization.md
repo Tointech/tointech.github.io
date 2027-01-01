@@ -48,7 +48,14 @@ Cách thế chỉ dùng được khi bạn rút được một biến từ ràng
 
 Viết bài toán ở dạng chuẩn: cực tiểu hóa (hoặc cực đại hóa) $$f(\mathbf{x})$$ với $$\mathbf{x} \in \mathbb{R}^n$$, thỏa mãn $$g(\mathbf{x}) = 0$$. Ở đây $$f$$ là **hàm mục tiêu** (objective), còn tập các điểm có $$g = 0$$ là **mặt ràng buộc** (constraint surface). Với bài toán hàng rào, $$g(x, y) = x + y - 10$$ và mặt ràng buộc là một đường thẳng.
 
-Hai tính chất của [[Gradient|gradient]] cho ta câu trả lời.
+Bắt đầu với hàng rào. Dọc theo đường $$x + y = 10$$, bạn chỉ có thể đi theo hướng $$\mathbf{d} = (1, -1)$$ hoặc hướng ngược lại. Độ dốc của $$f = xy$$ theo hướng đó là $$\nabla f \cdot \mathbf{d}$$, với $$\nabla f = (y, x)$$.
+
+- Tại $$(2, 8)$$, $$\nabla f = (8, 2)$$ và độ dốc là $$8 - 2 = 6$$. Trượt dọc theo đường làm diện tích tăng, nên đây chưa phải là chuồng tốt nhất.
+- Tại $$(5, 5)$$, $$\nabla f = (5, 5)$$ và độ dốc là $$5 - 5 = 0$$. Trượt về hướng nào cũng không được thêm gì ở bậc nhất.
+
+Vậy tại chuồng tốt nhất, $$\nabla f$$ vuông góc với đường thẳng. Gradient của ràng buộc, $$\nabla g = (1, 1)$$, thì vuông góc với đường thẳng ở mọi điểm. Hai mũi tên cùng vuông góc với một đường thẳng thì phải song song với nhau.
+
+Lập luận này dùng được cho mọi ràng buộc. Nó dựa trên hai tính chất của [[Gradient|gradient]]. (Một điểm hay một bước đi được gọi là **khả thi** (feasible) nếu nó thỏa mãn ràng buộc.)
 
 1. $$\nabla g$$ vuông góc với mặt ràng buộc. Di chuyển dọc theo mặt thì giữ nguyên $$g = 0$$, nên thay đổi bậc nhất $$\nabla g^\top \mathbf{d}$$ bằng 0 với mọi hướng $$\mathbf{d}$$ tiếp tuyến với mặt.
 2. Nếu $$\nabla f$$ có thành phần nào nằm dọc theo mặt, bạn có thể trượt theo hướng đó (hoặc hướng ngược lại), vẫn thỏa ràng buộc, và làm $$f$$ thay đổi ở bậc nhất ([[Taylor Series]]). Vì vậy tại một điểm tối ưu có ràng buộc, $$\nabla f$$ **không có thành phần tiếp tuyến**.
@@ -140,7 +147,7 @@ Cùng phương pháp này cho ta ba kết quả được dùng trong nhiều bà
 
 Nếu bạn chỉ biết các xác suất cộng lại bằng 1, không có lý do gì để ưu ái kết quả nào. Lựa chọn bất định nhất là đối xử với mọi kết quả như nhau: mỗi cái $$1/K$$.
 
-Viết bằng ký hiệu: phân phối $$p = (p_1, \dots, p_K)$$ nào trên $$K$$ kết quả có thể xảy ra có [[Entropy|entropy]] $$H(p) = -\sum_k p_k \log p_k$$ lớn nhất? Ràng buộc là $$\sum_k p_k = 1$$. Với $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
+[[Entropy]] $$H(p) = -\sum_k p_k \log p_k$$ của một phân phối $$p = (p_1, \dots, p_K)$$ trên $$K$$ kết quả có thể xảy ra đo mức bất định này. Nó bằng 0 khi một kết quả là chắc chắn, và tăng lên khi xác suất được trải ra. Vậy câu hỏi là: $$p$$ nào có $$H(p)$$ lớn nhất? Ràng buộc là $$\sum_k p_k = 1$$. Với $$\mathcal{L} = -\sum_k p_k \log p_k + \lambda \big(\sum_k p_k - 1\big)$$:
 
 $$
 \frac{\partial \mathcal{L}}{\partial p_k} = -\log p_k - 1 + \lambda = 0 \quad \Rightarrow \quad p_k = e^{\lambda - 1} .
@@ -152,7 +159,15 @@ Vế phải không phụ thuộc vào $$k$$, nên mọi $$p_k$$ đều bằng nh
 
 Hãy thưởng cho điểm số cao, nhưng cũng thưởng cho việc trải đều xác suất. Thỏa hiệp tốt nhất giữa hai mong muốn đó chính là softmax. Nhiệt độ $$T$$ cho biết việc trải đều đáng giá bao nhiêu.
 
-Thêm một phần thưởng (reward): cực đại hóa $$\sum_k p_k z_k + T\, H(p)$$ trên các phân phối $$p$$, trong đó $$z_k$$ là các điểm số và $$T > 0$$ là nhiệt độ (temperature). Số hạng đầu muốn dồn toàn bộ xác suất vào điểm số cao nhất, số hạng thứ hai muốn trải đều ra. Điều kiện điểm dừng cho $$z_k - T(\log p_k + 1) + \lambda = 0$$, nên $$\log p_k = z_k / T + \text{const}$$ và, sau khi chuẩn hóa,
+Viết bằng ký hiệu: cực đại hóa $$\sum_k p_k z_k + T\, H(p)$$ trên các phân phối $$p$$, trong đó $$z_k$$ là các điểm số và $$T > 0$$ là nhiệt độ (temperature). Số hạng đầu muốn dồn toàn bộ xác suất vào điểm số cao nhất, số hạng thứ hai muốn trải đều ra. Với hai kết quả có điểm số 1 và 0, và $$T = 1$$:
+
+| $$p$$ | Điểm số trung bình | Entropy | Tổng |
+| --- | --- | --- | --- |
+| $$(1, 0)$$, dồn hết vào điểm cao nhất | 1 | 0 | 1 |
+| $$(0.5, 0.5)$$, trải đều | 0.5 | 0.693 | 1.193 |
+| $$(0.731, 0.269)$$, softmax | 0.731 | 0.582 | 1.313 |
+
+Softmax có tổng cao nhất. Để thấy nó luôn thắng, hãy thêm ràng buộc $$\sum_k p_k = 1$$ với một nhân tử, như ở trên. Điều kiện điểm dừng cho $$z_k - T(\log p_k + 1) + \lambda = 0$$, nên $$\log p_k = z_k / T + \text{const}$$ và, sau khi chuẩn hóa,
 
 $$
 p_k = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
@@ -177,7 +192,9 @@ Các điểm dừng là các [[Eigenvectors|vector riêng]] của $$\Sigma$$, v�
 Phần lớn ràng buộc thực tế là bất đẳng thức: một xác suất phải $$\ge 0$$, một lề phải $$\ge 1$$, một chuẩn phải $$\le r$$. Viết chúng thành $$h_j(\mathbf{x}) \le 0$$ và cực tiểu hóa $$f$$. Tại điểm tối ưu, mỗi bất đẳng thức ở một trong hai trạng thái.
 
 - **Không hoạt động** (inactive, $$h_j < 0$$): điểm nằm hẳn bên trong, quanh điểm đó ràng buộc không có tác dụng gì, nên nó không được ảnh hưởng tới điều kiện gradient.
-- **Hoạt động** (active, $$h_j = 0$$): điểm nằm trên biên, như đang tựa vào một bức tường. Lúc này chỉ một phía bị cấm, nên hướng xuống dốc $$-\nabla f$$ có thể chỉ thẳng vào bức tường. Nếu đây là ràng buộc hoạt động duy nhất, $$-\nabla f$$ không được có thành phần dọc theo tường và không được chỉ ngược về phía khả thi: nếu có, bạn vẫn giảm được $$f$$ mà không vi phạm ràng buộc. (Ở một góc, nhiều bức tường cùng đẩy lại; điều kiện điểm dừng ở dưới bao gồm cả trường hợp đó.)
+- **Hoạt động** (active, $$h_j = 0$$): điểm nằm trên biên, như đang đứng sát một bức tường. Lúc này hướng xuống dốc $$-\nabla f$$ có thể chỉ thẳng vào tường, vì bạn không đi vào đó được. Nó không được chỉ dọc theo tường hay ngược về vùng được phép: nếu có, bạn vẫn còn giảm được $$f$$.
+
+Ví dụ dưới đây cho thấy cả hai trạng thái. (Ở một góc, nhiều bức tường cùng đẩy lại; điều kiện điểm dừng ở dưới bao gồm cả trường hợp đó.)
 
 ### Một ví dụ một chiều {#a-one-dimensional-example}
 
@@ -209,7 +226,26 @@ Hình 2 kiểm tra các điều kiện này trên dữ liệu thật: bài toán
 
 ## Đối ngẫu {#duality}
 
-Hàm Lagrange còn cho ta một bài toán thứ hai, thường dễ hơn. Với các nhân tử cố định, hãy cực tiểu hóa hàm Lagrange theo $$\mathbf{x}$$ mà không có ràng buộc nào cả. Điều đó định nghĩa **hàm đối ngẫu** (dual function)
+Hàm Lagrange còn cho ta một bài toán thứ hai, thường dễ hơn. Bài toán này tìm chặn dưới chắc chắn tốt nhất cho đáp án.
+
+**Một ví dụ.** Cực tiểu hóa $$x^2$$ với ràng buộc $$x \ge 1$$, tức là $$h = 1 - x \le 0$$. Đáp án là 1, tại $$x = 1$$. Giả sử bạn chưa biết nó.
+
+1. Bỏ ràng buộc và thêm một cái giá $$\mu \ge 0$$ cho việc vi phạm nó: cực tiểu hóa $$x^2 + \mu(1 - x)$$ trên mọi $$x$$.
+2. Tại mọi điểm được phép, $$1 - x \le 0$$, nên ở đó hàm mới này không bao giờ lớn hơn $$x^2$$. Vì vậy giá trị nhỏ nhất của nó trên mọi $$x$$ không bao giờ lớn hơn đáp án thật.
+3. Cực tiểu nằm tại $$x = \mu/2$$, với giá trị $$q(\mu) = \mu - \mu^2/4$$.
+
+Vậy mỗi cái giá cho một mức sàn mà đáp án thật không thể thấp hơn:
+
+| $$\mu$$ | Mức sàn $$q(\mu)$$ |
+| --- | --- |
+| 0 | 0 |
+| 1 | 0.75 |
+| 2 | 1 |
+| 3 | 0.75 |
+
+Mức sàn cao nhất là 1, tại $$\mu = 2$$, và ở đây nó đúng bằng đáp án thật. Giá trị $$\mu = 2$$ này cũng là nhân tử trong các điều kiện KKT: $$2x - \mu = 0$$ tại $$x = 1$$.
+
+**Tổng quát.** Với các nhân tử cố định, hãy cực tiểu hóa hàm Lagrange theo $$\mathbf{x}$$ mà không có ràng buộc nào cả. Điều đó định nghĩa **hàm đối ngẫu** (dual function)
 
 $$
 q(\lambda, \mu) = \min_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \lambda, \mu) .
@@ -232,7 +268,7 @@ Mọi giá trị đối ngẫu đều là một chặn dưới cho mọi giá tr
 
 **Đối ngẫu mạnh.** Với các bài toán [[Convexity|lồi]] ($$f$$ và $$h_j$$ lồi, $$g_i$$ affine) và có một điểm thỏa mãn chặt mọi bất đẳng thức (điều kiện Slater), khoảng cách bằng 0: $$d^\ast = p^\ast$$, và các điều kiện KKT không chỉ là điều kiện cần mà còn là điều kiện đủ.
 
-Một phép kiểm tra nhỏ: cực tiểu hóa $$x^2$$ với ràng buộc $$x \ge 1$$, tức là $$h = 1 - x \le 0$$. Đáp án là $$p^\ast = 1$$ tại $$x = 1$$. Hàm Lagrange $$x^2 + \mu(1 - x)$$ đạt cực tiểu theo $$x$$ tại $$x = \mu/2$$, nên $$q(\mu) = \mu - \mu^2/4$$. Hàm này đạt cực đại tại $$\mu = 2$$ với $$q = 1$$: khoảng cách bằng 0, và điểm cực đại $$\mu = 2$$ của bài toán đối ngẫu đúng bằng nhân tử trong các điều kiện KKT.
+Ví dụ ở trên là một bài toán như vậy: mức sàn cao nhất của nó, 1, bằng đúng giá trị tối ưu thật, nên khoảng cách bằng 0.
 
 ## Bài toán đối ngẫu của SVM chỉ cần tích vô hướng {#the-svm-dual-only-needs-dot-products}
 
@@ -242,7 +278,9 @@ $$
 \min_{\mathbf{w}, b} \ \tfrac12 \lVert \mathbf{w} \rVert^2 \quad \text{subject to} \quad y_i(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \quad i = 1, \dots, n .
 $$
 
-Hãy cho mỗi điểm một nhân tử riêng $$\alpha_i$$ rồi loại bỏ $$\mathbf{w}$$ và $$b$$. Phần còn lại là một bài toán chỉ có các $$\alpha_i$$, và trong đó dữ liệu chỉ xuất hiện dưới dạng tích vô hướng $$\mathbf{x}_i^\top \mathbf{x}_j$$. Trọng số được lấy lại bằng $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$.
+Ràng buộc nói rằng mọi điểm đều nằm đúng phía của nó, ngoài dải trống giữa hai lớp. Dải trống đó là lề. Bề rộng của nó là $$2/\lVert \mathbf{w} \rVert$$, nên $$\mathbf{w}$$ càng ngắn thì lề càng rộng.
+
+Hãy cho mỗi điểm một nhân tử riêng $$\alpha_i$$ rồi lập bài toán đối ngẫu như ở mục trước: cực tiểu hóa hàm Lagrange theo $$\mathbf{w}$$ và $$b$$, nhờ đó loại bỏ chúng. Phần còn lại là một bài toán chỉ có các $$\alpha_i$$, và trong đó dữ liệu chỉ xuất hiện dưới dạng tích vô hướng $$\mathbf{x}_i^\top \mathbf{x}_j$$. Trọng số được lấy lại bằng $$\mathbf{w} = \sum_i \alpha_i y_i \mathbf{x}_i$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Từ bài toán lề tới bài toán đối ngẫu, từng bước</summary>
@@ -271,7 +309,7 @@ $$
 
 </details>
 
-Hai hệ quả sau là nền tảng của cả chương SVM.
+Chương SVM dựa trên hai hệ quả sau.
 
 - **Tính thưa.** Theo điều kiện bù, $$\alpha_i > 0$$ chỉ với những điểm nằm đúng trên lề, $$y_i(\mathbf{w}^\top \mathbf{x}_i + b) = 1$$. Chỉ riêng những **vector hỗ trợ** (support vector) này quyết định $$\mathbf{w}$$; di chuyển bất kỳ điểm nào khác (miễn không vượt qua lề) cũng không thay đổi gì.
 - **Kernel.** Dữ liệu chỉ xuất hiện qua các tích vô hướng $$\mathbf{x}_i^\top \mathbf{x}_j$$, và phép dự đoán cũng vậy, vì $$\mathbf{w}^\top \mathbf{x} = \sum_i \alpha_i y_i\, \mathbf{x}_i^\top \mathbf{x}$$. Thay mọi tích vô hướng bằng một kernel $$k(\mathbf{x}_i, \mathbf{x}_j)$$, tức một tích vô hướng trong một không gian đặc trưng nào đó, và bạn có một bộ phân loại phi tuyến mà không bao giờ phải tính các đặc trưng.

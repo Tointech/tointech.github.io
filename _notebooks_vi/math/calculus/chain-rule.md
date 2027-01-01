@@ -69,7 +69,14 @@ Giờ hãy gắn con số vào hình động. $$h(x) = \sin(x^2)$$. Hàm ngoài 
 
 **Hai cỗ máy.** Nếu $$x$$ đi vào hai cỗ máy, và cả hai cùng đi vào $$z$$ thì sao? Bây giờ cú nhích tới nơi hai lần.
 
-Nếu $$x$$ ảnh hưởng đến $$z$$ qua nhiều biến trung gian $$u_1, \dots, u_k$$, ta cộng đóng góp của mọi đường đi:
+Lấy $$u_1 = 2x$$, $$u_2 = x + 1$$ và $$z = u_1 u_2$$. Tại $$x = 1$$, ta có $$u_1 = 2$$, $$u_2 = 2$$ và $$z = 4$$. Nhích $$x$$ thêm 0.01 rồi đi theo từng đường:
+
+1. Qua $$u_1$$: $$u_1$$ tăng 0.02, và $$z$$ tăng gấp $$u_2 = 2$$ lần mức đó, tức 0.04.
+2. Qua $$u_2$$: $$u_2$$ tăng 0.01, và $$z$$ tăng gấp $$u_1 = 2$$ lần mức đó, tức 0.02.
+
+Cộng lại, $$z$$ tăng 0.06, gấp sáu lần cú nhích, nên đạo hàm là $$4 + 2 = 6$$. Nhân ra cũng được kết quả ấy: $$z = 2x^2 + 2x$$ có độ dốc $$4x + 2 = 6$$. (Giá trị mới chính xác là $$2.02 \cdot 2.01 = 4.0602$$. Phần dư 0.0002 là tích của hai thay đổi nhỏ, và nó biến mất khi cú nhích nhỏ dần.)
+
+Tổng quát, nếu $$x$$ ảnh hưởng đến $$z$$ qua nhiều biến trung gian $$u_1, \dots, u_k$$, ta cộng đóng góp của mọi đường đi:
 
 $$
 \frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.
@@ -89,31 +96,38 @@ Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân,
 
 ## Quy tắc chuỗi cho vector {#the-chain-rule-for-vectors}
 
-Bây giờ cho mọi thứ là vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. Đạo hàm của $$g$$ là **ma trận Jacobian** $$J_g$$ của nó, ma trận $$k \times n$$ với các phần tử $$\partial u_l / \partial x_j$$, còn $$J_f$$ là ma trận $$m \times k$$ với các phần tử $$\partial z_i / \partial u_l$$ (chi tiết trong [[Jacobian, Hessian and Matrix Calculus]]).
+Trong một mạng, $$\mathbf{x}$$, $$\mathbf{u}$$ và $$\mathbf{z}$$ là các vector. Khi đó mỗi cặp gồm một đầu ra và một đầu vào có một đạo hàm, và ta gom chúng vào một ma trận, mỗi đầu ra một hàng, mỗi đầu vào một cột. Ma trận này gọi là **ma trận Jacobian** (bài [[Jacobian, Hessian and Matrix Calculus]] nói kỹ về nó).
 
-Áp dụng quy tắc nhiều đường đi cho một đầu ra $$z_i$$ và một đầu vào $$x_j$$. Các đường đi lần lượt qua từng tọa độ trung gian $$u_l$$ trong $$k$$ tọa độ:
+**Tính tay.** Lấy $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ và $$f(u_1, u_2) = u_1 u_2$$ tại $$\mathbf{x} = (2, 1)$$, nên $$\mathbf{u} = (2, 3)$$. Ma trận Jacobian của hai hàm là
+
+$$
+J_g = \begin{bmatrix} x_2 & x_1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}, \qquad
+J_f = \begin{bmatrix} u_2 & u_1 \end{bmatrix} = \begin{bmatrix} 3 & 2 \end{bmatrix} .
+$$
+
+Giờ hãy hỏi $$z$$ phản ứng thế nào với $$x_1$$. Có hai đường đi, nên ta cộng chúng: $$3 \cdot 1$$ qua $$u_1$$ cộng $$2 \cdot 1$$ qua $$u_2$$ được 5. Với $$x_2$$, hai đường đi cho $$3 \cdot 2 + 2 \cdot 1 = 8$$. Đây chính là các tổng "hàng nhân cột" của một phép nhân ma trận:
+
+$$
+J_f J_g = \begin{bmatrix} 3 & 2 \end{bmatrix} \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 5 & 8 \end{bmatrix} .
+$$
+
+Kiểm tra trực tiếp: $$z = x_1^2 x_2 + x_1 x_2^2$$, nên $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ và $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
+
+**Tổng quát.** Cho $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. Khi đó $$J_g$$ là ma trận $$k \times n$$ với các phần tử $$\partial u_l / \partial x_j$$, còn $$J_f$$ là ma trận $$m \times k$$ với các phần tử $$\partial z_i / \partial u_l$$. Áp dụng quy tắc nhiều đường đi cho một đầu ra $$z_i$$ và một đầu vào $$x_j$$. Các đường đi lần lượt qua từng tọa độ trung gian $$u_l$$ trong $$k$$ tọa độ:
 
 $$
 \frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .
 $$
 
-Mỗi phần tử của đạo hàm chung cộng mọi đường đi từ một đầu vào đến một đầu ra. Tổng đó *chính xác là* công thức "hàng nhân cột" của phép nhân ma trận, nên
+Mỗi phần tử của đạo hàm chung cộng mọi đường đi từ một đầu vào đến một đầu ra. Tổng đó là công thức "hàng nhân cột" của phép nhân ma trận, nên
 
 $$
 J_{f \circ g} = J_f \, J_g .
 $$
 
-Đây lại là quy tắc hợp thành trong [[Matrices]]: xấp xỉ tuyến tính tốt nhất của $$g$$ là $$\mathbf{h} \mapsto J_g \mathbf{h}$$, của $$f$$ là $$J_f$$, và ghép các ánh xạ tuyến tính thì nhân các ma trận của chúng. Các kích thước $$(m \times k)(k \times n)$$ khớp nhau vì đầu ra của $$g$$ là đầu vào của $$f$$; thứ tự cũng quan trọng, vì $$J_f J_g$$ không phải là $$J_g J_f$$ (thường thì tích sau thậm chí còn không có kích thước hợp lệ).
+Đây lại là quy tắc hợp thành trong [[Matrices]]: xấp xỉ tuyến tính tốt nhất của $$g$$ là $$\mathbf{h} \mapsto J_g \mathbf{h}$$, của $$f$$ là $$J_f$$, và ghép các ánh xạ tuyến tính thì nhân các ma trận của chúng.
 
-**Tính tay.** Lấy $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ và $$f(u_1, u_2) = u_1 u_2$$ tại $$\mathbf{x} = (2, 1)$$, nên $$\mathbf{u} = (2, 3)$$. Khi đó
-
-$$
-J_f = \begin{bmatrix} u_2 & u_1 \end{bmatrix} = \begin{bmatrix} 3 & 2 \end{bmatrix}, \qquad
-J_g = \begin{bmatrix} x_2 & x_1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}, \qquad
-J_f J_g = \begin{bmatrix} 5 & 8 \end{bmatrix} .
-$$
-
-Số 5 là tổng của hai đường đi từ $$x_1$$: $$3 \cdot 1$$ qua $$u_1$$ cộng với $$2 \cdot 1$$ qua $$u_2$$. Kiểm tra trực tiếp: $$z = x_1^2 x_2 + x_1 x_2^2$$, nên $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ và $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
+Các kích thước $$(m \times k)(k \times n)$$ khớp nhau vì đầu ra của $$g$$ là đầu vào của $$f$$. Thứ tự cũng quan trọng: $$J_f J_g$$ không phải là $$J_g J_f$$, và thường thì tích sau thậm chí không có kích thước hợp lệ.
 
 ## Backward pass trên đồ thị tính toán {#the-backward-pass-on-a-computation-graph}
 
@@ -193,10 +207,19 @@ $$
 \frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{h}_3}\; J_3\; J_2\; J_1 .
 $$
 
-Phép nhân ma trận có tính kết hợp, nên đặt ngoặc ở đâu cũng được và kết quả không đổi. Nhưng **chi phí** thì khác nhau. Giả sử mọi lớp đều có độ rộng $$d$$, nên mỗi $$J$$ có kích thước $$d \times d$$, và thừa số đầu tiên $$\partial L / \partial \mathbf{h}_3$$ là một hàng $$1 \times d$$ (một đầu ra, $$d$$ đầu vào).
+Phép nhân ma trận có tính kết hợp, nên đặt ngoặc ở đâu cũng được và kết quả không đổi. Nhưng **chi phí** thì khác nhau. Giả sử mọi lớp đều có độ rộng $$d$$, nên mỗi $$J$$ có kích thước $$d \times d$$, và thừa số đầu tiên $$\partial L / \partial \mathbf{h}_3$$ là một hàng $$1 \times d$$ (một đầu ra, $$d$$ đầu vào). Gọi hàng này là $$\mathbf{r}$$.
+
+Hãy đếm số phép nhân khi $$d = 3$$. Một hàng $$1 \times 3$$ nhân một ma trận $$3 \times 3$$ cần 9 phép. Một ma trận $$3 \times 3$$ nhân một ma trận $$3 \times 3$$ cần 27 phép.
+
+| Thứ tự | Tích thứ nhất | Thứ hai | Thứ ba | Tổng |
+| --- | --- | --- | --- | --- |
+| Từ loss: $$((\mathbf{r} J_3) J_2) J_1$$ | 9 | 9 | 9 | 27 |
+| Từ đầu vào: $$\mathbf{r} (J_3 (J_2 J_1))$$ | 27 | 27 | 9 | 63 |
+
+Hai thứ tự này có tên riêng:
 
 - **Chế độ ngược** (reverse mode) bắt đầu ở loss và luôn chỉ mang theo một hàng số mỏng: bước nào cũng rẻ.
-- **Chế độ xuôi** (forward mode) bắt đầu ở đầu vào và phải dựng các ma trận vuông đầy đủ: bước nào cũng đắt.
+- **Chế độ xuôi** (forward mode) bắt đầu ở đầu vào và phải dựng các ma trận vuông đầy đủ: bước nào cũng đắt, trừ bước cuối.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Thử tính: với $$d = 1000$$, mỗi thứ tự cần bao nhiêu phép nhân?</summary>

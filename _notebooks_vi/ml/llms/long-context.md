@@ -22,13 +22,18 @@ Vấn đề thứ tư chỉ lộ ra khi đã giải quyết xong ba vấn đề 
 
 ## Cửa sổ dài hơn tốn những gì {#what-a-longer-window-costs}
 ### Lượng tính toán tăng theo bình phương {#compute-grows-quadratically}
-Theo cách [[FLOPs and Memory of a Transformer#Attention FLOPs|đếm FLOP]], một token attend tới $$n$$ token trước nó tốn $$4 n d$$ FLOP attention mỗi lớp (tính điểm số cộng với tổng có trọng số, $$d$$ là độ rộng mô hình), so với khoảng $$24 d^2$$ FLOP mỗi lớp cho các ma trận trọng số. Tỷ lệ giữa chúng là
+Với mỗi token, một lớp làm hai loại việc. Gọi $$d$$ là độ rộng mô hình và $$n$$ là số token đứng trước.
+
+- **Nhân với các ma trận trọng số** tốn như nhau ở mọi độ dài, khoảng $$24 d^2$$ FLOP.
+- **Attend tới các token đứng trước** tốn nhiều hơn khi văn bản dài ra. Một điểm số cần khoảng $$2d$$ FLOP ($$d$$ phép nhân và $$d$$ phép cộng), và cộng một value vào tổng có trọng số cần thêm $$2d$$ nữa. Với $$n$$ token, tổng cộng là $$4nd$$.
+
+(Cách [[FLOPs and Memory of a Transformer#Attention FLOPs|đếm FLOP]] suy ra cả hai con số này.) Tỷ lệ giữa attention và trọng số là
 
 $$
 \frac{4 n d}{24 d^2} = \frac{n}{6d} .
 $$
 
-Với mặt nạ nhân quả, token ở vị trí $$t$$ nhìn thấy $$t$$ token trước đó, nên trên một chuỗi dài $$n$$, trung bình là $$n/2$$, và tỷ lệ giữa tổng FLOP attention với tổng FLOP của trọng số vào khoảng $$n / (12 d)$$. Với một mô hình cỡ 7B có $$d = 4096$$:
+Đây là tỷ lệ cho một token có $$n$$ token đứng trước. Khi đọc cả một văn bản dài $$n$$ với mặt nạ nhân quả, những token đầu gần như không có gì đứng trước, còn những token cuối có gần $$n$$ token, nên trung bình là $$n/2$$. Vì vậy với cả văn bản, tỷ lệ chỉ bằng một nửa, vào khoảng $$n / (12 d)$$. Với một mô hình cỡ 7B có $$d = 4096$$:
 
 | ngữ cảnh $$n$$ | FLOP attention / FLOP trọng số, $$n/(12d)$$ |
 |---|---|
@@ -58,8 +63,9 @@ Vì vậy, ngữ cảnh dài đẩy các kiến trúc về phía ít KV head hơ
 Vì chi phí attention cho mỗi token tăng theo $$n$$, và tài liệu dài chỉ chiếm một phần nhỏ trong văn bản trên web, các mô hình chủ yếu được pretrain ở độ dài vài nghìn token, rồi mới được mở rộng ngữ cảnh trong một giai đoạn cuối ngắn: tiếp tục pretraining trên các tài liệu dài (sách, kho code, bài báo dài), thường qua vài bước tăng dần độ dài, trộn lẫn với dữ liệu ngắn thông thường để kỹ năng xử lý ngữ cảnh ngắn không bị giảm sút. Ví dụ, Llama 3.1 được pretrain ở 8K và được mở rộng lên 128K ở giai đoạn cuối của pretraining. Giai đoạn mở rộng này rẻ so với pretraining, nhưng chỉ hiệu quả nếu cách mã hóa vị trí có thể "kéo giãn" được. Đó là vấn đề tiếp theo.
 
 ## Vì sao RoPE thất bại khi vượt quá độ dài đã huấn luyện {#why-rope-fails-past-the-trained-length}
-RoPE chia mỗi query và key kích thước $$d$$ (ở đây là kích thước head) thành $$d/2$$ cặp tọa độ, và quay cặp thứ $$i$$ tại vị trí $$m$$ một góc $$m\,\omega_i$$, với
+RoPE đánh dấu vị trí bằng phép quay. Nó chia mỗi query và key thành các cặp tọa độ, và mỗi cặp quay như một kim đồng hồ khi vị trí tăng lên. Có kim quay nhanh, có kim quay chậm. Trong 4,096 token, một kim nhanh quay rất nhiều vòng, nên mô hình đã thấy nó chỉ về mọi hướng. Một kim chậm chỉ đi qua một phần nhỏ của vòng tròn. Khi vượt quá độ dài đã huấn luyện, các kim chậm chỉ về những hướng mà mô hình chưa bao giờ thấy.
 
+Viết điều này bằng con số như sau. Một query hay key có kích thước $$d$$ (ở đây là kích thước head) gồm $$d/2$$ cặp, và tại vị trí $$m$$, cặp $$i$$ đã quay một góc $$m\,\omega_i$$, với
 $$
 \omega_i = b^{-2i/d}, \qquad i = 0, 1, \dots, d/2 - 1 ,
 $$
@@ -72,7 +78,15 @@ $$
 
 vị trí; đây là **bước sóng** của nó.
 
-Lấy $$d = 128$$ và độ dài huấn luyện $$L = 4096$$. Cặp nhanh nhất ($$i = 0$$) có $$\lambda_0 = 2\pi \approx 6.3$$ và quay khoảng 650 vòng trong 4,096 token: trong lúc huấn luyện nó đã gặp mọi góc nhiều lần, nên một khoảng cách lớn hơn không cho nó thấy điều gì mới. Cặp chậm nhất ($$i = 63$$) có $$\lambda_{63} \approx 54{,}000$$ và chỉ quay được $$0.08$$ vòng. Góc lớn nhất nó gặp khi huấn luyện là $$4095 \cdot \omega_{63} \approx 0.47$$ radian; ở khoảng cách 32,768, góc sẽ là $$3.8$$ radian, một vùng mô hình chưa bao giờ thấy.
+Lấy $$d = 128$$ và độ dài huấn luyện $$L = 4096$$:
+
+| Cặp | Bước sóng (số vị trí) | Số vòng trong 4,096 token |
+|---|---|---|
+| $$i = 0$$, nhanh nhất | 6.3 | 652 |
+| $$i = 32$$ | 628 | 6.5 |
+| $$i = 63$$, chậm nhất | khoảng 54,000 | 0.08 |
+
+Trong lúc huấn luyện, cặp 0 đã gặp mọi góc nhiều lần, nên một khoảng cách lớn hơn không cho nó thấy điều gì mới. Cặp 63 chỉ mới gặp các góc tới $$4095 \cdot \omega_{63} \approx 0.47$$ radian. Ở khoảng cách 32,768, góc của nó sẽ là $$3.8$$ radian, nằm xa ngoài phạm vi đó.
 
 Những cặp nào gặp rủi ro? Đó là những cặp có bước sóng vượt quá độ dài huấn luyện:
 
@@ -111,7 +125,11 @@ Hình 1 cho thấy vì sao nén lại an toàn hơn kéo dài ra. Điểm attent
 </figure>
 
 ### Tăng cơ số (NTK-aware scaling) {#raising-the-base-ntk-aware-scaling}
-Các cặp nhanh vốn không cần giúp đỡ: chúng đã gặp mọi góc ngay ở khoảng cách ngắn. Cách tốt hơn là chỉ làm chậm các cặp chậm. Đổi cơ số từ $$b$$ thành $$b'$$ làm đúng điều đó, vì $$\omega_i = b^{-2i/d}$$ phụ thuộc vào $$b$$ mạnh hơn khi $$i$$ lớn. Hãy chọn $$b'$$ sao cho cặp chậm nhất, $$i = d/2 - 1$$, bị làm chậm đủ hệ số $$s$$:
+Các cặp nhanh vốn không cần giúp đỡ: chúng đã gặp mọi góc ngay ở khoảng cách ngắn. Cách tốt hơn là chỉ làm chậm các cặp chậm.
+
+Tăng cơ số $$b$$ làm đúng điều đó. Tốc độ quay của cặp $$i$$ là $$\omega_i = b^{-2i/d}$$. Với cặp 0, số mũ bằng 0, nên tốc độ của nó là 1 dù cơ số là bao nhiêu. Với cặp 63 và $$d = 128$$, số mũ là $$-126/128$$, gần bằng $$-1$$, nên cơ số lớn gấp 8 lần làm nó chậm đi gần 8 lần ($$8^{126/128} = 7.7$$). Các cặp ở giữa bị làm chậm ở mức nằm giữa hai đầu đó.
+
+Để làm chậm cặp chậm nhất, $$i = d/2 - 1$$, đủ hệ số $$s$$, cơ số mới $$b'$$ phải lớn hơn $$s$$ lần cơ số cũ một chút:
 
 $$
 b'^{-(d-2)/d} = \frac{1}{s}\, b^{-(d-2)/d}
@@ -142,7 +160,9 @@ YaRN (Peng và cộng sự, 2023) quyết định riêng cho từng cặp một 
 - $$r_i$$ nhỏ (chưa tới một vòng, $$r_i < \alpha$$): nội suy hoàn toàn, $$\omega_i \to \omega_i/s$$.
 - ở giữa: pha trộn tuyến tính giữa hai cách trên.
 
-Với các giá trị trong bài báo cho Llama, $$\alpha = 1$$ và $$\beta = 32$$, ở $$L = 4096$$ thì 18 cặp quay chưa tới một vòng được nội suy hoàn toàn, 21 cặp nhanh nhất được giữ nguyên, và 25 cặp ở giữa được pha trộn. YaRN cũng làm attention sắc nét hơn một chút: trong bài báo, cả query và key đều được nhân với $$0.1 \ln s + 1$$, ở $$s = 8$$ là $$1.21$$, nên các logit tăng lên $$1.21^2 \approx 1.46$$ lần. Lý do là ngữ cảnh dài hơn khiến softmax trải ra trên nhiều key hơn và bị dẹt đi, và hệ số này khôi phục lại độ sắc nét. Cách scaling RoPE của Llama 3.1 cũng là một cách làm phụ thuộc tần số thuộc loại này.
+Với các giá trị trong bài báo cho Llama, $$\alpha = 1$$ và $$\beta = 32$$, ở $$L = 4096$$ thì 18 cặp quay chưa tới một vòng được nội suy hoàn toàn, 21 cặp nhanh nhất được giữ nguyên, và 25 cặp ở giữa được pha trộn. Cách scaling RoPE của Llama 3.1 cũng là một cách làm phụ thuộc tần số thuộc loại này.
+
+YaRN cũng sửa một tác dụng phụ của độ dài. Ngữ cảnh dài hơn khiến softmax trải ra trên nhiều key hơn và bị dẹt đi. Để khôi phục độ sắc nét, bài báo nhân cả query lẫn key với $$0.1 \ln s + 1$$. Ở $$s = 8$$, hệ số này là $$1.21$$, nên các logit, vốn là tích của một query và một key, tăng lên $$1.21^2 \approx 1.46$$ lần.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 280" width="520" role="img" aria-label="Hệ số co tần số của từng cặp với nội suy vị trí, NTK-aware scaling và YaRN khi mở rộng một mô hình RoPE 4K lên tám lần">

@@ -164,7 +164,20 @@ Plain $$\lVert \mathbf{x} \rVert$$ means L2. For $$\mathbf{a} = (3, 1)$$: $$\lVe
 
 ### Why L1 gives sparse weights
 
-[[Regularization]] adds an L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) or L1 ($$\lVert \mathbf{w} \rVert_1$$, sparsity) penalty to the loss. A penalty pulls every weight toward 0, and the two norms pull differently. The L2 penalty $$\lambda \lVert \mathbf{w} \rVert_2^2$$ has derivative $$2\lambda w_i$$ in coordinate $$i$$: the pull fades as $$w_i$$ gets small, so weights shrink but almost never reach exactly 0. The L1 penalty $$\lambda \lVert \mathbf{w} \rVert_1$$ has derivative $$\lambda \cdot \mathrm{sign}(w_i)$$: a constant pull no matter how small $$w_i$$ is, so a weight whose loss gradient is weaker than $$\lambda$$ is driven all the way to 0 and stays there. In the picture: the loss contours usually first touch the L1 diamond at a corner, where some coordinates are exactly zero; the round L2 ball has no corners to catch them. Figure 2a–b shows the difference on a real regression.
+Training a model often adds a penalty on the size of the weights to the loss, so that the weights stay small ([[Regularization]]). The penalty can use the L2 norm, $$\lambda \lVert \mathbf{w} \rVert_2^2$$ (weight decay), or the L1 norm, $$\lambda \lVert \mathbf{w} \rVert_1$$. Here $$\lambda$$ sets how strong the penalty is. Both pull every weight toward 0, but only L1 makes many weights exactly 0. Such weights are called **sparse**.
+
+The difference is how hard each penalty pulls when a weight is already small. The pull is the size of the derivative: $$2\lambda \lvert w_i \rvert$$ for L2 and $$\lambda$$ for L1. With $$\lambda = 0.1$$:
+
+| weight | L2 pull | L1 pull |
+|---|---|---|
+| 1 | 0.2 | 0.1 |
+| 0.1 | 0.02 | 0.1 |
+| 0.01 | 0.002 | 0.1 |
+
+- **L2:** the pull fades together with the weight. Weights shrink but almost never reach exactly 0.
+- **L1:** the pull stays the same however small the weight is. If the loss pushes back with less than $$\lambda$$, the weight goes all the way to 0 and stays there.
+
+Figure 1 shows the same thing as a picture. Imagine the curves along which the loss is constant, growing outward from the best weights until they touch the L1 diamond. They usually touch it first at a corner, and at a corner some coordinates are exactly 0. The round L2 ball has no corners. Figure 2a–b shows the difference on a real regression.
 
 ## Distance and similarity from dot products
 
@@ -176,11 +189,42 @@ The dot product is not a similarity by itself: a long vector has large dot produ
 
 ## Why attention divides by √d
 
-**4 entries or 1,024.** Take two random vectors with 4 entries each, then two with 1,024 entries each. The entries are equally large. Whose dot product is typically bigger, and by how much?
+[[Attention]] compares a query vector $$\mathbf{q}$$ with many key vectors $$\mathbf{k}$$. Each comparison is a dot product, called a score. A function called [[Softmax|softmax]] then turns the scores into weights that add up to 1, and a higher score gets a larger weight.
 
-The long ones, but only 16 times bigger, not 256 times. Positive and negative terms partly cancel, so the typical size grows like $$\sqrt{d}$$: about 2 for 4 entries and 32 for 1,024. Attention divides by $$\sqrt{d}$$ to undo exactly this growth.
+**The problem: large scores.** Softmax reacts strongly to the gaps between scores. Here are three keys, first with small scores and then with the same scores multiplied by 8:
 
-[[Attention]] scores every query against every key with a dot product $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Dot products grow with dimension. If $$\mathbf{q}$$ and $$\mathbf{k}$$ have $$d$$ independent entries with mean 0 and variance 1, then $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ has variance $$d$$, i.e. a typical size of $$\sqrt{d}$$. Why: each product $$q_i k_i$$ has mean 0 and variance $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, and the variances of $$d$$ independent terms add up to $$d$$. Dividing by $$\sqrt{d}$$ brings the scores back to variance 1. (Equivalently: two random *unit* vectors in high dimension are almost orthogonal, with cosine about $$1/\sqrt{d}$$.)
+| Scores | Weights after softmax |
+| --- | --- |
+| 1, 0, −1 | 0.67, 0.24, 0.09 |
+| 8, 0, −8 | 0.9997, 0.0003, 0.0000001 |
+
+In the first row, all three keys have some influence. In the second, one key takes almost everything. The model then ignores the other keys, and it also learns very slowly, because small changes in the scores barely change the weights.
+
+**Why long vectors give large scores.** Suppose every entry of $$\mathbf{q}$$ and $$\mathbf{k}$$ is $$+1$$ or $$-1$$, chosen by a coin flip. Each product $$q_i k_i$$ is then also $$+1$$ or $$-1$$, and the dot product adds up $$d$$ of them.
+
+This is like taking $$d$$ steps, each one randomly left or right. Some steps cancel, so you do not end up $$d$$ steps away. But they rarely cancel completely, so you do drift from the start. The typical distance is $$\sqrt{d}$$:
+
+| Entries $$d$$ | Largest possible score | Typical size of the score, $$\sqrt{d}$$ |
+| --- | --- | --- |
+| 4 | 4 | 2 |
+| 64 | 64 | 8 |
+| 1,024 | 1,024 | 32 |
+
+So longer vectors give larger scores even when the vectors are random and have nothing in common.
+
+**The fix.** Divide each score by its typical size:
+
+$$
+\text{score} = \frac{\mathbf{q} \cdot \mathbf{k}}{\sqrt{d}} .
+$$
+
+The typical size is now 1, whether $$d$$ is 4 or 1,024, and softmax no longer gives almost all the weight to one key just because the vectors are long.
+
+**Where $$\sqrt{d}$$ comes from.** This part uses variance, which is explained in [[Expectation and Variance]]. Assume the entries are independent, with mean 0 and variance 1.
+
+1. Each product $$q_i k_i$$ has mean 0 and variance $$1 \cdot 1 = 1$$.
+2. The dot product adds $$d$$ independent products, and their variances add up, so its variance is $$d$$.
+3. The typical size is the standard deviation, which is the square root of the variance: $$\sqrt{d}$$.
 
 Figure 2c checks this by simulation. Figure 2a–b shows the two penalty paths from [Why L1 gives sparse weights](#why-l1-gives-sparse-weights).
 
@@ -223,7 +267,7 @@ The L2 penalty's pull on a weight, $$2\lambda w_i$$, fades as the weight gets sm
 <details class="nb-check" markdown="1">
 <summary markdown="span">Attention heads use $$d = 64$$, with query and key entries of mean 0 and variance 1. How large are the raw scores $$\mathbf{q} \cdot \mathbf{k}$$, and what goes wrong without dividing by $$\sqrt{d}$$?</summary>
 
-The score has variance $$d = 64$$, so a typical size of $$\sqrt{64} = 8$$. Scores spread over tens of units make the softmax nearly one-hot, so attention locks onto one key and its gradients become tiny. Dividing by $$\sqrt{d} = 8$$ brings the variance back to 1.
+The score has variance $$d = 64$$, so a typical size of $$\sqrt{64} = 8$$. With scores this large, softmax gives almost all the weight to one key, and its gradients become tiny, so the model learns slowly. Dividing by $$\sqrt{d} = 8$$ brings the variance back to 1.
 
 </details>
 

@@ -55,6 +55,8 @@ $$
 
 Mỗi $$\nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ là hướng làm cho hành động $$a_t$$ dễ được chọn hơn, còn $$R(\tau)$$ cho biết phải đẩy mạnh đến đâu.
 
+**Vì sao lại có log?** Theo quy tắc dây chuyền, $$\nabla_\theta \log \pi_\theta = \nabla_\theta \pi_\theta / \pi_\theta$$: mức thay đổi của xác suất, chia cho chính xác suất đó. Phép chia bù lại cho việc mỗi hành động được thử thường xuyên đến đâu. Một hành động có xác suất 0.5 được thử nhiều gấp năm lần một hành động có xác suất 0.1. Nếu không chia, nó sẽ được đẩy nhiều gấp năm lần, chỉ vì nó vốn đã hay được chọn. Chia cho 0.5 và cho 0.1 triệt tiêu đúng lợi thế này.
+
 <details class="nb-more" markdown="1">
 <summary markdown="span">Suy ra công thức, từng bước một</summary>
 
@@ -94,11 +96,17 @@ $$
 
 ## REINFORCE và reward-to-go {#reinforce-and-reward-to-go}
 
-Ghép hai mảnh lại, ta có $$\nabla_\theta J = \mathbb{E}\big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, R(\tau) \big]$$: mọi hành động trong episode đều được ghi công bằng tổng phần thưởng của cả episode. Có thể cải tiến một chút: hành động ở thời điểm $$t$$ không thể ảnh hưởng đến các phần thưởng đến trước nó. Những phần thưởng đó chỉ thêm nhiễu, và có thể chứng minh các số hạng tương ứng có kỳ vọng bằng 0 (bằng đúng lập luận dùng cho kết quả về baseline ở dưới). Bỏ chúng đi nghĩa là thay $$R(\tau)$$ bằng **reward-to-go** (phần thưởng còn lại từ bước đó) $$G_t = \sum_{k \ge t} \gamma^{k-t} r_{k+1}$$:
+Công thức ở trên ghi công cho mọi hành động trong episode bằng tổng phần thưởng của cả episode. Như vậy là nhiều hơn mức chúng đáng được hưởng.
+
+Lấy một episode ba bước với các phần thưởng 5, 0 và 1, không chiết khấu. Tổng là 6, nên cả ba hành động đều được đẩy lên với trọng số 6. Nhưng hành động thứ ba diễn ra sau khi phần thưởng 5 đã được trả, nên nó không thể góp phần kiếm ra số đó. Trọng số công bằng hơn cho mỗi hành động là tổng các phần thưởng kể từ bước của chính nó: 6, 1 và 1.
+
+Tổng này là **reward-to-go** (phần thưởng còn lại từ bước đó), $$G_t = \sum_{k \ge t} \gamma^{k-t} r_{k+1}$$. Dùng nó thay cho $$R(\tau)$$, ta được
 
 $$
 \nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \Big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t \Big] .
 $$
+
+Xét trung bình, gradient vẫn đúng: có thể chứng minh các số hạng bị bỏ đi, tức những phần thưởng có trước hành động, có kỳ vọng bằng 0 (bằng đúng lập luận dùng cho kết quả về baseline ở dưới). Chúng chỉ thêm nhiễu.
 
 (Phiên bản có chiết khấu viết cẩn thận còn có thêm thừa số $$\gamma^t$$ trước mỗi số hạng, nhưng các cài đặt thực tế thường bỏ đi.) Đây là **định lý policy gradient (policy gradient theorem)** ở dạng lấy mẫu, và thuật toán đi kèm là **REINFORCE** (Williams, 1992):
 
@@ -215,13 +223,28 @@ $$
 
 tức hành động $$a$$ tốt hơn hành vi trung bình của policy ở $$s$$ bao nhiêu. Advantage dương: làm $$a$$ dễ được chọn hơn; âm: khó được chọn hơn. Đây là cách phát biểu gọn gàng nhất về những gì một policy gradient làm.
 
-Ta không biết $$V^\pi$$, nên ta học nó: một mạng thứ hai, gọi là **critic** $$V_\phi(s)$$, được huấn luyện bằng hồi quy trên các return hoặc bằng [[Q-Learning|TD target]], trong khi policy, gọi là **actor**, được cập nhật bằng các ước lượng advantage của critic. Ước lượng đơn giản nhất dùng TD error
+Ta không biết $$V^\pi$$, nên ta học nó bằng một mạng thứ hai. Giờ có hai vai trò:
+
+- **critic** $$V_\phi(s)$$ ước lượng một trạng thái tốt đến đâu. Nó được huấn luyện bằng hồi quy trên các return hoặc bằng [[Q-Learning|TD target]];
+- **actor** chính là policy. Nó được cập nhật bằng các ước lượng advantage của critic.
+
+Ước lượng advantage đơn giản nhất là TD error:
 
 $$
 \hat A_t = \delta_t = r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) ,
 $$
 
-chỉ cần một bước thay vì cả một episode. Nó có phương sai thấp nhưng bị chệch khi critic sai; còn $$G_t - V_\phi(s_t)$$ đầy đủ thì không chệch nhưng nhiễu. **Generalized advantage estimation** (GAE) nội suy giữa hai cách này bằng một tổng các TD error với trọng số giảm theo hàm mũ, $$\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l}$$, điều khiển bởi tham số $$\lambda \in [0, 1]$$: $$\lambda = 0$$ cho $$\delta_t$$, còn $$\lambda = 1$$ cho $$G_t - V_\phi(s_t)$$. Sự đánh đổi bias–variance mà tham số này điều chỉnh cũng chính là sự đánh đổi giữa Monte Carlo và TD trong [[Q-Learning]].
+Ví dụ, nếu critic cho $$V_\phi(s_t) = 5$$ và $$V_\phi(s_{t+1}) = 6$$, phần thưởng là 1 và $$\gamma = 0.9$$, thì $$\delta_t = 1 + 0.9 \cdot 6 - 5 = 1.4$$. Hành động này hóa ra tốt hơn critic dự kiến, nên hãy làm cho nó dễ được chọn hơn.
+
+Ước lượng này chỉ cần một bước thay vì cả một episode. Nó có phương sai thấp nhưng bị chệch khi critic sai. Còn $$G_t - V_\phi(s_t)$$ đầy đủ thì không chệch nhưng nhiễu. Đây cũng chính là sự đánh đổi giữa TD và Monte Carlo trong [[Q-Learning]].
+
+**Generalized advantage estimation** (GAE) chọn một điểm ở giữa hai cách này. Nó cộng thêm cả TD error của các bước tiếp theo, nhưng bước càng xa thì được tính càng ít:
+
+$$
+\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l} .
+$$
+
+Với $$\gamma = 0.9$$ và $$\lambda = 0.5$$, mỗi bước chỉ được tính bằng 0.45 lần bước trước nó. Nếu các TD error tiếp theo là 1.4, −0.5 và 0.2 rồi episode kết thúc, ước lượng là $$1.4 - 0.45 \cdot 0.5 + 0.45^2 \cdot 0.2 \approx 1.22$$. Tham số $$\lambda \in [0, 1]$$ điều chỉnh sự cân bằng: $$\lambda = 0$$ cho $$\delta_t$$, còn $$\lambda = 1$$ cho $$G_t - V_\phi(s_t)$$.
 
 ## Vì sao bước lớn làm hỏng policy {#why-big-steps-break-the-policy}
 
@@ -231,13 +254,19 @@ Vấn đề sâu xa hơn là khoảng cách trong không gian tham số không p
 
 ### Hàm mục tiêu clip của PPO {#ppos-clipped-objective}
 
-Thu một batch bằng policy cũ $$\pi_{\text{old}}$$ và ước lượng các advantage $$\hat A_t$$. Để dùng lại batch đó cho nhiều bước gradient, viết hàm mục tiêu theo tỉ số xác suất
+Thu thập episode rất tốn kém, nên ta muốn thực hiện nhiều bước gradient trên cùng một batch. Nhưng sau bước đầu tiên, policy đã thay đổi, còn batch vẫn đến từ policy cũ $$\pi_{\text{old}}$$. Những hành động mà policy mới ưa thích xuất hiện trong đó quá ít.
+
+Cách khắc phục là gán cho mỗi hành động một trọng số cho biết nó đã trở nên dễ được chọn hơn bao nhiêu, tức tỉ số xác suất
 
 $$
 \rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{old}}(a_t \mid s_t)} .
 $$
 
-Hàm thay thế (surrogate) $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$ là importance sampling: nó ước lượng policy mới sẽ làm tốt đến đâu bằng các hành động mà policy cũ đã chọn. Tại $$\theta = \theta_{\text{old}}$$, gradient của nó đúng bằng policy gradient, vì $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ và tại đó $$\rho_t = 1$$. Nhưng khi đi xa khỏi điểm đó, không có gì ngăn tỉ số này tăng vọt. **PPO** (Schulman và cộng sự, 2017) cắt (clip) nó lại:
+Nếu policy cũ chọn một hành động với xác suất 0.2 và policy mới sẽ chọn nó với xác suất 0.26, hành động đó được tính 1.3 lần. Đây là importance sampling ([[Monte Carlo]]). Với các advantage $$\hat A_t$$ ước lượng từ batch, hàm mục tiêu trở thành hàm thay thế (surrogate) $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$: một ước lượng xem policy mới sẽ làm tốt đến đâu, từ các hành động mà policy cũ đã chọn.
+
+Lúc bắt đầu, khi $$\theta = \theta_{\text{old}}$$ và $$\rho_t = 1$$, gradient của nó đúng bằng policy gradient, vì $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$.
+
+Vấn đề xuất hiện khi đi xa hơn. Với một hành động có advantage dương, hàm thay thế cứ tiếp tục thưởng cho một tỉ số ngày càng lớn, và không có gì ngăn policy thực hiện đúng kiểu bước lớn mà ta muốn tránh. Vì vậy, **PPO** (Schulman và cộng sự, 2017) cắt (clip) tỉ số này lại, để việc vượt ra ngoài một khoảng nhỏ không được thêm lợi gì:
 
 $$
 L^{\text{CLIP}}(\theta) = \mathbb{E}_t \Big[ \min\big( \rho_t(\theta)\, \hat A_t,\ \operatorname{clip}(\rho_t(\theta),\, 1 - \epsilon,\, 1 + \epsilon)\, \hat A_t \big) \Big] ,
@@ -261,7 +290,15 @@ $$
 
 Vì vậy, REINFORCE trên cả một câu trả lời chính là gradient [[Language Models|dự đoán token tiếp theo]] thông thường trên mẫu do mô hình tự sinh, được nhân với phần thưởng (đã trừ baseline) của câu trả lời đó.
 
-Trong [[RLHF and DPO|RLHF]], phần thưởng đến từ một reward model được huấn luyện trên sở thích của con người, và chỉ xuất hiện ở cuối câu trả lời. PPO là thuật toán tối ưu kinh điển ở đây: một value head đóng vai critic, và một hình phạt theo từng token $$-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big)$$ giữ policy ở gần điểm xuất phát đã huấn luyện có giám sát $$\pi_{\text{ref}}$$, nhờ đó hạn chế reward hacking (lách luật để ăn điểm thưởng). Đó chính là ràng buộc KL ở phần trust region, nhưng giờ được neo vào một mốc tham chiếu cố định thay vì vào bước lặp trước đó.
+Trong [[RLHF and DPO|RLHF]], một phương pháp được giải thích ở chương sau, phần thưởng đến từ một reward model: một mạng thứ hai được huấn luyện trên sở thích của con người để chấm điểm cả câu trả lời. Vì vậy phần thưởng chỉ xuất hiện ở cuối câu trả lời.
+
+PPO là thuật toán tối ưu kinh điển ở đây. Một value head (một đầu ra phụ của mạng) đóng vai critic. Ngoài ra còn có một hình phạt cho từng token,
+
+$$
+-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big) ,
+$$
+
+tăng lên khi policy gán cho một token xác suất cao hơn nhiều so với điểm xuất phát đã huấn luyện có giám sát $$\pi_{\text{ref}}$$. Cần có nó vì reward model không hoàn hảo. Một policy đi quá xa có thể tìm ra những câu trả lời được điểm cao mà không thật sự tốt, gọi là reward hacking (lách luật để ăn điểm thưởng). Hình phạt này chính là giới hạn KL ở phần trust region, nhưng giờ được đo từ một mốc tham chiếu cố định thay vì từ bước lặp trước đó.
 
 **GRPO** (group relative policy optimization, được giới thiệu cùng DeepSeekMath) bỏ hẳn critic. Với mỗi prompt, nó lấy mẫu một nhóm $$G$$ câu trả lời, chấm điểm chúng, rồi dùng phần thưởng đã chuẩn hóa trong nhóm làm advantage cho mọi token,
 

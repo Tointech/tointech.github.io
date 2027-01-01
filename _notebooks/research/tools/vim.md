@@ -227,7 +227,7 @@ Vim's `:s` command is sed's substitute (see [[Pipes and Text Processing]]) runni
 
 The `/gc` form is the safe habit in code: it shows each match in context before changing it, so `lr` inside `clr_scheduler` stays untouched. If you select lines in Visual mode first and press `:`, Vim fills in the range `:'<,'>` for you, so the substitution applies to the selection only. After a search, `:noh` turns the match highlighting off.
 
-Search patterns are regular expressions with Vim's own flavour: `.` `*` `^` `$` work as usual, but `+`, `?` and grouping brackets need a backslash. Starting a pattern with `\v` ("very magic") makes it behave like the extended regex you know from `grep -E`.
+Search patterns are regular expressions with Vim's own flavour: `.` `*` `^` `$` work as usual, but `+`, `?`, `|` and grouping brackets need a backslash. Starting a pattern with `\v` ("very magic") makes it behave like the extended regex you know from `grep -E`. For example, `/\(train\|val\)_loss` and `/\v(train|val)_loss` both find `train_loss` and `val_loss`.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"cwd":"/home/alice/projects/vit","tasks":[{"prompt":"Open config.yaml in vim.","hint":"vim config.yaml (vi config.yaml works too)","check":{"type":"editor_open","path":"/home/alice/projects/vit/config.yaml"}},{"prompt":"Change lr from 3e-4 to 1e-4, then save with :w (stay in the editor).","hint":"/3e then Enter puts the cursor on the 3 of 3e-4; r1 replaces it with a 1. Then type :w and press Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"3e-4"}]},{"prompt":"Delete the line debug: true with dd and save.","hint":"G jumps to the last line (debug: true), dd deletes it, then :w and Enter.","check":[{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"debug"},{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"}]},{"prompt":"Make any change (x deletes a character), try :q, then quit without saving.","hint":"x, then :q and Enter: Vim refuses with E37 because the buffer changed. :q! and Enter quits and throws the change away.","check":[{"type":"editor_closed"},{"type":"vim_ex","regex":"^q!$"}]},{"prompt":"Open config.yaml again, rename batch_size to bs with :%s, then save and quit.","hint":"vim config.yaml, then :%s/batch_size/bs/g and Enter, then :wq and Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"bs: 128"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"batch_size"},{"type":"editor_closed"}]},{"prompt":"Back in the shell, print the file to check all three edits.","hint":"cat config.yaml","check":[{"type":"command_matches","regex":"^\\s*cat\\s+.*config\\.yaml"},{"type":"output_contains","text":"lr: 1e-4"},{"type":"output_contains","text":"bs: 128"},{"type":"output_not_contains","text":"debug"}]}]}'></div>
@@ -278,7 +278,20 @@ Editing a root-owned file such as `/etc/hosts`: instead of running the whole edi
 
 ## Recording a macro
 
-When the same edit must be made on many lines and `.` is not enough (the edit has several steps), record it. `qa` starts recording into register `a` (the status line shows `recording @a`), you perform the edit once, and `q` stops. `@a` replays it, `@@` replays the last macro again, and `10@a` replays it ten times. The trick is to end the recording by moving to the next place to edit (for example `j0`), so each replay sets up the following one.
+When the same edit must be made on many lines and `.` is not enough (the edit has several steps), record it. `qa` starts recording into register `a` (the status line shows `recording @a`), you perform the edit once, and `q` stops. `@a` replays it, `@@` replays the last macro again, and `10@a` replays it ten times.
+
+For example, a file lists one name per line, and you want to turn each line, such as `batch_size`, into a Python list item, `"batch_size",`. With the cursor on the first line, type:
+
+```text
+qa         start recording into register a
+I"         insert a quote at the start of the line, then press Esc
+A",        append a quote and a comma at the end, then press Esc
+j0         move to the start of the next line
+q          stop recording
+10@a       do the same on the next ten lines
+```
+
+The `j0` matters: it ends the recording on the next place to edit, so each replay sets up the following one.
 
 If you see `recording` in the status line and did not mean to, you hit `q` by accident: press `q` again to stop. Similarly, `q:` opens a "command-line window" listing old commands; `:q` closes it.
 

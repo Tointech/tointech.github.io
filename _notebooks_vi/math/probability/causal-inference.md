@@ -93,7 +93,12 @@ Gọi $$T$$ là **can thiệp (treatment)** (1 hoặc 0) và $$Y$$ là kết qu�
 
 So sánh thẳng hai nhóm sẽ trộn lẫn hai thứ: hiệu quả thật của cách chữa, và sự khác biệt đã có từ trước khi bất kỳ ai được chữa. Phần thứ hai gọi là **thiên lệch chọn mẫu** (selection bias).
 
-Giờ xem phép so sánh hai nhóm thông thường cho ta điều gì. Cộng và trừ $$\mathbb{E}[Y(0) \mid T = 1]$$, tức kết quả mà nhóm được can thiệp *đáng lẽ đã có* nếu không can thiệp:
+Dưới đây là một ví dụ tự đặt ra. Một bệnh viện dùng cách chữa mới chủ yếu cho những bệnh nhân nặng nhất. Trong nhóm được chữa, 60% khỏi bệnh; trong nhóm không được chữa, 80% khỏi bệnh. Cách chữa trông có vẻ gây hại. Nhưng giả sử ta biết được rằng nếu không chữa, chỉ 50% bệnh nhân trong nhóm được chữa sẽ khỏi. Khi đó hiệu −20 điểm tách thành hai phần:
+
+- **Tác động lên nhóm được chữa:** $$60 - 50 = +10$$ điểm. Cách chữa có ích.
+- **Thiên lệch chọn mẫu:** $$50 - 80 = -30$$ điểm. Nhóm được chữa vốn đã bệnh nặng hơn từ đầu.
+
+Cách tách này dùng được trong trường hợp tổng quát. Cộng và trừ $$\mathbb{E}[Y(0) \mid T = 1]$$, tức kết quả mà nhóm được can thiệp *đáng lẽ đã có* nếu không can thiệp (con số 50% trong ví dụ):
 
 $$
 \underbrace{\mathbb{E}[Y \mid T{=}1] - \mathbb{E}[Y \mid T{=}0]}_{\text{what you see}}
@@ -174,7 +179,15 @@ Một quy tắc thực dụng đủ cho phần lớn trường hợp: hiệu ch�
 
 Nếu một đồng xu quyết định ai được can thiệp thì không gì khác ảnh hưởng được đến việc đó. Mọi confounder đều cân bằng tính trung bình, kể cả những thứ bạn chưa từng nghĩ đến, và số hạng selection bias trung bình bằng 0. Khi đó hiệu đơn giản giữa hai nhóm là một ước lượng công bằng của tác động. Trên một trang web, cách làm này gọi là **A/B test**. [[Experiments and Statistics]] nói về khoảng tin cậy và lực kiểm định. Chỉ ngẫu nhiên hóa vẫn chưa đủ; có bốn chuyện hay sai.
 
-**Tin mọi chiến thắng.** Ở các công ty lớn, khoảng 10% ý tưởng được thử nghiệm là thành công, tính theo trung vị (Kohavi et al., 2022). Lấy 1,000 ý tưởng: 100 ý tưởng thật sự có ích, và với lực kiểm định 80% như thường lệ, 80 trong số đó được phát hiện. Trong 900 ý tưởng vô ích, 2.5% (khoảng 22) trông như thắng có ý nghĩa thống kê nhờ may mắn. Vậy 22 trong 102 chiến thắng được công bố, hơn một phần năm, là giả. Hãy lặp lại một kết quả bất ngờ trước khi xây tiếp trên nó.
+**Tin mọi chiến thắng.** Ở các công ty lớn, khoảng 10% ý tưởng được thử nghiệm là thành công, tính theo trung vị (Kohavi et al., 2022).
+
+Lấy 1,000 ý tưởng:
+
+1. 100 ý tưởng thật sự có ích. Một kiểm định với **lực kiểm định** (power) 80% như thường lệ phát hiện được 80% số ý tưởng có ích, nên 80 ý tưởng được tìm ra.
+2. 900 ý tưởng vô ích. Nhờ may mắn, 2.5% trong số đó (khoảng 22) vẫn trông như thắng có ý nghĩa thống kê.
+3. Vậy có 102 chiến thắng được công bố, và 22 trong số đó, hơn một phần năm, là giả.
+
+Hãy lặp lại một kết quả bất ngờ trước khi xây tiếp trên nó.
 
 **Xem trộm kết quả (peeking).** Một kiểm định thông thường hứa 5% báo động giả nếu bạn xem *một lần*. Các kỹ sư Netflix chạy 100 kiểm định mô phỏng hoàn toàn không có khác biệt và kiểm tra sau mỗi quan sát mới, cho đến 10,000 quan sát mỗi nhóm. Vào một lúc nào đó, 66 kiểm định trông "có ý nghĩa" (Lindon et al., 2024). Hãy chốt cỡ mẫu từ trước, hoặc dùng **kiểm định tuần tự (sequential test)**, loại được thiết kế cho việc xem nhiều lần.
 
@@ -186,7 +199,13 @@ Nếu một đồng xu quyết định ai được can thiệp thì không gì k
 
 ### Hiệu chỉnh theo những gì đã đo {#adjust-for-what-you-measured}
 
-Với một confounder, một bảng số là đủ. Với năm mươi, phải dùng mô hình. Bạn có thể mô hình hóa kết quả từ các biến nền, hoặc mô hình hóa **propensity score** (điểm xu hướng), tức xác suất một người như thế này được can thiệp, rồi cho trọng số lớn hơn với những người nhận một can thiệp ít khả năng xảy ra. Các phương pháp **doubly robust** (vững gấp đôi) dùng cả hai, và cho đáp án đúng nếu *một trong hai* mô hình đúng. **Double machine learning** là phiên bản cho phép dùng các mô hình linh hoạt một cách an toàn: mỗi mô hình được huấn luyện trên một phần dữ liệu và áp dụng lên phần khác ([[Train, Validation and Test Sets]]).
+Với một confounder, một bảng số là đủ. Với năm mươi, hầu như không có hai người nào giống nhau ở tất cả các biến, nên mỗi ô của bảng có quá ít người. Khi đó phải dùng mô hình, và có hai thứ bạn có thể mô hình hóa.
+
+**Mô hình hóa kết quả.** Dự đoán kết quả từ các biến nền và can thiệp, rồi so sánh dự đoán khi có và khi không có can thiệp cho cùng những người đó.
+
+**Mô hình hóa can thiệp.** **Propensity score** (điểm xu hướng) là xác suất một người như thế này được can thiệp. Những người nhận một can thiệp ít khả năng xảy ra sẽ có trọng số lớn hơn. Trong bảng sỏi thận, 87 trong 357 bệnh nhân sỏi nhỏ được chữa bằng A, tức propensity là 0.24, nên mỗi người trong số họ có trọng số $$357/87 \approx 4.1$$. Với sỏi lớn là 263 trong 343, nên trọng số là $$343/263 \approx 1.3$$. Sau khi đánh trọng số, nhóm được chữa bằng A được tính như 357 người sỏi nhỏ và 343 người sỏi lớn, đúng tỉ lệ của toàn bộ 700 bệnh nhân. Tỉ lệ thành công có trọng số của A là 0.833, giống như khi tính bằng tay.
+
+Các phương pháp **doubly robust** (vững gấp đôi) dùng cả hai mô hình, và cho đáp án đúng nếu *một trong hai* mô hình đúng. **Double machine learning** là phiên bản cho phép dùng các mô hình linh hoạt một cách an toàn: mỗi mô hình được huấn luyện trên một phần dữ liệu và áp dụng lên phần khác ([[Train, Validation and Test Sets]]).
 
 Những công cụ này giải quyết phần tính toán. Nếu một confounder quan trọng chưa bao giờ được ghi lại, tất cả cùng thất bại. Bằng chứng tốt nhất đến từ những trường hợp mà một thử nghiệm đã cho sẵn đáp án. Imbens và Xu (2025) quay lại một chương trình đào tạo nghề nổi tiếng (Hình 3).
 
@@ -212,7 +231,11 @@ $$
 
 Nếu chỉ so mức của năm 2014 thì được $$-56$$, chủ yếu là khác biệt có sẵn giữa các bang. Giả định ở đây là nếu không có chính sách, hai nhóm đã thay đổi một lượng như nhau.
 
-**Biến công cụ (instrumental variable)** là một cú đẩy ngẫu nhiên về phía can thiệp. Năm 2008, bang Oregon bốc thăm quyền nộp đơn vào chính loại bảo hiểm này. Khoảng 40% người trúng đã tham gia, và 14% những người còn lại vào được bằng đường khác. Trúng thăm chỉ thay đổi việc tham gia của 26% số người, nên 26% đó phải giải thích toàn bộ khác biệt giữa người trúng và người không trúng: chia khác biệt đó cho 0.26 thì được tác động của việc tham gia, đối với họ. Giả định là cú đẩy không ảnh hưởng đến kết quả theo cách nào khác.
+**Biến công cụ (instrumental variable)** là một cú đẩy ngẫu nhiên về phía can thiệp. Năm 2008, bang Oregon bốc thăm quyền nộp đơn vào chính loại bảo hiểm này. Người trúng và người không trúng giống nhau tính trung bình, nhưng việc trúng thăm không quyết định tất cả: khoảng 40% người trúng đã tham gia, và 14% những người còn lại vào được bằng đường khác.
+
+Vậy trúng thăm chỉ thay đổi việc tham gia của $$40 - 14 = 26\%$$ số người, và 26% đó phải giải thích toàn bộ khác biệt giữa người trúng và người không trúng. Chia khác biệt đó cho 0.26 thì được tác động của việc tham gia, đối với họ. Ví dụ, nếu người trúng có một kết quả nào đó tốt hơn 2.6 điểm, tác động của việc tham gia sẽ là $$2.6 / 0.26 = 10$$ điểm.
+
+Giả định là cú đẩy không ảnh hưởng đến kết quả theo cách nào khác.
 
 **Regression discontinuity** dựa vào một ngưỡng. Nếu học bổng dành cho mọi người đạt từ 80 điểm, sinh viên 79 điểm và 80 điểm gần như giống nhau, nên bước nhảy của kết quả về sau tại mốc 80 chính là tác động, đối với những sinh viên quanh mốc 80. Giả định là không ai tự đưa được mình lên ngay trên vạch.
 

@@ -1,7 +1,7 @@
 ---
 title: Support Vector Machines
 subtitle: "Máy vector hỗ trợ"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [supervised, classification]
 aliases: [SVM]
@@ -38,7 +38,15 @@ $$
 
 ### Cố định thang đo {#fixing-the-scale}
 
-$$(w, b)$$ và $$(c\,w, c\,b)$$ với mọi $$c > 0$$ mô tả cùng một siêu phẳng, nên ta được tự chọn thang đo. Hãy chọn sao cho các điểm gần nhất thỏa mãn $$y_i (w^\top x_i + b) = 1$$. Khi đó mọi điểm đều có $$y_i (w^\top x_i + b) \ge 1$$, lề ở mỗi phía bằng $$1 / \lVert w \rVert$$, và hành lang giữa hai **siêu phẳng lề** $$w^\top x + b = \pm 1$$ rộng $$2 / \lVert w \rVert$$. Cực đại hóa $$2 / \lVert w \rVert$$ cũng giống như cực tiểu hóa $$\lVert w \rVert^2$$, một hàm trơn và lồi:
+Công thức tính lề chia cho $$\lVert w \rVert$$, mà cùng một đường thẳng có thể viết bằng nhiều $$w$$ khác nhau. Ví dụ, $$w = (1, 1)$$, $$b = -5$$ và $$w = (2, 2)$$, $$b = -10$$ mô tả cùng một đường thẳng. Tại điểm $$(3, 3)$$, cách viết thứ nhất cho $$w^\top x + b = 1$$ còn cách viết thứ hai cho 2. Chỉ có khoảng cách là giống nhau: $$1/\sqrt2 = 2/\sqrt8 = 0.707$$.
+
+Vì $$(w, b)$$ và $$(c\,w, c\,b)$$ mô tả cùng một siêu phẳng với mọi $$c > 0$$, ta được tự chọn thang đo sao cho các công thức đơn giản nhất:
+
+1. Chọn sao cho các điểm gần nhất thỏa mãn $$y_i (w^\top x_i + b) = 1$$. Không điểm nào khác có giá trị nhỏ hơn, nên $$y_i (w^\top x_i + b) \ge 1$$ với tất cả các điểm.
+2. Khoảng cách từ các điểm gần nhất tới biên, tức là lề, giờ bằng $$1 / \lVert w \rVert$$ ở mỗi phía. Hành lang giữa hai **siêu phẳng lề** $$w^\top x + b = \pm 1$$ rộng $$2 / \lVert w \rVert$$.
+3. Hành lang rộng nhất ứng với $$\lVert w \rVert$$ nhỏ nhất. Cực tiểu hóa $$\lVert w \rVert^2$$ cho cùng đáp án và dễ hơn, vì đây là một hàm trơn và lồi.
+
+Như vậy câu hỏi hình học trở thành một bài toán tối ưu:
 
 $$
 \min_{w, b}\ \tfrac12 \lVert w \rVert^2 \quad \text{subject to} \quad y_i\,(w^\top x_i + b) \ge 1, \quad i = 1, \dots, n .
@@ -118,7 +126,20 @@ $$
 \min_{w, b}\ \frac{1}{n} \sum_{i=1}^n \max\big(0,\ 1 - y_i\, f(x_i)\big) + \lambda \lVert w \rVert^2, \qquad f(x) = w^\top x + b, \quad \lambda = \frac{1}{2Cn} .
 $$
 
-Như vậy SVM là một mô hình tuyến tính được huấn luyện với **hinge loss** cộng một số hạng phạt L2 ([[Regularization]]), và có thể huấn luyện bằng [[Stochastic Gradient Descent|SGD]] như mọi mô hình khác (dùng subgradient tại điểm gãy). Hãy so sánh với logistic regression, vốn cực tiểu hóa $$\log(1 + e^{-y f(x)})$$ cộng cùng số hạng phạt đó. Hình 1 (bên phải) vẽ hai loss này cạnh nhau, dưới dạng hàm của lề $$m = y f(x)$$. Cả hai đều phạt các câu trả lời sai gần như tuyến tính, và cả hai đều là cận trên lồi của loss 0–1 (logistic loss thì phải tính theo bit, như trong hình). Khác biệt nằm ở phía bên phải: hinge loss bằng *đúng* 0 khi một điểm đã vượt ra ngoài lề, nên những điểm đó không đóng góp gì vào gradient hay vào nghiệm. Logistic loss thì vẫn kéo nhẹ mọi điểm. Tính thưa (sparsity) của SVM đến từ đây, và đây cũng là lý do SVM không cho ra xác suất, trong khi logistic regression thì có.
+Như vậy SVM là một mô hình tuyến tính được huấn luyện với **hinge loss** cộng một số hạng phạt L2 ([[Regularization]]). Nó có thể được huấn luyện bằng [[Stochastic Gradient Descent|SGD]] như mọi mô hình khác (dùng subgradient tại điểm gãy).
+
+**So sánh với logistic regression.** Logistic regression cực tiểu hóa $$\log(1 + e^{-y f(x)})$$ cộng cùng số hạng phạt đó. Cả hai loss chỉ phụ thuộc vào lề $$m = y f(x)$$, có giá trị âm khi trả lời sai và lớn khi trả lời đúng một cách tự tin (Hình 1, bên phải, với logistic loss tính theo bit):
+
+| Lề $$m$$ | Hinge loss | Logistic loss (bit) |
+| --- | --- | --- |
+| −2 (sai) | 3 | 3.07 |
+| 0.5 (đúng, trong hành lang) | 0.5 | 0.68 |
+| 1 (trên lề) | 0 | 0.45 |
+| 3 (đúng, ở xa bên ngoài) | 0 | 0.07 |
+
+Với các câu trả lời sai, hai loss giống nhau: cả hai tăng gần như tuyến tính, và cả hai đều là cận trên lồi của loss 0–1 (logistic loss thì phải tính theo bit).
+
+Chúng khác nhau ở các câu trả lời đúng. Hinge loss bằng *đúng* 0 khi một điểm đã vượt ra ngoài lề, nên những điểm đó không đóng góp gì vào gradient hay vào nghiệm. Logistic loss không bao giờ bằng 0, nên nó vẫn kéo nhẹ mọi điểm. Đó là lý do SVM chỉ phụ thuộc vào một số điểm huấn luyện, và cũng là lý do SVM không cho ra xác suất, trong khi logistic regression thì có.
 
 Hình 2 cho thấy $$C$$ tác động thế nào trên dữ liệu thật có các lớp chồng lấn nhau, và (xem trước phần [kernel trick](#the-kernel-trick)) cùng bộ máy đó làm được gì với kernel Gauss.
 
@@ -132,7 +153,9 @@ Hình 2 cho thấy $$C$$ tác động thế nào trên dữ liệu thật có c�
 
 ### Dẫn ra bài toán đối ngẫu {#deriving-it}
 
-Bài toán có ràng buộc được giải bằng [[Lagrange Multipliers|nhân tử Lagrange]]: gán cho mỗi điểm huấn luyện một nhân tử $$\alpha_i \ge 0$$, tức cái giá của việc vi phạm ràng buộc của điểm đó. Cực tiểu hóa theo $$w$$ và $$b$$ cho $$w = \sum_i \alpha_i y_i x_i$$, và chỉ còn phải tìm các nhân tử. Đây là **bài toán đối ngẫu** (dual problem), viết cho trường hợp lề cứng:
+Bài toán lề cứng có thể được viết lại dưới một dạng thứ hai, gọi là **bài toán đối ngẫu** (dual problem). Nó có cùng nghiệm, và cho thấy hai điều mà dạng thứ nhất che khuất: những điểm huấn luyện nào quyết định biên, và dữ liệu chỉ cần đến qua các tích vô hướng. Điều thứ hai làm cho kernel trick trở nên khả thi.
+
+Việc viết lại dùng [[Lagrange Multipliers|nhân tử Lagrange]]. Gán cho mỗi điểm huấn luyện một nhân tử $$\alpha_i \ge 0$$, tức cái giá của việc vi phạm ràng buộc của điểm đó. Cực tiểu hóa theo $$w$$ và $$b$$ cho $$w = \sum_i \alpha_i y_i x_i$$: vector trọng số là một tổng có trọng số của các điểm huấn luyện. Vậy chỉ cần tìm các nhân tử, bằng cách giải
 
 $$
 \max_{\alpha}\ \sum_i \alpha_i - \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, x_i^\top x_j \quad \text{subject to} \quad \alpha_i \ge 0, \quad \sum_i \alpha_i y_i = 0 .
@@ -165,7 +188,18 @@ Với lề mềm, thay đổi duy nhất là ràng buộc hộp $$0 \le \alpha_i
 
 ### Bài toán đối ngẫu cho ta biết gì {#what-the-dual-says}
 
-**Các support vector.** Các điều kiện tối ưu (KKT) bao gồm điều kiện bù (complementary slackness): $$\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0$$. Một điểm nằm hẳn bên ngoài lề có biểu thức trong ngoặc dương, nên $$\alpha_i = 0$$. Chỉ những điểm nằm trên lề (và, với lề mềm, nằm bên trong lề hoặc bị phân loại sai) mới có thể có $$\alpha_i > 0$$. Vì $$w = \sum_i \alpha_i y_i x_i$$, nghiệm chỉ là tổ hợp của riêng các support vector; xóa hết mọi điểm huấn luyện khác rồi khớp lại, sẽ không có gì thay đổi.
+**Các support vector.** Tại nghiệm tối ưu, mọi điểm huấn luyện đều thỏa mãn
+
+$$
+\alpha_i \big(y_i (w^\top x_i + b) - 1\big) = 0 .
+$$
+
+Đây là điều kiện bù (complementary slackness), một trong các điều kiện tối ưu (KKT) ở bài [[Lagrange Multipliers|nhân tử Lagrange]]. Một tích chỉ bằng 0 khi một thừa số của nó bằng 0, nên có hai trường hợp:
+
+- Điểm nằm hẳn bên ngoài lề. Biểu thức trong ngoặc dương, nên $$\alpha_i = 0$$. Trong Hình 1, điểm $$(4, 3)$$ có lề bằng 2, nên biểu thức trong ngoặc là $$2 - 1 = 1$$ và nhân tử của nó phải bằng 0.
+- Điểm nằm trên lề. Biểu thức trong ngoặc bằng 0, nên $$\alpha_i$$ có thể dương. Với lề mềm, các điểm nằm trong hành lang hoặc bị phân loại sai cũng có thể có $$\alpha_i > 0$$.
+
+Vì $$w = \sum_i \alpha_i y_i x_i$$, các điểm có $$\alpha_i = 0$$ không đóng góp gì vào $$w$$. Nghiệm chỉ là tổ hợp của riêng các support vector; xóa hết mọi điểm huấn luyện khác rồi khớp lại, sẽ không có gì thay đổi.
 
 **Kiểm tra Hình 1.** Các support vector là $$(3, 3)$$ với $$y = +1$$, và $$(1, 3)$$, $$(3, 1)$$ với $$y = -1$$. Thử $$\alpha = (1, 0.5, 0.5)$$ theo đúng thứ tự đó. Ràng buộc được thỏa mãn: $$1 - 0.5 - 0.5 = 0$$. Và
 
@@ -193,7 +227,9 @@ $$
 
 Kiểm tra với $$x = (1, 2)$$, $$z = (3, 1)$$: $$x^\top z = 5$$, nên $$(x^\top z)^2 = 25$$; còn $$\phi(x) = (1, 2\sqrt 2, 4)$$, $$\phi(z) = (9, 3\sqrt 2, 1)$$, có tích vô hướng là $$9 + 12 + 4 = 25$$.
 
-Vậy ta không bao giờ cần đến chính $$\phi$$: chỉ việc thay mọi $$x_i^\top x_j$$ trong bài toán đối ngẫu và trong $$f(x)$$ bằng một **kernel** $$K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)$$. Kernel đa thức $$(x^\top z + c)^p$$ ứng với tất cả các đơn thức có bậc tới $$p$$, một không gian đặc trưng có số chiều tăng theo kiểu tổ hợp, mà chỉ tốn một phép tích vô hướng. Kernel **RBF** (kernel Gauss)
+Vậy ta không bao giờ cần đến chính $$\phi$$: chỉ việc thay mọi $$x_i^\top x_j$$ trong bài toán đối ngẫu và trong $$f(x)$$ bằng một **kernel** $$K(x_i, x_j) = \phi(x_i)^\top \phi(x_j)$$. Cách này tiết kiệm rất nhiều phép tính. Với 100 đặc trưng đầu vào, có 5,050 tích $$x_i x_j$$ khác nhau, nên $$\phi(x)$$ có 5,050 phần tử, nhưng $$(x^\top z)^2$$ chỉ cần một tích vô hướng độ dài 100 và một phép bình phương.
+
+Có hai kernel được dùng nhiều nhất. Kernel đa thức $$(x^\top z + c)^p$$ ứng với tất cả các đơn thức có bậc tới $$p$$, một không gian đặc trưng có số chiều tăng theo kiểu tổ hợp, mà vẫn chỉ tốn một phép tích vô hướng. Kernel **RBF** (kernel Gauss)
 
 $$
 K(x, z) = \exp\big(-\gamma \lVert x - z \rVert^2\big)

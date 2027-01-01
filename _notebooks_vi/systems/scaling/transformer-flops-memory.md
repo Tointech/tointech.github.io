@@ -90,6 +90,15 @@ $$
 \frac{4 L\, n_{\text{ctx}}\, d}{2N} \approx \frac{4 L\, n_{\text{ctx}}\, d}{24 L d^2} = \frac{n_{\text{ctx}}}{6d} .
 $$
 
+Với độ rộng $$d = 4096$$, hai chi phí bằng nhau khi $$n_{\text{ctx}} = 6d = 24{,}576$$ token:
+
+| ngữ cảnh $$n_{\text{ctx}}$$ | FLOPs của attention ÷ FLOPs của tham số |
+|---|---|
+| 1,024 | 0.04 |
+| 4,096 | 0.17 |
+| 24,576 | 1 |
+| 131,072 | 5.3 |
+
 Vậy attention chỉ là phần thêm nhỏ khi ngữ cảnh còn ngắn hơn độ rộng mô hình, và sẽ áp đảo khi $$n_{\text{ctx}} \gg 6d$$. Với causal mask, token $$t$$ chỉ nhìn $$t$$ token trước nó, nên một kernel biết bỏ qua các khối bị mask sẽ trung bình chỉ làm khoảng một nửa khối lượng này.
 
 ### Mức tận dụng (MFU) {#utilization-mfu}
@@ -99,7 +108,7 @@ Mức tận dụng FLOPs của mô hình (model FLOPs utilization, MFU) bằng $
 ### Số byte cho mỗi tham số {#bytes-per-parameter}
 - *Suy luận ở bf16:* 2 byte cho mỗi tham số (chỉ trọng số), cộng thêm [[KV Cache]].
 - *Huấn luyện với [[Mixed-Precision Training|mixed precision]] và [[Momentum and Adam|Adam]]:* trọng số bf16 (2) + gradient bf16 (2) + trọng số chính (master weights) fp32 (4) + moment bậc một của Adam $$m$$ (4) + moment bậc hai $$v$$ (4) $$= 16$$ byte cho mỗi tham số.
-- *KV cache* khi suy luận: với mỗi token và mỗi lớp, giữ một vector key và một vector value cho mỗi KV head: $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot (\text{bytes per number})$$ byte cho mỗi token.
+- *KV cache* khi suy luận: văn bản được sinh từng token một, và mỗi token mới cần key và value của mọi token trước nó. Chúng được lưu lại để khỏi phải tính lần nữa ([[KV Cache]]). Với mỗi token, mỗi lớp giữ một vector key và một vector value cho mỗi KV head (head có key và value riêng; có $$n_{\text{kv}}$$ head như vậy): $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot (\text{bytes per number})$$ byte cho mỗi token.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 195" width="640" role="img" aria-label="Bộ nhớ của mô hình 7B: 16 GB khi suy luận, 112 GB trạng thái khi huấn luyện">
@@ -155,7 +164,12 @@ Mức tận dụng FLOPs của mô hình (model FLOPs utilization, MFU) bằng $
 ### Bộ nhớ activation {#activation-memory}
 Các công thức backward ở trên cần $$X$$ để tính $$\partial L / \partial W = X^\top G$$. Vì vậy input của mọi lớp, cùng mọi giá trị trung gian mà backward của các phép tính theo từng phần tử cần đến, đều phải được giữ từ forward pass cho đến khi backward pass đi tới chúng. Khác với 16 byte cho mỗi tham số, phần này tăng theo batch size $$b$$ và độ dài chuỗi $$s$$.
 
-Hãy đếm những gì một lớp lưu lại cho $$sb$$ token ở dạng 16-bit (2 byte mỗi số), theo phân tích của nhóm Megatron-LM, với giả định MLP GELU chuẩn có dropout và $$a$$ head attention:
+Để đếm cho dễ, hãy để ý rằng các tensor được lưu thuộc hai loại:
+
+- **Mỗi token một vector.** Một batch có $$sb$$ token, mỗi token một vector rộng $$d$$, tức $$sbd$$ số. Ở dạng 16-bit (2 byte mỗi số), đó là $$2sbd$$ byte.
+- **Mỗi cặp token một điểm.** Mỗi head trong $$a$$ head attention có một ma trận $$s \times s$$ cho mỗi chuỗi, tức $$as^2b$$ số, hay $$2as^2b$$ byte.
+
+Bảng dưới liệt kê mọi thứ một lớp lưu lại, theo phân tích của nhóm Megatron-LM, với giả định MLP GELU chuẩn có dropout:
 
 | tensor được lưu | số byte |
 |---|---|
@@ -170,13 +184,25 @@ Hãy đếm những gì một lớp lưu lại cho $$sb$$ token ở dạng 16-bi
 | MLP: mask dropout | $$sbd$$ |
 | hai input của LayerNorm | $$4sbd$$ |
 
-Cộng các dòng lại: $$(2+4+2+3) + (2+16+1) + 4 = 34$$, nên mỗi lớp lưu khoảng
+Cộng các dòng $$sbd$$ trước: attention cho $$2+4+2+3 = 11$$, MLP cho $$2+16+1 = 19$$ và các lớp norm cho $$4$$, tổng là 34. Các dòng $$as^2b$$ cho $$2+1+2 = 5$$. Vậy mỗi lớp lưu khoảng
 
 $$
 34\, sbd + 5\, a s^2 b \ \text{bytes}.
 $$
 
-Số hạng đầu tuyến tính theo độ dài chuỗi; số hạng thứ hai, đến từ các ma trận attention, tăng theo bình phương và áp đảo khi ngữ cảnh dài. Cách làm hiện đại thay đổi chi tiết nhưng không đổi bức tranh chung. [[FlashAttention]] tính lại điểm attention trong backward pass thay vì lưu chúng, nên bỏ được số hạng $$5as^2b$$; các lần chạy không dùng dropout thì không cần mask; SwiGLU làm thay đổi phần đếm của MLP một chút. **Activation checkpointing** còn đi xa hơn: chỉ lưu input của mỗi lớp ($$2sbd$$) và tính lại phần còn lại trong backward pass, đổi lại phải chạy thêm một forward pass.
+Số hạng đầu tuyến tính theo độ dài chuỗi. Số hạng thứ hai, đến từ các ma trận attention, tăng theo bình phương, nên nó áp đảo khi ngữ cảnh dài. Với một chuỗi, $$d = 4096$$ và $$a = 32$$ head:
+
+| số token $$s$$ | $$34\, sbd$$ | $$5\, as^2b$$ |
+|---|---|---|
+| 1,024 | 0.14 GB | 0.17 GB |
+| 4,096 | 0.57 GB | 2.7 GB |
+| 32,768 | 4.6 GB | 172 GB |
+
+Đây mới là số liệu của một lớp. Cách làm hiện đại lưu ít hơn:
+
+- [[FlashAttention]] tính lại điểm attention trong backward pass thay vì lưu chúng, nên bỏ được số hạng $$5as^2b$$.
+- Các lần chạy không dùng dropout thì không cần mask, còn SwiGLU làm thay đổi phần đếm của MLP một chút.
+- **Activation checkpointing** chỉ lưu input của mỗi lớp ($$2sbd$$) và tính lại phần còn lại trong backward pass, đổi lại phải chạy thêm một forward pass ([[Activation Checkpointing]]).
 
 Các số hạng này không tồn tại cùng một lúc. Hình 3 là biểu đồ bộ nhớ (memory profile) của các bước huấn luyện thật: trọng số nằm đó suốt lần chạy; activation tăng dần trong forward pass và được giải phóng khi backward pass dùng xong; gradient tích lũy dần trong backward pass; còn trạng thái optimizer xuất hiện ở bước optimizer đầu tiên rồi ở lại luôn.
 
@@ -194,7 +220,10 @@ Lấy một mô hình cỡ 7B với $$d = 4096$$, $$L = 32$$, $$32$$ head kích 
 3. **Lượng tính toán khi huấn luyện** trên $$D = 2 \times 10^{12}$$ token: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. A100 đạt đỉnh khoảng 312 TFLOP/s với bf16 dày (dense); ở 40% MFU, con số đó là khoảng $$1.25 \times 10^{14}$$ FLOP/s, nên lần chạy cần khoảng $$6.7 \times 10^8$$ GPU-giây $$\approx 7{,}800$$ GPU-ngày, tức khoảng 7.6 ngày trên 1024 GPU A100.
 4. **Phần attention thêm vào** ở $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ FLOPs thêm cho mỗi token, so với $$2N \approx 1.4 \times 10^{10}$$: nhiều hơn khoảng 15%.
 5. **Activation** cho một chuỗi 4096 token ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, cộng $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB nếu mọi lớp đều lưu điểm attention và có dropout (khoảng 34 GB nếu không có). Con số thứ hai này là lý do [[FlashAttention]] không bao giờ tạo ra ma trận điểm đầy đủ trong bộ nhớ.
-6. **Sinh văn bản.** KV cache tốn $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ byte $$= 0.5$$ MiB cho mỗi token, nên cần 2 GiB cho ngữ cảnh 4096 token (32 GiB cho batch 16). Mỗi bước decode với batch size 1 còn phải đọc toàn bộ 14 GB trọng số; với băng thông HBM khoảng 2 TB/s (A100 80GB), riêng việc đó đã mất khoảng 7 ms, tức nhiều nhất ~140 token/s, dù GPU có bao nhiêu FLOP/s đi nữa. Theo ngôn ngữ của [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], decode chỉ làm khoảng 2 FLOPs cho mỗi trọng số 2 byte được đọc ($$I \approx 1$$), thấp hơn ridge point rất nhiều, trong khi các phép nhân ma trận khi huấn luyện dùng lại mỗi trọng số cho hàng nghìn token và nằm trên phần trần tính toán (compute roof).
+6. **Sinh văn bản.** Khi mô hình viết văn bản, bộ nhớ và việc đọc trọng số quan trọng hơn FLOPs:
+   - *Bộ nhớ.* KV cache tốn $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ byte $$= 0.5$$ MiB cho mỗi token, nên cần 2 GiB cho ngữ cảnh 4096 token (32 GiB cho batch 16).
+   - *Đọc trọng số.* Mỗi bước decode, tức mỗi lần sinh một token, phải đọc toàn bộ 14 GB trọng số khi batch size là 1. Với băng thông HBM khoảng 2 TB/s (A100 80GB), riêng việc đó đã mất khoảng 7 ms, tức nhiều nhất ~140 token/s, dù GPU có bao nhiêu FLOP/s đi nữa.
+   - *Theo ngôn ngữ của [[Arithmetic Intensity and the Roofline Model|mô hình roofline]]:* decode chỉ làm khoảng 2 FLOPs cho mỗi trọng số 2 byte được đọc ($$I \approx 1$$), thấp hơn ridge point rất nhiều, trong khi các phép nhân ma trận khi huấn luyện dùng lại mỗi trọng số cho hàng nghìn token và nằm trên phần trần tính toán (compute roof).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>

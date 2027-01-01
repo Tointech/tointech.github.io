@@ -40,40 +40,49 @@ Với trùng lặp chính xác, hãy chuẩn hóa từng mẫu (chuyển về ch
 
 ### Gần trùng lặp {#near-duplicates}
 
-Phần lớn các bản trùng lặp không giống hệt nhau: cùng một bản tin với phần chân trang khác, cùng một tài liệu được quét hai lần, một ảnh bị cắt từ ảnh khác. Với văn bản, hãy biểu diễn một tài liệu bằng tập hợp $$A$$ các **shingle** của nó (mọi $$n$$-gram từ, chẳng hạn $$n = 5$$) và đo mức chồng lấn bằng **độ tương đồng Jaccard (Jaccard similarity)**
+Phần lớn các bản trùng lặp không giống hệt nhau: cùng một bản tin với phần chân trang khác, cùng một tài liệu được quét hai lần, một ảnh bị cắt từ ảnh khác. Với văn bản, việc tìm chúng gồm ba bước.
+
+**Đo mức chồng lấn.** Biểu diễn một tài liệu bằng tập hợp $$A$$ các **shingle** của nó (mọi $$n$$-gram từ, chẳng hạn $$n = 5$$) và đo mức chồng lấn bằng **độ tương đồng Jaccard (Jaccard similarity)**, tức tỉ lệ các shingle chung trên tất cả các shingle có mặt ở ít nhất một trong hai tài liệu:
 
 $$
 J(A, B) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert}.
 $$
 
-Tính $$J$$ cho mọi cặp là vô vọng: $$10^9$$ tài liệu cho ra $$5 \times 10^{17}$$ cặp. **MinHash** nén mỗi tập thành một chữ ký ngắn mà mức trùng khớp giữa các chữ ký ước lượng được $$J$$. Lấy một hàm băm ngẫu nhiên $$h$$ sắp xếp mọi shingle có thể có theo một thứ tự ngẫu nhiên, và chỉ giữ giá trị nhỏ nhất, $$m(A) = \min_{a \in A} h(a)$$. Khi đó
+Ví dụ, hai tài liệu có 100 shingle mỗi bên và chung nhau 80 shingle thì cộng lại có 120 shingle khác nhau, nên $$J = 80/120 = 0.67$$.
+
+Vấn đề nằm ở số cặp: $$10^9$$ tài liệu cho ra $$5 \times 10^{17}$$ cặp. So sánh các tập đầy đủ ngần ấy lần là vô vọng, nên mỗi tài liệu cần một bản tóm tắt ngắn, so sánh được thật nhanh.
+
+**Giữ lại một shingle cho mỗi tài liệu.** Xếp mọi shingle có thể có theo một thứ tự ngẫu nhiên, và với mỗi tài liệu chỉ giữ shingle đứng đầu. Trong thực tế, một hàm băm ngẫu nhiên $$h$$ tạo ra thứ tự này, và tài liệu giữ giá trị băm nhỏ nhất của nó, $$m(A) = \min_{a \in A} h(a)$$. Đó là một **MinHash**.
+
+Bao lâu thì hai tài liệu giữ cùng một shingle? Hãy nhìn 120 shingle của ví dụ trên. Shingle nào cũng có khả năng đứng đầu như nhau. Nếu shingle đứng đầu thuộc 80 shingle chung, cả hai tài liệu đều giữ nó, và chúng trùng nhau. Nếu nó thuộc 40 shingle còn lại, chỉ một tài liệu có nó, và chúng khác nhau. Vậy xác suất trùng nhau là $$80/120$$, đúng bằng $$J$$:
 
 $$
-P\big(m(A) = m(B)\big) = J(A, B).
+P\big(m(A) = m(B)\big) = \frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert} = J(A, B).
 $$
 
-Vì sao: hãy nhìn vào hợp $$A \cup B$$. Dưới một thứ tự ngẫu nhiên, mỗi phần tử của nó có khả năng đứng đầu như nhau. Hai giá trị nhỏ nhất trùng nhau đúng khi phần tử đứng đầu đó nằm trong cả hai tập, điều xảy ra với xác suất
-
-$$
-\frac{\lvert A \cap B \rvert}{\lvert A \cup B \rvert} = J(A, B).
-$$
-
-Với $$k$$ hàm băm độc lập, tỉ lệ các giá trị nhỏ nhất trùng nhau trong $$k$$ giá trị là một ước lượng không chệch của $$J$$ với độ lệch chuẩn $$\sqrt{J(1 - J)/k}$$, nên $$k = 100$$ cho sai số khoảng $$\pm 0.05$$.
+**Lặp lại nhiều lần.** Một MinHash chỉ trả lời có hoặc không. Với $$k$$ hàm băm độc lập, mỗi tài liệu có $$k$$ giá trị, gọi là **chữ ký** của nó. Tỉ lệ các giá trị trùng nhau trong $$k$$ giá trị là một ước lượng không chệch của $$J$$ với độ lệch chuẩn $$\sqrt{J(1 - J)/k}$$, nên $$k = 100$$ cho sai số khoảng $$\pm 0.05$$.
 
 ### Tìm cặp ứng viên bằng cách chia band {#finding-candidate-pairs-with-banding}
 
-Chữ ký làm mỗi phép so sánh trở nên rẻ, nhưng số cặp vẫn quá nhiều. **Locality-sensitive hashing** (LSH, băm nhạy cục bộ) giúp tránh phải so sánh phần lớn các cặp đó. Chia $$k = br$$ giá trị chữ ký thành $$b$$ **band**, mỗi band gồm $$r$$ giá trị, rồi băm mỗi band vào một ô (bucket). Hai tài liệu trở thành một **cặp ứng viên** nếu chúng rơi vào cùng một ô ở ít nhất một band. Với một cặp có độ tương đồng Jaccard $$s$$:
+Chữ ký làm mỗi phép so sánh trở nên rẻ, nhưng số cặp vẫn quá nhiều. **Locality-sensitive hashing** (LSH, băm nhạy cục bộ) giúp tránh phải so sánh phần lớn các cặp đó. Nó chỉ so sánh hai tài liệu khi một phần nào đó trong chữ ký của chúng giống hệt nhau, và một bảng băm tìm ra các phần giống hệt mà không phải duyệt qua từng cặp.
 
-- một band khớp ở cả $$r$$ vị trí với xác suất $$s^r$$;
-- nó không khớp với xác suất $$1 - s^r$$;
-- cả $$b$$ band đều không khớp với xác suất $$(1 - s^r)^b$$;
-- vậy cặp đó trở thành ứng viên với xác suất
+Lấy các chữ ký gồm 100 giá trị và cắt chúng thành 20 **band**, mỗi band 5 giá trị. Băm mỗi band vào một ô (bucket). Hai tài liệu trở thành một **cặp ứng viên** nếu chúng rơi vào cùng một ô ở ít nhất một band. Với một cặp có độ tương đồng 0.8, khả năng đó là bao nhiêu?
+
+1. Một giá trị trùng nhau với xác suất 0.8.
+2. Cả 5 giá trị của một band trùng nhau với xác suất $$0.8^5 = 0.328$$.
+3. Vậy một band không khớp với xác suất $$1 - 0.328 = 0.672$$.
+4. Cả 20 band đều không khớp với xác suất $$0.672^{20} = 0.0004$$.
+5. Vậy cặp này bị bắt với xác suất $$0.9996$$.
+
+Với một cặp có độ tương đồng 0.3, các bước như vậy chỉ cho $$0.047$$. Các cặp giống nhau gần như luôn được so sánh, còn các cặp khác nhau thì hiếm khi.
+
+**Tổng quát**, với $$b$$ band, mỗi band $$r$$ giá trị ($$k = br$$), một cặp có độ tương đồng Jaccard $$s$$ trở thành ứng viên với xác suất
 
 $$
 P(\text{candidate}) = 1 - (1 - s^r)^b.
 $$
 
-Với $$b = 20$$ và $$r = 5$$ (100 hàm băm), một cặp có $$s = 0.8$$ bị bắt với xác suất $$1 - (1 - 0.328)^{20} = 0.9996$$, trong khi một cặp có $$s = 0.3$$ chỉ trở thành ứng viên với xác suất $$0.047$$. Đường cong chữ S dốc nhất ở gần $$s \approx (1/b)^{1/r} = 0.55$$, nên $$b$$ và $$r$$ quyết định ngưỡng. Sau đó các ứng viên được kiểm tra chính xác và gom cụm, và mỗi cụm chỉ giữ lại một thành viên.
+Vẽ theo $$s$$, đây là một đường cong chữ S (Hình 2). Chỗ dốc nhất của nó nằm gần $$s \approx (1/b)^{1/r}$$, ở đây là $$0.55$$, nên $$b$$ và $$r$$ quyết định ngưỡng. Sau đó các ứng viên được kiểm tra chính xác và gom cụm, và mỗi cụm chỉ giữ lại một thành viên.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 480 280" width="480" role="img" aria-label="Xác suất để hai tài liệu trở thành cặp ứng viên theo độ tương đồng Jaccard của chúng, với một MinHash và với 20 band, mỗi band 5 hàng">
@@ -125,7 +134,14 @@ Nhãn do con người hoặc các pipeline tạo ra, và cả hai đều mắc l
 
 ### Nhiễu làm gì với các xác suất học được {#what-noise-does-to-the-learned-probabilities}
 
-Xét nhãn nhị phân bị lật với xác suất $$\varepsilon$$, độc lập với $$x$$. Nếu xác suất hậu nghiệm sạch là $$p(x) = P(y = 1 \mid x)$$, thì nhãn nhiễu bằng 1 hoặc vì nhãn thật là 1 và được giữ nguyên, hoặc vì nhãn thật là 0 và bị lật:
+Lấy các nhãn nhị phân và lật mỗi nhãn với xác suất $$\varepsilon = 0.1$$, bất kể đầu vào là gì. Xét 100 mẫu trông giống nhau, trong đó 90 mẫu có nhãn thật là 1.
+
+- Trong 90 nhãn thật là 1, có 81 nhãn được giữ nguyên và 9 nhãn thành 0.
+- Trong 10 nhãn thật là 0, có 1 nhãn thành 1.
+
+Vậy giờ 82 trên 100 mẫu mang nhãn 1. Một mô hình học hoàn hảo các nhãn này sẽ nói 0.82, trong khi câu trả lời đúng là 0.9.
+
+**Tổng quát**, gọi $$p(x) = P(y = 1 \mid x)$$ là xác suất theo nhãn sạch và $$\tilde p(x)$$ là xác suất theo nhãn nhiễu. Một nhãn nhiễu bằng 1 hoặc vì nhãn thật là 1 và được giữ nguyên, hoặc vì nhãn thật là 0 và bị lật:
 
 $$
 \tilde p(x) = (1 - \varepsilon)\, p(x) + \varepsilon\, \big(1 - p(x)\big)
@@ -135,7 +151,17 @@ $$
 = \varepsilon + (1 - 2\varepsilon)\, p(x).
 $$
 
-Với $$\varepsilon < 0.5$$, đây là một hàm đồng biến theo $$p$$, và $$\tilde p = 0.5$$ đúng khi $$p = 0.5$$. Vậy một mô hình học hoàn hảo xác suất hậu nghiệm bị nhiễu vẫn đưa ra quyết định đúng: nhiễu đối xứng không làm dịch ranh giới quyết định Bayes. Điều nó làm là ép các xác suất vào khoảng $$[\varepsilon, 1 - \varepsilon]$$, điều quan trọng với [[Calibration and Uncertainty|hiệu chuẩn]], và nó làm tăng phương sai: với một tập huấn luyện hữu hạn, một mạng linh hoạt sẽ **học thuộc** các nhãn sai. Mạng sâu có thể khớp cả những nhãn hoàn toàn ngẫu nhiên (Zhang và cộng sự, 2017), nhưng chúng học trước những quy luật đơn giản mà nhiều mẫu cùng có (Arpit và cộng sự, 2017), nên các mẫu nhiễu được học muộn trong quá trình huấn luyện, sau các mẫu sạch. Đó là lý do early stopping dựa trên một tập validation sạch là một cách phòng vệ rẻ, và vì sao các mẫu có loss cao dai dẳng là những ứng viên tốt để gán nhãn lại.
+Với $$\varepsilon = 0.1$$, ta được:
+
+| $$p$$ sạch | 0.1 | 0.5 | 0.6 | 0.9 |
+|---|---|---|---|---|
+| $$\tilde p$$ nhiễu | 0.18 | 0.5 | 0.58 | 0.82 |
+
+**Các quyết định vẫn đúng.** Với mọi $$\varepsilon < 0.5$$, giá trị trên 0.5 vẫn ở trên và giá trị dưới 0.5 vẫn ở dưới. Vậy một mô hình học hoàn hảo các xác suất bị nhiễu vẫn đưa ra quyết định đúng: nhiễu đối xứng không làm dịch ranh giới quyết định Bayes.
+
+**Các xác suất thì không.** Chúng bị ép vào khoảng $$[\varepsilon, 1 - \varepsilon]$$, điều này quan trọng với [[Calibration and Uncertainty|hiệu chuẩn]].
+
+**Mô hình thật còn học thuộc.** Tất cả những điều trên giả định một mô hình học được chính xác các xác suất bị nhiễu. Với một tập huấn luyện hữu hạn, nhiễu làm tăng phương sai, và một mạng linh hoạt sẽ **học thuộc** các nhãn sai. Mạng sâu có thể khớp cả những nhãn hoàn toàn ngẫu nhiên (Zhang và cộng sự, 2017). Nhưng chúng học trước những quy luật đơn giản mà nhiều mẫu cùng có (Arpit và cộng sự, 2017), nên các mẫu nhiễu được học muộn trong quá trình huấn luyện, sau các mẫu sạch. Đó là lý do early stopping dựa trên một tập validation sạch là một cách phòng vệ rẻ, và vì sao các mẫu có loss cao dai dẳng là những ứng viên tốt để gán nhãn lại.
 
 Hình 3 cho thấy thí nghiệm về học thuộc này.
 
@@ -175,29 +201,47 @@ Với 1% mẫu dương, luôn dự đoán "âm" đã cho accuracy 99%, và cross
 
 ### Đánh lại trọng số và lấy mẫu lại {#reweighting-and-resampling}
 
-Nhân loss của lớp $$c$$ với một trọng số $$w_c$$ (thường là $$w_c \propto 1/\pi_c$$, với $$\pi_c$$ là tần suất của lớp) có cùng tác dụng kỳ vọng như việc lấy mẫu lặp (oversampling) lớp đó với hệ số $$w_c$$:
+Lấy 1,000 giao dịch, trong đó 10 giao dịch là gian lận. Trong loss trung bình, 990 giao dịch bình thường chiếm 99% trọng số, nên mô hình chủ yếu học từ chúng. Có hai cách sửa đơn giản, tính trung bình thì cho tác dụng như nhau: nhân loss của mỗi ca gian lận với 99 (**đánh trọng số**), hoặc cho mô hình xem mỗi ca gian lận 99 lần (lấy mẫu lặp, **oversampling**). Cách nào thì 10 ca gian lận giờ cũng có sức nặng bằng 990 ca bình thường.
+
+**Tổng quát**, gọi $$\pi_c$$ là tần suất của lớp $$c$$ và $$w_c$$ là trọng số nhân vào loss của nó. Khi đó loss kỳ vọng là
 
 $$
 \mathbb{E}_{(x, y)}\big[w_y\, \ell(x, y)\big] = \sum_c \pi_c\, w_c\, \mathbb{E}\big[\ell(x, c) \mid y = c\big].
 $$
 
-Vế phải là loss dưới một phân phối huấn luyện có tỉ lệ các lớp là $$\pi_c w_c$$ (sau khi chuẩn hóa). Với $$w_c \propto 1/\pi_c$$, mọi lớp đóng góp như nhau. Oversampling lặp lại các mẫu hiếm (có nguy cơ overfitting trên chúng); undersampling bỏ bớt các mẫu phổ biến (lãng phí dữ liệu); đánh trọng số thì giữ mọi mẫu nhưng làm gradient nhiễu hơn. Với các mạng lớn khớp chính xác tập huấn luyện, tác dụng của đánh trọng số phai dần khi huấn luyện tiếp tục, vì một khi mọi mẫu đã được phân loại đúng, các trọng số không còn thay đổi điểm cực tiểu được bao nhiêu (Byrd và Lipton, 2019). Oversampling cũng sẽ phai dần như vậy, vì lặp lại một mẫu chính là tăng trọng số cho loss của nó. Early stopping và weight decay giữ lại được một phần tác dụng; undersampling lớp phổ biến thì vẫn giữ được tác dụng đó, vì khi đó mạng nhìn thấy dữ liệu khác hẳn.
+Vế phải là loss dưới một phân phối huấn luyện có tỉ lệ các lớp là $$\pi_c w_c$$ (sau khi chuẩn hóa). Với $$w_c \propto 1/\pi_c$$, mọi lớp đóng góp như nhau.
+
+Các lựa chọn khác nhau ở tác dụng phụ:
+
+- **Oversampling** lặp lại các mẫu hiếm, có nguy cơ overfitting trên chúng.
+- **Undersampling** bỏ bớt các mẫu phổ biến, tức là lãng phí dữ liệu.
+- **Đánh trọng số** giữ mọi mẫu nhưng làm gradient nhiễu hơn.
+
+**Tác dụng có thể phai dần.** Khi một mạng lớn đã phân loại đúng mọi mẫu huấn luyện, các trọng số không còn thay đổi điểm cực tiểu được bao nhiêu, nên tác dụng của đánh trọng số phai dần khi huấn luyện tiếp tục (Byrd và Lipton, 2019). Oversampling cũng sẽ phai dần như vậy, vì lặp lại một mẫu chính là tăng trọng số cho loss của nó. Early stopping và weight decay giữ lại được một phần tác dụng. Undersampling lớp phổ biến thì vẫn giữ được tác dụng đó, vì khi đó mạng nhìn thấy dữ liệu khác hẳn.
 
 ### Cân bằng lại làm gì với các xác suất {#what-rebalancing-does-to-the-probabilities}
 
-Cân bằng lại làm thay đổi xác suất tiên nghiệm của các lớp mà mô hình học được, nên các xác suất của nó không còn ứng với tỉ lệ thật (prevalence) nữa. Theo [[Bayes' Theorem]], $$p(y \mid x) \propto p(x \mid y)\, \pi(y)$$, và $$p(x \mid y)$$ như nhau dưới cả hai tiên nghiệm. Vậy một mô hình được huấn luyện dưới tiên nghiệm $$\pi_{\text{train}}$$ có thể được hiệu chỉnh về tiên nghiệm lúc triển khai $$\pi_{\text{test}}$$ bằng
+Một mô hình huấn luyện trên dữ liệu đã cân bằng lại học sai tần suất của các lớp, nên các xác suất của nó cần được hiệu chỉnh trước khi dùng.
+
+Giả sử một bộ lọc spam được huấn luyện trên dữ liệu có một nửa spam, một nửa thư bình thường, và nó cho ra $$0.7$$ với một email. Trong hộp thư thật chỉ có 10% thư là spam. Xác suất thật là bao nhiêu?
+
+1. Từ dữ liệu huấn luyện sang hộp thư thật, spam giảm từ 50% xuống 10%, nên nhân xác suất của nó với $$0.1/0.5 = 0.2$$. Ta được $$0.7 \cdot 0.2 = 0.14$$.
+2. Thư bình thường tăng từ 50% lên 90%, nên nhân với $$0.9/0.5 = 1.8$$. Ta được $$0.3 \cdot 1.8 = 0.54$$.
+3. Hai con số phải có tổng bằng 1 trở lại, nên chia cho tổng của chúng:
 
 $$
-p_{\text{test}}(y \mid x) \propto p_{\text{train}}(y \mid x)\, \frac{\pi_{\text{test}}(y)}{\pi_{\text{train}}(y)},
-$$
-
-mà tính theo logit thì chỉ là cộng thêm $$\log \pi_{\text{test}}(y) - \log \pi_{\text{train}}(y)$$ vào điểm của mỗi lớp (đây là ý tưởng đằng sau **logit adjustment**). Ví dụ: một mô hình được huấn luyện trên dữ liệu cân bằng ($$\pi_{\text{train}} = 0.5$$) cho ra $$0.7$$ với một email trong một hộp thư mà 10% thư là spam. Xác suất sau khi hiệu chỉnh là
-
-$$
-\frac{0.7 \cdot 0.1 / 0.5}{0.7 \cdot 0.1 / 0.5 + 0.3 \cdot 0.9 / 0.5} = \frac{0.14}{0.14 + 0.54} = 0.21.
+\frac{0.14}{0.14 + 0.54} = 0.21.
 $$
 
 Cùng một điểm số nhưng có nghĩa là khả năng 21%, chứ không phải 70%, với điều kiện con số 0.7 đã được hiệu chuẩn trên dữ liệu cân bằng.
+
+**Tổng quát.** Theo [[Bayes' Theorem]], $$p(y \mid x) \propto p(x \mid y)\, \pi(y)$$, trong đó $$\pi(y)$$ là tần suất của lớp, hay xác suất tiên nghiệm. Email của mỗi lớp trông như thế nào, $$p(x \mid y)$$, là như nhau ở cả hai nơi; chỉ có tiên nghiệm thay đổi. Vậy một mô hình được huấn luyện dưới tiên nghiệm $$\pi_{\text{train}}$$ có thể được hiệu chỉnh về tiên nghiệm lúc triển khai $$\pi_{\text{test}}$$ bằng
+
+$$
+p_{\text{test}}(y \mid x) \propto p_{\text{train}}(y \mid x)\, \frac{\pi_{\text{test}}(y)}{\pi_{\text{train}}(y)}.
+$$
+
+Tính theo logit thì đây chỉ là cộng thêm $$\log \pi_{\text{test}}(y) - \log \pi_{\text{train}}(y)$$ vào điểm của mỗi lớp (ý tưởng đằng sau **logit adjustment**).
 
 ### Dời ngưỡng {#threshold-moving}
 

@@ -1,7 +1,7 @@
 ---
 title: Reinforcement Learning for Reasoning
 subtitle: "Học tăng cường cho suy luận"
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: llms
 order: 9
 tags: [reinforcement-learning, llms, reasoning]
@@ -27,15 +27,15 @@ Trước hết hãy hình dung quy mô. DeepSeek-R1-Zero được huấn luyện
 ## Chỉ học được khi có đúng có sai {#only-disagreement-teaches}
 Giả sử mô hình thử một bài 16 lần và lần nào cũng sai. Lần nào tốt hơn? Phần thưởng không trả lời được, nên chẳng học được gì. Nếu cả 16 lần đều đúng thì cũng vậy. Tín hiệu đến từ *sự khác nhau* giữa những lần được chấp nhận và những lần bị loại trên cùng một bài.
 
-Với một bài được giải đúng với xác suất $$p$$, một nhóm có cả hai loại với xác suất
+Bao lâu thì một nhóm có cả hai loại? Lấy một bài mà mô hình giải đúng với xác suất $$p$$, và một nhóm $$G$$ lần thử. Tất cả đều đúng với xác suất $$p^G$$, và tất cả đều sai với xác suất $$(1 - p)^G$$. Trong mọi trường hợp còn lại, nhóm có cả đúng lẫn sai và cho tín hiệu. Xác suất của việc này là
 
 $$
 1 - p^G - (1 - p)^G .
 $$
 
-**Tính tay.** Với $$G = 16$$, một bài giải đúng một nửa số lần gần như luôn cho tín hiệu. Một bài chỉ đúng 2% số lần cho $$1 - 0.02^{16} - 0.98^{16} = 0.28$$: gần ba phần tư công tính toán bị bỏ phí. Với 128 lần thử, con số là 0.92, nhưng tốn gấp tám lần.
+**Tính tay.** Một nhóm 4 lần thử trên một bài giải đúng một nửa số lần sẽ đúng hết với xác suất $$0.5^4 = 0.0625$$ và sai hết với cùng xác suất đó, nên nó cho tín hiệu với xác suất $$1 - 0.0625 - 0.0625 = 0.875$$. Với $$G = 16$$, một bài như vậy gần như luôn cho tín hiệu. Một bài chỉ đúng 2% số lần cho $$1 - 0.02^{16} - 0.98^{16} = 0.28$$: gần ba phần tư công tính toán bị bỏ phí. Với 128 lần thử, con số là 0.92, nhưng tốn gấp tám lần.
 
-Vì vậy, chọn bài toán quan trọng không kém chọn thuật toán. Một cách lọc phổ biến là giữ những bài mà mô hình xuất phát giải đúng 20 đến 80% số lần (Lambert, *RLHF Book*). Những người xây bài huấn luyện nói với Denain và Barber (2026) rằng họ muốn ít nhất khoảng 2 đến 3%, hoặc một lần đúng trong 64 hay 128 lần thử. Khi mô hình tiến bộ, những bài đã thành dễ nên được bỏ đi.
+Vì vậy, chọn bài toán quan trọng không kém chọn thuật toán. Một cách lọc phổ biến là giữ những bài mà mô hình xuất phát giải đúng 20 đến 80% số lần (Lambert, *RLHF Book*). Những người xây bài huấn luyện nói với Denain và Barber (2026) rằng họ muốn ít nhất khoảng 2 đến 3%, hoặc, với mức lỏng hơn, ít nhất một lần đúng trong 64 hay 128 lần thử. Khi mô hình tiến bộ, những bài đã thành dễ nên được bỏ đi.
 
 Điều này cũng cho thấy RL *không* hợp với việc gì: nhồi thêm kiến thức mới. Một phần thưởng 0/1 mang nhiều nhất một bit, nên toàn bộ phần thưởng của R1-Zero cộng lại chưa đến một megabyte. RL chọn lọc trong số những hành vi mà mô hình vốn đã có, ít nhất là thỉnh thoảng.
 
@@ -44,13 +44,15 @@ Vì vậy, chọn bài toán quan trọng không kém chọn thuật toán. Mộ
 ### Bộ kiểm tra cũng mắc lỗi {#a-checker-makes-mistakes}
 "Kiểm chứng được" không có nghĩa là "chính xác". Một bộ kiểm tra so chuỗi ký tự sẽ loại $$12/36$$ khi đáp án ghi $$1/3$$. Trong một tập dữ liệu toán công khai, 38% số câu trả lời bị bộ kiểm tra theo luật loại bỏ thực ra là đúng (Xu và cộng sự, 2025).
 
-Lỗi *ngẫu nhiên* chủ yếu làm việc học chậm lại. Nếu bộ kiểm tra chấp nhận một câu sai với xác suất $$f_+$$ và loại một câu đúng với xác suất $$f_-$$, phần thưởng kỳ vọng là
+Lỗi *ngẫu nhiên* chủ yếu làm việc học chậm lại. Giả sử bộ kiểm tra loại 38% số câu đúng và không bao giờ chấp nhận câu sai. Khi đó một mô hình đúng 20% số lần nhận trung bình $$0.62 \cdot 0.2 = 0.124$$, còn một mô hình đúng 80% số lần nhận $$0.62 \cdot 0.8 = 0.496$$. Mô hình tốt hơn vẫn được thưởng nhiều hơn, nên việc học vẫn đi đúng hướng. Nhưng khoảng cách là 0.372 thay vì 0.6, nên tín hiệu chỉ còn giữ 62% sức mạnh.
+
+Tổng quát, gọi $$f_-$$ là xác suất một câu đúng bị loại và $$f_+$$ là xác suất một câu sai được chấp nhận. Phần thưởng 1 đến từ một câu đúng không bị loại, hoặc từ một câu sai được chấp nhận:
 
 $$
-\mathbb{E}[r] = f_+ + (1 - f_+ - f_-)\,p .
+\mathbb{E}[r] = p\,(1 - f_-) + (1 - p)\,f_+ = f_+ + (1 - f_+ - f_-)\,p .
 $$
 
-Nó vẫn tăng theo $$p$$, chỉ là thoải hơn: với $$f_- = 0.38$$ và $$f_+ = 0$$, việc học còn giữ 62% sức mạnh.
+Phần thưởng kỳ vọng vẫn tăng theo $$p$$, chỉ là thoải hơn: độ dốc là $$1 - f_+ - f_-$$ thay vì 1.
 
 Lỗi *có hệ thống* thì tệ hơn. Bộ kiểm tra lúc nào cũng loại phân số sẽ dạy mô hình tránh phân số. Bộ kiểm tra lúc nào cũng chấp nhận một kiểu câu sai nào đó thì bày ra một cái đích để nhắm vào. Đó là reward hacking, chủ đề của phần tiếp theo.
 

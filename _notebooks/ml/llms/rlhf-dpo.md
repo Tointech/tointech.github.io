@@ -97,13 +97,15 @@ RL will search for the reward model's mistakes, so look for them first, on promp
 
 ## Step 3: RL with a KL penalty
 
-Maximize reward while staying close to the reference:
+The simplest plan is to maximize the reward alone. It goes wrong, because the reward model was fitted on answers that look like the SFT model's, and it is only trustworthy there. Left free, the policy drifts to text the reward model has never seen and happens to overrate (reward hacking), and it collapses onto a few high-scoring answers.
+
+So we subtract a penalty that grows as the policy $$\pi_\theta$$ moves away from the reference:
 
 $$
 \max_{\pi_\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot \mid x)} \big[ r_\phi(x, y) \big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\big\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big) .
 $$
 
-Why the KL term: the reward model was fitted on answers that look like the SFT model's, and it is only trustworthy there. Without the leash the policy drifts to text the reward model has never seen and happens to overrate (reward hacking), and it collapses onto a few high-scoring answers. $$\beta$$ sets the exchange rate: one nat of divergence costs $$\beta$$ units of reward.
+The first term is the average reward of the policy's own answers. The second is the leash: the KL divergence measures how far the policy has moved, and $$\beta$$ sets the exchange rate. One nat of divergence costs $$\beta$$ units of reward.
 
 Gao et al. (2022) measured this drift directly (Figure 3). They used a large "gold" reward model in place of human labellers, trained smaller proxy reward models on its labels, and optimized a policy against each proxy. The proxy score keeps rising with the KL divergence from the initial policy, while the gold score peaks and then falls: past that point the policy is exploiting the proxy's errors. Larger proxy reward models peak later and higher. These runs had no KL penalty. Switching it on only stopped the policy earlier on the same curve: here the leash limits the damage, and a better reward model raises the peak.
 
@@ -113,13 +115,20 @@ Gao et al. (2022) measured this drift directly (Figure 3). They used a large "go
 <span class="nb-credit">Source: Gao et al. (2022), <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Fig. 1(b).</span></figcaption>
 </figure>
 
-Tokens are actions, the whole response is an episode, and PPO (a clipped [[Policy Gradients|policy-gradient]] method) does the optimization. In practice the KL is applied per token, as a penalty $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$ on each sampled token, with the reward model's score added at the last token. It works, but needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning. GRPO and other variants drop the value network.
+The optimization is done by PPO, a clipped [[Policy Gradients|policy-gradient]] method. Each token is an action and the whole response is an episode. The policy is paid in two parts:
+
+- at every sampled token, a KL penalty $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$, which is negative when the policy likes the token more than the reference does;
+- at the last token, the reward model's score for the whole answer.
+
+It works, but it is heavy. It needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning. GRPO and other variants drop the value network.
 
 Even with the leash, **reward hacking** is the main failure: longer answers, flattery, a confident tone. A second reward model kept out of training and a control on length are the usual extra defences.
 
 ## The optimal policy is a tilted reference
 
-DPO starts from a fact about step 3: for a fixed reward $$r$$, its best policy has a closed form, where $$Z(x)$$ is the constant that makes the probabilities sum to 1:
+Step 3 pulls in two directions: toward high reward, and back toward the reference. For a fixed reward $$r$$, the best compromise can be written down exactly, and DPO starts from it.
+
+Take each answer's probability under the reference and multiply it by $$e^{r/\beta}$$. With $$\beta = 1$$, an answer with reward 0 is multiplied by 1, and one with reward 2 by $$e^2 \approx 7.4$$. The results no longer sum to 1, so divide them by their sum, $$Z(x)$$:
 
 $$
 \pi^*(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x)\, \exp\big(r(x, y) / \beta\big) .
@@ -156,7 +165,7 @@ $$\beta \log Z$$ does not depend on $$\pi$$, and a [[KL Divergence]] is never ne
 
 </details>
 
-In words: **take the reference model and tilt it toward high reward**, multiplying each answer's probability by $$e^{r/\beta}$$. Small $$\beta$$ tilts hard; large $$\beta$$ barely moves from $$\pi_{\text{ref}}$$. We cannot use this formula directly, because $$Z(x)$$ sums over every possible response, an astronomically large set.
+So the best policy is the reference model **tilted toward high reward**. Small $$\beta$$ tilts hard; large $$\beta$$ barely moves from $$\pi_{\text{ref}}$$. We cannot use this formula directly, because $$Z(x)$$ sums over every possible response, an astronomically large set.
 
 **A tilted optimum by hand.** One prompt with three possible answers, reference probabilities $$\pi_{\text{ref}} = (0.5, 0.3, 0.2)$$ and rewards $$r = (0, 1, 2)$$. With $$\beta = 1$$:
 
@@ -168,7 +177,9 @@ With $$\beta = 0.5$$ the tilt is $$e^{2r}$$ and $$\pi^* = (0.037, 0.163, 0.801)$
 
 ## Deriving the DPO loss
 
-**DPO (Rafailov et al., 2023)** turns the formula around. Take logs and solve for the reward:
+The formula above goes from a reward to its best policy. **DPO (Rafailov et al., 2023)** reads it the other way: given a policy, which reward is it the best policy for? If the policy itself tells us the reward, it can take the place of the reward model in step 2, and no separate reward model is needed. This takes three steps.
+
+**1. Solve for the reward.** Take logs of the formula and move the reward to the left:
 
 $$
 \log \pi^*(y \mid x) = \log \pi_{\text{ref}}(y \mid x) + \frac{r(x, y)}{\beta} - \log Z(x)
@@ -178,19 +189,19 @@ $$
 r(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x) .
 $$
 
-Every reward function corresponds to an optimal policy, and this line gives the reward back from the policy. Now plug it into Bradley–Terry. The intractable $$\beta \log Z(x)$$ is a per-prompt constant, the same for $$y_w$$ and $$y_l$$, so it cancels in the difference (this is the shift invariance noted in step 2):
+**2. Compare two answers.** The term $$\beta \log Z(x)$$ cannot be computed. But Bradley–Terry uses only the *difference* between the rewards of $$y_w$$ and $$y_l$$, and this term is the same for both answers to a prompt, so it cancels (this is the shift invariance noted in step 2):
 
 $$
 r(x, y_w) - r(x, y_l) = \beta \log \frac{\pi^*(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi^*(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} .
 $$
 
-Finally, instead of fitting a reward model and then finding its optimal policy, parameterize the policy directly as $$\pi_\theta$$ and fit it by maximum likelihood on the preferences, exactly like the reward model's loss but with this difference as the logit:
+**3. Fit the policy to the comparisons.** Write this difference with the policy being trained, $$\pi_\theta$$, and put it into the reward model's loss, in the place where the difference of two scores was:
 
 $$
 \mathcal{L}_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right] .
 $$
 
-If the policy reaches the minimum, its implicit reward fits the preferences as well as the best reward model could, and the policy is by construction the KL-regularized optimum for that reward. Steps 2 and 3 have collapsed into one supervised loss.
+To compute it you need only the probability of two given answers under two models: no reward model, no $$Z(x)$$ and no sampling. If the policy reaches the minimum, its implicit reward (the one that the first step reads off the policy) fits the preferences as well as the best reward model could, and the policy is by construction the KL-regularized optimum for that reward. Steps 2 and 3 of RLHF have become one supervised loss.
 
 ## Reading the DPO loss
 
@@ -247,7 +258,7 @@ Neither family always wins: the Llama 3 authors found DPO cheaper and better tha
 
 Write $$m$$ for the margin, so that the loss is $$-\log \sigma(m)$$. Each main variant changes one or a few choices.
 
-- **Where to stop.** If a fraction $$p$$ of people prefer $$y_w$$, the loss is smallest at $$m = \log \frac{p}{1 - p}$$: 1.1 for $$p = 0.75$$, infinity for $$p = 1$$. Most pairs are labelled once, so the data says $$p = 1$$: the margin should grow without end whatever $$\beta$$ is, and the policy overfits. **IPO** (Azar et al., 2023) minimizes $$(m - \tfrac{1}{2})^2$$ instead (up to a constant factor). At $$m = \tfrac{1}{2}$$ the pair stops pulling, while DPO's weight is still $$\sigma(-\tfrac{1}{2}) = 0.378$$.
+- **Where to stop.** If 75% of people prefer $$y_w$$, the loss is smallest at a margin of $$\log \frac{0.75}{0.25} = 1.1$$, so the margin settles there. In general the best margin for a fraction $$p$$ is $$m = \log \frac{p}{1 - p}$$. But most pairs are labelled only once, so the data says $$p = 1$$ and the best margin is infinite: it should grow without end whatever $$\beta$$ is, and the policy overfits. **IPO** (Azar et al., 2023) sets a finite target. It minimizes $$(m - \tfrac{1}{2})^2$$ instead (up to a constant factor). At $$m = \tfrac{1}{2}$$ the pair stops pulling, while DPO's weight is still $$\sigma(-\tfrac{1}{2}) = 0.378$$.
 - **What counts as reward.** In the data of Park et al. (2024) preferred answers were only 5 to 8% longer than rejected ones, yet DPO models wrote answers twice as long as either. One fix adds a multiple of the length difference, $$\alpha (\lvert y_w \rvert - \lvert y_l \rvert)$$, to the margin, so a pair won by the longer answer teaches less. **SimPO** (Meng et al., 2024) averages the log-probability over the tokens instead of summing it, drops the reference model, and asks the winner to lead by a fixed amount.
 - **What an answer is compared with.** Users often rate a single answer, not a pair. **KTO** (Ethayarajh et al., 2024) compares each answer's log-ratio with the policy's average: good answers should lie above it, bad ones below.
 

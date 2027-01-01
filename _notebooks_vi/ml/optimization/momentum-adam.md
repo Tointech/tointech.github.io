@@ -13,9 +13,15 @@ aliases: [Adam, Momentum]
 
 ## Một kích thước bước trong thung lũng hẹp {#one-step-size-in-a-narrow-valley}
 
-Nhớ lại cái bát thuôn dài trong [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, có độ cong 1 theo $$x$$ và 10 theo $$y$$. Gradient descent nhân sai số theo mỗi hướng với $$1 - \eta\lambda$$ sau mỗi bước, trong đó $$\lambda$$ là độ cong theo hướng đó. Để ổn định theo hướng dốc, ta buộc phải có $$\eta < 2/10$$; với $$\eta$$ như vậy, sai số theo hướng thoải chỉ co lại nhiều nhất theo hệ số $$1 - 0.2 = 0.8$$ mỗi bước, và trong thực tế, để tránh zig-zag, còn chậm hơn nhiều. Khoảng chênh giữa các độ cong, tức số điều kiện $$\kappa = \lambda_{\max}/\lambda_{\min}$$, quyết định chi phí: cần khoảng $$\kappa$$ bước để sai số giảm đi $$e$$ lần ([[Convexity]]).
+Nhớ lại cái bát thuôn dài trong [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, có độ cong 1 theo $$x$$ và 10 theo $$y$$. Gradient descent nhân sai số theo mỗi hướng với $$1 - \eta\lambda$$ sau mỗi bước, trong đó $$\lambda$$ là độ cong theo hướng đó. Vì vậy nó đi chậm trên cái bát này:
 
-Hàm loss thực tế còn tệ hơn nhiều: $$\kappa$$ lên tới hàng nghìn, và độ lớn gradient chênh lệch rất xa giữa một hàng embedding mỗi batch chỉ được dùng một lần và hệ số gain của LayerNorm được dùng ở mọi bước. Có hai ý tưởng giúp ích, và Adam kết hợp cả hai.
+1. Hướng dốc giới hạn độ dài bước. Để ổn định, nó cần $$\eta < 2/10$$.
+2. Hướng thoải phải dùng cùng $$\eta$$ đó. Ngay cả ở mức giới hạn, sai số của nó vẫn chỉ được nhân với $$1 - 0.2 = 0.8$$ sau mỗi bước.
+3. Trong thực tế $$\eta$$ còn nhỏ hơn, để tránh zig-zag. Với $$\eta = 0.03$$, hệ số là 0.97, và sau 20 bước vẫn còn hơn một nửa sai số ($$0.97^{20} \approx 0.54$$).
+
+Khoảng chênh giữa các độ cong, tức số điều kiện $$\kappa = \lambda_{\max}/\lambda_{\min}$$, quyết định chi phí: cần khoảng $$\kappa$$ bước để sai số giảm đi $$e \approx 2.7$$ lần ([[Convexity]]).
+
+Hàm loss thực tế còn tệ hơn nhiều. $$\kappa$$ có thể lên tới hàng nghìn, và độ lớn gradient của các tham số khác nhau có thể chênh lệch rất xa. Trong một mô hình ngôn ngữ, một hàng embedding (dãy số đại diện cho một từ) có thể chỉ được dùng một lần mỗi batch, còn hệ số gain của lớp chuẩn hóa (một hệ số co giãn) được dùng ở mọi vị trí ([[Initialization and Normalization]]). Có hai ý tưởng giúp ích, và Adam kết hợp cả hai.
 
 - Dùng **lịch sử** của gradient: hướng nào mà gradient cứ chỉ về cùng một phía thì đáng được bước dài hơn, hướng nào mà gradient liên tục đổi dấu thì nên bước ngắn hơn. Đó là momentum.
 - Dùng **thang đo riêng cho từng tọa độ**: chia bước của mỗi tham số cho độ lớn điển hình của chính gradient của nó. Đó là RMSProp.
@@ -52,13 +58,24 @@ Trong thung lũng hẹp, đây đúng là điều ta cần: hướng $$x$$ tho�
 
 ### Momentum giúp được bao nhiêu {#how-much-momentum-helps}
 
-Trên hàm bậc hai, ta có thể phân tích chính xác (heavy-ball method của Polyak, tức phương pháp "hòn bi nặng"). Dọc theo một hướng riêng có độ cong $$\lambda$$, cặp (sai số hiện tại, sai số bước trước) biến đổi theo một ma trận $$2 \times 2$$ cố định, và phương pháp hội tụ khi các trị riêng của ma trận này nằm trong đường tròn đơn vị. Từ đó ra được khoảng ổn định đã nêu trong chú thích widget, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum chịu được bước lớn hơn. Với lựa chọn tốt nhất,
+Momentum giúp nhiều nhất khi thung lũng hẹp. Với thiết lập tốt nhất, số bước tăng theo $$\sqrt\kappa$$ thay vì $$\kappa$$. Với $$\kappa = 100$$:
+
+| Phương pháp | Hệ số nhân sai số mỗi bước | Số bước để giảm sai số đi $$10^6$$ lần |
+|---|---|---|
+| gradient descent thông thường tốt nhất | 0.980 | 691 |
+| momentum tốt nhất | 0.818 | 69 |
+
+Các số bước này chỉ tính theo tốc độ về lâu dài. Chạy thật với momentum từ trạng thái đứng yên thì cần khoảng 90 bước, vì những bước đầu chậm hơn.
+
+**Các tốc độ này từ đâu ra.** Trên hàm bậc hai, ta có thể phân tích chính xác (heavy-ball method của Polyak, tức phương pháp "hòn bi nặng"). Dọc theo một hướng riêng có độ cong $$\lambda$$, cặp (sai số hiện tại, sai số bước trước) biến đổi theo một ma trận $$2 \times 2$$ cố định, và phương pháp hội tụ khi các trị riêng của ma trận này có độ lớn nhỏ hơn 1. Từ đó ra được khoảng ổn định đã nêu trong chú thích widget, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum chịu được bước lớn hơn. Lựa chọn tốt nhất là
 
 $$
-\eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 ,
+\eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 .
 $$
 
-về lâu dài, sai số co lại theo hệ số $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ mỗi bước theo mọi hướng, so với $$(\kappa - 1)/(\kappa + 1)$$ của gradient descent thông thường tốt nhất. Với $$\kappa = 100$$: $$0.818$$ so với $$0.980$$. Chỉ tính theo hai hệ số này, để giảm sai số đi $$10^6$$ lần cần khoảng 69 bước thay vì 691; chạy thật từ trạng thái đứng yên thì cần khoảng 90 bước, vì những bước đầu chậm hơn tốc độ về lâu dài. Momentum thay $$\kappa$$ bằng $$\sqrt\kappa$$. ($$\beta$$ tối ưu ở đây là $$0.67$$; với gradient mini-batch có nhiễu, lý thuyết không còn gọn gàng như vậy, và $$0.9$$ là giá trị mặc định tiêu chuẩn.)
+Khi đó, về lâu dài, sai số co lại theo hệ số $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ mỗi bước theo mọi hướng, so với $$(\kappa - 1)/(\kappa + 1)$$ của gradient descent thông thường tốt nhất.
+
+Với $$\kappa = 100$$, $$\beta$$ tối ưu là $$0.67$$. Với gradient mini-batch có nhiễu, lý thuyết không còn gọn gàng như vậy, và $$0.9$$ là giá trị mặc định tiêu chuẩn.
 
 ### Nesterov momentum {#nesterov-momentum}
 
@@ -88,19 +105,24 @@ Hạn chế của cách co giãn này: chia cho một độ lớn riêng theo t�
 
 ## Adam {#adam}
 
-Adam giữ cả hai trung bình trượt, của gradient (moment bậc một) và của bình phương gradient (moment bậc hai), cho mọi tham số:
+Adam kết hợp hai ý tưởng trên. Với mỗi tham số, nó giữ hai trung bình trượt:
+
+- $$m_t$$, trung bình của các gradient gần đây (moment bậc một). Nó cho biết gradient vẫn chỉ về phía nào, như trong momentum.
+- $$v_t$$, trung bình của bình phương các gradient gần đây (moment bậc hai). Căn bậc hai của nó cho biết gradient thường lớn cỡ nào, như trong RMSProp. Chữ $$v$$ này không phải là vận tốc trong phần momentum.
+
+Viết bằng ký hiệu,
 
 $$
 m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 ,
 $$
 
-hiệu chỉnh chúng vì chúng bắt đầu từ 0,
+Cả hai trung bình đều bắt đầu từ 0, nên lúc đầu chúng quá nhỏ. Adam hiệu chỉnh điều này bằng một phép chia (giải thích ở [phần dưới](#why-bias-correction)):
 
 $$
 \hat m_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat v_t = \frac{v_t}{1 - \beta_2^t} ,
 $$
 
-rồi bước
+Sau đó mỗi tham số bước theo gradient trung bình của nó, chia cho độ lớn thường gặp của gradient:
 
 $$
 \theta_t = \theta_{t-1} - \eta\, \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} .
@@ -126,7 +148,16 @@ $$
 \frac{\hat m_t}{\sqrt{\hat v_t}} \approx \frac{\mathbb{E}[g]}{\sqrt{\mathbb{E}[g^2]}} .
 $$
 
-Vì $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, tỷ số này có độ lớn nhiều nhất là khoảng 1, và chỉ gần 1 khi gradient nhất quán qua các bước (trung bình lớn so với nhiễu). Khi gradient chủ yếu là nhiễu, trung bình nhỏ so với RMS và bước đi co lại. Vì vậy:
+Hai ví dụ cho thấy tỷ số này làm gì:
+
+| Gradient qua bốn bước | $$\mathbb{E}[g]$$ | $$\mathbb{E}[g^2]$$ | Tỷ số |
+|---|---|---|---|
+| 1, 1, 1, 1 | 1 | 1 | 1 |
+| 3, −1, 3, −1 | 1 | 5 | 0.45 |
+
+Cả hai có cùng gradient trung bình. Gradient thứ hai liên tục đổi hướng, nên tham số của nó đi những bước ngắn hơn một nửa.
+
+Tổng quát, $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, nên tỷ số này có độ lớn nhiều nhất là khoảng 1, và chỉ gần 1 khi gradient nhất quán qua các bước (trung bình lớn so với nhiễu). Khi gradient chủ yếu là nhiễu, trung bình nhỏ so với RMS và bước đi co lại. Vì vậy:
 
 - mỗi tham số dịch chuyển nhiều nhất khoảng $$\eta$$ mỗi bước, nên $$\eta$$ là một độ dài bước tính theo **đơn vị của tham số**, chứ không phải hệ số nhân với gradient;
 - phép cập nhật **bất biến khi co giãn loss**: nhân $$L$$ với 100 thì $$m$$ tăng 100 lần, $$\sqrt v$$ cũng vậy, và bước đi không đổi;
@@ -203,13 +234,17 @@ với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây
 
 ## Muon {#muon}
 
-Adam coi một ma trận trọng số là một danh sách các số riêng rẽ, nên nó không xử lý được một thung lũng hẹp theo hướng chéo (xem [RMSProp](#rmsprop)). Các optimizer tiền điều kiện bằng ma trận (matrix-preconditioned optimizer) co giãn cả ma trận cùng một lúc. Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)) và SOAP ([Vyas và cộng sự, 2024](https://arxiv.org/abs/2409.11321)) tích lũy $$GG^\top$$ và $$G^\top G$$ qua các bước, với $$G$$ là ma trận gradient: một phiên bản ma trận của $$v$$ trong Adam. **Muon** ([Jordan và cộng sự, 2024](https://kellerjordan.github.io/posts/muon/)) chỉ giữ momentum, dưới dạng một ma trận $$M$$. Nó lấy SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, bỏ $$\Sigma$$ đi, rồi bước
+Adam coi một ma trận trọng số là một danh sách các số riêng rẽ, nên nó không xử lý được một thung lũng hẹp theo hướng chéo (xem [RMSProp](#rmsprop)). **Muon** ([Jordan và cộng sự, 2024](https://kellerjordan.github.io/posts/muon/)) co giãn cả ma trận cùng một lúc:
+
+1. Giữ momentum của gradient, dưới dạng một ma trận $$M$$.
+2. Lấy SVD của nó, $$M = U \Sigma V^\top$$ ([[Singular Value Decomposition]]). $$U$$ và $$V$$ chứa các hướng mà $$M$$ tác động, còn các giá trị kỳ dị (singular value) trong $$\Sigma$$ cho biết nó tác động mạnh đến đâu theo từng hướng.
+3. Bỏ $$\Sigma$$ đi rồi bước:
 
 $$
 W_t = W_{t-1} - \eta\, U V^\top .
 $$
 
-Các hướng trong $$U$$ và $$V$$ được giữ nguyên, còn việc bỏ $$\Sigma$$ đưa mọi giá trị kỳ dị (singular value) về 1.
+Việc bỏ $$\Sigma$$ đưa mọi giá trị kỳ dị về 1. Các hướng được giữ nguyên, và bước đi mạnh như nhau theo mọi hướng.
 
 **Tính tay.** Hãy xoay nghiêng cái bát. Với mỗi cột $$w$$ của một ma trận cỡ $$2 \times 2$$, ký hiệu $$W$$, đặt loss bằng $$\tfrac12 w^\top A w$$, trong đó
 
@@ -223,9 +258,13 @@ $$
 - Bước đầu tiên của Adam bằng $$\eta$$ nhân với dấu của từng phần tử, ở đây là ma trận toàn số 1. Các giá trị kỳ dị của nó là 2 và 0, nên hướng thoải hoàn toàn không nhúc nhích.
 - Bước đầu tiên của Muon có $$UV^\top = I$$, nên $$W_1 = (1 - \eta)\, I$$: từ điểm xuất phát này, nó đi thẳng về phía điểm cực tiểu.
 
-Tính SVD ở mỗi bước sẽ chậm trên GPU, nên Muon xấp xỉ $$UV^\top$$ chỉ bằng các phép nhân ma trận, với **phép lặp Newton–Schulz** (Newton–Schulz iteration). Co giãn $$M$$ để các giá trị kỳ dị của nó không vượt quá 1, rồi lặp lại $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Mỗi lượt giữ nguyên $$U$$ và $$V$$ và biến mỗi giá trị kỳ dị $$s$$ thành $$\tfrac32 s - \tfrac12 s^3$$, đẩy nó về phía 1: 0.5 thành 0.688, rồi 0.869, 0.975 và 0.999. Muon dùng một phiên bản bậc năm đã được tinh chỉnh và dừng sau khoảng năm lượt, khi các giá trị kỳ dị mới chỉ xấp xỉ 1. Nó lưu thêm một ma trận cho mỗi ma trận trọng số, trong khi Adam lưu thêm hai.
+**Tránh phải tính SVD.** Tính SVD ở mỗi bước sẽ chậm trên GPU, nên Muon xấp xỉ $$UV^\top$$ chỉ bằng các phép nhân ma trận, với **phép lặp Newton–Schulz** (Newton–Schulz iteration). Co giãn $$M$$ để các giá trị kỳ dị của nó không vượt quá 1, rồi lặp lại $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Mỗi lượt giữ nguyên $$U$$ và $$V$$ và biến mỗi giá trị kỳ dị $$s$$ thành $$\tfrac32 s - \tfrac12 s^3$$, đẩy nó về phía 1: 0.5 thành 0.688, rồi 0.869, 0.975 và 0.999. Muon dùng một phiên bản bậc năm đã được tinh chỉnh và dừng sau khoảng năm lượt, khi các giá trị kỳ dị mới chỉ xấp xỉ 1. Nó lưu thêm một ma trận cho mỗi ma trận trọng số, trong khi Adam lưu thêm hai.
 
-Muon dành cho ma trận trọng số của các lớp ẩn. Embedding, lớp đầu ra, bias và các hệ số gain của lớp chuẩn hóa thường vẫn dùng AdamW, nên một lần huấn luyện dùng cả hai. Tính đến cuối năm 2026, một số mô hình ngôn ngữ mở thuộc hàng lớn nhất đã được pretrain bằng Muon hoặc một biến thể gần giống: Kimi K2 và GLM-4.5 năm 2025, GLM-5 và DeepSeek-V4 năm 2026. Những mô hình khác vẫn dùng AdamW, chẳng hạn Nemotron 3 Super (2026). Muon tiết kiệm được bao nhiêu thì chưa ngã ngũ. Nghiên cứu đưa Muon lên quy mô lớn, bằng cách thêm weight decay kiểu AdamW và co giãn lại từng bước cập nhật ([Liu và cộng sự, 2025](https://arxiv.org/abs/2502.16982)), báo cáo hiệu quả tính toán gấp khoảng hai lần AdamW. Một so sánh có tinh chỉnh mọi optimizer ([Wen và cộng sự, 2025](https://arxiv.org/abs/2509.02046)) thì thấy mức tăng tốc là 1.4 lần ở 0.1 tỷ tham số và chỉ còn 1.1 lần ở 1.2 tỷ.
+**Các optimizer cùng họ.** Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)) và SOAP ([Vyas và cộng sự, 2024](https://arxiv.org/abs/2409.11321)) cũng co giãn cả ma trận. Chúng tích lũy $$GG^\top$$ và $$G^\top G$$ qua các bước, với $$G$$ là ma trận gradient: một phiên bản ma trận của $$v$$ trong Adam. Muon chỉ giữ momentum.
+
+**Muon được dùng ở đâu.** Muon dành cho ma trận trọng số của các lớp ẩn. Embedding, lớp đầu ra, bias và các hệ số gain của lớp chuẩn hóa thường vẫn dùng AdamW, nên một lần huấn luyện dùng cả hai. Tính đến cuối năm 2026, một số mô hình ngôn ngữ mở thuộc hàng lớn nhất đã được pretrain bằng Muon hoặc một biến thể gần giống: Kimi K2 và GLM-4.5 năm 2025, GLM-5 và DeepSeek-V4 năm 2026. Những mô hình khác vẫn dùng AdamW, chẳng hạn Nemotron 3 Super (2026).
+
+**Muon tiết kiệm được bao nhiêu** thì chưa ngã ngũ. Nghiên cứu đưa Muon lên quy mô lớn, bằng cách thêm weight decay kiểu AdamW và co giãn lại từng bước cập nhật ([Liu và cộng sự, 2025](https://arxiv.org/abs/2502.16982)), báo cáo hiệu quả tính toán gấp khoảng hai lần AdamW. Một so sánh có tinh chỉnh mọi optimizer ([Wen và cộng sự, 2025](https://arxiv.org/abs/2509.02046)) thì thấy mức tăng tốc là 1.4 lần ở 0.1 tỷ tham số và chỉ còn 1.1 lần ở 1.2 tỷ.
 
 ## Adam trong thực tế {#adam-in-practice}
 

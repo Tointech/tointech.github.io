@@ -228,7 +228,7 @@ rm notes.txt                     # delete a file
 rm -r old_run/                   # delete a directory and everything inside it
 ```
 
-**There is no trash can.** `rm` unlinks the file at once, and on a shared server nobody can bring it back unless there are backups (home directories on NFS sometimes have snapshots; scratch disks almost never do). `rm -rf` adds "force": no questions, no errors for missing files. The dangerous pattern is a variable or glob that expands to something you did not expect, such as `rm -rf "$OUTDIR"/*` when `OUTDIR` happens to be empty, which becomes `rm -rf /*`. (GNU `rm` refuses a bare `/`, but here the glob has already turned `/*` into `/bin`, `/home` and the rest.) Safe habits:
+**There is no trash can.** `rm` unlinks the file at once, and on a shared server nobody can bring it back unless there are backups (home directories on NFS sometimes have snapshots; scratch disks almost never do). `rm -rf` adds "force": no questions, no errors for missing files. The dangerous pattern is a variable, or a pattern such as `*` (called a glob, explained [below](#globbing)), that expands to something you did not expect, such as `rm -rf "$OUTDIR"/*` when `OUTDIR` happens to be empty, which becomes `rm -rf /*`. (GNU `rm` refuses a bare `/`, but here the glob has already turned `/*` into `/bin`, `/home` and the rest.) Safe habits:
 
 - Run `ls` with the exact same arguments first, then press the up arrow and replace `ls` with `rm`.
 - Use `rm -i` (ask for each file) or `rm -I` (ask once if more than three files) when deleting by pattern.
@@ -248,11 +248,25 @@ find . -name '*.pyc' -delete              # delete matches (destructive: run wit
 find /data/crops -type f -name '*.png' -exec du -ch {} + # run a command on all matches at once
 ```
 
+In the last command, `-exec` runs another program on the files that `find` found. `{}` marks where their names go, and `+` puts as many names as possible into one call. The program here is `du -ch`, which prints the size of each file and a total (`-c`) in readable units (`-h`).
+
 The quotes around `'*.py'` matter: without them the shell would expand `*.py` to the Python files in the current directory before `find` ever sees the pattern (the next section explains why). Order matters too: `find` evaluates left to right, so put `-delete` last. If you want something faster and friendlier, `fd` (optional, packaged as `fd-find` on Ubuntu, where the command is `fdfind`) respects `.gitignore` and uses regular expressions by default. `locate name` searches a prebuilt index and is instant but may be out of date.
 
 ## What the shell does to your line before running it
 
-When you press Enter, bash does not hand your text to the program as it is. It first rewrites it in several steps, in this order: it expands brace patterns; then `~`, variables like `$HOME` and command substitutions like `$(date)`; it splits the values of those variables and substitutions into words; it expands globs; and it removes quotes. Only then does it start the program with the final list of words as its arguments. Most shell surprises are this rewriting, and `echo` lets you preview it.
+When you press Enter, bash does not hand your text to the program as it is. It first rewrites the line, in this order:
+
+1. It expands brace patterns: `seed{0,1}` becomes `seed0 seed1`.
+2. It replaces `~`, variables such as `$HOME`, and command substitutions. A command substitution such as `$(date)` runs the command in the parentheses and puts its output in the line.
+3. It splits the values that came from variables and substitutions into words, at the spaces.
+4. It expands globs, which are patterns such as `*.py`, into the names of the matching files.
+5. It removes the quotes.
+
+Only then does it start the program, with the final list of words as its arguments.
+
+For example, take a directory that holds `a.py` and `b.py`, and a variable `d` with the value `out`. You type `cp *.py "$d"`. Step 2 turns `"$d"` into `"out"`, step 4 turns `*.py` into `a.py b.py`, and step 5 removes the quotes. So `cp` starts with three arguments, `a.py`, `b.py` and `out`. It never sees the `*` or the `$`.
+
+Most surprises in the shell come from this rewriting. To preview it, put `echo` in front of the line: `echo cp *.py "$d"` prints `cp a.py b.py out` and copies nothing.
 
 ### Globbing
 
@@ -289,7 +303,9 @@ The rule of thumb: **put double quotes around every variable** (`"$f"`, `"$@"`),
 
 ## How the shell finds a program
 
-When you type `python`, the shell looks for a builtin, an alias or a function with that name, and if there is none, searches the directories listed in the environment variable `PATH`, in order, and runs the first executable file called `python` it finds.
+`PATH` is an *environment variable*, a named piece of text that the shell keeps and passes on to the programs it starts ([[Users, Permissions and Scripts]]). It holds a list of directories, separated by colons.
+
+When you type `python`, the shell first looks for a builtin, an alias or a function with that name. If there is none, it searches the directories in `PATH`, in order, and runs the first executable file called `python` it finds.
 
 ```bash
 echo "$PATH"        # e.g. /home/alice/.local/bin:/usr/local/bin:/usr/bin:/bin
@@ -305,6 +321,8 @@ mkdir -p ~/.local/bin
 export PATH="$HOME/.local/bin:$PATH"   # prepend; put this line in ~/.bashrc to keep it
 ```
 
+The second line sets `PATH` to your directory, a colon, and then the old value `$PATH`, so your directory is searched first. `export` makes the new value reach the programs that this shell starts.
+
 The current directory is not on `PATH` (on purpose: a malicious file named `ls` in a shared directory would otherwise run as you). That is why you start a script in the current directory with `./run.sh`. After installing a new program into a directory already searched, bash may still remember the old location; `hash -r` clears that memory.
 
 ## Startup files
@@ -314,11 +332,15 @@ Files whose names start with a dot (dotfiles) in your home directory configure y
 - A **login shell** (the first shell after SSH login and, by default, the shell in every new tmux window, shown as `-bash`) reads `~/.bash_profile`, or if that does not exist `~/.bash_login`, or else `~/.profile`. Ubuntu creates `~/.profile`.
 - An **interactive non-login shell** (a new terminal tab on a desktop, typing `bash`) reads `~/.bashrc`.
 
-On Ubuntu, `~/.profile` sources `~/.bashrc`, so in practice you put everything in `~/.bashrc`. If you create a `~/.bash_profile` yourself, bash stops reading `~/.profile`, and your `~/.bashrc` silently stops loading at login; the fix is to add one line to `~/.bash_profile`:
+On Ubuntu, `~/.profile` also loads `~/.bashrc`, so in practice you put everything in `~/.bashrc`.
+
+This stops working if you create a `~/.bash_profile` yourself. Bash then no longer reads `~/.profile`, so your `~/.bashrc` silently stops loading at login. The fix is to add one line to `~/.bash_profile`:
 
 ```bash
 [ -f ~/.bashrc ] && . ~/.bashrc   # load .bashrc from login shells too
 ```
+
+Read the line from left to right. `[ -f ~/.bashrc ]` tests whether the file exists. `&&` runs the next command only if the test succeeded. The single dot, which can also be written `source`, runs the file inside the current shell.
 
 On macOS the default shell is zsh, which reads `~/.zshrc` for interactive shells.
 
@@ -345,6 +367,8 @@ history | tail -20     # the last 20 commands, numbered
 !$                     # the last argument of the previous command, e.g. cd !$ after mkdir
 !512                   # rerun command number 512 from history
 ```
+
+In the first line, the vertical bar passes the output of `history` to `tail`, which keeps only the last 20 lines ([[Pipes and Text Processing]]).
 
 **Ctrl-R** is the single most useful shortcut: press it, type any fragment (`torchrun`), and bash shows the latest matching command; press Ctrl-R again for older matches, Enter to run, or an arrow key to edit first. History is saved to `~/.bash_history` when the shell exits. Ubuntu's default `~/.bashrc` sets `HISTCONTROL=ignoreboth`, which also means a command that starts with a space is not saved, a simple way to keep a token you pasted out of the history file.
 

@@ -35,17 +35,25 @@ Bạn thấy gì?
 - Với một bước, mọi hạt đều rơi vào cùng một điểm, trung bình của dữ liệu, nơi hầu như không có dữ liệu. Lúc xuất phát, hạt nào cũng chỉ thấy hướng trung bình.
 - Vậy đường cong thì cần nhiều bước. Đó là lý do bài này quan tâm đến các đường thẳng.
 
-CNF ra đời cùng neural ODE (Chen và cộng sự, 2018) và được huấn luyện bằng ước lượng hợp lý cực đại (maximum likelihood). Log mật độ dọc theo một quỹ đạo thỏa mãn $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (độ phân kỳ, tức vết của ma trận Jacobi của $$v$$), nên muốn tính likelihood của một mẫu huấn luyện, ta phải giải một ODE và ước lượng vết ở mọi bước của bộ giải. Điều đó khiến việc huấn luyện rất chậm, và CNF chỉ được dùng trong phạm vi hẹp. **Flow matching** (Lipman và cộng sự, 2022; rất gần với rectified flow của Liu và cộng sự và stochastic interpolants của Albergo và Vanden-Eijnden, đều năm 2022) loại bỏ hoàn toàn việc mô phỏng khỏi quá trình huấn luyện: trường vận tốc được học bằng hồi quy trên các mẫu, rẻ như huấn luyện bộ đoán nhiễu của diffusion model.
+**Vì sao trước đây huấn luyện mô hình như vậy rất chậm.** CNF ra đời cùng neural ODE (Chen và cộng sự, 2018) và được huấn luyện bằng ước lượng hợp lý cực đại (maximum likelihood). Muốn vậy, mô hình phải cho biết mỗi mẫu huấn luyện có khả năng xảy ra đến đâu. Để biết điều đó, người ta phải dùng một bộ giải ODE đi theo mẫu đó dọc cả đường đi, và ở mọi bước của bộ giải phải theo dõi đám hạt xung quanh đang bị nén lại hay giãn ra bao nhiêu. Điều đó khiến việc huấn luyện rất chậm, và CNF chỉ được dùng trong phạm vi hẹp.
+
+(Viết bằng ký hiệu, log mật độ dọc theo một quỹ đạo thỏa mãn $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$. Vế phải chứa độ phân kỳ, tức vết của [[Jacobian|ma trận Jacobi]] của $$v$$. Nó dương ở nơi trường đẩy các hạt ra xa nhau, và ở đó mật độ giảm.)
+
+**Flow matching** (Lipman và cộng sự, 2022; rất gần với rectified flow của Liu và cộng sự và stochastic interpolants của Albergo và Vanden-Eijnden, đều năm 2022) loại bỏ hoàn toàn việc mô phỏng khỏi quá trình huấn luyện: trường vận tốc được học bằng hồi quy trên các mẫu, rẻ như huấn luyện bộ đoán nhiễu của diffusion model.
 
 ## Đường xác suất và phương trình liên tục {#probability-paths-and-the-continuity-equation}
 
-Khi các hạt di chuyển, phân phối của chúng thay đổi: $$p_0$$ là nhiễu, $$p_t$$ là đám hạt tại thời điểm $$t$$, còn $$p_1$$ phải là phân phối dữ liệu $$q$$. Họ $$(p_t)_{t \in [0,1]}$$ gọi là một **đường xác suất (probability path)**. Một trường $$v$$ **sinh ra** một đường nếu việc di chuyển các hạt theo $$v$$ biến $$p_0$$ thành đúng $$p_t$$ tại mọi $$t$$. Điều kiện cho việc này là **phương trình liên tục (continuity equation)**, tức định luật bảo toàn khối lượng xác suất:
+Khi các hạt di chuyển, phân phối của chúng thay đổi: $$p_0$$ là nhiễu, $$p_t$$ là đám hạt tại thời điểm $$t$$, còn $$p_1$$ phải là phân phối dữ liệu $$q$$. Họ $$(p_t)_{t \in [0,1]}$$ gọi là một **đường xác suất (probability path)**. Một trường $$v$$ **sinh ra** một đường nếu việc di chuyển các hạt theo $$v$$ biến $$p_0$$ thành đúng $$p_t$$ tại mọi $$t$$.
+
+Làm sao kiểm tra một trường có sinh ra một đường hay không? Hãy đếm hạt. Lấy một khoảng nhỏ trên một đường thẳng, và giả sử khối lượng chảy vào ở đầu bên trái với tốc độ 0.3 mỗi đơn vị thời gian và chảy ra ở đầu bên phải với tốc độ 0.1. Khi đó khối lượng bên trong tăng với tốc độ 0.2. Các hạt chỉ được dời chỗ, không tự sinh ra hay mất đi, nên không có gì khác làm nó thay đổi được.
+
+Tốc độ khối lượng đi qua một điểm $$x$$ bằng mật độ nhân vận tốc, $$p v$$. Vậy trong một chiều, quy tắc là $$\partial_t p = -\partial_x (p v)$$: mật độ tại một điểm giảm nếu khối lượng chảy ra bên phải nhiều hơn khối lượng chảy vào từ bên trái. Với số chiều bất kỳ, nó được gọi là **phương trình liên tục (continuity equation)**:
 
 $$
 \frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big( p_t(x) \, v(x, t) \big) = 0 .
 $$
 
-Trong một chiều, phương trình có dạng $$\partial_t p = -\partial_x (p v)$$: tích $$p v$$ là thông lượng khối lượng đi qua điểm $$x$$, và khối lượng trong một khoảng nhỏ tăng thêm đúng bằng lượng chảy vào ở một đầu trừ đi lượng chảy ra ở đầu kia. Khối lượng không tự sinh ra hay mất đi, chỉ được dời chỗ.
+Bài này chỉ dùng nó một lần, trong phần chứng minh đóng lại ở dưới.
 
 ## Mục tiêu flow matching {#the-flow-matching-objective}
 
@@ -65,19 +73,19 @@ $$
 x_t = (1 - t) \, x_0 + t \, x_1 .
 $$
 
-Tại thời điểm $$t$$, điểm này có phân phối Gauss, $$p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)$$, trượt dần từ phân phối Gauss chuẩn tại $$t = 0$$ tới một đỉnh nhọn tại $$x_1$$ khi $$t = 1$$. Vận tốc của một hạt trên đường này là hằng số,
+Tại thời điểm $$t$$, điểm này có phân phối Gauss, $$p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)$$, trượt dần từ phân phối Gauss chuẩn tại $$t = 0$$ tới một đỉnh nhọn tại $$x_1$$ khi $$t = 1$$. Ví dụ, lấy nhiễu $$x_0 = -1$$ và điểm dữ liệu $$x_1 = 3$$. Tại $$t = 0.25$$, hạt ở vị trí $$0.75 \cdot (-1) + 0.25 \cdot 3 = 0$$. Nó đi quãng đường $$3 - (-1) = 4$$ trong một đơn vị thời gian, nên vận tốc của nó là 4 trên suốt đường đi. Tổng quát, vận tốc là hằng số,
 
 $$
-\frac{d x_t}{d t} = x_1 - x_0 ,
+\frac{d x_t}{d t} = x_1 - x_0 .
 $$
 
-và khi viết thành một trường theo vị trí (thay $$x_0 = (x - t x_1)/(1 - t)$$) thì nó là
+Một trường phải cho vận tốc chỉ từ vị trí $$x$$, không cần biết $$x_0$$. Vì vậy ta thay $$x_0 = (x - t x_1)/(1 - t)$$:
 
 $$
 u_t(x \mid x_1) = x_1 - \frac{x - t x_1}{1 - t} = \frac{x_1 - x}{1 - t} :
 $$
 
-hướng từ chỗ bạn đang đứng về phía $$x_1$$, với tốc độ vừa đủ để đến nơi đúng lúc $$t = 1$$. (Lipman và cộng sự giữ lại một độ rộng cuối rất nhỏ $$\sigma_{\min}$$, $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$; với $$\sigma_{\min} = 0$$ thì đó chính là đường thẳng ở trên, đường của rectified flow.)
+hướng từ chỗ bạn đang đứng về phía $$x_1$$, với tốc độ vừa đủ để đến nơi đúng lúc $$t = 1$$. Trong ví dụ, tại vị trí 0 và $$t = 0.25$$, công thức này lại cho $$(3 - 0)/0.75 = 4$$. (Lipman và cộng sự giữ lại một độ rộng cuối rất nhỏ $$\sigma_{\min}$$, $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$; với $$\sigma_{\min} = 0$$ thì đó chính là đường thẳng ở trên, đường của rectified flow.)
 
 ### Đường và trường biên {#the-marginal-path-and-field}
 
@@ -87,7 +95,11 @@ $$
 p_t(x) = \int p_t(x \mid x_1) \, q(x_1) \, dx_1 ,
 $$
 
-là nhiễu tại $$t = 0$$ và là phân phối dữ liệu tại $$t = 1$$, đúng như ta muốn. Vậy trường nào sinh ra nó? Phỏng đoán tự nhiên là trung bình của các trường có điều kiện, có trọng số theo khả năng mỗi $$x_1$$ đã tạo ra một hạt ở $$x$$:
+là nhiễu tại $$t = 0$$ và là phân phối dữ liệu tại $$t = 1$$, đúng như ta muốn. Vậy trường nào sinh ra nó?
+
+Xét dữ liệu chỉ có hai điểm, $$-2$$ và $$+2$$, khả năng như nhau. Một hạt đang ở $$x = 0.25$$ tại thời điểm $$t = 0.5$$. Nếu nó đang đi tới $$+2$$, vận tốc của nó là $$(2 - 0.25)/0.5 = 3.5$$. Nếu nó đang đi tới $$-2$$, vận tốc là $$(-2 - 0.25)/0.5 = -4.5$$. Trường chỉ cho được một vận tốc tại chỗ này, và phỏng đoán tự nhiên là lấy trung bình, có trọng số theo khả năng của từng đích đến. Ở đây $$+2$$ có xác suất 0.88 và $$-2$$ có xác suất 0.12 ([ví dụ một chiều](#a-one-dimensional-example) ở dưới cho thấy cách tính), và trung bình có trọng số vào khoảng 2.55.
+
+Với dữ liệu bất kỳ, cũng trung bình đó được viết là
 
 $$
 u_t(x) = \int u_t(x \mid x_1) \, \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 = \mathbb{E}\big[ u_t(x \mid x_1) \;\big\vert\; x_t = x \big] .
@@ -122,13 +134,15 @@ trong đó dòng cuối dùng định nghĩa của $$u_t$$ (nhân cả hai vế 
 
 ### Vì sao loss có điều kiện cho cùng gradient {#why-the-conditional-loss-has-the-same-gradient}
 
-Định nghĩa loss **conditional flow matching**, chỉ dùng những đại lượng ta lấy mẫu được:
+Ta muốn mạng học vận tốc trung bình $$u_t(x)$$, thứ mà ta không tính được. Điều ta làm được là rút ngẫu nhiên một điểm dữ liệu $$x_1$$ và tính vận tốc hướng tới nó. Vậy hãy dùng nó làm mục tiêu. Đó là loss **conditional flow matching**:
 
 $$
 L_{\text{CFM}}(\theta) = \mathbb{E}_{t, \; x_1 \sim q, \; x \sim p_t(\cdot \mid x_1)} \Big[ \big\lVert v_\theta(x, t) - u_t(x \mid x_1) \big\rVert^2 \Big] .
 $$
 
-Loss này yêu cầu mạng dự đoán vận tốc của một cặp ngẫu nhiên. Điều bất ngờ là nó chỉ khác $$L_{\text{FM}}$$ một hằng số không phụ thuộc $$\theta$$. Hằng số thì không có độ dốc, nên huấn luyện bằng loss nào cũng cho cùng một gradient.
+Thoạt nhìn, đây có vẻ là mục tiêu sai, vì cùng một điểm có thể nhận những đáp án khác nhau. Tại $$x = 0.25$$ và $$t = 0.5$$ trong ví dụ ở trên, mạng được bảo là 3.5 trong 88% trường hợp và −4.5 trong 12% còn lại. Nhưng mạng phải đưa ra một câu trả lời duy nhất cho điểm đó, và câu trả lời có sai số bình phương nhỏ nhất là trung bình của các mục tiêu ([[Loss Functions]], [[Expectation and Variance]]). Trung bình đó là 2.55, đúng bằng $$u_t(x)$$ mà ta muốn.
+
+Phát biểu tổng quát là $$L_{\text{CFM}}$$ chỉ khác $$L_{\text{FM}}$$ một hằng số không phụ thuộc $$\theta$$. Hằng số thì không có độ dốc, nên huấn luyện bằng loss nào cũng cho cùng một gradient.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Chứng minh, từng số hạng một</summary>
@@ -153,7 +167,7 @@ chính là số hạng chéo của $$L_{\text{CFM}}$$. Bằng nhau.
 
 </details>
 
-Do đó $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. Đây là một kết quả quen thuộc: hồi quy sai số bình phương trên các giá trị đích có nhiễu sẽ học được kỳ vọng có điều kiện của chúng ([[Loss Functions]], [[Expectation and Variance]]). Ta hồi quy trên vận tốc có điều kiện của một cặp ngẫu nhiên, và nghiệm tối ưu là trung bình của nó khi biết $$x$$, tức chính là trường biên. Cùng lập luận này cũng lý giải loss đoán nhiễu của diffusion model.
+Do đó $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. Cùng lập luận này cũng lý giải loss đoán nhiễu của diffusion model.
 
 ## Công thức huấn luyện {#the-training-recipe}
 
@@ -266,7 +280,14 @@ $$
 x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),
 $$
 
-với $$\alpha_0 = 0, \sigma_0 = 1$$ (nhiễu) và $$\alpha_1 = 1, \sigma_1 \approx 0$$ (dữ liệu), và mục tiêu vận tốc có điều kiện của nó là $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. Đường thẳng ứng với $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. (Ở đây $$\alpha_t$$ là hệ số của dữ liệu, tức $$\sqrt{\bar{\alpha}_t}$$ theo ký hiệu của bài [[Diffusion Models]], không phải $$1 - \beta_t$$.) Đường bảo toàn phương sai (variance-preserving) của DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (với thời gian đảo ngược và tham số hóa lại), là một thành viên khác của họ này, và flow matching trên đường đó cho lại đúng ODE probability flow tất định của diffusion model. Vậy diffusion model và mô hình flow matching về bản chất là cùng một thứ: một ODE giữa nhiễu và dữ liệu với các đường có điều kiện dạng Gauss. Chúng chỉ khác nhau ở đường đi (đường cong bảo toàn phương sai hay đường thẳng) và ở cách đánh trọng số cho bài toán hồi quy theo thời gian.
+với $$\alpha_0 = 0, \sigma_0 = 1$$ (nhiễu) và $$\alpha_1 = 1, \sigma_1 \approx 0$$ (dữ liệu). Ở đây $$\alpha_t$$ là trọng số của dữ liệu và $$\sigma_t$$ là trọng số của nhiễu. (Vậy $$\alpha_t$$ ứng với $$\sqrt{\bar{\alpha}_t}$$ theo ký hiệu của [[Diffusion Models]], không phải $$1 - \beta_t$$.) Mục tiêu vận tốc có điều kiện là đạo hàm theo thời gian, $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$.
+
+Hai cách chọn trọng số cho ra hai họ:
+
+- **Đường thẳng:** $$\alpha_t = t$$ và $$\sigma_t = 1 - t$$. Các trọng số có tổng bằng 1.
+- **Đường của DDPM:** $$\alpha_t^2 + \sigma_t^2 = 1$$ (đảo chiều thời gian và tham số hóa lại). *Bình phương* các trọng số có tổng bằng 1, nhờ đó phương sai được giữ cố định, nên nó được gọi là bảo toàn phương sai (variance-preserving). Flow matching trên đường này cho lại ODE probability-flow tất định của diffusion model.
+
+Vậy diffusion model và mô hình flow matching là cùng một loại đối tượng, một ODE giữa nhiễu và dữ liệu với các đường có điều kiện dạng Gauss. Chúng khác nhau ở đường đi (cong và bảo toàn phương sai, so với thẳng) và ở cách bài toán hồi quy được đánh trọng số theo thời gian.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Hai ô vuông, mỗi ô có một vùng tô bóng thể hiện phân phối nhiễu, một hình vuông đen ở tâm và một chấm đen là một điểm dữ liệu. Bên trái, 'Diffusion': bảy đường màu từ các mẫu nhiễu khác nhau cong dần về phía chấm đen, vài đường vòng vượt qua nó rồi quay lại. Bên phải, 'OT': bảy đoạn thẳng màu đi từ cùng các điểm xuất phát tới chấm đen." width="480" loading="lazy">

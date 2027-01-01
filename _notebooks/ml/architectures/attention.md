@@ -97,7 +97,11 @@ $$
 a learned bilinear form with matrix $$W_Q W_K^\top$$ ($$d \times d$$, rank at most $$d_k$$). It need not be symmetric, and it can ignore most features: a head can match tokens on, say, "is a noun" features alone. The value projection $$W_V$$ then chooses what is *sent*, which can differ from what was *matched*. Because the rank is at most $$d_k$$, each head compares tokens in a small $$d_k$$-dimensional subspace; that is what makes many cheap heads possible (below).
 
 ## Why divide by √d_k
-Look at one score before scaling, at initialization. Assume the components $$q_1, \dots, q_{d_k}$$ and $$k_1, \dots, k_{d_k}$$ are independent with mean 0 and variance 1 (normalized inputs and well-scaled weights make this roughly true). The score is a sum of $$d_k$$ products:
+[[Dot Product and Norms#Why attention divides by √d|Why attention divides by √d]] introduces this idea with coin flips. This section gives the full argument, and what it means for learning.
+
+**What goes wrong without it.** Longer vectors give larger scores, and softmax reacts strongly to large gaps between scores. With $$d_k = 64$$ the raw scores have a typical size (standard deviation) of 8. Two keys whose scores differ by 8 get weights in the ratio $$e^8 \approx 2981$$, so one key takes almost everything. Over 10 random keys, the largest weight averages about 0.87 without scaling and 0.32 with it (a quick simulation).
+
+**Why the typical size is $$\sqrt{d_k}$$.** Look at one score at initialization. Assume the components $$q_1, \dots, q_{d_k}$$ and $$k_1, \dots, k_{d_k}$$ are independent with mean 0 and variance 1 (normalized inputs and well-scaled weights make this roughly true). The score is a sum of $$d_k$$ products:
 
 $$
 q^\top k = \sum_{m=1}^{d_k} q_m k_m .
@@ -109,7 +113,7 @@ $$
 \mathrm{Var}(q_m k_m) = \mathbb{E}[q_m^2 k_m^2] - 0^2 = \mathbb{E}[q_m^2]\,\mathbb{E}[k_m^2] = 1 \cdot 1 = 1 .
 $$
 
-The $$d_k$$ products are independent, so their variances add:
+The $$d_k$$ products are independent, so their variances add ([[Expectation and Variance]]):
 
 $$
 \mathrm{Var}(q^\top k) = d_k , \qquad \text{std}(q^\top k) = \sqrt{d_k} .
@@ -117,13 +121,15 @@ $$
 
 Dividing by $$\sqrt{d_k}$$ gives $$\mathrm{Var}(q^\top k / \sqrt{d_k}) = d_k / d_k = 1$$, whatever the head size.
 
-**What goes wrong without it.** With $$d_k = 64$$ the raw scores have standard deviation 8. Two keys one standard deviation apart then get weights in the ratio $$e^8 \approx 2981$$, so the softmax is nearly one-hot: over 10 random keys, the largest weight averages about 0.87 unscaled versus 0.32 scaled (a quick simulation). A one-hot softmax also stops learning. Its derivative is
+**Why a one-hot softmax stops learning.** The derivative of a weight with respect to a score is
 
 $$
-\frac{\partial \alpha_i}{\partial s_j} = \alpha_i (\mathbb{1}[i = j] - \alpha_j) ,
+\frac{\partial \alpha_i}{\partial s_j} = \alpha_i (\mathbb{1}[i = j] - \alpha_j) .
 $$
 
-and when one $$\alpha$$ is near 1 and the rest near 0, every entry is near 0, so almost no gradient reaches the queries and keys. Dividing by $$\sqrt{d_k}$$ is the same as running the softmax at temperature $$\sqrt{d_k}$$, chosen so that the temperature grows with the spread of the scores.
+For $$i = j$$ this is $$\alpha_i (1 - \alpha_i)$$. A weight of 0.5 gives 0.25, but a weight of 0.999 gives only 0.001, and so does a weight of 0.001. When one $$\alpha$$ is near 1 and the rest near 0, every entry is near 0, so almost no gradient reaches the queries and keys.
+
+Dividing by $$\sqrt{d_k}$$ is the same as running the softmax at temperature $$\sqrt{d_k}$$ (the number that scores are divided by, see [[Softmax]]), chosen so that the temperature grows with the spread of the scores.
 
 **Later in training.** The argument above covers the start of training only. Later the queries and keys can grow, the scores grow with them, and the softmax saturates again: in one vision Transformer with 8 billion parameters the scores passed 50,000 and the loss diverged ([Dehghani et al., 2023](https://arxiv.org/abs/2302.05442)). Many recent models therefore also normalize each query and key, with [[Layer Normalization|LayerNorm or RMSNorm]], before the dot product. With this **QK-norm** both vectors have length $$\sqrt{d_k}$$ (before the learned scale), so by Cauchy–Schwarz the scaled score stays between $$-\sqrt{d_k}$$ and $$\sqrt{d_k}$$, that is ±8 for $$d_k = 64$$.
 
@@ -191,7 +197,14 @@ Each query head still forms its own scores and weights; it simply reads the shar
 Sharing heads is not the only way to shrink the cache. **Multi-head latent attention (MLA)** keeps separate keys and values for every head but stores them compressed: each layer caches little more than one short vector per token, and learned matrices rebuild all the keys and values from it. In DeepSeek-V2, which introduced it, a layer with 128 heads needs only as much cache as GQA with about two KV heads (see [[KV Cache#Making the cache smaller|KV Cache]]).
 
 ## The quadratic cost
-$$Q K^\top$$ is an $$n \times n$$ matrix, and each entry is a dot product, so attention costs $$O(n^2 d)$$ time and stores $$O(n^2)$$ scores per head. Doubling the context length quadruples this part. Concretely, in one attention layer the two products $$Q K^\top$$ and $$\alpha V$$ cost about $$4 n^2 d$$ FLOPs, against $$8 n d^2$$ for the four projections, so the quadratic term dominates once $$n$$ exceeds about $$2d$$ (8,192 tokens for $$d = 4096$$). Counting the block's MLP too (another $$16 n d^2$$) moves the crossover to $$6d$$, and a kernel that skips the masked half of the scores moves it to $$12d$$. This quadratic term is why long contexts are expensive.
+Every token is compared with every token, so $$Q K^\top$$ is an $$n \times n$$ matrix. With 1,000 tokens that is 1 million scores per head; with 2,000 tokens it is 4 million. Doubling the context length quadruples this part. Each score is a dot product, so over all heads attention costs $$O(n^2 d)$$ time and stores $$O(n^2)$$ scores per head.
+
+**When does this part dominate?** One attention layer has two kinds of work:
+
+- The two products $$Q K^\top$$ and $$\alpha V$$ cost about $$4 n^2 d$$ FLOPs.
+- The four projections cost $$8 n d^2$$ FLOPs, which grows only linearly with $$n$$.
+
+The two are equal at $$n = 2d$$, so the quadratic part dominates beyond that length (8,192 tokens for $$d = 4096$$). Two details move this point. Counting the block's MLP as well (another $$16 n d^2$$) moves it to $$6d$$, and a kernel that skips the masked half of the scores moves it to $$12d$$. This quadratic term is why long contexts are expensive.
 
 [[FlashAttention]] computes exactly the same result without ever storing the $$n \times n$$ score matrix, which removes the memory problem (though not the $$n^2$$ FLOPs). During generation, the [[KV Cache]] of the previous section means each new token costs $$O(n d)$$ instead of recomputing everything.
 

@@ -23,7 +23,13 @@ $$
 
 Stack a hundred linear layers and you still have one matrix (the full argument, with biases, is in [[Neural Networks]]). Almost any nonlinear $$\phi$$ fixes this: the universal approximation theorem holds for any non-polynomial activation. So it is easy to make a network expressive.
 
-**Job 2: let gradients through.** In the backward pass, every layer multiplies the gradient by its local Jacobian $$\mathrm{diag}\big(\phi'(z)\big) W$$ ([[Backpropagation]]). The slopes $$\phi'(z)$$ appear once per layer, so over $$L$$ layers they appear $$L$$ times in a product. If they are typically below 1, the gradient shrinks geometrically; if some are exactly 0, the path is cut. This second job is the one that separates good activations from bad ones, and it is what the rest of this note is about.
+**Job 2: let gradients through.** To train a weight in an early layer, gradient descent must know how that weight affects the loss. The effect passes through every later layer, and by the [[Chain Rule]] each layer multiplies it by its own slope. Part of that slope comes from the weights, and part is $$\phi'(z)$$, the slope of the activation at the value $$z$$ it received. Over $$L$$ layers, the activation slopes therefore appear $$L$$ times in a product:
+
+- If each slope is 0.25, ten layers leave $$0.25^{10} \approx 0.000001$$ of the gradient, and the early layers hardly learn.
+- If each slope is 1, the activations pass the gradient on unchanged.
+- If a slope is exactly 0, nothing passes through that unit.
+
+This second job is the one that separates good activations from bad ones, and it is what the rest of this note is about. The next note, [[Backpropagation]], works out the full product for vectors, where each layer contributes the matrix $$\mathrm{diag}\big(\phi'(z)\big) W$$.
 
 ## Sigmoid and tanh
 
@@ -62,7 +68,17 @@ For tanh, $$\tanh'(z) = 1 - \tanh^2(z)$$, which reaches 1 at $$z = 0$$. That is 
 
 ### Why zero-centred outputs help
 
-Sigmoid outputs are always positive. Consider a neuron in the next layer, $$z = w^\top h + b$$, whose inputs $$h$$ are all positive. Its weight gradient is $$\partial L / \partial w = (\partial L / \partial z)\, h$$: a scalar times a positive vector. So each training example pushes all its weights up together or all down together, and reaching a target that needs some weights up and others down takes a zig-zag path. (Averaging over a mini-batch mixes the two signs, which softens the problem.) Tanh outputs are centred on 0, which avoids this, and is the main reason tanh replaced the sigmoid in hidden layers (and why the [[RNN|recurrent networks]] of the 1990s and 2000s use tanh).
+Sigmoid outputs are always positive. Consider a neuron in the next layer, $$z = w^\top h + b$$, whose inputs $$h$$ are all positive. Its weight gradient is
+
+$$
+\frac{\partial L}{\partial w} = \frac{\partial L}{\partial z} \, h ,
+$$
+
+a single number times a positive vector, so all its entries have the same sign. With $$h = (0.5, 0.8)$$, for example, the gradient is $$(0.5, 0.8)$$ if $$\partial L / \partial z = 1$$ and $$(-0.5, -0.8)$$ if $$\partial L / \partial z = -1$$.
+
+So each training example pushes all the neuron's weights up together or all down together. If the best values need one weight to go up and the other down, no single example can push that way, and the weights reach the target by a zig-zag path. (Averaging over a mini-batch mixes the two signs, which softens the problem.)
+
+Tanh outputs are centred on 0, which avoids this, and is the main reason tanh replaced the sigmoid in hidden layers (and why the [[RNN|recurrent networks]] of the 1990s and 2000s use tanh).
 
 ## Ten sigmoid layers versus ten ReLU layers
 

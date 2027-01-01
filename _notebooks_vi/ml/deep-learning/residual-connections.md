@@ -1,7 +1,7 @@
 ---
 title: Residual Connections
 subtitle: "Kết nối tắt"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
@@ -118,7 +118,13 @@ $$
 Các nhánh còn yếu hơn cả các lớp thông thường ở trên (độ dốc có độ lớn 0.1 so với 0.5), vậy mà vẫn còn lại 12% gradient thay vì một phần triệu. Với $$F' = 0$$, con số này sẽ đúng bằng 1. Bài học tổng quát: trong một mạng thông thường, hệ số mỗi lớp là bất cứ giá trị nào mà lớp đó tình cờ có, và nó bị lũy thừa lên mũ $$L$$; trong một mạng residual, hệ số mỗi lớp là $$1$$ cộng một số nhỏ, và $$(1 + \delta)^L$$ vẫn ở mức vừa phải khi $$\lvert \delta \rvert$$ vào khoảng $$1/L$$ hoặc nhỏ hơn.
 
 ### Nhiều đường đi với độ dài khác nhau {#many-paths-of-different-lengths}
-Trải ba khối ra, $$x_3 = x_2 + F_3(x_2)$$ và cứ thế, rồi nhân các Jacobian ra:
+Ở mỗi khối, tín hiệu có thể đi đường tắt hoặc đi qua nhánh. Nhân các Jacobian ra sẽ liệt kê mọi đường đi có thể có. Với hai khối,
+
+$$
+(I + J_2)(I + J_1) = I + J_1 + J_2 + J_2 J_1 ,
+$$
+
+trong đó $$J_k$$ là Jacobian của nhánh $$F_k$$. Bốn số hạng là bốn đường đi: bỏ qua cả hai khối, chỉ dùng nhánh 1, chỉ dùng nhánh 2, hoặc dùng cả hai. Ba khối, $$x_3 = x_2 + F_3(x_2)$$ và cứ thế, cho tám đường:
 
 $$
 \frac{\partial x_3}{\partial x_0} = (I + J_3)(I + J_2)(I + J_1)
@@ -128,7 +134,14 @@ $$
 = I + J_1 + J_2 + J_3 + J_2 J_1 + J_3 J_1 + J_3 J_2 + J_3 J_2 J_1 .
 $$
 
-Mỗi số hạng là một đường đi qua mạng: đi đường tắt ở một số khối, đi qua nhánh ở các khối khác. Với $$L$$ khối, có $$2^{L}$$ đường đi, và độ dài của chúng tuân theo phân phối nhị thức, phần lớn quanh $$L/2$$. Gradient là tổng trên tất cả các đường đi đó, và các đường ngắn, đi qua ít Jacobian, mang phần lớn gradient. Một cách hiểu (Veit và cộng sự, 2016) là ResNet hành xử như một tập hợp (ensemble) gồm nhiều mạng nông hơn dùng chung trọng số. Đúng như cách hiểu này dự đoán, xóa một khối ở giữa của một ResNet đã huấn luyện chỉ làm accuracy giảm nhẹ, trong khi xóa một lớp của mạng thông thường sẽ làm hỏng hẳn mạng.
+Với $$L$$ khối, có $$2^{L}$$ đường đi, và phần lớn đi qua khoảng $$L/2$$ nhánh (độ dài của chúng tuân theo phân phối nhị thức).
+
+**Các đường ngắn mang phần lớn gradient.** Gradient là tổng trên tất cả các đường đi, và mỗi đường bị nhân với một Jacobian cho mỗi nhánh mà nó dùng. Lấy 20 khối có các nhánh đều có độ dốc 0.1:
+
+- Có 20 đường đi qua đúng một nhánh. Mỗi đường đóng góp 0.1, nên tổng cộng chúng đóng góp 2.
+- Có 184,756 đường đi qua mười nhánh. Mỗi đường chỉ đóng góp $$0.1^{10}$$, nên tổng cộng chúng đóng góp khoảng 0.00002.
+
+Một cách hiểu (Veit và cộng sự, 2016) là ResNet hành xử như một tập hợp (ensemble) gồm nhiều mạng nông hơn dùng chung trọng số. Đúng như cách hiểu này dự đoán, xóa một khối ở giữa của một ResNet đã huấn luyện chỉ làm accuracy giảm nhẹ, vì các đường bỏ qua khối đó vẫn hoạt động. Xóa một lớp của mạng thông thường sẽ làm hỏng hẳn mạng, vì đường đi duy nhất của nó bị cắt đứt.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-unravelled-paths.png" alt="Hai sơ đồ. (a) Một chuỗi bốn khối residual f1 đến f4, mỗi khối có một mũi tên đường tắt vòng qua và một nút cộng phía sau, đi từ đầu vào x đến đầu ra y; một đường đi được vẽ nét đứt. (b) Cùng mạng đó được khai triển thành một tổng: đầu vào x, đầu ra của riêng f1 (trắng), một mạng nhỏ f1 rồi f2 (cam), một mạng dựng từ f1, f2 và f3 (xám), và một mạng lớn hơn kết thúc bằng f4 (xanh mòng két), tất cả đi vào một nút cộng cho ra y. Đường nét đứt ở (a) xuất hiện lại ở (b)." width="560" loading="lazy">
@@ -173,15 +186,22 @@ $$
 Cùng lựa chọn này xuất hiện lại trong Transformer dưới dạng **post-norm** (LayerNorm sau phép cộng, thiết kế ban đầu) so với **pre-norm** (LayerNorm ở đầu mỗi nhánh, dùng trong GPT-2 và phần lớn các mô hình sau đó); pre-norm dễ huấn luyện hơn cũng vì lý do đó. Bài [[Transformer]] so sánh hai cách này.
 
 ### Luồng residual lớn dần theo độ sâu {#the-stream-grows-with-depth}
-Đường đi thông suốt này cũng có cái giá của nó. Nếu đầu ra của các nhánh gần như độc lập với luồng residual, phương sai của chúng cộng dồn lại:
+Đường đi thông suốt này cũng có cái giá của nó. Mỗi khối đều cộng thêm gì đó vào luồng residual, nên luồng lớn dần theo độ sâu. Nó lớn nhanh hay chậm tùy vào việc các nhánh có lớp chuẩn hóa hay không.
+
+**Có chuẩn hóa thì tăng chậm.** Một lớp chuẩn hóa trong nhánh làm cho phương sai mà nhánh ghi ra không phụ thuộc vào phương sai mà nó đọc vào. Giả sử mỗi nhánh ghi ra phương sai 1. Nếu đầu ra của các nhánh gần như độc lập với luồng residual, các phương sai cộng lại: một luồng bắt đầu với phương sai 1 sẽ có phương sai $$1 + 10 = 11$$ sau 10 khối. Tổng quát,
 
 $$
 \mathrm{Var}(x_L) \approx \mathrm{Var}(x_0) + \sum_{k=1}^{L} \mathrm{Var}\big(F_k\big) ,
 $$
 
-nên phương sai của luồng residual tăng tuyến tính theo số khối. Điều này chỉ đúng khi trong mỗi nhánh có một lớp chuẩn hóa, nhờ đó phương sai mà nhánh ghi ra không phụ thuộc vào phương sai mà nó đọc vào. Nếu không có, một nhánh khởi tạo kiểu He bắt đầu bằng ReLU, như khối pre-activation ở trên, ghi ra lượng phương sai xấp xỉ lượng nó đọc vào, nên mỗi khối làm phương sai của luồng *tăng gấp đôi*: sau 24 khối, nó đã tăng $$2^{24} \approx 1.7 \times 10^7$$ lần. (Một nhánh bắt đầu bằng lớp trọng số ghi ra gấp đôi lượng nó đọc vào, nên còn tăng nhanh hơn nữa.)
+nên phương sai tăng tuyến tính theo số khối.
 
-Có hai cách chữa tiêu chuẩn cho mức tăng tuyến tính. Cách thứ nhất là cho mỗi nhánh bắt đầu gần 0, bằng cách đặt hệ số thang đo $$\gamma$$ của BatchNorm cuối cùng trong mỗi nhánh residual bằng 0 (khi đó mỗi khối khởi đầu đúng là hàm đồng nhất). Cách thứ hai, dùng trong GPT-2, nhân trọng số khởi tạo của lớp đầu ra trong mỗi nhánh với $$1/\sqrt{N}$$ khi có $$N$$ nhánh residual (mỗi khối Transformer có hai nhánh), để phương sai của tổng không phụ thuộc độ sâu ([[Initialization and Normalization]]).
+**Không có chuẩn hóa thì tăng theo cấp số nhân.** Khi đó một nhánh khởi tạo kiểu He bắt đầu bằng ReLU, như khối pre-activation ở trên, ghi ra lượng phương sai xấp xỉ lượng nó đọc vào. Khối đầu tiên đọc 1 và cộng thêm 1, thành 2. Khối thứ hai đọc 2 và cộng thêm 2, thành 4. Mỗi khối làm phương sai của luồng *tăng gấp đôi*, và sau 24 khối nó đã tăng $$2^{24} \approx 1.7 \times 10^7$$ lần. (Một nhánh bắt đầu bằng lớp trọng số ghi ra gấp đôi lượng nó đọc vào, nên còn tăng nhanh hơn nữa.)
+
+Vì vậy mỗi nhánh cần có một lớp chuẩn hóa. Với mức tăng tuyến tính còn lại, có hai cách chữa tiêu chuẩn:
+
+- **Cho mỗi nhánh bắt đầu từ 0.** Đặt hệ số thang đo $$\gamma$$ của BatchNorm cuối cùng trong mỗi nhánh residual bằng 0. Khi đó mỗi khối khởi đầu đúng là hàm đồng nhất.
+- **Thu nhỏ các nhánh.** GPT-2 nhân trọng số khởi tạo của lớp đầu ra trong mỗi nhánh với $$1/\sqrt{N}$$ khi có $$N$$ nhánh residual (mỗi khối Transformer có hai nhánh). Khi đó mỗi nhánh chỉ cộng thêm $$1/N$$ phương sai của nó, nên tổng không phụ thuộc độ sâu ([[Initialization and Normalization]]).
 
 ## Luồng residual trong Transformer {#the-residual-stream-in-transformers}
 Transformer áp dụng cùng ý tưởng đó cho hai loại lớp con, attention và MLP, mỗi lớp con được cộng vào một vector chạy dọc theo mạng:

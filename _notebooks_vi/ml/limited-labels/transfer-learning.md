@@ -125,21 +125,32 @@ Khởi tạo $$\phi = \phi_0$$, khởi tạo $$W$$ ngẫu nhiên (hoặc bằng 
 Đóng băng $$k$$ block đầu và huấn luyện phần còn lại. Cách này đi theo đúng bức tranh từ tổng quát đến chuyên biệt: giữ nguyên các lớp tổng quát, điều chỉnh các lớp chuyên biệt. Nó tiết kiệm bộ nhớ (phần bị đóng băng không cần gradient hay trạng thái optimizer, và không cần lưu activation bên dưới lớp thấp nhất được huấn luyện) và giảm overfitting. Rất ít dữ liệu thì đóng băng nhiều hơn; nhiều dữ liệu hơn hoặc miền đích ở xa thì đóng băng ít hơn. Một phiên bản mềm hơn của cùng ý tưởng là giảm learning rate theo lớp, được mô tả trong công thức thực hành bên dưới.
 
 ### LP-FT {#lp-ft}
-Fine-tune toàn bộ khi head còn ngẫu nhiên có một cái giá khó thấy. Kumar, Raghunathan, Jones, Ma và Liang (2022) nhận thấy fine-tune toàn bộ thường thắng linear probing trên phân phối đích, nhưng có thể *thua* linear probing trên các phân phối test đã bị dịch chuyển. Họ giải thích nguyên nhân bằng một mô hình đơn giản.
+Fine-tune toàn bộ bắt đầu với một backbone tốt và một head ngẫu nhiên. Kumar, Raghunathan, Jones, Ma và Liang (2022) nhận thấy cách này thường thắng linear probing trên phân phối đích, nhưng có thể *thua* linear probing trên các phân phối test đã bị dịch chuyển. Nguyên nhân là backbone bị thay đổi trong lúc head còn tệ, và nó chỉ thay đổi đối với kiểu đầu vào có trong tập huấn luyện.
 
-Lấy một backbone tuyến tính $$g_B(x) = Bx$$ với $$B \in \mathbb{R}^{k \times d}$$ và một head cho ra số vô hướng $$v \in \mathbb{R}^{k}$$, tức là dự đoán $$f(x) = v^\top B x$$, huấn luyện với loss bình phương $$L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2$$. Gradient theo $$B$$ là
+**Một ví dụ rất nhỏ.** Đầu vào gồm hai số, $$x = (x_1, x_2)$$. Backbone tính một đặc trưng, $$b_1 x_1 + b_2 x_2$$, rồi head nhân nó với $$v$$. Đáp án đúng luôn là $$2(x_1 + x_2)$$. Pretrain đã tìm ra $$b_1 = b_2 = 1$$, nên đặc trưng vốn đã đúng và chỉ còn thiếu head $$v = 2$$. Giả sử mọi đầu vào huấn luyện đều là $$(1, 0)$$, với đáp án 2, còn một đầu vào test bị dịch chuyển là $$(0, 1)$$, đáp án cũng là 2. Cho head bắt đầu ở $$v = 0.5$$ và huấn luyện với các bước rất nhỏ:
+
+| Cách làm | $$v$$ | $$b_1$$ | $$b_2$$ | dự đoán trên $$(1, 0)$$ | dự đoán trên $$(0, 1)$$ |
+|---|---|---|---|---|---|
+| linear probe (chỉ huấn luyện $$v$$) | 2 | 1 | 1 | 2 | 2 |
+| fine-tune toàn bộ (huấn luyện tất cả) | 1.29 | 1.55 | 1 | 2.00 | 1.29 |
+
+Cả hai cách đều khớp đầu vào huấn luyện. Fine-tune đạt được điều đó bằng cách thay đổi $$v$$ và $$b_1$$ cùng lúc. Nó không hề thay đổi $$b_2$$, vì $$x_2$$ luôn bằng 0 khi huấn luyện. Giờ head khớp với $$b_1$$ mới nhưng không còn khớp với $$b_2$$ cũ, nên đầu vào bị dịch chuyển nhận đáp án sai.
+
+**Trường hợp tổng quát.** Lấy một backbone tuyến tính $$g_B(x) = Bx$$ với $$B \in \mathbb{R}^{k \times d}$$ và một head $$v \in \mathbb{R}^{k}$$. Dự đoán là $$f(x) = v^\top B x$$, huấn luyện với loss bình phương $$L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2$$. Gradient theo $$B$$ là
 
 $$
 \nabla_B L = \sum_{i=1}^{n} (v^\top B x_i - y_i)\, v\, x_i^\top .
 $$
 
-Mỗi số hạng là một tích ngoài với một đầu vào huấn luyện $$x_i^\top$$ nào đó. Vì vậy cập nhật của $$B$$ chỉ thay đổi cách $$B$$ tác động lên không gian sinh $$S$$ của các đầu vào huấn luyện. Với mọi hướng $$u$$ trực giao với $$S$$, ta có $$\nabla_B L \, u = 0$$, nên $$Bu$$ giữ nguyên đúng giá trị đã pretrain. Giờ hãy theo dõi quá trình huấn luyện:
+Mỗi số hạng đều chứa một đầu vào huấn luyện $$x_i^\top$$. Vì vậy mỗi lần cập nhật chỉ thay đổi tác động của $$B$$ lên các đầu vào huấn luyện và các tổ hợp của chúng, tức tập các hướng gọi là không gian sinh $$S$$ của chúng ([[Span, Basis and Rank]]). Với một hướng $$u$$ trực giao với $$S$$, ta có $$\nabla_B L \, u = 0$$, và $$Bu$$ giữ nguyên giá trị đã pretrain, giống như $$b_2$$ ở trên. Quá trình huấn luyện khi đó diễn ra như trong ví dụ:
 
-1. Head khởi đầu ngẫu nhiên nên các phần dư $$v^\top B x_i - y_i$$ lớn, và $$B$$ thay đổi nhiều, nhưng chỉ dọc theo $$S$$.
-2. Head và các đặc trưng bên trong $$S$$ cùng thích nghi với nhau để khớp dữ liệu huấn luyện.
-3. Một đầu vào test có thành phần nằm ngoài $$S$$ (một đầu vào từ phân phối đã dịch chuyển) sẽ đi qua những đặc trưng chưa từng được cập nhật cho nó, rồi qua một head đã được khớp với những đặc trưng *đã thay đổi*. Đặc trưng trong và ngoài $$S$$ giờ không còn nhất quán: đặc trưng đã pretrain bị **méo (distorted)**.
+1. Head khởi đầu ngẫu nhiên nên các sai số $$v^\top B x_i - y_i$$ lớn, và $$B$$ thay đổi nhiều, nhưng chỉ dọc theo $$S$$.
+2. Head và các đặc trưng bên trong $$S$$ thích nghi với nhau cho tới khi khớp dữ liệu huấn luyện.
+3. Một đầu vào test bị dịch chuyển có một phần nằm ngoài $$S$$. Phần đó đi qua những đặc trưng chưa từng được cập nhật, rồi qua một head đã khớp với những đặc trưng *đã thay đổi*. Đặc trưng trong và ngoài $$S$$ không còn khớp nhau: đặc trưng đã pretrain bị **méo (distorted)**.
 
-Nếu ngược lại head bắt đầu gần giá trị tốt nhất của nó đối với đặc trưng đã pretrain, thì phần dư ngay từ đầu đã nhỏ, $$B$$ thay đổi ít hơn, và độ lệch giữa hai phần cũng nhỏ hơn. Đó là **LP-FT**: trước tiên huấn luyện một linear probe với backbone đóng băng, sau đó fine-tune toàn bộ bắt đầu từ head đó, thường với learning rate nhỏ. Trong thí nghiệm của họ, tính trung bình, LP-FT tốt hơn cả hai cách kia, cả trong lẫn ngoài phân phối (Hình 3). Phân tích này dành cho mạng tuyến tính; với mạng sâu, nó là một quy tắc kinh nghiệm có nhiều bằng chứng ủng hộ, và LP-FT đủ rẻ để thử như một lựa chọn mặc định.
+**Cách khắc phục.** Nếu head bắt đầu gần giá trị tốt nhất của nó đối với đặc trưng đã pretrain, sai số ngay từ đầu đã nhỏ và $$B$$ thay đổi ít hơn. Đó là **LP-FT**: trước tiên huấn luyện một linear probe với backbone đóng băng, sau đó fine-tune toàn bộ bắt đầu từ head đó, thường với learning rate nhỏ. Trong ví dụ trên, probe đã cho $$v = 2$$, sai số bằng 0, và fine-tune không thay đổi gì nữa.
+
+Trong thí nghiệm của họ, tính trung bình, LP-FT tốt hơn cả hai cách kia, cả trong lẫn ngoài phân phối (Hình 3). Phân tích này dành cho mạng tuyến tính; với mạng sâu, nó là một quy tắc kinh nghiệm có nhiều bằng chứng ủng hộ, và LP-FT đủ rẻ để thử như một lựa chọn mặc định.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transfer-learning-lp-ft-accuracy.png" alt="Phía trên: các sơ đồ mạng nhỏ cho bước pretrain, (a) fine-tune với head khởi tạo ngẫu nhiên và backpropagation qua mọi lớp, (b) linear probing với đặc trưng đóng băng và backpropagation dừng ở head, và (c) LP-FT, trong đó head của probe được dùng để khởi tạo một lần fine-tune toàn bộ. Phía dưới: bảng accuracy trung bình trên 10 dịch chuyển phân phối. Trong phân phối: fine-tune 85.1%, linear probing 82.9%, LP-FT 85.7%. Ngoài phân phối: fine-tune 59.3%, linear probing 66.2%, LP-FT 68.9%." width="620" loading="lazy">
@@ -153,7 +164,7 @@ Một cách trung gian là đóng băng backbone nhưng thêm vào bên trong n�
 ## Linear probe so với fine-tune toàn bộ một ViT-B/16, bằng con số {#linear-probe-versus-full-fine-tune-of-a-vit-b16-in-numbers}
 Lấy một ViT-B/16 (khoảng 86M tham số, độ rộng $$d = 768$$, 12 block) và một bài toán đích có $$n = 10{,}000$$ ảnh thuộc 10 lớp, kích thước 224×224 pixel. Mỗi ảnh thành $$14 \times 14 = 196$$ patch cộng thêm một token [CLS], tức $$T = 197$$ token ([[Vision Transformer]]).
 
-**Chi phí forward cho mỗi ảnh.** Các phép nhân ma trận tốn khoảng 2 FLOP cho mỗi tham số trên mỗi token ([[FLOPs and Memory of a Transformer]]); phần tính điểm attention và tổng có trọng số cộng thêm khoảng $$4 T^2 d$$ cho mỗi lớp:
+**Chi phí forward cho mỗi ảnh.** Một FLOP là một phép cộng hoặc nhân hai số; một GFLOP là một tỉ phép như vậy. Các phép nhân ma trận tốn khoảng 2 FLOP cho mỗi tham số trên mỗi token ([[FLOPs and Memory of a Transformer]]); phần tính điểm attention và tổng có trọng số cộng thêm khoảng $$4 T^2 d$$ cho mỗi lớp:
 
 $$
 2 \times 86 \times 10^{6} \times 197 \approx 33.9 \text{ GFLOPs}, \qquad 12 \times 4 \times 197^2 \times 768 \approx 1.4 \text{ GFLOPs},
@@ -161,9 +172,9 @@ $$
 
 tổng cộng khoảng 35 GFLOP cho một lượt forward.
 
-**Linear probe.** Mỗi ảnh cần một lượt forward để lưu đặc trưng: $$10^4 \times 35 \times 10^9 \approx 3.5 \times 10^{14}$$ FLOP. Head có $$768 \times 10 + 10 = 7{,}690$$ tham số, và chi phí huấn luyện nó trên đặc trưng đã lưu là không đáng kể. Bộ nhớ chỉ cần chứa trọng số ở chế độ suy luận (khoảng 172 MB ở bf16).
+**Linear probe.** Mỗi ảnh cần một lượt forward để lưu đặc trưng: $$10^4 \times 35 \times 10^9 \approx 3.5 \times 10^{14}$$ FLOP. Head có $$768 \times 10 + 10 = 7{,}690$$ tham số, và chi phí huấn luyện nó trên đặc trưng đã lưu là không đáng kể. Bộ nhớ chỉ cần chứa trọng số ở chế độ suy luận (khoảng 172 MB ở bf16, một định dạng số dùng 2 byte cho mỗi số).
 
-**Fine-tune toàn bộ trong 20 epoch.** Một bước huấn luyện tốn khoảng 3 lượt forward (lượt backward tốn khoảng gấp đôi forward). Tổng cộng: $$10^4 \times 20 \times 3 \times 35 \times 10^9 \approx 2.1 \times 10^{16}$$ FLOP, gấp 60 lần linear probe. Trên một A100 (đỉnh khoảng 312 TFLOP/s ở bf16), giả sử hiệu suất sử dụng 40%, việc này mất chừng 3 phút, so với vài giây để trích xuất đặc trưng. Khác biệt lớn hơn nằm ở bộ nhớ: với [[Mixed-Precision Training]] và [[Adam]], mỗi tham số tốn khoảng 16 byte, nên 86M tham số cần khoảng 1.4 GB cho trọng số, gradient và trạng thái optimizer, chưa kể activation của mọi lớp cho mọi ảnh trong batch.
+**Fine-tune toàn bộ trong 20 epoch.** Một bước huấn luyện tốn khoảng 3 lượt forward (lượt backward tốn khoảng gấp đôi forward). Tổng cộng: $$10^4 \times 20 \times 3 \times 35 \times 10^9 \approx 2.1 \times 10^{16}$$ FLOP, gấp 60 lần linear probe. Trên một A100 (một GPU cho trung tâm dữ liệu, làm được tối đa khoảng 312 nghìn tỉ FLOP mỗi giây ở bf16), giả sử hiệu suất sử dụng 40%, việc này mất chừng 3 phút, so với vài giây để trích xuất đặc trưng. Khác biệt lớn hơn nằm ở bộ nhớ: với [[Mixed-Precision Training]] và [[Adam]], mỗi tham số tốn khoảng 16 byte, nên 86M tham số cần khoảng 1.4 GB cho trọng số, gradient và trạng thái optimizer, chưa kể activation của mọi lớp cho mọi ảnh trong batch.
 
 **Số tham số trên mỗi ví dụ.** Fine-tune toàn bộ cập nhật 8,600 tham số cho mỗi ví dụ huấn luyện; probe thì chưa tới một. Đó là lý do probe hiếm khi overfitting, và cũng là lý do fine-tune trên dữ liệu nhỏ cần sự cẩn thận được mô tả ở phần sau. (Có một điểm trừ: lưu sẵn đặc trưng thì không dùng được tăng cường dữ liệu (data augmentation), trong khi fine-tune thì dùng được.)
 

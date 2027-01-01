@@ -53,7 +53,14 @@ tức là dồn phần lớn ngân sách tăng thêm vào một mô hình lớn 
 
 ## Mặt loss của Chinchilla {#chinchillas-loss-surface}
 
-**Chinchilla (Hoffmann và cộng sự, 2022).** DeepMind làm lại phân tích bằng ba phương pháp. Phương pháp trực tiếp nhất là **iso-FLOP**: cố định một ngân sách $$C$$, huấn luyện vài mô hình kích thước khác nhau, mỗi mô hình trên $$D = C / 6N$$ token, rồi vẽ loss cuối cùng theo $$N$$. Đường cong có hình chữ U (mô hình quá nhỏ thì underfitting, mô hình quá lớn thì được thấy quá ít token); điểm thấp nhất của nó là $$N$$ tốt nhất cho ngân sách đó. Lặp lại với nhiều mức ngân sách và khớp một đường thẳng qua các điểm cực tiểu trên đồ thị log-log (Hình 2). Phương pháp thứ ba khớp một công thức duy nhất cho mọi lần chạy:
+**Chinchilla (Hoffmann và cộng sự, 2022).** DeepMind làm lại phân tích bằng ba phương pháp. Phương pháp trực tiếp nhất là **iso-FLOP**, so sánh những mô hình có cùng chi phí huấn luyện:
+
+1. Cố định một ngân sách $$C$$.
+2. Huấn luyện vài mô hình có kích thước $$N$$ khác nhau, mỗi mô hình trên số token mà ngân sách cho phép, $$D = C / 6N$$.
+3. Vẽ loss cuối cùng theo $$N$$. Đường cong có hình chữ U: mô hình quá nhỏ thì underfitting, mô hình quá lớn thì được thấy quá ít token. Điểm thấp nhất của nó là $$N$$ tốt nhất cho ngân sách đó.
+4. Lặp lại với nhiều mức ngân sách và khớp một đường thẳng qua các điểm cực tiểu trên đồ thị log-log (Hình 2).
+
+Phương pháp thứ ba khớp một công thức duy nhất cho mọi lần chạy:
 
 $$
 L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}} .
@@ -73,7 +80,17 @@ Vì sao không dùng các hằng số in trong bài báo Chinchilla? Chúng ng�
 
 ## Suy ra kích thước mô hình tối ưu về tính toán {#deriving-the-compute-optimal-model-size}
 
-Câu hỏi là: với một ngân sách cố định, cặp $$N$$ và $$D$$ nào cho loss thấp nhất?
+Với một ngân sách cố định, cặp $$N$$ và $$D$$ nào cho loss thấp nhất?
+
+Trước hết hãy thử vài kích thước. Với $$C = 10^{21}$$ FLOP, mỗi lựa chọn $$N$$ ấn định luôn $$D = C / 6N$$, và công thức đã khớp cho ta cả hai khoản phạt:
+
+| $$N$$ | $$D$$ | khoản phạt mô hình $$A / N^\alpha$$ | khoản phạt dữ liệu $$B / D^\beta$$ | loss |
+|---|---|---|---|---|
+| 0.7B | 238B | 0.403 | 0.143 | 2.366 |
+| 2.8B | 60B | 0.249 | 0.237 | 2.306 |
+| 11B | 15B | 0.154 | 0.392 | 2.366 |
+
+Mô hình lớn hơn làm khoản phạt thứ nhất giảm và khoản phạt thứ hai tăng. Loss thấp nhất ở hàng giữa, nơi hai khoản phạt gần bằng nhau. Để tìm đúng điểm đó, với ngân sách bất kỳ, ta giải
 
 $$
 \min_{N, D}\ E + A N^{-\alpha} + B D^{-\beta} \quad \text{subject to} \quad 6 N D = C .
@@ -91,9 +108,9 @@ $$
 \alpha \cdot \frac{A}{N^{\alpha}} = \beta \cdot \frac{B}{D^{\beta}} .
 $$
 
-Đây là toàn bộ câu trả lời, nói bằng lời: **phân bổ tính toán sao cho hai khoản phạt, nhân với số mũ tương ứng, bằng nhau.** Nếu số hạng của mô hình lớn hơn, chuyển một chút tính toán từ token sang tham số sẽ làm loss giảm, và ngược lại. (Thay $$D = C / 6N$$ vào rồi cho $$dL/dN = 0$$ cũng cho ra đúng điều kiện này.)
+Nói bằng lời: **ở cách chia tốt nhất, hai khoản phạt, mỗi khoản nhân với số mũ của nó, bằng nhau.** Nếu số hạng của mô hình lớn hơn, chuyển một chút tính toán từ token sang tham số sẽ làm loss giảm, và ngược lại. (Thay $$D = C / 6N$$ vào rồi cho $$dL/dN = 0$$ cũng cho ra đúng điều kiện này.)
 
-Giải điều kiện này cùng với ràng buộc ngân sách, ta được hai định luật lũy thừa:
+Giải điều kiện này cùng với ràng buộc ngân sách, ta được hai định luật lũy thừa, trong đó $$G$$ là một hằng số tính từ các số đã khớp:
 
 $$
 N_{\text{opt}} = G \left(\tfrac{C}{6}\right)^{\beta / (\alpha + \beta)}, \qquad D_{\text{opt}} = \frac{C/6}{N_{\text{opt}}} = G^{-1} \left(\tfrac{C}{6}\right)^{\alpha / (\alpha + \beta)}, \qquad G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha + \beta)} .

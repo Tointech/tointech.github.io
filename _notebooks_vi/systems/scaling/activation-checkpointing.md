@@ -73,7 +73,19 @@ $$
 tức thêm 33% FLOP mỗi bước. Thời gian tăng thêm đo được trong thực tế cũng gần mức đó: 30% với các mạng sâu của Chen et al. (mục sau), còn Korthikanti et al. (ở dưới) đo được 39% cho một lớp của mô hình 22B và 36% với mô hình 1T. Đây là lý do các bài báo phân biệt **model FLOPs utilization** (MFU, chỉ tính $$6N$$ FLOP mà một bước cần về mặt toán học) với **hardware FLOPs utilization** (HFU, tính cả FLOP tính lại). Một lần chạy có checkpoint toàn bộ có thể đạt 50% HFU nhưng chỉ 37.5% MFU; MFU mới là con số trung thực để so sánh hiệu quả huấn luyện.
 
 ## Cách chia đoạn √L {#the-l-schedule}
-Mỗi đoạn một lớp có phải là lựa chọn tốt nhất không? Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) đã trả lời câu hỏi này cho một chuỗi lớp tổng quát. Giả sử mỗi lớp giữ activation kích thước $$A$$ khi lưu đầy đủ, và một checkpoint (đầu vào của một lớp) có kích thước $$c$$. Với các đoạn gồm $$k$$ lớp, có $$L/k$$ checkpoint, và mỗi lúc chỉ một đoạn $$k$$ lớp được tính lại:
+Mỗi đoạn một lớp có phải là lựa chọn tốt nhất không? Đoạn dài thì cần ít checkpoint, nhưng cả đoạn phải nằm trong bộ nhớ khi được tính lại. Đoạn ngắn thì ngược lại. Hãy thử với một chuỗi 16 lớp, trong đó activation duy nhất của mỗi lớp là đầu ra của nó, chiếm 1 đơn vị bộ nhớ. Lưu mọi thứ tốn 16 đơn vị. Với các đoạn gồm $$k$$ lớp:
+
+| số lớp mỗi đoạn $$k$$ | checkpoint | đoạn đang được tính lại | đỉnh |
+|---|---|---|---|
+| 1 | 16 | 1 | 17 |
+| 2 | 8 | 2 | 10 |
+| 4 | 4 | 4 | 8 |
+| 8 | 2 | 8 | 10 |
+| 16 | 1 | 16 | 17 |
+
+Lựa chọn tốt nhất nằm ở giữa, $$k = 4 = \sqrt{16}$$, và nó giảm bộ nhớ còn một nửa.
+
+Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) đã trả lời câu hỏi này cho một chuỗi lớp tổng quát. Giả sử mỗi lớp giữ activation kích thước $$A$$ khi lưu đầy đủ, và một checkpoint (đầu vào của một lớp) có kích thước $$c$$. Với các đoạn gồm $$k$$ lớp, có $$L/k$$ checkpoint, và mỗi lúc chỉ một đoạn $$k$$ lớp được tính lại:
 
 $$
 M(k) = \frac{L}{k}\, c + k A .
@@ -144,13 +156,19 @@ $$
 Tính lại toàn bộ đối xử với mọi activation như nhau. Nhưng activation khác nhau ở hai loại chi phí, bộ nhớ để lưu chúng và FLOP để tính lại chúng, và tỉ lệ giữa hai loại này chênh lệch rất lớn.
 
 ### Điểm attention {#the-attention-scores}
-Số hạng $$5as^2b$$ của điểm attention là trường hợp cực đoan: activation lớn nhất khi context dài, mà lại rẻ để tính lại. Tính lại phần lõi attention của một lớp (phép matmul tính điểm $$QK^\top$$, softmax, và phép nhân với $$V$$) từ $$Q$$, $$K$$, $$V$$ đã lưu tốn $$4bs^2d$$ FLOP, so với $$24bsd^2 + 4bs^2d$$ của forward pass cho cả lớp. Tính theo tỉ lệ của cả bước (tương đương ba forward pass FLOP):
+Số hạng $$5as^2b$$ của điểm attention là trường hợp cực đoan: activation lớn nhất khi context dài, mà lại rẻ để tính lại. Tính lại nó nghĩa là làm lại phần lõi attention của một lớp từ $$Q$$, $$K$$, $$V$$ đã lưu: phép matmul tính điểm $$QK^\top$$, softmax, và phép nhân với $$V$$.
+
+Rẻ đến mức nào? Phần lõi tốn $$4bs^2d$$ FLOP, so với $$24bsd^2 + 4bs^2d$$ của forward pass cho cả lớp. Khi $$s = d$$, hai con số này có tỉ lệ 4 trên 28. Cả một bước huấn luyện tốn bằng ba forward pass, tức 84 trên cùng thang đó, nên làm lại phần lõi thêm $$4/84 \approx 4.8\%$$. Trong trường hợp tổng quát:
 
 $$
 \frac{4bs^2d}{3\,(24bsd^2 + 4bs^2d)} = \frac{s}{3\,(6d + s)} ,
 $$
 
-với $$s = d = 4096$$ thì bằng $$1/21 \approx 4.8\%$$. Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) gọi đây là **selective activation recomputation** (tính lại activation có chọn lọc): chỉ tính lại phần lõi attention và lưu mọi thứ khác. Cách này loại bỏ số hạng $$5as^2b$$ với vài phần trăm tính toán thêm, thay vì 33%. Kết hợp với tensor parallelism và sequence parallelism bậc $$t$$, vốn chia phần $$34\,sbd$$ còn lại cho các GPU, họ đưa activation mỗi lớp xuống $$34\,sbd / t$$. [[FlashAttention]] cũng tính lại đúng như vậy bên trong kernel backward của nó, nên khi dùng FlashAttention, điểm attention vốn chưa bao giờ được lưu.
+với $$s = d = 4096$$ thì bằng đúng $$1/21 \approx 4.8\%$$ vừa tính.
+
+Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) gọi đây là **selective activation recomputation** (tính lại activation có chọn lọc): chỉ tính lại phần lõi attention và lưu mọi thứ khác. Cách này loại bỏ số hạng $$5as^2b$$ với vài phần trăm tính toán thêm, thay vì 33%. Kết hợp với tensor parallelism và sequence parallelism bậc $$t$$ ([[Tensor and Pipeline Parallelism#What gets divided|Những gì được chia nhỏ]]), vốn chia phần $$34\,sbd$$ còn lại cho các GPU, họ đưa activation mỗi lớp xuống $$34\,sbd / t$$.
+
+[[FlashAttention]] cũng tính lại đúng như vậy bên trong kernel backward của nó, nên khi dùng FlashAttention, điểm attention vốn chưa bao giờ được lưu.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Sơ đồ khối của một lớp self-attention: đầu vào X, một lớp tuyến tính XW tạo ra Q, K và V, phép nhân ma trận giữa Q và K, softmax, dropout, và phép nhân với V cho ra đầu ra Y. Một đường viền đỏ nét đứt bao quanh Q, K, V, hai phép nhân, softmax và dropout." width="600" loading="lazy">

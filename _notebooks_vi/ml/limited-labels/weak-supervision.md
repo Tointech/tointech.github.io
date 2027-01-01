@@ -130,19 +130,35 @@ $$
 Tính trực tiếp từ các likelihood cũng ra đúng con số đó: $$\frac{0.95 \cdot 0.4 \cdot 0.4}{0.95 \cdot 0.4 \cdot 0.4 + 0.05 \cdot 0.6 \cdot 0.6} = \frac{0.152}{0.152 + 0.018} = 0.894$$. Một LF đáng tin nặng ký hơn hai LF yếu, và nhãn thu được là một xác suất chứ không phải một phiếu cứng (chỉ được hiệu chuẩn nếu các độ chính xác ước lượng và giả định độc lập đều đúng; các LF tương quan với nhau sẽ làm nó quá tự tin); nếu cả ba cùng bầu spam, xác suất sẽ là 0.977.
 
 ### Học độ chính xác mà không cần nhãn {#learning-the-accuracies-without-labels}
-Ở trên ta được cho sẵn độ chính xác, nhưng trong thực tế không ai biết chúng; không có nhãn thật. Ta có thể ước lượng chúng từ tần suất các LF **đồng ý với nhau**. Viết mỗi phiếu thành $$\lambda_j = y\, s_j$$, trong đó $$s_j = +1$$ nếu LF đúng ($$P = a_j$$) và $$-1$$ nếu sai. Chỉ xét các ví dụ mà cả hai LF $$i$$ và $$j$$ đều bỏ phiếu, và để cho rõ ràng, giả sử ở đó không có lần bỏ qua nào. Khi đó, dùng $$y^2 = 1$$ và tính độc lập có điều kiện,
+Ở trên ta được cho sẵn độ chính xác, nhưng trong thực tế không ai biết chúng, vì không có nhãn thật. Ta vẫn ước lượng được chúng từ tần suất các LF **đồng ý với nhau**.
+
+**Sự đồng ý cho biết điều gì.** Lấy ba LF phát hiện spam, với độ chính xác thật là 0.95, 0.6 và 0.6, và chỉ xét các ví dụ mà cả ba đều bỏ phiếu. Hai LF đồng ý khi cả hai cùng đúng hoặc cùng sai:
+
+- LF₁ và LF₂ đồng ý với xác suất $$0.95 \cdot 0.6 + 0.05 \cdot 0.4 = 0.59$$.
+- LF₁ và LF₃ cũng đồng ý thường xuyên như vậy, 0.59.
+- LF₂ và LF₃ đồng ý với xác suất $$0.6 \cdot 0.6 + 0.4 \cdot 0.4 = 0.52$$.
+
+LF₁ đồng ý với hai LF kia nhiều hơn là hai LF đó đồng ý với nhau. Đó là dấu hiệu cho thấy LF₁ chính xác nhất, và ta thấy được điều này mà không cần một nhãn thật nào.
+
+**Từ mức đồng ý đến độ chính xác.** Phiếu có giá trị $$+1$$ hoặc $$-1$$, nên tích $$\lambda_i \lambda_j$$ là $$+1$$ khi hai LF đồng ý và $$-1$$ khi chúng bất đồng. Trung bình của tích này bằng tỷ lệ đồng ý trừ tỷ lệ bất đồng: $$0.59 - 0.41 = 0.18$$ với LF₁ và LF₂, cũng như vậy với LF₁ và LF₃, và $$0.52 - 0.48 = 0.04$$ với LF₂ và LF₃.
+
+Để nối các trung bình này với độ chính xác, viết mỗi phiếu thành $$\lambda_j = y\, s_j$$, trong đó $$s_j = +1$$ nếu LF đúng (xác suất $$a_j$$) và $$-1$$ nếu sai. Trung bình của $$s_j$$ là $$\mu_j = 2a_j - 1$$. Vì $$y^2 = 1$$ và các LF mắc lỗi độc lập với nhau,
 
 $$
-\mathbb{E}[\lambda_i \lambda_j] = \mathbb{E}[y^2 s_i s_j] = \mathbb{E}[s_i]\, \mathbb{E}[s_j] = \mu_i \mu_j, \qquad \mu_j = 2a_j - 1 .
+\mathbb{E}[\lambda_i \lambda_j] = \mathbb{E}[y^2 s_i s_j] = \mathbb{E}[s_i]\, \mathbb{E}[s_j] = \mu_i \mu_j .
 $$
 
-Tỷ lệ đồng ý thì quan sát được; các $$\mu_j$$ thì không. Với ba LF, ta có ba tích quan sát được và ba ẩn số, nên
+Vế trái đếm được từ các phiếu. Ba LF cho ba trung bình như vậy và ba ẩn số $$\mu_1, \mu_2, \mu_3$$, nên ta giải được từng ẩn:
 
 $$
-\mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} ,
+\mu_1 = \sqrt{\frac{\mathbb{E}[\lambda_1 \lambda_2]\; \mathbb{E}[\lambda_1 \lambda_3]}{\mathbb{E}[\lambda_2 \lambda_3]}} .
 $$
 
-lấy nghiệm dương với giả định các LF tốt hơn đoán ngẫu nhiên. Với các LF phát hiện spam, $$\mu = (0.9, 0.2, 0.2)$$, nên các tích đồng ý quan sát được sẽ là $$0.18$$, $$0.18$$ và $$0.04$$, và $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, tức $$a_1 = 0.95$$: LF đồng ý nhiều nhất với các LF khác được nhận ra là LF chính xác nhất. Snorkel khớp mô hình sinh bằng cách cực đại hóa likelihood biên của $$\Lambda$$ (hoặc bằng một phương pháp hoàn thiện ma trận (matrix completion) dựa trên cùng các moment đó); những ước lượng dạng đóng theo bộ ba như trên là một cách thay thế nhanh. Các ước lượng này cần đủ nhiều LF, đủ nhiều chỗ chồng lấn, và các LF không phải đều là bản sao của cùng một quy tắc kinh nghiệm: hai LF tương quan với nhau trông giống như hai lần xác nhận độc lập và bị tính hai lần, đó là lý do việc mô hình hóa sự phụ thuộc giữa các LF lại quan trọng.
+Lấy nghiệm dương nghĩa là giả định các LF tốt hơn đoán ngẫu nhiên. Với các LF phát hiện spam, $$\mu_1 = \sqrt{0.18 \cdot 0.18 / 0.04} = \sqrt{0.81} = 0.9$$, nên $$a_1 = (1 + 0.9)/2 = 0.95$$, đúng bằng độ chính xác thật.
+
+**Trong Snorkel.** Snorkel khớp mô hình sinh bằng cách chọn các độ chính xác làm cho các phiếu quan sát được $$\Lambda$$ có khả năng xảy ra cao nhất, hoặc bằng một phương pháp hoàn thiện ma trận (matrix completion) dựa trên cùng các trung bình đó. Những ước lượng dạng đóng từ ba LF như ở trên là một cách thay thế nhanh.
+
+**Khi nào nó thất bại.** Các ước lượng này cần đủ nhiều LF, đủ nhiều chỗ chồng lấn, và các LF không phải đều là bản sao của cùng một quy tắc kinh nghiệm. Hai LF tương quan với nhau trông giống như hai lần xác nhận độc lập và bị tính hai lần, đó là lý do việc mô hình hóa sự phụ thuộc giữa các LF lại quan trọng.
 
 Có đáng khớp mô hình nhãn hay không phụ thuộc vào số LF bỏ phiếu cho mỗi ví dụ (Hình 2). Khi có rất ít LF, phần lớn ví dụ chỉ nhận một phiếu hoặc không phiếu nào, nên chẳng có gì để cân đo; khi có rất nhiều LF, đa số gần như lúc nào cũng đúng. Lợi ích từ trọng số học được là lớn nhất ở khoảng giữa.
 
@@ -168,13 +184,22 @@ $$
 [[Data Quality]] trình bày nhiễu nhãn đến từ đâu, các loại nhiễu (đối xứng, phụ thuộc lớp, phụ thuộc từng mẫu), nhiễu đối xứng tác động thế nào đến các xác suất học được và đến các phép đo trên tập test, cùng các bước thực tế đầu tiên (tìm các nhãn đáng ngờ bằng dự đoán out-of-fold, gán nhãn lại). Phần này trình bày các phương pháp huấn luyện xuyên qua nhiễu thay vì làm sạch nó trước.
 
 ### Ma trận chuyển nhiễu {#the-noise-transition-matrix}
-Giả sử nhiễu phụ thuộc vào lớp thật nhưng không phụ thuộc vào đầu vào: một nhãn thuộc lớp $$i$$ bị đổi thành lớp $$j$$ với xác suất
+Giả sử nhãn của lớp 0 sai 20% số lần và nhãn của lớp 1 sai 30% số lần. Một mô hình được huấn luyện trên các nhãn này có còn chọn đúng lớp không?
+
+**Đếm các nhãn.** Lấy 1,000 đầu vào trông giống hệt nhau, trong đó 450 đầu vào thật sự thuộc lớp 0 và 550 thật sự thuộc lớp 1. Dự đoán tốt nhất cho chúng là lớp 1. Giờ thêm nhiễu vào:
+
+- Trong 450 đầu vào lớp 0, 80% giữ nguyên nhãn: 360 được gán nhãn 0, và 90 được gán nhãn 1.
+- Trong 550 đầu vào lớp 1, 30% bị đổi nhãn: 165 được gán nhãn 0, và 385 được gán nhãn 1.
+
+Tổng cộng 525 đầu vào mang nhãn 0 và 475 mang nhãn 1. Một mô hình học từ các nhãn này sẽ dự đoán lớp 0. Nhiễu đã làm dịch chuyển ranh giới quyết định.
+
+**Viết thành ma trận.** Giả sử nhiễu phụ thuộc vào lớp thật nhưng không phụ thuộc vào đầu vào. Một nhãn thuộc lớp $$i$$ bị đổi thành lớp $$j$$ với xác suất
 
 $$
-T_{ij} = P(\tilde y = j \mid y = i) ,
+T_{ij} = P(\tilde y = j \mid y = i) , \qquad T = \begin{pmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{pmatrix} \text{ in the example.}
 $$
 
-một ma trận ngẫu nhiên theo hàng (row-stochastic) kích thước $$C \times C$$ (tổng mỗi hàng bằng 1). Viết $$p(x)$$ cho vector cột gồm các xác suất hậu nghiệm sạch $$P(y = i \mid x)$$. Xác suất hậu nghiệm có nhiễu bằng tổng theo lớp thật:
+Mỗi hàng ứng với một lớp thật và có tổng bằng 1. Với $$C$$ lớp, $$T$$ là một ma trận $$C \times C$$. Viết $$p(x)$$ cho cột các xác suất của lớp thật $$P(y = i \mid x)$$, và $$\tilde p(x)$$ cho xác suất của các nhãn nhiễu. Phép đếm ở trên cộng lại, với mỗi nhãn $$j$$, phần đến từ từng lớp thật:
 
 $$
 P(\tilde y = j \mid x) = \sum_{i} P(\tilde y = j \mid y = i)\, P(y = i \mid x)
@@ -184,19 +209,13 @@ $$
 = \sum_{i} T_{ij}\, p_i(x) , \qquad \text{so} \qquad \tilde p(x) = T^\top p(x) .
 $$
 
-Một mô hình được huấn luyện bằng cross-entropy trên nhãn nhiễu sẽ học $$\tilde p(x)$$ chứ không phải $$p(x)$$, và nhiễu phụ thuộc lớp có thể làm dịch chuyển ranh giới quyết định (nhiễu đối xứng thì không, như đã chỉ ra trong [[Data Quality]]). Lấy hai lớp với
+Với $$p = (0.45, 0.55)$$, ta được đúng các con số của phép đếm:
 
 $$
-T = \begin{pmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{pmatrix} :
+\tilde p = T^\top p = (0.8 \cdot 0.45 + 0.3 \cdot 0.55,\; 0.2 \cdot 0.45 + 0.7 \cdot 0.55) = (0.525, 0.475) .
 $$
 
-lớp 0 bị gán nhãn sai 20% số lần, lớp 1 bị sai 30% số lần. Với một đầu vào có xác suất hậu nghiệm sạch $$p = (0.45, 0.55)$$, lớp thật là 1, nhưng
-
-$$
-\tilde p = T^\top p = (0.8 \cdot 0.45 + 0.3 \cdot 0.55,\; 0.2 \cdot 0.45 + 0.7 \cdot 0.55) = (0.525, 0.475) ,
-$$
-
-nên một mô hình học theo nhãn nhiễu sẽ dự đoán lớp 0.
+Vậy một mô hình được huấn luyện bằng cross-entropy trên nhãn nhiễu sẽ học $$\tilde p(x)$$ chứ không phải $$p(x)$$. Nhiễu khác nhau giữa các lớp có thể làm dịch chuyển ranh giới quyết định, như ở đây. Nhiễu đối xứng, giống nhau với mọi lớp, thì không ([[Data Quality]] giải thích vì sao).
 
 ### Forward correction {#forward-correction}
 Nếu biết $$T$$, hãy đưa nó vào mô hình: đó là forward correction (hiệu chỉnh xuôi, Patrini và cộng sự 2017). Gọi đầu ra của mạng là $$\hat p_\theta(x) = \mathrm{softmax}(f_\theta(x))$$, được hiểu là xác suất hậu nghiệm **sạch**, và huấn luyện trên nhãn nhiễu với
@@ -224,11 +243,19 @@ Cách thay thế là **backward correction** (hiệu chỉnh ngược): nó đá
 **Ước lượng $$T$$.** Nếu có một tập con nhỏ sạch, đếm xem các nhãn thật trong đó biến thành nhãn nhiễu như thế nào. Nếu không có, dùng **điểm neo** (anchor point): một đầu vào $$x$$ chắc chắn thuộc lớp $$i$$ có $$p(x) = e_i$$, nên $$\tilde p(x) = T^\top e_i$$ chính là hàng $$i$$ của $$T$$. Huấn luyện một mô hình trên nhãn nhiễu, với mỗi lớp lấy ví dụ có xác suất dự đoán cao nhất cho lớp đó làm điểm neo, rồi đọc ra hàng tương ứng. Điểm yếu của toàn bộ cách tiếp cận này là giả định nhiễu không phụ thuộc vào $$x$$; nhiễu thật lại tập trung ở những đầu vào khó và mơ hồ.
 
 ### Loss bền vững với nhiễu {#robust-losses}
-Một hướng khác là thay đổi hàm loss để nhãn sai gây ít thiệt hại hơn. Ta gọi một loss là **đối xứng** nếu tổng của nó trên mọi nhãn có thể có là một hằng số, $$\sum_{k=1}^{C} \ell(f(x), k) = A$$. Dưới nhiễu đối xứng với tỷ lệ $$\eta$$ (nhãn được giữ nguyên với xác suất $$1 - \eta$$ và bị đổi sang mỗi lớp trong $$C - 1$$ lớp còn lại với xác suất $$\eta / (C - 1)$$), loss nhiễu kỳ vọng với lớp thật $$y$$ là
+Một hướng khác không cần ma trận $$T$$. Nó thay đổi hàm loss để nhãn sai gây ít thiệt hại hơn.
+
+**Vì sao cross-entropy nhạy cảm.** Giả sử một bức ảnh mèo bị gán nhầm nhãn "chó", và một mô hình tốt chỉ cho "chó" xác suất 0.01. Cross-entropy phạt $$-\log 0.01 = 4.61$$, so với $$0.69$$ cho một nhãn có xác suất 0.5. Mô hình càng chắc chắn rằng nhãn đó sai thì loss càng lớn, và không có giới hạn trên. Vì vậy chỉ vài nhãn sai là đủ để áp đảo gradient.
+
+**Một loss bị chặn.** Sai số tuyệt đối trung bình (MAE) cộng các chênh lệch giữa nhãn one-hot và đầu ra softmax, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$. Nó không bao giờ vượt quá 2. Nó còn có một tính chất hữu ích. Với ba lớp và $$\hat p = (0.7, 0.2, 0.1)$$, loss ứng với ba nhãn có thể có là 0.6, 1.6 và 1.8, tổng bằng 4. Mọi $$\hat p$$ khác cũng cho đúng tổng này. Một loss có tổng trên mọi nhãn là hằng số, $$\sum_{k=1}^{C} \ell(f(x), k) = A$$, được gọi là **đối xứng**. Với MAE, $$A = 2(C - 1)$$. Cross-entropy thì không đối xứng.
+
+**Vì sao loss đối xứng không bị nhiễu đối xứng ảnh hưởng.** Cho nhãn được giữ nguyên với xác suất $$1 - \eta$$ và bị đổi sang mỗi lớp trong $$C - 1$$ lớp còn lại với xác suất $$\eta / (C - 1)$$. Loss kỳ vọng với lớp thật $$y$$ là
 
 $$
-\mathbb{E}_{\tilde y}\, \ell(f, \tilde y) = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \sum_{k \ne y} \ell(f, k)
+\mathbb{E}_{\tilde y}\, \ell(f, \tilde y) = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \sum_{k \ne y} \ell(f, k) .
 $$
+
+Loss của mọi nhãn có tổng bằng $$A$$, nên loss của các nhãn sai có tổng bằng $$A - \ell(f, y)$$:
 
 $$
 = (1 - \eta)\, \ell(f, y) + \frac{\eta}{C - 1} \big(A - \ell(f, y)\big)
@@ -238,13 +265,15 @@ $$
 = \Big(1 - \frac{\eta C}{C - 1}\Big)\, \ell(f, y) + \frac{\eta A}{C - 1} .
 $$
 
-Rủi ro (risk) khi có nhiễu bằng một bội dương của rủi ro sạch cộng một hằng số, miễn là $$\eta < (C - 1)/C$$, nên cả hai có cùng điểm cực tiểu (Ghosh và cộng sự 2017). Sai số tuyệt đối trung bình (MAE) giữa nhãn one-hot và đầu ra softmax, $$\lVert e_k - \hat p \rVert_1 = 2(1 - \hat p_k)$$, là đối xứng với $$A = 2(C - 1)$$. Cross-entropy thì không: $$-\log \hat p_k$$ không bị chặn, nên chỉ vài nhãn sai mà mô hình rất tự tin là đủ để áp đảo gradient. MAE gặp vấn đề ngược lại: nó học chậm và underfitting trên các tập dữ liệu khó. **Generalized cross-entropy** (GCE, cross-entropy tổng quát, Zhang và Sabuncu 2018) nội suy giữa hai loss này:
+Đây là loss sạch nhân với một số, cộng một hằng số. Số nhân này dương miễn là $$\eta < (C - 1)/C$$, nên mô hình tốt nhất trên nhãn sạch cũng là mô hình tốt nhất trên nhãn nhiễu (Ghosh và cộng sự 2017).
+
+**Một cách dung hòa.** MAE gặp vấn đề ngược lại: nó học chậm và underfitting trên các tập dữ liệu khó. **Generalized cross-entropy** (GCE, cross-entropy tổng quát, Zhang và Sabuncu 2018) nằm giữa hai loss này:
 
 $$
 \ell_q(\hat p, y) = \frac{1 - \hat p_y^{\,q}}{q}, \qquad 0 < q \le 1 .
 $$
 
-Khi $$q \to 0$$, nó tiến tới $$-\log \hat p_y$$ (cross-entropy); với $$q = 1$$, nó là $$1 - \hat p_y$$ (MAE, sai khác một hệ số 2). Gradient của nó là $$-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)$$: gradient của cross-entropy được nhân trọng số $$\hat p_y^{\,q}$$, nên những ví dụ mà mô hình gán xác suất thấp cho nhãn đã cho, tức những ví dụ nhiều khả năng bị gán nhãn sai, bị giảm trọng số.
+Khi $$q \to 0$$, nó tiến tới $$-\log \hat p_y$$ (cross-entropy); với $$q = 1$$, nó là $$1 - \hat p_y$$ (MAE, sai khác một hệ số 2). Gradient của nó là $$-\hat p_y^{\,q-1} \nabla \hat p_y = \hat p_y^{\,q} \cdot \big(-\nabla \log \hat p_y\big)$$, tức gradient của cross-entropy nhân với $$\hat p_y^{\,q}$$. Với $$q = 0.7$$, một nhãn được mô hình cho xác suất 0.9 giữ lại $$0.9^{0.7} = 0.93$$ gradient của nó, còn một nhãn có xác suất 0.01 chỉ giữ lại $$0.01^{0.7} = 0.04$$. Nhờ vậy, những ví dụ nhiều khả năng bị gán nhãn sai có ảnh hưởng nhỏ đi.
 
 ### Học sớm, học thuộc và chọn mẫu loss nhỏ {#early-learning-memorization-and-small-loss-selection}
 Mạng sâu có thể khớp bất kỳ cách gán nhãn nào, kể cả nhãn ngẫu nhiên (Zhang và cộng sự 2017), nên nếu huấn luyện đủ lâu, chúng cũng sẽ học thuộc cả những nhãn sai. Nhưng chúng không học mọi thứ cùng một lúc. Arpit và cộng sự (2017) chỉ ra rằng mạng trước tiên khớp những khuôn mẫu đơn giản chung cho nhiều ví dụ, rồi mới học thuộc từng ngoại lệ riêng lẻ. Với nhãn nhiễu, điều này tạo ra một đường cong đặc trưng: độ chính xác trên tập test sạch tăng lên trong giai đoạn **học sớm** (early learning), đạt đỉnh, rồi giảm xuống khi mạng bắt đầu khớp các nhãn sai. Có ba hệ quả thực tế:
@@ -257,13 +286,17 @@ Mạng sâu có thể khớp bất kỳ cách gán nhãn nào, kể cả nhãn n
 Đôi khi chỉ có một lớp được gán nhãn. Người dùng đánh dấu những trang họ thích nhưng không bao giờ đánh dấu những trang họ không thích; một cơ sở dữ liệu liệt kê các vụ gian lận đã biết nhưng các giao dịch còn lại chưa được xác minh là sạch; một khảo sát sinh thái ghi lại nơi đã thấy một loài, chứ không ghi nơi loài đó vắng mặt. Ta có một tập ví dụ dương có nhãn và một tập lớn chưa gán nhãn chứa cả ví dụ dương lẫn âm (positive-unlabelled, PU). Coi mọi ví dụ chưa gán nhãn là âm sẽ làm bộ phân loại bị chệch: các ví dụ dương ẩn trong đó bị huấn luyện như ví dụ âm, nên mô hình đánh giá thấp lớp dương ở mọi nơi.
 
 ### Rủi ro PU không chệch {#the-unbiased-pu-risk}
-Gọi $$\pi = P(y = +1)$$ là xác suất tiên nghiệm của lớp, giả sử đã biết hoặc đã được ước lượng. Viết $$\mathbb{E}_P$$, $$\mathbb{E}_N$$ và $$\mathbb{E}_U$$ cho kỳ vọng theo phân phối của lớp dương, lớp âm và dữ liệu chưa gán nhãn (phân phối biên). Rủi ro mà ta sẽ cực tiểu nếu có đủ nhãn là
+Để huấn luyện một bộ phân loại, ta cần hai trung bình: loss trên các ví dụ dương khi đích là "dương", và loss trên các ví dụ âm khi đích là "âm". Ta không có ví dụ âm nào được gán nhãn, nên không đo trực tiếp được trung bình thứ hai. Nhưng có thể tính nó bằng phép trừ.
+
+**Bằng con số.** Lấy 1,000 giao dịch chưa xác minh, và giả sử ta biết 10% trong đó, tức 100 giao dịch, là gian lận. Tính loss cho cả 1,000 giao dịch như thể chúng đều là âm, và giả sử loss trung bình là 0.38, tổng là 380. Các vụ gian lận đã biết cho ta thấy một vụ gian lận tốn bao nhiêu loss khi bị coi là âm: giả sử trung bình 2.0. Khi đó 100 vụ gian lận ẩn chiếm khoảng $$100 \cdot 2.0 = 200$$ trong tổng này. Phần còn lại, 180, thuộc về 900 giao dịch âm thật, mỗi giao dịch 0.2. Ta đã đo được loss trên các ví dụ âm mà không cần biết đó là những giao dịch nào.
+
+**Bằng ký hiệu.** Gọi $$\pi = P(y = +1)$$ là tỉ lệ ví dụ dương, giả sử đã biết hoặc đã được ước lượng (0.1 trong ví dụ). Viết $$\mathbb{E}_P$$, $$\mathbb{E}_N$$ và $$\mathbb{E}_U$$ cho trung bình trên các ví dụ dương, các ví dụ âm và dữ liệu chưa gán nhãn. Rủi ro mà ta sẽ cực tiểu nếu có đủ nhãn là
 
 $$
 R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + (1 - \pi)\, \mathbb{E}_N\big[\ell(f(x), -1)\big] .
 $$
 
-Số hạng âm cần ví dụ âm, thứ ta không có. Nhưng phân phối biên là hỗn hợp của hai lớp, $$p(x) = \pi\, p_P(x) + (1 - \pi)\, p_N(x)$$, nên với mọi hàm $$g$$:
+Dữ liệu chưa gán nhãn là hỗn hợp của hai lớp, nên với mọi hàm $$g$$:
 
 $$
 \mathbb{E}_U[g(x)] = \pi\, \mathbb{E}_P[g(x)] + (1 - \pi)\, \mathbb{E}_N[g(x)]
@@ -273,13 +306,15 @@ $$
 (1 - \pi)\, \mathbb{E}_N[g(x)] = \mathbb{E}_U[g(x)] - \pi\, \mathbb{E}_P[g(x)] .
 $$
 
-Áp dụng với $$g(x) = \ell(f(x), -1)$$ rồi thay vào:
+Đây chính là phép trừ trong ví dụ: $$0.38 - 0.1 \cdot 2.0 = 0.18 = 0.9 \cdot 0.2$$. Áp dụng với $$g(x) = \ell(f(x), -1)$$ rồi thay vào:
 
 $$
 R(f) = \pi\, \mathbb{E}_P\big[\ell(f(x), +1)\big] + \mathbb{E}_U\big[\ell(f(x), -1)\big] - \pi\, \mathbb{E}_P\big[\ell(f(x), -1)\big] .
 $$
 
-Giờ mọi số hạng đều ước lượng được: số hạng đầu và cuối từ các ví dụ dương có nhãn, số hạng giữa từ dữ liệu chưa gán nhãn. Đây là **rủi ro PU không chệch** (du Plessis, Niu và Sugiyama). Số hạng cuối là phần hiệu chỉnh: nó trừ đi đóng góp của các ví dụ dương ẩn trong tập chưa gán nhãn, những ví dụ mà số hạng giữa đã coi nhầm là âm. Nó đòi hỏi các ví dụ dương có nhãn phải là một mẫu ngẫu nhiên của mọi ví dụ dương, gọi là giả định **SCAR** (selected completely at random, được chọn hoàn toàn ngẫu nhiên); nếu chỉ những ví dụ dương dễ nhất mới được gán nhãn thì phần hiệu chỉnh sẽ sai.
+Giờ mọi số hạng đều ước lượng được: số hạng đầu và cuối từ các ví dụ dương có nhãn, số hạng giữa từ dữ liệu chưa gán nhãn. Đây là **rủi ro PU không chệch** (du Plessis, Niu và Sugiyama).
+
+Nó đòi hỏi các ví dụ dương có nhãn phải là một mẫu ngẫu nhiên của mọi ví dụ dương, gọi là giả định **SCAR** (selected completely at random, được chọn hoàn toàn ngẫu nhiên). Nếu chỉ những ví dụ dương dễ nhất mới được gán nhãn, chúng không cho biết các ví dụ dương ẩn tốn bao nhiêu loss, và phần hiệu chỉnh sẽ sai.
 
 ### Bộ ước lượng nnPU {#the-nnpu-estimator}
 Với một mô hình linh hoạt, bộ ước lượng không chệch bị overfitting theo một kiểu dễ nhận ra. Tổ hợp $$\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]$$ ước lượng $$(1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]$$, một đại lượng không bao giờ âm. Trên một mẫu hữu hạn, mạng có thể làm nó âm bằng cách gán điểm dương rất cao cho các ví dụ dương trong tập huấn luyện: loss của chúng ứng với nhãn $$-1$$ tăng lên, số hạng bị trừ tăng nhanh hơn số hạng chưa gán nhãn, và rủi ro ước lượng tụt xuống dưới 0 trong khi bộ phân loại thì tệ đi. **nnPU** (Kiryo và cộng sự 2017) chặn nó lại:

@@ -126,13 +126,15 @@ Bài báo BYOL vẽ hai mạng theo từng tầng xử lý (Hình 3).
 
 ### Phép cập nhật EMA và thứ mà nó lấy trung bình {#the-ema-update-and-what-it-averages}
 
-Sau mỗi bước optimizer trên $$\theta$$, teacher được cập nhật với momentum $$m \in [0, 1)$$:
+Student thay đổi ở mỗi bước, và đầu ra của nó có nhiễu. Nếu teacher là bản sao y hệt, nhãn đích cũng sẽ nhảy lung tung như vậy. Vì thế, sau mỗi bước optimizer trên $$\theta$$, teacher chỉ dịch một phần nhỏ quãng đường về phía student. Với momentum $$m \in [0, 1)$$:
 
 $$
 \xi_t = m\, \xi_{t-1} + (1 - m)\, \theta_t .
 $$
 
-Khai triển công thức truy hồi từng bước một:
+Hãy theo dõi một trọng số với $$m = 0.9$$. Teacher đang là 0.50 và student nhảy lên 1.00: giá trị mới của teacher là $$0.9 \cdot 0.50 + 0.1 \cdot 1.00 = 0.55$$. Student tụt xuống 0.80: teacher thành $$0.9 \cdot 0.55 + 0.1 \cdot 0.80 = 0.575$$. Student dịch 0.20, còn teacher chỉ dịch 0.025.
+
+**Những student nào nằm trong phép trung bình?** Thay $$\xi_{t-1}$$ bằng chính công thức của nó, rồi cứ thế tiếp tục:
 
 $$
 \xi_t = (1 - m)\, \theta_t + m \big[ (1 - m)\, \theta_{t-1} + m\, \xi_{t-2} \big]
@@ -142,19 +144,43 @@ $$
 = (1 - m) \big[ \theta_t + m\, \theta_{t-1} + m^2 \theta_{t-2} + \dots + m^{t-1} \theta_1 \big] + m^t \xi_0 .
 $$
 
-Vậy teacher là trung bình có trọng số của tất cả các student trong quá khứ, với trọng số giảm theo cấp số nhân $$(1 - m) m^k$$. Tổng các trọng số tiến về 1 khi $$t \to \infty$$ (chuỗi cấp số nhân: $$(1-m) \sum_k m^k = 1$$), và "tuổi" trung bình của chúng là $$\sum_k k (1-m) m^k = m / (1 - m) \approx 1/(1-m)$$ bước. BYOL bắt đầu với $$m = 0.996$$, tức một cửa sổ khoảng 250 bước (một trọng số giảm còn một nửa sau $$\ln 0.5 / \ln 0.996 \approx 173$$ bước), rồi tăng $$m$$ lên 1 theo lịch cosine, nên cuối quá trình teacher đứng yên. Từ đó có hai hệ quả. Nhãn đích thay đổi chậm, nên student đuổi theo một mục tiêu ổn định chứ không phải đầu ra nhiễu của chính nó; và teacher là một tổ hợp (ensemble) của các student gần đây, nên nó thường cho kết quả tốt hơn student (cùng một mẹo với lấy trung bình trọng số và với Mean Teacher trong bài [[Semi-Supervised Learning]]).
+Vậy teacher là trung bình có trọng số của tất cả các student trong quá khứ. Student cách đây $$k$$ bước có trọng số $$(1 - m) m^k$$: với $$m = 0.9$$, các trọng số là 0.1, 0.09, 0.081, v.v. Tổng của chúng tiến về 1 khi $$t \to \infty$$ (chuỗi cấp số nhân: $$(1-m) \sum_k m^k = 1$$).
+
+**Nó nhìn lại bao xa?** "Tuổi" trung bình của các student trong phép trung bình là $$\sum_k k (1-m) m^k = m / (1 - m) \approx 1/(1-m)$$ bước. BYOL bắt đầu với $$m = 0.996$$, tức một cửa sổ khoảng 250 bước (một trọng số giảm còn một nửa sau $$\ln 0.5 / \ln 0.996 \approx 173$$ bước). Sau đó nó tăng $$m$$ lên 1 theo lịch cosine, nên cuối quá trình teacher đứng yên.
+
+Từ đó có hai hệ quả:
+
+- Nhãn đích thay đổi chậm, nên student đuổi theo một mục tiêu ổn định chứ không phải đầu ra nhiễu của chính nó.
+- Teacher là một tổ hợp (ensemble) của các student gần đây, nên nó thường cho kết quả tốt hơn student. Lấy trung bình trọng số và Mean Teacher trong bài [[Semi-Supervised Learning]] dùng cùng ý tưởng này.
 
 ### Vì sao BYOL và SimSiam không sụp đổ {#why-byol-and-simsiam-do-not-collapse}
 
-Encoder hằng vẫn cho loss bằng 0, vậy tại sao quá trình huấn luyện không tìm tới nó? Nói thật lòng, thứ bảo vệ mô hình khỏi sụp đổ nằm ở **động lực** của quá trình huấn luyện (training dynamics), chứ không nằm ở hàm mục tiêu, và hai thành phần then chốt là predictor và stop-gradient.
+Encoder hằng vẫn cho loss bằng 0, vậy tại sao quá trình huấn luyện không tìm tới nó? Hàm loss không hề cấm nó. Thứ ngăn sụp đổ là cách các trọng số được cập nhật, và có hai thành phần then chốt: predictor và stop-gradient.
 
-SimSiam (Chen và He, 2021) tách riêng hai thành phần này. Nó là BYOL với $$m = 0$$: teacher chính là student, nhưng có stop-gradient ở nhánh nhãn đích. Nó vẫn học được đặc trưng tốt. Bỏ stop-gradient thì nó sụp đổ ngay lập tức; bỏ predictor thì nó cũng sụp đổ. Các tác giả diễn giải nó như một bài toán tối ưu luân phiên. Xét loss có thêm một tập biến $$\eta_x$$, mỗi ảnh một nhãn đích:
+**Thí nghiệm cho thấy gì.** SimSiam (Chen và He, 2021) là BYOL với $$m = 0$$: teacher chính là student, nhưng có stop-gradient ở nhánh nhãn đích. Như vậy chỉ còn lại đúng hai thành phần để kiểm tra:
+
+- Có cả hai, nó học được đặc trưng tốt.
+- Bỏ stop-gradient, nó sụp đổ ngay lập tức.
+- Bỏ predictor, nó cũng sụp đổ.
+
+**Một cách để hiểu.** Các tác giả mô tả việc huấn luyện như hai bước luân phiên, khá giống [[k-Means Clustering]], vốn luân phiên giữa gán các điểm vào tâm và dời các tâm. Cho mỗi ảnh $$x$$ một vector đích riêng $$\eta_x$$ và xét loss
 
 $$
 \mathcal{L}(\theta, \eta) = \mathbb{E}_{x, a} \big\lVert F_\theta(a(x)) - \eta_x \big\rVert^2 .
 $$
 
-Cực tiểu hóa theo $$\eta$$ khi cố định $$\theta$$ cho ra embedding trung bình qua các augmentation, $$\eta_x = \mathbb{E}_a [F_\theta(a(x))]$$. Cực tiểu hóa theo $$\theta$$ khi cố định $$\eta$$ là một bước gradient hướng về các nhãn đích đó. Stop-gradient chính là thứ biến $$\eta$$ thành nhãn đích cố định ở bước thứ hai: một augmentation được lấy mẫu sẽ xấp xỉ kỳ vọng ở bước thứ nhất, và predictor học cách xấp xỉ phần còn lại. Điều này giống k-means hay EM: mỗi bước chuyển sang một nghiệm khớp tốt hơn với nhãn đích hiện tại, chứ không đi theo gradient của một loss mà lẽ ra có thể giảm bằng cách dời các nhãn đích lại gần nhau. Phân tích của Tian et al. (2021) trên mạng tuyến tính cho thấy trọng số của predictor căn theo cấu trúc tương quan của các embedding, nhờ đó giữ cho các hướng hữu ích không bị triệt tiêu. Không lập luận nào chứng minh rằng sụp đổ không bao giờ xảy ra, và nó vẫn xảy ra khi thiết lập không ổn. Trong phân tích tuyến tính, weight decay quá mạnh khiến sụp đổ là không tránh khỏi; BYOL khi bỏ trung bình trượt sẽ sụp đổ nếu predictor học quá chậm; còn SimSiam mất một phần số chiều của embedding khi mạng quá nhỏ so với tập dữ liệu (Li et al. 2022). Hãy theo dõi nó, như mô tả ở cuối bài này.
+1. **Giữ nguyên mạng và chọn nhãn đích.** Nhãn đích tốt nhất cho một ảnh là trung bình các embedding của nó qua mọi augmentation, $$\eta_x = \mathbb{E}_a [F_\theta(a(x))]$$. Nếu ba bản cắt của một bức ảnh cho 1.0, 1.2 và 1.7 ở một tọa độ nào đó, nhãn đích ở tọa độ này là 1.3.
+2. **Giữ nguyên nhãn đích và cải thiện mạng.** Đi một bước gradient đưa các embedding về phía những nhãn đích đó.
+
+Ở bước 2, nhãn đích không được di chuyển, và stop-gradient làm đúng việc đó. Nếu không có nó, gradient còn có thể giảm loss bằng cách dời mọi nhãn đích lại gần nhau, tức là đi về phía sụp đổ. Ở bước 1, SimSiam không tính trung bình đầy đủ. Nó dùng embedding của một augmentation ngẫu nhiên, và predictor học cách bù phần chênh lệch.
+
+**Những gì biết thêm.** Tian et al. (2021) phân tích mạng tuyến tính và cho thấy trọng số của predictor căn theo cấu trúc tương quan của các embedding, nhờ đó các hướng hữu ích không bị triệt tiêu. Không lập luận nào chứng minh rằng sụp đổ không bao giờ xảy ra, và nó vẫn xảy ra khi thiết lập không ổn:
+
+- Trong phân tích tuyến tính, weight decay quá mạnh khiến sụp đổ là không tránh khỏi.
+- BYOL khi bỏ trung bình trượt sẽ sụp đổ nếu predictor học quá chậm.
+- SimSiam mất một phần số chiều của embedding khi mạng quá nhỏ so với tập dữ liệu (Li et al. 2022).
+
+Vì vậy hãy theo dõi nó, như mô tả ở cuối bài này.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-simsiam.png" alt="Sơ đồ SimSiam. Một ảnh x cho ra hai view x1 và x2. Mỗi view đi qua một encoder f dùng chung trọng số. Bên trái, một predictor h nối tiếp encoder; mũi tên từ predictor và từ encoder bên phải gặp nhau ở chữ similarity. Một mũi tên nét đứt có dấu gạch chéo ở nhánh bên phải được ghi stop-grad." width="440" loading="lazy">
@@ -197,17 +223,37 @@ Cơ chế thứ ba tấn công thẳng vào sụp đổ: nếu sụp đổ nghĩ
 
 ### Barlow Twins {#barlow-twins}
 
-Barlow Twins (Zbontar et al. 2021) chuẩn hóa từng chiều của embedding trên batch (trung bình 0, phương sai 1) và tính ma trận tương quan chéo $$d \times d$$ giữa hai view. Với $$z^A_{b,i}$$ là chiều thứ $$i$$ của view A của ảnh $$b$$ trong một batch gồm $$B$$ ảnh:
+Lấy một batch ảnh, mỗi ảnh hai view, rồi xem các embedding theo từng chiều một. Barlow Twins (Zbontar et al. 2021) đặt hai câu hỏi:
+
+- Khi chiều $$i$$ cao ở view A của một ảnh, nó có cao ở view B không? Nó nên như vậy, vì cả hai view cho thấy cùng một ảnh.
+- Khi chiều $$i$$ cao, một chiều khác $$j$$ có cao theo không? Không nên, vì khi đó hai chiều mang cùng một thông tin.
+
+Cả hai câu trả lời đều là hệ số tương quan, những số từ −1 đến 1. Xếp chúng vào một bảng $$\mathcal{C}$$, mỗi hàng ứng với một chiều của view A và mỗi cột ứng với một chiều của view B. Với embedding có hai chiều, một encoder tốt và một encoder có hai chiều sao chép nhau có thể cho
 
 $$
-\mathcal{C}_{ij} = \frac{\sum_{b} z^A_{b,i}\, z^B_{b,j}}{\sqrt{\sum_{b} (z^A_{b,i})^2}\, \sqrt{\sum_{b} (z^B_{b,j})^2}} ,
+\mathcal{C}_{\text{good}} = \begin{pmatrix} 0.9 & 0.1 \\ 0.1 & 0.9 \end{pmatrix}, \qquad \mathcal{C}_{\text{copy}} = \begin{pmatrix} 0.9 & 0.9 \\ 0.9 & 0.9 \end{pmatrix} .
 $$
+
+Lý tưởng nhất là ma trận đơn vị: 1 trên đường chéo, 0 ở các chỗ còn lại. Loss đo xem $$\mathcal{C}$$ cách nó bao xa:
 
 $$
 \mathcal{L}_{\text{BT}} = \sum_{i} (1 - \mathcal{C}_{ii})^2 + \lambda \sum_{i} \sum_{j \ne i} \mathcal{C}_{ij}^2 .
 $$
 
-Số hạng thứ nhất yêu cầu mỗi chiều tương quan hoàn toàn giữa hai view (tính bất biến). Số hạng thứ hai yêu cầu các chiều khác nhau không tương quan với nhau (giảm dư thừa), với trọng số nhỏ $$\lambda = 5 \times 10^{-3}$$ trong bài báo vì có tới $$d(d-1)$$ số hạng ngoài đường chéo. Đẩy $$\mathcal{C}$$ về ma trận đơn vị loại trừ cả hai kiểu sụp đổ: một chiều hằng có phương sai bằng 0, nên sau khi chuẩn hóa nó không thể tương quan với gì cả và số hạng đường chéo của nó vẫn bằng 1; hai chiều sao chép nhau tạo ra một phần tử ngoài đường chéo gần bằng 1. Cái tên lấy từ giả thuyết giảm dư thừa trong mã hóa cảm giác của nhà thần kinh học Horace Barlow.
+Số hạng thứ nhất yêu cầu mỗi chiều khớp nhau giữa hai view (tính bất biến). Số hạng thứ hai yêu cầu các chiều khác nhau không tương quan với nhau (giảm dư thừa). Trong ví dụ, số hạng thứ nhất là $$0.1^2 + 0.1^2 = 0.02$$ cho cả hai ma trận, nhưng tổng thứ hai là $$0.02$$ với encoder tốt và $$1.62$$ với encoder sao chép. Bài báo dùng trọng số nhỏ $$\lambda = 5 \times 10^{-3}$$, vì với $$d$$ chiều thì có tới $$d(d-1)$$ số hạng ngoài đường chéo.
+
+Để tính bảng này, trước hết mỗi chiều được chuẩn hóa trên batch (trung bình 0, phương sai 1). Với $$z^A_{b,i}$$ là chiều thứ $$i$$ của view A của ảnh $$b$$, trong một batch gồm $$B$$ ảnh, các phần tử của ma trận tương quan chéo $$d \times d$$ này là
+
+$$
+\mathcal{C}_{ij} = \frac{\sum_{b} z^A_{b,i}\, z^B_{b,j}}{\sqrt{\sum_{b} (z^A_{b,i})^2}\, \sqrt{\sum_{b} (z^B_{b,j})^2}} .
+$$
+
+Đẩy $$\mathcal{C}$$ về ma trận đơn vị loại trừ cả hai kiểu sụp đổ:
+
+- Một chiều hằng có phương sai bằng 0, nên nó không thể tương quan với gì cả, và số hạng đường chéo của nó vẫn bằng 1.
+- Hai chiều sao chép nhau tạo ra một phần tử ngoài đường chéo gần bằng 1.
+
+Cái tên lấy từ giả thuyết giảm dư thừa trong mã hóa cảm giác của nhà thần kinh học Horace Barlow.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-barlow-twins.png" alt="Sơ đồ: một ảnh X bị biến dạng hai lần thành YA và YB; mỗi bản đi qua một encoder và projector dùng chung, f theta, cho ra các embedding ZA và ZB, trong đó đầu ra của encoder được đánh dấu là biểu diễn dùng cho các bài toán chuyển giao. Các embedding cho ra một ma trận tương quan chéo thực nghiệm C theo chiều đặc trưng, vẽ thành một ma trận xám có đường chéo đậm, và loss L_BT kéo nó về phía ma trận đơn vị đích I." width="600" loading="lazy">
@@ -380,7 +426,13 @@ Cả hai đều thấy được trong **phổ của ma trận hiệp phương sa
 <figcaption>Hình 11. Phổ hiệp phương sai của ba embedding tổng hợp 64 chiều (mỗi loại 4,000 mẫu, tạo bằng numpy để minh họa ba dạng). Bình thường: phương sai trải trên nhiều hướng và giảm dần từ từ. Sụp đổ chiều: 8 hướng mang toàn bộ phương sai, các hướng còn lại nằm ở mức nhiễu nền. Sụp đổ hoàn toàn: mọi hướng đều ở mức nhiễu nền, nên tổng phương sai nhỏ hơn trường hợp bình thường khoảng 10⁵ lần.</figcaption>
 </figure>
 
-Có hai đại lượng tóm tắt thường dùng. **Hạng hiệu dụng (effective rank)** biến các giá trị kỳ dị đã chuẩn hóa $$p_k = \sigma_k / \sum_j \sigma_j$$ thành số chiều đang được dùng, $$\exp(-\sum_k p_k \log p_k)$$ (hàm mũ của [[Entropy|entropy]] của chúng; RankMe, Garrido et al. 2023, cho thấy đại lượng này bám sát accuracy ở bài toán downstream khi thay đổi siêu tham số, mà không cần nhãn). Với các phổ trong Hình 11, nó vào khoảng 32 cho trường hợp bình thường và 8.6 cho sụp đổ chiều. Tuy vậy, hạng hiệu dụng bỏ qua thang đo: embedding sụp đổ hoàn toàn có phổ nhiễu phẳng và hạng hiệu dụng gần 64, nên luôn phải xem cả tổng phương sai. Một cách theo dõi rẻ hơn, được dùng trong SimSiam, là độ lệch chuẩn của từng tọa độ của đầu ra đã chuẩn hóa L2. Nếu các vector đơn vị trải đều trên mặt cầu, tổng bình phương $$d$$ tọa độ bằng 1, nên mỗi tọa độ có bình phương trung bình $$1/d$$ và độ lệch chuẩn khoảng $$1/\sqrt{d}$$; một encoder sụp đổ cho độ lệch chuẩn gần 0. Hãy ghi log một trong các đại lượng này trong mọi lần chạy SSL; chỉ nhìn đường cong loss sẽ không cho bạn biết encoder đang sụp đổ.
+Ghi lại cả một phổ ở mỗi bước thì bất tiện, nên người ta dùng một con số tóm tắt nó. Hãy ghi log một trong các đại lượng dưới đây trong mọi lần chạy SSL; chỉ nhìn đường cong loss sẽ không cho bạn biết encoder đang sụp đổ.
+
+**Hạng hiệu dụng (effective rank)** đếm xem có bao nhiêu chiều đang được dùng. Chia các giá trị kỳ dị cho tổng của chúng, $$p_k = \sigma_k / \sum_j \sigma_j$$, để chúng thành các tỉ lệ có tổng bằng 1, rồi tính $$\exp(-\sum_k p_k \log p_k)$$, tức hàm mũ của [[Entropy|entropy]] của chúng. Nếu bốn hướng có tỉ lệ bằng nhau là 0.25, kết quả là 4. Nếu các tỉ lệ là 0.5, 0.5, 0 và 0, kết quả là 2. Với các phổ trong Hình 11, nó vào khoảng 32 cho trường hợp bình thường và 8.6 cho sụp đổ chiều. RankMe (Garrido et al. 2023) cho thấy đại lượng này bám sát accuracy ở bài toán downstream khi thay đổi siêu tham số, mà không cần nhãn.
+
+Tuy vậy, hạng hiệu dụng bỏ qua thang đo. Embedding sụp đổ hoàn toàn có phổ nhiễu phẳng và hạng hiệu dụng gần 64, nên luôn phải xem cả tổng phương sai.
+
+**Độ lệch chuẩn của từng tọa độ** rẻ hơn, và SimSiam dùng cách này. Trước hết chuẩn hóa mọi đầu ra về độ dài 1. Nếu các vector đơn vị này trải đều trên mặt cầu, tổng bình phương $$d$$ tọa độ của mỗi vector bằng 1, nên mỗi tọa độ có bình phương trung bình $$1/d$$ và độ lệch chuẩn khoảng $$1/\sqrt{d}$$. Một encoder sụp đổ cho độ lệch chuẩn gần 0.
 
 ## Tự kiểm tra {#check-yourself}
 

@@ -115,13 +115,30 @@ Every example is used for validation exactly once and for training $$k - 1$$ tim
 
 Once CV has chosen the hyperparameters, you **refit on all the non-test data** with those settings. The $$k$$ models trained inside the loop were only instruments for scoring.
 
-**Choosing k.** Each fold's model is trained on a fraction $$(k-1)/k$$ of the data, so it is slightly worse than the final model; CV is therefore a little pessimistic, more so for small $$k$$. At the other extreme, **leave-one-out** cross-validation (LOOCV, $$k = n$$) trains on $$n - 1$$ points each time and is almost unbiased, but costs $$n$$ fits. It is often said to have high variance too, because its $$n$$ training sets are nearly identical and the errors are correlated. That can happen when the fitted model is unstable, but it is not a general rule: for least squares LOOCV is no noisier than 5-fold CV (Zhang and Yang, 2015). For the degree-3 polynomials of the next section, over 3,000 simulated datasets, the score has a standard deviation of about 0.024 with LOOCV and 0.031 with 5-fold CV. $$k = 5$$ or $$k = 10$$ is the usual compromise between bias and cost. The standard deviation of the $$k$$ fold scores, divided by $$\sqrt{k}$$, gives a rough error bar (rough because the folds share training data). The **one-standard-error rule** uses it: among all models whose CV score is within one standard error of the best, pick the simplest.
+**Choosing k.** Two things change with $$k$$: how much data each fold's model is trained on, and how many models you have to train.
+
+- **Small $$k$$.** Each fold's model is trained on a fraction $$(k-1)/k$$ of the data, for example 80% at $$k = 5$$. It is slightly worse than the final model, so CV is a little pessimistic, more so for small $$k$$.
+- **$$k = n$$.** This is **leave-one-out** cross-validation (LOOCV). It trains on $$n - 1$$ points each time and is almost unbiased, but costs $$n$$ fits.
+- **$$k = 5$$ or $$k = 10$$** is the usual compromise between bias and cost.
+
+It is often said that LOOCV has high variance too, because its $$n$$ training sets are nearly identical and the errors are correlated. That can happen when the fitted model is unstable, but it is not a general rule: for least squares LOOCV is no noisier than 5-fold CV (Zhang and Yang, 2015). For the degree-3 polynomials of the next section, over 3,000 simulated datasets, the score has a standard deviation of about 0.024 with LOOCV and 0.031 with 5-fold CV.
+
+**An error bar for the score.** The standard deviation of the $$k$$ fold scores, divided by $$\sqrt{k}$$, gives a rough error bar (rough because the folds share training data). The **one-standard-error rule** uses it: among all models whose CV score is within one standard error of the best, pick the simplest.
 
 **Stratified** k-fold keeps the class proportions the same in every fold, which matters when one class is rare: with 2% positives and 50 examples per fold, an unstratified fold may contain no positives at all.
 
 ### Leave-one-out for free in linear regression
 
-For least squares, LOOCV needs only one fit. The **hat matrix** $$H = X (X^\top X)^{-1} X^\top$$ turns the targets into the predictions, $$\hat y = H y$$, and its diagonal entries $$h_{ii}$$ measure how strongly point $$i$$ pulls the fit toward itself (its *leverage*). Then
+LOOCV normally costs $$n$$ fits. For least squares one fit is enough, because the error on a left-out point can be computed from the fit that included it.
+
+Take the simplest model, which always predicts the mean, and three targets: 1, 2 and 6.
+
+1. The mean of all three is 3, so the residual of the last point is $$6 - 3 = 3$$.
+2. This residual is too small, because the point pulled the mean toward itself. It is one of three points, so its share of the pull is $$1/3$$.
+3. Leave the point out. The mean of 1 and 2 is 1.5, and the error is $$6 - 1.5 = 4.5$$.
+4. Dividing the first residual by one minus the pull gives the same number without a new fit: $$3 / (1 - 1/3) = 4.5$$.
+
+The same works for every least-squares fit. The pull of point $$i$$ on its own prediction is called its **leverage**, $$h_{ii}$$. It is the $$i$$-th diagonal entry of the **hat matrix** $$H = X (X^\top X)^{-1} X^\top$$, which turns the targets into the predictions, $$\hat y = H y$$ (the rows of $$X$$ are the examples). Then
 
 $$
 \mathrm{CV}_{(n)} = \frac{1}{n} \sum_{i=1}^{n} \left( \frac{y_i - \hat y_i}{1 - h_{ii}} \right)^2 .
@@ -178,7 +195,14 @@ Figure 2 measures three of the effects above: the noise of a held-out score, the
 
 ## Nested cross-validation and model selection at scale
 
-When data is too scarce to set aside a test set, **nested CV** gives an honest estimate of the whole procedure "tune by CV, then fit": an outer k-fold loop holds out a fold as the test fold; inside, an inner CV over the remaining folds chooses the hyperparameters; the chosen model is scored on the outer fold. The outer average estimates how well *the procedure* generalizes, which is what you can report.
+When data is too scarce to set aside a test set, one round of CV is not enough. It can choose the hyperparameters, but the winning score is then too optimistic to report ([How big the winner's curse is](#how-big-the-winners-curse-is)). **Nested CV** uses two loops, one inside the other:
+
+1. The outer k-fold loop holds out one fold as the test fold.
+2. An inner CV over the remaining folds chooses the hyperparameters.
+3. The chosen model is scored on the outer fold, which played no part in the choice.
+4. Repeat for every outer fold and average the scores.
+
+The outer average is an honest estimate of the whole procedure "tune by CV, then fit". It says how well *the procedure* generalizes, which is what you can report. The price is many fits: 5 outer folds, 5 inner folds and 10 settings already need $$5 \times 5 \times 10 = 250$$ fits in the inner loops.
 
 In deep learning, CV is rarely used because a single training run can take days. The practice is a single fixed validation set, used for early stopping (the epoch with the lowest validation loss is a hyperparameter too) and for hyperparameter search, and a test set or public benchmark touched as little as possible. Shared benchmarks have their own slow leak: when a whole research community tunes on the same test set for years, the reported numbers can drift up through selection, the winner's curse at community scale. Measured on two famous benchmarks, this effect was smaller than feared: on newly collected test sets accuracy fell by 3 to 15 points for CIFAR-10 and 11 to 14 for ImageNet, but gains on the old test set carried over to the new one, and the authors blame slightly harder images rather than reuse of the test set (Recht et al., 2019). Fresh test sets, held-out leaderboards and the [[Evaluation Metrics|metrics]] you choose all help.
 

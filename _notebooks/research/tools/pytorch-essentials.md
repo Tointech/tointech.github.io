@@ -35,7 +35,9 @@ Operations between tensors follow NumPy's **broadcasting** rules: shapes are ali
 
 ### Views and copies
 
-A tensor is a block of memory plus a recipe to read it: a shape and **strides** (how many elements to skip to move one step along each dimension). Several operations only change the recipe and share the memory. They are **views**: `view`, `reshape` when it can, slicing like `x[:, 0]`, `transpose`, `permute`, `squeeze`, `unsqueeze`, `expand`. Writing into a view changes the original:
+A tensor is a block of memory plus a recipe to read it: a shape and **strides** (how many elements to skip to move one step along each dimension). Take the 2 × 3 tensor `[[0, 1, 2], [3, 4, 5]]`. In memory it is one row of numbers, `0 1 2 3 4 5`. Moving one row down skips 3 elements and moving one column right skips 1, so its strides are `(3, 1)`. To transpose it, PyTorch leaves the memory alone and swaps the recipe: shape `(3, 2)`, strides `(1, 3)`.
+
+Several operations only change the recipe and share the memory. They are **views**: `view`, `reshape` when it can, slicing like `x[:, 0]`, `transpose`, `permute`, `squeeze`, `unsqueeze`, `expand`. Writing into a view changes the original:
 
 ```python
 a = torch.arange(6.0).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
@@ -145,7 +147,7 @@ for name, p in model.named_parameters():
 print(sum(p.numel() for p in model.parameters()))     # 1,280,260
 ```
 
-Call the model as `model(tokens)`, not `model.forward(tokens)`: the call runs hooks that `forward` alone would skip. The model returns **logits**, raw scores; `nn.CrossEntropyLoss` applies the log-[[Softmax]] itself, so do not put a softmax at the end of the model ([[Loss Functions]] explains why the combined version is numerically safer).
+Call the model as `model(tokens)`, not `model.forward(tokens)`: the call also runs any **hooks**, extra functions attached to a module, which `forward` alone would skip. The model returns **logits**, raw scores; `nn.CrossEntropyLoss` applies the log-[[Softmax]] itself, so do not put a softmax at the end of the model ([[Loss Functions]] explains why the combined version is numerically safer).
 
 A module's **`state_dict()`** is an ordered dictionary from names such as `head.weight` to tensors: all the parameters plus the **buffers**, state that is saved but not trained, such as the running mean and variance of a batch-norm layer. Saving and loading models works on state dicts.
 
@@ -239,14 +241,27 @@ The arguments that matter:
 
 - **`batch_size`**: examples per step. The default **collate** function stacks the returned tensors into one batch tensor, so every example must have the same shape (variable-length text needs padding or a custom `collate_fn`).
 - **`shuffle=True`** draws a new random order every epoch. Use it for training and never for evaluation. Its randomness comes from PyTorch's global generator, or from a `generator=` you pass, which matters for [[Experiment Tracking and Reproducibility|reproducibility]].
-- **`num_workers`**: the number of worker *processes* that call `__getitem__` in parallel while the main process trains. With the default 0, loading happens in the main process and the GPU waits during it. Each worker holds a copy of the dataset object, so keep large arrays out of it, or in memory-mapped files that the worker opens itself on first use (a map opened in `__init__` is copied in full to every worker that receives the dataset by pickling, see below).
+- **`num_workers`**: the number of worker *processes* that call `__getitem__` in parallel while the main process trains. With the default 0, loading happens in the main process and the GPU waits during it.
 - **`pin_memory=True`** returns batches in page-locked CPU memory, from which the copy to the GPU is faster and can overlap with computation (`.to(device, non_blocking=True)`).
 - **`drop_last=True`** drops a final incomplete batch, which avoids one odd-sized step (and a batch-norm error on a batch of one).
 - **`persistent_workers=True`** keeps the workers alive between epochs instead of restarting them.
 
-**Workers import your script again.** On macOS and Windows, and on Linux since Python 3.14, a worker does not start as a copy of the main process: it imports your training script and receives the dataset by pickling. Two rules follow. Put the code that builds the model and starts training under `if __name__ == "__main__":`. Without it, every worker tries to start a training run of its own, and Python stops with a `RuntimeError`. And keep the dataset picklable: define its class at the top level of a file, and do not pass a `lambda` as a transform.
+**Workers import your script again.** On macOS and Windows, and on Linux since Python 3.14, a worker does not start as a copy of the main process. It imports your training script, and it receives the dataset by **pickling**: Python turns the dataset object into bytes, sends them, and rebuilds the object in the worker. Three rules follow:
 
-How many workers? Enough that loading keeps up with training. Figure 3a measures a typical image pipeline (decode a JPEG, random crop, flip, normalize) on a server CPU. The main process alone loads about 740 images per second. One worker is slightly slower (630), because every batch now has to be handed over from another process, but from there throughput grows almost linearly: 1,280 images per second with 2 workers, 2,620 with 4, 5,270 with 8 and 7,830 with 16. When each batch also needs a 50 ms training step, the loader only has to stay ahead of the step: from 2 workers on the loop runs at about 1,060 images per second, set by the step (plus about 10 ms that the main process spends taking each 38.5 MB batch from a worker), and more workers bring nothing. With `num_workers=0` the two costs add up instead of overlapping, and the same loop manages only 460 images per second. The quick check on a real job: if the GPU's utilization ([[Monitoring GPUs]]) drops periodically and rises when you add workers, loading was the bottleneck.
+- **Put the code that builds the model and starts training under `if __name__ == "__main__":`.** Without it, every worker tries to start a training run of its own, and Python stops with a `RuntimeError`.
+- **Keep the dataset picklable.** Define its class at the top level of a file, and do not pass a `lambda` as a transform.
+- **Keep large arrays out of the dataset object**, because each worker holds its own copy of it. Put them in memory-mapped files, which are read from disk as needed, and let each worker open the file itself on first use. A map opened in `__init__` is pickled too, and so copied in full to every worker.
+
+How many workers? Enough that loading keeps up with training. Figure 3a measures a typical image pipeline (decode a JPEG, random crop, flip, normalize) on a server CPU, with batches of 64 images.
+
+**Loading alone** (blue). The main process loads about 740 images per second. One worker is slightly slower (630), because every batch now has to be handed over from another process, but from there throughput grows almost linearly: 1,280 images per second with 2 workers, 2,620 with 4, 5,270 with 8 and 7,830 with 16.
+
+**With a training step of 50 ms per batch** (orange). Now the loader only has to stay ahead of the step.
+
+- With `num_workers=0` the two costs add up: each batch takes almost 90 ms to load and then 50 ms to train. The loop manages only 460 images per second.
+- From 2 workers on, loading overlaps with the step, and the step sets the speed. At 50 ms per batch, no loop can pass $$64 / 0.05 = 1280$$ images per second. The main process also spends about 10 ms taking each 38.5 MB batch from a worker, so the loop runs at about 1,060. More workers bring nothing.
+
+The quick check on a real job: if the GPU's utilization ([[Monitoring GPUs]]) drops periodically and rises when you add workers, loading was the bottleneck.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pytorch-essentials-dataloader-memory.png" alt="Two panels. a: images per second against num_workers (0, 1, 2, 4, 8, 16) on a log scale. Loader alone: 739, 632, 1,279, 2,616, 5,267 and 7,825, close to a dashed line of linear scaling from 1 worker. With a 50 ms training step per batch: 465 with 0 workers, 618 with 1, then flat at about 1,050 to 1,090 from 2 workers on, under a dotted ceiling at 1,280 images per second. b: extra process memory over 60 validation batches. With total += loss it rises in a straight line to 1,921 MiB; with total += loss.item() it moves between about 73 and 113 MiB, and with torch.no_grad() it stays flat at about 72 MiB." width="680" loading="lazy">
@@ -299,7 +314,11 @@ scheduler.load_state_dict(checkpoint["scheduler"])
 start_epoch = checkpoint["epoch"] + 1
 ```
 
-`map_location="cpu"` loads tensors to the CPU even if they were saved from a GPU, which avoids errors on a machine without that GPU. `load_state_dict` then copies the values to the device where the parameters already are. So move the model to its device and create the optimizer first, as in the training loop, and load after that. If you call `model.to(device)` only after `optimizer.load_state_dict`, Adam's averages stay on the CPU and the next `optimizer.step()` fails. Since PyTorch 2.6, `torch.load` defaults to `weights_only=True`, which only unpickles tensors and basic Python types. This makes it much harder for a malicious checkpoint to run code, but not impossible (one hole was closed only in PyTorch 2.10), so keep PyTorch up to date and be careful with files from strangers. Checkpoints that contain other objects need `weights_only=False`, and only for files you trust. Write to a temporary name and rename, so that a job killed mid-write does not leave a corrupt `last.pt` ([[tmux and Long-Running Jobs]] and [[Job Schedulers and Slurm]] are about jobs that get killed).
+**Load in the right order.** `map_location="cpu"` loads tensors to the CPU even if they were saved from a GPU, which avoids errors on a machine without that GPU. `load_state_dict` then copies the values to the device where the parameters already are. So move the model to its device and create the optimizer first, as in the training loop, and load after that. If you call `model.to(device)` only after `optimizer.load_state_dict`, Adam's averages stay on the CPU and the next `optimizer.step()` fails.
+
+**Be careful with files from strangers.** A checkpoint is a pickle file, and unpickling can run code. Since PyTorch 2.6, `torch.load` defaults to `weights_only=True`, which only unpickles tensors and basic Python types. This makes it much harder for a malicious checkpoint to run code, but not impossible (one hole was closed only in PyTorch 2.10), so keep PyTorch up to date. Checkpoints that contain other objects need `weights_only=False`, and only for files you trust.
+
+**Do not overwrite the last good file directly.** Write to a temporary name and rename, so that a job killed mid-write does not leave a corrupt `last.pt` ([[tmux and Long-Running Jobs]] and [[Job Schedulers and Slurm]] are about jobs that get killed).
 
 `load_state_dict` is strict by default: a missing or unexpected key raises an error. That is a feature. If you load a checkpoint saved from a model wrapped in `DataParallel` or `DistributedDataParallel`, the keys start with `module.` (with `_orig_mod.` for a model wrapped by `torch.compile`); strip the prefix rather than passing `strict=False`, which would silently skip every mismatched layer.
 

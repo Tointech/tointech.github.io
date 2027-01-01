@@ -99,7 +99,7 @@ All agree that $$x_1$$ is the least useful. They disagree about $$x_2$$, a near 
 ### What uncertainty scores cannot tell apart
 Uncertainty sampling inherits every weakness of the model's probabilities.
 
-- **Calibration.** Deep networks are often overconfident ([[Calibration and Uncertainty]]), so their scores rank examples imperfectly. Ranking only needs the *order* to be right, which is more forgiving than calibration itself, but overconfidence on unfamiliar inputs hides exactly the examples active learning wants.
+- **Calibration.** A model is calibrated when its confidence can be taken literally: of the answers it gives with 80% confidence, about 80% are right ([[Calibration and Uncertainty]]). Deep networks are often overconfident, so their scores rank examples imperfectly. Ranking only needs the *order* to be right, which is more forgiving than calibration itself, but overconfidence on unfamiliar inputs hides exactly the examples active learning wants.
 - **Noise versus ignorance.** An example can have a near-uniform prediction because it is genuinely ambiguous (a blurry photo, a ticket that fits two categories, a label annotators disagree on) or because the model has seen nothing like it. Labelling the first kind teaches little and can be repeated forever: there are always more ambiguous examples. A single softmax cannot separate the two; the next section can.
 - **Outliers.** Junk inputs (corrupted files, off-topic text) are often uncertain and unrepresentative, so labelling them is wasted budget.
 
@@ -115,34 +115,42 @@ $$
 With $$M = 5$$ and three classes, votes (5, 0, 0) give 0 bits, (3, 2, 0) give 0.971 bits and (2, 2, 1) give 1.522 bits. Disagreement measures how much the plausible models differ, which is what more labels can resolve.
 
 ### BALD
-Bayesian active learning by disagreement (BALD; Houlsby et al., 2011) makes this precise. Treat the parameters $$\theta$$ as uncertain, with posterior $$p(\theta \mid \mathcal{L})$$. A useful label is one that tells us a lot about $$\theta$$. The expected reduction in uncertainty about $$\theta$$ from observing the label $$y$$ of $$x$$ is the [[Mutual Information]] between $$y$$ and $$\theta$$:
+A model can give 50% for two different reasons: the example is ambiguous, or the model has not learned enough. Only in the second case does a label help. Several models together can tell the two apart.
 
-$$
-a_{\text{BALD}}(x) = I(y; \theta \mid x, \mathcal{L}) = H[\theta \mid \mathcal{L}] - \mathbb{E}_{y \sim p(y \mid x, \mathcal{L})}\, H[\theta \mid x, y, \mathcal{L}] .
-$$
+**Three binary examples, three models each.** The numbers are the probability that each model gives to the positive class:
 
-Entropies over millions of parameters are intractable. But mutual information is symmetric, so the same quantity can be computed in the space of labels, which has only $$C$$ values:
+| example | the three models | average | entropy of the average (bits) | average of the three entropies (bits) | difference |
+|---|---|---|---|---|---|
+| $$A$$ | 0.5, 0.5, 0.5 | 0.5 | 1.000 | 1.000 | 0 |
+| $$B$$ | 0.95, 0.05, 0.5 | 0.5 | 1.000 | 0.524 | 0.476 |
+| $$C$$ | 0.9, 0.9, 0.9 | 0.9 | 0.469 | 0.469 | 0 |
 
-$$
-\begin{aligned}
-I(y; \theta \mid x, \mathcal{L}) &= H[y \mid x, \mathcal{L}] - H[y \mid x, \theta, \mathcal{L}] \\
-&= H\big[\bar p(y \mid x)\big] - \mathbb{E}_{\theta \sim p(\theta \mid \mathcal{L})}\, H\big[p(y \mid x, \theta)\big] ,
-\end{aligned}
-$$
+- $$A$$: every model says "coin flip". The example itself is ambiguous, and more labels will not change that. This kind of uncertainty is called **aleatoric**.
+- $$B$$: two of the models are confident, but in opposite directions. At least one of them is wrong, and a label would show which. Uncertainty that more data can remove is called **epistemic**.
+- $$C$$: the models agree and are fairly confident.
 
-where $$\bar p(y \mid x) = \mathbb{E}_{\theta}\, p(y \mid x, \theta)$$ is the averaged prediction, and the second line uses that, given $$\theta$$, the label depends only on $$x$$. This is the total-minus-aleatoric decomposition from [[Calibration and Uncertainty]]: BALD is exactly the *epistemic* part of the predictive entropy. With $$M$$ samples $$\theta_1, \dots, \theta_M$$ (ensemble members or MC-dropout passes, Gal, Islam and Ghahramani 2017),
+Entropy sampling looks only at the average, so it scores $$A$$ and $$B$$ equally. The last column separates them. That column is the score of Bayesian active learning by disagreement (BALD; Houlsby et al., 2011): the total uncertainty minus the uncertainty each model has on its own. With $$M$$ models $$\theta_1, \dots, \theta_M$$ (ensemble members or MC-dropout passes, Gal, Islam and Ghahramani 2017),
 
 $$
 \hat a_{\text{BALD}}(x) = H\Big[\frac{1}{M} \sum_{m=1}^{M} p(y \mid x, \theta_m)\Big] - \frac{1}{M} \sum_{m=1}^{M} H\big[p(y \mid x, \theta_m)\big] .
 $$
 
-**Three binary examples, three samples each.** Positive-class probabilities from the three samples, entropies in bits:
+**Where the score comes from.** This part uses [[Mutual Information]]. Treat the model's parameters $$\theta$$ as uncertain: after seeing the labelled data, they follow a distribution $$p(\theta \mid \mathcal{L})$$. A useful label is one that tells us a lot about $$\theta$$. The expected drop in uncertainty about $$\theta$$ when we observe the label $$y$$ of $$x$$ is the mutual information between $$y$$ and $$\theta$$:
 
-- $$A$$: (0.5, 0.5, 0.5). Mean 0.5, total entropy 1.000, each member 1.000, so BALD $$= 0$$. Every model agrees it is a coin flip: aleatoric noise.
-- $$B$$: (0.95, 0.05, 0.5). Mean again 0.5, total entropy 1.000. Member entropies 0.286, 0.286, 1.000, average 0.524, so BALD $$= 0.476$$. The models disagree strongly: a label would rule some of them out.
-- $$C$$: (0.9, 0.9, 0.9). Total and average entropy 0.469, BALD $$= 0$$.
+$$
+a_{\text{BALD}}(x) = I(y; \theta \mid x, \mathcal{L}) = H[\theta \mid \mathcal{L}] - \mathbb{E}_{y \sim p(y \mid x, \mathcal{L})}\, H[\theta \mid x, y, \mathcal{L}] .
+$$
 
-Entropy sampling scores $$A$$ and $$B$$ equally; BALD picks $$B$$ and ignores $$A$$, the ambiguous example that no number of labels would make certain.
+Entropies over millions of parameters cannot be computed. But mutual information is symmetric: what $$y$$ tells us about $$\theta$$ equals what $$\theta$$ tells us about $$y$$. So the same quantity can be computed from the labels, which have only $$C$$ values:
+
+$$
+\begin{aligned}
+I(y; \theta \mid x, \mathcal{L}) &= H[y \mid x, \mathcal{L}] - H[y \mid x, \theta, \mathcal{L}] \\
+&= H\big[\bar p(y \mid x)\big] - \mathbb{E}_{\theta \sim p(\theta \mid \mathcal{L})}\, H\big[p(y \mid x, \theta)\big] .
+\end{aligned}
+$$
+
+Here $$\bar p(y \mid x) = \mathbb{E}_{\theta}\, p(y \mid x, \theta)$$ is the averaged prediction, and the second line uses that, given $$\theta$$, the label depends only on $$x$$. Replacing the expectations by averages over $$M$$ models gives the score above. [[Calibration and Uncertainty]] uses the same split of total uncertainty into an aleatoric and an epistemic part.
 
 Figure 2 shows how these scores compare on a real problem: MNIST digits with a small convolutional network and MC-dropout, starting from 20 labelled images and acquiring 10 more per round.
 
@@ -169,13 +177,23 @@ Scores are computed one example at a time, but labels are bought in batches of h
 Representativeness matters too. An example in a dense region of the pool stands for many others; an isolated outlier stands for itself.
 
 ### Core-set selection
-Sener and Savarese (2018) cast batch selection as covering the pool. Embed every example with the current model's penultimate layer, $$z = g(x)$$, and choose a batch $$\mathcal{B}$$ so that every pool point is close to some labelled point:
+Sener and Savarese (2018) cast batch selection as covering the pool: choose the batch so that every pool point has a labelled point close to it. "Close" is measured between embeddings $$z = g(x)$$, taken from the current model's penultimate layer.
+
+**On a line.** The pool is $$\{1, 2, 10, 11, 20\}$$, the point $$\mathcal{L} = \{0\}$$ is already labelled, and we may label $$b = 3$$ more. Each time, pick the point that is farthest from everything labelled or chosen so far:
+
+1. The distances to the nearest chosen point are 1, 2, 10, 11, 20. Pick 20.
+2. For the points 1, 2, 10, 11 they are now 1, 2, 10, 9. Pick 10.
+3. For the points 1, 2, 11 they are now 1, 2, 1. Pick 2.
+
+The batch $$\{20, 10, 2\}$$ covers the line: no point is now more than 1 away from a chosen one. An uncertainty score that happened to peak around 10 and 11 would have spent two labels on one region.
+
+**In general** we look for
 
 $$
 \min_{\mathcal{B} : \lvert \mathcal{B} \rvert = b} \; \max_{x \in \mathcal{U} \cup \mathcal{L}} \; \min_{x' \in \mathcal{L} \cup \mathcal{B}} \lVert z(x) - z(x') \rVert .
 $$
 
-This is the $$k$$-center problem, NP-hard, but the greedy algorithm is a 2-approximation: repeat $$b$$ times, pick the pool point farthest from all labelled and already chosen points, and add it.
+Read it from right to left: take the distance from each point to its nearest labelled point, find the point where this is largest, and choose the batch that makes this largest distance as small as possible. This is the $$k$$-center problem. Finding the exact best batch is NP-hard, which means too slow for large pools, but the picking rule from the example never leaves a largest distance more than twice the best possible one.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/active-learning-core-set-cover.png" alt="Diagram: about twenty red dots scattered in the plane and four blue dots, each blue dot at the centre of a large black circle of the same radius delta s, drawn as an arrow. The four overlapping circles together contain every red dot." width="420" loading="lazy">
@@ -183,16 +201,23 @@ This is the $$k$$-center problem, NP-hard, but the greedy algorithm is a 2-appro
 <span class="nb-credit">Source: Sener &amp; Savarese (2018), <a href="https://arxiv.org/abs/1708.00489">Active Learning for Convolutional Neural Networks: A Core-Set Approach</a>, Fig. 1.</span></figcaption>
 </figure>
 
-A one-dimensional example: the pool is $$\{1, 2, 10, 11, 20\}$$ and $$\mathcal{L} = \{0\}$$, with $$b = 3$$. Distances to the nearest chosen point are 1, 2, 10, 11, 20, so pick 20. Now the distances are 1, 2, 10, 9: pick 10. Now 1, 2, 1: pick 2. The batch $$\{20, 10, 2\}$$ covers the line, while an uncertainty score that happened to peak around 10 and 11 would have spent two labels on one region. Core-set uses no uncertainty at all; it works best with good embeddings and moderate dimension, and the pairwise distances get expensive for very large pools.
+Core-set uses no uncertainty at all. It works best with good embeddings and moderate dimension, and the pairwise distances get expensive for very large pools.
 
 ### BADGE
-BADGE (Ash et al., 2020) combines both through the gradient of the last layer. For a linear head $$W$$ on features $$z$$ with cross-entropy loss, the gradient for label $$c$$ is
+Core-set ignores uncertainty, and uncertainty scores ignore diversity. BADGE (Ash et al., 2020) combines both by giving each example one vector: long when the model is uncertain, and pointing in different directions for different kinds of examples. The gradient of the last layer is such a vector.
 
-$$
-\nabla_W \ell(x, c) = \big(p(\cdot \mid x) - e_c\big)\, z^\top ,
-$$
+1. **Guess the label.** We do not know the true label yet, so use the model's own prediction $$\hat y = \arg\max_c p(c \mid x)$$.
+2. **Compute the gradient it would give.** For a linear head $$W$$ on features $$z$$ with cross-entropy loss, the gradient for a label $$c$$ is
 
-where $$e_c$$ is the one-hot vector for $$c$$ (the [[Softmax]] gradient). BADGE uses the model's own prediction $$\hat y = \arg\max_c p(c \mid x)$$ as a hypothetical label and represents each example by this gradient, flattened. Its norm is $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$: small for confident predictions (for $$x_1$$ above, $$\lVert p - e_{\hat y} \rVert = 0.12$$; for $$x_3$$, $$0.73$$). The batch is then chosen by k-means++ seeding ([[k-Means Clustering]]), which picks points with probability proportional to their squared distance from those already chosen. Large gradients (uncertain) and different directions (diverse) are both favoured, without a tuning knob between them.
+   $$
+   \nabla_W \ell(x, c) = \big(p(\cdot \mid x) - e_c\big)\, z^\top ,
+   $$
+
+   where $$e_c$$ is the one-hot vector for $$c$$ (the [[Softmax]] gradient). Use $$c = \hat y$$ and flatten the result into one long vector.
+3. **Look at its length.** It is $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$. For the confident $$x_1$$ above, $$p - e_{\hat y} = (-0.10, 0.05, 0.05)$$, with length $$0.12$$. For the uncertain $$x_3$$ it is $$(-0.6, 0.3, 0.3)$$, with length $$0.73$$.
+4. **Pick vectors that are far apart.** BADGE uses k-means++ seeding ([[k-Means Clustering]]): each new point is drawn with probability proportional to its squared distance from the nearest point already chosen.
+
+Long vectors (uncertain) and different directions (diverse) are both favoured, without a tuning knob between them.
 
 ### The cold start
 In round one there is no useful model to score with: a classifier trained on 20 random labels gives unreliable uncertainties, and uncertainty sampling can then fixate on one region. Common starts are a random seed set, or a diversity-only selection in a pretrained embedding space: cluster the pool with features from a [[Transfer Learning|pretrained]] or [[Self-Supervised Learning|self-supervised]] model and label the example nearest each cluster centre. With very small budgets, typical, representative examples help more than uncertain ones (Hacohen et al., 2022); uncertainty becomes useful only once the model is decent.

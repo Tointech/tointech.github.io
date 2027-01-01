@@ -15,13 +15,22 @@ aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
 
 [[Linear Regression]] picks a family of functions, $$f(x) = w^\top x$$, and estimates its parameters. A Bayesian version would put a prior on $$w$$, which induces a distribution over lines. A Gaussian process skips the parameters and puts a distribution directly on functions.
 
-How can a probability distribution live on functions, which have infinitely many values? Through the values at finitely many inputs. A **Gaussian process** (GP) is a collection of random variables $$f(x)$$, one for every input $$x$$, such that any finite set of them is jointly Gaussian:
+How can a probability distribution live on functions, which have infinitely many values? By describing only the values at a few inputs at a time.
+
+Start with two inputs, $$x = 0$$ and $$x = 1$$. Before seeing data we do not know $$f(0)$$ or $$f(1)$$, so treat them as two random numbers, each with mean 0 and variance 1. If we believe the function is smooth, the two numbers should be similar, so we give them a positive covariance, say 0.6. Together they follow a two-variable Gaussian. If we now learn that $$f(0)$$ is high, we expect $$f(1)$$ to be fairly high too.
+
+A Gaussian process does this for any number of inputs. Formally, a **Gaussian process** (GP) is a collection of random variables $$f(x)$$, one for every input $$x$$, such that any finite set of them is jointly Gaussian:
 
 $$
 \big(f(x_1), \dots, f(x_n)\big) \sim \mathcal{N}(\mathbf{m}, K), \qquad m_i = m(x_i), \qquad K_{ij} = k(x_i, x_j) .
 $$
 
-We write $$f \sim \mathcal{GP}(m, k)$$. The **mean function** $$m(x)$$ is the expected value at $$x$$, usually taken to be 0 after centring the targets. The **covariance function** or **kernel** $$k(x, x')$$ is the covariance between $$f(x)$$ and $$f(x')$$. Think of $$f$$ as a Gaussian vector with one coordinate per possible input: we never handle it whole, only the coordinates at the inputs we care about, and every computation is a computation with an ordinary multivariate Gaussian ([[Gaussian Distribution#The multivariate Gaussian|multivariate Gaussian]]).
+We write $$f \sim \mathcal{GP}(m, k)$$. Two functions define it:
+
+- The **mean function** $$m(x)$$ is the expected value at $$x$$, usually taken to be 0 after centring the targets.
+- The **covariance function** or **kernel** $$k(x, x')$$ is the covariance between $$f(x)$$ and $$f(x')$$. In the example above, $$k(0, 1) = 0.6$$.
+
+Think of $$f$$ as a Gaussian vector with one coordinate per possible input. We never handle it whole, only the coordinates at the inputs we care about, so every computation is a computation with an ordinary multivariate Gaussian ([[Gaussian Distribution#The multivariate Gaussian|multivariate Gaussian]]).
 
 ## Kernels as similarity
 
@@ -40,7 +49,23 @@ This is the same Gaussian kernel used by [[Support Vector Machines]], with $$\ga
 
 ## The prior over functions
 
-To see what a GP believes before any data, draw from it. Choose a grid of inputs $$x_1, \dots, x_m$$, build the $$m \times m$$ matrix $$K$$, factor $$K = L L^\top$$ with a Cholesky decomposition, draw $$z \sim \mathcal{N}(0, I)$$ and set $$f = L z$$ (adding a tiny "jitter" such as $$10^{-8} I$$ to $$K$$ first, for numerical stability). Joined up, the $$m$$ values look like a curve. Figure 1a shows five such draws with $$\ell = 1$$ and $$\sigma_f = 1$$: smooth curves that change direction roughly every couple of units and mostly stay within $$\pm 2$$. Every one of them is a function the model considers plausible before seeing data.
+To see what a GP believes before any data, draw random functions from it. A computer can easily draw independent Gaussian numbers, but the values of a smooth function must be correlated. So we draw independent numbers and mix them.
+
+For the two inputs 0 and 1 with $$\ell = 1$$ and $$\sigma_f = 1$$, the covariance is $$k(0, 1) = 0.607$$. Draw independent $$z_1, z_2 \sim \mathcal{N}(0, 1)$$ and set
+
+$$
+f(0) = z_1, \qquad f(1) = 0.607\, z_1 + 0.795\, z_2 .
+$$
+
+Both values have variance 1 (for the second, $$0.607^2 + 0.795^2 = 1$$), and because they share $$z_1$$ their covariance is 0.607, as required.
+
+For a whole curve, do the same on a grid of inputs:
+
+1. Choose a grid $$x_1, \dots, x_m$$ and build the $$m \times m$$ matrix $$K$$ of kernel values.
+2. Factor $$K = L L^\top$$ with a Cholesky decomposition, where $$L$$ is lower triangular. Its rows are the mixing weights; for the two inputs above they are $$(1, 0)$$ and $$(0.607, 0.795)$$. First add a tiny "jitter" such as $$10^{-8} I$$ to $$K$$, for numerical stability.
+3. Draw $$z \sim \mathcal{N}(0, I)$$ and set $$f = L z$$. The covariance of $$f$$ is then $$L L^\top = K$$.
+
+Joined up, the $$m$$ values look like a curve. Figure 1a shows five such draws with $$\ell = 1$$ and $$\sigma_f = 1$$: smooth curves that change direction roughly every couple of units and mostly stay within $$\pm 2$$. Every one of them is a function the model considers plausible before seeing data.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-processes-prior-posterior.png" alt="Three panels with x from −5 to 5. a: five smooth random curves, mostly inside a grey band from −2 to 2. b: two black data points at (0, 1) and (2, −1); a blue mean curve passes through both and returns to zero far away; a light-blue band pinches to zero width at the data and widens to ±2 far from them; an orange error bar at x = 1 spans about −1.19 to 1.19 around 0; three grey sample curves all pass through the two points. c: twelve noisy black points between x = −4.5 and 2, a dashed true curve and a blue mean curve that follows it closely where there are data; beyond x = 2 the mean drifts back to zero and the band widens, while the dashed curve dips to about −1.4." loading="lazy">
@@ -50,13 +75,21 @@ To see what a GP believes before any data, draw from it. Choose a grid of inputs
 
 ## The posterior after seeing data
 
-Now observe the function at training inputs $$X = (x_1, \dots, x_n)$$, first without noise, $$y_i = f(x_i)$$. To predict at test inputs $$X_*$$, write down the joint distribution of the training values and the test values. By the definition of a GP it is Gaussian:
+**One observation first.** Suppose we observe $$y_1 = f(x_1)$$, without noise, and want to predict $$f$$ at one test input $$x_*$$. The two values are jointly Gaussian, so the two-variable formula in [[Gaussian Distribution]] gives the mean and variance of $$f(x_*)$$ once $$y_1$$ is known:
+
+$$
+\mu(x_*) = \frac{k(x_1, x_*)}{k(x_1, x_1)}\, y_1, \qquad \sigma^2(x_*) = k(x_*, x_*) - \frac{k(x_1, x_*)^2}{k(x_1, x_1)} .
+$$
+
+The prediction is a fraction of the observed value, and the variance goes down by what the observation explains. With $$k(x_1, x_1) = k(x_*, x_*) = 1$$, $$k(x_1, x_*) = 0.607$$ and $$y_1 = 1$$, the prediction is 0.607 and the variance falls from 1 to $$1 - 0.607^2 = 0.632$$. If $$x_*$$ is far from $$x_1$$, the covariance is almost 0, and we are back to the prior.
+
+**Many observations.** The general case is the same calculation with matrices. Observe the function at training inputs $$X = (x_1, \dots, x_n)$$, still without noise, $$y_i = f(x_i)$$, and predict at test inputs $$X_*$$. Three blocks of kernel values are needed: $$K$$ between training inputs, $$K_*$$ between training and test inputs, and $$K_{**}$$ between test inputs. By the definition of a GP, the training values and the test values are jointly Gaussian:
 
 $$
 \begin{pmatrix} \mathbf{y} \\ \mathbf{f}_* \end{pmatrix} \sim \mathcal{N}\!\left( \mathbf{0},\ \begin{pmatrix} K & K_* \\ K_*^\top & K_{**} \end{pmatrix} \right), \qquad K = k(X, X),\quad K_* = k(X, X_*),\quad K_{**} = k(X_*, X_*) .
 $$
 
-Conditioning a joint Gaussian on some of its coordinates gives a Gaussian again, with the standard formulas (the matrix version of the two-variable formula in [[Gaussian Distribution]]):
+Conditioning a joint Gaussian on some of its coordinates gives a Gaussian again. The formulas are the matrix version of the two above, with $$K^{-1}$$ in the place of the division:
 
 $$
 \mathbf{f}_* \mid \mathbf{y} \sim \mathcal{N}(\boldsymbol\mu_*, \Sigma_*), \qquad \boldsymbol\mu_* = K_*^\top K^{-1} \mathbf{y}, \qquad \Sigma_* = K_{**} - K_*^\top K^{-1} K_* .
@@ -114,7 +147,21 @@ $$
 \log p(\mathbf{y} \mid X, \theta) = -\tfrac12\, \mathbf{y}^\top K_y^{-1} \mathbf{y} \;-\; \tfrac12 \log \det K_y \;-\; \tfrac{n}{2} \log 2\pi ,
 $$
 
-for hyperparameters $$\theta = (\ell, \sigma_f, \sigma_n)$$. The first term rewards fitting the data. The second penalizes complexity: a flexible model (short $$\ell$$, large $$\sigma_f$$) has a covariance with a large determinant, which means it spreads its probability over many possible datasets and so gives less to any particular one. Maximizing the sum is a built-in Occam's razor. This is **type-II maximum likelihood** (or empirical Bayes): maximum likelihood ([[Maximum Likelihood and MAP Estimation]]) applied to hyperparameters, after the function itself has been integrated out. In practice it is maximized with a gradient-based optimizer from several starting points, since it can have more than one local maximum.
+for hyperparameters $$\theta = (\ell, \sigma_f, \sigma_n)$$. The first term rewards fitting the data. The second penalizes a model that allows too much.
+
+To see the two terms compete, take a single observation $$y = 1$$. Then $$K_y$$ is just one number, the variance $$v$$ that the model gives to $$y$$:
+
+| Variance $$v$$ | First term, $$-\tfrac12 y^2 / v$$ | Second term, $$-\tfrac12 \log v$$ | Probability density of $$y = 1$$ |
+| --- | --- | --- | --- |
+| 0.1 | −5 | 1.15 | 0.009 |
+| 1 | −0.5 | 0 | 0.242 |
+| 100 | −0.005 | −2.30 | 0.040 |
+
+With $$v = 0.1$$ the model expects values near 0, and 1 is a surprise. With $$v = 100$$ almost any value is acceptable, so the model gives little probability to each one, including 1. The middle model does best.
+
+With many observations, the determinant of $$K_y$$ plays the role of $$v$$. A flexible model (short $$\ell$$, large $$\sigma_f$$) has a large determinant: it spreads its probability over many possible datasets and so gives less to any particular one. Maximizing the sum therefore prefers the simplest model that still explains the data, a principle known as Occam's razor.
+
+This method is called **type-II maximum likelihood** (or empirical Bayes): maximum likelihood ([[Maximum Likelihood and MAP Estimation]]) applied to hyperparameters, after the function itself has been integrated out. In practice it is maximized with a gradient-based optimizer from several starting points, since it can have more than one local maximum.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-processes-length-scale.png" alt="Three panels. a: the twelve noisy points with ℓ = 0.3; the orange mean curve passes near every point but sags back to zero between them, with a band that balloons in every gap; log ML = −9.7. b: the same points with ℓ = 3; the green mean is a slow wave that misses the bumps, with a fitted noise sd of 0.40 and log ML = −13.7. c: log marginal likelihood against ℓ on a log axis from 0.1 to 5, a single peak at ℓ = 0.88 (blue dot, about −5.9), with the orange dot at ℓ = 0.3 (−9.7) and the green dot at ℓ = 3 (−13.7)." loading="lazy">
@@ -144,7 +191,14 @@ $$
 \text{UCB}(x) = \mu(x) + \kappa\, \sigma(x), \qquad \text{EI}(x) = (\mu(x) - g^+)\, \Phi(z) + \sigma(x)\, \phi(z), \quad z = \frac{\mu(x) - g^+}{\sigma(x)} ,
 $$
 
-where $$\Phi$$ and $$\phi$$ are the standard normal CDF and density. Expected improvement (EI) is exactly the expected amount by which a new evaluation would beat $$g^+$$ under the GP's predictive distribution. A point is attractive if its mean is high (exploitation) or its uncertainty is large (exploration). Then evaluate, add the point, refit and repeat. Snoek, Larochelle and Adams (2012) needed far fewer trials than a grid search for two models, and beat a human expert on a convolutional network (15% against 18% test error on CIFAR-10); see [[Hyperparameter Tuning]] for when it pays off over simpler random search (expensive trials, a small search space).
+where $$\Phi$$ and $$\phi$$ are the standard normal CDF and density.
+
+- **UCB** (upper confidence bound) scores a point by an optimistic guess: its mean plus $$\kappa$$ standard deviations. Suppose the best accuracy so far is 0.90 and $$\kappa = 2$$. Setting A has mean 0.91 and standard deviation 0.01, so it scores 0.93. Setting B has mean 0.88 and standard deviation 0.04, so it scores 0.96. UCB tries B, although its mean is lower, because B could turn out much better.
+- **EI** (expected improvement) is exactly the expected amount by which a new evaluation would beat $$g^+$$ under the GP's predictive distribution. It gives 0.011 for A and 0.008 for B, so here it prefers A.
+
+With both, a point is attractive if its mean is high (exploitation) or its uncertainty is large (exploration). Then evaluate, add the point, refit and repeat.
+
+Snoek, Larochelle and Adams (2012) needed far fewer trials than a grid search for two models, and beat a human expert on a convolutional network (15% against 18% test error on CIFAR-10); see [[Hyperparameter Tuning]] for when it pays off over simpler random search (expensive trials, a small search space).
 
 **Uncertainty that knows where the data are.** A GP's variance is large far from the training data, exactly where a point-estimate model would extrapolate with unearned confidence. When the kernel and noise model are reasonable, its intervals are well calibrated ([[Calibration and Uncertainty]]); the noise $$\sigma_n^2$$ captures irreducible (aleatoric) noise and the posterior variance of $$f$$ captures what more data would remove (epistemic). [[Active Learning]] uses the latter directly: label next where the variance is largest. In geostatistics the same model, under the name **kriging**, has long been used to interpolate measurements between sampling sites, and GPs are common surrogates for slow physical simulations.
 

@@ -41,7 +41,7 @@ $$
 \hat\pi = 4\,\frac{k}{n} .
 $$
 
-One run with $$n = 1000$$ gave $$k = 783$$, so $$\hat\pi = 3.132$$, off by $$0.010$$. How far off should we expect to be? Each dart is a Bernoulli variable with variance $$p(1 - p) = 0.785 \cdot 0.215 = 0.169$$, so one dart's contribution $$4 \cdot [\text{inside}]$$ has standard deviation $$4\sqrt{0.169} = 1.64$$. Averaging $$n$$ darts divides that by $$\sqrt{n}$$:
+One run with $$n = 1000$$ gave $$k = 783$$, so $$\hat\pi = 3.132$$, off by $$0.010$$. How far off should we expect to be? Each dart is a Bernoulli variable with variance $$p(1 - p) = 0.785 \cdot 0.215 = 0.169$$, so one dart's contribution $$4 \cdot [\text{inside}]$$ (4 if the dart is inside, 0 if not) has standard deviation $$4\sqrt{0.169} = 1.64$$. Averaging $$n$$ darts divides that by $$\sqrt{n}$$:
 
 $$
 \text{standard error} = \frac{1.64}{\sqrt{1000}} \approx 0.052 .
@@ -128,13 +128,27 @@ The estimator needs samples from $$p$$. A computer gives you uniform numbers $$U
 
 ### Inverse-CDF sampling
 
-Let $$F(x) = P(X \le x)$$ be the cumulative distribution function of a continuous distribution, with inverse $$F^{-1}$$. Then $$X = F^{-1}(U)$$ has exactly that distribution:
+Suppose you want random waiting times from an exponential distribution, but the computer only gives uniform numbers between 0 and 1. The idea is to read a uniform number as a rank. $$u = 0.5$$ means "the value with half of the distribution below it", which is the median. $$u = 0.9$$ means "the value with 90% below it".
+
+The cumulative distribution function $$F(x) = P(X \le x)$$ turns a value into its rank, so its inverse $$F^{-1}$$ turns a rank into a value. For the exponential distribution with rate $$\lambda$$, $$F(x) = 1 - e^{-\lambda x}$$. Solving $$u = 1 - e^{-\lambda x}$$ gives
+
+$$
+x = -\ln(1 - u)/\lambda .
+$$
+
+With $$\lambda = 2$$:
+
+| Uniform draw $$u$$ | 0.1 | 0.5 | 0.9 |
+|---|---|---|---|
+| Sample $$x$$ | 0.053 | 0.347 | 1.151 |
+
+The same works for any continuous distribution: $$X = F^{-1}(U)$$ has exactly the distribution with CDF $$F$$. To check it, compute the probability that the sample is at most $$x$$:
 
 $$
 P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x) .
 $$
 
-The first step applies the increasing function $$F$$ to both sides; the second uses that $$P(U \le a) = a$$ for a uniform $$U$$. Example: the exponential distribution with rate $$\lambda$$ has $$F(x) = 1 - e^{-\lambda x}$$. Solving $$u = 1 - e^{-\lambda x}$$ gives $$x = -\ln(1 - u)/\lambda$$. With $$\lambda = 2$$ and $$u = 0.5$$: $$x = \ln 2 / 2 = 0.347$$, the median, as it should be.
+The first step applies the increasing function $$F$$ to both sides; the second uses that $$P(U \le a) = a$$ for a uniform $$U$$.
 
 ### Sampling the next token
 
@@ -150,9 +164,20 @@ $$
 x = \mu + \sigma \varepsilon .
 $$
 
-The noise $$\varepsilon$$ is drawn first, without knowing $$\mu$$ or $$\sigma$$. The two parameters only shift and stretch it. So you can ask how the sample would move if you nudged a parameter. This is the **reparameterization trick**.
+Scaling by $$\sigma$$ multiplies the variance by $$\sigma^2$$ and shifting by $$\mu$$ moves the mean, so $$x \sim \mathcal{N}(\mu, \sigma^2)$$.
 
-Scaling by $$\sigma$$ multiplies the variance by $$\sigma^2$$ and shifting by $$\mu$$ moves the mean, so $$x \sim \mathcal{N}(\mu, \sigma^2)$$. This innocent formula matters for learning. Suppose $$\mu$$ and $$\sigma$$ are outputs of a network and you want the gradient of $$\mathbb{E}_{x \sim \mathcal{N}(\mu, \sigma^2)}[f(x)]$$ with respect to them. Written as $$\mathbb{E}_{\varepsilon}[f(\mu + \sigma\varepsilon)]$$, the randomness no longer depends on the parameters, so the gradient moves inside the expectation:
+**Why this form matters for learning.** Suppose $$\mu$$ is the output of a network, and training should change $$\mu$$ so that the average of some function $$f(x)$$ gets smaller. You need the derivative of that average with respect to $$\mu$$. If a random generator just hands you the sample $$x = 3.5$$, nothing tells you how $$x$$ would have changed with a different $$\mu$$.
+
+Written as $$x = \mu + \sigma\varepsilon$$, it does. The noise $$\varepsilon$$ is drawn first, without knowing $$\mu$$ or $$\sigma$$, and the two parameters only shift and stretch it. If you raise $$\mu$$ by 0.1 and keep $$\varepsilon$$, the sample moves up by 0.1. This is the **reparameterization trick**.
+
+**An example.** Take $$f(x) = x^2$$, $$\mu = 3$$ and $$\sigma = 1$$. The true average is $$\mathbb{E}[x^2] = \mu^2 + \sigma^2$$, so its derivative with respect to $$\mu$$ is $$2\mu = 6$$. Now estimate it from samples. Each sample gives $$f'(x) = 2x$$:
+
+- $$\varepsilon = 0.5$$ gives $$x = 3.5$$ and the estimate 7;
+- $$\varepsilon = -0.5$$ gives $$x = 2.5$$ and the estimate 5.
+
+Their average is 6, the correct value.
+
+**In general**, the randomness no longer depends on the parameters, so the derivative moves inside the expectation:
 
 $$
 \frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],
@@ -162,17 +187,34 @@ which a single sample estimates without bias. This is how [[Autoencoders and VAE
 
 ## The score-function estimator
 
-When the samples are discrete (tokens, actions) there is no $$\mu + \sigma\varepsilon$$ to differentiate through. The general alternative differentiates the probability instead. For a distribution $$p_\theta$$ with parameters $$\theta$$:
+Sometimes the samples are discrete, like tokens or actions. You cannot nudge the word "cat" by 0.1, so there is no $$\mu + \sigma\varepsilon$$ to differentiate through. What a parameter does change is the *probability* of each choice, so we differentiate the probability instead.
+
+**An example.** A model answers "yes" with probability $$\theta$$ and "no" with probability $$1 - \theta$$. "Yes" earns a reward of 3 and "no" a reward of 1. The average reward is $$3\theta + 1 \cdot (1 - \theta) = 1 + 2\theta$$, so its derivative with respect to $$\theta$$ is 2. We want to find this 2 from samples alone.
+
+The estimate from one sample is the reward times the derivative of the log-probability of the sampled answer. At $$\theta = 0.5$$:
+
+| Sample | Reward | Derivative of its log-probability | Product |
+|---|---|---|---|
+| yes | 3 | $$1/\theta = 2$$ | 6 |
+| no | 1 | $$-1/(1 - \theta) = -2$$ | −2 |
+
+Each answer comes up half of the time, so the average is $$(6 - 2)/2 = 2$$, as it should be.
+
+**The general formula.** For a distribution $$p_\theta$$ with parameters $$\theta$$:
 
 $$
 \nabla_\theta\, \mathbb{E}_{x \sim p_\theta}[f(x)] = \sum_x f(x)\, \nabla_\theta p_\theta(x) = \sum_x f(x)\, p_\theta(x)\, \nabla_\theta \log p_\theta(x) = \mathbb{E}_{x \sim p_\theta}\big[f(x)\, \nabla_\theta \log p_\theta(x)\big] .
 $$
 
-The middle step uses $$\nabla p = p\, \nabla \log p$$. Now the gradient is again an expectation under $$p_\theta$$, so sampling estimates it. This is **REINFORCE**, the core of [[Policy Gradients]] and of RL fine-tuning of language models. It works for any $$f$$, even a non-differentiable reward, but its variance is high: $$f$$ multiplies the whole score. Subtracting a **baseline** $$b$$, using $$(f(x) - b)$$, keeps it unbiased (because $$\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0$$) and can cut the variance a lot.
+The middle step uses $$\nabla p = p\, \nabla \log p$$, the derivative of a logarithm. It matters because the result is again an expectation under $$p_\theta$$, so sampling estimates it. This is **REINFORCE**, the core of [[Policy Gradients]] and of RL fine-tuning of language models. The vector $$\nabla_\theta \log p_\theta(x)$$ is called the **score**.
+
+**The variance is high.** REINFORCE works for any $$f$$, even a non-differentiable reward, but single estimates can be far off: in the example they are 6 and −2, while the true value is 2. A common remedy is to subtract a **baseline** $$b$$ from the reward and use $$(f(x) - b)$$. With $$b = 2$$, the average reward in the example, the two products become $$(3 - 2) \cdot 2 = 2$$ and $$(1 - 2) \cdot (-2) = 2$$. Both are now exactly right. In real problems some noise remains, but a baseline can cut the variance a lot.
+
+Subtracting $$b$$ keeps the estimate unbiased, because the score is zero on average: $$\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0$$.
 
 ## Importance sampling
 
-Sometimes you cannot sample from $$p$$, or sampling from $$p$$ wastes effort because the interesting part of $$f$$ is rare. Sample from an easier **proposal** $$q$$ instead and reweight:
+Sometimes you cannot sample from $$p$$, or sampling from $$p$$ wastes effort because the interesting part of $$f$$ is rare. Sample from an easier distribution $$q$$ instead, called the **proposal**, and correct for it with weights. If $$q$$ produces a value five times as often as $$p$$ would, count each of those samples with weight $$1/5$$. In general the weight of a value is $$w(x) = p(x)/q(x)$$:
 
 $$
 \mathbb{E}_{p}[f(X)] = \sum_x p(x) f(x) = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_{q}\big[w(X) f(X)\big], \qquad w(x) = \frac{p(x)}{q(x)} .
@@ -194,7 +236,19 @@ With the same 10,000 samples, the relative standard error drops to about 2%. Tha
 
 ### When it goes wrong
 
-The variance of the importance-sampling estimator is governed by $$\mathbb{E}_q[w^2 f^2]$$. If $$q$$ is small where $$p\,\lvert f \rvert$$ is large, the rare samples that land there carry enormous weights, and the variance can be huge or even infinite. The estimate then looks stable for a long time and jumps when one heavy sample arrives. Rules of thumb: $$q$$ should have heavier tails than $$p$$, not lighter; the ideal $$q$$ is proportional to $$p\,\lvert f \rvert$$; and the **effective sample size** $$(\sum_i w_i)^2 / \sum_i w_i^2$$ tells you how many samples from $$p$$ your weighted set is worth. This number ignores $$f$$: it says how well $$q$$ stands in for $$p$$ as a whole. In the rare-event example it is only about 10 out of 10,000, yet the estimate of $$P(X > 4)$$ is good to 2%. To judge the estimate of one particular $$f$$, use $$w_i \lvert f(x_i) \rvert$$ in place of $$w_i$$, which gives about 1,800 there.
+Importance sampling fails when $$q$$ is small in a place where $$p\,\lvert f \rvert$$ is large. Samples rarely land there, but when one does, its weight $$p/q$$ is enormous. The estimate then looks stable for a long time and jumps when one heavy sample arrives. The variance, which is governed by $$\mathbb{E}_q[w^2 f^2]$$, can be huge or even infinite.
+
+Two rules of thumb for choosing $$q$$: it should have heavier tails than $$p$$, not lighter, and the ideal $$q$$ is proportional to $$p\,\lvert f \rvert$$.
+
+To check a set of samples, look at how unequal the weights are. The **effective sample size**
+
+$$
+\frac{(\sum_i w_i)^2}{\sum_i w_i^2}
+$$
+
+tells you how many samples from $$p$$ your weighted set is worth. With 100 equal weights it is 100. If one weight is far larger than all the others, it is close to 1.
+
+This number ignores $$f$$: it says how well $$q$$ stands in for $$p$$ as a whole. In the rare-event example it is only about 10 out of 10,000, yet the estimate of $$P(X > 4)$$ is good to 2%. To judge the estimate of one particular $$f$$, use $$w_i \lvert f(x_i) \rvert$$ in place of $$w_i$$, which gives about 1,800 there.
 
 If $$p$$ is known only up to a constant, $$p = \tilde p / Z$$, use **self-normalized** weights $$w_i / \sum_j w_j$$ computed from $$\tilde p$$; $$Z$$ cancels, at the cost of a small bias. Now $$q$$ has to cover all of $$p$$, not only the part where $$f$$ matters, because the average weight must estimate $$Z$$.
 
@@ -202,9 +256,15 @@ Importance weights are everywhere in RL: off-policy methods reweight data collec
 
 ## Markov chain Monte Carlo
 
-Some distributions are known only up to a normalizing constant, $$p(x) = \tilde p(x)/Z$$ with $$Z$$ intractable, typically a Bayesian posterior $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)$$ ([[Bayes' Theorem]]). You can evaluate $$\tilde p$$ but not sample from $$p$$ directly. **Markov chain Monte Carlo** builds a random walk whose long-run distribution is $$p$$.
+Some distributions are known only up to a normalizing constant: $$p(x) = \tilde p(x)/Z$$, where you can compute $$\tilde p(x)$$ but not $$Z$$. The typical case is a Bayesian posterior, $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)$$ ([[Bayes' Theorem]]). You cannot sample from such a $$p$$ directly, but you can still compare two points, because $$Z$$ cancels in the ratio $$p(x')/p(x) = \tilde p(x')/\tilde p(x)$$.
 
-The **Metropolis–Hastings** algorithm, from the current point $$x$$:
+**Markov chain Monte Carlo** uses these ratios to build a random walk that visits each region as often as $$p$$ says it should. The points it visits are the samples.
+
+**The simplest version.** From the current point, propose a random step that is equally likely in both directions. If the new point has a higher $$\tilde p$$, go there. If it is lower, go there only with probability equal to the ratio, and otherwise stay.
+
+Take two points with $$\tilde p(x) = 2$$ and $$\tilde p(x') = 1$$. Proposed moves from $$x$$ down to $$x'$$ are accepted half of the time, and proposed moves back up always. So the walk leaves $$x'$$ twice as easily as it leaves $$x$$. In the long run it spends twice as much time at $$x$$, which is what $$p$$ asks for.
+
+**The general version.** The **Metropolis–Hastings** algorithm also allows proposals $$q(x' \mid x)$$ that favour some directions, and corrects for that. From the current point $$x$$:
 
 1. Propose $$x' \sim q(x' \mid x)$$, e.g. $$x' = x + 0.5\,\varepsilon$$ with Gaussian $$\varepsilon$$.
 2. Compute the acceptance probability
@@ -215,9 +275,19 @@ The **Metropolis–Hastings** algorithm, from the current point $$x$$:
 
 3. With probability $$a$$ move to $$x'$$; otherwise stay at $$x$$ (and count $$x$$ again).
 
-$$Z$$ cancels in the ratio, so you never need to know it. For a symmetric proposal the $$q$$ terms cancel too: always accept moves uphill in $$\tilde p$$, and accept downhill moves with probability equal to the density ratio. The acceptance rule makes the chain satisfy **detailed balance**, $$p(x) T(x \to x') = p(x') T(x' \to x)$$, so the flow between any two points is equal in both directions and $$p$$ is left unchanged by a step.
+For a symmetric proposal the two $$q$$ terms cancel, and this is the simple version above.
 
-The price: successive samples are correlated, the chain needs a **burn-in** period to forget its start, and $$n$$ correlated samples are worth fewer independent ones, so the $$\sigma/\sqrt{n}$$ law holds only with a smaller effective $$n$$. Random-walk proposals scale badly with dimension; gradient-based samplers (Hamiltonian Monte Carlo, Langevin dynamics, which steps along $$\nabla \log \tilde p$$ plus noise) do much better, and Langevin-type sampling is the ancestor of the sampling loop in [[Diffusion Models]].
+**Why it works.** Let $$T(x \to x')$$ be the probability that the walk, standing at $$x$$, moves to $$x'$$. The acceptance rule makes the traffic between any two points equal in both directions, which is called **detailed balance**:
+
+$$
+p(x)\, T(x \to x') = p(x')\, T(x' \to x) .
+$$
+
+So if the walk's position already has distribution $$p$$, a step leaves that distribution unchanged.
+
+The price: successive samples are correlated, the chain needs a **burn-in** period to forget its start, and $$n$$ correlated samples are worth fewer independent ones, so the $$\sigma/\sqrt{n}$$ law holds only with a smaller effective $$n$$.
+
+Random-walk proposals scale badly with dimension; gradient-based samplers (Hamiltonian Monte Carlo, Langevin dynamics, which steps along $$\nabla \log \tilde p$$ plus noise) do much better, and Langevin-type sampling is the ancestor of the sampling loop in [[Diffusion Models]].
 
 Figure 2 measures the three main claims of this note: the $$1/\sqrt{n}$$ law, the variance reduction of importance sampling for the rare event, and the cost of correlated MCMC samples.
 

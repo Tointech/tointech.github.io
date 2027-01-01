@@ -125,13 +125,15 @@ The BYOL paper draws the two networks stage by stage (Figure 3).
 
 ### The EMA update and what it averages
 
-After each optimizer step on $$\theta$$, the teacher is updated with momentum $$m \in [0, 1)$$:
+The student changes at every step, and its output is noisy. If the teacher were an exact copy, the target would jump around just as much. So after each optimizer step on $$\theta$$ the teacher moves only a small part of the way towards the student. With momentum $$m \in [0, 1)$$:
 
 $$
 \xi_t = m\, \xi_{t-1} + (1 - m)\, \theta_t .
 $$
 
-Unroll the recursion one step at a time:
+Follow one weight with $$m = 0.9$$. The teacher has 0.50 and the student jumps to 1.00: the new teacher value is $$0.9 \cdot 0.50 + 0.1 \cdot 1.00 = 0.55$$. The student falls to 0.80: the teacher becomes $$0.9 \cdot 0.55 + 0.1 \cdot 0.80 = 0.575$$. The student moved by 0.20, the teacher by only 0.025.
+
+**Which students are in the average?** Replace $$\xi_{t-1}$$ by its own formula, and keep going:
 
 $$
 \xi_t = (1 - m)\, \theta_t + m \big[ (1 - m)\, \theta_{t-1} + m\, \xi_{t-2} \big]
@@ -141,19 +143,43 @@ $$
 = (1 - m) \big[ \theta_t + m\, \theta_{t-1} + m^2 \theta_{t-2} + \dots + m^{t-1} \theta_1 \big] + m^t \xi_0 .
 $$
 
-So the teacher is a weighted average of all past students with geometrically decaying weights $$(1 - m) m^k$$. The weights sum to 1 as $$t \to \infty$$ (geometric series: $$(1-m) \sum_k m^k = 1$$), and their mean age is $$\sum_k k (1-m) m^k = m / (1 - m) \approx 1/(1-m)$$ steps. BYOL starts at $$m = 0.996$$, a window of about 250 steps (a weight halves after $$\ln 0.5 / \ln 0.996 \approx 173$$ steps), and raises $$m$$ to 1 with a cosine schedule, so the teacher freezes at the end. Two things follow. The target moves slowly, so the student chases a stable goal rather than its own noisy output; and the teacher is an ensemble of recent students, which is why it usually performs better than the student (the same trick as weight averaging and as Mean Teacher in [[Semi-Supervised Learning]]).
+So the teacher is a weighted average of all past students. The student from $$k$$ steps ago has weight $$(1 - m) m^k$$: with $$m = 0.9$$ the weights are 0.1, 0.09, 0.081 and so on. They sum to 1 as $$t \to \infty$$ (geometric series: $$(1-m) \sum_k m^k = 1$$).
+
+**How far back does it look?** The mean age of the students in the average is $$\sum_k k (1-m) m^k = m / (1 - m) \approx 1/(1-m)$$ steps. BYOL starts at $$m = 0.996$$, a window of about 250 steps (a weight halves after $$\ln 0.5 / \ln 0.996 \approx 173$$ steps). It then raises $$m$$ to 1 with a cosine schedule, so the teacher freezes at the end.
+
+Two things follow:
+
+- The target moves slowly, so the student chases a stable goal rather than its own noisy output.
+- The teacher is an ensemble of recent students, which is why it usually performs better than the student. Weight averaging and Mean Teacher in [[Semi-Supervised Learning]] use the same idea.
 
 ### Why BYOL and SimSiam do not collapse
 
-The constant encoder still gives zero loss, so why does training not find it? The honest answer is that the protection is in the **dynamics**, not the objective, and the two ingredients are the predictor and the stop-gradient.
+The constant encoder still gives zero loss, so why does training not find it? The loss does not forbid it. What prevents it is the way the weights are updated, and two ingredients matter: the predictor and the stop-gradient.
 
-SimSiam (Chen and He, 2021) isolates them. It is BYOL with $$m = 0$$: the teacher is the student itself, but with stop-gradient on the target branch. It still learns good features. Remove the stop-gradient and it collapses immediately; remove the predictor and it collapses too. The authors offer an interpretation as alternating optimization. Consider the loss with an extra set of variables $$\eta_x$$, one target per image:
+**What the experiments show.** SimSiam (Chen and He, 2021) is BYOL with $$m = 0$$: the teacher is the student itself, but with stop-gradient on the target branch. That leaves only the two ingredients to test:
+
+- With both, it learns good features.
+- Without the stop-gradient, it collapses immediately.
+- Without the predictor, it collapses too.
+
+**One way to understand it.** The authors describe training as two alternating steps, much like [[k-Means Clustering]], which alternates between assigning points to centres and moving the centres. Give every image $$x$$ its own target vector $$\eta_x$$ and consider the loss
 
 $$
 \mathcal{L}(\theta, \eta) = \mathbb{E}_{x, a} \big\lVert F_\theta(a(x)) - \eta_x \big\rVert^2 .
 $$
 
-Minimizing over $$\eta$$ with $$\theta$$ fixed gives the average embedding over augmentations, $$\eta_x = \mathbb{E}_a [F_\theta(a(x))]$$. Minimizing over $$\theta$$ with $$\eta$$ fixed is a gradient step towards those targets. Stop-gradient is exactly what makes $$\eta$$ a fixed target in the second step: one sampled augmentation approximates the expectation in the first step, and the predictor learns to approximate the rest of it. This is like k-means or EM: each step moves to a better fit for the current targets rather than following the gradient of a loss that could be lowered by moving the targets together. The analysis of Tian et al. (2021) on linear networks shows the predictor's weights align with the correlation structure of the embeddings, which keeps useful directions alive. Neither argument proves collapse can never happen, and it does happen when the setup is off. Too much weight decay makes it unavoidable in the linear analysis; BYOL trained without the moving average collapses if the predictor learns too slowly; and SimSiam loses part of its dimensions when the network is too small for the dataset (Li et al. 2022). Monitor for it, as described at the end of this note.
+1. **Keep the network fixed and choose the targets.** The best target for an image is the average of its embeddings over all augmentations, $$\eta_x = \mathbb{E}_a [F_\theta(a(x))]$$. If three crops of one photo give 1.0, 1.2 and 1.7 in some coordinate, the target there is 1.3.
+2. **Keep the targets fixed and improve the network.** Take a gradient step that moves the embeddings towards those targets.
+
+In step 2 the targets must not move, and the stop-gradient does exactly that. Without it, the gradient could also lower the loss by moving all the targets together, which is the way to collapse. In step 1 SimSiam does not compute the full average. It uses the embedding of one random augmentation, and the predictor learns to make up for the difference.
+
+**What is known beyond this.** Tian et al. (2021) analysed linear networks and showed that the predictor's weights align with the correlation structure of the embeddings, which keeps useful directions alive. Neither argument proves that collapse can never happen, and it does happen when the setup is off:
+
+- In the linear analysis, too much weight decay makes it unavoidable.
+- BYOL trained without the moving average collapses if the predictor learns too slowly.
+- SimSiam loses part of its dimensions when the network is too small for the dataset (Li et al. 2022).
+
+So monitor for it, as described at the end of this note.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-simsiam.png" alt="SimSiam diagram. An image x gives two views x1 and x2. Each goes through an encoder f with shared weights. On the left a predictor h follows the encoder; arrows from the predictor and from the right encoder meet at the word similarity. A dashed arrow with a cross on the right branch is labelled stop-grad." width="440" loading="lazy">
@@ -196,17 +222,37 @@ The third mechanism attacks collapse head-on: if collapse means the embedding ha
 
 ### Barlow Twins
 
-Barlow Twins (Zbontar et al. 2021) standardizes each embedding dimension over the batch (zero mean, unit variance) and computes the $$d \times d$$ cross-correlation matrix between the two views. With $$z^A_{b,i}$$ the $$i$$-th dimension of view A of image $$b$$ in a batch of $$B$$:
+Take a batch of images, two views of each, and look at the embeddings one dimension at a time. Barlow Twins (Zbontar et al. 2021) asks two questions:
+
+- When dimension $$i$$ is high for view A of an image, is it also high for view B? It should be, because both views show the same image.
+- When dimension $$i$$ is high, is another dimension $$j$$ high too? It should not be, because then the two dimensions carry the same information.
+
+Both answers are correlations, numbers between −1 and 1. Put them in a table $$\mathcal{C}$$ with one row per dimension of view A and one column per dimension of view B. For an embedding with two dimensions, a good encoder and one whose two dimensions copy each other might give
 
 $$
-\mathcal{C}_{ij} = \frac{\sum_{b} z^A_{b,i}\, z^B_{b,j}}{\sqrt{\sum_{b} (z^A_{b,i})^2}\, \sqrt{\sum_{b} (z^B_{b,j})^2}} ,
+\mathcal{C}_{\text{good}} = \begin{pmatrix} 0.9 & 0.1 \\ 0.1 & 0.9 \end{pmatrix}, \qquad \mathcal{C}_{\text{copy}} = \begin{pmatrix} 0.9 & 0.9 \\ 0.9 & 0.9 \end{pmatrix} .
 $$
+
+The ideal is the identity matrix: 1 on the diagonal, 0 elsewhere. The loss measures how far $$\mathcal{C}$$ is from it:
 
 $$
 \mathcal{L}_{\text{BT}} = \sum_{i} (1 - \mathcal{C}_{ii})^2 + \lambda \sum_{i} \sum_{j \ne i} \mathcal{C}_{ij}^2 .
 $$
 
-The first term asks each dimension to be perfectly correlated across the two views (invariance). The second asks different dimensions to be uncorrelated (redundancy reduction), with a small weight $$\lambda = 5 \times 10^{-3}$$ in the paper because there are $$d(d-1)$$ off-diagonal terms. Driving $$\mathcal{C}$$ to the identity rules out both collapses: a constant dimension has zero variance, so after standardization it cannot correlate with anything and its diagonal term stays at 1; two dimensions that copy each other create an off-diagonal entry near 1. The name comes from the neuroscientist Horace Barlow's redundancy-reduction hypothesis for sensory coding.
+The first term asks each dimension to agree across the two views (invariance). The second asks different dimensions to be uncorrelated (redundancy reduction). In the example the first term is $$0.1^2 + 0.1^2 = 0.02$$ for both matrices, but the second sum is $$0.02$$ for the good encoder and $$1.62$$ for the copying one. The paper uses a small weight $$\lambda = 5 \times 10^{-3}$$, because with $$d$$ dimensions there are $$d(d-1)$$ off-diagonal terms.
+
+To compute the table, each dimension is first standardized over the batch (zero mean, unit variance). With $$z^A_{b,i}$$ the $$i$$-th dimension of view A of image $$b$$, in a batch of $$B$$ images, the entries of this $$d \times d$$ cross-correlation matrix are
+
+$$
+\mathcal{C}_{ij} = \frac{\sum_{b} z^A_{b,i}\, z^B_{b,j}}{\sqrt{\sum_{b} (z^A_{b,i})^2}\, \sqrt{\sum_{b} (z^B_{b,j})^2}} .
+$$
+
+Pushing $$\mathcal{C}$$ to the identity rules out both kinds of collapse:
+
+- A constant dimension has zero variance, so it cannot correlate with anything, and its diagonal term stays at 1.
+- Two dimensions that copy each other create an off-diagonal entry near 1.
+
+The name comes from the neuroscientist Horace Barlow's redundancy-reduction hypothesis for sensory coding.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-barlow-twins.png" alt="Diagram: an image X is distorted twice into YA and YB; each passes through a shared encoder and projector, f theta, giving embeddings ZA and ZB, with the encoder output marked as the representation used for transfer tasks. The embeddings give an empirical cross-correlation matrix C across the feature dimension, shown as a grey matrix with a dark diagonal, which the loss L_BT pulls toward a target identity matrix I." width="600" loading="lazy">
@@ -379,7 +425,13 @@ Both are visible in the **spectrum of the embedding covariance**. Collect embedd
 <figcaption>Figure 11. Covariance spectra of three synthetic 64-dimensional embeddings (4,000 samples each, built with numpy to show the three shapes). Healthy: variance spread over many directions with a gradual decay. Dimensional collapse: 8 directions carry all the variance and the rest sit at the noise floor. Complete collapse: every direction is at the noise floor, so the total variance is about 10⁵ times smaller than the healthy case.</figcaption>
 </figure>
 
-Two summaries are common. The **effective rank** turns the normalized singular values $$p_k = \sigma_k / \sum_j \sigma_j$$ into a number of used dimensions, $$\exp(-\sum_k p_k \log p_k)$$ (the exponential of their [[Entropy|entropy]]; RankMe, Garrido et al. 2023, showed it tracks downstream accuracy across hyperparameters without labels). For the spectra in Figure 11 it is about 32 for the healthy case and 8.6 for dimensional collapse. Effective rank ignores the scale, though: the completely collapsed embedding has a flat noise spectrum and an effective rank near 64, so always look at the total variance too. The cheaper monitor used in SimSiam is the standard deviation of each coordinate of the L2-normalized output. If unit vectors are spread evenly over the sphere, the $$d$$ squared coordinates sum to 1, so each has mean square $$1/d$$ and standard deviation about $$1/\sqrt{d}$$; a collapsed encoder gives standard deviation near 0. Log one of these during every SSL run; a loss curve alone will not tell you the encoder is collapsing.
+A whole spectrum is awkward to log at every step, so people use one number that summarizes it. Log one of these during every SSL run; a loss curve alone will not tell you the encoder is collapsing.
+
+**Effective rank** counts how many dimensions are in use. Divide the singular values by their sum, $$p_k = \sigma_k / \sum_j \sigma_j$$, so that they become shares that add up to 1, and compute $$\exp(-\sum_k p_k \log p_k)$$, the exponential of their [[Entropy|entropy]]. If four directions have equal shares of 0.25, the result is 4. If the shares are 0.5, 0.5, 0 and 0, it is 2. For the spectra in Figure 11 it is about 32 for the healthy case and 8.6 for dimensional collapse. RankMe (Garrido et al. 2023) showed that it tracks downstream accuracy across hyperparameters without labels.
+
+Effective rank ignores the scale, though. The completely collapsed embedding has a flat noise spectrum and an effective rank near 64, so always look at the total variance too.
+
+**The standard deviation of each coordinate** is cheaper, and SimSiam uses it. First normalize every output to length 1. If these unit vectors are spread evenly over the sphere, the $$d$$ squared coordinates of each vector sum to 1, so each has mean square $$1/d$$ and standard deviation about $$1/\sqrt{d}$$. A collapsed encoder gives a standard deviation near 0.
 
 ## Check yourself
 

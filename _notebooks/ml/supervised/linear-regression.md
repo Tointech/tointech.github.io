@@ -62,7 +62,13 @@ $$
 X^\top X \, \theta = X^\top y \quad\Longrightarrow\quad \hat\theta = (X^\top X)^{-1} X^\top y.
 $$
 
-**Why this is a minimum, and when it is unique.** The [[Hessian]] of $$J$$ is $$\frac{2}{n} X^\top X$$. For any direction $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, so the bowl never curves down: $$J$$ is [[Convexity|convex]] and every flat point is a global minimum. The minimum is unique exactly when $$Xv \ne 0$$ for every $$v \ne 0$$, that is, when the columns of $$X$$ are linearly independent ([[Span, Basis and Rank|full column rank]]). This fails if two features are copies of each other, or if there are fewer examples than parameters ($$n < d + 1$$). Then infinitely many $$\theta$$ fit equally well; the pseudo-inverse (via the [[Singular Value Decomposition|SVD]]) picks the one with the smallest norm, and [[Regularization]] picks a unique one too.
+**Why this is a minimum, and when it is unique.** The [[Hessian]] of $$J$$ is $$\frac{2}{n} X^\top X$$. For any direction $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, so the bowl never curves down: $$J$$ is [[Convexity|convex]] and every flat point is a global minimum.
+
+There can still be more than one minimum. Suppose you enter the same feature $$x$$ twice, so the model is $$\theta_0 + \theta_1 x + \theta_2 x$$. Only the sum $$\theta_1 + \theta_2$$ affects the predictions. If the best slope is 1.4, then $$(\theta_1, \theta_2) = (1.4, 0)$$, $$(0.7, 0.7)$$ and $$(5, -3.6)$$ all give exactly the same line, and the data cannot choose between them.
+
+In general, the minimum is unique exactly when $$Xv \ne 0$$ for every $$v \ne 0$$, which means that no change of $$\theta$$ leaves all predictions the same. This holds when the columns of $$X$$ are linearly independent ([[Span, Basis and Rank|full column rank]]). It fails if two features are copies of each other, or if there are fewer examples than parameters ($$n < d + 1$$).
+
+Infinitely many $$\theta$$ then fit equally well, and something else has to choose. The pseudo-inverse (via the [[Singular Value Decomposition|SVD]]) picks the one with the smallest norm, which is $$(0.7, 0.7)$$ in the example. [[Regularization]] picks a unique one too.
 
 ## The geometric view
 
@@ -164,7 +170,11 @@ Figure 3 runs the whole recipe on real measurements.
 
 Forming $$X^\top X$$ costs about $$n d^2$$ operations and solving the $$d \times d$$ system about $$d^3$$. That is instant for $$d$$ in the hundreds, but not for a million features or data that do not fit in memory. One step of [[Gradient Descent]] costs only about $$nd$$ (two matrix-vector products), and a [[Stochastic Gradient Descent|mini-batch]] step much less; since $$J$$ is convex, they reach the same minimum. How fast depends on how elongated the bowl is, which is set by the eigenvalues of $$X^\top X$$: correlated or unscaled features make it a narrow valley.
 
-The closed form has one numerical weakness: correlated features make $$X^\top X$$ nearly singular and $$\hat\theta$$ unstable. Forming $$X^\top X$$ makes this worse, because it squares the condition number of $$X$$ ([[Singular Value Decomposition]]). In code, use a least-squares solver that works on $$X$$ itself through QR or the SVD, never an explicit inverse. [[Regularization|Ridge]] regression adds $$\lambda \lVert \theta \rVert^2$$ to the sum of squares $$\lVert X\theta - y \rVert^2$$, which gives $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$ and makes the matrix safely invertible for any $$\lambda > 0$$.
+The closed form has one numerical weakness. When two features are almost copies of each other, $$X^\top X$$ is nearly singular: many different $$\theta$$ fit almost equally well, so a tiny change in the data, or a rounding error, can move $$\hat\theta$$ a long way.
+
+Forming $$X^\top X$$ makes this worse. The **condition number** of $$X$$ is its largest singular value divided by its smallest, and it measures how much small errors can be amplified ([[Singular Value Decomposition]]). Forming $$X^\top X$$ squares it: a condition number of $$10^6$$ becomes $$10^{12}$$, while a float64 number holds only about 16 digits. In code, use a least-squares solver that works on $$X$$ itself through QR or the SVD, never an explicit inverse.
+
+[[Regularization|Ridge]] regression removes the near-singularity itself. It adds $$\lambda \lVert \theta \rVert^2$$ to the sum of squares $$\lVert X\theta - y \rVert^2$$, which gives $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$ and makes the matrix safely invertible for any $$\lambda > 0$$.
 
 ## A building block for bigger models
 

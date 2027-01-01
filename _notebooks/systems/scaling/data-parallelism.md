@@ -16,7 +16,9 @@ Training a 7B model on $$2 \times 10^{12}$$ tokens takes about $$8.4 \times 10^{
 The easiest thing to divide is the data. A [[Stochastic Gradient Descent|Mini-batch]] gradient is an average over examples, and averages split cleanly. So: put a full copy of the model on each of $$p$$ GPUs, give each a different $$B/p$$ examples of the batch, let each compute a gradient on its own examples, average the $$p$$ gradients, and have every GPU apply the same update. That is **data parallelism**, and in PyTorch it is `DistributedDataParallel` (DDP).
 
 ### Why the averaged gradient is exactly the big-batch gradient
-Let the mini-batch loss be the mean of per-example losses $$\ell_i(\theta)$$ over a batch of size $$B$$:
+Take a batch of 4 examples whose gradients for some weight are 1, 3, 5 and 7. One GPU with the whole batch would average them: $$(1 + 3 + 5 + 7)/4 = 4$$. Two GPUs split the batch. The first averages 1 and 3 and gets 2; the second averages 5 and 7 and gets 6. The average of 2 and 6 is 4 again.
+
+This holds in general. Let the mini-batch loss be the mean of per-example losses $$\ell_i(\theta)$$ over a batch of size $$B$$:
 
 $$
 L(\theta) = \frac{1}{B} \sum_{i=1}^{B} \ell_i(\theta) .
@@ -44,7 +46,7 @@ So $$p$$ GPUs each doing a small batch, followed by an average, perform **one SG
 
 Two details break this equality if you are careless:
 
-- **Unequal shard sizes.** In language modelling the loss is often a mean over *tokens*, and with padding or packing the shards may contain different numbers of real tokens $$n_k$$. The mean of per-GPU means is then not the global token mean. The fix is to all-reduce the sums and the counts separately, or to multiply each $$L_k$$ by $$p \, n_k / \sum_j n_j$$ before the backward pass. (The factor $$p$$ is needed because DDP still divides the summed gradients by $$p$$.)
+- **Unequal shard sizes.** Suppose the first GPU above had only the example with gradient 1, and the second had 3, 5 and 7. Their means are 1 and 5, and the average of those is 3, not 4. In language modelling this happens easily: the loss is often a mean over *tokens*, and with padding or packing the shards may contain different numbers of real tokens $$n_k$$. The fix is to all-reduce the sums and the counts separately, or to multiply each $$L_k$$ by $$p \, n_k / \sum_j n_j$$ before the backward pass. (The factor $$p$$ is needed because DDP still divides the summed gradients by $$p$$.) In the example the factors are $$2 \cdot 1/4 = 0.5$$ and $$2 \cdot 3/4 = 1.5$$, and $$(0.5 \cdot 1 + 1.5 \cdot 5)/2 = 4$$.
 - **Per-batch statistics.** [[Initialization and Normalization|Batch Normalization]] computes statistics over each GPU's local batch, so DDP silently trains with smaller BN batches unless you synchronize them (`SyncBatchNorm`). Layer normalization, used by Transformers, has no such issue.
 
 ## One DDP training step
@@ -98,7 +100,7 @@ $$
 For $$N = 7 \times 10^9$$ that is 112 GB, more than an 80 GB GPU, before a single activation. Adding GPUs does not help: each of the 8 or 1,000 replicas still needs 112 GB. And it is wasteful. All $$p$$ GPUs hold identical copies of the optimizer state, and each GPU's copy of $$m$$ and $$v$$ for a given parameter is used for one small elementwise update per step.
 
 ## ZeRO
-The ZeRO idea (Zero Redundancy Optimizer) is to keep the data-parallel computation but store each piece of training state on only one GPU, fetching it when needed. It comes in three stages, each sharding one more kind of state across the $$p$$ GPUs.
+The ZeRO idea (Zero Redundancy Optimizer) is to keep the data-parallel computation but store each piece of training state on only one GPU, fetching it when needed. Of the 16 bytes per parameter, 12 are optimizer state (the fp32 master copy, $$m$$ and $$v$$), 2 are gradients and 2 are weights. ZeRO comes in three stages, and each stage divides one more of these three parts by $$p$$, the largest part first.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 300" width="640" role="img" aria-label="Data parallelism on four GPUs: each holds a full copy of weights, gradients and optimizer state; with ZeRO-3 each holds one quarter">

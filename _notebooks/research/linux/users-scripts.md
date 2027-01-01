@@ -126,11 +126,24 @@ umask          # typically 0022 or 0002
 umask 002      # set it for this shell (put it in ~/.bashrc to keep it)
 ```
 
-With umask 022, new files are 644 and directories 755: your group can read but not write. With 002, files are 664 and directories 775: your group can also write.
+The last three digits of the umask say which bits to take away from the owner, the group and the others. (The leading 0 is for the special bits of the next section.)
+
+With umask 022, a new file starts from 666. The owner's digit is 0, so the owner keeps 6 (read and write). The group's digit is 2, which takes away write and leaves 4 (read). The same happens for the others, so the file gets 644. In the same way, a directory goes from 777 to 755. Your group can read but not write.
+
+With umask 002, only the others lose the write bit. Files are 664 and directories 775, so your group can also write.
 
 ### A shared project directory for the lab
 
 Suppose the lab shares a preprocessed dataset and a results folder. The goal: everyone in `mil-lab` can read and add files, others cannot see them, and new files stay shared without anyone running `chmod` again.
+
+Two defaults stand in the way:
+
+1. A new file belongs to its creator's primary group. A file that Bob creates belongs to group `bob`, so nobody else in the lab can change it.
+2. With umask 022, the group may not write to new files at all.
+
+The **setgid bit** solves the first problem. On a directory, it makes new files and subdirectories inherit the directory's group instead of the creator's primary group. `ls -l` shows it as `s` in the group triple, as in `drwxrwsr-x` (octal 2775). A umask of 002 solves the second problem.
+
+One person sets up the directory:
 
 ```bash
 mkdir -p /data/projects/mil
@@ -139,7 +152,11 @@ chmod -R g+rwX,o-rwx /data/projects/mil     # group may read, write and enter; o
 find /data/projects/mil -type d -exec chmod g+s {} +   # setgid on every directory
 ```
 
-and every member puts `umask 002` in their `~/.bashrc`. The **setgid bit** on a directory (shown as `s` in the group triple, as in `drwxrwsr-x`, octal 2775) makes new files and subdirectories inherit the directory's group instead of the creator's primary group. Without it, a file Bob creates belongs to group `bob`, and nobody else can change it. For finer control, access control lists (`setfacl -m u:bob:rx file`, `getfacl file`) grant rights to individual users, where the file system supports them.
+The last line uses `find` to list every directory in the tree (`-type d`) and runs `chmod g+s` on all of them.
+
+Then every member puts `umask 002` in their `~/.bashrc`.
+
+For finer control, access control lists (`setfacl -m u:bob:rx file`, `getfacl file`) grant rights to individual users, where the file system supports them.
 
 `/tmp` shows one more bit: `ls -ld /tmp` prints `drwxrwxrwt`. Everyone may create files there, and the **sticky bit** (`t`) means only a file's owner may delete or rename it, so users cannot delete each other's temporary files.
 
@@ -225,7 +242,7 @@ set -euo pipefail
 - `-u`: using an unset variable is an error instead of an empty string. This catches typos like `$OTUDIR`.
 - `-o pipefail`: a pipeline fails if any stage fails, not only the last one ([[Processes and Resources]] explains exit codes).
 
-Two gotchas. `grep` exits with 1 when nothing matches, which under `-e` stops the script, and arithmetic like `((i++))` returns status 1 when the old value was 0, which stops it too:
+Two gotchas. `grep` exits with 1 when nothing matches, which under `-e` stops the script, and arithmetic like `((i++))`, which adds 1 to `i`, returns status 1 when the old value was 0, which stops it too:
 
 ```bash
 n=$(grep -c nan train.log || true)   # no match is fine here: || true turns the failure into success
@@ -265,7 +282,12 @@ Spaces inside `[ ]` are required: `[ -f "$f" ]`, not `[-f "$f"]`, because `[` is
 
 ## A script that launches a sweep
 
-Put the pieces together: train every combination of learning rate and seed, one run per GPU, a few GPUs at a time, each run with its own log, and a record of the exact code.
+Put the pieces together: train every combination of learning rate and seed, one run per GPU, a few GPUs at a time, each run with its own log, and a record of the exact code. The script below does this in four steps:
+
+1. It checks that the output directory does not exist yet, creates it, and saves the Git commit there.
+2. It makes sure that its training runs are stopped if the script itself is stopped early.
+3. It loops over all 3 × 3 = 9 pairs of learning rate and seed. Each run starts in the background, on the next GPU, with its own log file.
+4. After every `NGPU` runs, it waits until they have finished before it starts the next group.
 
 ```bash
 #!/usr/bin/env bash
@@ -303,11 +325,12 @@ echo "all $i runs ended; check the logs for failures"
 
 Run it inside tmux, so it survives logout ([[tmux and Long-Running Jobs]]): `NGPU=4 ./sweep.sh runs/2026-12-06_lr`. How it works:
 
+- The line with `[ ! -e "$OUT" ]` tests that `$OUT` does not exist. If it does exist, the part in braces runs instead: it prints a message to stderr (`>&2`) and stops the script with status 1.
 - `LRS=(...)` is a bash array, and `"${LRS[@]}"` expands to its elements, each as one word.
 - `gpu=$(( i % NGPU ))` is shell arithmetic: runs 0, 1, 2, 3 go to GPUs 0, 1, 2, 3, then run 4 to GPU 0 again.
 - The trailing `&` starts each run in the background; `wait` pauses until all background runs have finished. So the script starts four runs, waits for all four, then starts the next four. If runs differ in length, `wait -n` (wait for any one to finish) keeps the GPUs busier, at the cost of slightly more bookkeeping.
 - `wait` without arguments always returns 0, so `set -e` does not notice a run that crashed, and the last line is printed even if all nine failed. Look for runs that never reached the last epoch with `grep -L`, as in [[Pipes and Text Processing]].
-- `trap '...' EXIT` runs a command when the script ends: normally, after an error, or by Ctrl-C or `kill` (only `kill -9` skips it). It matters here because a script starts its `&` commands with Ctrl-C (SIGINT) ignored: without this line, Ctrl-C would stop the script and leave four runs training on the GPUs.
+- `trap '...' EXIT` runs a command when the script ends: normally, after an error, or by Ctrl-C or `kill` (only `kill -9` skips it). Here the command is `kill $(jobs -p)`, where `jobs -p` prints the PIDs of the background runs. It matters because a script starts its `&` commands with Ctrl-C (SIGINT) ignored: without this line, Ctrl-C would stop the script and leave four runs training on the GPUs.
 - `\` at the end of a line continues the command on the next line; nothing may follow it, not even a space.
 - The Git hash and the uncommitted diff make every result traceable to its code, which is what [[Experiments and Statistics]] asks of every number you report. The diff leaves out new files that Git has never seen, so run `git add -N` on them first ([[Git on the Command Line]]).
 

@@ -30,7 +30,17 @@ $$
 \frac{1}{n} \sum_{i=1}^n (u^\top x_i)^2 = \frac{1}{n} \sum_{i=1}^n u^\top x_i\, x_i^\top u = u^\top S\, u .
 $$
 
-So $$u^\top S u$$ is "how spread out the data are along direction $$u$$". PCA asks which $$u$$ makes it largest.
+So $$u^\top S u$$ is "how spread out the data are along direction $$u$$".
+
+Here is an example with two features, whose variances are 4 and 1 and whose covariance is 1.6. Then $$u^\top S u = 4u_1^2 + 2 \times 1.6\, u_1 u_2 + u_2^2$$, where $$u_1, u_2$$ are the two entries of $$u$$. Try three directions:
+
+| Direction $$u$$ | Variance along it, $$u^\top S u$$ |
+| --- | --- |
+| $$(1, 0)$$, the first feature alone | 4 |
+| $$(0, 1)$$, the second feature alone | 1 |
+| $$(1, 1)/\sqrt2$$, the diagonal | $$(4 + 3.2 + 1)/2 = 4.1$$ |
+
+The diagonal beats both features, and some direction between it and the first axis may be better still. PCA asks which $$u$$ makes $$u^\top S u$$ largest.
 
 ## Maximizing the variance
 
@@ -125,7 +135,11 @@ This is an eigendecomposition of $$S$$. So:
 - the variances are $$\lambda_j = \sigma_j^2 / n$$;
 - the coordinates of the data in the new basis, the **scores**, are $$Z = X V = U \Sigma$$; keeping $$k$$ columns gives the compressed data.
 
-Working with $$X$$ directly is more accurate: forming $$X^\top X$$ squares the condition number, so small eigenvalues can be lost to [[Floating-Point Numbers|rounding]]. Speed can point the other way: with far more samples than features, computing the small $$d \times d$$ matrix $$S$$ and its eigenvectors is faster, and scikit-learn's PCA does that by default when there are fewer than 1000 features and more than 10 times as many samples. A full SVD of an $$n \times d$$ matrix costs $$O(n d \min(n, d))$$; when only the top $$k$$ components are needed, iterative or randomized methods find them much faster. The truncated SVD is also the best rank-$$k$$ approximation of $$X$$ (the Eckart–Young theorem), which is the matrix form of "minimum reconstruction error".
+**Accuracy.** Working with $$X$$ directly is more accurate. Forming $$X^\top X$$ squares the singular values: if they range from 1 down to $$10^{-9}$$, their squares range from 1 down to $$10^{-18}$$. A float64 number holds only about 16 digits, so the smallest direction is lost to [[Floating-Point Numbers|rounding]]. (In other words, the condition number, the ratio of largest to smallest, is squared.)
+
+**Speed.** This can point the other way. With far more samples than features, computing the small $$d \times d$$ matrix $$S$$ and its eigenvectors is faster, and scikit-learn's PCA does that by default when there are fewer than 1000 features and more than 10 times as many samples. A full SVD of an $$n \times d$$ matrix costs $$O(n d \min(n, d))$$; when only the top $$k$$ components are needed, iterative or randomized methods find them much faster.
+
+**Best approximation.** The truncated SVD, which keeps only the top $$k$$ singular values, is also the best rank-$$k$$ approximation of $$X$$ (the Eckart–Young theorem). This is the matrix form of "minimum reconstruction error".
 
 ## How many components, and on what scale
 
@@ -171,7 +185,7 @@ $$\det(S - \lambda I) = (2 - \lambda)^2 - 1 = 0$$ gives $$\lambda_1 = 3$$ and $$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does the direction that keeps the most variance also give the smallest reconstruction error?</summary>
 
-The residual of a projection is perpendicular to the kept direction, so by Pythagoras each $$\lVert x_i \rVert^2$$ splits into kept and lost parts. The total $$\frac1n\sum_i \lVert x_i \rVert^2$$ is fixed by the data, so the mean error is that total minus $$u^\top S u$$: maximizing one minimizes the other (see [Second view](#minimizing-the-reconstruction-error)).
+The residual of a projection is perpendicular to the kept direction, so by Pythagoras each $$\lVert x_i \rVert^2$$ splits into kept and lost parts. The total $$\frac1n\sum_i \lVert x_i \rVert^2$$ is fixed by the data, so the mean error is that total minus $$u^\top S u$$: maximizing one minimizes the other (see [Minimizing the reconstruction error](#minimizing-the-reconstruction-error)).
 
 </details>
 

@@ -102,24 +102,26 @@ Stacking layers widens what each node sees. After one layer $$h_i$$ depends on i
 
 ## Graph Convolutional Networks
 
-The **graph convolutional network** (GCN) of Kipf and Welling (2017) is the simplest widely used choice of $$\phi$$ and $$\psi$$. In matrix form one layer is
-
-$$
-H^{(l+1)} = \sigma\big(\hat A \, H^{(l)} \, W^{(l)}\big), \qquad \hat A = \tilde D^{-1/2} \tilde A \tilde D^{-1/2}, \qquad \tilde A = A + I ,
-$$
-
-where $$H^{(0)} = X$$, $$W^{(l)}$$ is a learned weight matrix, $$\sigma$$ is a nonlinearity such as ReLU, and $$\tilde D$$ is the diagonal matrix of the degrees of $$\tilde A$$, $$\tilde d_i = d_i + 1$$. Written for one node:
+The **graph convolutional network** (GCN) of Kipf and Welling (2017) is the simplest widely used choice of $$\phi$$ and $$\psi$$. Each node adds up its own vector and its neighbours' vectors, each scaled by a number, then multiplies the sum by a learned weight matrix and applies a nonlinearity $$\sigma$$ such as ReLU:
 
 $$
 h_i' = \sigma\Big( \sum_{j \in N(i) \cup \{i\}} \frac{1}{\sqrt{\tilde d_i \, \tilde d_j}} \; W^\top h_j \Big) .
 $$
 
-Each piece has a reason.
+Here $$\tilde d_i = d_i + 1$$ counts the neighbours of $$i$$ plus the node itself. Each piece has a reason.
 
-- **$$H W$$** is an ordinary linear layer applied to every node with the same weights.
-- **Multiplying by $$\hat A$$** mixes each node's row with its neighbours' rows: the aggregation step, done for all nodes at once as one sparse matrix product.
-- **The self-loop $$A + I$$** keeps a node's own features in its update. Without it, $$h_i'$$ would depend only on the neighbours.
-- **The normalization** stops the scale from depending on degree. With plain $$\tilde A$$ a node with 500 neighbours would sum 500 vectors and one with 2 would sum 2; stacked layers would then blow up the high-degree nodes. Dividing by $$\sqrt{\tilde d_i \tilde d_j}$$ also makes a message from a hub (a node with many links) count for less, since the hub is linked to everyone.
+- **The weight matrix $$W$$** is an ordinary linear layer, the same for every node.
+- **The node itself is in the sum** (a *self-loop*). Without it, $$h_i'$$ would depend only on the neighbours.
+- **The scaling** stops the size of the sum from depending on the degree. Without it, a node with 500 neighbours would sum about 500 vectors and a node with 2 would sum about 2. Stacked layers would then blow up the high-degree nodes.
+- **The scaling also uses the sender's degree $$\tilde d_j$$**, so a message from a hub (a node with many links) counts for less. To a node with $$\tilde d_i = 2$$, a neighbour with $$\tilde d_j = 2$$ sends with weight $$1/\sqrt{4} = 0.5$$, and a hub with $$\tilde d_j = 500$$ with weight $$1/\sqrt{1000} \approx 0.03$$. The hub is linked to everyone, so a link to it says little.
+
+**In matrix form**, one layer updates all nodes at once:
+
+$$
+H^{(l+1)} = \sigma\big(\hat A \, H^{(l)} \, W^{(l)}\big), \qquad \hat A = \tilde D^{-1/2} \tilde A \tilde D^{-1/2}, \qquad \tilde A = A + I ,
+$$
+
+where $$H^{(0)} = X$$ and $$W^{(l)}$$ is the weight matrix of layer $$l$$. Adding $$I$$ to $$A$$ puts in the self-loops. $$\tilde D$$ is the diagonal matrix of the degrees $$\tilde d_i$$, and multiplying by $$\tilde D^{-1/2}$$ on both sides divides entry $$(i, j)$$ by $$\sqrt{\tilde d_i \tilde d_j}$$. Multiplying by $$\hat A$$ then mixes each node's row with its neighbours' rows, as one sparse matrix product.
 
 The alternative **random-walk normalization** $$\tilde D^{-1} \tilde A$$ divides each row by its degree, so every node takes the plain mean of itself and its neighbours. The symmetric form keeps $$\hat A$$ symmetric, with eigenvalues in $$(-1, 1]$$ ([[Eigenvalues and Eigenvectors]]); its rows do not sum to 1 exactly.
 
@@ -167,15 +169,34 @@ Because what is learned is a function of features and neighbourhoods, not one ve
 
 ## Graph attention networks
 
-In GCN the weight of a neighbour is fixed by the degrees. The **graph attention network** (GAT, Veličković et al., 2018) learns it from the features instead, with the mechanism of [[Attention]]:
+In GCN the weight of a neighbour is fixed by the degrees. The **graph attention network** (GAT, Veličković et al., 2018) learns it from the features instead, with the mechanism of [[Attention]]. A neighbour that is irrelevant to node $$i$$ (a noisy link) can then be given a small weight, which a GCN cannot do. One layer has three steps.
+
+First, every edge gets a score, computed from the vectors at its two ends with a learned vector $$a$$:
 
 $$
-e_{ij} = \mathrm{LeakyReLU}\big(a^\top [\, W h_i \Vert W h_j \,]\big), \qquad \alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in N(i) \cup \{i\}} \exp(e_{ik})}, \qquad h_i' = \sigma\Big(\sum_{j \in N(i) \cup \{i\}} \alpha_{ij} W h_j\Big) .
+e_{ij} = \mathrm{LeakyReLU}\big(a^\top [\, W h_i \Vert W h_j \,]\big) .
 $$
 
-A score is computed for every edge, a [[Softmax]] over each node's neighbourhood turns the scores into weights that sum to 1, and the update is the weighted average of the transformed neighbours. The structure is that of attention with the scores restricted to edges: node $$i$$ attends only to its neighbours. As in a Transformer, several heads run in parallel and their outputs are concatenated. A neighbour that is irrelevant to node $$i$$ (a noisy link) can be given a small weight, which a GCN cannot do.
+Here $$\Vert$$ joins two vectors into one, as in GraphSAGE. Second, a [[Softmax]] over each node's neighbourhood turns the scores into weights that sum to 1:
 
-**GATv2.** This attention is weaker than it looks. Split $$a = [a_1 \Vert a_2]$$: the score is $$\mathrm{LeakyReLU}(a_1^\top W h_i + a_2^\top W h_j)$$, and since LeakyReLU is increasing, the order in which node $$i$$ ranks its neighbours depends only on $$a_2^\top W h_j$$. If one node prefers neighbour 3 to neighbour 4, every node linked to both does too. GATv2 (Brody, Alon and Yahav, 2021) applies $$a$$ after the nonlinearity, $$e_{ij} = a^\top \mathrm{LeakyReLU}\big(W [\, h_i \Vert h_j \,]\big)$$, so the ranking can depend on $$i$$. It costs about the same and did better than GAT across the paper's benchmarks, so it is the better default.
+$$
+\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in N(i) \cup \{i\}} \exp(e_{ik})} .
+$$
+
+Third, the node takes the weighted average of the transformed neighbours:
+
+$$
+h_i' = \sigma\Big(\sum_{j \in N(i) \cup \{i\}} \alpha_{ij} W h_j\Big) .
+$$
+
+This is attention with the scores restricted to edges: node $$i$$ attends only to its neighbours. As in a Transformer, several heads run in parallel and their outputs are concatenated.
+
+**GATv2.** This attention is weaker than it looks: every node ranks its neighbours in the same order. To see why, split $$a = [a_1 \Vert a_2]$$, so that the score is $$\mathrm{LeakyReLU}(a_1^\top W h_i + a_2^\top W h_j)$$. The first term belongs to node $$i$$, the second to the neighbour $$j$$. Say neighbour 3 contributes 1 and neighbour 4 contributes 0.5:
+
+- A node whose own term is 2 compares $$2 + 1$$ with $$2 + 0.5$$, and prefers neighbour 3.
+- A node whose own term is −1 compares $$-1 + 1$$ with $$-1 + 0.5$$, and also prefers neighbour 3.
+
+The node's own term shifts all its scores by the same amount, and LeakyReLU is increasing, so the order never changes. GATv2 (Brody, Alon and Yahav, 2021) applies $$a$$ after the nonlinearity, $$e_{ij} = a^\top \mathrm{LeakyReLU}\big(W [\, h_i \Vert h_j \,]\big)$$, so the ranking can depend on $$i$$. It costs about the same and did better than GAT across the paper's benchmarks, so it is the better default.
 
 **Which aggregator?** The choice limits what a GNN can tell apart. A mean cannot distinguish a node with one neighbour of type $$x$$ from a node with three neighbours of type $$x$$; a max cannot either. A sum can. Xu et al. (2019) showed that message-passing GNNs can distinguish at most the graphs that the classical Weisfeiler–Lehman isomorphism test distinguishes, and that a sum followed by an MLP, $$h_i' = \mathrm{MLP}\big((1 + \epsilon) h_i + \sum_{j \in N(i)} h_j\big)$$ (the **GIN** layer), reaches that bound. Mean aggregation is still the right choice when the *proportion* of neighbour types matters more than their count.
 
@@ -191,7 +212,20 @@ A mini-batch of small graphs is one large disconnected graph (a block-diagonal $
 
 ## Depth and over-smoothing
 
-A CNN works best with dozens of layers; a typical GNN uses two to four. The reason is visible in the GCN formula. Each layer replaces a node's vector by a weighted average over its neighbourhood, and repeated averaging erases differences. Ignore the weights and nonlinearities and $$L$$ layers compute $$\hat A^L X$$. For a connected graph the largest eigenvalue of $$\hat A$$ is 1, with an eigenvector proportional to $$(\sqrt{\tilde d_1}, \dots, \sqrt{\tilde d_n})$$, and every other eigenvalue has modulus below 1. So as $$L$$ grows, $$\hat A^L$$ tends to the projection onto that one eigenvector: every node's vector becomes the same vector scaled by $$\sqrt{\tilde d_i}$$, and the nodes can no longer be told apart. This is **over-smoothing** (Li, Han and Wu, 2018).
+A CNN works best with dozens of layers; a typical GNN uses two to four. The reason is that each layer averages a node with its neighbours, and repeated averaging erases differences.
+
+Try it on the graph of Figure 1, with the plain mean and one number per node. Start from the first feature, $$(1, 0, 1, 2)$$ for nodes 1 to 4:
+
+| Step | Node 1 | Node 2 | Node 3 | Node 4 |
+|---|---|---|---|---|
+| 0 | 1 | 0 | 1 | 2 |
+| 1 | 0.5 | 1 | 0.5 | 1 |
+| 2 | 0.75 | 0.75 | 0.75 | 1 |
+| 3 | 0.75 | 0.81 | 0.75 | 0.88 |
+
+The gap between the largest and the smallest value goes from 2 to 0.5, 0.25 and about 0.13. After a few more steps all four nodes hold nearly the same number. This is **over-smoothing** (Li, Han and Wu, 2018).
+
+**For the GCN.** Ignore the weights and nonlinearities, and $$L$$ layers compute $$\hat A^L X$$. What happens for large $$L$$ depends on the eigenvalues of $$\hat A$$ ([[Eigenvalues and Eigenvectors]]). For a connected graph the largest is 1, with an eigenvector proportional to $$(\sqrt{\tilde d_1}, \dots, \sqrt{\tilde d_n})$$, and every other eigenvalue has modulus below 1. Each multiplication by $$\hat A$$ shrinks all the other directions, so as $$L$$ grows, $$\hat A^L$$ tends to the projection onto that one eigenvector. Every node's vector becomes the same vector scaled by $$\sqrt{\tilde d_i}$$, and the nodes can no longer be told apart.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/graph-neural-networks-karate.png" alt="Three panels. a: the karate club network, 34 nodes and 78 edges, coloured blue or orange by faction, with the two leaders ringed; the blue and orange nodes form two loosely connected groups. b: a scatter plot of the two outputs of an untrained three-layer GCN, with orange nodes along a line in the upper left and blue nodes in the lower right; a text box gives 97% linear separation for this seed, 91% median over 200 seeds and 59% for random points. c: mean cosine similarity between members against the number of propagation steps k on a log scale from 1 to 128; the same-club curve rises from 0.23 and the different-club curve from 0.05, the shaded gap between them is largest at k = 3 and both reach 1 by about k = 30." loading="lazy">

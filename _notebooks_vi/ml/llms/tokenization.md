@@ -65,7 +65,14 @@ Trên corpus này, các phép gộp tình cờ tìm ra một gốc từ, "low", 
 ### WordPiece và Unigram {#wordpiece-and-unigram}
 BPE là phương pháp từ con phổ biến nhất, nhưng không phải duy nhất.
 
-**WordPiece** (BERT) cũng gộp các cặp, nhưng chấm điểm một cặp bằng số lần xuất hiện của nó chia cho số lần xuất hiện của hai thành phần. Trên corpus đồ chơi, (e, s) được $$9 / (17 \cdot 9) \approx 0.06$$ điểm, vì e có mặt khắp nơi, còn (i, d) được $$3 / (3 \cdot 3) \approx 0.33$$: hiếm hơn, nhưng hai thành phần không bao giờ tách rời nhau. WordPiece hỏi "hai mảnh này có thuộc về nhau không?", còn BPE hỏi "cặp này có thường gặp không?". Khi mã hóa một từ, nó lấy mảnh dài nhất có trong từ vựng khớp với phần đầu, rồi tiếp tục từ đó.
+**WordPiece** (BERT) cũng gộp các cặp, nhưng không chỉ đơn giản lấy cặp thường gặp nhất. Một cặp có thể thường gặp chỉ vì hai thành phần của nó có mặt khắp nơi. Vì vậy WordPiece chia số lần xuất hiện của cặp cho số lần xuất hiện của từng thành phần. Trên corpus đồ chơi:
+
+| cặp | số lần của cặp | số lần của hai thành phần | điểm |
+|---|---|---|---|
+| e + s | 9 | e: 17, s: 9 | $$9 / (17 \cdot 9) \approx 0.06$$ |
+| i + d | 3 | i: 3, d: 3 | $$3 / (3 \cdot 3) \approx 0.33$$ |
+
+BPE gộp e + s trước, vì cặp này xuất hiện nhiều hơn. WordPiece lại chọn i + d: cặp này hiếm hơn, nhưng ở đây i và d không bao giờ tách rời nhau, còn e thì xuất hiện ở nhiều chỗ khác nữa. Khi mã hóa một từ, WordPiece lấy mảnh dài nhất có trong từ vựng khớp với phần đầu, rồi tiếp tục từ đó.
 
 **Unigram** (T5, qua thư viện SentencePiece) đi theo hướng ngược lại. Nó bắt đầu với quá nhiều mảnh ứng viên, gán cho mỗi mảnh một xác suất, rồi lặp lại việc xóa những mảnh mà khi mất đi thì likelihood của corpus giảm ít nhất. Khi mã hóa, nó chọn cách tách từ có xác suất cao nhất, tức là cân nhắc cả cách tách thay vì chạy lại các phép gộp tham lam. Trong một so sánh huấn luyện các mô hình giống hệt nhau ở mọi điểm khác, Unigram ngang hoặc hơn BPE, và các mảnh của nó bám sát cấu tạo từ hơn (Bostrom và Durrett, 2020).
 

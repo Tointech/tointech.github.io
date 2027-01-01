@@ -56,7 +56,11 @@ $$
 
 ## Phép phân tích {#the-decomposition}
 
-Ba bước trong hình động chính là ba ma trận. Xếp các hướng đầu vào thành các cột của $$V$$, các hướng đầu ra thành các cột của $$U$$, và các hệ số kéo giãn lên đường chéo của $$\Sigma$$. Các hệ thức $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$ trở thành $$AV = U\Sigma$$, và vì các cột của $$V$$ trực chuẩn nên $$V^{-1} = V^\top$$:
+Ba bước trong hình động chính là ba ma trận. Xếp các hướng đầu vào $$\mathbf{v}_i$$ thành các cột của $$V$$, các hướng đầu ra $$\mathbf{u}_i$$ thành các cột của $$U$$, và đặt các hệ số kéo giãn $$\sigma_i$$ lên đường chéo của $$\Sigma$$.
+
+1. Cột $$i$$ của $$AV$$ là $$A\mathbf{v}_i$$, còn cột $$i$$ của $$U\Sigma$$ là $$\sigma_i \mathbf{u}_i$$.
+2. Ta vừa thấy $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$. Vậy mọi cột đều khớp nhau, và $$AV = U\Sigma$$.
+3. Các cột của $$V$$ là những vector đơn vị vuông góc với nhau, nên $$V^{-1} = V^\top$$. Nhân $$V^\top$$ vào bên phải cả hai vế:
 
 $$
 A = U \Sigma V^\top .
@@ -76,13 +80,19 @@ Với ma trận $$A$$ cỡ $$m \times n$$:
 - $$U$$ có cỡ $$m \times m$$ và trực giao; các cột $$\mathbf{u}_i$$ của nó là các **vector kỳ dị trái** (left singular vectors), tạo thành một cơ sở trực chuẩn của không gian đầu ra.
 - $$\Sigma$$ có cỡ $$m \times n$$, mọi phần tử đều bằng 0 trừ các **giá trị kỳ dị** (singular values) $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$ nằm trên đường chéo.
 
-Khai triển tích này, ta được dạng mà hầu hết các ứng dụng sử dụng: một tổng các mảnh hạng một, xếp theo mức độ quan trọng:
+Hầu hết các ứng dụng dùng một dạng khác của cùng công thức này. Khai triển tích, ta viết được $$A$$ thành tổng các mảnh hạng một, mỗi mảnh là một cột nhân một hàng ([[Matrices]]), xếp từ hệ số kéo giãn mạnh nhất đến yếu nhất:
 
 $$
 A = \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top ,
 $$
 
-trong đó $$r$$ là số giá trị kỳ dị khác 0.
+trong đó $$r$$ là số giá trị kỳ dị khác 0. Với ma trận trong hình động, có hai mảnh (các vector được tính tay ở phần dưới):
+
+$$
+\begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix} = \begin{bmatrix} 1.5 & 1.5 \\ 4.5 & 4.5 \end{bmatrix} + \begin{bmatrix} 1.5 & -1.5 \\ -0.5 & 0.5 \end{bmatrix} .
+$$
+
+Mảnh thứ nhất, với $$\sigma_1 \approx 6.71$$, trông đã khá giống $$A$$. Mảnh thứ hai, với $$\sigma_2 \approx 2.24$$, là một phần hiệu chỉnh nhỏ hơn.
 
 Ở đây chỉ $$r$$ cột đầu của $$U$$ và $$V$$ là có ý nghĩa; chỉ giữ lại các cột đó, ta được **SVD thu gọn** (compact SVD), với $$U_r$$ cỡ $$m \times r$$, $$\Sigma_r$$ cỡ $$r \times r$$, và $$V_r$$ cỡ $$n \times r$$. (Bản **thin SVD** mà các thư viện trả về, ví dụ `np.linalg.svd(A, full_matrices=False)`, giữ $$\min(m, n)$$ cột đầu, kể cả những cột ứng với giá trị kỳ dị bằng 0.)
 
@@ -144,9 +154,13 @@ Các hàm tính SVD tổng quát không lập $$A^\top A$$, vì làm vậy sẽ 
 
 **Hạng số học.** Với số dấu phẩy động (floating-point), một giá trị kỳ dị hiếm khi đúng bằng 0. Một ma trận có các giá trị kỳ dị $$(10, 3, 10^{-9})$$ có hạng 3 trên giấy, nhưng trên thực tế có hạng 2. Đếm số giá trị kỳ dị lớn hơn một ngưỡng sai số là cách đáng tin cậy để đo hạng, và hình dạng của cả phổ (tốc độ $$\sigma_i$$ giảm dần) cho biết ma trận có thể nén được đến đâu.
 
-**Độ kéo giãn lớn nhất.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ là **chuẩn phổ** (spectral norm) $$\lVert A \rVert_2$$, tức mức khuếch đại lớn nhất mà ma trận có thể áp lên một đầu vào. Trong ví dụ của ta, nó bằng 6.71, dù không phần tử nào vượt quá 5. Với một lớp tuyến tính, đây chính là hằng số Lipschitz của nó; đó là lý do người ta dùng **spectral normalization** (chuẩn hóa phổ: chia ma trận trọng số cho một ước lượng của $$\sigma_1$$) để giữ cho discriminator của [[Generative Adversarial Networks|GAN]] được trơn.
+**Độ kéo giãn lớn nhất.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ là **chuẩn phổ** (spectral norm) $$\lVert A \rVert_2$$, tức mức khuếch đại lớn nhất mà ma trận có thể áp lên một đầu vào. Trong ví dụ của ta, nó bằng 6.71, dù không phần tử nào vượt quá 5. Với một lớp tuyến tính, nó còn giới hạn tốc độ thay đổi của đầu ra: nếu đầu vào dịch đi một khoảng $$\delta$$, đầu ra dịch đi nhiều nhất là $$\sigma_1 \delta$$. Một giới hạn như vậy gọi là hằng số Lipschitz. **Spectral normalization** (chuẩn hóa phổ) chia ma trận trọng số cho một ước lượng của $$\sigma_1$$, để giới hạn này còn khoảng 1; người ta dùng nó để giữ cho discriminator của [[Generative Adversarial Networks|GAN]] được trơn.
 
-**Số điều kiện.** Với ma trận vuông khả nghịch, số điều kiện (condition number) là $$\kappa = \sigma_1 / \sigma_n$$. Khi giải $$A\mathbf{x} = \mathbf{b}$$, sai số tương đối trong $$\mathbf{b}$$ có thể bị khuếch đại tới $$\kappa$$ lần. Vì các giá trị kỳ dị của $$A^\top A$$ là $$\sigma_i^2$$, việc tính $$A^\top A$$ sẽ bình phương số điều kiện: $$\kappa = 10^4$$ thành $$10^8$$, vượt quá khả năng phân giải của float32 (khoảng 7 chữ số có nghĩa).
+**Số điều kiện.** Số điều kiện (condition number) cho biết việc giải $$A\mathbf{x} = \mathbf{b}$$ có thể phóng đại một sai số trong $$\mathbf{b}$$ lên bao nhiêu. Lấy $$A = \begin{bmatrix} 1 & 0 \\ 0 & 0.001 \end{bmatrix}$$. Với $$\mathbf{b} = (1, 0)$$, nghiệm là $$(1, 0)$$. Giờ chỉ thay đổi $$\mathbf{b}$$ 0.1%, thành $$(1, 0.001)$$: nghiệm trở thành $$(1, 1)$$, một thay đổi lớn bằng chính nghiệm cũ. Sai số đã tăng 1000 lần, vì giải hệ là chia cho hệ số kéo giãn nhỏ 0.001.
+
+Với ma trận vuông khả nghịch, mức phóng đại tệ nhất của sai số tương đối là hệ số kéo giãn lớn nhất chia cho hệ số nhỏ nhất, $$\kappa = \sigma_1 / \sigma_n$$. Ở đây nó bằng $$1 / 0.001 = 1000$$.
+
+Đây cũng là lý do việc tính $$A^\top A$$ có rủi ro. Các giá trị kỳ dị của nó là $$\sigma_i^2$$, nên số điều kiện của nó là $$\kappa^2$$: $$\kappa = 10^4$$ thành $$10^8$$, vượt quá khả năng phân giải của float32 (khoảng 7 chữ số có nghĩa).
 
 ## Xấp xỉ hạng thấp tốt nhất {#the-best-low-rank-approximation}
 

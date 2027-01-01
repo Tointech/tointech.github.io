@@ -63,7 +63,18 @@ This only needs each drawn index to be uniform on its own, so it also holds when
 
 ## How the noise scales with batch size
 
-Averaging cancels noise: when one example pulls too far left and another too far right, the pulls partly cancel. Call $$\sigma^2$$ the spread of the single-example gradients around their mean. For a batch of $$b$$ examples drawn independently, the spread is $$b$$ times smaller, $$\operatorname{Var}[\hat g] = \sigma^2 / b$$.
+Averaging cancels noise: when one example pulls too far left and another too far right, the pulls partly cancel. But the cancelling gets slower as the batch grows. Suppose the gradient of a single example is typically off by 8. Then the gradient of a batch of $$b$$ independent examples is typically off by $$8/\sqrt{b}$$:
+
+| Batch size $$b$$ | Cost per step | Typical error |
+|---|---|---|
+| 1 | 1 | 8 |
+| 4 | 4 | 4 |
+| 16 | 16 | 2 |
+| 64 | 64 | 1 |
+
+Each row costs four times as much as the one above and only halves the error.
+
+**Where $$\sqrt{b}$$ comes from.** Call $$\sigma^2$$ the variance of the single-example gradients around their mean (above, $$\sigma = 8$$). For a batch of $$b$$ examples drawn independently, the variance is $$b$$ times smaller, $$\operatorname{Var}[\hat g] = \sigma^2 / b$$, and the typical error is its square root, $$\sigma/\sqrt{b}$$.
 
 In symbols, $$\sigma^2 = \frac{1}{N}\sum_i \lVert \nabla \ell_i(\theta) - \nabla L(\theta) \rVert^2$$ (the total variance over all coordinates). If the $$b$$ indices are drawn independently (with replacement), the variance of a sum of independent terms is the sum of their variances:
 
@@ -73,12 +84,12 @@ $$
 
 Without replacement the draws are slightly negatively correlated and the variance is a bit smaller, $$\frac{\sigma^2}{b} \cdot \frac{N - b}{N - 1}$$, which correctly drops to 0 when $$b = N$$ (the full gradient).
 
-So the noise's standard deviation falls like $$1/\sqrt{b}$$, while the cost per step grows like $$b$$. Quadrupling the batch only halves the noise, at four times the compute. Whether that is worth it depends on how the noise compares with the signal $$\lVert \nabla L \rVert$$:
+So the noise's standard deviation falls like $$1/\sqrt{b}$$, while the cost per step grows like $$b$$. Whether a larger batch is worth it depends on how the noise compares with the signal $$\lVert \nabla L \rVert$$:
 
 - Early in training $$\lVert \nabla L \rVert$$ is large, any downhill-ish step helps, and small batches are efficient.
 - Near a minimum $$\nabla L \to 0$$ but $$\sigma$$ does not, so the noise dominates and larger batches (or smaller steps) pay off.
 
-The ratio $$\sigma^2 / \lVert \nabla L \rVert^2$$, sometimes called the gradient noise scale, estimates the **critical batch size**: below it, doubling $$b$$ roughly halves the number of steps needed; well above it, extra examples per step are mostly wasted.
+The batch size at which the noise is about as large as the signal is an estimate of the **critical batch size**. Setting $$\sigma^2/b = \lVert \nabla L \rVert^2$$ gives $$b = \sigma^2 / \lVert \nabla L \rVert^2$$, a ratio sometimes called the gradient noise scale. With $$\sigma = 8$$ and a full gradient of size 1, it is 64. Below the critical batch size, doubling $$b$$ roughly halves the number of steps needed; well above it, extra examples per step are mostly wasted.
 
 ## Fitting y = wx to three points by hand
 
@@ -100,7 +111,15 @@ The least-squares answer is $$w^\star = \sum x_i y_i / \sum x_i^2 = 25/14 \appro
 
 ## Why SGD never quite settles
 
-The jitter in Figure 1 has a simple cause. Near the minimum the true slope is almost zero, but the noise is not, so every step still kicks the point a little. With a constant $$\eta$$, SGD ends up moving around inside a **noise ball** around the minimum. In one dimension, for a valley of curvature $$a$$ and gradient noise of variance $$s^2/b$$, the variance of the position is about $$\eta s^2 / (2ab)$$.
+The jitter in Figure 1 has a simple cause. Near the minimum the true slope is almost zero, but the noise is not, so every step still kicks the point a little. With a constant $$\eta$$, SGD ends up moving around inside a **noise ball** around the minimum.
+
+How big is the ball? Two effects balance. The noise kicks the point away from the minimum, and the slope of the valley pulls it back.
+
+- A larger $$\eta$$ makes every kick bigger, so the ball grows.
+- A larger batch has less noise, so the ball shrinks.
+- A more sharply curved valley pulls back harder, so the ball shrinks.
+
+In one dimension, for a valley of curvature $$a$$ and gradient noise of variance $$s^2/b$$, the variance of the position is about $$\eta s^2 / (2ab)$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">How big is the ball? The 1-D calculation</summary>
@@ -145,6 +164,15 @@ $$
 \eta_t = \eta_{\max}\,\frac{t}{W} \quad (t < W), \qquad \eta_t = \eta_{\min} + \tfrac12(\eta_{\max} - \eta_{\min})\Big(1 + \cos\Big(\pi\,\frac{t - W}{T - W}\Big)\Big) \quad (t \ge W).
 $$
 
+For example, take $$T = 1000$$ steps, $$W = 50$$ warmup steps and a floor of 10% of the peak, as in Figure 3:
+
+| Step $$t$$ | Learning rate, as a share of the peak |
+|---|---|
+| 25 | 0.5 (halfway through the warmup) |
+| 50 | 1 (the peak) |
+| 525 | 0.55 (halfway through the decay) |
+| 1000 | 0.1 (the floor) |
+
 The cosine starts flat (little decay early, while progress is fast), falls fastest in the middle, and flattens again as it reaches $$\eta_{\min}$$. Llama 2, for example, used 2000 warmup steps and a cosine decay to 10% of the peak rate.
 
 **Why warm up?** At initialization the network is far from any good region, gradients can be large, and the curvature can be high. Recall from [[Gradient Descent]] that a step is only stable when $$\eta$$ is below about $$2/\lambda_{\max}$$: the peak rate that is fine later can make the first steps diverge (a loss spike, or NaN). Ramping up gives the parameters time to move into a calmer region first. With [[Momentum and Adam|Adam]] there is a second reason: its per-parameter step sizes come from running averages of squared gradients, which are poor estimates during the first steps.
@@ -181,7 +209,13 @@ The cosine starts flat (little decay early, while progress is fast), falls faste
 
 ## Batch size and learning rate together
 
-Because the noise ball depends on $$\eta / b$$, the two cannot be tuned independently. A common heuristic for SGD is the **linear scaling rule**: when the batch grows by a factor $$k$$, multiply $$\eta$$ by $$k$$ too (usually together with a warmup). The intuition: $$k$$ small steps on $$k$$ different mini-batches move about as far as one step of $$k$$ times the size on the combined batch, as long as the gradient changes little over those steps. The rule breaks down once $$b$$ passes the critical batch size, or once $$k\eta$$ exceeds the stability limit from [[Gradient Descent]]. For Adam the usual heuristic is gentler: multiply $$\eta$$ by $$\sqrt{k}$$ ([[Hyperparameter Tuning#Batch size and learning rate move together|Hyperparameter Tuning]]). So changing the batch size without retuning $$\eta$$ is a common mistake.
+Because the noise ball depends on $$\eta / b$$, the two cannot be tuned independently. Changing the batch size without retuning $$\eta$$ is a common mistake.
+
+**The rule for SGD.** A common heuristic is the **linear scaling rule**: when the batch grows by a factor $$k$$, multiply $$\eta$$ by $$k$$ too (usually together with a warmup). Going from batch size 256 to 1024 is $$k = 4$$, so $$\eta = 0.1$$ becomes $$0.4$$. The intuition: $$k$$ small steps on $$k$$ different mini-batches move about as far as one step of $$k$$ times the size on the combined batch, as long as the gradient changes little over those steps.
+
+**When it breaks down.** The rule fails once $$b$$ passes the critical batch size, or once $$k\eta$$ exceeds the stability limit from [[Gradient Descent]].
+
+**The rule for Adam.** For [[Momentum and Adam|Adam]] the usual heuristic is gentler: multiply $$\eta$$ by $$\sqrt{k}$$, which is 2 in the example ([[Hyperparameter Tuning#Batch size and learning rate move together|Hyperparameter Tuning]]).
 
 Large batches matter because of hardware: [[Data Parallelism]] splits one big mini-batch across many GPUs, each computes the gradient on its share, and the gradients are averaged, which is exactly the estimate $$\hat g$$ above. The same sampled-gradient idea drives reinforcement learning, where [[Q-Learning]] and [[Policy Gradients]] estimate gradients from sampled experience.
 

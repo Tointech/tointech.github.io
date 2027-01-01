@@ -59,7 +59,17 @@ $$
 
 Đây là [[Cross-Entropy]] giữa phân phối dữ liệu và mô hình, đo bằng nat trên mỗi token (hoặc bit nếu bạn dùng $$\log_2$$).
 
-**Loss có thể xuống thấp đến đâu.** Gọi $$p^*$$ là phân phối thật của token kế tiếp khi biết ngữ cảnh. Loss kỳ vọng tại một vị trí là cross-entropy $$H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)$$. Cộng rồi trừ $$\sum_v p^*(v) \log p^*(v)$$:
+**Loss có thể xuống thấp đến đâu.** Ngay cả một mô hình hoàn hảo cũng không đưa được loss này về 0, vì văn bản không đoán trước được hoàn toàn: câu "the cat sat on the ..." có nhiều cách viết tiếp hợp lý. Giả sử sau một tiền tố nào đó, token kế tiếp thật là A trong 50% số lần, B trong 30% và C trong 20%. Dưới đây là loss trung bình của ba mô hình tại vị trí đó:
+
+| Xác suất mô hình gán cho A, B, C | Loss trung bình (nat) | Cao hơn mức tốt nhất có thể |
+|---|---|---|
+| 0.5, 0.3, 0.2 | 1.030 | 0 |
+| 0.4, 0.4, 0.2 | 1.055 | 0.025 |
+| 0.8, 0.1, 0.1 | 1.263 | 0.233 |
+
+Mô hình đầu tiên biết chính xác các xác suất thật mà vẫn phải chịu 1.030. Đây là [[Entropy|entropy]] của token kế tiếp. Hai mô hình còn lại cũng chịu 1.030 đó, cộng thêm một phần vì đoán sai các xác suất.
+
+Loss luôn tách được thành hai phần như vậy. Gọi $$p^*$$ là phân phối thật của token kế tiếp khi biết ngữ cảnh. Loss kỳ vọng tại một vị trí là cross-entropy $$H(p^*, p_\theta) = -\sum_v p^*(v) \log p_\theta(v)$$. Cộng rồi trừ $$\sum_v p^*(v) \log p^*(v)$$:
 
 $$
 H(p^*, p_\theta) = -\sum_v p^*(v) \log p^*(v) + \sum_v p^*(v) \log \frac{p^*(v)}{p_\theta(v)}
@@ -69,7 +79,12 @@ $$
 = H(p^*) + \mathrm{KL}(p^* \,\lVert\, p_\theta) .
 $$
 
-Số hạng thứ nhất, entropy của chính văn bản, không phụ thuộc vào $$\theta$$. Số hạng thứ hai, [[KL Divergence]], luôn lớn hơn hoặc bằng 0 và chỉ bằng 0 khi $$p_\theta = p^*$$. Vì vậy cực tiểu hóa loss (ước lượng hợp lý cực đại) cũng chính là cực tiểu hóa KL divergence so với phân phối thật, và loss tốt nhất có thể đạt được là entropy của ngôn ngữ chứ không phải 0: câu "the cat sat on the ..." thực sự có nhiều cách viết tiếp hợp lý. Đây cũng là lý do một giá trị loss đứng riêng lẻ nói lên rất ít: bạn thấy entropy cộng với khoảng cách, và không biết bao nhiêu trong đó là khoảng cách. Để hình dung độ lớn: Shannon (1951) dùng trò đoán chữ ở đầu bài, nhưng người chơi phải đoán từng chữ cái một. Khi biết 100 chữ cái đứng trước, các lượt đoán cho thấy entropy của văn bản tiếng Anh nằm giữa 0.6 và 1.3 bit mỗi chữ cái. Mô hình đếm tốt nhất trong Hình 2 cần 2.41 bit mỗi ký tự, trên một bảng ký tự lớn hơn.
+- Số hạng thứ nhất là entropy của chính văn bản. Nó không phụ thuộc vào $$\theta$$, nên huấn luyện không thể làm nó giảm.
+- Số hạng thứ hai là [[KL Divergence]], tức phần chịu thêm trong bảng. Nó luôn lớn hơn hoặc bằng 0 và chỉ bằng 0 khi $$p_\theta = p^*$$.
+
+Vì vậy cực tiểu hóa loss (ước lượng hợp lý cực đại) cũng chính là cực tiểu hóa KL divergence so với phân phối thật, và loss tốt nhất có thể đạt được là entropy của ngôn ngữ, không phải 0. Đây cũng là lý do một giá trị loss đứng riêng lẻ nói lên rất ít: bạn chỉ thấy tổng của hai số hạng, và không biết một mô hình tốt hơn còn giảm được bao nhiêu.
+
+Để hình dung độ lớn: Shannon (1951) dùng trò đoán chữ ở đầu bài, nhưng người chơi phải đoán từng chữ cái một. Khi biết 100 chữ cái đứng trước, các lượt đoán cho thấy entropy của văn bản tiếng Anh nằm giữa 0.6 và 1.3 bit mỗi chữ cái. Mô hình đếm tốt nhất trong Hình 2 cần 2.41 bit mỗi ký tự, trên một bảng ký tự lớn hơn.
 
 ## Teacher forcing {#teacher-forcing}
 
@@ -124,7 +139,11 @@ Cách thiết lập này dẫn đến hai hệ quả. Thứ nhất, phải dịc
 
 ## Perplexity {#perplexity}
 
-**Perplexity** (độ bối rối) là hàm mũ của loss. Vì sao lại chọn đúng phép biến đổi này? Hãy theo dõi các bước biến đổi đại số, với $$p_t = p_\theta(x_t \mid x_{<t})$$:
+Một giá trị loss tính bằng nat rất khó hình dung. **Perplexity** (độ bối rối) đổi nó thành một số lựa chọn. Nó là hàm mũ của loss.
+
+Giả sử một mô hình gán cho hai token đúng các xác suất 0.5 và 0.02. Hai loss là $$-\ln 0.5 = 0.693$$ và $$-\ln 0.02 = 3.912$$, trung bình là 2.303, và perplexity là $$e^{2.303} = 10$$. Một mô hình lúc nào cũng chọn đều trong 10 token sẽ gán cho mọi token đúng xác suất 0.1, và loss của nó cũng là $$-\ln 0.1 = 2.303$$. Vậy perplexity 10 nghĩa là "tính trung bình, phân vân như khi chọn đều trong 10 token".
+
+Để thấy vì sao điều này đúng với mọi văn bản, đặt $$p_t = p_\theta(x_t \mid x_{<t})$$ rồi khai triển hàm mũ:
 
 $$
 \mathrm{PPL} = \exp(\mathcal{L}) = \exp\Big( -\frac{1}{T} \sum_{t=1}^{T} \log p_t \Big)

@@ -55,7 +55,11 @@ This is what the SVD says, and it holds for **every** matrix.
 
 ## The decomposition
 
-The three moves of the animation are three matrices. Stack the input directions as the columns of $$V$$, the output directions as the columns of $$U$$, and the stretches on the diagonal of $$\Sigma$$. The relations $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$ become $$AV = U\Sigma$$, and since $$V$$ has orthonormal columns, $$V^{-1} = V^\top$$:
+The three moves of the animation are three matrices. Stack the input directions $$\mathbf{v}_i$$ as the columns of $$V$$, the output directions $$\mathbf{u}_i$$ as the columns of $$U$$, and put the stretches $$\sigma_i$$ on the diagonal of $$\Sigma$$.
+
+1. Column $$i$$ of $$AV$$ is $$A\mathbf{v}_i$$, and column $$i$$ of $$U\Sigma$$ is $$\sigma_i \mathbf{u}_i$$.
+2. We just saw that $$A\mathbf{v}_i = \sigma_i \mathbf{u}_i$$. So all columns agree, and $$AV = U\Sigma$$.
+3. The columns of $$V$$ are perpendicular unit vectors, so $$V^{-1} = V^\top$$. Multiply both sides by $$V^\top$$ on the right:
 
 $$
 A = U \Sigma V^\top .
@@ -75,13 +79,19 @@ For an $$m \times n$$ matrix $$A$$:
 - $$U$$ is $$m \times m$$ and orthogonal; its columns $$\mathbf{u}_i$$ are the **left singular vectors**, an orthonormal basis of the output space.
 - $$\Sigma$$ is $$m \times n$$, zero except for the **singular values** $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$ on its diagonal.
 
-Multiplying out the product gives the form that most applications use, a sum of rank-one pieces ordered by importance:
+Most applications use another form of the same formula. Multiplying out the product turns $$A$$ into a sum of rank-one pieces, each a column times a row ([[Matrices]]), ordered from the strongest stretch to the weakest:
 
 $$
 A = \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top ,
 $$
 
-where $$r$$ is the number of nonzero singular values.
+where $$r$$ is the number of nonzero singular values. For the matrix of the animation there are two pieces (the vectors are computed by hand below):
+
+$$
+\begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix} = \begin{bmatrix} 1.5 & 1.5 \\ 4.5 & 4.5 \end{bmatrix} + \begin{bmatrix} 1.5 & -1.5 \\ -0.5 & 0.5 \end{bmatrix} .
+$$
+
+The first piece, with $$\sigma_1 \approx 6.71$$, already looks roughly like $$A$$. The second, with $$\sigma_2 \approx 2.24$$, is a smaller correction.
 
 Only the first $$r$$ columns of $$U$$ and $$V$$ matter here; keeping just those gives the **compact SVD**, with $$U_r$$ of size $$m \times r$$, $$\Sigma_r$$ of size $$r \times r$$, and $$V_r$$ of size $$n \times r$$. (The **thin SVD** that libraries return, for example `np.linalg.svd(A, full_matrices=False)`, keeps the first $$\min(m, n)$$ columns, including those whose singular value is zero.)
 
@@ -143,9 +153,13 @@ General SVD routines do not form $$A^\top A$$, because that squares the conditio
 
 **Numerical rank.** In floating point, a singular value is rarely exactly zero. A matrix with singular values $$(10, 3, 10^{-9})$$ is rank 3 on paper and rank 2 for every practical purpose. Counting singular values above a tolerance is the reliable way to measure rank, and the shape of the whole spectrum (how fast $$\sigma_i$$ decays) says how compressible a matrix is.
 
-**Largest stretch.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ is the **spectral norm** $$\lVert A \rVert_2$$, the most any input can be amplified. For our example it is 6.71, though no entry exceeds 5. For a linear layer this is its Lipschitz constant, which is why spectral normalization (dividing a weight matrix by an estimate of $$\sigma_1$$) is used to keep [[Generative Adversarial Networks|GAN]] discriminators smooth.
+**Largest stretch.** $$\sigma_1 = \max_{\lVert \mathbf{x} \rVert = 1} \lVert A\mathbf{x} \rVert$$ is the **spectral norm** $$\lVert A \rVert_2$$, the most any input can be amplified. For our example it is 6.71, though no entry exceeds 5. For a linear layer it also limits how fast the output can change: if the input moves by a distance $$\delta$$, the output moves by at most $$\sigma_1 \delta$$. Such a limit is called a Lipschitz constant. Spectral normalization divides a weight matrix by an estimate of $$\sigma_1$$, so that this limit becomes about 1; it is used to keep [[Generative Adversarial Networks|GAN]] discriminators smooth.
 
-**Condition number.** For a square invertible matrix, $$\kappa = \sigma_1 / \sigma_n$$. Solving $$A\mathbf{x} = \mathbf{b}$$ can amplify relative errors in $$\mathbf{b}$$ by up to $$\kappa$$. Since the singular values of $$A^\top A$$ are $$\sigma_i^2$$, forming $$A^\top A$$ squares the condition number: $$\kappa = 10^4$$ becomes $$10^8$$, beyond what float32 (about 7 significant digits) can resolve.
+**Condition number.** This number says how much solving $$A\mathbf{x} = \mathbf{b}$$ can magnify an error in $$\mathbf{b}$$. Take $$A = \begin{bmatrix} 1 & 0 \\ 0 & 0.001 \end{bmatrix}$$. For $$\mathbf{b} = (1, 0)$$ the solution is $$(1, 0)$$. Now change $$\mathbf{b}$$ by only 0.1%, to $$(1, 0.001)$$: the solution becomes $$(1, 1)$$, a change as large as the old solution itself. The error grew 1000 times, because solving divides by the small stretch 0.001.
+
+For a square invertible matrix, the worst possible magnification of the relative error is the largest stretch divided by the smallest, $$\kappa = \sigma_1 / \sigma_n$$. Here it is $$1 / 0.001 = 1000$$.
+
+This is also why forming $$A^\top A$$ is risky. Its singular values are $$\sigma_i^2$$, so its condition number is $$\kappa^2$$: $$\kappa = 10^4$$ becomes $$10^8$$, beyond what float32 (about 7 significant digits) can resolve.
 
 ## The best low-rank approximation
 

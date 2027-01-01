@@ -17,7 +17,9 @@ Huấn luyện một mô hình 7B trên $$2 \times 10^{12}$$ token tốn khoản
 Thứ dễ chia nhất là dữ liệu. Gradient của một [[Stochastic Gradient Descent|mini-batch]] là trung bình trên các mẫu, và phép lấy trung bình thì chia ra rất gọn. Vậy: đặt một bản sao đầy đủ của mô hình trên mỗi GPU trong $$p$$ GPU, đưa cho mỗi GPU $$B/p$$ mẫu khác nhau của batch, để mỗi GPU tính gradient trên các mẫu của mình, lấy trung bình $$p$$ gradient, và cho mọi GPU áp dụng cùng một bước cập nhật. Đó là **song song dữ liệu**, và trong PyTorch nó là `DistributedDataParallel` (DDP).
 
 ### Vì sao gradient trung bình đúng bằng gradient của batch lớn {#why-the-averaged-gradient-is-exactly-the-big-batch-gradient}
-Gọi loss của mini-batch là trung bình các loss theo từng mẫu $$\ell_i(\theta)$$ trên một batch kích thước $$B$$:
+Lấy một batch 4 mẫu, có gradient theo một trọng số nào đó là 1, 3, 5 và 7. Một GPU giữ cả batch sẽ lấy trung bình: $$(1 + 3 + 5 + 7)/4 = 4$$. Nếu hai GPU chia nhau batch này, GPU thứ nhất lấy trung bình 1 và 3, được 2; GPU thứ hai lấy trung bình 5 và 7, được 6. Trung bình của 2 và 6 lại là 4.
+
+Điều này đúng trong trường hợp tổng quát. Gọi loss của mini-batch là trung bình các loss theo từng mẫu $$\ell_i(\theta)$$ trên một batch kích thước $$B$$:
 
 $$
 L(\theta) = \frac{1}{B} \sum_{i=1}^{B} \ell_i(\theta) .
@@ -45,7 +47,7 @@ Vậy $$p$$ GPU, mỗi GPU xử lý một batch nhỏ, rồi lấy trung bình, 
 
 Hai chi tiết sẽ phá vỡ đẳng thức này nếu bạn không cẩn thận:
 
-- **Các mảnh có kích thước khác nhau.** Trong mô hình hóa ngôn ngữ, loss thường là trung bình theo *token*, và khi có padding hoặc packing, các mảnh có thể chứa số token thật $$n_k$$ khác nhau. Khi đó trung bình của các trung bình trên từng GPU không còn là trung bình toàn cục theo token. Cách sửa là all-reduce riêng tổng và số đếm, hoặc nhân mỗi $$L_k$$ với $$p \, n_k / \sum_j n_j$$ trước backward pass. (Cần thừa số $$p$$ vì DDP vẫn chia tổng các gradient cho $$p$$.)
+- **Các mảnh có kích thước khác nhau.** Giả sử GPU thứ nhất ở trên chỉ có mẫu với gradient 1, còn GPU thứ hai có 3, 5 và 7. Trung bình của chúng là 1 và 5, và trung bình của hai số này là 3, không phải 4. Trong mô hình hóa ngôn ngữ, chuyện này rất dễ xảy ra: loss thường là trung bình theo *token*, và khi có padding hoặc packing, các mảnh có thể chứa số token thật $$n_k$$ khác nhau. Cách sửa là all-reduce riêng tổng và số đếm, hoặc nhân mỗi $$L_k$$ với $$p \, n_k / \sum_j n_j$$ trước backward pass. (Cần thừa số $$p$$ vì DDP vẫn chia tổng các gradient cho $$p$$.) Trong ví dụ này, các thừa số là $$2 \cdot 1/4 = 0.5$$ và $$2 \cdot 3/4 = 1.5$$, và $$(0.5 \cdot 1 + 1.5 \cdot 5)/2 = 4$$.
 - **Thống kê theo batch.** [[Initialization and Normalization|Batch Normalization]] tính thống kê trên batch cục bộ của mỗi GPU, nên DDP âm thầm huấn luyện với batch BN nhỏ hơn, trừ khi bạn đồng bộ chúng (`SyncBatchNorm`). LayerNorm, thứ Transformer dùng, không gặp vấn đề này.
 
 ## Một bước huấn luyện DDP {#one-ddp-training-step}
@@ -99,7 +101,7 @@ $$
 Với $$N = 7 \times 10^9$$, đó là 112 GB, nhiều hơn một GPU 80 GB, khi còn chưa tính đến một activation nào. Thêm GPU cũng không giúp được: mỗi bản sao trong 8 hay 1,000 bản sao vẫn cần 112 GB. Hơn nữa, cách này lãng phí. Cả $$p$$ GPU đều giữ những bản sao giống hệt nhau của trạng thái optimizer, và bản $$m$$, $$v$$ của mỗi GPU cho một tham số chỉ được dùng cho một phép cập nhật từng phần tử nhỏ mỗi bước.
 
 ## ZeRO {#zero}
-Ý tưởng của ZeRO (Zero Redundancy Optimizer) là giữ nguyên phần tính toán song song dữ liệu, nhưng mỗi phần của trạng thái huấn luyện chỉ được lưu trên một GPU, và được lấy về khi cần. ZeRO có ba stage, mỗi stage chia nhỏ thêm một loại trạng thái cho $$p$$ GPU.
+Ý tưởng của ZeRO (Zero Redundancy Optimizer) là giữ nguyên phần tính toán song song dữ liệu, nhưng mỗi phần của trạng thái huấn luyện chỉ được lưu trên một GPU, và được lấy về khi cần. Trong 16 byte cho mỗi tham số, 12 byte là trạng thái optimizer (bản chính fp32, $$m$$ và $$v$$), 2 byte là gradient và 2 byte là trọng số. ZeRO có ba stage, và mỗi stage chia thêm một trong ba phần này cho $$p$$, bắt đầu từ phần lớn nhất.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 300" width="640" role="img" aria-label="Song song dữ liệu trên bốn GPU: mỗi GPU giữ một bản đầy đủ của trọng số, gradient và trạng thái optimizer; với ZeRO-3 mỗi GPU chỉ giữ một phần tư">

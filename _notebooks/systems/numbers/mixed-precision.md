@@ -79,14 +79,28 @@ Lost updates show up in real training. In Figure 2, a speech-recognition model t
 <span class="nb-credit">Source: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 2(a).</span></figcaption>
 </figure>
 
-**The optimizer states stay in fp32 too.** Adam's $$v$$ holds squared gradients (often $$< 10^{-8}$$) and its $$\epsilon = 10^{-8}$$ rounds to 0 in fp16. bf16 has the range but not the precision. With $$\beta_2 = 0.999$$ one step changes $$v$$ by $$0.001\,(g^2 - v)$$, and half a bf16 gap is 0.2 to 0.4% of $$v$$. The change rounds away unless $$g^2$$ is at least 3 to 5 times $$v$$, so a $$v$$ stored in bf16 can grow but never shrink again. A smaller $$\beta_2$$ gives changes large enough to survive: DeepSeek-V3 trained with $$\beta_2 = 0.95$$ and kept $$m$$ and $$v$$ in bf16 without visible loss, but its master weights stayed in fp32 ([report](https://arxiv.org/abs/2412.19437), section 3.3).
+**The optimizer states stay in fp32 too.** [[Momentum and Adam|Adam]] keeps a running average $$v$$ of the squared gradients. The two 16-bit formats damage it in different ways.
+
+In fp16 the numbers are too small. Squared gradients are often below $$10^{-8}$$, and Adam's $$\epsilon = 10^{-8}$$ itself rounds to 0.
+
+In bf16 the range is fine, but the changes are too small. With $$\beta_2 = 0.999$$ one step changes $$v$$ by $$0.001\,(g^2 - v)$$. Take $$v = 1.5$$ and a step whose gradient is 0. The new value should be 1.4985, but the nearest bf16 numbers are 1.5 and 1.4922, so it rounds back to 1.5. However many such steps follow, $$v$$ stays at 1.5.
+
+In general, half a bf16 gap is 0.2 to 0.4% of $$v$$, so the change rounds away unless $$g^2$$ is at least 3 to 5 times $$v$$. A $$v$$ stored in bf16 can grow but never shrink again.
+
+A smaller $$\beta_2$$ gives changes large enough to survive: with $$\beta_2 = 0.95$$ the same step gives 1.425, which bf16 stores as 1.4219. DeepSeek-V3 trained with $$\beta_2 = 0.95$$ and kept $$m$$ and $$v$$ in bf16 without visible loss, but its master weights stayed in fp32 ([report](https://arxiv.org/abs/2412.19437), section 3.3).
 
 ## Loss scaling
-A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 6.0 \times 10^{-8}$$), so it becomes 0.
+**The problem.** A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 6.0 \times 10^{-8}$$), so fp16 stores it as 0. The weight then gets no update from it, however many steps you train.
 
-- With $$S = 1024$$: $$1.024 \times 10^{-5}$$ is a subnormal in fp16, stored as $$1.0252 \times 10^{-5}$$; unscaled in fp32 it is $$1.0012 \times 10^{-8}$$ (0.1% error).
-- With $$S = 2^{16} = 65536$$: $$6.55 \times 10^{-4}$$ is a normal fp16 number; unscaled it is $$0.99972 \times 10^{-8}$$ (0.03% error).
-- But a gradient of $$2 \times 10^{-3}$$ becomes $$131$$, and anything above about 1.0 would exceed 65,504 and overflow. The step is then skipped and $$S$$ halved. Dynamic scaling keeps $$S$$ as large as possible without overflow.
+**The fix.** Multiply the loss by a large number $$S$$ before the backward pass. Every gradient becomes $$S$$ times larger, large enough for fp16 to store. Before the update, divide by $$S$$ again in fp32, where tiny numbers are no problem. For the gradient $$10^{-8}$$:
+
+| $$S$$ | scaled gradient | stored in fp16 | divided by $$S$$ in fp32 | error |
+|---|---|---|---|---|
+| 1 (no scaling) | $$10^{-8}$$ | 0 | 0 | 100% |
+| 1,024 | $$1.024 \times 10^{-5}$$ | $$1.0252 \times 10^{-5}$$ (subnormal) | $$1.0012 \times 10^{-8}$$ | 0.1% |
+| $$2^{16} = 65{,}536$$ | $$6.5536 \times 10^{-4}$$ | $$6.5517 \times 10^{-4}$$ (normal) | $$0.99972 \times 10^{-8}$$ | 0.03% |
+
+**The limit.** $$S$$ cannot be as large as you like, because large gradients are multiplied too. With $$S = 65{,}536$$, a gradient of $$2 \times 10^{-3}$$ becomes $$131$$, which is fine, but anything above about 1.0 would exceed 65,504 and overflow. The step is then skipped and $$S$$ halved. Dynamic scaling keeps $$S$$ as large as possible without overflow.
 
 Figure 3 shows why this matters in a real network: a large share of the gradients lies below fp16's smallest number, while most of fp16's range above them goes unused.
 

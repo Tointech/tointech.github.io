@@ -51,13 +51,20 @@ So treat the chain as a useful computation and as evidence, not as a guaranteed 
 ## Self-consistency
 A single chain can go wrong at any step. Since there are usually many valid ways to reason to the same answer and many different ways to go wrong, Wang et al. (2022) proposed **self-consistency**: sample several chains at [[Temperature|temperature]] $$T > 0$$, extract each final answer, and return the most frequent one. For the multiplication, five samples might end in 408, 408, 398, 408, 418; the vote returns 408 even though two chains failed.
 
-Why voting helps follows from a toy model. Suppose each sampled chain is independently correct with probability $$p$$. With $$n$$ chains and only one competing wrong answer, the vote is right when more than half the chains are right, a binomial tail:
+A small calculation shows why voting helps. Suppose each chain is right with probability 0.6, independently of the others, and all wrong chains give the same wrong answer. A vote over 3 chains is right when at least two of them are right:
+
+- all three right: $$0.6^3 = 0.216$$
+- exactly two right: $$3 \cdot 0.6^2 \cdot 0.4 = 0.432$$, since any one of the three can be the wrong one
+
+Together that is 0.648, better than the 0.6 of a single chain. For $$n$$ chains that are each right with probability $$p$$, add up all the cases in which more than half are right:
 
 $$
 P(\text{majority correct}) = \sum_{j > n/2} \binom{n}{j} p^j (1-p)^{n-j} .
 $$
 
-For $$p = 0.6$$ this gives 0.648 with 3 chains, 0.683 with 5 and 0.826 with 21: it climbs toward 1. With $$p = 0.4$$ and one competing wrong answer it falls toward 0 instead. Real errors are usually spread over many different wrong answers, and then the right answer only needs to be the most common one. With $$p = 0.4$$ and wrong answers split evenly over six alternatives (0.1 each), the plurality vote is right with probability about 0.60 at 5 chains and 0.93 at 21.
+For $$p = 0.6$$ this gives 0.683 with 5 chains and 0.826 with 21: it climbs toward 1. With $$p = 0.4$$ it falls toward 0 instead, because the wrong answer is now the more common one.
+
+Real errors are usually spread over many different wrong answers, and then the right answer only needs to be the most common one. With $$p = 0.4$$ and wrong answers split evenly over six alternatives (0.1 each), the plurality vote is right with probability about 0.60 at 5 chains and 0.93 at 21.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 480 280" width="480" role="img" aria-label="Accuracy of majority voting versus number of sampled reasoning paths for three toy answer distributions">
@@ -113,7 +120,22 @@ Suppose five samples for 17 × 24 end in 418, 418, 408, 398 and 418, so a vote r
 
 The product estimates the probability that every step is right, so best-of-N returns 408, although only one sample found it. The same scores can weight a vote, cut off bad chains early in a search, or give RL a denser reward.
 
-On 500 competition problems with 1,860 samples each, a PRM picked a right answer for 78.2%, an outcome-trained model for 72.4% and a vote for 69.6% (Lightman et al., 2023). But a learned verifier makes mistakes, and a longer search finds more of them. If 30% of samples are right and 1% are wrong but outscore every right one, best-of-N succeeds with probability $$0.99^N - 0.69^N$$ (no sample fools the verifier, and at least one is right): 0.88 for $$N = 10$$, but 0.37 for $$N = 100$$. Figure 3 shows a milder version with a real reward model; [[RLHF and DPO]] discusses this over-optimization.
+On 500 competition problems with 1,860 samples each, a PRM picked a right answer for 78.2%, an outcome-trained model for 72.4% and a vote for 69.6% (Lightman et al., 2023).
+
+But a learned verifier makes mistakes, and the more samples you draw, the more likely you are to hit one. Suppose samples come in three kinds: 30% are right, 69% are wrong and get a low score, and 1% are wrong but score higher than every right one. Best-of-N then succeeds when no sample is of the third kind and at least one is right:
+
+- no sample is of the third kind: probability $$0.99^N$$;
+- from these cases, subtract those in which every sample is of the second kind: probability $$0.69^N$$.
+
+The success rate is therefore $$0.99^N - 0.69^N$$:
+
+| Samples $$N$$ | No sample fools the verifier, $$0.99^N$$ | Success rate |
+|---|---|---|
+| 1 | 0.99 | 0.30 |
+| 10 | 0.90 | 0.88 |
+| 100 | 0.37 | 0.37 |
+
+The first samples help to find a right answer. After that, more samples mainly give the verifier more chances to be fooled. Figure 3 shows a milder version with a real reward model; [[RLHF and DPO]] discusses this over-optimization.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/reasoning-verifier-selection.svg" alt="Four plots of success rate, 0 to 1, against the number of samples k from 1 to 10,000 on a log axis: Llama-3 8B and 70B Instruct on GSM8K and on MATH. The blue pass@k curve rises to about 1 in every plot. On MATH with the 8B model it climbs from 0.27 to 0.98, while majority vote (green) and reward-weighted majority vote (red) level off near 0.41, and best-of-N with the reward model (orange) peaks near 0.35 and falls to 0.31. The other plots show the same order with smaller gaps." width="680" loading="lazy">
@@ -155,7 +177,14 @@ Essays and plans have no answer key, so the reward is again a model's judgement,
 ## Test-time compute as a scaling axis
 [[Pretraining and Scaling Laws|Scaling laws]] describe how loss falls with training compute. Reasoning models add a second axis: for a fixed model, accuracy on hard problems usually rises, with diminishing returns, as it is allowed to think longer, or as more samples are drawn and verified. Many reasoning products expose this directly as an effort or thinking-budget setting.
 
-Snell et al. (2024) measured the trade-off on competition math (Figure 5). Choosing per question between sequential revisions and parallel samples matched plain best-of-N sampling with as little as a quarter of the samples, not counting the 2,048 samples per question used to judge how hard it is. Against a model about 14 times larger with the same total FLOPs, the extra test-time compute won on all but the hardest questions when the model would serve few inference tokens relative to its pretraining tokens; as inference volume grows, the larger model wins first on hard and then on medium questions, and only easy questions still favour thinking longer.
+Snell et al. (2024) measured this on competition math (Figure 5), with two questions.
+
+**How should the extra compute be spent?** A model can revise one answer several times in a row, or write several answers in parallel. Choosing between the two for each question matched plain best-of-N sampling with as little as a quarter of the samples. This does not count the 2,048 samples per question used to judge how hard it is.
+
+**Is it better than using a larger model?** They compared with a model about 14 times larger, at the same total FLOPs. The answer depends on how many tokens the model will write in use, relative to the tokens it was pretrained on:
+
+- With few inference tokens, the extra test-time compute won on all but the hardest questions.
+- As inference volume grows, the larger model wins first on hard and then on medium questions. Only easy questions still favour thinking longer.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/reasoning-test-time-compute.png" alt="Two panels titled Iteratively Revising Answers at Test-time. Left: MATH accuracy against generation budget from 1 to 256 samples on a log axis; compute-optimal revisions (blue) rise from about 19% to 44% with best-of-N weighting, above parallel sampling (red) at about 40%; dashed majority-vote lines are a few points lower. Right: bar chart of relative accuracy improvement from test-time compute versus a 14 times larger model, grouped by the ratio of inference tokens to pretraining tokens (much less than 1, about 1, much greater than 1) and by easy, medium and hard questions; bars are positive (+21.6, +27.8, +11.8%) at low ratio and turn negative for medium and hard questions at high ratio (-24.3, -37.2%)." width="680" loading="lazy">

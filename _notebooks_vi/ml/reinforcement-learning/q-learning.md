@@ -58,13 +58,20 @@ $$
 
 ### Temporal-difference learning {#temporal-difference-learning}
 
-Áp dụng điều này cho các giá trị. Để ước lượng $$V^\pi$$ trong khi đi theo $$\pi$$, "mẫu" của $$V^\pi(s)$$ có thể là toàn bộ return $$G_t$$ quan sát được cho đến khi episode kết thúc (target **Monte Carlo**), hoặc có thể là một phần thưởng thật cộng với dự đoán hiện tại của ta cho phần còn lại, $$r + \gamma V(s')$$ (target **temporal-difference**, viết tắt TD, tức sai phân thời gian):
+Giờ áp dụng điều này cho các giá trị. Đại lượng cần ước lượng là $$V^\pi(s)$$, return trung bình từ $$s$$ khi đi theo $$\pi$$. Cái gì được tính là một mẫu của nó? Có hai lựa chọn:
+
+- **Chờ xem kết quả.** Chơi cho đến khi episode kết thúc và dùng toàn bộ return $$G_t$$ quan sát được. Đây là target **Monte Carlo**.
+- **Đi một bước rồi đoán.** Dùng một phần thưởng thật và ước lượng hiện tại của ta cho phần còn lại, $$r + \gamma V(s')$$. Đây là target **temporal-difference**, viết tắt TD, tức sai phân thời gian.
+
+Ví dụ, giả sử hiện giờ ta tin rằng $$V(s) = 5$$ và $$V(s') = 6$$. Agent đi từ $$s$$ tới $$s'$$ và nhận $$r = 1$$. Với $$\gamma = 0.9$$, TD target là $$1 + 0.9 \cdot 6 = 6.4$$. Bước này diễn ra tốt hơn dự kiến $$6.4 - 5 = 1.4$$, và với $$\alpha = 0.1$$ ta dịch một phần mười quãng đường: $$V(s)$$ thành $$5 + 0.1 \cdot 1.4 = 5.14$$. Tổng quát,
 
 $$
 V(s) \leftarrow V(s) + \alpha \big[ r + \gamma V(s') - V(s) \big] .
 $$
 
-Phần trong ngoặc là **TD error** $$\delta$$: bước vừa rồi diễn ra tốt hơn hay tệ hơn dự kiến bao nhiêu. Việc dùng chính ước lượng của mình bên trong target được gọi là **bootstrapping**. Cách này vừa có giá phải trả vừa có lợi. Target bị chệch khi $$V$$ còn sai, nhưng nó chỉ phụ thuộc vào một bước chuyển ngẫu nhiên thay vì cả một tương lai ngẫu nhiên, nên [[Variance|phương sai]] của nó thấp hơn nhiều; và agent có thể học sau mỗi bước thay vì phải đợi episode kết thúc.
+Phần trong ngoặc là **TD error** $$\delta$$: bước vừa rồi diễn ra tốt hơn hay tệ hơn dự kiến bao nhiêu.
+
+Việc dùng chính ước lượng của mình bên trong target được gọi là **bootstrapping**. Cái giá của nó là độ chệch: khi $$V$$ còn sai thì target cũng sai. Nó có hai cái lợi. Target chỉ phụ thuộc vào một bước chuyển ngẫu nhiên thay vì cả một tương lai ngẫu nhiên, nên [[Variance|phương sai]] của nó thấp hơn nhiều. Và agent có thể học sau mỗi bước thay vì phải đợi episode kết thúc.
 
 ## Phép cập nhật Q-learning {#the-q-learning-update}
 
@@ -256,26 +263,32 @@ Hình 2 chạy lại thí nghiệm đó: cả hai thuật toán với cùng bư�
 
 Một bảng cần một ô cho mỗi cặp trạng thái–hành động, điều không thể làm được với ảnh: một màn hình Atari có nhiều trạng thái khả dĩ hơn mức có thể ghé thăm hết. Cách giải quyết là xấp xỉ $$Q^*$$ bằng một [[Neural Networks|mạng nơ-ron]] $$Q_\theta(s, a)$$ có khả năng tổng quát hóa giữa các trạng thái tương tự nhau. Với hành động rời rạc, mạng nhận trạng thái và cho ra một giá trị cho mỗi hành động, nên một lượt forward cho cả một hàng của bảng Q.
 
-Biến phép cập nhật dạng bảng thành một bài toán hồi quy: TD target là nhãn và bình phương TD error là [[Loss Functions|loss]], được cực tiểu hóa bằng [[SGD]] trên các bước chuyển được lấy mẫu:
+Huấn luyện mạng này trông giống một bài toán hồi quy bình thường. Đầu vào là trạng thái $$s$$, dự đoán là $$Q_\theta(s, a)$$, còn nhãn là TD target. Ta cực tiểu hóa bình phương của hiệu, tức bình phương TD error, bằng [[SGD]]. DQN (Mnih và cộng sự, 2013 và 2015) đã học chơi nhiều game Atari từ điểm ảnh thô theo cách này, dùng một CNN trên chồng bốn khung hình gần nhất.
+
+Nếu làm một cách đơn giản, việc huấn luyện sẽ phân kỳ. Có hai điểm khác với hồi quy bình thường, và mỗi điểm cần một cách khắc phục riêng:
+
+- **Các mẫu không độc lập: experience replay (phát lại kinh nghiệm).** Các khung hình liên tiếp tương quan rất mạnh, phá vỡ giả định i.i.d. đằng sau SGD. Vì vậy, ta lưu các bước chuyển vào một bộ đệm $$\mathcal{D}$$ chứa khoảng một triệu bước gần nhất và huấn luyện trên các mini-batch ngẫu nhiên lấy từ đó. Lấy mẫu ngẫu nhiên giúp khử tương quan giữa các mẫu, và mỗi bước chuyển được dùng lại nhiều lần. Replay chỉ khả thi vì Q-learning là off-policy: các bước chuyển cũ đến từ một policy cũ hơn, và target dùng max không quan tâm điều đó.
+- **Nhãn bị dịch chuyển: target network (mạng mục tiêu).** Nhãn được tính bằng chính mạng đó. Mỗi bước cập nhật làm thay đổi dự đoán cũng làm thay đổi cái nhãn mà nó đang đuổi theo, và sai số có thể tự khuếch đại chính nó. Vì vậy, ta tính nhãn bằng một bản sao đóng băng $$\theta^-$$ của trọng số, được làm mới sau mỗi vài nghìn bước (hoặc cho tiến chậm dần về $$\theta$$ bằng trung bình trượt).
+
+Với cả hai cách khắc phục, [[Loss Functions|loss]] là
 
 $$
 \mathcal{L}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \Big[ \big( r + \gamma \max_{a'} Q_{\theta^-}(s', a') - Q_\theta(s, a) \big)^2 \Big] .
 $$
 
-Ở đây $$\mathcal{D}$$ là một bộ đệm chứa các bước chuyển đã lưu và $$\theta^-$$ là một bản sao cũ của trọng số; cả hai được giải thích ở dưới. Gradient chỉ đi qua $$Q_\theta(s, a)$$; target được coi như một nhãn hằng số. Với một bảng, mỗi lần một bước chuyển và $$\theta^- = \theta$$, bước gradient này chính là phép cập nhật dạng bảng ở trên, với $$\alpha$$ bằng hai lần learning rate của gradient descent (số 2 đến từ phép bình phương). DQN (Mnih và cộng sự, 2013 và 2015) đã học chơi nhiều game Atari từ điểm ảnh thô theo cách này, dùng một CNN trên chồng bốn khung hình gần nhất. Các phiên bản làm đơn giản thì phân kỳ; hai cơ chế ổn định sau đây đã giúp nó hoạt động:
-
-- **Experience replay (phát lại kinh nghiệm).** Lưu các bước chuyển vào một bộ đệm $$\mathcal{D}$$ chứa khoảng một triệu bước gần nhất và huấn luyện trên các mini-batch ngẫu nhiên lấy từ đó. Các khung hình liên tiếp tương quan rất mạnh, phá vỡ giả định i.i.d. đằng sau SGD; lấy mẫu ngẫu nhiên giúp khử tương quan, và mỗi bước chuyển được dùng lại nhiều lần. Replay chỉ khả thi vì Q-learning là off-policy: các bước chuyển cũ đến từ một policy cũ hơn, và target dùng max không quan tâm điều đó.
-- **Target network (mạng mục tiêu).** Target dùng một bản sao đóng băng $$\theta^-$$ của trọng số, được làm mới sau mỗi vài nghìn bước (hoặc cho tiến chậm dần về $$\theta$$ bằng trung bình trượt). Không có nó, mỗi bước cập nhật lại làm dịch chuyển chính cái nhãn mà nó đang đuổi theo, vì target và dự đoán dùng chung trọng số, và sai số có thể tự khuếch đại chính nó.
+Gradient chỉ đi qua $$Q_\theta(s, a)$$; target được coi như một nhãn hằng số. Với một bảng, mỗi lần một bước chuyển và $$\theta^- = \theta$$, bước gradient này chính là phép cập nhật dạng bảng ở trên, với $$\alpha$$ bằng hai lần learning rate của gradient descent (số 2 đến từ phép bình phương).
 
 ## Ước lượng quá cao và Double DQN {#overestimation-and-double-dqn}
 
-Phép max trong target có một độ chệch có hệ thống. Giả sử các ước lượng nhiễu nhưng không chệch, $$\hat Q(s', a') = Q(s', a') + \epsilon_{a'}$$ với $$\mathbb{E}[\epsilon_{a'}] = 0$$. Vì max là một hàm lồi, bất đẳng thức Jensen cho
+Phép max trong target làm cho các giá trị bị cao quá, ngay cả khi các ước lượng đúng xét theo trung bình.
+
+Lấy bốn hành động đều có giá trị thật bằng 0. Agent không biết điều này. Nó có bốn ước lượng nhiễu, vài cái hơi cao hơn 0 và vài cái hơi thấp hơn 0. Phép max chọn cái cao nhất, và cái đó gần như luôn lớn hơn 0. Nếu nhiễu độc lập và có độ lệch chuẩn 1, số lớn nhất trong bốn số trung bình vào khoảng 1.03. Vậy target nói 1.03 trong khi sự thật là 0. Qua bootstrapping, target bị thổi phồng này trở thành ước lượng được dùng ở bước tiếp theo, và sai số cứ thế lan ngược về các trạng thái phía trước.
+
+Tổng quát, giả sử các ước lượng nhiễu nhưng không chệch, $$\hat Q(s', a') = Q(s', a') + \epsilon_{a'}$$ với $$\mathbb{E}[\epsilon_{a'}] = 0$$. Vì max là một hàm lồi, bất đẳng thức Jensen ([[Convexity]]) cho
 
 $$
 \mathbb{E}\Big[ \max_{a'} \hat Q(s', a') \Big] \ge \max_{a'} \mathbb{E}\big[ \hat Q(s', a') \big] = \max_{a'} Q(s', a') .
 $$
-
-Phép max có xu hướng chọn đúng ước lượng nào tình cờ bị cao quá. Cụ thể: bốn hành động đều có giá trị thật bằng 0, với nhiễu ước lượng độc lập có độ lệch chuẩn 1. Kỳ vọng của max của bốn biến chuẩn tắc vào khoảng 1.03, nên target bị ước lượng cao hơn khoảng trọn một độ lệch chuẩn của nhiễu. Qua bootstrapping, target bị thổi phồng này trở thành ước lượng được dùng ở bước tiếp theo, và sai số cứ thế lan ngược về các trạng thái phía trước.
 
 **Double Q-learning** (van Hasselt) tách việc *chọn* hành động khỏi việc *đánh giá* nó. Double DQN tận dụng hai mạng mà DQN đã có sẵn: mạng online chọn hành động, mạng target chấm điểm hành động đó:
 

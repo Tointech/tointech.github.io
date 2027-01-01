@@ -86,7 +86,17 @@ Mô hình đã gặp rất nhiều tác vụ. Các ví dụ cho nó biết trang
 | 3 → 9 | 0.50 | 0.30 | 0.20 |
 | 2 → 8 | 0.03 | 0.02 | **0.96** |
 
-"3 → 9" đúng nhưng không dạy được gì, vì cả ba quy tắc đều cho 9. "2 → 8" thì phân định rõ: $$0.2 \cdot 0.9$$ so với $$0.5 \cdot 0.01$$ và $$0.3 \cdot 0.01$$. Vì vậy hãy chọn những ví dụ *phân biệt được các tác vụ có thể có*. Một ví dụ như thế đáng giá hơn nhiều ví dụ không phân biệt được.
+"3 → 9" đúng nhưng không dạy được gì, vì cả ba quy tắc đều cho 9.
+
+"2 → 8" thì phân định rõ, vì chỉ *cộng sáu* cho ra 8. Nhân mỗi niềm tin với xác suất để quy tắc đó cho ra đáp án này:
+
+- bình phương: $$0.5 \cdot 0.01 = 0.005$$
+- nhân ba: $$0.3 \cdot 0.01 = 0.003$$
+- cộng sáu: $$0.2 \cdot 0.9 = 0.18$$
+
+Tổng của chúng là 0.188. Chia mỗi số cho tổng này để các niềm tin lại có tổng bằng 1, và *cộng sáu* được $$0.18 / 0.188 = 0.96$$.
+
+Vì vậy hãy chọn những ví dụ *phân biệt được các tác vụ có thể có*. Một ví dụ như thế đáng giá hơn nhiều ví dụ không phân biệt được.
 
 Ở đây mô hình không học cách cộng sáu. Nó *tìm ra* một quy tắc nó đã biết. Với một tác vụ chưa trang nào từng chứa, cách giải thích này yếu hơn.
 
@@ -119,13 +129,25 @@ Người ta đã tìm thấy một phần của cơ chế này bên trong mạng
 Các head này hình thành sớm trong lúc huấn luyện, đúng khi mô hình bắt đầu hưởng lợi từ ngữ cảnh dài (Olsson và cộng sự, 2022). Nhưng việc chép lại không giải thích được tất cả. Ở các mô hình lớn hơn, một số head nén các ví dụ thành một vector cho biết đây là tác vụ nào. Đặt vector đó vào một prompt *không có* ví dụ, mô hình giữ được 80–90% accuracy few-shot, so với 10–20% khi không có nó (Hendel và cộng sự, 2023). Bài [[Mechanistic Interpretability]] cho thấy người ta tìm ra những bộ phận như vậy bằng cách nào.
 
 ### Có phải đó là gradient descent trá hình? {#is-it-gradient-descent-in-disguise}
-Attention cũng có thể *chạy* một thuật toán học. Giả sử quy tắc ẩn là $$y = wx$$. Bắt đầu từ $$w = 0$$ và đi một [[Gradient Descent|bước gradient]] cỡ $$\eta$$ trên sai số bình phương $$\frac{1}{2N}\sum_i (w x_i - y_i)^2$$ của $$N$$ ví dụ. Trọng số mới là $$w = \frac{\eta}{N}\sum_i y_i x_i$$, nên đáp án cho truy vấn $$x$$ là
+Attention cũng có thể *chạy* một thuật toán học. Lấy quy tắc "nhân đôi", với hai ví dụ $$1 \to 2$$ và $$2 \to 4$$ trong prompt và truy vấn 3. Có hai cách đi đến đáp án.
+
+**Bằng gradient descent.** Viết quy tắc thành $$y = wx$$ rồi học $$w$$. Bắt đầu từ $$w = 0$$ và đi một [[Gradient Descent|bước gradient]] cỡ $$\eta$$ trên sai số bình phương $$\frac{1}{2N}\sum_i (w x_i - y_i)^2$$ của $$N$$ ví dụ. Trọng số mới là
+
+$$
+w = \frac{\eta}{N} \sum_{i=1}^{N} y_i\, x_i .
+$$
+
+Với hai ví dụ trên và $$\eta = 0.4$$, ta được $$\frac{0.4}{2}(2 \cdot 1 + 4 \cdot 2) = 2$$, đúng quy tắc cần tìm. Đáp án cho truy vấn 3 là $$2 \cdot 3 = 6$$.
+
+**Bằng attention.** Đáp án cho một truy vấn $$x$$ là $$wx$$. Đưa $$x$$ vào trong tổng:
 
 $$
 \hat y = \frac{\eta}{N} \sum_{i=1}^{N} y_i\, (x_i\, x) .
 $$
 
-Hãy đọc lại công thức này như attention: so query $$x$$ với từng key $$x_i$$, rồi cộng các value $$y_i$$ theo những trọng số đó. Chỉ thiếu softmax. Với hai ví dụ $$1 \to 2$$ và $$2 \to 4$$, truy vấn 3 và $$\eta = 0.4$$, ta được $$\frac{0.4}{2}(2 \cdot 3 + 4 \cdot 6) = 6$$, đáp án đúng cho quy tắc "nhân đôi", mà không trọng số nào của mạng thay đổi. Các Transformer nhỏ được huấn luyện trên những bài toán như vậy quả thật đi đến lời giải gần giống thế (von Oswald và cộng sự, 2022).
+Hãy đọc lại công thức này như attention: so query $$x$$ với từng key $$x_i$$, rồi cộng các value $$y_i$$ theo những trọng số đó. Chỉ thiếu softmax. Với truy vấn 3, nó cho $$\frac{0.4}{2}(2 \cdot 3 + 4 \cdot 6) = 6$$, cùng một đáp án, mà không trọng số nào của mạng thay đổi.
+
+Các Transformer nhỏ được huấn luyện trên những bài toán như vậy quả thật đi đến lời giải gần giống thế (von Oswald và cộng sự, 2022).
 
 Điều đó cho thấy attention *có thể* làm gì, chứ chưa cho thấy một mô hình ngôn ngữ *thực sự làm* gì. Một bước gradient cộng các ví dụ lại, nên thứ tự của chúng không thể ảnh hưởng, trong khi in-context learning có phụ thuộc vào thứ tự. Hai cách này có phải là một trong các mô hình thật hay không thì vẫn là câu hỏi mở (Shen và cộng sự, 2023).
 

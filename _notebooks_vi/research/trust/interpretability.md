@@ -1,7 +1,7 @@
 ---
 title: Interpretability
 subtitle: "Khả năng diễn giải mô hình"
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: trust
 order: 1
 tags: [data-reliability, interpretability]
@@ -39,13 +39,21 @@ Cái nhìn cục bộ đó cũng chính là điểm yếu của nó. Gradient đ
 
 ### Định nghĩa {#definition}
 
-**Integrated gradients** (Sundararajan và cộng sự, 2017) khắc phục hiện tượng bão hòa bằng cách cộng dồn gradient dọc một đường đi từ một đầu vào **baseline** $$x'$$ (mang nghĩa "không có tín hiệu", ví dụ một ảnh đen) đến đầu vào $$x$$. Trên đường thẳng $$\gamma(\alpha) = x' + \alpha (x - x')$$, $$\alpha \in [0, 1]$$,
+Trong ví dụ trên, gradient tại $$x = (1, 1)$$ bằng 0 vì ở đó điểm số đã ngừng tăng. Nhưng trên đường đi từ $$(0, 0)$$ đến $$(1, 1)$$, điểm số có tăng. Vì vậy **integrated gradients** (Sundararajan và cộng sự, 2017) gom gradient trên cả quãng đường, theo ba bước:
+
+1. Chọn một **baseline** $$x'$$, tức một đầu vào mang nghĩa "không có tín hiệu", ví dụ một ảnh đen. Trong ví dụ của ta, $$x' = (0, 0)$$.
+2. Đi theo đường thẳng từ baseline đến đầu vào, và đo gradient tại mọi điểm trên đường.
+3. Lấy trung bình các gradient đó, rồi nhân với quãng mà mỗi đặc trưng đã đi, $$x_i - x'_i$$.
+
+Với đặc trưng 1 trong ví dụ, gradient bằng 1 ở nửa đầu quãng đường, khi điểm số đang tăng, và bằng 0 ở nửa sau. Trung bình là 0.5. Đặc trưng này đã đi một quãng $$1 - 0 = 1$$, nên attribution của nó là $$0.5 \times 1 = 0.5$$. Nếu chỉ lấy gradient tại điểm cuối thì ta được 0.
+
+Để viết thành công thức, cho $$\alpha$$ chạy từ 0 (baseline) đến 1 (đầu vào). Điểm ứng với $$\alpha$$ là $$\gamma(\alpha) = x' + \alpha (x - x')$$, và trung bình trên cả quãng đường là một tích phân theo $$\alpha$$:
 
 $$
 \mathrm{IG}_i(x) = (x_i - x'_i) \int_0^1 \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, d\alpha .
 $$
 
-Đây chính là gradient nhân đầu vào, chỉ khác là gradient được lấy trung bình dọc đường đi thay vì lấy tại điểm cuối.
+Đây là gradient nhân đầu vào với hai thay đổi: gradient được lấy trung bình dọc đường đi, và đầu vào được tính từ baseline.
 
 ### Tính đầy đủ {#completeness}
 
@@ -127,13 +135,32 @@ Trong thực tế, tích phân được tính bằng một tổng Riemann trên 
 
 ### Làm mượt và class activation map {#smoothing-and-class-activation-maps}
 
-Hai phương pháp phổ biến khác chấp nhận kém chặt chẽ về lý thuyết một chút để đổi lấy độ ổn định. **SmoothGrad** lấy trung bình gradient trên nhiều bản sao có nhiễu $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, nhờ đó loại bỏ phần lớn nhiễu tần số cao trong bản đồ gradient thô. **Grad-CAM** (Selvaraju và cộng sự) làm việc ở lớp tích chập cuối cùng của một [[Convolutional Neural Networks|CNN]] thay vì ở các pixel. Với các feature map $$A^k$$ (kênh $$k$$, vị trí không gian $$(i, j)$$), mỗi kênh nhận một trọng số bằng trung bình theo không gian của gradient điểm số lớp,
+Hai phương pháp phổ biến khác kém chặt chẽ hơn về lý thuyết nhưng cho bản đồ ổn định hơn.
+
+**SmoothGrad** lấy trung bình gradient trên nhiều bản sao có nhiễu $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, nhờ đó loại bỏ phần lớn nhiễu tần số cao trong bản đồ gradient thô.
+
+**Class activation map** làm việc ở lớp tích chập cuối cùng của một [[Convolutional Neural Networks|CNN]] thay vì ở các pixel. Lớp này có nhiều kênh. Kênh $$k$$ là một lưới số nhỏ $$A^k$$, gọi là **feature map**, và số ở vị trí $$(i, j)$$ cho biết kênh hoạt động mạnh đến đâu ở phần ảnh đó. Có kênh ủng hộ một lớp, có kênh chống lại lớp đó. Vì vậy ta cho mỗi kênh một trọng số ứng với lớp đang xét, rồi cộng các lưới đã nhân trọng số. Tổng này cho thấy bằng chứng nằm ở đâu.
+
+Dưới đây là ví dụ với hai kênh và hai chỗ trong ảnh (số liệu giả định):
+
+| Chỗ | Kênh 1, trọng số 2 | Kênh 2, trọng số −1 | Tổng có trọng số |
+| --- | --- | --- | --- |
+| cái đầu | 3 | 1 | $$2 \cdot 3 - 1 \cdot 1 = 5$$ |
+| bãi cỏ | 0 | 4 | $$2 \cdot 0 - 1 \cdot 4 = -4$$ |
+
+Cái đầu ủng hộ lớp này, còn bãi cỏ thì chống lại. Việc còn lại là tìm các trọng số, và có hai phương pháp làm việc này theo hai cách khác nhau.
+
+**Class activation map** (CAM) đơn giản ra đời trước. Nó không cần gradient, nhưng chỉ dùng được cho những mạng lấy trung bình các feature map cuối rồi áp một lớp tuyến tính, như ResNet. Khi đó trọng số của một kênh với lớp $$c$$ chính là trọng số $$w_k^c$$ của nó trong lớp tuyến tính này, và bản đồ là $$\sum_k w_k^c A^k$$.
+
+**Grad-CAM** (Selvaraju và cộng sự) không cần lớp cuối như vậy. Nó hỏi điểm số lớp $$f_c$$ sẽ tăng bao nhiêu nếu kênh hoạt động mạnh hơn một chút. Đó là một gradient, và trung bình của nó trên $$Z$$ vị trí của lưới chính là trọng số:
 
 $$
-\alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} ,
+\alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} .
 $$
 
-và bản đồ là $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, được phóng lên bằng kích thước ảnh. Bản đồ này thô (mỗi ô của feature map chỉ có một giá trị) nhưng riêng cho từng lớp và ít nhiễu hơn nhiều, nên nó rất phổ biến trong ảnh y tế.
+Bản đồ là $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, được phóng lên bằng kích thước ảnh. Hàm ReLU đổi các tổng âm thành 0, nên chỉ còn lại bằng chứng ủng hộ lớp đó: trong ví dụ trên, cái đầu giữ nguyên 5 còn bãi cỏ nhận 0. Bản đồ này thô (mỗi ô của feature map chỉ có một giá trị) nhưng riêng cho từng lớp và ít nhiễu hơn nhiều so với gradient theo pixel, nên nó rất phổ biến trong ảnh y tế.
+
+Với những mạng dùng được CAM, hai phương pháp cho cùng một bản đồ, chỉ khác một hệ số không đổi và hàm ReLU.
 
 ## Kiểm tra độ tin cậy của saliency map {#sanity-checks-for-saliency}
 
@@ -152,9 +179,16 @@ Hình 2 minh họa phép kiểm tra ngẫu nhiên hóa mô hình trên một ả
 <span class="nb-credit">Nguồn: Adebayo và cộng sự (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
 
-Integrated gradients nằm giữa hai nhóm phương pháp này. Trong Hình 2, ở hàng của phương pháp này ta vẫn nhận ra con chim khi phần lớn mạng đã ngẫu nhiên, vì bản đồ được nhân với đầu vào nên cấu trúc của đầu vào hiện ra qua đó. Bản thân các attribution thì có thay đổi: dấu của chúng bị xáo trộn, và tương quan thứ hạng với bản đồ gốc, tính cả dấu, giảm về 0 gần như ngay khi các lớp trên cùng bị ngẫu nhiên hóa. Vì vậy hãy so sánh những bản đồ này bằng một con số có tính đến dấu, đừng bằng mắt. Một thước đo bỏ qua dấu cũng bị đánh lừa y như vậy: độ tương đồng cấu trúc (SSIM) của các bản đồ lấy giá trị tuyệt đối vẫn ở gần 0.8.
+Integrated gradients nằm giữa hai nhóm phương pháp này. Trong Hình 2, ở hàng của phương pháp này ta vẫn nhận ra con chim khi phần lớn mạng đã ngẫu nhiên. Lý do là bản đồ được nhân với đầu vào, nên cấu trúc của đầu vào hiện ra qua đó.
 
-Vượt qua các phép kiểm tra này là điều kiện cần, chưa phải điều kiện đủ. Để đo **độ trung thực (faithfulness)**, hãy xóa các pixel (hoặc các mảng ảnh) mà phương pháp xếp hạng quan trọng nhất rồi theo dõi điểm số: một bản đồ trung thực sẽ làm điểm số giảm nhanh (gọi là **deletion curve**, đường cong xóa; chiều ngược lại là insertion curve, đường cong chèn). Vì những vùng bị xóa tạo ra đầu vào không tự nhiên, phương pháp **ROAR** (remove and retrain, xóa rồi huấn luyện lại) huấn luyện lại mô hình trên các ảnh đã bị xóa những đặc trưng xếp hạng cao nhất, rồi kiểm tra xem accuracy có giảm nhiều hơn so với khi xóa các đặc trưng ngẫu nhiên hay không.
+Bản thân các attribution thì có thay đổi: dấu của chúng bị xáo trộn. Một ví dụ nhỏ cho thấy vì sao ta dễ bỏ sót điều này. Lấy ba pixel có attribution là +2, −1, +3, rồi sau đó là −2, +1, +3. Một bản đồ chỉ vẽ độ lớn của mỗi số trông giống hệt nhau ở cả hai lần, 2, 1, 3, dù hai trong ba pixel giờ đã nói điều ngược lại.
+
+Vì vậy hãy so sánh những bản đồ này bằng một con số có tính đến dấu, đừng bằng mắt. Tương quan thứ hạng với bản đồ gốc, tính cả dấu, giảm về 0 gần như ngay khi các lớp trên cùng bị ngẫu nhiên hóa. Một thước đo bỏ qua dấu cũng bị đánh lừa giống như mắt: độ tương đồng cấu trúc (SSIM) của các bản đồ lấy giá trị tuyệt đối vẫn ở gần 0.8.
+
+Vượt qua các phép kiểm tra này là cần thiết, nhưng chưa đủ. Một bản đồ có thể phụ thuộc vào mạng đã huấn luyện mà vẫn chỉ vào sai pixel. Vì vậy ta còn muốn đo **độ trung thực (faithfulness)**: những pixel mà phương pháp xếp hạng cao nhất có thật sự quyết định điểm số không?
+
+- **Deletion curve** (đường cong xóa). Xóa dần các pixel (hoặc các mảng ảnh) được xếp hạng cao nhất rồi theo dõi điểm số. Một bản đồ trung thực làm điểm số giảm nhanh. Chiều ngược lại, thêm chúng vào từng bước, cho insertion curve (đường cong chèn).
+- **ROAR** (remove and retrain, xóa rồi huấn luyện lại). Một ảnh bị xóa vài vùng trông không tự nhiên, và điểm số có thể giảm chỉ vì lý do đó. Vì vậy ROAR xóa các đặc trưng xếp hạng cao nhất khỏi ảnh, huấn luyện lại mô hình trên các ảnh ấy, rồi kiểm tra xem accuracy có giảm nhiều hơn so với khi xóa các đặc trưng ngẫu nhiên hay không.
 
 ## Bản đồ attention không phải là lời giải thích {#attention-maps-are-not-explanations}
 
@@ -184,13 +218,19 @@ Có hai điều cần lưu ý để kết luận rút ra từ probe không bị 
 
 ### Khái niệm là những hướng {#concepts-as-directions}
 
-**TCAV** (Kim và cộng sự, 2018) biến việc probing thành một câu hỏi về đầu ra của mô hình. Thu thập các ảnh ví dụ cho một khái niệm của con người $$C$$ (chẳng hạn "kết cấu sọc") cùng các phản ví dụ ngẫu nhiên, rồi huấn luyện một bộ phân loại tuyến tính trên activation của chúng ở lớp $$l$$. Vector pháp tuyến của biên quyết định, $$v_C$$, chính là **vector kích hoạt khái niệm** (concept activation vector). Độ nhạy của lớp $$k$$ với khái niệm tại đầu vào $$x$$ là đạo hàm theo hướng của điểm số lớp dọc theo vector đó,
+Probe cho thấy một lớp của mạng có chứa một khái niệm. **TCAV** (Kim và cộng sự, 2018) hỏi câu tiếp theo: khái niệm đó đẩy đầu ra của mô hình lên hay xuống? Lấy khái niệm $$C$$ = "kết cấu sọc" và lớp $$k$$ = "ngựa vằn".
+
+1. Thu thập các ảnh ví dụ cho khái niệm cùng các phản ví dụ ngẫu nhiên, và ghi lại activation của chúng ở lớp $$l$$.
+2. Huấn luyện một bộ phân loại tuyến tính để tách hai nhóm. Vector vuông góc với biên quyết định của nó chỉ từ "không sọc" sang "sọc". Đó là **vector kích hoạt khái niệm** (concept activation vector) $$v_C$$.
+3. Lấy một ảnh $$x$$ thuộc lớp đang xét và hỏi: nếu activation $$h_l$$ của nó dịch một chút theo hướng $$v_C$$, điểm số lớp $$f_k$$ sẽ tăng hay giảm? Tích vô hướng của gradient với $$v_C$$ trả lời câu này. Đó là đạo hàm theo hướng trong [[Partial Derivatives and Gradients]]:
 
 $$
-S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C ,
+S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C .
 $$
 
-và **điểm TCAV** là tỷ lệ các đầu vào thuộc lớp $$k$$ có $$S_{C, k}(x) > 0$$. Lặp lại với nhiều tập phản ví dụ ngẫu nhiên khác nhau sẽ cho ta một kiểm định ý nghĩa thống kê. Điểm hấp dẫn của cách này là lời giải thích được nói bằng ngôn ngữ của người dùng (những khái niệm mà một chuyên gia trong lĩnh vực sẽ gọi tên), chứ không phải bằng pixel.
+Nếu chỉ có hai activation, gradient $$(0.5, -0.2)$$ và $$v_C = (0.8, 0.6)$$ cho $$S = 0.5 \cdot 0.8 - 0.2 \cdot 0.6 = 0.28$$. Số này dương, nên với ảnh này, càng "sọc" thì điểm ngựa vằn càng cao.
+
+**Điểm TCAV** là tỷ lệ các đầu vào thuộc lớp $$k$$ có $$S_{C, k}(x) > 0$$. Lặp lại với nhiều tập phản ví dụ ngẫu nhiên khác nhau sẽ cho ta một kiểm định ý nghĩa thống kê. Điểm hấp dẫn của cách này là lời giải thích được nói bằng ngôn ngữ của người dùng (những khái niệm mà một chuyên gia trong lĩnh vực sẽ gọi tên), chứ không phải bằng pixel.
 
 ## Diễn giải cơ chế {#mechanistic-interpretability}
 

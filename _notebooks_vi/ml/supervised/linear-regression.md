@@ -63,7 +63,13 @@ $$
 X^\top X \, \theta = X^\top y \quad\Longrightarrow\quad \hat\theta = (X^\top X)^{-1} X^\top y.
 $$
 
-**Vì sao đây là cực tiểu, và khi nào nó duy nhất.** Ma trận [[Hessian]] của $$J$$ là $$\frac{2}{n} X^\top X$$. Với mọi hướng $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, nên cái bát không bao giờ cong xuống: $$J$$ là hàm [[Convexity|lồi]] và mọi điểm phẳng đều là cực tiểu toàn cục. Cực tiểu là duy nhất khi và chỉ khi $$Xv \ne 0$$ với mọi $$v \ne 0$$, tức là khi các cột của $$X$$ độc lập tuyến tính ([[Span, Basis and Rank|hạng cột đầy đủ]]). Điều này không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số ($$n < d + 1$$). Khi đó có vô số $$\theta$$ khớp tốt như nhau; ma trận giả nghịch đảo (pseudo-inverse, tính qua [[Singular Value Decomposition|SVD]]) chọn nghiệm có chuẩn nhỏ nhất, và [[Regularization]] cũng chọn ra được một nghiệm duy nhất.
+**Vì sao đây là cực tiểu, và khi nào nó duy nhất.** Ma trận [[Hessian]] của $$J$$ là $$\frac{2}{n} X^\top X$$. Với mọi hướng $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, nên cái bát không bao giờ cong xuống: $$J$$ là hàm [[Convexity|lồi]] và mọi điểm phẳng đều là cực tiểu toàn cục.
+
+Tuy vậy, vẫn có thể có nhiều hơn một cực tiểu. Giả sử bạn đưa cùng một đặc trưng $$x$$ vào hai lần, nên mô hình là $$\theta_0 + \theta_1 x + \theta_2 x$$. Chỉ có tổng $$\theta_1 + \theta_2$$ ảnh hưởng đến dự đoán. Nếu hệ số góc tốt nhất là 1.4 thì $$(\theta_1, \theta_2) = (1.4, 0)$$, $$(0.7, 0.7)$$ và $$(5, -3.6)$$ đều cho đúng cùng một đường thẳng, và dữ liệu không thể chọn giữa chúng.
+
+Tổng quát, cực tiểu là duy nhất khi và chỉ khi $$Xv \ne 0$$ với mọi $$v \ne 0$$, nghĩa là không có cách thay đổi $$\theta$$ nào giữ nguyên mọi dự đoán. Điều này xảy ra khi các cột của $$X$$ độc lập tuyến tính ([[Span, Basis and Rank|hạng cột đầy đủ]]). Nó không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số ($$n < d + 1$$).
+
+Khi đó có vô số $$\theta$$ khớp tốt như nhau, và phải có một tiêu chí khác để chọn. Ma trận giả nghịch đảo (pseudo-inverse, tính qua [[Singular Value Decomposition|SVD]]) chọn nghiệm có chuẩn nhỏ nhất, trong ví dụ trên là $$(0.7, 0.7)$$. [[Regularization]] cũng chọn ra được một nghiệm duy nhất.
 
 ## Góc nhìn hình học {#the-geometric-view}
 
@@ -165,7 +171,11 @@ Hình 3 áp dụng toàn bộ quy trình này lên số liệu đo thực tế.
 
 Tính ma trận $$X^\top X$$ tốn khoảng $$n d^2$$ phép tính, và giải hệ $$d \times d$$ tốn khoảng $$d^3$$. Với $$d$$ cỡ vài trăm thì việc này gần như tức thì, nhưng với một triệu đặc trưng thì không, hoặc khi dữ liệu không vừa bộ nhớ. Một bước [[Gradient Descent]] chỉ tốn khoảng $$nd$$ (hai phép nhân ma trận với vector), còn một bước trên [[Stochastic Gradient Descent|mini-batch]] thì rẻ hơn nhiều; vì $$J$$ lồi, cả hai đều đến cùng một điểm cực tiểu. Tốc độ hội tụ phụ thuộc vào độ "thuôn dài" của cái bát, vốn do các trị riêng của $$X^\top X$$ quyết định: các đặc trưng tương quan với nhau hoặc không được chuẩn hóa thang đo sẽ biến cái bát thành một thung lũng hẹp.
 
-Nghiệm dạng đóng có một điểm yếu về mặt số học: các đặc trưng tương quan làm $$X^\top X$$ gần suy biến và $$\hat\theta$$ trở nên không ổn định. Việc lập $$X^\top X$$ còn làm tình hình tệ hơn, vì nó bình phương số điều kiện (condition number) của $$X$$ ([[Singular Value Decomposition]]). Khi viết code, hãy dùng một bộ giải bình phương tối thiểu làm việc trực tiếp trên $$X$$ qua phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh. [[Regularization|Ridge]] regression cộng thêm $$\lambda \lVert \theta \rVert^2$$ vào tổng bình phương $$\lVert X\theta - y \rVert^2$$, cho ra $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$, và ma trận này luôn khả nghịch một cách an toàn với mọi $$\lambda > 0$$.
+Nghiệm dạng đóng có một điểm yếu về mặt số học. Khi hai đặc trưng gần như là bản sao của nhau, $$X^\top X$$ gần suy biến: nhiều $$\theta$$ khác nhau khớp gần như tốt ngang nhau, nên chỉ một thay đổi rất nhỏ trong dữ liệu, hay một sai số làm tròn, cũng có thể làm $$\hat\theta$$ dịch đi rất xa.
+
+Việc lập $$X^\top X$$ còn làm tình hình tệ hơn. **Số điều kiện** (condition number) của $$X$$ là giá trị kỳ dị lớn nhất chia cho giá trị kỳ dị nhỏ nhất, và nó đo mức độ các sai số nhỏ có thể bị khuếch đại ([[Singular Value Decomposition]]). Lập $$X^\top X$$ làm số này bị bình phương: số điều kiện $$10^6$$ trở thành $$10^{12}$$, trong khi một số float64 chỉ giữ được khoảng 16 chữ số. Khi viết code, hãy dùng một bộ giải bình phương tối thiểu làm việc trực tiếp trên $$X$$ qua phân rã QR hoặc SVD, đừng bao giờ tính nghịch đảo một cách tường minh.
+
+[[Regularization|Ridge]] regression xử lý chính sự gần suy biến đó. Nó cộng thêm $$\lambda \lVert \theta \rVert^2$$ vào tổng bình phương $$\lVert X\theta - y \rVert^2$$, cho ra $$\hat\theta = (X^\top X + \lambda I)^{-1} X^\top y$$, và ma trận này luôn khả nghịch một cách an toàn với mọi $$\lambda > 0$$.
 
 ## Viên gạch cho những mô hình lớn hơn {#a-building-block-for-bigger-models}
 

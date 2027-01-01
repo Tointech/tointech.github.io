@@ -152,9 +152,22 @@ Two nonzero rows with pivots in columns 1 and 2, so the rank is 2. You can see i
 
 ### Rank-one matrices
 
-The simplest nonzero matrices have rank 1: an outer product $$\mathbf{u}\mathbf{v}^\top$$. Every column is a multiple of $$\mathbf{u}$$ (column $$j$$ is $$v_j \mathbf{u}$$). Every rank-$$r$$ matrix is a sum of $$r$$ rank-one matrices, and the [[Singular Value Decomposition]] finds the best such sum. Two rules are worth remembering: $$\operatorname{rank}(AB) \le \min(\operatorname{rank} A, \operatorname{rank} B)$$, since every output $$AB\mathbf{x}$$ lies in the column space of $$A$$, and every input that $$B$$ sends to zero is sent to zero by $$AB$$ too; and $$\operatorname{rank}(A + B) \le \operatorname{rank} A + \operatorname{rank} B$$.
+The simplest nonzero matrices have rank 1. They are a column times a row, an outer product $$\mathbf{u}\mathbf{v}^\top$$. With $$\mathbf{u} = (1, 2)$$ and $$\mathbf{v} = (3, 4)$$,
 
-A consequence in [[Attention]]: the $$n \times n$$ score matrix $$QK^\top$$, with $$Q$$ and $$K$$ of size $$n \times d_k$$, has rank at most $$d_k$$, however long the sequence.
+$$
+\mathbf{u}\mathbf{v}^\top = \begin{bmatrix} 3 & 4 \\ 6 & 8 \end{bmatrix} .
+$$
+
+Column 1 is $$3\mathbf{u}$$ and column 2 is $$4\mathbf{u}$$. In general column $$j$$ is $$v_j \mathbf{u}$$, so all columns lie on one line.
+
+Larger ranks are built from these: every rank-$$r$$ matrix is a sum of $$r$$ rank-one matrices. The [[Singular Value Decomposition]] finds the best such sum.
+
+Two rules say what happens to the rank when you multiply or add:
+
+- **A product cannot have more rank than either factor:** $$\operatorname{rank}(AB) \le \min(\operatorname{rank} A, \operatorname{rank} B)$$. To compute $$AB\mathbf{x}$$, the vector passes through $$B$$ first and $$A$$ second. Directions that $$B$$ has crushed are gone before $$A$$ sees them, and everything that comes out lies in the column space of $$A$$.
+- **A sum has at most the two ranks added:** $$\operatorname{rank}(A + B) \le \operatorname{rank} A + \operatorname{rank} B$$. Its columns are built from the columns of $$A$$ and the columns of $$B$$ together.
+
+The first rule has a consequence in [[Attention]], where a sequence of $$n$$ tokens gives an $$n \times n$$ table of scores $$QK^\top$$, with $$Q$$ and $$K$$ of size $$n \times d_k$$. Its rank is at most $$d_k$$, however long the sequence. With $$n = 1000$$ and $$d_k = 64$$, the table has a million entries but rank at most 64.
 
 ## Null space and rank–nullity
 
@@ -187,21 +200,34 @@ This sorts out every linear system $$A\mathbf{x} = \mathbf{b}$$:
 
 ## Collinear features in linear regression
 
-[[Linear Regression]] solves the normal equations $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$, where $$X$$ is the $$n \times d$$ data matrix (one row per example, one column per feature). The solution $$\mathbf{w} = (X^\top X)^{-1} X^\top \mathbf{y}$$ needs $$X^\top X$$ to be invertible, and $$X^\top X$$ has the same rank as $$X$$. So the question is: are the feature columns independent?
-
-They are not if one feature is a combination of others, say $$x_3 = x_1 + x_2$$ (total price = net price + tax, or one-hot columns plus a constant column). Take four examples
+[[Linear Regression]] predicts a target as a weighted sum of features, and learns the weights $$\mathbf{w}$$ from data. What happens if one feature is a combination of the others, say $$x_3 = x_1 + x_2$$? This is common: total price = net price + tax, or one-hot columns plus a constant column. Take four examples, one per row:
 
 $$
-X = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \\ 2 & 1 & 3 \end{bmatrix}, \qquad X^\top X = \begin{bmatrix} 6 & 3 & 9 \\ 3 & 3 & 6 \\ 9 & 6 & 15 \end{bmatrix} .
+X = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \\ 2 & 1 & 3 \end{bmatrix} .
 $$
 
-$$X$$ has rank 2, so the $$3 \times 3$$ matrix $$X^\top X$$ has rank 2 and determinant 0. Suppose the target is $$y = x_1 + x_2$$. Then $$\mathbf{w} = (1, 1, 0)$$ fits perfectly, but so does $$(0, 0, 1)$$, and so does $$(1, 1, 0) + t(-1, -1, 1)$$ for every $$t$$: the null-space direction $$(-1, -1, 1)$$ can be added for free. The fit is unique; the weights are not, so reading "feature importance" off them is meaningless. Three standard ways out:
+Suppose the target is $$y = x_1 + x_2$$. The weights $$\mathbf{w} = (1, 1, 0)$$ fit it perfectly. But $$(0, 0, 1)$$ fits perfectly too, because $$x_3$$ already holds the sum. So does $$(-9, -9, 10)$$: for the last example it gives $$-9 \cdot 2 - 9 \cdot 1 + 10 \cdot 3 = 3$$, the same as $$2 + 1$$.
+
+All these solutions differ by multiples of $$(-1, -1, 1)$$, which is in the null space of $$X$$: adding it changes the weights and leaves every prediction the same. So the predictions are unique and the weights are not. Reading "feature importance" off such weights is meaningless.
+
+The formula for the weights breaks down for the same reason. Least squares leads to the normal equations $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$, with the solution $$\mathbf{w} = (X^\top X)^{-1} X^\top \mathbf{y}$$. This needs $$X^\top X$$ to be invertible. But $$X^\top X$$ always has the same rank as $$X$$, here 2, and it is a $$3 \times 3$$ matrix:
+
+$$
+X^\top X = \begin{bmatrix} 6 & 3 & 9 \\ 3 & 3 & 6 \\ 9 & 6 & 15 \end{bmatrix}, \qquad \det(X^\top X) = 0 .
+$$
+
+It has no inverse. Three standard ways out:
 
 - **Drop the redundant feature** (e.g. one of the one-hot columns when there is an intercept).
 - **Pseudo-inverse.** Among all solutions, pick the one with smallest norm. Here that is $$(\tfrac13, \tfrac13, \tfrac23)$$, which spreads the weight over the correlated columns. The [[Singular Value Decomposition|SVD]] computes it.
-- **Ridge regression.** Solve $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ ([[Regularization]]). Adding $$\lambda I$$ adds $$\lambda$$ to every eigenvalue of $$X^\top X$$, which are all $$\ge 0$$, so the matrix is invertible for any $$\lambda > 0$$.
+- **Ridge regression.** Solve $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ with a small $$\lambda > 0$$ ([[Regularization]]). This matrix is always invertible, because it sends no nonzero vector $$\mathbf{u}$$ to zero: $$\mathbf{u}^\top (X^\top X + \lambda I)\mathbf{u} = \lVert X\mathbf{u} \rVert^2 + \lambda \lVert \mathbf{u} \rVert^2 > 0$$.
 
-Two related situations: with more features than examples ($$d > n$$), $$\operatorname{rank}(X) \le n < d$$, so $$X^\top X$$ is always singular. And with **nearly** collinear features, $$X^\top X$$ is invertible but has a tiny eigenvalue, so the weights swing wildly with small changes in the data. Exact rank is a yes-or-no question; numerical linear algebra asks instead how close a matrix is to lower rank, which the singular values answer.
+Two related situations are worth knowing:
+
+- **More features than examples** ($$d > n$$). Then $$\operatorname{rank}(X) \le n < d$$, so $$X^\top X$$ is never invertible.
+- **Nearly collinear features.** If $$x_3$$ is almost, but not exactly, $$x_1 + x_2$$, then $$X^\top X$$ is invertible, but it still sends one direction almost to zero. Moving the weights along that direction hardly changes the fit, so small changes in the data can move them a long way.
+
+In the second case the rank is full, and yet the trouble is the same. So in practice the useful question is how close a matrix is to having lower rank. The singular values in [[Singular Value Decomposition]] answer it.
 
 Figure 2 shows all three situations in real data: a rank-deficient data matrix, an exactly collinear regression, and a nearly collinear one.
 

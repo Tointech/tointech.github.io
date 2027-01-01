@@ -116,13 +116,30 @@ Mỗi ví dụ được dùng để validation đúng một lần và để hu�
 
 Khi CV đã chọn xong siêu tham số, bạn **huấn luyện lại trên toàn bộ dữ liệu không thuộc tập test** với các thiết lập đó. $$k$$ mô hình huấn luyện bên trong vòng lặp chỉ là công cụ để chấm điểm.
 
-**Chọn k.** Mô hình của mỗi fold được huấn luyện trên một tỉ lệ $$(k-1)/k$$ của dữ liệu, nên kém hơn mô hình cuối cùng một chút; vì thế CV hơi bi quan, và càng bi quan khi $$k$$ nhỏ. Ở thái cực kia, cross-validation **leave-one-out** (LOOCV, $$k = n$$) mỗi lần huấn luyện trên $$n - 1$$ điểm và gần như không chệch, nhưng tốn $$n$$ lần khớp. Người ta cũng hay nói rằng nó có phương sai cao, vì $$n$$ tập huấn luyện của nó gần như giống hệt nhau nên các sai số tương quan với nhau. Điều đó có thể xảy ra khi mô hình được khớp không ổn định, nhưng không phải là quy luật chung: với bình phương tối thiểu, LOOCV không nhiễu hơn CV 5-fold (Zhang và Yang, 2015). Với các đa thức bậc 3 của phần sau, trên 3,000 tập dữ liệu mô phỏng, điểm số có độ lệch chuẩn khoảng 0.024 với LOOCV và 0.031 với CV 5-fold. $$k = 5$$ hoặc $$k = 10$$ là mức thỏa hiệp thường dùng giữa độ chệch và chi phí. Độ lệch chuẩn của $$k$$ điểm số trên các fold, chia cho $$\sqrt{k}$$, cho một thanh sai số thô (thô vì các fold dùng chung dữ liệu huấn luyện). **Quy tắc một sai số chuẩn (one-standard-error rule)** dùng chính con số này: trong tất cả các mô hình có điểm CV cách điểm tốt nhất không quá một sai số chuẩn, hãy chọn mô hình đơn giản nhất.
+**Chọn k.** Có hai thứ thay đổi theo $$k$$: mỗi mô hình của một fold được huấn luyện trên bao nhiêu dữ liệu, và bạn phải huấn luyện bao nhiêu mô hình.
+
+- **$$k$$ nhỏ.** Mô hình của mỗi fold được huấn luyện trên một tỉ lệ $$(k-1)/k$$ của dữ liệu, chẳng hạn 80% khi $$k = 5$$. Nó kém hơn mô hình cuối cùng một chút, nên CV hơi bi quan, và càng bi quan khi $$k$$ nhỏ.
+- **$$k = n$$.** Đây là cross-validation **leave-one-out** (LOOCV). Mỗi lần nó huấn luyện trên $$n - 1$$ điểm và gần như không chệch, nhưng tốn $$n$$ lần khớp.
+- **$$k = 5$$ hoặc $$k = 10$$** là mức thỏa hiệp thường dùng giữa độ chệch và chi phí.
+
+Người ta cũng hay nói rằng LOOCV có phương sai cao, vì $$n$$ tập huấn luyện của nó gần như giống hệt nhau nên các sai số tương quan với nhau. Điều đó có thể xảy ra khi mô hình được khớp không ổn định, nhưng không phải là quy luật chung: với bình phương tối thiểu, LOOCV không nhiễu hơn CV 5-fold (Zhang và Yang, 2015). Với các đa thức bậc 3 của phần sau, trên 3,000 tập dữ liệu mô phỏng, điểm số có độ lệch chuẩn khoảng 0.024 với LOOCV và 0.031 với CV 5-fold.
+
+**Thanh sai số cho điểm số.** Độ lệch chuẩn của $$k$$ điểm số trên các fold, chia cho $$\sqrt{k}$$, cho một thanh sai số thô (thô vì các fold dùng chung dữ liệu huấn luyện). **Quy tắc một sai số chuẩn (one-standard-error rule)** dùng chính con số này: trong tất cả các mô hình có điểm CV cách điểm tốt nhất không quá một sai số chuẩn, hãy chọn mô hình đơn giản nhất.
 
 k-fold **phân tầng (stratified)** giữ tỉ lệ các lớp như nhau trong mọi fold, điều này quan trọng khi có một lớp hiếm: với 2% mẫu dương và 50 ví dụ mỗi fold, một fold không phân tầng có thể chẳng có mẫu dương nào.
 
 ### Leave-one-out miễn phí trong linear regression {#leave-one-out-for-free-in-linear-regression}
 
-Với bình phương tối thiểu, LOOCV chỉ cần một lần khớp. **Ma trận mũ (hat matrix)** $$H = X (X^\top X)^{-1} X^\top$$ biến các giá trị đích thành các dự đoán, $$\hat y = H y$$, và các phần tử đường chéo $$h_{ii}$$ của nó đo mức điểm $$i$$ kéo đường khớp về phía chính nó (gọi là *đòn bẩy*, leverage). Khi đó
+Thông thường LOOCV tốn $$n$$ lần khớp. Với bình phương tối thiểu, một lần là đủ, vì sai số tại một điểm bị bỏ ra có thể tính được từ chính lần khớp có điểm đó.
+
+Lấy mô hình đơn giản nhất, luôn dự đoán giá trị trung bình, và ba giá trị đích: 1, 2 và 6.
+
+1. Trung bình của cả ba là 3, nên phần dư của điểm cuối là $$6 - 3 = 3$$.
+2. Phần dư này quá nhỏ, vì chính điểm đó đã kéo trung bình về phía nó. Nó là một trong ba điểm, nên phần kéo của nó là $$1/3$$.
+3. Bỏ điểm đó ra. Trung bình của 1 và 2 là 1.5, và sai số là $$6 - 1.5 = 4.5$$.
+4. Chia phần dư ban đầu cho một trừ phần kéo sẽ cho đúng con số đó mà không cần khớp lại: $$3 / (1 - 1/3) = 4.5$$.
+
+Cách này đúng với mọi phép khớp bình phương tối thiểu. Phần kéo của điểm $$i$$ lên dự đoán của chính nó gọi là **đòn bẩy (leverage)**, $$h_{ii}$$. Đó là phần tử đường chéo thứ $$i$$ của **ma trận mũ (hat matrix)** $$H = X (X^\top X)^{-1} X^\top$$, ma trận biến các giá trị đích thành các dự đoán, $$\hat y = H y$$ (mỗi hàng của $$X$$ là một ví dụ). Khi đó
 
 $$
 \mathrm{CV}_{(n)} = \frac{1}{n} \sum_{i=1}^{n} \left( \frac{y_i - \hat y_i}{1 - h_{ii}} \right)^2 .
@@ -179,7 +196,14 @@ Hình 2 đo ba hiệu ứng ở trên: độ nhiễu của điểm số trên d�
 
 ## CV lồng nhau và chọn mô hình ở quy mô lớn {#nested-cross-validation-and-model-selection-at-scale}
 
-Khi dữ liệu quá ít để dành riêng một tập test, **CV lồng nhau (nested CV)** cho một ước lượng trung thực về toàn bộ quy trình "tinh chỉnh bằng CV, rồi khớp": một vòng k-fold bên ngoài giữ lại một fold làm fold test; bên trong, một vòng CV trên các fold còn lại chọn siêu tham số; mô hình được chọn sẽ được chấm điểm trên fold bên ngoài. Trung bình của vòng ngoài ước lượng *quy trình* tổng quát hóa tốt đến đâu, và đó là con số bạn có thể báo cáo.
+Khi dữ liệu quá ít để dành riêng một tập test, một vòng CV là chưa đủ. Nó chọn được siêu tham số, nhưng điểm số của ứng viên thắng khi đó quá lạc quan để báo cáo ([Lời nguyền của người thắng lớn đến đâu](#how-big-the-winners-curse-is)). **CV lồng nhau (nested CV)** dùng hai vòng lặp, vòng này nằm trong vòng kia:
+
+1. Vòng k-fold bên ngoài giữ lại một fold làm fold test.
+2. Một vòng CV bên trong, trên các fold còn lại, chọn siêu tham số.
+3. Mô hình được chọn sẽ được chấm điểm trên fold bên ngoài, fold không tham gia gì vào việc chọn.
+4. Lặp lại cho mọi fold bên ngoài rồi lấy trung bình các điểm số.
+
+Trung bình của vòng ngoài là một ước lượng trung thực về toàn bộ quy trình "tinh chỉnh bằng CV, rồi khớp". Nó cho biết *quy trình* tổng quát hóa tốt đến đâu, và đó là con số bạn có thể báo cáo. Cái giá là rất nhiều lần khớp: 5 fold ngoài, 5 fold trong và 10 thiết lập đã cần $$5 \times 5 \times 10 = 250$$ lần khớp ở các vòng trong.
 
 Trong deep learning, CV hiếm khi được dùng vì một lần huấn luyện có thể mất nhiều ngày. Cách làm thông thường là một tập validation cố định, dùng cho early stopping (epoch có loss validation thấp nhất cũng là một siêu tham số) và cho việc tìm siêu tham số, cùng một tập test hoặc benchmark công khai được động đến càng ít càng tốt. Các benchmark dùng chung có kiểu rò rỉ chậm của riêng chúng: khi cả một cộng đồng nghiên cứu tinh chỉnh trên cùng một tập test suốt nhiều năm, các con số được báo cáo có thể trôi dần lên do chọn lọc, tức lời nguyền của người thắng ở quy mô cộng đồng. Khi được đo trên hai benchmark nổi tiếng, hiệu ứng này nhỏ hơn người ta lo ngại: trên các tập test mới thu thập, accuracy giảm 3 đến 15 điểm với CIFAR-10 và 11 đến 14 điểm với ImageNet, nhưng mức cải thiện trên tập test cũ vẫn giữ được trên tập mới, và các tác giả cho rằng nguyên nhân là các ảnh mới hơi khó hơn, chứ không phải do tập test bị dùng lại (Recht et al., 2019). Các tập test mới, bảng xếp hạng có dữ liệu giữ kín, và [[Evaluation Metrics|thước đo]] mà bạn chọn đều giúp hạn chế điều này.
 

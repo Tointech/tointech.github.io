@@ -80,7 +80,7 @@ Những tính chất đáng nhớ:
 
 - **Bất biến với phép dịch**: $$\operatorname{softmax}(z + c) = \operatorname{softmax}(z)$$ với mọi hằng số $$c$$, vì thừa số $$e^{c}$$ xuất hiện trong mọi số hạng của cả tử lẫn mẫu và triệt tiêu nhau. Chỉ hiệu giữa các logit là có ý nghĩa.
 - **Hai lớp = sigmoid**: chia cả tử và mẫu cho $$e^{z_1}$$, ta được $$\operatorname{softmax}(z_1, z_2)_1 = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2)$$, nên [[Logistic Regression]] chính là trường hợp $$K = 2$$.
-- **Một hàm max mềm**: log của mẫu số, $$\operatorname{LSE}(z) = \log \sum_j e^{z_j}$$, thỏa mãn $$\max_k z_k \le \operatorname{LSE}(z) \le \max_k z_k + \log K$$ (tổng chứa số hạng lớn nhất và có không quá $$K$$ số hạng như vậy), và gradient của nó đúng bằng $$\operatorname{softmax}(z)$$. Vì vậy log-sum-exp là một hàm max trơn, còn softmax là phiên bản trơn của vector one-hot "phần tử nào lớn nhất".
+- **Một hàm max mềm**: log của mẫu số, $$\operatorname{LSE}(z) = \log \sum_j e^{z_j}$$, được gọi là **log-sum-exp**. Nó gần bằng logit lớn nhất. Với $$z = (2.0, 1.0, 0.1)$$, nó bằng 2.42, nhỉnh hơn giá trị lớn nhất là 2 một chút. Tổng quát, $$\max_k z_k \le \operatorname{LSE}(z) \le \max_k z_k + \log K$$, vì tổng chứa số hạng lớn nhất và có $$K$$ số hạng, không số hạng nào lớn hơn số hạng đó. Vậy log-sum-exp là phiên bản trơn của hàm max. Gradient của nó đúng bằng $$\operatorname{softmax}(z)$$ (chứng minh ở bên dưới), tức là phiên bản trơn của vector one-hot "phần tử nào lớn nhất".
 - **Nhiệt độ** (temperature): $$\operatorname{softmax}(z / T)$$. Khi $$T \to 0$$, nó tiến tới vector one-hot của argmax; khi $$T \to \infty$$, nó tiến tới phân phối đều (Hình 1).
 
 ## Softmax regression và hàm loss của nó {#softmax-regression-and-its-loss}
@@ -157,15 +157,19 @@ Với nhiệt độ $$T = 0.5$$, các logit tăng gấp đôi thành $$(4, 2, 0.
 
 ## Label smoothing {#label-smoothing}
 
-Với nhãn mục tiêu dạng one-hot, loss chỉ đạt 0 khi $$p_y = 1$$, điều này đòi hỏi $$z_y - z_k \to \infty$$. Vì vậy quá trình huấn luyện cứ tiếp tục đẩy khoảng cách giữa các logit lên, kể cả khi các lớp đã được tách ra từ lâu, khiến mô hình tự tin thái quá. **Label smoothing** (làm mềm nhãn) thay nhãn mục tiêu bằng một hỗn hợp giữa vector one-hot và phân phối đều,
+Với nhãn mục tiêu dạng one-hot, loss chỉ đạt 0 khi $$p_y = 1$$, điều này đòi hỏi $$z_y - z_k \to \infty$$. Vì vậy quá trình huấn luyện cứ tiếp tục đẩy khoảng cách giữa các logit lên, kể cả khi các lớp đã được tách ra từ lâu, khiến mô hình tự tin thái quá.
+
+**Label smoothing** (làm mềm nhãn) chỉ đòi hỏi mức thấp hơn sự chắc chắn tuyệt đối một chút. Lấy 3 lớp và mức làm mềm $$\varepsilon = 0.1$$. Bớt 0.1 xác suất của lớp đúng rồi chia đều cho cả 3 lớp, mỗi lớp 0.033. Nhãn mục tiêu $$(1, 0, 0)$$ trở thành $$(0.933, 0.033, 0.033)$$. Tổng quát, nhãn mục tiêu là một hỗn hợp giữa vector one-hot và phân phối đều,
 
 $$
 q = (1 - \varepsilon)\, e_y + \frac{\varepsilon}{K}\mathbf{1}, \qquad \ell = -\sum_k q_k \log p_k,
 $$
 
-và lập luận y hệt như trên cho ra $$\partial \ell / \partial z = p - q$$. Giờ nghiệm tối ưu là $$p = q$$, đạt được tại một khoảng cách hữu hạn $$z_y - z_k = \log\big(q_y / q_k\big)$$. Với $$K = 3$$ và $$\varepsilon = 0.1$$: $$q = (0.933, 0.033, 0.033)$$ và khoảng cách dừng lại ở $$\log 28 = 3.33$$. [[Transformer]] gốc được huấn luyện với $$\varepsilon = 0.1$$; đây là giá trị mặc định phổ biến cho các bộ phân loại ảnh và các mô hình dịch máy.
+và lập luận y hệt như trên cho ra $$\partial \ell / \partial z = p - q$$. Giờ gradient bằng 0 khi $$p = q$$, và điều này chỉ cần một khoảng cách hữu hạn giữa các logit. Softmax cho $$p_y / p_k = e^{z_y - z_k}$$, nên $$p = q$$ khi $$z_y - z_k = \log\big(q_y / q_k\big)$$. Trong ví dụ, tỉ số là $$0.9333 / 0.0333 = 28$$, và khoảng cách ngừng tăng ở $$\log 28 = 3.33$$.
 
-Trong ví dụ mèo, chó, chim với $$\varepsilon = 0.1$$, nhãn mục tiêu trở thành $$q = (0.933, 0.033, 0.033)$$ và gradient là $$p - q = (-0.274, 0.209, 0.065)$$: lực đẩy lên *cat* nhỏ hơn $$-0.341$$, vì giờ chỉ cần đạt 0.933 là đủ.
+Với các logit mèo, chó, chim ở trên, gradient trở thành $$p - q = (-0.274, 0.209, 0.065)$$: lực đẩy lên *cat* nhỏ hơn $$-0.341$$, vì giờ chỉ cần đạt 0.933 là đủ.
+
+[[Transformer]] gốc được huấn luyện với $$\varepsilon = 0.1$$; đây là giá trị mặc định phổ biến cho các bộ phân loại ảnh và các mô hình dịch máy.
 
 ## Mẹo log-sum-exp {#the-log-sum-exp-trick}
 

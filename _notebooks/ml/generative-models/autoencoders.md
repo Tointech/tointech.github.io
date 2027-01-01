@@ -1,6 +1,6 @@
 ---
 title: Autoencoders and VAEs
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [generative-models, deep-learning]
 aliases: [VAE, Autoencoder]
@@ -65,7 +65,13 @@ $$
 p_\theta(x) = \int p_\theta(x \mid z) \, p(z) \, dz .
 $$
 
-This integral is the obstacle. For a given $$x$$, almost every $$z$$ drawn from the prior decodes to something unrelated, so a [[Monte Carlo]] estimate by sampling $$z$$ from the prior needs astronomically many samples. We would like to sample only the $$z$$ that could have produced $$x$$, i.e. from the posterior $$p_\theta(z \mid x)$$, but that requires $$p_\theta(x)$$ itself.
+The integral averages $$p_\theta(x \mid z)$$ over all possible codes, and a code counts more if the prior $$p(z)$$ draws it more often.
+
+**Why this integral is hard to compute.** Almost every $$z$$ decodes to something that looks nothing like $$x$$. To keep the numbers small, suppose there are only 1,000 possible codes, all equally likely. One of them produces $$x$$ with probability 0.5, and the others practically never do. Then $$p_\theta(x) = 0.5 / 1{,}000 = 0.0005$$.
+
+Now try to estimate this number by drawing 100 random codes, as in [[Monte Carlo]]. About 90% of the time the one useful code is not among them ($$0.999^{100} \approx 0.90$$), and the estimate is simply 0. In a real latent space the useful codes are far rarer still, so this would need astronomically many samples.
+
+**What would help.** We would like to draw only the codes that could have produced $$x$$. Their distribution is the posterior $$p_\theta(z \mid x)$$: how likely each code is once we have seen $$x$$. By [[Bayes' Theorem]] it equals $$p_\theta(x \mid z) \, p(z) / p_\theta(x)$$, and that again needs the $$p_\theta(x)$$ we cannot compute.
 
 The VAE's answer is an **encoder** that *approximates* the posterior: a network that, given $$x$$, outputs a Gaussian
 
@@ -108,19 +114,23 @@ The encoder now outputs a mean and a standard deviation per latent dimension: a 
 
 ## Deriving the ELBO
 
-We want $$\log p_\theta(x)$$. Multiply and divide by $$q_\phi(z \mid x)$$ inside the integral, so it becomes an expectation over the encoder's distribution:
+We want to make $$\log p_\theta(x)$$ large, but we cannot compute it. The way out is to find a quantity that we *can* compute and that is never larger than $$\log p_\theta(x)$$. Pushing that quantity up then guarantees a higher and higher minimum for $$\log p_\theta(x)$$.
+
+**Step 1. Let the encoder choose the codes.** Drawing codes from the prior wastes almost all of them, so draw them from the encoder's distribution $$q_\phi(z \mid x)$$. To keep the integral the same, multiply and divide by $$q_\phi(z \mid x)$$ inside it:
 
 $$
 \log p_\theta(x) = \log \int q_\phi(z \mid x) \, \frac{p_\theta(x, z)}{q_\phi(z \mid x)} \, dz = \log \mathbb{E}_{q_\phi} \left[ \frac{p_\theta(x, z)}{q_\phi(z \mid x)} \right] .
 $$
 
-The log is concave, so by Jensen's inequality the log of an expectation is at least the expectation of the log:
+The division corrects for the new way of drawing. A code that the encoder draws 10 times as often as the prior would counts one tenth as much each time.
+
+**Step 2. Move the log inside the average.** The log of an average is hard to estimate from one or two samples, while an average of logs is easy. The two are not equal, but Jensen's inequality ([[Convexity]]) says which is larger. Take the values 1 and 9: the log of their average is $$\log 5 \approx 1.61$$, and the average of their logs is $$(\log 1 + \log 9)/2 \approx 1.10$$. Because the log is concave, the log of the average is always at least as large:
 
 $$
 \log p_\theta(x) \ge \mathbb{E}_{q_\phi} \left[ \log \frac{p_\theta(x, z)}{q_\phi(z \mid x)} \right] =: \mathrm{ELBO}(x) .
 $$
 
-This is the **evidence lower bound** ("evidence" is another name for $$p(x)$$). Split $$p_\theta(x, z) = p_\theta(x \mid z) \, p(z)$$:
+**Step 3. Split the bound into two parts.** The right-hand side is called the **evidence lower bound**, or ELBO ("evidence" is another name for $$p(x)$$). Split $$p_\theta(x, z) = p_\theta(x \mid z) \, p(z)$$:
 
 $$
 \mathrm{ELBO}(x) = \mathbb{E}_{q_\phi} \big[ \log p_\theta(x \mid z) \big] + \mathbb{E}_{q_\phi} \left[ \log \frac{p(z)}{q_\phi(z \mid x)} \right]
@@ -136,7 +146,12 @@ $$
 \log p_\theta(x) = \mathrm{ELBO}(x) + \mathrm{KL}\big( q_\phi(z \mid x) \,\Vert\, p_\theta(z \mid x) \big) .
 $$
 
-The gap is the [[KL Divergence]] from the encoder to the true posterior, which is never negative. So maximizing the ELBO over $$\phi$$ makes the encoder a better posterior approximation, and maximizing it over $$\theta$$ pushes up (a lower bound on) the likelihood. Both networks are trained together on the same objective; the VAE loss is $$-\mathrm{ELBO}$$, averaged over the data.
+The gap is the [[KL Divergence]] from the encoder to the true posterior, which is never negative. So raising the ELBO does two things:
+
+- over $$\phi$$, it closes the gap: the encoder becomes a better approximation of the posterior;
+- over $$\theta$$, it pushes up (a lower bound on) the likelihood.
+
+Both networks are trained together on the same objective. The VAE loss is $$-\mathrm{ELBO}$$, averaged over the data.
 
 ### Reading the two terms
 
@@ -187,9 +202,18 @@ That last term also explains an implementation detail. The encoder predicts $$\l
 
 ## The reparameterization trick
 
-The reconstruction term is an expectation over $$z \sim q_\phi(z \mid x)$$, estimated in practice with a single sample per example. But how do we backpropagate through "sample $$z$$"? A sampling step has no derivative with respect to $$\phi$$ in the usual sense: the randomness and the parameters are tangled together.
+The reconstruction term is an expectation over $$z \sim q_\phi(z \mid x)$$, estimated in practice with a single sample per example. But how do we backpropagate through "sample $$z$$"?
 
-Untangle them. A Gaussian sample can be written as a deterministic function of the parameters and independent, parameter-free noise:
+**The problem.** To train the encoder we must know how $$z$$ changes when $$\mu$$ changes a little. If $$z$$ is simply drawn again, it changes by chance as well, and we cannot tell which part of the change came from $$\mu$$. A random draw has no derivative with respect to $$\phi$$ in the usual sense.
+
+**The fix.** Draw the random part separately, from a distribution that does not depend on the encoder, and then compute $$z$$ from it. Take one dimension with $$\mu = 2$$ and $$\sigma = 0.5$$, and suppose the draw from $$\mathcal{N}(0, 1)$$ gives $$\epsilon = 1.2$$. Then $$z = 2 + 0.5 \cdot 1.2 = 2.6$$.
+
+Now keep this $$\epsilon$$ and change the encoder's outputs:
+
+- raise $$\mu$$ by 0.1, and $$z$$ becomes 2.7: it moves by 0.1, so the derivative is 1;
+- raise $$\sigma$$ by 0.1 instead, and $$z$$ becomes $$2 + 0.6 \cdot 1.2 = 2.72$$: it moves by 0.12, so the derivative is 1.2, which is $$\epsilon$$.
+
+The result $$z$$ still has the distribution $$\mathcal{N}(\mu, \sigma^2)$$ we wanted. For all dimensions at once:
 
 $$
 z = \mu_\phi(x) + \sigma_\phi(x) \odot \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .
@@ -201,7 +225,7 @@ $$
 \nabla_\phi \, \mathbb{E}_{\epsilon} \big[ \log p_\theta\big(x \mid \mu_\phi + \sigma_\phi \odot \epsilon\big) \big] = \mathbb{E}_{\epsilon} \big[ \nabla_\phi \log p_\theta\big(x \mid \mu_\phi + \sigma_\phi \odot \epsilon\big) \big] .
 $$
 
-For a fixed $$\epsilon$$, the path from $$\phi$$ through $$\mu$$ and $$\sigma$$ to $$z$$ to the loss is an ordinary differentiable graph, and [[Backpropagation]] handles it: $$\partial z / \partial \mu = 1$$ and $$\partial z / \partial \sigma = \epsilon$$. The alternative, the score-function estimator used in [[Policy Gradients]], also works for non-differentiable samples but has much higher variance.
+For a fixed $$\epsilon$$, the path from $$\phi$$ through $$\mu$$ and $$\sigma$$ to $$z$$ to the loss is an ordinary differentiable graph, and [[Backpropagation]] handles it: $$\partial z / \partial \mu = 1$$ and $$\partial z / \partial \sigma = \epsilon$$. There is another way, the score-function estimator, which the note [[Policy Gradients]] explains later. It also works for non-differentiable samples but has much higher variance.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/autoencoders-reparameterization-trick.png" alt="Two computation graphs. Left, 'Original form': deterministic diamonds phi and x point to a random blue circle z distributed as q of z given phi and x, which points to f. Right, 'Reparameterized form': phi, x and a random blue circle epsilon distributed as p of epsilon point to a deterministic diamond z equal to g of phi, x and epsilon, which points to f; red arrows labelled Backprop show the gradient of f with respect to z passing on to phi." width="560" loading="lazy">

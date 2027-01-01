@@ -24,13 +24,22 @@ $$
 **Đếm đúng loại byte.** Cường độ số học chỉ tính lưu lượng tới tầng bộ nhớ đang là nút thắt (thường là HBM). Dữ liệu được dùng lại từ cache hay shared memory thì không tính. Đó chính là cách tiling làm tăng cường độ.
 
 ## Công thức roofline {#the-roofline-formula}
-Một bộ xử lý có năng lực tính toán đỉnh $$\pi$$ (FLOP/s) và băng thông bộ nhớ $$\beta$$ (byte/s) cần ít nhất $$F/\pi$$ giây cho phần tính và $$B/\beta$$ giây cho phần dữ liệu. Hai việc này chạy chồng lên nhau, nên thời gian xấp xỉ bằng việc lâu hơn:
+Một bộ xử lý có hai giới hạn: năng lực tính toán đỉnh $$\pi$$ (FLOP/s) và băng thông bộ nhớ $$\beta$$ (byte/s). Một A100 có khoảng $$\pi = 312$$ TFLOP/s ở bf16 và $$\beta = 2.0$$ TB/s. Giao cho nó một kernel làm $$F = 10^{11}$$ FLOP và di chuyển $$B = 10^9$$ byte:
+
+- Phần tính cần ít nhất $$F/\pi = 10^{11} / (312 \times 10^{12}) \approx 0.32$$ ms.
+- Phần dữ liệu cần ít nhất $$B/\beta = 10^9 / (2.0 \times 10^{12}) = 0.5$$ ms.
+
+Hai việc này chạy chồng lên nhau, nên thời gian xấp xỉ bằng việc lâu hơn, 0.5 ms, và kernel này là memory-bound. Làm $$10^{11}$$ FLOP trong 0.5 ms tức là đạt 200 TFLOP/s, thấp hơn mức 312 mà chip có thể làm.
+
+Cường độ số học cho ngay cùng tốc độ đó. Kernel này làm $$I = 10^{11}/10^9 = 100$$ FLOP mỗi byte, và mỗi giây có $$2.0 \times 10^{12}$$ byte đến nơi, nên nó làm $$2.0 \times 10^{12} \times 100 = 200 \times 10^{12}$$ FLOP mỗi giây. Nếu cường độ cao hơn, kernel sẽ nhanh hơn, cho tới khi chạm mức đỉnh 312.
+
+Tổng quát:
 
 $$
 T \approx \max\!\left(\frac{F}{\pi}, \frac{B}{\beta}\right), \qquad \text{attainable FLOP/s} = \frac{F}{T} = \min(\pi,\ \beta \cdot I).
 $$
 
-Trên đồ thị log-log, $$\min(\pi, \beta I)$$ là một đường dốc (độ dốc = băng thông) gặp một trần nằm ngang (năng lực tính toán đỉnh). Hình dạng này gọi là **roofline** ("đường mái nhà"). Hai đường gặp nhau tại **điểm gãy (ridge point)** $$I^\star = \pi / \beta$$. Kernel có $$I < I^\star$$ là memory-bound; kernel có $$I > I^\star$$ là compute-bound.
+Trên đồ thị log-log, $$\min(\pi, \beta I)$$ là một đường dốc (băng thông càng lớn, đường càng nằm cao) gặp một trần nằm ngang (năng lực tính toán đỉnh). Hình dạng này gọi là **roofline** ("đường mái nhà"). Hai đường gặp nhau tại **điểm gãy (ridge point)** $$I^\star = \pi / \beta$$. Kernel có $$I < I^\star$$ là memory-bound; kernel có $$I > I^\star$$ là compute-bound.
 
 Hình 1 cho thấy chỗ gãy đó qua một phép đo. Kernel ở đây đã được gộp: nó đọc một tensor một lần, nhân với 2 tổng cộng `repeat` lần, rồi ghi ra một lần. Như vậy mỗi lần lặp thêm chỉ tăng số FLOP mà không tăng số byte.
 
@@ -63,19 +72,23 @@ $$
 tức cường độ tăng theo $$n$$: nhân ma trận lớn là compute-bound. Các phép toán theo từng phần tử (elementwise) chỉ làm $$O(1)$$ FLOP cho mỗi phần tử dù kích thước lớn đến đâu, nên cường độ của chúng không tăng theo: $$1/6$$ với phép cộng, và chỉ vài FLOP mỗi byte với các hàm tốn nhiều phép tính hơn.
 
 ### Cường độ bị chặn bởi chiều nhỏ nhất {#only-as-intense-as-the-smallest-dimension}
+Nếu các ma trận không vuông thì sao? Nhân một ma trận $$8 \times 4096$$ (8 token) với một ma trận trọng số $$4096 \times 4096$$. Gần như toàn bộ số byte là của trọng số, và mỗi trọng số chỉ được dùng cho 8 phép nhân-cộng, mỗi token một phép. Đó là 16 FLOP cho một số 2 byte, nên cường độ vào khoảng 8, dù hai trong ba chiều đều lớn. Phép nhân hai ma trận vuông với $$n = 4096$$ có cường độ $$4096/3 \approx 1365$$.
+
 Với kích thước bất kỳ, rút gọn số 2 rồi chia cả tử và mẫu cho $$mkn$$:
 
 $$
 I = \frac{2mkn}{2(mk + kn + mn)} = \frac{mkn}{mk + kn + mn} = \frac{1}{\frac{1}{n} + \frac{1}{m} + \frac{1}{k}} .
 $$
 
-Tổng ở mẫu bị chi phối bởi số hạng lớn nhất là $$1/\min(m, k, n)$$, nên $$I < \min(m, k, n)$$. Ma trận vuông cho $$1/(3/n) = n/3$$. Nhưng chỉ cần một chiều nhỏ, phép nhân ma trận sẽ memory-bound, dù các chiều còn lại lớn đến đâu. Trong một lớp Transformer, $$k$$ và $$n$$ là độ rộng của mô hình (hàng nghìn), còn $$m$$ là số token được xử lý cùng lúc. Với $$m = b$$ token và một ma trận trọng số $$d \times d$$:
+Tổng ở mẫu bị chi phối bởi số hạng lớn nhất là $$1/\min(m, k, n)$$, nên $$I < \min(m, k, n)$$. Trong ví dụ trên, $$1/8$$ lớn hơn nhiều so với hai số hạng $$1/4096$$, và $$I$$ ra ngay dưới 8. Ma trận vuông cho $$1/(3/n) = n/3$$. Nhưng chỉ cần một chiều nhỏ, phép nhân ma trận sẽ memory-bound, dù các chiều còn lại lớn đến đâu.
+
+Trong một lớp Transformer, $$k$$ và $$n$$ là độ rộng của mô hình (hàng nghìn), còn $$m$$ là số token được xử lý cùng lúc. Với $$m = b$$ token và một ma trận trọng số $$d \times d$$:
 
 $$
 I = \frac{1}{\frac{1}{b} + \frac{2}{d}} = \frac{bd}{d + 2b} \approx b \quad (b \ll d) .
 $$
 
-Huấn luyện và prefill xử lý hàng nghìn token cùng lúc nên là compute-bound; còn decode mỗi chuỗi một token thì không (ví dụ 3 và 4).
+Vậy cường độ gần bằng số token dùng chung các trọng số. Huấn luyện và prefill xử lý hàng nghìn token cùng lúc nên là compute-bound; còn decode mỗi chuỗi một token thì không (ví dụ 3 và 4).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"matmul","size":4096}'></div>

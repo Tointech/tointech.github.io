@@ -81,13 +81,21 @@ $$
 A\mathbf{v} = \lambda \mathbf{v}.
 $$
 
-Viết lại thành $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$. Phương trình này có nghiệm khác không chỉ khi $$A - \lambda I$$ "ép dẹt" không gian, tức là
+Làm sao tìm được $$\lambda$$ như vậy mà không phải thử mọi hướng? Chuyển tất cả về một vế. Vì $$\lambda \mathbf{v}$$ cũng chính là $$\lambda I \mathbf{v}$$, phương trình trở thành
+
+$$
+(A - \lambda I)\mathbf{v} = \mathbf{0}.
+$$
+
+Vậy ma trận $$A - \lambda I$$ đưa vector khác không $$\mathbf{v}$$ về 0. Nó cũng đưa $$\mathbf{0}$$ về 0. Hai đầu vào khác nhau có chung một đầu ra, nên ma trận này không có nghịch đảo, mà một ma trận vuông không có nghịch đảo đúng khi định thức của nó bằng 0 ([[Matrices]]). Do đó
 
 $$
 \det(A - \lambda I) = 0 \quad (\text{the characteristic equation}).
 $$
 
-Đây là **phương trình đặc trưng** (characteristic equation). Giải ra $$\lambda$$, rồi với mỗi $$\lambda$$ giải ra $$\mathbf{v}$$. Hai cách kiểm tra hữu ích: tổng các trị riêng bằng **vết** (trace, tổng các phần tử trên đường chéo), và tích của chúng bằng **định thức**.
+Đây là **phương trình đặc trưng** (characteristic equation). Nó chỉ chứa $$\lambda$$; ẩn $$\mathbf{v}$$ đã biến mất. Hãy giải ra $$\lambda$$ trước. Sau đó thay từng $$\lambda$$ vào $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$ rồi giải ra $$\mathbf{v}$$.
+
+Có hai cách kiểm tra hữu ích: tổng các trị riêng bằng **vết** (trace, tổng các phần tử trên đường chéo), và tích của chúng bằng **định thức**.
 
 ### Tính tay ma trận của Hình 1 {#the-matrix-of-figure-1-by-hand}
 
@@ -111,7 +119,15 @@ Cho $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
 ## Lũy thừa của ma trận {#powers-of-a-matrix}
 
-Giả sử một ma trận $$n \times n$$ $$A$$ có $$n$$ vector riêng độc lập tuyến tính $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. Khi đó chúng tạo thành một cơ sở, và mọi vector đều viết được theo cơ sở này: $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$. Lúc này áp $$A$$ trở nên rất đơn giản, vì $$A$$ tác động lên từng phần chỉ bằng cách nhân với một con số:
+Điều gì xảy ra nếu bạn áp cùng một ma trận nhiều lần? Lấy ma trận ví dụ $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ và vector $$(1, 0)$$, rồi tính $$A^{10}(1, 0)$$. Làm mười phép nhân thì lâu. Các vector riêng cho ta một cách nhanh hơn.
+
+1. Tách vector theo các vector riêng: $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$.
+2. Áp $$A$$ một lần. Mỗi phần chỉ bị nhân với trị riêng của nó, 3 hoặc 1: $$A(1, 0) = \tfrac12 \cdot 3\,(1, 1) + \tfrac12 \cdot 1\,(1, -1) = (2, 1)$$.
+3. Áp mười lần. Mỗi phần bị nhân với trị riêng của nó mười lần: $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$.
+
+Kết quả gần như nằm đúng theo hướng $$(1, 1)$$: phần có trị riêng lớn nhất đã áp đảo. Cách nhân lặp đi lặp lại để tìm ra hướng đó gọi là **power iteration** (phương pháp lũy thừa).
+
+Cách này đúng với mọi ma trận $$n \times n$$ $$A$$ có $$n$$ vector riêng độc lập tuyến tính $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. Chúng tạo thành một cơ sở, nên mọi vector đều tách được thành $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$, và
 
 $$
 A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
@@ -119,7 +135,7 @@ A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
 A^t\mathbf{x} = c_1 \lambda_1^t \mathbf{v}_1 + \dots + c_n \lambda_n^t \mathbf{v}_n .
 $$
 
-Dưới dạng ma trận, đặt các vector riêng vào các cột của $$V$$ và các trị riêng lên đường chéo của $$\Lambda$$. $$n$$ phương trình $$A\mathbf{v}_i = \lambda_i \mathbf{v}_i$$ nói rằng $$AV = V\Lambda$$, nên
+Điều này cũng viết được bằng ma trận. Đặt các vector riêng vào các cột của $$V$$ và các trị riêng lên đường chéo của $$\Lambda$$. Cột $$i$$ của $$AV$$ là $$A\mathbf{v}_i$$, còn cột $$i$$ của $$V\Lambda$$ là $$\lambda_i \mathbf{v}_i$$. Hai cột này bằng nhau, nên $$AV = V\Lambda$$, và nhân $$V^{-1}$$ vào bên phải ta được
 
 $$
 A = V \Lambda V^{-1}, \qquad A^t = V \Lambda^t V^{-1}
@@ -127,9 +143,12 @@ $$
 
 (trong $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$, mọi cặp $$V^{-1}V$$ ở giữa đều triệt tiêu). Đọc từ phải sang trái: $$V^{-1}$$ tìm các tọa độ $$c_i$$, $$\Lambda^t$$ co giãn từng tọa độ, $$V$$ ghép kết quả lại.
 
-Đây chính là lý do trị riêng quan trọng với mạng sâu và RNN: sau nhiều bước, mỗi thành phần bị nhân với $$\lambda_i^t$$. Các thành phần có $$\lvert \lambda_i \rvert > 1$$ bùng nổ, các thành phần có $$\lvert \lambda_i \rvert < 1$$ tắt dần, và thành phần có $$\lvert \lambda \rvert$$ lớn nhất sẽ áp đảo.
+Đây là lý do trị riêng quan trọng với [[Recurrent Neural Networks]], vốn nhân với cùng một ma trận trọng số ở mọi bước, và với các mạng rất sâu. Sau $$t$$ bước, mỗi phần đã bị nhân với $$\lambda_i^t$$:
 
-Với ma trận ví dụ: viết $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Khi đó $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: sau nhiều lần nhân, hướng của trị riêng lớn nhất chiếm ưu thế. Đây là ý tưởng đằng sau **power iteration** (phương pháp lũy thừa), và cũng là điều xảy ra trong [[Recurrent Neural Networks]]: nhân cùng một ma trận trọng số ở mọi bước khiến gradient co giãn theo $$\lambda^t$$, bùng nổ nếu $$\lvert\lambda\rvert > 1$$, biến mất nếu $$\lvert\lambda\rvert < 1$$.
+- Nếu $$\lvert \lambda_i \rvert > 1$$, phần đó bùng nổ: $$1.1^{50} \approx 117$$.
+- Nếu $$\lvert \lambda_i \rvert < 1$$, nó tắt dần: $$0.9^{50} \approx 0.005$$.
+
+Gradient truyền ngược qua các bước cũng co giãn theo cách đó. Đây chính là hiện tượng gradient bùng nổ và gradient biến mất của mạng hồi quy.
 
 ## Ma trận đối xứng {#symmetric-matrices}
 
@@ -174,7 +193,13 @@ Với ma trận không đối xứng, các vector riêng không nhất thiết t
 
 Hai ý tưởng ở các bài sau cùng đặt một câu hỏi về một ma trận đối xứng: với một hướng đơn vị $$\mathbf{u}$$, con số $$\mathbf{u}^\top A \mathbf{u}$$ lớn cỡ nào? Trong [[PCA]], $$A$$ là ma trận hiệp phương sai và $$\mathbf{u}^\top A \mathbf{u}$$ là phương sai của dữ liệu theo hướng $$\mathbf{u}$$. Với một hàm mất mát (loss), $$A$$ là [[Hessian]] và $$\mathbf{u}^\top A \mathbf{u}$$ là độ cong theo hướng $$\mathbf{u}$$.
 
-Câu trả lời là một sự pha trộn của các trị riêng. Mỗi hướng $$\mathbf{u}$$ nằm một phần dọc theo từng vector riêng, và $$\mathbf{u}^\top A \mathbf{u}$$ lấy trung bình các trị riêng với trọng số là các phần đó.
+Bắt đầu bằng một ví dụ. Lấy $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$, có trị riêng 3 theo hướng $$(1, 1)$$ và 1 theo hướng $$(1, -1)$$.
+
+- Theo vector riêng thứ nhất, $$\mathbf{u} = (1, 1)/\sqrt2$$, con số này là 3, đúng bằng trị riêng thứ nhất.
+- Theo vector riêng thứ hai, $$\mathbf{u} = (1, -1)/\sqrt2$$, nó là 1, đúng bằng trị riêng thứ hai.
+- Theo $$\mathbf{u} = (1, 0)$$, nằm chính giữa hai hướng đó, nó là 2, tức trung bình $$3 \cdot \tfrac12 + 1 \cdot \tfrac12$$.
+
+Điều này đúng trong trường hợp tổng quát. Mỗi hướng $$\mathbf{u}$$ nằm một phần dọc theo từng vector riêng, và $$\mathbf{u}^\top A \mathbf{u}$$ lấy trung bình các trị riêng với trọng số là các phần đó.
 
 Để thấy vì sao, hãy đặt $$\mathbf{y} = Q^\top \mathbf{u}$$ (tọa độ của $$\mathbf{u}$$ theo các vector riêng trực chuẩn; vẫn có $$\lVert \mathbf{y} \rVert = 1$$, vì phép quay giữ nguyên độ dài). Khi đó
 
@@ -187,11 +212,11 @@ Các trọng số $$y_i^2$$ không âm và có tổng bằng 1, nên $$\mathbf{u
 Từ việc $$\mathbf{u}^\top A \mathbf{u}$$ là một giá trị trung bình, ta suy ra:
 
 - Nó luôn nằm giữa $$\lambda_{\min}$$ và $$\lambda_{\max}$$, và đạt $$\lambda_{\max}$$ đúng khi $$\mathbf{u}$$ là vector riêng ứng với trị riêng lớn nhất. Vậy "hướng có phương sai lớn nhất" trong PCA chính là vector riêng hàng đầu của ma trận hiệp phương sai, và phương sai mà nó nắm bắt được là $$\lambda_{\max}$$.
-- Nếu mọi $$\lambda_i > 0$$ thì $$\mathbf{u}^\top A \mathbf{u} > 0$$ theo mọi hướng: $$A$$ là **xác định dương** (positive definite), và hàm $$\mathbf{x}^\top A \mathbf{x}$$ có dạng một cái bát. Nếu các trị riêng có cả dương lẫn âm, ta được một điểm yên ngựa. Đây chính là phép thử đạo hàm bậc hai trong [[Jacobian, Hessian and Matrix Calculus]]. Một tỉ số $$\lambda_{\max} / \lambda_{\min}$$ lớn (số điều kiện, condition number) khiến [[Gradient Descent]] đi zig-zag, và một hàm khả vi hai lần là [[Convexity|lồi]] đúng khi Hessian của nó không có trị riêng âm ở bất kỳ đâu.
+- Nếu mọi $$\lambda_i > 0$$ thì $$\mathbf{u}^\top A \mathbf{u} > 0$$ theo mọi hướng: $$A$$ là **xác định dương** (positive definite), và hàm $$\mathbf{x}^\top A \mathbf{x}$$ có dạng một cái bát. Nếu các trị riêng có cả dương lẫn âm, ta được một điểm yên ngựa: đi lên theo hướng này, đi xuống theo hướng kia. Đây chính là phép thử đạo hàm bậc hai trong [[Jacobian, Hessian and Matrix Calculus]].
+- Nếu $$\lambda_{\max}$$ lớn hơn nhiều so với $$\lambda_{\min} > 0$$, cái bát trở thành một thung lũng hẹp, dốc theo chiều ngang và gần như phẳng theo chiều dọc. Điều này khiến [[Gradient Descent]] đi zig-zag. Tỉ số $$\lambda_{\max} / \lambda_{\min}$$ gọi là số điều kiện (condition number).
+- Một hàm khả vi hai lần là [[Convexity|lồi]] đúng khi Hessian của nó không có trị riêng âm ở bất kỳ đâu, tức là nó không bao giờ cong xuống.
 
-Kiểm tra với $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$: với $$\mathbf{u} = (1, 0)$$, $$\mathbf{u}^\top A \mathbf{u} = 2$$. Tọa độ riêng của nó là $$y = (1/\sqrt2,\ 1/\sqrt2)$$, nên trung bình có trọng số là $$3 \cdot \tfrac12 + 1 \cdot \tfrac12 = 2$$. ✓ Với $$\mathbf{u} = (1, 1)/\sqrt2$$ thì nó bằng $$3 = \lambda_{\max}$$.
-
-Hình 2 minh họa cả hai điều này trên các ma trận hiệp phương sai thật, cùng với power iteration từ mục tọa độ riêng.
+Hình 2 cho thấy trên các ma trận hiệp phương sai thật rằng các vector riêng là các trục của dữ liệu và phương sai luôn nằm giữa hai trị riêng. Ô cuối cùng minh họa power iteration ở mục [Lũy thừa của ma trận](#powers-of-a-matrix).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/eigenvalues-covariance.png" alt="Ba ô hình. a: biểu đồ điểm chiều dài vây đã chuẩn hóa theo khối lượng cơ thể của 342 con chim cánh cụt, một đám mây kéo dài dọc đường chéo, với một elip xám, một mũi tên cam dài v₁ dọc theo đường chéo (λ₁ = 1.88) và một mũi tên xanh lá ngắn v₂ vuông góc với nó (λ₂ = 0.13). b: phương sai của dữ liệu theo một hướng đơn vị u, vẽ theo góc của hướng đó từ −90 đến 90 độ; một đường cong đen và các chấm xanh dương đo được lên xuống giữa một đường nét đứt xanh lá ở mức 0.13 (đạt tại −45 độ) và một đường nét đứt cam ở mức 1.88 (đạt tại 45 độ). c: trên thang log, góc giữa vector của power iteration và vector riêng hàng đầu của ma trận tương quan dữ liệu rượu vang giảm từ khoảng 65 độ xuống 0.00001 độ trong 25 bước, dọc theo một đường thẳng nét đứt với hệ số 0.53 mỗi bước." loading="lazy">

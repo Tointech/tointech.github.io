@@ -36,7 +36,9 @@ Phép toán giữa các tensor tuân theo quy tắc **broadcasting** của NumPy
 
 ### View và bản sao {#views-and-copies}
 
-Một tensor là một khối bộ nhớ cộng với một "công thức" để đọc nó: shape và **stride** (phải nhảy qua bao nhiêu phần tử để đi một bước theo mỗi chiều). Nhiều phép toán chỉ đổi công thức và dùng chung bộ nhớ. Chúng là **view**: `view`, `reshape` khi có thể, cắt lát như `x[:, 0]`, `transpose`, `permute`, `squeeze`, `unsqueeze`, `expand`. Ghi vào một view sẽ làm thay đổi tensor gốc:
+Một tensor là một khối bộ nhớ cộng với một "công thức" để đọc nó: shape và **stride** (phải nhảy qua bao nhiêu phần tử để đi một bước theo mỗi chiều). Lấy tensor 2 × 3 `[[0, 1, 2], [3, 4, 5]]`. Trong bộ nhớ, nó là một dãy số liền nhau, `0 1 2 3 4 5`. Đi xuống một hàng phải nhảy qua 3 phần tử, đi sang phải một cột phải nhảy qua 1, nên stride của nó là `(3, 1)`. Để chuyển vị, PyTorch giữ nguyên bộ nhớ và chỉ đổi công thức: shape `(3, 2)`, stride `(1, 3)`.
+
+Nhiều phép toán chỉ đổi công thức và dùng chung bộ nhớ. Chúng là **view**: `view`, `reshape` khi có thể, cắt lát như `x[:, 0]`, `transpose`, `permute`, `squeeze`, `unsqueeze`, `expand`. Ghi vào một view sẽ làm thay đổi tensor gốc:
 
 ```python
 a = torch.arange(6.0).reshape(2, 3)   # [[0, 1, 2], [3, 4, 5]]
@@ -146,7 +148,7 @@ for name, p in model.named_parameters():
 print(sum(p.numel() for p in model.parameters()))     # 1,280,260
 ```
 
-Hãy gọi mô hình bằng `model(tokens)`, đừng gọi `model.forward(tokens)`: lời gọi trực tiếp chạy cả các hook mà riêng `forward` sẽ bỏ qua. Mô hình trả về **logit**, tức điểm số thô; `nn.CrossEntropyLoss` tự áp dụng log-[[Softmax]], nên đừng đặt softmax ở cuối mô hình ([[Loss Functions]] giải thích vì sao phiên bản gộp ổn định hơn về số học).
+Hãy gọi mô hình bằng `model(tokens)`, đừng gọi `model.forward(tokens)`: lời gọi trực tiếp chạy cả các **hook**, tức những hàm phụ gắn vào module, mà riêng `forward` sẽ bỏ qua. Mô hình trả về **logit**, tức điểm số thô; `nn.CrossEntropyLoss` tự áp dụng log-[[Softmax]], nên đừng đặt softmax ở cuối mô hình ([[Loss Functions]] giải thích vì sao phiên bản gộp ổn định hơn về số học).
 
 **`state_dict()`** của một module là một từ điển có thứ tự, ánh xạ các tên như `head.weight` sang tensor: gồm mọi tham số cùng các **buffer**, tức trạng thái được lưu nhưng không được huấn luyện, như trung bình và phương sai chạy của một lớp batch norm. Việc lưu và nạp mô hình làm việc trên state dict.
 
@@ -240,14 +242,27 @@ Các tham số quan trọng:
 
 - **`batch_size`**: số mẫu mỗi bước. Hàm **collate** mặc định xếp chồng các tensor trả về thành một tensor batch, nên mọi mẫu phải có cùng shape (văn bản có độ dài thay đổi cần padding hoặc một `collate_fn` riêng).
 - **`shuffle=True`** rút một thứ tự ngẫu nhiên mới ở mỗi epoch. Dùng nó cho huấn luyện và không bao giờ dùng cho đánh giá. Tính ngẫu nhiên của nó lấy từ bộ sinh số ngẫu nhiên toàn cục của PyTorch, hoặc từ `generator=` mà bạn truyền vào, điều này quan trọng cho [[Experiment Tracking and Reproducibility|khả năng tái lập]].
-- **`num_workers`**: số *tiến trình* worker gọi `__getitem__` song song trong khi tiến trình chính huấn luyện. Với giá trị mặc định 0, việc nạp dữ liệu diễn ra ngay trong tiến trình chính và GPU phải chờ. Mỗi worker giữ một bản sao của đối tượng dataset, nên đừng nhét mảng lớn vào đó, hoặc hãy dùng file ánh xạ bộ nhớ (memory-mapped) do chính worker mở khi dùng lần đầu (một ánh xạ mở sẵn trong `__init__` sẽ bị chép trọn sang từng worker nhận dataset qua pickle, xem bên dưới).
+- **`num_workers`**: số *tiến trình* worker gọi `__getitem__` song song trong khi tiến trình chính huấn luyện. Với giá trị mặc định 0, việc nạp dữ liệu diễn ra ngay trong tiến trình chính và GPU phải chờ.
 - **`pin_memory=True`** trả batch về trong vùng bộ nhớ CPU bị khóa trang (page-locked), từ đó việc chép sang GPU nhanh hơn và có thể chạy chồng lên tính toán (`.to(device, non_blocking=True)`).
 - **`drop_last=True`** bỏ batch cuối cùng nếu không đủ cỡ, tránh một bước có kích thước lạ (và lỗi batch norm khi batch chỉ có một mẫu).
 - **`persistent_workers=True`** giữ các worker sống giữa các epoch thay vì khởi động lại chúng.
 
-**Worker import lại script của bạn.** Trên macOS và Windows, và trên Linux từ Python 3.14, một worker không khởi động như một bản sao của tiến trình chính: nó import lại script huấn luyện của bạn và nhận dataset qua pickle. Từ đó có hai quy tắc. Hãy đặt phần code dựng mô hình và bắt đầu huấn luyện bên dưới `if __name__ == "__main__":`. Nếu thiếu dòng đó, worker nào cũng sẽ cố khởi động một lần huấn luyện của riêng nó, và Python dừng lại với lỗi `RuntimeError`. Và hãy giữ cho dataset pickle được: định nghĩa lớp của nó ở cấp ngoài cùng của một file, và đừng truyền một `lambda` làm transform.
+**Worker import lại script của bạn.** Trên macOS và Windows, và trên Linux từ Python 3.14, một worker không khởi động như một bản sao của tiến trình chính. Nó import lại script huấn luyện của bạn, và nhận dataset qua **pickle**: Python biến đối tượng dataset thành chuỗi byte, gửi đi, rồi dựng lại đối tượng đó trong worker. Từ đó có ba quy tắc:
 
-Bao nhiêu worker là đủ? Đủ để việc nạp dữ liệu theo kịp việc huấn luyện. Hình 3a đo một pipeline ảnh điển hình (giải mã JPEG, cắt ngẫu nhiên, lật, chuẩn hóa) trên CPU của máy chủ. Một mình tiến trình chính nạp được khoảng 740 ảnh mỗi giây. Một worker thì chậm hơn chút (630), vì giờ mỗi batch phải được chuyển giao từ một tiến trình khác, nhưng từ đó trở đi thông lượng (throughput) tăng gần như tuyến tính: 1,280 ảnh mỗi giây với 2 worker, 2,620 với 4, 5,270 với 8 và 7,830 với 16. Khi mỗi batch còn cần một bước huấn luyện 50 ms, loader chỉ cần đi trước bước đó: từ 2 worker trở lên vòng lặp chạy khoảng 1,060 ảnh mỗi giây, do chính bước huấn luyện quyết định (cộng thêm khoảng 10 mili giây tiến trình chính bỏ ra để nhận mỗi batch 38.5 MB từ worker), và thêm worker cũng không được gì. Với `num_workers=0`, hai khoản chi phí cộng dồn thay vì chạy chồng lên nhau, và cùng vòng lặp đó chỉ đạt 460 ảnh mỗi giây. Cách kiểm tra nhanh trên một job thật: nếu mức sử dụng GPU ([[Monitoring GPUs]]) tụt xuống theo chu kỳ và tăng lên khi bạn thêm worker, thì việc nạp dữ liệu chính là nút thắt cổ chai.
+- **Đặt phần code dựng mô hình và bắt đầu huấn luyện bên dưới `if __name__ == "__main__":`.** Nếu thiếu dòng đó, worker nào cũng sẽ cố khởi động một lần huấn luyện của riêng nó, và Python dừng lại với lỗi `RuntimeError`.
+- **Giữ cho dataset pickle được.** Định nghĩa lớp của nó ở cấp ngoài cùng của một file, và đừng truyền một `lambda` làm transform.
+- **Đừng để mảng lớn trong đối tượng dataset**, vì mỗi worker giữ một bản sao riêng của nó. Hãy đặt chúng trong file ánh xạ bộ nhớ (memory-mapped), loại file được đọc từ đĩa khi cần đến, và để mỗi worker tự mở file khi dùng lần đầu. Một ánh xạ mở sẵn trong `__init__` cũng bị pickle, nên bị chép trọn sang từng worker.
+
+Bao nhiêu worker là đủ? Đủ để việc nạp dữ liệu theo kịp việc huấn luyện. Hình 3a đo một pipeline ảnh điển hình (giải mã JPEG, cắt ngẫu nhiên, lật, chuẩn hóa) trên CPU của máy chủ, với batch 64 ảnh.
+
+**Chỉ nạp dữ liệu** (xanh). Tiến trình chính nạp được khoảng 740 ảnh mỗi giây. Một worker thì chậm hơn chút (630), vì giờ mỗi batch phải được chuyển giao từ một tiến trình khác, nhưng từ đó trở đi thông lượng (throughput) tăng gần như tuyến tính: 1,280 ảnh mỗi giây với 2 worker, 2,620 với 4, 5,270 với 8 và 7,830 với 16.
+
+**Kèm một bước huấn luyện 50 ms cho mỗi batch** (cam). Giờ loader chỉ cần đi trước bước huấn luyện.
+
+- Với `num_workers=0`, hai khoản chi phí cộng dồn: mỗi batch mất gần 90 ms để nạp rồi 50 ms để huấn luyện. Vòng lặp chỉ đạt 460 ảnh mỗi giây.
+- Từ 2 worker trở lên, việc nạp chạy chồng lên bước huấn luyện, và chính bước huấn luyện quyết định tốc độ. Với 50 ms mỗi batch, không vòng lặp nào vượt được $$64 / 0.05 = 1280$$ ảnh mỗi giây. Tiến trình chính còn mất khoảng 10 ms để nhận mỗi batch 38.5 MB từ worker, nên vòng lặp chạy khoảng 1,060. Thêm worker cũng không được gì.
+
+Cách kiểm tra nhanh trên một job thật: nếu mức sử dụng GPU ([[Monitoring GPUs]]) tụt xuống theo chu kỳ và tăng lên khi bạn thêm worker, thì việc nạp dữ liệu chính là nút thắt cổ chai.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pytorch-essentials-dataloader-memory.png" alt="Hai panel. a: số ảnh mỗi giây theo num_workers (0, 1, 2, 4, 8, 16), thang log. Chỉ riêng loader: 739, 632, 1,279, 2,616, 5,267 và 7,825, sát đường nét đứt của mức tăng tuyến tính tính từ 1 worker. Với một bước huấn luyện 50 ms cho mỗi batch: 465 với 0 worker, 618 với 1, rồi đi ngang ở khoảng 1,050 đến 1,090 từ 2 worker trở lên, dưới trần chấm chấm 1,280 ảnh mỗi giây. b: bộ nhớ tăng thêm của tiến trình qua 60 batch validation. Với total += loss nó tăng theo đường thẳng tới 1,921 MiB; với total += loss.item() nó dao động trong khoảng 73 đến 113 MiB, còn với torch.no_grad() nó đi ngang ở khoảng 72 MiB." width="680" loading="lazy">
@@ -300,7 +315,11 @@ scheduler.load_state_dict(checkpoint["scheduler"])
 start_epoch = checkpoint["epoch"] + 1
 ```
 
-`map_location="cpu"` nạp tensor lên CPU ngay cả khi chúng được lưu từ GPU, tránh lỗi trên máy không có GPU đó. Sau đó `load_state_dict` chép các giá trị sang device mà các tham số đang nằm. Vì vậy hãy chuyển mô hình sang device của nó và tạo optimizer trước, như trong vòng lặp huấn luyện, rồi mới nạp. Nếu bạn gọi `model.to(device)` sau `optimizer.load_state_dict`, các trung bình trượt của Adam vẫn nằm lại trên CPU và lần `optimizer.step()` tiếp theo sẽ báo lỗi. Từ PyTorch 2.6, `torch.load` mặc định dùng `weights_only=True`, chỉ unpickle tensor và các kiểu Python cơ bản. Nhờ vậy một checkpoint độc hại khó chạy được code hơn nhiều, nhưng không phải là không thể (một lỗ hổng chỉ được vá từ PyTorch 2.10), nên hãy giữ PyTorch ở bản mới và cẩn thận với file từ người lạ. Checkpoint chứa đối tượng khác cần `weights_only=False`, và chỉ dùng với file bạn tin tưởng. Hãy ghi ra một tên tạm rồi đổi tên, để một job bị dừng giữa lúc ghi không để lại một `last.pt` hỏng ([[tmux and Long-Running Jobs]] và [[Job Schedulers and Slurm]] nói về các job bị dừng giữa chừng).
+**Nạp theo đúng thứ tự.** `map_location="cpu"` nạp tensor lên CPU ngay cả khi chúng được lưu từ GPU, tránh lỗi trên máy không có GPU đó. Sau đó `load_state_dict` chép các giá trị sang device mà các tham số đang nằm. Vì vậy hãy chuyển mô hình sang device của nó và tạo optimizer trước, như trong vòng lặp huấn luyện, rồi mới nạp. Nếu bạn gọi `model.to(device)` sau `optimizer.load_state_dict`, các trung bình trượt của Adam vẫn nằm lại trên CPU và lần `optimizer.step()` tiếp theo sẽ báo lỗi.
+
+**Cẩn thận với file từ người lạ.** Checkpoint là một file pickle, và việc unpickle có thể chạy code. Từ PyTorch 2.6, `torch.load` mặc định dùng `weights_only=True`, chỉ unpickle tensor và các kiểu Python cơ bản. Nhờ vậy một checkpoint độc hại khó chạy được code hơn nhiều, nhưng không phải là không thể (một lỗ hổng chỉ được vá từ PyTorch 2.10), nên hãy giữ PyTorch ở bản mới. Checkpoint chứa đối tượng khác cần `weights_only=False`, và chỉ dùng với file bạn tin tưởng.
+
+**Đừng ghi đè trực tiếp lên file tốt gần nhất.** Hãy ghi ra một tên tạm rồi đổi tên, để một job bị dừng giữa lúc ghi không để lại một `last.pt` hỏng ([[tmux and Long-Running Jobs]] và [[Job Schedulers and Slurm]] nói về các job bị dừng giữa chừng).
 
 `load_state_dict` mặc định là nghiêm ngặt: thiếu key hoặc thừa key đều báo lỗi. Đó là một tính năng. Nếu bạn nạp một checkpoint được lưu từ mô hình bọc trong `DataParallel` hoặc `DistributedDataParallel`, các key sẽ bắt đầu bằng `module.` (bằng `_orig_mod.` với mô hình bọc bởi `torch.compile`); hãy bỏ tiền tố đó đi thay vì truyền `strict=False`, vì cách đó sẽ âm thầm bỏ qua mọi lớp không khớp.
 

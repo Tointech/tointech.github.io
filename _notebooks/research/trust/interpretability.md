@@ -1,6 +1,6 @@
 ---
 title: Interpretability
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: trust
 order: 1
 tags: [data-reliability, interpretability]
@@ -38,13 +38,21 @@ That local view is also its weakness. Gradients measure sensitivity at one point
 
 ### Definition
 
-**Integrated gradients** (Sundararajan et al., 2017) fix saturation by accumulating gradients along a path from a **baseline** input $$x'$$ (meaning "absence of signal", e.g. a black image) to the input $$x$$. On the straight path $$\gamma(\alpha) = x' + \alpha (x - x')$$, $$\alpha \in [0, 1]$$,
+In the example above, the gradient at $$x = (1, 1)$$ is zero because the score has already stopped growing there. But the score did grow on the way from $$(0, 0)$$ to $$(1, 1)$$. **Integrated gradients** (Sundararajan et al., 2017) therefore collect the gradients along the whole way, in three steps:
+
+1. Choose a **baseline** $$x'$$, an input that means "no signal", such as a black image. In the example, $$x' = (0, 0)$$.
+2. Walk in a straight line from the baseline to the input, and measure the gradient at every point on the way.
+3. Average these gradients, and multiply the average by how far each feature moved, $$x_i - x'_i$$.
+
+For feature 1 in the example, the gradient is 1 on the first half of the walk, while the score is rising, and 0 on the second half. The average is 0.5. The feature moved by $$1 - 0 = 1$$, so its attribution is $$0.5 \times 1 = 0.5$$. The gradient at the end point alone gave 0.
+
+To write this as a formula, let $$\alpha$$ run from 0 (the baseline) to 1 (the input). The point reached at $$\alpha$$ is $$\gamma(\alpha) = x' + \alpha (x - x')$$, and the average over the walk is an integral over $$\alpha$$:
 
 $$
 \mathrm{IG}_i(x) = (x_i - x'_i) \int_0^1 \frac{\partial f}{\partial x_i}\big(\gamma(\alpha)\big)\, d\alpha .
 $$
 
-It is gradient times input, with the gradient averaged along the path rather than taken at the end.
+This is gradient times input with two changes: the gradient is averaged along the path, and the input is measured from the baseline.
 
 ### Completeness
 
@@ -126,13 +134,32 @@ In practice the integral is a Riemann sum over $$m$$ points on the path, with $$
 
 ### Smoothing and class activation maps
 
-Two other widely used methods trade some principle for robustness. **SmoothGrad** averages the gradient over many noisy copies $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, which removes much of the high-frequency noise in raw gradient maps. **Grad-CAM** (Selvaraju et al.) works at the last convolutional layer of a [[Convolutional Neural Networks|CNN]] instead of the pixels. With feature maps $$A^k$$ (channel $$k$$, spatial positions $$(i, j)$$), each channel gets a weight equal to the spatially averaged gradient of the class score,
+Two other widely used methods are less exact in theory but give more stable maps.
+
+**SmoothGrad** averages the gradient over many noisy copies $$x + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, \sigma^2 I)$$, which removes much of the high-frequency noise in raw gradient maps.
+
+**Class activation maps** work at the last convolutional layer of a [[Convolutional Neural Networks|CNN]] instead of the pixels. This layer has many channels. Channel $$k$$ is a small grid of numbers $$A^k$$, its **feature map**, and the number at position $$(i, j)$$ says how active the channel is in that part of the image. Some channels speak for a class and others against it. So give each channel a weight for the class and add up the weighted grids. The sum shows where the evidence lies.
+
+Here is an example with two channels and two places in the image (invented numbers):
+
+| Place | Channel 1, weight 2 | Channel 2, weight −1 | Weighted sum |
+| --- | --- | --- | --- |
+| head | 3 | 1 | $$2 \cdot 3 - 1 \cdot 1 = 5$$ |
+| grass | 0 | 4 | $$2 \cdot 0 - 1 \cdot 4 = -4$$ |
+
+The head speaks for the class, and the grass against it. What remains is to find the weights, and two methods do this differently.
+
+The plain **class activation map** (CAM) came first. It needs no gradient, but only fits networks that average the last feature maps and then apply one linear layer, as ResNet does. The weight of a channel for class $$c$$ is then simply its weight $$w_k^c$$ in that layer, and the map is $$\sum_k w_k^c A^k$$.
+
+**Grad-CAM** (Selvaraju et al.) does not need such a last layer. It asks how much the class score $$f_c$$ would rise if the channel became a little more active. That is a gradient, and its average over the $$Z$$ positions of the grid is the weight:
 
 $$
-\alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} ,
+\alpha_k^c = \frac{1}{Z} \sum_{i, j} \frac{\partial f_c}{\partial A^k_{ij}} .
 $$
 
-and the map is $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, upsampled to the image size. It is coarse (one value per feature-map cell) but class-specific and much less noisy, which is why it is common in medical imaging.
+The map is $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, upsampled to the image size. The ReLU turns negative sums into 0, so that only evidence for the class remains: in the example, the head keeps its 5 and the grass gets 0. The map is coarse (one value per feature-map cell) but class-specific and much less noisy than pixel gradients, which is why it is common in medical imaging.
+
+For networks that fit CAM, both methods give the same map, up to a constant factor and the ReLU.
 
 ## Sanity checks for saliency
 
@@ -151,9 +178,16 @@ Figure 2 shows the model-randomization test on a real image.
 <span class="nb-credit">Source: Adebayo et al. (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
 
-Integrated gradients sit in between. In Figure 2 the bird can still be made out in their row when most of the network is random, because the map is multiplied by the input and the input's structure shows through. The attributions themselves do change: their signs are scrambled, and the rank correlation with the original map, signs included, falls to zero almost as soon as the top layers are randomized. So compare these maps with a number that keeps the signs, not by eye. A measure that ignores the signs is fooled in the same way: the structural similarity (SSIM) of the absolute maps stays near 0.8.
+Integrated gradients sit in between. In Figure 2 the bird can still be made out in their row when most of the network is random. The reason is that the map is multiplied by the input, so the input's structure shows through.
 
-Passing sanity checks is necessary, not sufficient. To measure **faithfulness**, delete the pixels (or patches) a method ranks most important and watch the score: a faithful map makes the score drop fast (a **deletion curve**; the reverse is an insertion curve). Because deleted regions create unnatural inputs, **ROAR** (remove and retrain) retrains the model on images with the top-ranked features removed and checks whether accuracy drops more than when removing random features.
+The attributions themselves do change: their signs are scrambled. A small example shows why this is easy to miss. Take three pixels with attributions +2, −1, +3, and later −2, +1, +3. A map that shows only the size of each number looks the same both times, 2, 1, 3, although two of the three pixels now say the opposite.
+
+So compare these maps with a number that keeps the signs, not by eye. The rank correlation with the original map, signs included, falls to zero almost as soon as the top layers are randomized. A measure that ignores the signs is fooled in the same way as the eye: the structural similarity (SSIM) of the absolute maps stays near 0.8.
+
+Passing these sanity checks is necessary, but it is not enough. A map can depend on the trained network and still point at the wrong pixels. So we also want to measure **faithfulness**: do the pixels that the method ranks highest really drive the score?
+
+- **Deletion curve.** Delete the top-ranked pixels (or patches) step by step and watch the score. A faithful map makes it drop fast. The reverse, adding them step by step, gives an insertion curve.
+- **ROAR** (remove and retrain). An image with deleted regions looks unnatural, and the score may drop for that reason alone. ROAR therefore removes the top-ranked features from the images, retrains the model on them, and checks whether accuracy drops more than when random features are removed.
 
 ## Attention maps are not explanations
 
@@ -183,13 +217,19 @@ Two cautions keep probes honest.
 
 ### Concepts as directions
 
-**TCAV** (Kim et al., 2018) turns probing into a question about the model's output. Collect example images of a human concept $$C$$ (say "striped texture") and random counterexamples, and train a linear classifier on their layer-$$l$$ activations. The normal vector of its decision boundary, $$v_C$$, is the **concept activation vector**. The sensitivity of class $$k$$ to the concept at input $$x$$ is the directional derivative of the class score along it,
+A probe shows that a layer contains a concept. **TCAV** (Kim et al., 2018) asks the next question: does the concept push the model's output up or down? Take the concept $$C$$ = "striped texture" and the class $$k$$ = "zebra".
+
+1. Collect example images of the concept and random counterexamples, and record their activations in layer $$l$$.
+2. Train a linear classifier to separate the two groups. The vector perpendicular to its decision boundary points from "not striped" to "striped". This is the **concept activation vector** $$v_C$$.
+3. Take an image $$x$$ of the class and ask: if its activation $$h_l$$ moved a little in the direction $$v_C$$, would the class score $$f_k$$ rise or fall? The dot product of the gradient with $$v_C$$ answers this. It is the directional derivative from [[Partial Derivatives and Gradients]]:
 
 $$
-S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C ,
+S_{C, k}(x) = \nabla_{h_l} f_k(x)^\top v_C .
 $$
 
-and the **TCAV score** is the fraction of class-$$k$$ inputs with $$S_{C, k}(x) > 0$$. Repeating with several random counterexample sets gives a significance test. The appeal is that the explanation is in the user's vocabulary (concepts a domain expert would name) rather than in pixels.
+With only two activations, a gradient of $$(0.5, -0.2)$$ and $$v_C = (0.8, 0.6)$$ give $$S = 0.5 \cdot 0.8 - 0.2 \cdot 0.6 = 0.28$$. This is positive, so for this image more "striped" means a higher zebra score.
+
+The **TCAV score** is the fraction of class-$$k$$ inputs with $$S_{C, k}(x) > 0$$. Repeating with several random counterexample sets gives a significance test. The appeal is that the explanation is in the user's vocabulary (concepts a domain expert would name) rather than in pixels.
 
 ## Mechanistic interpretability
 

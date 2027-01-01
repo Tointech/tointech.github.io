@@ -122,13 +122,23 @@ The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflo
 
 ## Log-sum-exp
 
-Taking the log of the denominator gives the **log-sum-exp**. Pull out $$e^{m}$$ in the same way:
+The shift gives correct probabilities, but the loss needs their *logarithm*, and that can still fail. Take the logits $$z = (0, 120)$$ in fp32, where the first class is the true one. Its probability is about $$e^{-120} \approx 10^{-52}$$. This is below the smallest positive fp32 number, so it is stored as 0, and the loss $$-\log 0$$ becomes `inf`. The true loss is an ordinary number, 120.
+
+The way out is to take the logarithm on paper, before computing any number. The log of a fraction is the log of the top minus the log of the bottom:
+
+$$
+\log \mathrm{softmax}(z)_i = \log \frac{e^{z_i}}{\sum_j e^{z_j}} = z_i - \log \sum_j e^{z_j} .
+$$
+
+The tiny probability never appears. What is left to compute is the log of a sum of exponentials, called the **log-sum-exp**. The sum can still overflow, so pull out $$e^{m}$$ in the same way as before:
 
 $$
 \mathrm{LSE}(z) = \log \sum_j e^{z_j} = \log \Big( e^{m} \sum_j e^{z_j - m} \Big) = m + \log \sum_j e^{z_j - m} .
 $$
 
-The large part, $$m$$, is added outside the exponential; only moderate numbers are exponentiated. Everything in classification follows from it:
+The large part, $$m$$, is added outside the exponential; only moderate numbers are exponentiated. For $$z = (0, 120)$$ this gives $$120 + \log(e^{-120} + 1) = 120$$, and the loss is $$120 - 0 = 120$$, as it should be.
+
+The formulas used in classification all follow from it:
 
 - log-softmax: $$\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)$$,
 - [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$. Never form $$p$$ and then take its log,
@@ -200,7 +210,15 @@ The same habit appears all over ML: KL divergences are computed from log-probabi
 
 ## Online softmax
 
-Sometimes the logits arrive in chunks and you cannot see the global max in advance: [[FlashAttention]] processes each row of [[Attention|attention]] scores block by block. Keep two running numbers, the max so far $$m$$ and the shifted sum so far $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. When a new block arrives with its own max $$m_B$$:
+The shift needs the largest logit, but sometimes the logits arrive in blocks and you cannot see them all in advance. [[FlashAttention]], for example, processes each row of [[Attention|attention]] scores block by block.
+
+Take $$z = (1000, 1001 \mid 1002)$$, which arrives in two blocks.
+
+1. **First block.** The largest logit so far is $$m = 1001$$. Shift by it and add up: $$\ell = e^{-1} + 1 = 1.3679$$.
+2. **Second block.** It brings a larger logit, 1002. The old terms were shifted by 1001 and should now be shifted by 1002, one more. Subtracting 1 in every exponent is the same as multiplying the old sum by $$e^{-1}$$.
+3. **Update.** The new sum is $$1.3679\, e^{-1} + 1 = 1.5032$$, the same as in Figure 1.
+
+So two running numbers are enough: the max so far $$m$$, and the shifted sum so far $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. When a new block $$B$$ arrives with its own max $$m_B$$:
 
 $$
 m' = \max(m, m_B), \qquad \ell' = \ell \, e^{m - m'} + \sum_{j \in B} e^{z_j - m'} .
@@ -212,13 +230,20 @@ $$
 \ell \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m} \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m'} .
 $$
 
-For $$z = (1000, 1001 \mid 1002)$$ in two blocks: after the first block $$m = 1001$$ and $$\ell = e^{-1} + 1 = 1.3679$$; the second block gives $$m' = 1002$$ and $$\ell' = 1.3679\, e^{-1} + 1 = 1.5032$$, the same sum as in Figure 1. FlashAttention rescales its running output vector by the same factor $$e^{m - m'}$$.
+FlashAttention rescales its running output vector by the same factor $$e^{m - m'}$$.
 
 ## Catastrophic cancellation
 
 Overflow and underflow are loud: you see `inf` or `NaN`. Cancellation is quiet: you get a wrong number. The [[Floating-Point Numbers#Machine epsilon and the rounding error|rounding model]] shows why.
 
-Suppose $$a$$ and $$b$$ are already rounded, so we hold $$\hat a = a(1 + \delta_a)$$ and $$\hat b = b(1 + \delta_b)$$ with $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Subtract:
+**A small example.** Suppose the computer keeps only 4 significant digits. Take $$a = 1000.4$$ and $$b = 999.6$$.
+
+- $$a$$ is stored as 1000, an error of only 0.04%. $$b$$ fits exactly.
+- The true difference is 0.8. The computed one is $$1000 - 999.6 = 0.4$$, which is 50% wrong.
+
+The subtraction itself made no error. The error of 0.4 was already in the stored $$a$$. It was small next to 1000, and it is large next to 0.8.
+
+**In general**, suppose $$a$$ and $$b$$ are already rounded, so we hold $$\hat a = a(1 + \delta_a)$$ and $$\hat b = b(1 + \delta_b)$$ with $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Subtract:
 
 $$
 \hat a - \hat b = (a - b) + a\delta_a - b\delta_b .
@@ -232,7 +257,12 @@ $$
 
 The factor $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ is the **condition number** of subtraction. When $$a \approx b$$ it is huge: the subtraction does not create error, it *reveals* the error already sitting in $$a$$ and $$b$$, which is now large compared with the small result.
 
-**Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$, whose variance is $$0.02/3 \approx 0.0067$$. The one-pass formula $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ subtracts two numbers near $$10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, and $$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$. In fp32 both terms round to exactly $$100{,}000{,}000$$ and the result is 0. The two-pass formula, $$\mathbb{E}[(x - \bar x)^2]$$, subtracts the mean *before* squaring. This subtraction is exact and only reveals the rounding already in the inputs: fp32 stores 9999.9 as 9999.9004, so the deviations are $$(-0.0996, 0, 0.0996)$$ and the result is 0.0066, 0.8% too low instead of 100% wrong. Welford's algorithm does the same in one streaming pass.
+**Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$, whose variance is $$0.02/3 \approx 0.0067$$. There are two ways to compute it.
+
+- **One pass:** $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ subtracts two numbers near $$10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, far more than the answer itself ($$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$). Both terms round to exactly $$100{,}000{,}000$$ and the result is 0.
+- **Two passes:** $$\mathbb{E}[(x - \bar x)^2]$$ subtracts the mean *before* squaring. This subtraction is exact and only reveals the rounding already in the inputs: fp32 stores 9999.9 as 9999.9004, so the deviations are $$(-0.0996, 0, 0.0996)$$. The result is 0.0066, 0.8% too low instead of 100% wrong.
+
+Welford's algorithm also avoids the problem, and needs only one streaming pass.
 
 The general lesson: **subtract nearly equal quantities as early as possible, while they are still exact**, or rewrite the formula so the subtraction disappears. `log1p(x)` and `expm1(x)` are such rewrites for $$\log(1+x)$$ and $$e^x - 1$$ at small $$x$$. In fp64, `log(1 + 1e-17)` is exactly 0 because $$1 + 10^{-17}$$ rounds to 1, while `log1p(1e-17)` returns $$10^{-17}$$.
 

@@ -130,9 +130,19 @@ Phép tách B thắng theo cả hai tiêu chí. Trong thực tế, Gini và entr
 
 ### Sao không đếm số lỗi cho đơn giản? {#why-not-just-count-mistakes}
 
-Thước đo độ hỗn tạp hiển nhiên nhất là **tỉ lệ phân loại sai** $$1 - \max_k p_k$$. Với ví dụ trên, nó thất bại: phép tách A phân loại sai $$1 + 1 = 2$$ trên 8 mẫu, phép tách B sai $$2 + 0 = 2$$ trên 8 mẫu, cùng là 0.25, và nút cha sai 4 trên 8, nên hai phép tách cho cùng một mức giảm. Thế nhưng phép tách B rõ ràng hữu ích hơn: nó tạo ra một lá thuần nhất và chỉ còn lại một nút cần tách tiếp.
+Thước đo độ hỗn tạp hiển nhiên nhất là **tỉ lệ phân loại sai** $$1 - \max_k p_k$$, tức tỉ lệ các mẫu không thuộc lớp đa số của nút. Với ví dụ trên, nó thất bại: phép tách A phân loại sai $$1 + 1 = 2$$ trên 8 mẫu, phép tách B sai $$2 + 0 = 2$$ trên 8 mẫu, cùng là 0.25, và nút cha sai 4 trên 8, nên hai phép tách cho cùng một mức giảm. Thế nhưng phép tách B rõ ràng hữu ích hơn: nó tạo ra một lá thuần nhất và chỉ còn lại một nút cần tách tiếp.
 
-Lý do nằm ở độ cong. Độ hỗn tạp có trọng số của các nút con là trung bình của $$I$$ tại tỉ lệ lớp của hai nút con, mà trung bình có trọng số của hai tỉ lệ này chính là tỉ lệ của nút cha. Nếu $$I$$ tuyến tính giữa hai điểm đó, như tỉ lệ phân loại sai ở mỗi phía của 0.5, thì trung bình bằng đúng độ hỗn tạp của nút cha, và nhiều phép tách trông như nhau, hoặc trông như vô dụng. Gini và entropy là hàm *lõm ngặt*, nên theo bất đẳng thức Jensen, bất kỳ phép tách nào làm thay đổi tỉ lệ lớp đều làm giảm độ hỗn tạp có trọng số, và những phép tách đẩy tỉ lệ về gần 0 hoặc 1 được thưởng nhiều nhất.
+Nó thậm chí có thể không thấy tiến bộ nào. Lấy một nút có 8 mẫu dương và 2 mẫu âm, và một phép tách đưa (4+, 0−) sang trái và (4+, 2−) sang phải. Nút con trái thuần nhất, đó là tiến bộ thật. Nhưng cả hai nút con vẫn dự đoán dương, nên trước và sau khi tách vẫn sai đúng 2 mẫu đó:
+
+| Độ hỗn tạp | Nút cha | Trái, trọng số 4/10 | Phải, trọng số 6/10 | Mức giảm |
+| --- | --- | --- | --- | --- |
+| Phân loại sai | 0.2 | 0 | 0.333 | $$0.2 - 0.6 \times 0.333 = 0$$ |
+| Gini | 0.32 | 0 | 0.444 | $$0.32 - 0.6 \times 0.444 = 0.053$$ |
+
+Sự khác biệt đến từ hình dạng của mỗi hàm khi vẽ nó theo tỉ lệ mẫu dương. Tỉ lệ của nút cha, ở đây là 0.8, là trung bình có trọng số của tỉ lệ ở hai nút con, 1 và 0.667.
+
+- Tỉ lệ phân loại sai là một đường thẳng ở mỗi phía của 0.5. Nếu cả hai nút con nằm cùng một phía, lấy trung bình hai điểm của một đường thẳng cho một điểm trên chính đường đó, nên độ hỗn tạp trung bình bằng độ hỗn tạp của nút cha và mức giảm là 0.
+- Gini và entropy là những đường cong uốn xuống ở mọi nơi (*lõm ngặt*). Lấy trung bình hai điểm khác nhau của một đường cong như vậy luôn cho một điểm nằm dưới đường cong; điều này gọi là bất đẳng thức Jensen. Vì vậy bất kỳ phép tách nào làm thay đổi tỉ lệ lớp đều làm giảm độ hỗn tạp có trọng số, và những phép tách đẩy tỉ lệ về gần 0 hoặc 1 được thưởng nhiều nhất.
 
 ### Cây hồi quy {#regression-trees}
 
@@ -154,7 +164,11 @@ $$
 C_\alpha(T) = \sum_{m=1}^{\lvert T \rvert} n_m\, I(R_m) + \alpha \lvert T \rvert ,
 $$
 
-trong đó $$\lvert T \rvert$$ là số lá và $$n_m$$ là số mẫu trong lá $$m$$. Đây lại là [[Regularization]]: một loss huấn luyện cộng với một hình phạt theo kích thước, và $$\alpha$$ cân bằng giữa hai phần. Khi $$\alpha$$ tăng, cây con tốt nhất nhỏ dần qua một dãy các lần cắt tỉa lồng nhau, và cross-validation sẽ chọn $$\alpha$$.
+trong đó $$\lvert T \rvert$$ là số lá và $$n_m$$ là số mẫu trong lá $$m$$. Số hạng thứ nhất là phần lỗi còn lại, và số hạng thứ hai tính một cái giá $$\alpha$$ cho mỗi lá.
+
+Ví dụ, so sánh một cây có 10 lá và số hạng thứ nhất bằng 4 với một cây đã cắt tỉa có 3 lá và số hạng thứ nhất bằng 9. Với $$\alpha = 0.5$$, chi phí của chúng là $$4 + 5 = 9$$ và $$9 + 1.5 = 10.5$$, nên cây lớn thắng. Với $$\alpha = 1$$, chi phí là $$4 + 10 = 14$$ và $$9 + 3 = 12$$, nên cây nhỏ thắng.
+
+Đây lại là [[Regularization]]: một loss huấn luyện cộng với một hình phạt theo kích thước, và $$\alpha$$ cân bằng giữa hai phần. Khi $$\alpha$$ tăng, cây con tốt nhất nhỏ dần qua một dãy các lần cắt tỉa lồng nhau, và cross-validation sẽ chọn $$\alpha$$.
 
 Xây cây thật sâu rồi mới cắt tỉa hiệu quả hơn là dừng sớm, vì một phép tách trông vô dụng khi đứng riêng lại có thể mở đường cho một phép tách rất hữu ích bên dưới nó (mẫu XOR là ví dụ kinh điển: riêng từng đặc trưng không tách được các lớp, nhưng cả hai cùng nhau thì được).
 
@@ -217,13 +231,19 @@ Bốn điểm $$x = 1, 2, 3, 4$$ với giá trị mục tiêu $$y = (1, 2, 6, 7)
 
 ### Gradient descent trong không gian hàm {#gradient-descent-in-function-space}
 
-Vì sao lại là phần dư? Với loss bình phương $$L = \frac12 (y_i - F(x_i))^2$$, phần dư đúng bằng gradient âm của loss theo giá trị dự đoán của mô hình:
+Vì sao lại khớp phần dư? Vì phần dư cho biết phải dịch mỗi giá trị dự đoán về phía nào để giảm loss. Lấy điểm đầu tiên ở trên: giá trị mục tiêu là 1 và dự đoán là 4. Với loss bình phương $$L = \frac12 (y_i - F(x_i))^2$$, đạo hàm của loss theo giá trị dự đoán là $$4 - 1 = 3$$, nên tăng dự đoán thì loss tăng. Số đối của đạo hàm đó là $$-3$$, đúng bằng phần dư. Tổng quát:
 
 $$
 -\frac{\partial L}{\partial F(x_i)} = y_i - F(x_i) = r_i .
 $$
 
-Như vậy, mỗi vòng tính gradient âm tại mọi điểm huấn luyện và dịch giá trị dự đoán một bước cỡ $$\nu$$ theo hướng đó: đây chính là [[Gradient Descent]], với "tham số" là $$n$$ giá trị dự đoán. Cần đến cây vì bước đi phải là một hàm xác định ở mọi nơi, chứ không chỉ tại các điểm huấn luyện: $$h_m$$ là xấp xỉ tốt nhất có dạng cây của gradient âm. **Gradient boosting** áp dụng công thức này cho mọi loss khả vi: với loss logistic, "phần dư" trở thành $$y_i - \hat p_i$$, nhãn trừ xác suất dự đoán, đúng là tín hiệu lỗi của [[Logistic Regression]]. AdaBoost, thuật toán boosting thành công đầu tiên, hóa ra cũng chính là cơ chế này với loss mũ (exponential loss).
+[[Gradient Descent]], được trình bày ở một chương sau, giảm loss bằng cách đi từng bước nhỏ theo gradient âm. Boosting cũng làm như vậy, với $$n$$ giá trị dự đoán đóng vai trò các tham số. Mỗi vòng có ba phần:
+
+1. Tính gradient âm tại mọi điểm huấn luyện. Nó cho biết mỗi giá trị dự đoán nên dịch thế nào.
+2. Khớp một cây $$h_m$$ với các con số này. Cần đến cây vì bước đi phải là một hàm xác định ở mọi nơi, chứ không chỉ tại các điểm huấn luyện: $$h_m$$ là xấp xỉ tốt nhất có dạng cây của gradient âm.
+3. Cộng thêm $$\nu$$ lần cây đó, tức một bước cỡ $$\nu$$ theo hướng ấy.
+
+**Gradient boosting** áp dụng các bước này cho mọi loss khả vi. Với loss logistic, "phần dư" trở thành $$y_i - \hat p_i$$, nhãn trừ xác suất dự đoán, đúng là tín hiệu lỗi của [[Logistic Regression]]. AdaBoost, thuật toán boosting thành công đầu tiên, hóa ra cũng chính là cơ chế này với loss mũ (exponential loss).
 
 Các thư viện hiện đại (XGBoost, LightGBM, CatBoost) bổ sung bước bậc hai (Newton), một hình phạt L2 trên giá trị của các lá, lấy mẫu con theo hàng và theo đặc trưng, và cách tìm phép tách nhanh dựa trên histogram. Trên dữ liệu dạng bảng với các đặc trưng không đồng nhất (hồ sơ kinh doanh, biến lâm sàng, số liệu tổng hợp từ cảm biến), gradient-boosted tree vẫn thuộc nhóm phương pháp mạnh và đáng tin cậy nhất, thường ngang hoặc hơn [[Neural Networks]]; còn mạng nơ-ron thắng trên ảnh, âm thanh và văn bản, nơi đầu vào thô đồng nhất và cấu trúc cần được học ra.
 

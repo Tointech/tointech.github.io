@@ -80,14 +80,28 @@ Việc mất cập nhật xảy ra thật khi huấn luyện. Ở Hình 2, một
 <span class="nb-credit">Nguồn: Micikevicius et al. (2018), <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, Fig. 2(a).</span></figcaption>
 </figure>
 
-**Các trạng thái của optimizer cũng ở fp32.** $$v$$ của Adam chứa bình phương gradient (thường $$< 10^{-8}$$), và $$\epsilon = 10^{-8}$$ của nó bị làm tròn về 0 trong fp16. bf16 thì đủ khoảng giá trị nhưng không đủ độ chính xác. Với $$\beta_2 = 0.999$$, mỗi bước làm $$v$$ thay đổi một lượng $$0.001\,(g^2 - v)$$, trong khi nửa khoảng cách giữa hai số bf16 liền nhau bằng 0.2 đến 0.4% của $$v$$. Thay đổi đó bị làm tròn mất trừ khi $$g^2$$ lớn ít nhất gấp 3 đến 5 lần $$v$$, nên một $$v$$ lưu ở bf16 có thể tăng nhưng không bao giờ giảm lại được. Với $$\beta_2$$ nhỏ hơn, mỗi thay đổi đủ lớn để không bị mất: DeepSeek-V3 huấn luyện với $$\beta_2 = 0.95$$ và lưu $$m$$ và $$v$$ ở bf16 mà không thấy thiệt hại gì, nhưng trọng số chính vẫn ở fp32 ([báo cáo](https://arxiv.org/abs/2412.19437), mục 3.3).
+**Các trạng thái của optimizer cũng ở fp32.** [[Momentum and Adam|Adam]] giữ một trung bình chạy $$v$$ của bình phương gradient. Hai định dạng 16 bit làm hỏng nó theo hai cách khác nhau.
+
+Trong fp16, các con số quá nhỏ. Bình phương gradient thường nhỏ hơn $$10^{-8}$$, và chính $$\epsilon = 10^{-8}$$ của Adam cũng bị làm tròn về 0.
+
+Trong bf16, khoảng giá trị thì đủ, nhưng các thay đổi lại quá nhỏ. Với $$\beta_2 = 0.999$$, mỗi bước làm $$v$$ thay đổi một lượng $$0.001\,(g^2 - v)$$. Lấy $$v = 1.5$$ và một bước có gradient bằng 0. Giá trị mới đáng lẽ là 1.4985, nhưng hai số bf16 gần nhất là 1.5 và 1.4922, nên nó bị làm tròn về 1.5. Dù có thêm bao nhiêu bước như vậy, $$v$$ vẫn đứng ở 1.5.
+
+Tổng quát, nửa khoảng cách giữa hai số bf16 liền nhau bằng 0.2 đến 0.4% của $$v$$, nên thay đổi đó bị làm tròn mất trừ khi $$g^2$$ lớn ít nhất gấp 3 đến 5 lần $$v$$. Một $$v$$ lưu ở bf16 có thể tăng nhưng không bao giờ giảm lại được.
+
+Với $$\beta_2$$ nhỏ hơn, mỗi thay đổi đủ lớn để không bị mất: với $$\beta_2 = 0.95$$, cùng bước đó cho 1.425, được bf16 lưu thành 1.4219. DeepSeek-V3 huấn luyện với $$\beta_2 = 0.95$$ và lưu $$m$$ và $$v$$ ở bf16 mà không thấy thiệt hại gì, nhưng trọng số chính vẫn ở fp32 ([báo cáo](https://arxiv.org/abs/2412.19437), mục 3.3).
 
 ## Loss scaling {#loss-scaling}
-Một gradient bằng $$10^{-8}$$ nhỏ hơn số subnormal nhỏ nhất của fp16 ($$2^{-24} \approx 6.0 \times 10^{-8}$$), nên nó trở thành 0.
+**Vấn đề.** Một gradient bằng $$10^{-8}$$ nhỏ hơn số subnormal nhỏ nhất của fp16 ($$2^{-24} \approx 6.0 \times 10^{-8}$$), nên fp16 lưu nó thành 0. Trọng số vì thế không nhận được cập nhật nào từ nó, dù bạn huấn luyện bao nhiêu bước.
 
-- Với $$S = 1024$$: $$1.024 \times 10^{-5}$$ là một số subnormal trong fp16, được lưu thành $$1.0252 \times 10^{-5}$$; chia lại trong fp32 ta được $$1.0012 \times 10^{-8}$$ (sai số 0.1%).
-- Với $$S = 2^{16} = 65536$$: $$6.55 \times 10^{-4}$$ là một số fp16 bình thường (normal); chia lại ta được $$0.99972 \times 10^{-8}$$ (sai số 0.03%).
-- Nhưng một gradient bằng $$2 \times 10^{-3}$$ sẽ thành $$131$$, và mọi giá trị lớn hơn khoảng 1.0 sẽ vượt 65,504 và tràn trên (overflow). Khi đó bước này bị bỏ qua và $$S$$ giảm một nửa. Dynamic scaling giữ $$S$$ lớn nhất có thể mà không bị tràn.
+**Cách khắc phục.** Nhân loss với một số lớn $$S$$ trước lượt lan truyền ngược. Mọi gradient lớn lên $$S$$ lần, đủ lớn để fp16 lưu được. Trước khi cập nhật, chia lại cho $$S$$ trong fp32, nơi các số rất nhỏ không thành vấn đề. Với gradient $$10^{-8}$$:
+
+| $$S$$ | gradient sau khi nhân | fp16 lưu thành | chia cho $$S$$ trong fp32 | sai số |
+|---|---|---|---|---|
+| 1 (không nhân) | $$10^{-8}$$ | 0 | 0 | 100% |
+| 1,024 | $$1.024 \times 10^{-5}$$ | $$1.0252 \times 10^{-5}$$ (subnormal) | $$1.0012 \times 10^{-8}$$ | 0.1% |
+| $$2^{16} = 65{,}536$$ | $$6.5536 \times 10^{-4}$$ | $$6.5517 \times 10^{-4}$$ (normal) | $$0.99972 \times 10^{-8}$$ | 0.03% |
+
+**Giới hạn.** $$S$$ không thể lớn tùy ý, vì các gradient lớn cũng bị nhân lên. Với $$S = 65{,}536$$, một gradient bằng $$2 \times 10^{-3}$$ thành $$131$$, vẫn ổn, nhưng mọi giá trị lớn hơn khoảng 1.0 sẽ vượt 65,504 và tràn trên (overflow). Khi đó bước này bị bỏ qua và $$S$$ giảm một nửa. Dynamic scaling giữ $$S$$ lớn nhất có thể mà không bị tràn.
 
 Hình 3 cho thấy vì sao điều này quan trọng trong một mạng thật: một phần lớn gradient nằm dưới số nhỏ nhất của fp16, trong khi phần lớn khoảng giá trị phía trên của fp16 lại bỏ trống.
 

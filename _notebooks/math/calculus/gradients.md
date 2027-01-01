@@ -113,7 +113,18 @@ With $$n$$ variables there are $$n$$ legs and $$n$$ terms. So each partial deriv
 
 ## Why the gradient points uphill
 
-Walk from $$\mathbf{x}$$ in a unit direction $$\mathbf{u}$$ ($$\lVert \mathbf{u} \rVert = 1$$). After a distance $$t$$ you are at $$\mathbf{x} + t\mathbf{u}$$, and the approximation with $$\mathbf{h} = t\mathbf{u}$$ gives $$f(\mathbf{x} + t\mathbf{u}) \approx f(\mathbf{x}) + t\, \nabla f \cdot \mathbf{u}$$. The slope you feel, change in $$f$$ per unit distance, is the **directional derivative**
+Stand at $$(1, 1)$$, where $$\nabla f = (2, 6)$$, and try a few directions. Describe each one by a **unit vector** $$\mathbf{u}$$, an arrow of length 1. By the dot-product formula, the slope in that direction is $$\nabla f \cdot \mathbf{u}$$:
+
+| Direction | $$\mathbf{u}$$ | Slope |
+| --- | --- | --- |
+| East | $$(1, 0)$$ | $$2$$ |
+| North | $$(0, 1)$$ | $$6$$ |
+| Diagonal | $$(1, 1)/\sqrt2$$ | $$(2 + 6)/\sqrt2 \approx 5.66$$ |
+| Along the gradient | $$(2, 6)/\sqrt{40}$$ | $$40/\sqrt{40} = \sqrt{40} \approx 6.32$$ |
+
+The gradient direction is the steepest of the four. The $$y$$ direction is three times steeper than the $$x$$ direction, so the gradient is mostly "go up in $$y$$".
+
+**Why it beats every other direction.** Walk from $$\mathbf{x}$$ in a unit direction $$\mathbf{u}$$. After a distance $$t$$ you are at $$\mathbf{x} + t\mathbf{u}$$, and the approximation with $$\mathbf{h} = t\mathbf{u}$$ gives $$f(\mathbf{x} + t\mathbf{u}) \approx f(\mathbf{x}) + t\, \nabla f \cdot \mathbf{u}$$. The slope you feel, change in $$f$$ per unit distance, is the **directional derivative**
 
 $$
 D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u} = \lVert \nabla f \rVert\, \lVert \mathbf{u} \rVert \cos\theta = \lVert \nabla f \rVert \cos\theta ,
@@ -125,9 +136,7 @@ where $$\theta$$ is the angle between $$\mathbf{u}$$ and the gradient. Only $$\c
 - $$\theta = 180°$$ ($$\mathbf{u}$$ along $$-\nabla f$$): the most negative slope, $$-\lVert \nabla f \rVert$$. **Steepest descent**, the direction of [[Gradient Descent]].
 - $$\theta = 90°$$: slope 0. You are walking along the contour.
 
-At $$(1, 1)$$: east gives slope $$(2, 6)\cdot(1, 0) = 2$$, north gives 6, the diagonal $$(1, 1)/\sqrt2$$ gives $$(2 + 6)/\sqrt2 \approx 5.66$$, and the gradient direction gives $$\lVert (2, 6) \rVert = \sqrt{40} \approx 6.32$$, more than any other unit direction. The $$y$$ direction is three times steeper than the $$x$$ direction, so the gradient is mostly "go up in $$y$$".
-
-"Steepest" here means per unit of Euclidean (L2) step length. If step size is measured differently, the steepest direction changes: with the L∞ norm (every coordinate may move by at most $$\epsilon$$) the best step is $$-\epsilon\, \mathrm{sign}(\nabla f)$$, one way to see the per-coordinate rescaling in [[Momentum and Adam|Adam]].
+**"Steepest" depends on how you measure a step.** So far, the length of a step was its ordinary straight-line length (the Euclidean or L2 norm). Suppose the rule is instead that each coordinate may move by at most $$\epsilon$$ (the L∞ norm). Then the best step moves every coordinate by the full $$\epsilon$$, each in its own downhill direction: $$-\epsilon\, \mathrm{sign}(\nabla f)$$. At $$(1, 1)$$ that is $$(-\epsilon, -\epsilon)$$, with equal moves in $$x$$ and $$y$$, although $$y$$ is three times steeper. This is one way to understand [[Momentum and Adam|Adam]], an optimizer covered later that rescales each coordinate separately.
 
 ### Why the gradient is perpendicular to the contours
 
@@ -142,7 +151,17 @@ One gradient-descent step with learning rate $$\eta = 0.1$$ from $$(1, 1)$$: $$(
 <figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as computed above. Click farther out to start elsewhere, and push η up to 0.3, just below the limit 1/3 found in the next paragraph: y now overshoots and changes sign at every step (each step multiplies it by 1 − 6η = −0.8). Past 1/3 it diverges.</figcaption>
 </figure>
 
-The gradient only describes the slope at the current point, so it does not have to point at the minimum. At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$, because the step is too long. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink. Elongated contours like these are why plain gradient descent zig-zags; the Hessian's eigenvalues in [[Jacobian, Hessian and Matrix Calculus]] make this exact.
+**A step can be too long.** With $$\eta = 0.4$$ the step from $$(1, 1)$$ lands at $$(0.2, -1.4)$$, and $$f$$ rises from $$4$$ to $$5.92$$. To see why, look at one coordinate at a time. The gradient is $$(2x, 6y)$$, so a step multiplies $$x$$ by $$1 - 2\eta$$ and $$y$$ by $$1 - 6\eta$$. If $$1 - 6\eta$$ is below $$-1$$, $$y$$ jumps to the other side of 0 and lands farther away than it started, and the same happens at every step. That is the case for any $$\eta > 2/6 = 1/3$$.
+
+| $$\eta$$ | $$x$$ is multiplied by | $$y$$ is multiplied by | $$f$$ after one step |
+| --- | --- | --- | --- |
+| 0.1 | 0.8 | 0.4 | 1.12 |
+| 0.3 | 0.4 | −0.8 | 2.08 |
+| 0.4 | 0.2 | −1.4 | 5.92 |
+
+**The gradient does not have to point at the minimum.** It only describes the slope at the current point. At $$(1, 1)$$ the step direction is $$-\nabla f = (-2, -6)$$, mostly "go down in $$y$$". The direction to the minimum $$(0, 0)$$ is $$(-1, -1)$$, with equal parts of $$x$$ and $$y$$.
+
+Both effects get stronger when the contours are more elongated, and they are why plain gradient descent zig-zags. [[Jacobian, Hessian and Matrix Calculus]] makes this exact with the eigenvalues of the Hessian, the matrix of second derivatives.
 
 Units and scales matter for the same reason. If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate and the contours are long thin ellipses. Normalizing inputs makes contours rounder.
 
@@ -177,7 +196,17 @@ $$
 
 </details>
 
-In words: the residuals, sent back through the features. A weight gets a large gradient when its feature is large exactly where the errors are large. The shapes check out: $$X^\top$$ is $$d \times n$$ and $$\mathbf{r}$$ has $$n$$ entries, so the gradient has $$d$$ entries, like $$\mathbf{w}$$. (A gradient always has the same shape as the thing it differentiates with respect to — a handy sanity check.) With numbers: points $$(0, 1), (1, 2), (2, 4)$$, rows $$\mathbf{x}_i = (1, x_i)$$ (the 1 multiplies the intercept), and $$\mathbf{w} = (0, 0)$$ give $$\mathbf{r} = (-1, -2, -4)$$, $$X^\top \mathbf{r} = (-7, -10)$$ and $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$. Both negative: raise the intercept and the slope. (This dataset reappears in [[Jacobian, Hessian and Matrix Calculus]], where the same gradient is derived from a matrix identity and set to zero.)
+In words: the residuals are sent back through the features. A weight gets a large gradient when its feature is large exactly where the errors are large.
+
+**With numbers.** Fit a line to the points $$(0, 1), (1, 2), (2, 4)$$. The two weights are the intercept and the slope, so each row is $$\mathbf{x}_i = (1, x_i)$$, where the 1 multiplies the intercept. Start from $$\mathbf{w} = (0, 0)$$. Every prediction is then 0, and the residuals are $$\mathbf{r} = (-1, -2, -4)$$.
+
+1. The intercept's feature is always 1, so its entry of $$X^\top \mathbf{r}$$ is $$1 \cdot (-1) + 1 \cdot (-2) + 1 \cdot (-4) = -7$$.
+2. The slope's feature is $$x_i$$, so its entry is $$0 \cdot (-1) + 1 \cdot (-2) + 2 \cdot (-4) = -10$$.
+3. Multiply by $$2/n = \tfrac23$$: $$\nabla L = \tfrac23 (-7, -10) \approx (-4.67, -6.67)$$.
+
+Both entries are negative, so to lower the loss, raise the intercept and the slope. (This dataset reappears in [[Jacobian, Hessian and Matrix Calculus]], where the same gradient is derived from a matrix identity and set to zero.)
+
+**Check the shapes.** $$X^\top$$ is $$d \times n$$ and $$\mathbf{r}$$ has $$n$$ entries, so the gradient has $$d$$ entries, like $$\mathbf{w}$$. A gradient always has the same shape as the thing it differentiates with respect to, which makes this a quick test for mistakes.
 
 Figure 2 runs this gradient on real data. The model predicts a penguin's body mass from two measurements, both in millimetres, which turns out to be enough to give the scale problem from the previous section.
 

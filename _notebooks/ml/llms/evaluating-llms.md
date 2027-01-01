@@ -74,13 +74,25 @@ $$
 \widehat{\text{pass@}k}_{\text{naive}} = 1 - \left(1 - \frac{c}{n}\right)^k .
 $$
 
-It is biased. The function $$f(p) = (1 - p)^k$$ is convex for $$k \ge 2$$, so by Jensen's inequality $$\mathbb{E}[f(\hat p)] \ge f(\mathbb{E}[\hat p]) = f(p)$$: the naive estimate of the failure probability is too high on average, and its pass@k too low.
+This estimate is too low on average. Take a problem that one sample solves with probability $$p = 0.5$$, and $$k = 2$$. The true pass@2 is $$1 - 0.5^2 = 0.75$$. Now draw $$n = 2$$ samples and apply the formula:
 
-The fix is to ask a question about the $$n$$ samples we actually have. Choose $$k$$ of them uniformly at random without replacement. The probability that all $$k$$ chosen ones fail is the number of $$k$$-subsets drawn from the $$n - c$$ failures over the number of all $$k$$-subsets. So define
+| passes $$c$$ | how often | naive estimate |
+|---|---|---|
+| 0 | 0.25 | 0 |
+| 1 | 0.50 | 0.75 |
+| 2 | 0.25 | 1 |
+
+The average is $$0.5 \cdot 0.75 + 0.25 \cdot 1 = 0.625$$, not 0.75. Look at the middle row. We made two tries and one of them passed, so this pair of tries did succeed, yet the formula gives only 0.75.
+
+In general, the function $$f(p) = (1 - p)^k$$ is convex for $$k \ge 2$$, so by Jensen's inequality $$\mathbb{E}[f(\hat p)] \ge f(\mathbb{E}[\hat p]) = f(p)$$: the naive estimate of the failure probability is too high on average, and its pass@k too low.
+
+**The fix** is to ask a question about the $$n$$ samples we actually have: if we pick $$k$$ of them at random, without replacement, how likely is it that all $$k$$ fail? There are $$n - c$$ failures, so this is the number of ways to pick $$k$$ failures over the number of ways to pick any $$k$$ samples. So define
 
 $$
 \widehat{\text{pass@}k} = 1 - \frac{\binom{n - c}{k}}{\binom{n}{k}} .
 $$
+
+In the small example this gives 0, 1 and 1 for the three rows, and the average is $$0.50 \cdot 1 + 0.25 \cdot 1 = 0.75$$, the true value.
 
 **Why it is unbiased.** If you pick $$k$$ samples at random from $$n$$ independent ones, what you hold is just $$k$$ independent samples. So the estimate is right on average for each problem; the benchmark score is its mean over all problems.
 
@@ -338,7 +350,23 @@ A one-point difference on HumanEval cannot be told apart from noise; on MMLU it 
 
 ### More questions beat more samples
 
-With sampling at $$T > 0$$, a score is noisy for a second reason: the same model answers the same question differently. Let question $$i$$ have success probability $$p_i$$ (it varies across questions), and score it by the mean $$s_i$$ of $$m$$ samples. The law of total variance splits the variance of one question's score into the part from which question was drawn and the part from sampling:
+With sampling at $$T > 0$$, a score is noisy for two reasons:
+
+- **Which questions were drawn.** By luck, the benchmark may contain more easy questions than usual.
+- **Luck in each answer.** The same model answers the same question differently each time.
+
+Asking each question several times averages out the second kind of luck. It does nothing about the first. Say a model solves half of all questions with probability 0.9 and the other half with probability 0.3, so its true score is 60%. The standard error of its measured score is then:
+
+| questions | samples per question | standard error |
+|---|---|---|
+| 100 | 1 | 4.9 points |
+| 100 | 10 | 3.2 points |
+| 100 | unlimited | 3.0 points |
+| 1,000 | 1 | 1.5 points |
+
+The second and the last row cost the same 1,000 answers. Spending them on new questions helps much more.
+
+**In general**, let question $$i$$ have success probability $$p_i$$ (it varies across questions), and score it by the mean $$s_i$$ of $$m$$ samples. The law of total variance splits the variance of one question's score into the two parts, questions first and sampling second:
 
 $$
 \mathrm{Var}(s_i) = \mathrm{Var}\big(\mathbb{E}[s_i \mid p_i]\big) + \mathbb{E}\big[\mathrm{Var}(s_i \mid p_i)\big]
@@ -348,13 +376,15 @@ $$
 = \mathrm{Var}(p_i) + \frac{\mathbb{E}[p_i (1 - p_i)]}{m} .
 $$
 
-Averaging over $$n$$ independent questions divides both terms by $$n$$. More samples per question shrink only the second term; the first, from which questions happen to be in the benchmark, stays. Drawing several samples per question is cheap insurance against decoding noise, but it cannot make a 164-question benchmark as precise as a 14,000-question one.
+In the example this is $$0.09 + 0.15/m$$. Averaging over $$n$$ independent questions divides both terms by $$n$$, and the square root gives the table. More samples per question shrink only the second term. So drawing several samples per question is cheap insurance against decoding noise, but it cannot make a 164-question benchmark as precise as a 14,000-question one.
 
 ### Comparing two models on the same questions
 
-Both models answer the same questions, and questions vary a lot in difficulty, so their errors are correlated. A comparison should use the per-question differences $$D_i = X_i^{B} - X_i^{A} \in \{-1, 0, 1\}$$ rather than two separate intervals. The variance of a difference is $$\mathrm{Var}(X^B) + \mathrm{Var}(X^A) - 2\,\mathrm{Cov}(X^A, X^B)$$, and the positive covariance between the models makes it smaller than the unpaired sum.
+Some questions are hard for every model. If a benchmark happens to contain many of them, the scores of both models fall together, and the gap between them hardly moves. Two separate confidence intervals ignore this and make the gap look less certain than it is. So compare the models question by question.
 
-**By hand.** On 500 questions, model A scores 70% and model B 75%. B is right where A is wrong on 45 questions, A right where B is wrong on 20, and they agree on the other 435. The mean difference is $$\bar D = (45 - 20)/500 = 0.05$$. Since $$D_i^2 = 1$$ exactly on the 65 disagreements,
+**By hand.** On 500 questions, model A scores 70% and model B 75%. B is right where A is wrong on 45 questions, A right where B is wrong on 20, and they agree on the other 435.
+
+Give each question a difference $$D_i = X_i^{B} - X_i^{A}$$: $$1$$ if only B is right, $$-1$$ if only A is right, $$0$$ if they agree. The mean difference is $$\bar D = (45 - 20)/500 = 0.05$$. Since $$D_i^2 = 1$$ exactly on the 65 disagreements,
 
 $$
 \mathrm{Var}(D) = \overline{D^2} - \bar D^2 = \frac{65}{500} - 0.05^2 = 0.1275 ,
@@ -364,7 +394,11 @@ $$
 \mathrm{SE}(\bar D) = \sqrt{0.1275 / 500} = 0.016 ,
 $$
 
-so $$z = 0.05 / 0.016 = 3.1$$ and the 95% interval for the gain is 1.9 to 8.1 points: a real improvement. Treated as two independent samples, the standard error would be $$\sqrt{0.7 \cdot 0.3/500 + 0.75 \cdot 0.25/500} = 0.028$$, giving $$z = 1.8$$ and an interval that includes zero. Only the 65 questions where the models disagree carry information about which is better; this is McNemar's test, and [[Experiments and Statistics]] covers paired tests, seeds and multiple comparisons in general.
+so $$z = 0.05 / 0.016 = 3.1$$ and the 95% interval for the gain is 1.9 to 8.1 points: a real improvement.
+
+Treated as two independent samples, the standard error would be $$\sqrt{0.7 \cdot 0.3/500 + 0.75 \cdot 0.25/500} = 0.028$$, giving $$z = 1.8$$ and an interval that includes zero.
+
+**Why pairing helps.** The variance of a difference is $$\mathrm{Var}(X^B) + \mathrm{Var}(X^A) - 2\,\mathrm{Cov}(X^A, X^B)$$. Models tend to fail on the same questions, so the covariance is positive, and subtracting it makes the variance smaller. Only the 65 questions where the models disagree carry information about which is better; this is McNemar's test, and [[Experiments and Statistics]] covers paired tests, seeds and multiple comparisons in general.
 
 ## Contamination
 

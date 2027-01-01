@@ -59,7 +59,19 @@ $$
 Backprop evaluates this for every node, visiting nodes in **reverse topological order** (every node after all the nodes that use it), so that each $$\partial L / \partial c_j$$ is ready when needed. Every node is visited once, so the backward pass costs a small constant multiple of the forward pass (about 2× in FLOPs for matrix multiplies, as shown below).
 
 ## Vector–Jacobian products
-Real nodes take and return vectors, so it pays to write the same rule with matrices. A node maps $$x \in \mathbb{R}^{n}$$ to $$y = f(x) \in \mathbb{R}^{m}$$. Its [[Jacobian]] $$J = \partial y / \partial x$$ is the $$m \times n$$ matrix with entries $$J_{ij} = \partial y_i / \partial x_j$$. For the scalar loss $$L$$, the chain rule for one input coordinate reads
+Real nodes take and return vectors. The rule stays the same: each input collects one contribution from every output it feeds. Here is a node with two inputs and two outputs:
+
+$$
+y_1 = x_1 + 2 x_2 , \qquad y_2 = 3 x_1 + 4 x_2 .
+$$
+
+Suppose the upstream gradient is $$\partial L / \partial y = (1, 0.5)$$. The input $$x_1$$ feeds $$y_1$$ with slope 1 and $$y_2$$ with slope 3, so
+
+$$
+\frac{\partial L}{\partial x_1} = 1 \cdot 1 + 0.5 \cdot 3 = 2.5 , \qquad \frac{\partial L}{\partial x_2} = 1 \cdot 2 + 0.5 \cdot 4 = 4 .
+$$
+
+Matrices write all these sums at once. In general a node maps $$x \in \mathbb{R}^{n}$$ to $$y = f(x) \in \mathbb{R}^{m}$$. Its [[Jacobian]] $$J = \partial y / \partial x$$ is the $$m \times n$$ matrix of slopes, $$J_{ij} = \partial y_i / \partial x_j$$; in the example its rows are $$(1, 2)$$ and $$(3, 4)$$. The chain rule for one input coordinate reads
 
 $$
 \frac{\partial L}{\partial x_j} = \sum_{i=1}^{m} \frac{\partial L}{\partial y_i} \, \frac{\partial y_i}{\partial x_j} ,
@@ -77,7 +89,7 @@ $$
 \frac{\partial L}{\partial x} = J_1^\top J_2^\top \cdots J_K^\top \, \frac{\partial L}{\partial y_K} ,
 $$
 
-and backprop evaluates this product from the right. Every step is then a matrix times a *vector*; going from the left would multiply Jacobian *matrices* together, which is far more expensive.
+and backprop evaluates this product from the right, starting with the vector $$\partial L / \partial y_K$$. Every step is then a matrix times a *vector*. Going from the left would multiply Jacobian *matrices* together. With 1,000 units per layer, a matrix times a vector takes $$1{,}000^2$$ = 1 million multiplications, and a matrix times a matrix takes $$1{,}000^3$$ = 1 billion.
 
 In practice, **the Jacobian is never built.** Each operation only needs a function that maps the upstream gradient to the VJP. For a ReLU on a 4,096-dimensional vector, $$J$$ would be a 4,096 × 4,096 diagonal matrix (16.8 million entries, at most 4,096 of them nonzero); its VJP is just "multiply elementwise by $$\mathbb{1}[z > 0]$$". For a linear map $$y = W x$$, $$J = W$$ and the VJP is $$W^\top \delta$$. Every framework operation ships exactly such a backward function; the local rules in the [first section](#gradients-flow-backwards-through-a-graph) (add, multiply, ReLU) are VJPs of tiny nodes.
 
@@ -120,9 +132,23 @@ The loss is one scalar and there are many parameters. Going backwards from the s
 Those stored activations, not the weights, usually dominate training memory; see [[FLOPs and Memory of a Transformer]]. Gradients can also be tiny, which is why [[Mixed-Precision Training]] scales the loss up so that fp16 gradients do not round to zero.
 
 ## Vanishing and exploding gradients
-For a plain deep network $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, each layer's Jacobian is $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, and the gradient reaching the first layer is the product of all of them, as in the VJP chain above. If each factor scales the gradient's norm by roughly $$\rho$$, then after $$K$$ layers the scale is $$\rho^K$$: with 50 layers, $$0.9^{50} \approx 0.005$$ and $$1.1^{50} \approx 117$$. A sigmoid makes it worse, since $$\sigma'(z) \le \tfrac14$$: ten sigmoid layers can shrink the gradient by $$4^{-10} \approx 10^{-6}$$.
+The chain of VJPs multiplies the gradient by one factor per layer, so small deviations from 1 build up. If each layer scales the gradient's norm by roughly $$\rho$$, then after $$K$$ layers the scale is $$\rho^K$$. With 50 layers, $$0.9^{50} \approx 0.005$$: the gradient almost vanishes before it reaches the first layer. And $$1.1^{50} \approx 117$$: it explodes.
 
-The cures all aim at $$\rho \approx 1$$: [[ReLU]] has slope exactly 1 where it is active; He initialization sets the weight scale so the per-layer factor is 1 on average, and normalization rescales activations at every layer (both in [[Initialization and Normalization]]). [[Residual Connections]] change the Jacobian itself: for $$y = x + f(x)$$,
+What sets $$\rho$$? For a plain deep network $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, the factor of each layer is its Jacobian
+
+$$
+J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)} ,
+$$
+
+so it depends on the slope of the activation and on the scale of the weights. A sigmoid has slope $$\sigma'(z) \le \tfrac14$$, so ten sigmoid layers can shrink the gradient by $$4^{-10} \approx 10^{-6}$$ through the slopes alone.
+
+The cures all aim at $$\rho \approx 1$$:
+
+- [[ReLU]] has slope exactly 1 where it is active.
+- He initialization sets the weight scale so the per-layer factor is 1 on average ([[Initialization and Normalization]], the next note).
+- Normalization rescales activations at every layer (same note).
+
+[[Residual Connections]] change the Jacobian itself. A residual layer adds its input to its output, $$y = x + f(x)$$, which gives
 
 $$
 \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + J_f^\top \frac{\partial L}{\partial y} ,

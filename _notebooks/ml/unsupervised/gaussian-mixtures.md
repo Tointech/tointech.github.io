@@ -1,6 +1,6 @@
 ---
 title: Gaussian Mixture Models and EM
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
@@ -83,7 +83,9 @@ $$
 \log p(x_1, \dots, x_n \mid \theta) = \sum_{i=1}^{n} \log \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k) .
 $$
 
-The sum inside the log is the problem. For a single Gaussian the log cancels the exponential and the optimum is the sample mean and covariance in closed form. Here, setting the derivative with respect to $$\mu_k$$ to zero gives an equation in which every point's contribution is weighted by how much component $$k$$ explains it, which itself depends on all the parameters. There is no closed form, and the objective has many local maxima.
+The sum inside the log is the problem. For a single Gaussian the log cancels the exponential and the optimum is the sample mean and covariance in closed form.
+
+Here the calculation goes in a circle. To find the best $$\mu_k$$, we need to know how much of each point belongs to component $$k$$. But that share depends on $$\mu_k$$ and on all the other parameters. So there is no closed form, and the objective has many local maxima.
 
 But suppose we *knew* the labels $$z_i$$. Then the problem would split into $$K$$ separate single-Gaussian fits: $$\pi_k$$ = the fraction of points with label $$k$$, $$\mu_k$$ and $$\Sigma_k$$ = the mean and covariance of those points. The **EM algorithm** exploits this: guess the labels softly from the current parameters, fit as if those guesses were data, repeat.
 
@@ -105,13 +107,13 @@ $$
 
 These are exactly the known-label formulas, with each point counted fractionally in every component.
 
-**Where the M-step comes from.** It maximizes the *expected* complete-data log-likelihood, with the expectation taken under the responsibilities:
+**Where the M-step comes from.** If the labels were known, we would maximize the log-likelihood of points and labels together, called the *complete-data* log-likelihood. A point with label $$k$$ would add $$\log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ to it. We do not know the label, so we take the average over the possible labels, weighted by the responsibilities. A point with responsibilities 0.8 and 0.2 adds 0.8 times the term for component 1 and 0.2 times the term for component 2. Summed over all points, this is the *expected* complete-data log-likelihood:
 
 $$
 Q(\theta) = \sum_i \sum_k r_{ik} \big( \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) \big) .
 $$
 
-The log now sits directly on each Gaussian, so the problem separates. For the mean, only $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ depends on $$\mu_k$$, and its gradient is
+The log now sits directly on each Gaussian, so the problem separates, and each parameter can be solved for on its own. For the mean, only $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ depends on $$\mu_k$$. Set its gradient to zero:
 
 $$
 \sum_i r_{ik}\, \Sigma_k^{-1} (x_i - \mu_k) = 0 \quad\Rightarrow\quad \sum_i r_{ik}\, x_i = N_k\, \mu_k ,
@@ -141,7 +143,15 @@ Component 1 moved toward the point 1, which it now mostly owns; component 2 move
 
 ## Why EM never decreases the likelihood
 
-EM looks like a heuristic, but it is a principled ascent method. The log-likelihood is hard to maximize directly, so EM works with a lower bound $$\mathcal{F}(q, \theta)$$, where $$q$$ is any guess about the hidden labels. The E-step chooses $$q$$ so that the bound touches the log-likelihood at the current parameters. The M-step moves the parameters to raise the bound. The log-likelihood lies above the bound, so it rises by at least as much.
+Each EM iteration changes the guessed labels and then the parameters. Why can this not make the fit worse?
+
+The log-likelihood is hard to maximize directly, so EM works with an easier function that is never above it, a lower bound $$\mathcal{F}(q, \theta)$$, where $$q$$ is any guess about the hidden labels. One iteration does this:
+
+1. **E-step.** Choose $$q$$ so that the bound touches the log-likelihood at the current parameters. In the four-point example above, both are $$-7.22$$.
+2. **M-step.** Keep $$q$$ and move the parameters to raise the bound. In the example it rises to $$-6.41$$.
+3. The log-likelihood at the new parameters cannot be below the bound, so it is at least $$-6.41$$. In the example it is $$-6.17$$.
+
+So the log-likelihood rises by at least as much as the bound does. The next E-step lifts the bound to touch it again, and the process repeats.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The full argument: the bound, the two steps and the KL gap</summary>
@@ -191,7 +201,17 @@ $$
 r_{ik} = \frac{\exp\big(-\lVert x_i - \mu_k \rVert^2 / 2\varepsilon\big)}{\sum_j \exp\big(-\lVert x_i - \mu_j \rVert^2 / 2\varepsilon\big)} ,
 $$
 
-a [[Softmax]] of negative squared distances with temperature $$2\varepsilon$$. As $$\varepsilon \to 0$$ the softmax becomes a hard argmax: $$r_{ik} = 1$$ for the nearest centre and 0 otherwise. The M-step mean becomes the plain mean of the assigned points. That is exactly [[k-Means Clustering|Lloyd's algorithm]]. So k-means is "hard EM" for a mixture of tiny equal spheres, which explains both its assumptions (round clusters of similar size) and why its objective never increases.
+a [[Softmax]] of negative squared distances with temperature $$2\varepsilon$$. Take a point at distance 1 from centre 1 and distance 2 from centre 2, and shrink $$\varepsilon$$:
+
+| $$\varepsilon$$ | Responsibility of centre 1 | Responsibility of centre 2 |
+| --- | --- | --- |
+| 1 | 0.818 | 0.182 |
+| 0.3 | 0.993 | 0.007 |
+| 0.1 | 0.9999997 | 0.0000003 |
+
+The nearest centre takes everything. As $$\varepsilon \to 0$$ the softmax becomes a hard argmax: $$r_{ik} = 1$$ for the nearest centre and 0 otherwise. The M-step mean becomes the plain mean of the assigned points. That is exactly [[k-Means Clustering|Lloyd's algorithm]].
+
+So k-means is "hard EM" for a mixture of tiny equal spheres, which explains both its assumptions (round clusters of similar size) and why its objective never increases.
 
 ## In practice
 

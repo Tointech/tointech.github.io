@@ -66,7 +66,9 @@ $$
 Trong code, đây chỉ là hai lần gọi hàm cross-entropy trên cùng một ma trận logit với các nhãn $$0, 1, \dots, N-1$$, một lần theo hàng và một lần theo cột.
 
 ## Nhiệt độ được học {#the-learned-temperature}
-$$\tau$$ là một tham số huấn luyện được (lưu dưới dạng thang log), khởi tạo bằng 0.07 và bị chặn sao cho $$1/\tau \le 100$$. Các mô hình CLIP đã huấn luyện đều nằm đúng ở giới hạn này, nên logit bằng cosine nhân 100.
+Các cosine của CLIP nhỏ và nằm sát nhau. Bức ảnh chó trong ví dụ bên dưới có cosine 0.32 với chú thích của chính nó, và 0.18 và 0.12 với hai chú thích sai. Đưa thẳng các số này vào softmax thì được các xác suất 0.37, 0.32 và 0.30, gần như hòa nhau cả ba. Nếu trước đó chia cho $$\tau = 0.05$$, cùng các cosine này cho 0.93, 0.06 và 0.02. Nhiệt độ quyết định một chênh lệch nhỏ về cosine đáng giá bao nhiêu.
+
+CLIP không chọn con số này bằng tay. $$\tau$$ là một tham số huấn luyện được, khởi tạo bằng 0.07. Mô hình lưu logarit của nó, để $$\tau$$ luôn dương, và chặn nó sao cho $$1/\tau \le 100$$. Các mô hình CLIP đã huấn luyện đều nằm đúng ở giới hạn này, nên logit của chúng bằng cosine nhân 100.
 
 ## Tính tay với ba cặp ảnh–chú thích {#three-imagecaption-pairs-by-hand}
 Ba ảnh (chó, mèo, hổ) cùng các chú thích của chúng ("a dog catching a frisbee" — chó bắt đĩa bay, "a cat asleep on a sofa" — mèo ngủ trên sofa, "a tiger in tall grass" — hổ trong đám cỏ cao). Cosine của CLIP thường nhỏ, khoảng 0.1 đến 0.35. Với $$\tau = 0.05$$, logit bằng $$20 \times$$ cosine:
@@ -117,17 +119,28 @@ $$
 Chênh lệch cosine chỉ 0.05 đã trở thành độ tự tin 99%. Với $$\tau = 0.07$$ lúc khởi tạo, cùng các cosine đó cho $$(0.615, 0.301, 0.083)$$: cùng thứ hạng, nhưng mức hiệu chuẩn (calibration) khác hẳn.
 
 ## SigLIP {#siglip}
-Softmax buộc mỗi cặp vào cả batch. Mỗi mẫu số cần đủ một hàng hoặc một cột các độ tương đồng, nên trước hết mỗi GPU phải gom embedding từ tất cả các GPU khác. **SigLIP** (2023) thay nó bằng $$N^2$$ câu hỏi có/không riêng biệt, "ảnh này và chú thích này có đi với nhau không?":
+Trong loss của CLIP, mỗi cặp phụ thuộc vào cả batch: mỗi softmax cần đủ một hàng hoặc một cột các độ tương đồng. Khi batch được chia ra nhiều GPU, trước hết mỗi GPU phải gom embedding từ tất cả các GPU khác. **SigLIP** (2023) tránh việc này bằng cách đặt một câu hỏi có/không riêng cho từng ô trong $$N^2$$ ô: "ảnh này và chú thích này có đi với nhau không?"
+
+**Cách chấm một ô.** Nhân cosine với một thang đo được học $$t$$ (chính là $$1/\tau$$ của CLIP), cộng một bias được học $$b$$, rồi đưa kết quả qua hàm [[Sigmoid|sigmoid]] $$\sigma$$ để được xác suất của câu trả lời "có". Lấy ma trận $$S$$ của ba cặp ở trên với $$t = 20$$ và $$b = -5$$. Khi đó một cặp được coi là khớp nếu cosine của nó trên $$5/20 = 0.25$$.
+
+- **Ảnh con hổ với chú thích của chính nó** (đáp án đúng: có). Điểm số là $$20 \cdot 0.28 - 5 = 0.6$$, xác suất khớp $$\sigma(0.6) = 0.646$$, và loss $$-\log 0.646 = 0.44$$.
+- **Ảnh con hổ với chú thích về con mèo** (đáp án đúng: không). Điểm số là $$20 \cdot 0.24 - 5 = -0.2$$, xác suất khớp $$0.450$$, và loss $$-\log(1 - 0.450) = 0.60$$, lớn nhất trong chín ô.
+
+Vẫn là cặp khó như trước, nhưng giờ loss của nó không phụ thuộc vào các chú thích khác.
+
+**Loss đầy đủ** cộng tất cả các ô. Vì $$1 - \sigma(s) = \sigma(-s)$$, cả hai trường hợp gói được vào một công thức với dấu $$z_{ij}$$, bằng $$+1$$ với cặp đúng và $$-1$$ với cặp sai:
 
 $$
 \mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{j=1}^{N} \log \sigma\big( z_{ij}\, (t\, u_i^\top v_j + b) \big), \qquad z_{ij} = \begin{cases} +1 & i = j \\ -1 & i \ne j \end{cases}
 $$
 
-Ở đây $$\sigma$$ là hàm [[Sigmoid|sigmoid]], $$t$$ là một thang đo được học (chính là $$1/\tau$$ của CLIP) và $$b$$ là một bias được học. Gần như mọi ô đều là mẫu âm, nên $$b$$ khởi đầu ở $$-10$$: mô hình bắt đầu bằng cách trả lời "không" ở mọi ô, thay vì tốn những bước đầu tiên chỉ để học điều đó.
+Gần như mọi ô đều là mẫu âm, nên $$b$$ khởi đầu ở $$-10$$: mô hình bắt đầu bằng cách trả lời "không" ở mọi ô, thay vì tốn những bước đầu tiên chỉ để học điều đó.
 
-**Tính tay.** Lấy ma trận $$S$$ của ba cặp ở trên với $$t = 20$$ và $$b = -5$$, khi đó một cặp được coi là khớp nếu cosine của nó trên $$5/20 = 0.25$$. Ảnh con hổ với chú thích của chính nó đạt $$20 \cdot 0.28 - 5 = 0.6$$: xác suất khớp $$\sigma(0.6) = 0.646$$, loss $$-\log 0.646 = 0.44$$. Với chú thích về con mèo, nó đạt $$20 \cdot 0.24 - 5 = -0.2$$: xác suất khớp $$0.450$$, loss $$-\log(1 - 0.450) = 0.60$$, lớn nhất trong chín ô. Vẫn là cặp khó như trước, nhưng giờ loss của nó không phụ thuộc vào các chú thích khác.
+**Điều này thay đổi gì khi huấn luyện.** Vì các ô độc lập với nhau, ma trận có thể được xử lý từng khối mà không tốn nhiều bộ nhớ, và batch nhỏ hơn cũng đủ: trong bài báo, sigmoid loss đạt kết quả tốt nhất ở batch 32 nghìn, còn softmax cần tới 98 nghìn mà vẫn không vượt được nó.
 
-Vì các ô độc lập với nhau, ma trận có thể được xử lý từng khối mà không tốn nhiều bộ nhớ, và batch nhỏ hơn cũng đủ: trong bài báo, sigmoid loss đạt kết quả tốt nhất ở batch 32 nghìn, còn softmax cần tới 98 nghìn mà vẫn không vượt được nó. Ý nghĩa của điểm số lúc test cũng khác đi. Softmax trên các prompt luôn có tổng bằng 1, kể cả khi không prompt nào phù hợp; sigmoid thì chấm riêng từng prompt và có thể từ chối tất cả. SigLIP và SigLIP 2 (2025, thêm loss sinh chú thích và các loss self-supervised) là image encoder của nhiều [[Vision-Language Models|vision-language model]] mở, trong đó có PaliGemma, Gemma 3 và Qwen3-VL.
+**Điều này thay đổi gì lúc test.** Softmax trên các prompt luôn có tổng bằng 1, kể cả khi không prompt nào phù hợp. Sigmoid thì chấm riêng từng prompt và có thể từ chối tất cả.
+
+SigLIP và SigLIP 2 (2025, thêm loss sinh chú thích và các loss self-supervised) là image encoder của nhiều [[Vision-Language Models|vision-language model]] mở, trong đó có PaliGemma, Gemma 3 và Qwen3-VL.
 
 ## Những chỗ CLIP còn yếu {#where-clip-falls-short}
 - **Khả năng kết hợp ngữ nghĩa (compositionality) kém.** Embedding của CLIP phần nào hoạt động như một "túi khái niệm": việc đếm số lượng, quan hệ không gian ("bên trái của") và phủ định đều không đáng tin cậy.

@@ -24,7 +24,13 @@ $$
 
 Chồng một trăm lớp tuyến tính thì bạn vẫn chỉ có một ma trận (lập luận đầy đủ, kể cả bias, nằm trong bài [[Neural Networks]]). Gần như hàm phi tuyến $$\phi$$ nào cũng sửa được điều này: định lý xấp xỉ vạn năng (universal approximation theorem) đúng với mọi hàm kích hoạt không phải đa thức. Vậy có được khả năng biểu diễn là chuyện khá dễ.
 
-**Nhiệm vụ 2: cho gradient đi qua.** Trong backward pass (lượt ngược), mỗi lớp nhân gradient với ma trận Jacobian cục bộ của nó, $$\mathrm{diag}\big(\phi'(z)\big) W$$ ([[Backpropagation]]). Độ dốc $$\phi'(z)$$ xuất hiện một lần ở mỗi lớp, nên qua $$L$$ lớp nó xuất hiện $$L$$ lần trong một tích. Nếu các độ dốc này thường nhỏ hơn 1, gradient co lại theo cấp số nhân; nếu có độ dốc bằng đúng 0, đường truyền bị cắt đứt. Chính nhiệm vụ thứ hai này phân biệt hàm kích hoạt tốt với hàm kích hoạt tồi, và phần còn lại của bài nói về nó.
+**Nhiệm vụ 2: cho gradient đi qua.** Để huấn luyện một trọng số ở lớp đầu, gradient descent phải biết trọng số đó ảnh hưởng đến loss ra sao. Ảnh hưởng này đi qua mọi lớp phía sau, và theo [[Chain Rule]], mỗi lớp nhân nó với độ dốc của riêng lớp đó. Một phần của độ dốc đến từ các trọng số, phần còn lại là $$\phi'(z)$$, độ dốc của hàm kích hoạt tại giá trị $$z$$ mà nó nhận được. Vì vậy qua $$L$$ lớp, độ dốc của hàm kích hoạt xuất hiện $$L$$ lần trong một tích:
+
+- Nếu mỗi độ dốc là 0.25, mười lớp chỉ để lại $$0.25^{10} \approx 0.000001$$ của gradient, và các lớp đầu hầu như không học được.
+- Nếu mỗi độ dốc là 1, các hàm kích hoạt chuyển gradient đi nguyên vẹn.
+- Nếu một độ dốc bằng đúng 0, không có gì đi qua được nơ-ron đó.
+
+Chính nhiệm vụ thứ hai này phân biệt hàm kích hoạt tốt với hàm kích hoạt tồi, và phần còn lại của bài nói về nó. Bài tiếp theo, [[Backpropagation]], tính đầy đủ tích này cho vector, khi mỗi lớp góp vào ma trận $$\mathrm{diag}\big(\phi'(z)\big) W$$.
 
 ## Sigmoid và tanh {#sigmoid-and-tanh}
 
@@ -63,7 +69,17 @@ Với tanh, $$\tanh'(z) = 1 - \tanh^2(z)$$, đạt giá trị 1 tại $$z = 0$$.
 
 ### Vì sao đầu ra quanh số 0 lại có lợi {#why-zero-centred-outputs-help}
 
-Đầu ra của sigmoid luôn dương. Xét một nơ-ron ở lớp kế tiếp, $$z = w^\top h + b$$, có mọi đầu vào $$h$$ đều dương. Gradient theo trọng số của nó là $$\partial L / \partial w = (\partial L / \partial z)\, h$$: một số vô hướng nhân với một vector dương. Vì vậy mỗi ví dụ huấn luyện đẩy mọi trọng số của nơ-ron cùng tăng hoặc cùng giảm. Nếu điểm cần đến đòi hỏi tăng một số trọng số và giảm những trọng số khác, nó phải đi theo đường zig-zag. (Lấy trung bình trên một mini-batch trộn hai dấu lại với nhau, nên vấn đề nhẹ đi.) Đầu ra của tanh có tâm tại 0 nên tránh được vấn đề này. Đó là lý do chính khiến tanh thay thế sigmoid ở các lớp ẩn (và vì sao các [[RNN]] của thập niên 1990 và 2000 dùng tanh).
+Đầu ra của sigmoid luôn dương. Xét một nơ-ron ở lớp kế tiếp, $$z = w^\top h + b$$, có mọi đầu vào $$h$$ đều dương. Gradient theo trọng số của nó là
+
+$$
+\frac{\partial L}{\partial w} = \frac{\partial L}{\partial z} \, h ,
+$$
+
+một số nhân với một vector dương, nên mọi phần tử của nó cùng dấu. Chẳng hạn với $$h = (0.5, 0.8)$$, gradient là $$(0.5, 0.8)$$ nếu $$\partial L / \partial z = 1$$ và là $$(-0.5, -0.8)$$ nếu $$\partial L / \partial z = -1$$.
+
+Vì vậy mỗi ví dụ huấn luyện đẩy mọi trọng số của nơ-ron cùng tăng hoặc cùng giảm. Nếu giá trị tốt nhất đòi hỏi một trọng số tăng và trọng số kia giảm, không ví dụ đơn lẻ nào đẩy được theo hướng đó, và các trọng số phải đi đến đích theo đường zig-zag. (Lấy trung bình trên một mini-batch trộn hai dấu lại với nhau, nên vấn đề nhẹ đi.)
+
+Đầu ra của tanh có tâm tại 0 nên tránh được vấn đề này. Đó là lý do chính khiến tanh thay thế sigmoid ở các lớp ẩn (và vì sao các [[RNN]] của thập niên 1990 và 2000 dùng tanh).
 
 ## Mười lớp sigmoid so với mười lớp ReLU {#ten-sigmoid-layers-versus-ten-relu-layers}
 

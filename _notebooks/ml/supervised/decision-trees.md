@@ -129,9 +129,19 @@ Split B wins under both criteria. In practice Gini and entropy almost always pic
 
 ### Why not just count mistakes?
 
-The obvious impurity is the **misclassification rate** $$1 - \max_k p_k$$. On the example above it fails: Split A misclassifies $$1 + 1 = 2$$ of 8 examples and Split B $$2 + 0 = 2$$ of 8, the same 0.25, and the parent misclassifies 4 of 8, so both splits show the same decrease. Yet Split B is clearly more useful: it produces a pure leaf and leaves one node to refine further.
+The obvious impurity is the **misclassification rate** $$1 - \max_k p_k$$, the share of examples that are not in the node's majority class. On the example above it fails: Split A misclassifies $$1 + 1 = 2$$ of 8 examples and Split B $$2 + 0 = 2$$ of 8, the same 0.25, and the parent misclassifies 4 of 8, so both splits show the same decrease. Yet Split B is clearly more useful: it produces a pure leaf and leaves one node to refine further.
 
-The reason is curvature. The weighted child impurity is an average of $$I$$ at the two children's class proportions, whose weighted mean is the parent's proportion. If $$I$$ is linear between those points, as the misclassification rate is on each side of 0.5, the average equals the parent's impurity and many splits look alike, or useless. Gini and entropy are *strictly concave*, so by Jensen's inequality any split that changes the proportions at all lowers the weighted impurity, and splits that push proportions toward 0 or 1 are rewarded most.
+It can even see no progress at all. Take a node with 8 positives and 2 negatives, and a split that sends (4+, 0−) left and (4+, 2−) right. The left child is pure, which is real progress. But both children still predict positive, so the same 2 examples are wrong before and after:
+
+| Impurity | Parent | Left, weight 4/10 | Right, weight 6/10 | Decrease |
+| --- | --- | --- | --- | --- |
+| Misclassification | 0.2 | 0 | 0.333 | $$0.2 - 0.6 \times 0.333 = 0$$ |
+| Gini | 0.32 | 0 | 0.444 | $$0.32 - 0.6 \times 0.444 = 0.053$$ |
+
+The difference comes from the shape of each function when you plot it against the share of positives. The parent's share, 0.8 here, is the weighted average of the children's shares, 1 and 0.667.
+
+- The misclassification rate is a straight line on each side of 0.5. If both children are on the same side, averaging two points of a straight line gives a point on the same line, so the average impurity equals the parent's and the decrease is 0.
+- Gini and entropy are curves that bend downward everywhere (*strictly concave*). Averaging two different points of such a curve always gives a point below the curve; this fact is called Jensen's inequality. So any split that changes the proportions at all lowers the weighted impurity, and splits that push proportions toward 0 or 1 are rewarded most.
 
 ### Regression trees
 
@@ -153,7 +163,11 @@ $$
 C_\alpha(T) = \sum_{m=1}^{\lvert T \rvert} n_m\, I(R_m) + \alpha \lvert T \rvert ,
 $$
 
-where $$\lvert T \rvert$$ is the number of leaves and $$n_m$$ the number of examples in leaf $$m$$. This is [[Regularization]] again: a training loss plus a penalty on size, with $$\alpha$$ trading the two. As $$\alpha$$ grows, the best subtree shrinks through a nested sequence of prunings, and cross-validation picks $$\alpha$$.
+where $$\lvert T \rvert$$ is the number of leaves and $$n_m$$ the number of examples in leaf $$m$$. The first term is the error that remains, and the second charges a price $$\alpha$$ for every leaf.
+
+For example, compare a tree with 10 leaves and a first term of 4 with a pruned one that has 3 leaves and a first term of 9. At $$\alpha = 0.5$$ their costs are $$4 + 5 = 9$$ and $$9 + 1.5 = 10.5$$, so the large tree wins. At $$\alpha = 1$$ they are $$4 + 10 = 14$$ and $$9 + 3 = 12$$, so the small one wins.
+
+This is [[Regularization]] again: a training loss plus a penalty on size, with $$\alpha$$ trading the two. As $$\alpha$$ grows, the best subtree shrinks through a nested sequence of prunings, and cross-validation picks $$\alpha$$.
 
 Growing deep and then pruning works better than stopping early, because a split that looks useless on its own can enable a very useful split below it (an XOR pattern is the classic case: neither feature alone separates the classes, both together do).
 
@@ -216,13 +230,19 @@ Four points $$x = 1, 2, 3, 4$$ with targets $$y = (1, 2, 6, 7)$$. Start with the
 
 ### Gradient descent in function space
 
-Why residuals? For squared loss $$L = \frac12 (y_i - F(x_i))^2$$, the residual is exactly the negative gradient of the loss with respect to the model's prediction:
+Why fit the residuals? Because they say which way to move each prediction to lower the loss. Take the first point above: the target is 1 and the prediction is 4. With squared loss $$L = \frac12 (y_i - F(x_i))^2$$, the derivative of the loss with respect to the prediction is $$4 - 1 = 3$$, so raising the prediction raises the loss. The negative of that derivative is $$-3$$, which is exactly the residual. In general:
 
 $$
 -\frac{\partial L}{\partial F(x_i)} = y_i - F(x_i) = r_i .
 $$
 
-So each round computes the negative gradient at every training point and moves the prediction a step of size $$\nu$$ in that direction: this is [[Gradient Descent]], with the "parameters" being the $$n$$ predicted values. The tree is needed because the step must be a function defined everywhere, not just at the training points: $$h_m$$ is the best tree-shaped approximation of the negative gradient. **Gradient boosting** applies the recipe to any differentiable loss: for the logistic loss the "residuals" become $$y_i - \hat p_i$$, label minus predicted probability, exactly the error signal of [[Logistic Regression]]. AdaBoost, the first successful boosting algorithm, turns out to be the same scheme with the exponential loss.
+[[Gradient Descent]], covered in a later chapter, lowers a loss by taking small steps along the negative gradient. Boosting does the same, with the $$n$$ predicted values in the place of the parameters. Each round has three parts:
+
+1. Compute the negative gradient at every training point. This says how each prediction should move.
+2. Fit a tree $$h_m$$ to these numbers. The tree is needed because the step must be a function defined everywhere, not just at the training points: $$h_m$$ is the best tree-shaped approximation of the negative gradient.
+3. Add $$\nu$$ times the tree, a step of size $$\nu$$ in that direction.
+
+**Gradient boosting** applies these steps to any differentiable loss. For the logistic loss the "residuals" become $$y_i - \hat p_i$$, label minus predicted probability, exactly the error signal of [[Logistic Regression]]. AdaBoost, the first successful boosting algorithm, turns out to be the same scheme with the exponential loss.
 
 Modern libraries (XGBoost, LightGBM, CatBoost) add second-order (Newton) steps, an L2 penalty on the leaf values, row and feature subsampling, and fast histogram-based split finding. On tabular data with heterogeneous features (business records, clinical variables, sensor summaries), gradient-boosted trees remain among the strongest and most reliable methods, often matching or beating [[Neural Networks]], which win instead on images, audio and text, where the raw inputs are homogeneous and the structure is learned.
 

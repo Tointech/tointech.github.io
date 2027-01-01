@@ -95,23 +95,39 @@ $$
 
 Kéo giãn đường cong theo chiều ngang $$\sigma$$ lần thì diện tích của nó cũng nhân lên $$\sigma$$ lần, nên chiều cao phải chia cho $$\sigma$$. Đó là lý do một phân phối Gauss rộng hơn thì thấp hơn (xem widget ở trên).
 
-Hằng số này trở nên quan trọng trong học máy mỗi khi $$\sigma$$ được *học*. Log-mật độ âm là
+**Vì sao hằng số này quan trọng trong học máy.** Một số mô hình tự dự đoán độ bất định của mình: với mỗi đầu vào, chúng cho ra trung bình $$\mu$$ và cả $$\sigma$$. Chúng được huấn luyện bằng cách cực tiểu hóa log-mật độ âm của giá trị thật, nên giá trị thật có mật độ cao thì loss nhỏ. ([[Maximum Likelihood and MAP Estimation]] giải thích vì sao chọn loss này.) Với phân phối Gauss, nó là
 
 $$
 -\log p(x) = \frac{(x - \mu)^2}{2\sigma^2} + \log \sigma + \tfrac12 \log 2\pi .
 $$
 
-Nếu không có số hạng $$\log \sigma$$ (đến từ hằng số chuẩn hóa), mô hình có thể làm số hạng thứ nhất biến mất bằng cách cho $$\sigma \to \infty$$, coi như điểm nào cũng "khớp". Có số hạng này, một $$\sigma$$ lớn sẽ bị phạt, và $$\sigma$$ tốt nhất là điểm cân bằng giữa hai số hạng: cho đạo hàm theo $$\sigma$$ bằng 0, ta được $$\sigma^2 = (x - \mu)^2$$ với một điểm, và là sai số bình phương trung bình khi có nhiều điểm. Những mô hình tự dự đoán độ bất định của mình (một đầu ra hồi quy cho cả trung bình lẫn phương sai, decoder của VAE) đều dựa vào sự cân bằng này.
+Số hạng $$\log \sigma$$ đến từ hằng số chuẩn hóa. Dưới đây là tác dụng của nó khi dự đoán lệch 2 đơn vị, tức $$(x - \mu)^2 = 4$$ (số hạng cuối luôn như nhau nên được bỏ qua):
+
+| $$\sigma$$ | Chỉ số hạng thứ nhất | Số hạng thứ nhất $$+ \log \sigma$$ |
+|---|---|---|
+| 1 | 2.00 | 2.00 |
+| 2 | 0.50 | 1.19 |
+| 10 | 0.02 | 2.32 |
+
+Nếu chỉ có số hạng thứ nhất, mô hình có thể làm loss biến mất bằng cách đưa ra một $$\sigma$$ khổng lồ cho mọi điểm. Khi có $$\log \sigma$$, một $$\sigma$$ lớn cũng bị phạt, và giá trị tốt nhất trong bảng là $$\sigma = 2$$, đúng bằng độ lớn của sai số.
+
+Điều này đúng trong trường hợp tổng quát. Cho đạo hàm theo $$\sigma$$ bằng 0, ta được $$\sigma^2 = (x - \mu)^2$$ với một điểm, và là sai số bình phương trung bình khi có nhiều điểm. Decoder của VAE ([[Autoencoders and VAEs]]) cũng dựa vào sự cân bằng này.
 
 ## Định lý giới hạn trung tâm {#the-central-limit-theorem}
 
-Có hai lý do riêng biệt khiến hình chuông xuất hiện khắp nơi, một lý do liên quan đến **tổng**, lý do kia liên quan đến **giả định**. Lý do thứ nhất là **định lý giới hạn trung tâm** (central limit theorem, CLT). Cho $$X_1, \dots, X_n$$ là các bản sao độc lập của một biến ngẫu nhiên bất kỳ có trung bình $$\mu$$ và phương sai hữu hạn $$\sigma^2$$, và đặt $$S_n = X_1 + \dots + X_n$$. Theo [[Expectation and Variance]], $$S_n$$ có trung bình $$n\mu$$ và phương sai $$n\sigma^2$$; hai con số này đã được xác định sẵn. CLT nói rằng *hình dạng* cũng được xác định nốt: tổng đã chuẩn hóa
+Có hai lý do riêng biệt khiến hình chuông xuất hiện khắp nơi. Mục này nói về lý do thứ nhất, liên quan đến **tổng**. Mục tiếp theo nói về lý do thứ hai, liên quan đến **giả định**.
+
+Hãy gieo 100 viên xúc xắc và cộng lại. Mỗi viên có trung bình 3.5 và phương sai 2.92, và cả hai đều cộng được khi các viên độc lập ([[Expectation and Variance]]). Vậy tổng có trung bình 350, phương sai 292 và độ lệch chuẩn $$\sqrt{292} \approx 17.1$$. Hai con số này cho biết các tổng tập trung quanh đâu và phân tán rộng đến mức nào, nhưng không cho biết phân phối của chúng có hình dạng gì.
+
+**Định lý giới hạn trung tâm** (central limit theorem, CLT) cho biết hình dạng đó: nó gần với phân phối Gauss. Vì vậy quy tắc 68–95–99.7 áp dụng được, và khoảng 95% các tổng nằm cách 350 không quá $$2 \cdot 17.1$$, tức là trong khoảng từ 316 đến 384.
+
+**Phát biểu tổng quát.** Cho $$X_1, \dots, X_n$$ là các bản sao độc lập của một biến ngẫu nhiên bất kỳ có trung bình $$\mu$$ và phương sai hữu hạn $$\sigma^2$$, và gọi $$S_n = X_1 + \dots + X_n$$ là tổng của chúng. Tổng này có trung bình $$n\mu$$ và độ lệch chuẩn $$\sigma\sqrt{n}$$. Trừ đi trung bình rồi chia cho độ lệch chuẩn, giống như khi tính z-score:
 
 $$
-Z_n = \frac{S_n - n\mu}{\sigma \sqrt{n}}
+Z_n = \frac{S_n - n\mu}{\sigma \sqrt{n}} .
 $$
 
-tiến tới $$\mathcal{N}(0, 1)$$ khi $$n$$ tăng, bất kể phân phối của từng $$X_i$$ là gì.
+Khi $$n$$ tăng, phân phối của $$Z_n$$ tiến tới $$\mathcal{N}(0, 1)$$, bất kể phân phối của từng $$X_i$$ là gì.
 
 Vì sao lại là hình chuông? Mỗi số hạng mới làm hình dạng mượt hơn (phân phối của một tổng là phiên bản đã bị làm mờ, tức tích chập, của phân phối cũ). Mọi đặc điểm riêng của phân phối ban đầu ngoài trung bình và phương sai, chẳng hạn độ lệch về một phía, đều bị xóa nhòa dần: ví dụ, độ bất đối xứng (skewness) của tổng giảm theo $$1/\sqrt{n}$$. Cái còn lại là một hình dạng chỉ phụ thuộc vào trung bình và phương sai, và hình dạng đó chính là phân phối Gauss. Hình 1 cho thấy điều này xảy ra với xúc xắc.
 
@@ -208,25 +224,30 @@ $$
 
 ## Vì sao sai số bình phương đến từ phân phối Gauss {#why-squared-error-comes-from-gaussians}
 
-Giả sử $$y = f(\mathbf{x}) + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. Log-mật độ âm của một quan sát là
+Giả sử một mô hình $$f$$ dự đoán một con số $$y$$ từ đầu vào $$\mathbf{x}$$, và mỗi quan sát bằng dự đoán cộng với nhiễu Gauss: $$y = f(\mathbf{x}) + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$. Ta tìm hàm $$f$$ làm cho giá trị $$y$$ quan sát được có xác suất cao nhất. Việc này gọi là cực đại hóa **likelihood** (hàm hợp lý), và nó tương đương với cực tiểu hóa log-mật độ âm. Với một quan sát, đại lượng đó là
 
 $$
 -\log p(y \mid \mathbf{x}) = \frac{(y - f(\mathbf{x}))^2}{2\sigma^2} + \tfrac12 \log(2\pi\sigma^2).
 $$
 
-Số hạng thứ hai không phụ thuộc vào $$f$$, nên cực đại hóa likelihood cũng chính là cực tiểu hóa sai số bình phương. Ta vừa suy ra được hàm loss của [[Linear Regression]]. Bài [[Maximum Likelihood and MAP Estimation]] trình bày chứng minh đầy đủ, kể cả cách ước lượng $$\sigma$$.
+Số hạng thứ hai không phụ thuộc vào $$f$$. Chỉ có sai số bình phương ở số hạng thứ nhất là phụ thuộc, nên cực đại hóa likelihood cũng chính là cực tiểu hóa sai số bình phương. Ta vừa suy ra được hàm loss của [[Linear Regression]]. Bài [[Maximum Likelihood and MAP Estimation]] trình bày chứng minh đầy đủ, kể cả cách ước lượng $$\sigma$$.
 
 ## Phân phối Gauss nhiều chiều {#the-multivariate-gaussian}
 
-Với một vector $$\mathbf{x} \in \mathbb{R}^d$$ có trung bình $$\boldsymbol\mu$$ và ma trận hiệp phương sai $$\Sigma$$:
+Phân phối Gauss cũng có thể mô tả nhiều con số cùng lúc, chẳng hạn chiều dài và cân nặng của một con vật. Trong hai chiều, hàm mật độ của nó trông như một ngọn đồi.
+
+Bắt đầu với các cái chuông độc lập dọc theo những trục vuông góc: gộp lại, chúng tạo thành một ngọn đồi hình bầu dục, dài hơn theo một hướng. Rồi xoay ngọn đồi đó. Mọi phân phối Gauss nhiều chiều đều được tạo ra như vậy.
+
+Hai thứ mô tả ngọn đồi: đỉnh của nó ở đâu (vector trung bình $$\boldsymbol\mu$$), và nó trải rộng bao xa theo mỗi hướng (ma trận hiệp phương sai $$\Sigma$$ trong [[Expectation and Variance]]). Với một vector $$\mathbf{x} \in \mathbb{R}^d$$, hàm mật độ là
 
 $$
 p(\mathbf{x}) = \frac{1}{\sqrt{(2\pi)^d \det \Sigma}} \exp\!\left( -\tfrac12 (\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu) \right).
 $$
 
-Hãy hiểu công thức này bằng cách xây dựng nó từng bước.
+Nó có hai phần giống như công thức một chiều:
 
-Bắt đầu với các cái chuông độc lập dọc theo những trục vuông góc: gộp lại, chúng tạo thành một ngọn đồi hình bầu dục, dài hơn theo một hướng. Rồi xoay ngọn đồi đó. Mọi phân phối Gauss nhiều chiều đều được tạo ra như vậy.
+- Số mũ vẫn là bình phương khoảng cách tới trung bình. Trong một chiều, ta chia cho $$\sigma^2$$; ở đây ma trận nghịch đảo $$\Sigma^{-1}$$ làm việc đó.
+- Thừa số phía trước vẫn làm cho tổng bằng 1, với định thức $$\det \Sigma$$ thay cho $$\sigma^2$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Dựng công thức trong hai bước</summary>
@@ -249,9 +270,24 @@ Ba điều đọc được từ hình ảnh ngọn đồi:
 - **Hằng số chuẩn hóa đo thể tích:** $$\det \Sigma = \prod_i \lambda_i$$, nên $$\sqrt{\det \Sigma} = \prod_i \sqrt{\lambda_i}$$ là tích các độ lệch chuẩn dọc theo các trục, phiên bản nhiều chiều của việc chia cho $$\sigma$$.
 - **Số mũ là một khoảng cách.** $$\sqrt{(\mathbf{x} - \boldsymbol\mu)^\top \Sigma^{-1} (\mathbf{x} - \boldsymbol\mu)}$$ là **khoảng cách Mahalanobis**: khoảng cách Euclid sau khi co giãn mỗi trục theo độ lệch chuẩn của nó. Một bước đi theo hướng có phương sai lớn được tính là ngắn hơn (Hình 2).
 
-**Lấy mẫu (reparameterization trick).** Để lấy mẫu $$\mathbf{x} \sim \mathcal{N}(\boldsymbol\mu, \Sigma)$$, phân tích $$\Sigma = L L^\top$$ (ví dụ bằng phân tích Cholesky), lấy mẫu $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$ rồi đặt $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$. Mẫu này có đúng ma trận hiệp phương sai cần thiết: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$. Viết mẫu thành một hàm tất định của các tham số và một nhiễu không phụ thuộc tham số: nhờ vậy [[Autoencoders and VAEs|VAE]] có thể backpropagate xuyên qua bước lấy mẫu. [[Diffusion Models]] dùng cùng dạng này để tạo một mẫu huấn luyện có nhiễu chỉ bằng một dòng, rồi dự đoán phần nhiễu đó; với lịch nhiễu cố định như thường dùng, bước thêm nhiễu không có tham số nào cần học, nên không cần gradient đi qua nó.
+**Lấy mẫu (reparameterization trick).** Trong một chiều, để lấy một mẫu của $$\mathcal{N}(\mu, \sigma^2)$$, bạn rút $$z$$ từ $$\mathcal{N}(0, 1)$$ rồi tính $$\mu + \sigma z$$: kéo giãn, rồi dịch chuyển. Trong nhiều chiều, một ma trận $$L$$ làm việc kéo giãn:
 
-**Phân phối biên và phân phối có điều kiện vẫn là Gauss.** Bất kỳ tập con nào của các tọa độ cũng có phân phối Gauss (chỉ cần giữ lại các phần tử tương ứng của $$\boldsymbol\mu$$ và $$\Sigma$$), và một tọa độ khi đã biết các tọa độ còn lại cũng vậy. Trong hai chiều, biết $$X_1 = a$$ cho ta
+1. Tìm một ma trận $$L$$ sao cho $$\Sigma = L L^\top$$. Nó đóng vai trò của $$\sigma$$, tức căn bậc hai của phương sai. Một cách làm thông dụng là phân tích Cholesky.
+2. Lấy mẫu $$\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$$, tức là $$d$$ số độc lập có phân phối chuẩn tắc.
+3. Đặt $$\mathbf{x} = \boldsymbol\mu + L\mathbf{z}$$.
+
+Kết quả có đúng ma trận hiệp phương sai cần thiết: $$\mathbb{E}[L\mathbf{z}\mathbf{z}^\top L^\top] = L I L^\top = \Sigma$$.
+
+Cách viết mẫu như vậy, thành một hàm cố định của các tham số và một phần nhiễu riêng, được dùng trong hai mô hình sẽ học ở phần sau. Nhờ nó, [[Autoencoders and VAEs|VAE]] có thể backpropagate xuyên qua bước lấy mẫu. [[Diffusion Models]] dùng cùng dạng này để tạo một mẫu huấn luyện có nhiễu chỉ bằng một dòng, rồi dự đoán phần nhiễu đó; với lịch nhiễu cố định như thường dùng, bước thêm nhiễu không có tham số nào cần học, nên không cần gradient đi qua nó.
+
+**Phân phối biên và phân phối có điều kiện vẫn là Gauss.** Bất kỳ tập con nào của các tọa độ cũng có phân phối Gauss (chỉ cần giữ lại các phần tử tương ứng của $$\boldsymbol\mu$$ và $$\Sigma$$), và một tọa độ khi đã biết các tọa độ còn lại cũng vậy.
+
+Ví dụ, gọi $$X_1$$ là điểm toán và $$X_2$$ là điểm vật lý của một sinh viên. Cả hai có trung bình 60 và phương sai 100, và hiệp phương sai của chúng là 50. Bạn biết một sinh viên được 80 điểm toán. Giờ bạn đoán điểm vật lý là bao nhiêu?
+
+- Dự đoán tốt nhất tăng từ 60 lên $$60 + \frac{50}{100}(80 - 60) = 70$$.
+- Phương sai giảm từ 100 xuống $$100 - \frac{50^2}{100} = 75$$, vì bạn đã biết nhiều hơn trước.
+
+Tổng quát, biết $$X_1 = a$$ cho ta
 
 $$
 X_2 \mid X_1 = a \;\sim\; \mathcal{N}\!\left( \mu_2 + \frac{\Sigma_{12}}{\Sigma_{11}} (a - \mu_1),\; \Sigma_{22} - \frac{\Sigma_{12}^2}{\Sigma_{11}} \right).

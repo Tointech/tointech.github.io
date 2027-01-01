@@ -123,13 +123,23 @@ Vấn đề ngược lại: với $$z = (-1000, -1001, -1002)$$, mọi $$e^{z_j}
 
 ## Log-sum-exp {#log-sum-exp}
 
-Lấy log của mẫu số ta được **log-sum-exp**. Rút $$e^{m}$$ ra ngoài theo cùng cách:
+Phép dịch cho ra xác suất đúng, nhưng loss cần *logarit* của chúng, và bước này vẫn có thể hỏng. Lấy các logit $$z = (0, 120)$$ trong fp32, với lớp đầu tiên là lớp đúng. Xác suất của nó khoảng $$e^{-120} \approx 10^{-52}$$. Giá trị này nhỏ hơn số fp32 dương nhỏ nhất, nên nó được lưu thành 0, và loss $$-\log 0$$ thành `inf`. Loss thật là một con số bình thường, 120.
+
+Cách thoát ra là lấy logarit trên giấy, trước khi tính bất kỳ con số nào. Log của một phân số bằng log của tử trừ log của mẫu:
+
+$$
+\log \mathrm{softmax}(z)_i = \log \frac{e^{z_i}}{\sum_j e^{z_j}} = z_i - \log \sum_j e^{z_j} .
+$$
+
+Xác suất tí hon kia không còn xuất hiện nữa. Thứ còn phải tính là log của một tổng các hàm mũ, gọi là **log-sum-exp**. Tổng này vẫn có thể tràn, nên ta rút $$e^{m}$$ ra ngoài theo cùng cách như trước:
 
 $$
 \mathrm{LSE}(z) = \log \sum_j e^{z_j} = \log \Big( e^{m} \sum_j e^{z_j - m} \Big) = m + \log \sum_j e^{z_j - m} .
 $$
 
-Phần giá trị lớn là $$m$$ được cộng ở ngoài hàm mũ; chỉ những số vừa phải mới đi qua hàm mũ. Mọi thứ trong bài toán phân loại đều suy ra từ đây:
+Phần giá trị lớn là $$m$$ được cộng ở ngoài hàm mũ; chỉ những số vừa phải mới đi qua hàm mũ. Với $$z = (0, 120)$$, công thức này cho $$120 + \log(e^{-120} + 1) = 120$$, và loss là $$120 - 0 = 120$$, đúng như mong đợi.
+
+Các công thức dùng trong bài toán phân loại đều suy ra từ đây:
 
 - log-softmax: $$\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)$$,
 - loss [[Cross-Entropy and KL Divergence|cross-entropy]] với lớp đúng $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$. Đừng bao giờ tính $$p$$ rồi mới lấy log,
@@ -201,7 +211,15 @@ Thói quen này có mặt khắp nơi trong ML: KL divergence được tính t�
 
 ## Online softmax {#online-softmax}
 
-Đôi khi các logit đến theo từng khối và bạn không thể biết max toàn cục từ trước: [[FlashAttention]] xử lý mỗi hàng điểm số [[Attention|attention]] theo từng khối một. Ta duy trì hai con số được cập nhật dần: max tính đến hiện tại $$m$$, và tổng đã dịch tính đến hiện tại $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. Khi một khối mới đến với max riêng $$m_B$$:
+Phép dịch cần biết logit lớn nhất, nhưng đôi khi các logit đến theo từng khối và bạn không thể thấy hết từ trước. Chẳng hạn, [[FlashAttention]] xử lý mỗi hàng điểm số [[Attention|attention]] theo từng khối một.
+
+Lấy $$z = (1000, 1001 \mid 1002)$$, đến theo hai khối.
+
+1. **Khối thứ nhất.** Logit lớn nhất tính đến lúc này là $$m = 1001$$. Dịch theo nó rồi cộng lại: $$\ell = e^{-1} + 1 = 1.3679$$.
+2. **Khối thứ hai.** Nó mang đến một logit lớn hơn, 1002. Các số hạng cũ đã được dịch đi 1001, giờ phải dịch đi 1002, tức thêm 1 nữa. Trừ 1 ở mọi số mũ cũng chính là nhân tổng cũ với $$e^{-1}$$.
+3. **Cập nhật.** Tổng mới là $$1.3679\, e^{-1} + 1 = 1.5032$$, đúng bằng tổng ở Hình 1.
+
+Vậy chỉ cần duy trì hai con số: max tính đến hiện tại $$m$$, và tổng đã dịch tính đến hiện tại $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. Khi một khối mới $$B$$ đến với max riêng $$m_B$$:
 
 $$
 m' = \max(m, m_B), \qquad \ell' = \ell \, e^{m - m'} + \sum_{j \in B} e^{z_j - m'} .
@@ -213,13 +231,20 @@ $$
 \ell \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m} \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m'} .
 $$
 
-Với $$z = (1000, 1001 \mid 1002)$$ chia thành hai khối: sau khối đầu $$m = 1001$$ và $$\ell = e^{-1} + 1 = 1.3679$$; khối thứ hai cho $$m' = 1002$$ và $$\ell' = 1.3679\, e^{-1} + 1 = 1.5032$$, đúng bằng tổng ở Hình 1. FlashAttention cũng nhân lại vector đầu ra đang tích lũy với cùng hệ số $$e^{m - m'}$$.
+FlashAttention cũng nhân lại vector đầu ra đang tích lũy với cùng hệ số $$e^{m - m'}$$.
 
 ## Triệt tiêu nghiêm trọng (catastrophic cancellation) {#catastrophic-cancellation}
 
 Tràn trên và tràn dưới thì dễ thấy: bạn thấy ngay `inf` hoặc `NaN`. Triệt tiêu thì lặng lẽ: bạn nhận về một con số sai. [[Floating-Point Numbers#Machine epsilon and the rounding error|Mô hình sai số làm tròn]] cho thấy vì sao.
 
-Giả sử $$a$$ và $$b$$ đã bị làm tròn, nên thứ ta đang giữ là $$\hat a = a(1 + \delta_a)$$ và $$\hat b = b(1 + \delta_b)$$ với $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Trừ hai số:
+**Một ví dụ nhỏ.** Giả sử máy tính chỉ giữ 4 chữ số có nghĩa. Lấy $$a = 1000.4$$ và $$b = 999.6$$.
+
+- $$a$$ được lưu thành 1000, sai số chỉ 0.04%. $$b$$ được lưu chính xác.
+- Hiệu thật là 0.8. Hiệu tính được là $$1000 - 999.6 = 0.4$$, sai tới 50%.
+
+Bản thân phép trừ không gây ra sai số nào. Sai số 0.4 đã nằm sẵn trong giá trị $$a$$ được lưu. Nó nhỏ khi đặt cạnh 1000, và lớn khi đặt cạnh 0.8.
+
+**Tổng quát**, giả sử $$a$$ và $$b$$ đã bị làm tròn, nên thứ ta đang giữ là $$\hat a = a(1 + \delta_a)$$ và $$\hat b = b(1 + \delta_b)$$ với $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Trừ hai số:
 
 $$
 \hat a - \hat b = (a - b) + a\delta_a - b\delta_b .
@@ -233,7 +258,12 @@ $$
 
 Hệ số $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ là **số điều kiện (condition number)** của phép trừ. Khi $$a \approx b$$ nó rất lớn: phép trừ không tạo ra sai số, mà nó *làm lộ ra* sai số vốn đã nằm sẵn trong $$a$$ và $$b$$, giờ trở nên lớn so với kết quả nhỏ.
 
-**Ví dụ: phương sai trong fp32.** Lấy $$x = (9999.9,\ 10000,\ 10000.1)$$, phương sai của nó là $$0.02/3 \approx 0.0067$$. Công thức một lượt $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ trừ hai số cỡ $$10^8$$. Quanh $$10^8$$, khoảng cách giữa hai số fp32 liền nhau là 8, nên mỗi số hạng chỉ đúng tới khoảng ±4, và $$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$. Trong fp32 cả hai số hạng đều làm tròn thành đúng $$100{,}000{,}000$$ và kết quả bằng 0. Công thức hai lượt, $$\mathbb{E}[(x - \bar x)^2]$$, trừ giá trị trung bình *trước khi* bình phương. Phép trừ này chính xác, nó chỉ làm lộ ra phần làm tròn đã có sẵn trong đầu vào: fp32 lưu 9999.9 thành 9999.9004, nên các độ lệch là $$(-0.0996, 0, 0.0996)$$ và kết quả là 0.0066, thấp hơn 0.8% thay vì sai 100%. Thuật toán Welford làm được điều tương tự chỉ trong một lượt duyệt, cập nhật dần từng giá trị (streaming).
+**Ví dụ: phương sai trong fp32.** Lấy $$x = (9999.9,\ 10000,\ 10000.1)$$, phương sai của nó là $$0.02/3 \approx 0.0067$$. Có hai cách tính.
+
+- **Một lượt:** $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ trừ hai số cỡ $$10^8$$. Quanh $$10^8$$, khoảng cách giữa hai số fp32 liền nhau là 8, nên mỗi số hạng chỉ đúng tới khoảng ±4, lớn hơn nhiều so với chính đáp số ($$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$). Cả hai số hạng đều làm tròn thành đúng $$100{,}000{,}000$$ và kết quả bằng 0.
+- **Hai lượt:** $$\mathbb{E}[(x - \bar x)^2]$$ trừ giá trị trung bình *trước khi* bình phương. Phép trừ này chính xác, nó chỉ làm lộ ra phần làm tròn đã có sẵn trong đầu vào: fp32 lưu 9999.9 thành 9999.9004, nên các độ lệch là $$(-0.0996, 0, 0.0996)$$. Kết quả là 0.0066, thấp hơn 0.8% thay vì sai 100%.
+
+Thuật toán Welford cũng tránh được vấn đề này, và chỉ cần một lượt duyệt, cập nhật dần từng giá trị (streaming).
 
 Bài học chung: **hãy trừ các đại lượng gần bằng nhau càng sớm càng tốt, khi chúng còn chính xác**, hoặc viết lại công thức để phép trừ biến mất. `log1p(x)` và `expm1(x)` là những cách viết lại như vậy cho $$\log(1+x)$$ và $$e^x - 1$$ khi $$x$$ nhỏ. Trong fp64, `log(1 + 1e-17)` đúng bằng 0 vì $$1 + 10^{-17}$$ bị làm tròn thành 1, trong khi `log1p(1e-17)` trả về $$10^{-17}$$.
 

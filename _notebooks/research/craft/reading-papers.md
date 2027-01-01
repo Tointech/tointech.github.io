@@ -211,7 +211,7 @@ The paper and its repository often disagree, and the repository is usually what 
 - **Defaults** in the code differ from the hyperparameters in the paper, or the paper's appendix lists values for a different dataset.
 - **Unmentioned tricks**: an exponential moving average of the weights, gradient clipping, a learning-rate warmup, label smoothing, test-time augmentation, a different input resolution.
 - **Evaluation details**: a different metric implementation, tokenization or post-processing; evaluation on the validation split; a checkpoint chosen by test score.
-- **Scale**: a different number of GPUs changes the global batch size and therefore the right learning rate.
+- **Scale**: a different number of GPUs changes the global batch size, which is the batch on each GPU times the number of GPUs. With 32 examples per GPU, 8 GPUs give a batch of 256 and 2 GPUs only 64. A learning rate tuned for 256 may then be wrong for your run.
 - **Software**: library versions change defaults, numerics and sometimes results.
 
 Read the repository's issues before you start: someone has often already asked why the number does not match. When you cannot close a gap, report your number next to the paper's and say what you changed. If something is truly unclear, the authors are usually happy to answer a precise question.

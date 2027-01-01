@@ -144,7 +144,18 @@ $$
 
 Trong hình ở đầu bài, đây là khoảng cách từ hình vuông hiện tại tới hình vuông có hai hàng thẳng hàng, tức hình mà chiếc ô không nói lên điều gì.
 
-**Chứng minh.** Bắt đầu từ $$H(X) - H(X \mid Y)$$ và viết cả hai dưới dạng kỳ vọng theo phân phối đồng thời:
+**Bảng chiếc ô, từng ô một.** Nếu độc lập thì các ô sẽ là $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ và $$0.70 \cdot 0.69 = 0.483$$. Các số hạng KL $$p \log_2(p / p_{\text{indep}})$$ là:
+
+| ô | p | nếu độc lập | đóng góp (bit) |
+|---|---|---|---|
+| mưa, mang ô | 0.24 | 0.093 | +0.328 |
+| mưa, không mang ô | 0.06 | 0.207 | −0.107 |
+| khô ráo, mang ô | 0.07 | 0.217 | −0.114 |
+| khô ráo, không mang ô | 0.63 | 0.483 | +0.241 |
+
+Tổng của chúng là $$0.348$$ bit. Đây đúng là con số lúc trước. Hai ô "ăn khớp" xuất hiện nhiều hơn mức độc lập dự đoán, nên số hạng của chúng dương. Hai ô "trái ngược" xuất hiện ít hơn, nên số hạng của chúng âm.
+
+**Chứng minh.** Hai định nghĩa này luôn cho cùng kết quả. Bắt đầu từ $$H(X) - H(X \mid Y)$$ và viết cả hai dưới dạng kỳ vọng theo phân phối đồng thời:
 
 $$
 H(X) - H(X \mid Y) = \mathbb{E}\big[-\log p(X)\big] - \mathbb{E}\big[-\log p(X \mid Y)\big] = \mathbb{E}\left[\log \frac{p(X \mid Y)}{p(X)}\right] .
@@ -160,18 +171,7 @@ Từ các tính chất của [[KL Divergence]] suy ra ngay ba điều.
 
 - $$I(X; Y) \ge 0$$, vì KL không bao giờ âm. Nói cách khác, $$H(X \mid Y) \le H(X)$$: thêm điều kiện không bao giờ làm tăng độ bất định *tính trung bình*. (Một quan sát cụ thể thì có thể: thấy ai đó mang ô vào một ngày trông có vẻ khô ráo có thể khiến bạn kém chắc chắn hơn.)
 - $$I(X; Y) = 0$$ đúng khi $$p(x, y) = p(x)\, p(y)$$ ở mọi nơi, tức là khi $$X$$ và $$Y$$ độc lập. Đây chính là tính chất mà hệ số tương quan không có.
-- Tỉ số log $$\log \frac{p(x, y)}{p(x) p(y)}$$ cho một cặp giá trị cụ thể là **thông tin tương hỗ theo điểm** (pointwise mutual information, PMI). Nó có thể âm; chỉ có trung bình của nó là chắc chắn không âm.
-
-**Bảng chiếc ô, từng ô một.** Nếu độc lập thì các ô sẽ là $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ và $$0.70 \cdot 0.69 = 0.483$$. Các số hạng KL $$p \log_2(p / p_{\text{indep}})$$ là:
-
-| ô | p | nếu độc lập | đóng góp (bit) |
-|---|---|---|---|
-| mưa, mang ô | 0.24 | 0.093 | +0.328 |
-| mưa, không mang ô | 0.06 | 0.207 | −0.107 |
-| khô ráo, mang ô | 0.07 | 0.217 | −0.114 |
-| khô ráo, không mang ô | 0.63 | 0.483 | +0.241 |
-
-Tổng của chúng là $$0.348$$ bit. Hai ô "ăn khớp" xuất hiện nhiều hơn mức độc lập dự đoán (PMI dương), còn hai ô "trái ngược" thì ít hơn.
+- Tỉ số log $$\log \frac{p(x, y)}{p(x) p(y)}$$ cho một cặp giá trị cụ thể là **thông tin tương hỗ theo điểm** (pointwise mutual information, PMI). Nó có thể âm, như ở hai ô "trái ngược" trong bảng; chỉ có trung bình của nó là chắc chắn không âm.
 
 ## Những tính chất nên biết {#properties-worth-knowing}
 
@@ -188,15 +188,30 @@ bằng $$0$$ tại $$\rho = 0$$ và tăng không giới hạn khi $$\lvert\rho\r
 
 ### Thông tin tương hỗ có điều kiện và quy tắc chuỗi {#conditional-mutual-information-and-the-chain-rule}
 
-Khi đã biết $$Z$$, $$Y$$ cho biết thêm bao nhiêu? Đó là **thông tin tương hỗ có điều kiện** (conditional mutual information), $$I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z)$$. Khi đó thông tin cộng dồn theo từng bước, dù bạn nhìn biến nào trước:
+Khi đã biết $$Z$$, $$Y$$ còn cho bạn biết bao nhiêu về $$X$$? Đó là **thông tin tương hỗ có điều kiện** (conditional mutual information). Nó vẫn là hiệu như trước, chỉ khác là $$Z$$ đã biết trong cả hai số hạng:
+
+$$
+I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z) .
+$$
+
+Biết $$Z$$ có thể làm thông tin giảm đi hoặc tăng lên:
+
+- **Giảm đi.** Hai người chỉ mang ô vì trời mưa. Thấy ô của người này cho bạn biết đôi điều về ô của người kia. Khi đã biết thời tiết, nó không cho biết thêm gì nữa.
+- **Tăng lên.** Cho $$X$$ và $$Y$$ là hai lần tung đồng xu cân đối, còn $$Z$$ cho biết chúng có khác nhau hay không. Chỉ một mình $$Y$$ thì không nói gì về $$X$$, nên $$I(X; Y) = 0$$. Giờ giả sử bạn biết chúng khác nhau. Bạn vẫn chưa biết gì về $$X$$, nên $$H(X \mid Z) = 1$$ bit. Nhưng nếu sau đó bạn thấy $$Y$$ là ngửa thì $$X$$ phải là sấp, nên $$H(X \mid Y, Z) = 0$$. Vậy $$I(X; Y \mid Z) = 1$$ bit.
+
+Trường hợp thứ hai là một lời cảnh báo khi chọn đặc trưng: chấm điểm từng đặc trưng một có thể bỏ sót một cặp đặc trưng chỉ có tính quyết định khi đi cùng nhau.
+
+**Quy tắc chuỗi.** Những gì $$Y$$ và $$Z$$ cùng cho bạn biết bằng những gì biến thứ nhất cho biết, cộng với phần biến thứ hai bổ sung. Bạn có thể nhìn biến nào trước cũng được:
 
 $$
 I(X; Y, Z) = I(X; Z) + I(X; Y \mid Z) = I(X; Y) + I(X; Z \mid Y) .
 $$
 
-Lấy điều kiện có thể làm thông tin giảm đi hoặc tăng lên. Nếu hai người chỉ mang ô vì trời mưa thì chiếc ô của người này cho biết đôi điều về chiếc ô của người kia, nhưng khi đã biết thời tiết thì không còn nữa. Ở chiều ngược lại, cho $$X$$ và $$Y$$ là hai lần tung đồng xu cân đối, còn $$Z$$ cho biết chúng có khác nhau hay không. Khi đó $$I(X; Y) = 0$$ nhưng $$I(X; Y \mid Z) = 1$$ bit. Vì vậy, chấm điểm từng đặc trưng một có thể bỏ sót một cặp đặc trưng chỉ có tính quyết định khi đi cùng nhau.
+**Vì sao xử lý dữ liệu không thể thêm thông tin.** Quy tắc chuỗi cũng chứng minh được bất đẳng thức xử lý dữ liệu trong danh sách ở trên:
 
-Quy tắc chuỗi cũng chứng minh được bất đẳng thức xử lý dữ liệu. Nếu $$Z$$ chỉ được tính từ $$Y$$ thì $$I(X; Z \mid Y) = 0$$, và hai cách khai triển ở trên cho $$I(X; Y) = I(X; Z) + I(X; Y \mid Z) \ge I(X; Z)$$.
+1. Nếu $$Z$$ chỉ được tính từ $$Y$$ thì khi đã biết $$Y$$, $$Z$$ không bổ sung được gì: $$I(X; Z \mid Y) = 0$$.
+2. Khi đó hai cách khai triển ở trên cho $$I(X; Y) = I(X; Z) + I(X; Y \mid Z)$$.
+3. Số hạng cuối không bao giờ âm, nên $$I(X; Y) \ge I(X; Z)$$.
 
 ## Độ lợi thông tin trong decision tree {#information-gain-in-decision-trees}
 
@@ -216,19 +231,36 @@ Cách đo này có một độ chệch (bias) đã biết: một đặc trưng c
 
 Ước lượng từ dữ liệu mẫu thông tin tương hỗ giữa các biến nhiều chiều (chẳng hạn hai góc nhìn (view) của cùng một ảnh, hay một ảnh và chú thích của nó) là việc khó: bạn sẽ cần đến hàm mật độ của chúng. [[Contrastive Learning]] né vấn đề này bằng một bài toán phân loại mà loss của nó cho ta một cận của thông tin tương hỗ.
 
-Lấy một cặp $$(x, y)$$ từ phân phối đồng thời (hai góc nhìn của cùng một ảnh) và $$N - 1$$ phần tử $$y_j$$ khác từ phân phối biên (góc nhìn của các ảnh khác). Một hàm chấm điểm (critic) $$f(x, y)$$, trong thực tế là $$\exp(\text{similarity}/\tau)$$ của hai embedding, cho điểm từng ứng viên, và loss là cross-entropy của việc chọn đúng cặp thật trong số $$N$$ ứng viên:
+**Bài toán.** Tìm đúng cặp thật của $$x$$ trong số $$N$$ ứng viên.
+
+1. Lấy một cặp $$(x, y)$$ từ phân phối đồng thời, chẳng hạn hai góc nhìn của cùng một ảnh. Ở đây $$y$$ là cặp thật của $$x$$.
+2. Lấy thêm $$N - 1$$ ứng viên $$y_j$$ từ phân phối biên $$p(y)$$, tức là không nhìn vào $$x$$: góc nhìn của các ảnh khác.
+3. Cho mỗi ứng viên một điểm số dương $$f(x, y)$$. Hàm chấm điểm $$f$$ được gọi là **critic**. Trong thực tế, một mạng biến mỗi đầu vào thành một vector, gọi là embedding, và điểm số là $$\exp(\text{similarity}/\tau)$$ của hai embedding, trong đó $$\tau$$ là một hằng số dương gọi là nhiệt độ (temperature).
+4. Chia mỗi điểm số cho tổng của cả $$N$$ điểm số. Ta được một xác suất cho mỗi ứng viên.
+
+Loss là cross-entropy của việc chọn đúng cặp thật:
 
 $$
 \mathcal{L}_{\text{InfoNCE}} = -\,\mathbb{E}\left[\log \frac{f(x, y)}{f(x, y) + \sum_{j=1}^{N-1} f(x, y_j)}\right] .
 $$
 
-Kết quả, do van den Oord và cộng sự đưa ra (bài báo CPC), là
+**Một ví dụ nhỏ.** Lấy $$N = 4$$ ứng viên. Critic cho cặp thật 6 điểm, các ứng viên còn lại 1, 0.5 và 0.5 điểm. Tổng điểm là 8, nên cặp thật có xác suất $$6/8 = 0.75$$ và loss là $$-\ln 0.75 \approx 0.29$$ nat. Một critic chỉ đoán mò cho mỗi ứng viên xác suất $$1/4$$, và loss của nó là $$\ln 4 \approx 1.39$$ nat.
+
+**Cận.** Đoán mò tốn $$\log N$$. Loss thấp hơn mức đó bao nhiêu cho ta biết đôi điều về thông tin tương hỗ. Kết quả, do van den Oord và cộng sự đưa ra (bài báo CPC), là
 
 $$
 I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
 $$
 
-**Vì sao nó đúng, nói theo trực giác.** Critic tốt nhất cho bài toán này tỉ lệ với tỉ số mật độ $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ: nó chấm điểm một ứng viên theo việc ứng viên đó dễ xuất hiện trong một cặp thật hơn bao nhiêu lần so với khi ghép ngẫu nhiên. Với critic đó, nếu tỉ số của cặp thật lớn (các biến phụ thuộc mạnh) thì loss nhỏ; nếu các biến độc lập thì mọi tỉ số đều đúng bằng 1, không ứng viên nào nổi bật, và loss nằm ở mức đoán mò, $$\log N$$. Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; Poole và cộng sự (2019) chỉ ra rằng không cần đến nó. Chứng minh dưới đây đúng với mọi critic.)
+Nếu 0.29 là loss trung bình qua nhiều lần lấy mẫu như vậy thì thông tin tương hỗ ít nhất là $$1.39 - 0.29 = 1.10$$ nat.
+
+**Vì sao nó đúng, nói theo trực giác.**
+
+1. Một critic tốt nên chấm điểm một ứng viên theo việc ứng viên đó dễ là cặp thật của $$x$$ hơn bao nhiêu lần so với khi ghép ngẫu nhiên. Critic tốt nhất tỉ lệ với đúng tỉ số này, $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, tức là PMI đã lấy mũ. Trong bảng chiếc ô, khi thấy có ô, trời mưa có tỉ số $$0.24/0.093 \approx 2.58$$ và trời khô ráo có tỉ số $$0.07/0.217 \approx 0.32$$.
+2. Nếu các biến độc lập thì mọi tỉ số đều đúng bằng 1. Không ứng viên nào nổi bật, loss là $$\log N$$, và cận chỉ nói rằng $$I(X; Y) \ge 0$$.
+3. Nếu các biến phụ thuộc mạnh vào nhau thì tỉ số của cặp thật lớn và loss nhỏ.
+
+Cận này biến "bạn phân loại tốt hơn đoán mò bao nhiêu" thành số nat thông tin tương hỗ. (Chứng minh của CPC dùng một phép xấp xỉ; Poole và cộng sự (2019) chỉ ra rằng không cần đến nó. Chứng minh dưới đây đúng với mọi critic.)
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Chứng minh cho mọi hàm chấm điểm</summary>

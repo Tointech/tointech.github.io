@@ -13,7 +13,7 @@ aliases: [SSH, Port Forwarding, rsync, scp]
 
 ## SSH thực chất là gì {#what-ssh-actually-is}
 
-Khi bạn gõ `ssh alice@gpu-server`, có hai chương trình nói chuyện với nhau. Trên laptop, **client** `ssh` mở một kết nối TCP tới cổng 22 của server. Trên server, một chương trình chạy thường trực, gọi là **daemon** `sshd`, đang lắng nghe ở cổng đó. Hai bên thỏa thuận một khóa mã hóa mới (trao đổi khóa Diffie-Hellman: cả hai cùng tính ra một bí mật chung mà không bao giờ phải gửi nó đi), và từ đó mọi byte qua lại đều được mã hóa và được kiểm tra xem có bị sửa trên đường đi hay không.
+Khi bạn gõ `ssh alice@gpu-server`, có hai chương trình nói chuyện với nhau. Trên laptop, **client** `ssh` mở một kết nối TCP tới cổng 22 của server. (*Cổng*, port, là con số cho một máy biết kết nối mạng này dành cho chương trình nào của nó.) Trên server, một chương trình chạy thường trực, gọi là **daemon** `sshd`, đang lắng nghe ở cổng đó. Hai bên thỏa thuận một khóa mã hóa mới (trao đổi khóa Diffie-Hellman: cả hai cùng tính ra một bí mật chung mà không bao giờ phải gửi nó đi), và từ đó mọi byte qua lại đều được mã hóa và được kiểm tra xem có bị sửa trên đường đi hay không.
 
 Trước khi làm được gì có ích, phải trả lời xong hai câu hỏi:
 
@@ -37,7 +37,18 @@ Cùng một kênh mã hóa đó có thể chở nhiều thứ hơn một termina
 
 ### Xác thực bằng key hoạt động thế nào {#how-key-authentication-works}
 
-Một cặp key gồm hai file. **Private key** (khóa riêng) nằm trên laptop của bạn và không bao giờ rời khỏi đó. **Public key** (khóa công khai) thì cho ai xem cũng được. Bạn đặt public key lên server, trong file `~/.ssh/authorized_keys`. Khi bạn kết nối, client của bạn dùng private key để ký lên một mã định danh chỉ thuộc về kết nối này (sinh ra từ bước trao đổi khóa), và server kiểm tra chữ ký bằng public key. Chỉ người giữ private key mới tạo được chữ ký hợp lệ, và bản thân private key không bao giờ bị gửi đi. Vì vậy key an toàn hơn mật khẩu (nghe lén mạng cũng không lấy được gì, cũng không có gì để đoán) và còn tiện hơn (không phải gõ gì cả).
+Mục tiêu là chứng minh bạn là ai mà không phải gửi bí mật nào qua mạng. Một cặp key làm được điều đó. Nó gồm hai file:
+
+- **Private key** (khóa riêng) nằm trên laptop của bạn và không bao giờ rời khỏi đó.
+- **Public key** (khóa công khai) thì cho ai xem cũng được. Bạn đặt nó lên server, trong file `~/.ssh/authorized_keys`.
+
+Khi bạn kết nối, chúng được dùng như sau:
+
+1. Bước trao đổi khóa cho cả hai bên một mã định danh chỉ thuộc về kết nối này.
+2. Client của bạn dùng private key để ký lên mã đó rồi gửi chữ ký đi.
+3. Server kiểm tra chữ ký bằng public key. Chỉ người giữ private key mới tạo được chữ ký hợp lệ.
+
+Bản thân private key không bao giờ bị gửi đi. Vì vậy key an toàn hơn mật khẩu (nghe lén mạng cũng không lấy được gì, cũng không có gì để đoán). Key còn tiện hơn (không phải gõ gì cả).
 
 ### Tạo key và cài lên server {#making-a-key-and-installing-it}
 
@@ -66,6 +77,8 @@ ssh-add ~/.ssh/id_ed25519     # mở khóa key một lần; sẽ hỏi passphras
 ssh-add -l                    # liệt kê các key agent đang giữ
 ```
 
+Ở dòng đầu, `ssh-agent -s` khởi động agent và in ra các thiết lập mà chương trình khác cần để tìm thấy nó. `eval` áp dụng các thiết lập này cho shell hiện tại, nhờ đó `ssh-add` và `ssh` liên lạc được với agent.
+
 Trên macOS, agent của hệ thống có thể nhớ passphrase trong keychain (`ssh-add --apple-use-keychain ~/.ssh/id_ed25519` trên macOS đời mới, cộng thêm `UseKeychain yes` trong file config ở phần dưới).
 
 Ngoài ra còn có **agent forwarding** (`ssh -A`), cho phép server dùng agent trên laptop của bạn, chẳng hạn để `git pull` từ GitHub trên server bằng key của laptop. Cách này tiện nhưng rủi ro trên máy dùng chung: bất kỳ ai có quyền root trên server đó đều dùng được agent bạn chuyển tiếp sang, chừng nào bạn còn đang kết nối. Để nhảy giữa các server, hãy ưu tiên `ProxyJump` (ở dưới); còn với Git, nếu được thì dùng một deploy key riêng đặt trên server.
@@ -86,6 +99,8 @@ Bản thân thư mục home của bạn cũng không được để nhóm hay ng
 ## File config {#the-config-file}
 
 Lần nào cũng gõ `ssh -p 2222 -i ~/.ssh/id_ed25519 alice@10.0.0.5` thì rất dễ sai. File `~/.ssh/config` trên laptop cho mỗi server một tên ngắn và ghi nhớ các tùy chọn. Mọi công cụ dựa trên SSH (scp, rsync, VS Code, git) đều đọc file này.
+
+Trong ví dụ dưới đây, laptop không với tới trực tiếp được hai máy GPU. Nó phải đi qua một máy thứ ba là gateway, và các dòng `ProxyJump` cho biết điều đó ([giải thích ở dưới](#why-proxyjump)).
 
 ```bash
 # ~/.ssh/config trên laptop
@@ -138,6 +153,8 @@ Nếu gateway đòi mã dùng một lần (đăng nhập hai lớp), thì mỗi 
     ControlPersist 10m
 ```
 
+`ControlMaster auto` biến phiên đầu tiên thành phiên chính. Các phiên sau tìm thấy nó qua file socket ghi ở `ControlPath` và dùng lại kết nối của nó, nên không phải đăng nhập lại. Trong tên file, `%r` là người dùng, `%h` là host và `%p` là cổng.
+
 ## Chuyển tiếp cổng cho Jupyter và TensorBoard {#port-forwarding-for-jupyter-and-tensorboard}
 
 Jupyter trên server lắng nghe ở một **cổng** (port) mạng (mặc định là 8888), và thường chỉ trên địa chỉ loopback `localhost` của chính server, nên từ bên ngoài không thấy được. Mở cổng đó ra mạng thì chẳng khác nào cho mọi người trong mạng một dịch vụ chạy code tùy ý. Thay vào đó, SSH có thể chở cổng này đi qua kết nối đã mã hóa.
@@ -177,7 +194,14 @@ Jupyter trên server lắng nghe ở một **cổng** (port) mạng (mặc đị
 
 ### Chuyển tiếp cục bộ với -L {#local-forwarding-with--l}
 
-Cú pháp là `-L local_port:target_host:target_port`. Nghĩa là: "lắng nghe ở `local_port` trên laptop của tôi; cái gì kết nối vào đó thì chở nó qua SSH, rồi ở *phía server* kết nối tới `target_host:target_port`." Địa chỉ đích được phân giải trên server, nên `localhost` ở đây chính là server.
+Cú pháp là `-L local_port:target_host:target_port`. Hai số cổng có thể khác nhau, và khi đó dễ thấy từng phần làm gì hơn. Giả sử Jupyter lắng nghe ở cổng 8888 của `gpu01`, và trên laptop bạn chạy `ssh -L 8899:localhost:8888 gpu01`:
+
+1. `ssh` lắng nghe ở cổng 8899 của laptop.
+2. Bạn mở `http://localhost:8899` trong trình duyệt. Ở đây `localhost` là laptop, nên trình duyệt kết nối tới `ssh`.
+3. `ssh` chở lưu lượng của trình duyệt qua kết nối mã hóa tới `gpu01`.
+4. Trên `gpu01`, `sshd` kết nối tới `localhost:8888`. Địa chỉ đích được phân giải trên server, nên `localhost` này chính là `gpu01`, và lưu lượng tới được Jupyter.
+
+Phần lớn trường hợp, bạn có thể dùng cùng một số ở cả hai phía:
 
 ```bash
 # trên gpu01 (trong tmux để không bị mất khi rớt kết nối)
@@ -207,7 +231,9 @@ Các lỗi thường gặp:
 
 - `bind [127.0.0.1]:8888: Address already in use` nghĩa là trên laptop đã có thứ khác dùng cổng 8888 (thường là một Jupyter chạy cục bộ hoặc một đường hầm cũ). Hãy chọn cổng cục bộ khác: `-L 8899:localhost:8888`, rồi mở `localhost:8899`.
 - Trên server dùng chung, Jupyter của người khác có thể đã chiếm 8888, nên Jupyter của bạn chạy ở 8889 (Jupyter có in ra cổng nó chọn). Hãy chuyển tiếp đúng cổng được in ra. Tự chọn một số cổng riêng (chẳng hạn 8800 cộng một số của riêng bạn) sẽ tránh được đụng độ.
-- Trên cluster, job chạy ở một compute node, ví dụ `gpu07`, mà chỉ login node mới với tới được. Nếu bạn được phép SSH vào node đang chạy job của mình (nhiều cluster cho phép), hãy nhảy qua login node: `ssh -N -J login -L 8888:localhost:8888 alice@gpu07`. Nếu không, đích của đường hầm có thể là một máy khác, `ssh -N -L 8888:gpu07:8888 login`, trong đó tên "gpu07" do login node phân giải. Cách thứ hai báo lỗi "Connection refused" khi Jupyter chỉ lắng nghe trên `localhost`, nên hãy khởi động Jupyter với `--ip=0.0.0.0`. Khi đó người dùng khác trên cluster cũng với tới được cổng này, và chỉ có token bảo vệ nó.
+- Trên cluster, job chạy ở một compute node, ví dụ `gpu07`, mà chỉ login node mới với tới được. Có hai cách để tới đó:
+  1. Nếu bạn được phép SSH vào node đang chạy job của mình (nhiều cluster cho phép), hãy nhảy qua login node: `ssh -N -J login -L 8888:localhost:8888 alice@gpu07`.
+  2. Nếu không, hãy để login node kết nối tới compute node: `ssh -N -L 8888:gpu07:8888 login`. Lúc này đích là một máy khác, và tên `gpu07` do login node phân giải. Cách này báo lỗi "Connection refused" khi Jupyter chỉ lắng nghe trên `localhost`, nên hãy khởi động Jupyter với `--ip=0.0.0.0` để nó nhận kết nối từ các máy khác. Khi đó người dùng khác trên cluster cũng với tới được cổng này, và chỉ có token bảo vệ nó.
 
 Ngoài ra còn có **chuyển tiếp ngược** (remote forwarding, `-R`), là hình ảnh phản chiếu: một cổng trên server được chở ngược về laptop của bạn. Với công việc ML, bạn hiếm khi cần đến nó.
 

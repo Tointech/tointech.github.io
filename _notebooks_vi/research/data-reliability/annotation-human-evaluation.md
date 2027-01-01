@@ -58,7 +58,7 @@ Nếu 95% bình luận là vô hại, hai người luôn bấm "vô hại" sẽ 
 
 ### Tính tay alpha của Krippendorff {#krippendorffs-alpha-by-hand}
 
-Alpha bằng một trừ đi tỉ số giữa *bất đồng* quan sát được và *bất đồng* kỳ vọng:
+Alpha so sánh tần suất các nhãn *bất đồng* với tần suất bất đồng nếu nhãn là ngẫu nhiên. Nó bằng một trừ đi tỉ số giữa bất đồng quan sát được và bất đồng kỳ vọng, nên 1 nghĩa là không có bất đồng nào, còn 0 nghĩa là không hơn gì ngẫu nhiên:
 
 $$
 \alpha = 1 - \frac{D_o}{D_e} .
@@ -72,21 +72,32 @@ Ba người chấm tám bình luận với các mức 0 (ổn), 1 (thô lỗ) ho
 | B | 0 | 0 | 2 | 1 | 0 | 2 | – | 1 |
 | C | 0 | 1 | 2 | – | 0 | 2 | 0 | 1 |
 
-**Quan sát được.** Chỉ bình luận 2 và 6 có bất đồng. Ở bình luận 2, A và B chọn 0 còn C chọn 1. Đếm các cặp nhãn khác nhau, có tính thứ tự: A–C, C–A, B–C, C–B, tức là 4. Chia cho số nhãn trừ một, $$4 / 2 = 2$$. Bình luận 6 cũng cho 2. Tổng cộng có 22 nhãn, nên
+**Quan sát được.** Hai nhãn của cùng một bình luận khác nhau bao nhiêu lần?
+
+1. Chỉ bình luận 2 và 6 có bất đồng.
+2. Ở bình luận 2, A và B chọn 0 còn C chọn 1. Đếm các cặp nhãn khác nhau, tính cả hai chiều: A–C, C–A, B–C, C–B, tức là 4.
+3. Chia cho số nhãn trừ một: $$4 / 2 = 2$$. Mỗi nhãn được so với hai nhãn khác, và nếu không có bước này thì một bình luận có nhiều nhãn sẽ được tính quá nặng.
+4. Bình luận 6 cũng cho 2.
+
+Tổng cộng có 22 nhãn, nên
 
 $$
 D_o = \frac{2 + 2}{22} = 0.182 .
 $$
 
-**Kỳ vọng.** Bỏ cả 22 nhãn vào một chiếc túi: mười số 0, bảy số 1, năm số 2. Rút hai nhãn không hoàn lại. Xác suất hai nhãn khác nhau là
+**Kỳ vọng.** Hai nhãn sẽ khác nhau bao nhiêu lần nếu chúng không liên quan gì đến bình luận? Bỏ cả 22 nhãn vào một chiếc túi: mười số 0, bảy số 1, năm số 2. Rút hai nhãn không hoàn lại.
+
+1. Có $$22 \cdot 21 = 462$$ cách rút một nhãn thứ nhất và một nhãn thứ hai.
+2. Một số 0 và một số 1 rút được theo $$10 \cdot 7$$ cách, một số 0 và một số 2 theo $$10 \cdot 5$$ cách, một số 1 và một số 2 theo $$7 \cdot 5$$ cách.
+3. Mỗi trường hợp cũng có thể đến theo thứ tự ngược lại, nên tính hai lần:
 
 $$
 D_e = \frac{2\,(10 \cdot 7 + 10 \cdot 5 + 7 \cdot 5)}{22 \cdot 21} = \frac{310}{462} = 0.671 .
 $$
 
-Vậy $$\alpha = 1 - 0.182 / 0.671 = 0.73$$, trong khi mức đồng thuận thô là 16 trên 20 cặp, tức 80%.
+**Kết quả.** $$\alpha = 1 - 0.182 / 0.671 = 0.73$$: những người này bất đồng chỉ bằng khoảng một phần tư so với nhãn ngẫu nhiên. Mức đồng thuận thô là 16 trên 20 cặp, tức 80%.
 
-Cách tính này coi 0 so với 2 không tệ hơn 0 so với 1. Nếu thang đo có thứ tự, hãy nhân mỗi bất đồng với bình phương khoảng cách. Cả hai bất đồng ở đây đều giữa hai mức kề nhau nên $$D_o$$ giữ nguyên, nhưng $$D_e$$ tăng lên $$610/462 = 1.320$$ và $$\alpha$$ thành 0.86. Luôn ghi rõ bạn dùng phiên bản nào.
+**Thang đo có thứ tự.** Cho đến giờ, 0 so với 2 không tệ hơn 0 so với 1. Nếu thang đo có thứ tự, hãy nhân mỗi bất đồng với bình phương khoảng cách: 1 cho hai mức kề nhau, 4 cho 0 so với 2. Cả hai bất đồng ở đây đều giữa hai mức kề nhau nên $$D_o$$ giữ nguyên, nhưng $$D_e$$ tăng lên $$610/462 = 1.320$$ và $$\alpha$$ thành 0.86. Luôn ghi rõ bạn dùng phiên bản nào.
 
 ### Bao nhiêu là tốt {#what-counts-as-good}
 
@@ -139,13 +150,18 @@ Bỏ phiếu theo đa số là cách gộp nhãn thường gặp. Nó giả đ�
 - A cẩn thận: đúng 90% số lần với cả hai loại bình luận.
 - B và C gần như cái gì cũng báo: họ bắt được 95% bình luận độc hại nhưng chỉ cho qua 40% bình luận vô hại.
 
-A nói "ổn", B và C nói "độc hại". Đa số kết luận là độc hại. Giờ hãy dùng những gì ta biết về từng người, với [[Bayes' Theorem]]:
+A nói "ổn", B và C nói "độc hại". Đa số kết luận là độc hại. Giờ hãy dùng những gì ta biết về từng người. Hình dung 1,000 bình luận, 300 độc hại và 700 vô hại, rồi đếm xem bao nhiêu bình luận sẽ nhận đúng ba phiếu này:
+
+- **Bình luận độc hại.** A nói nhầm là "ổn" với 10% của 300, còn lại 30. B và C mỗi người báo động 95% trong số đó: $$30 \cdot 0.95 \cdot 0.95 = 27$$.
+- **Bình luận vô hại.** A nói đúng là "ổn" với 90% của 700, còn lại 630. B và C mỗi người báo nhầm 60% trong số đó: $$630 \cdot 0.60 \cdot 0.60 = 227$$.
+
+Vậy chỉ 27 trong 254 bình luận này là độc hại, xác suất 0.11. Hai phiếu của những người lúc nào cũng báo động mang rất ít thông tin.
+
+Đây chính là [[Bayes' Theorem]], nếu ba người mắc lỗi độc lập với nhau:
 
 $$
-\frac{P(\text{toxic} \mid \text{votes})}{P(\text{fine} \mid \text{votes})} = \frac{0.3 \cdot 0.10 \cdot 0.95 \cdot 0.95}{0.7 \cdot 0.90 \cdot 0.60 \cdot 0.60} = \frac{0.027}{0.227} ,
+\frac{P(\text{toxic} \mid \text{votes})}{P(\text{fine} \mid \text{votes})} = \frac{0.3 \cdot 0.10 \cdot 0.95 \cdot 0.95}{0.7 \cdot 0.90 \cdot 0.60 \cdot 0.60} = \frac{0.027}{0.227} .
 $$
-
-vậy xác suất bình luận độc hại chỉ là 0.11. Hai phiếu của những người lúc nào cũng báo động mang rất ít thông tin.
 
 Trong thực tế không ai đưa sẵn cho bạn các tỉ lệ lỗi này. Mô hình **Dawid–Skene** ước lượng chúng chỉ từ các nhãn: đoán nhãn thật bằng đa số, ước lượng tỉ lệ lỗi của từng người dựa trên phỏng đoán đó, dùng các tỉ lệ này để đoán lại cho tốt hơn, rồi lặp lại. Nó cần đủ nhiều nhãn của mỗi người để học được thói quen của họ. Bài [[Weak Supervision]] giải thích vì sao cách này chạy được dù không có đáp án thật, và thư viện [Crowd-Kit](https://github.com/Toloka/crowd-kit) đã cài đặt sẵn.
 

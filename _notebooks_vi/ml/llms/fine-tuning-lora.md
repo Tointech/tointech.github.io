@@ -24,7 +24,16 @@ Rủi ro chính là **catastrophic forgetting** (quên thảm khốc): fine-tuni
 Cũng chính bước này giúp mô hình thích nghi với loại đầu vào mới: các [[Vision-Language Models|vision-language model]] như LLaVA, sau khi huấn luyện một projector (lớp chiếu ảnh sang không gian token), sẽ fine-tune LLM (toàn bộ hoặc bằng LoRA) trên dữ liệu gồm ảnh kèm chỉ dẫn.
 
 ## Chi phí bộ nhớ của fine-tuning toàn phần {#the-memory-bill-of-full-fine-tuning}
-Mỗi trọng số đều cần một gradient và trạng thái của [[Adam]]. Với [[Mixed Precision]], mức thông thường là khoảng 16 byte cho mỗi tham số (trọng số và gradient ở bf16, cộng thêm bản sao trọng số chính (master weights) ở fp32 và hai moment của Adam ở fp32). Vì vậy một mô hình 6.7B cần khoảng 108 GB, chưa kể activation, và mỗi tác vụ lại sinh ra một checkpoint mới nặng 13 GB.
+Để huấn luyện một trọng số, ta phải lưu nhiều hơn bản thân nó: còn có gradient và trạng thái của [[Adam]]. [[Mixed Precision]] giữ một số con số này ở 2 byte (bf16), còn những số cần chính xác hơn thì ở 4 byte (fp32). Mức thông thường là khoảng 16 byte cho mỗi tham số:
+
+| Lưu cho mỗi tham số | Định dạng | Byte |
+|---|---|---|
+| trọng số dùng trong forward và backward pass | bf16 | 2 |
+| gradient | bf16 | 2 |
+| bản sao chính xác của trọng số (master weights), được optimizer cập nhật | fp32 | 4 |
+| hai moment của Adam | fp32 | 8 |
+
+Vì vậy một mô hình 6.7B cần khoảng 108 GB, chưa kể activation, và mỗi tác vụ lại sinh ra một checkpoint mới nặng 13 GB.
 
 ## LoRA {#lora}
 Pretraining đã dạy mô hình ngữ pháp, kiến thức và các kiểu suy luận. Fine-tuning chỉ cần *lái* những hiểu biết đó: trả lời theo dạng hội thoại, ưu tiên một văn phong, chuyên sâu vào một lĩnh vực. Giả thuyết đằng sau LoRA là thay đổi kiểu "lái" như vậy rất đơn giản, nên bản cập nhật trọng số $$\Delta W$$ có **[[Rank|hạng]]** thấp: nó chỉ dịch chuyển đầu ra của lớp theo một vài hướng. Một ma trận hạng 8 kích thước 4096 × 4096 được mô tả trọn vẹn bằng hai ma trận hẹp, mỗi ma trận có 8 cột. Do đó ta có thể học trực tiếp hai ma trận hẹp đó mà không bao giờ phải động đến ma trận lớn.
@@ -72,23 +81,42 @@ $$
 Tám tham số xác định cả 16 phần tử; mọi hàng đều là một bội của $$A$$, nên hạng bằng 1. Với $$x = (1, 2, 0, 1)$$: $$Ax = 0.5 + 0 + 0 + 1 = 1.5$$, rồi $$B(Ax) = (1.5, 0, 3, -1.5)$$. Kết quả giống hệt $$(BA)x$$, nhưng chỉ cần 8 phép nhân thay vì 16.
 
 ## Vì sao B bắt đầu bằng 0 {#why-b-starts-at-zero}
-Đặt $$s = \alpha / r$$ và $$g = \partial \mathcal{L} / \partial h$$ là gradient đi đến đầu ra của lớp. Từ $$h = W_0 x + s B (A x)$$, theo [[Chain Rule|quy tắc chuỗi]]:
+Giá trị ban đầu của $$A$$ và $$B$$ phải làm được hai việc. Quá trình huấn luyện nên bắt đầu đúng tại mô hình đã pretrain, nên $$BA$$ phải bằng 0. Và quá trình đó phải rời được khỏi điểm này, nên ít nhất một trong hai ma trận phải nhận gradient khác 0. Có ba lựa chọn:
+
+- **Cả hai ngẫu nhiên:** $$\Delta W \ne 0$$ ngay ở bước 0, nên fine-tuning bắt đầu từ một mô hình đã bị nhiễu ngẫu nhiên thay vì từ mô hình đã pretrain.
+- **Cả hai bằng 0:** $$\Delta W = 0$$, nhưng cả hai gradient mãi mãi bằng 0. Quá trình huấn luyện không bao giờ bắt đầu.
+- **Một bằng 0, một ngẫu nhiên** (lựa chọn của LoRA): bắt đầu đúng tại $$W_0$$ mà vẫn có gradient khác 0.
+
+Các gradient giải thích hai trường hợp cuối. Đặt $$s = \alpha / r$$ và $$g = \partial \mathcal{L} / \partial h$$ là gradient đi đến đầu ra của lớp. Từ $$h = W_0 x + s B (A x)$$, theo [[Chain Rule|quy tắc chuỗi]]:
 
 $$
 \frac{\partial \mathcal{L}}{\partial B} = s\, g\, (A x)^\top, \qquad \frac{\partial \mathcal{L}}{\partial A} = s\, B^\top g\, x^\top .
 $$
 
-Lúc khởi tạo $$B = 0$$, nên gradient của $$A$$ bằng 0. Nhưng gradient của $$B$$ thì khác 0, vì $$Ax$$ là một phép chiếu ngẫu nhiên của đầu vào. Sau bước đầu tiên, $$B \ne 0$$ và cả hai thừa số đều được huấn luyện. Hãy so sánh với các lựa chọn khác:
-
-- **Cả hai bằng 0:** cả hai gradient mãi mãi bằng 0. Quá trình huấn luyện không bao giờ bắt đầu.
-- **Cả hai ngẫu nhiên:** $$\Delta W \ne 0$$ ngay ở bước 0, nên fine-tuning bắt đầu từ một mô hình đã bị nhiễu ngẫu nhiên thay vì từ mô hình đã pretrain.
-- **Một bằng 0, một ngẫu nhiên** (lựa chọn của LoRA): bắt đầu đúng tại $$W_0$$ mà vẫn có gradient khác 0.
+Gradient của $$B$$ có chứa $$A$$, còn gradient của $$A$$ có chứa $$B$$. Nếu cả hai bằng 0 thì cả hai gradient đều bằng 0. Với $$B = 0$$ và $$A$$ ngẫu nhiên, gradient của $$A$$ bằng 0, nhưng gradient của $$B$$ thì khác 0, vì $$Ax$$ là một phép chiếu ngẫu nhiên của đầu vào. Sau bước đầu tiên, $$B \ne 0$$ và cả hai ma trận đều được huấn luyện.
 
 ## Hệ số tỷ lệ α/r {#the-αr-scale}
-$$BA = \sum_{i=1}^{r} b_i a_i^\top$$ là tổng của $$r$$ ma trận hạng một ($$b_i$$ là cột thứ $$i$$ của $$B$$, $$a_i^\top$$ là hàng thứ $$i$$ của $$A$$). Với Adam, mỗi tham số dịch chuyển khoảng bằng learning rate sau mỗi bước, bất kể độ lớn gradient của nó. Vì thế nếu bạn tăng gấp đôi $$r$$ và các hướng mới cũng đẩy về cùng một phía, $$BA$$ sẽ lớn lên nhanh gấp khoảng hai lần. Chia cho $$r$$ sẽ triệt tiêu hiệu ứng đó: kích thước bước thực tế của $$\Delta W$$ gần như không đổi khi bạn thay đổi $$r$$, và bạn không phải chỉnh lại learning rate. Khi đó $$\alpha$$ chỉ là một hằng số. Các tác giả LoRA đặt nó bằng giá trị $$r$$ đầu tiên họ thử và không tinh chỉnh thêm; nhiều công thức thực hành dùng $$\alpha = r$$ hoặc $$\alpha = 2r$$. (Các nghiên cứu sau này cho rằng $$\alpha / \sqrt{r}$$ là hệ số tốt hơn khi $$r$$ lớn, vì $$\alpha / r$$ khiến các adapter hạng cao học quá chậm.)
+Giả sử bạn tìm được một learning rate tốt với $$r = 8$$, rồi chuyển sang $$r = 16$$. Nếu không hiệu chỉnh, learning rate cũ giờ sẽ quá lớn. Lý do là bản cập nhật là một tổng, mỗi đơn vị hạng góp một số hạng,
+
+$$
+BA = \sum_{i=1}^{r} b_i a_i^\top ,
+$$
+
+trong đó $$b_i$$ là cột thứ $$i$$ của $$B$$ và $$a_i^\top$$ là hàng thứ $$i$$ của $$A$$. Với [[Adam]], mỗi tham số dịch chuyển khoảng bằng learning rate sau mỗi bước, bất kể độ lớn gradient của nó, nên mỗi số hạng vẫn lớn lên nhanh như trước. Nhưng giờ có gấp đôi số số hạng. Nếu các số hạng mới cũng đẩy về cùng một phía, $$BA$$ sẽ lớn lên nhanh gấp khoảng hai lần.
+
+Chia cho $$r$$ sẽ triệt tiêu hiệu ứng đó: kích thước bước thực tế của $$\Delta W$$ gần như không đổi khi bạn thay đổi $$r$$, và bạn không phải chỉnh lại learning rate.
+
+Khi đó $$\alpha$$ chỉ là một hằng số. Các tác giả LoRA đặt nó bằng giá trị $$r$$ đầu tiên họ thử và không tinh chỉnh thêm; nhiều công thức thực hành dùng $$\alpha = r$$ hoặc $$\alpha = 2r$$. (Các nghiên cứu sau này cho rằng $$\alpha / \sqrt{r}$$ là hệ số tốt hơn khi $$r$$ lớn, vì $$\alpha / r$$ khiến các adapter hạng cao học quá chậm.)
 
 ## Vì sao một bản cập nhật hạng thấp là đủ {#why-a-low-rank-update-is-enough}
-Mọi bản cập nhật đều viết được bằng [[Singular Value Decomposition|SVD]] dưới dạng $$\Delta W = \sum_i \sigma_i u_i v_i^\top$$ với $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. Xấp xỉ hạng $$r$$ tốt nhất giữ lại $$r$$ số hạng đầu tiên, và sai số bình phương (chuẩn Frobenius) của nó là $$\sum_{i > r} \sigma_i^2$$. Như vậy LoRA mất rất ít thông tin đúng khi các giá trị kỳ dị của bản cập nhật *lý tưởng* giảm nhanh, tức là khi fine-tuning chỉ thay đổi lớp theo vài hướng chủ đạo.
+[[Singular Value Decomposition|SVD]] viết mọi bản cập nhật thành tổng của những thay đổi đơn giản, $$\Delta W = \sum_i \sigma_i u_i v_i^\top$$. Mỗi số hạng thay đổi lớp theo một hướng, và giá trị kỳ dị $$\sigma_i$$ cho biết thay đổi đó mạnh đến đâu. Chúng được xếp từ mạnh nhất đến yếu nhất: $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$.
+
+Xấp xỉ hạng $$r$$ tốt nhất giữ lại $$r$$ số hạng đầu tiên. Phần nó làm mất, đo bằng sai số bình phương (chuẩn Frobenius), là tổng bình phương của các giá trị còn lại, $$\sum_{i > r} \sigma_i^2$$. Hai ví dụ với bốn hướng, đều cắt xuống hạng 2:
+
+- Độ mạnh 6, 3, 0.2 và 0.1: sai số là $$0.2^2 + 0.1^2 = 0.05$$ trên tổng 45.05, khoảng 0.1%.
+- Độ mạnh 3, 3, 3 và 3: sai số là $$3^2 + 3^2 = 18$$ trên 36, tức một nửa.
+
+Như vậy LoRA mất rất ít đúng khi các giá trị kỳ dị của bản cập nhật *lý tưởng* giảm nhanh, tức là khi fine-tuning chỉ thay đổi lớp theo vài hướng chủ đạo.
 
 Ba quan sát cho thấy điều đó đúng:
 

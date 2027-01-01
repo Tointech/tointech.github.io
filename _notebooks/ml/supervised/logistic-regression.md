@@ -1,6 +1,6 @@
 ---
 title: Logistic Regression
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [supervised, classification]
 aliases: [Sigmoid]
@@ -98,13 +98,25 @@ Useful facts about the sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 1 - \sigma(z
 
 ## Where the sigmoid comes from
 
-The sigmoid is not an arbitrary squashing function. For any two-class problem, [[Bayes' Theorem]] gives
+Why this particular S-shaped function? It appears by itself when you compute the probability of a class with [[Bayes' Theorem]].
+
+Take 1,000 messages, 400 of them spam. A certain word appears in 20% of the spam messages and in 2% of the others. So 80 spam messages and 12 normal ones contain it, and a message with this word is spam with probability $$80 / (80 + 12) = 0.87$$. The odds are 80 to 12, and their log is $$\log(80/12) = 1.90$$. Put this number into the sigmoid: $$\sigma(1.90) = 0.87$$, the same probability.
+
+This works for any two-class problem. Replace the counts by the two products "how common the class is" times "how likely $$x$$ is in that class":
 
 $$
 P(y = 1 \mid x) = \frac{p(x \mid 1)\,\pi_1}{p(x \mid 1)\,\pi_1 + p(x \mid 0)\,\pi_0} = \frac{1}{1 + e^{-a(x)}}, \qquad a(x) = \log\frac{p(x \mid 1)\,\pi_1}{p(x \mid 0)\,\pi_0},
 $$
 
-where $$\pi_k$$ are the class priors (divide top and bottom by the numerator to see it). So the true posterior is *always* the sigmoid of the log-odds $$a(x)$$. Logistic regression makes one assumption: that $$a(x)$$ is linear in $$x$$. That holds exactly, for example, when both classes are Gaussian with a shared covariance: the quadratic terms of the two log-densities cancel and only a linear term is left.
+where $$\pi_k$$ are the class priors (divide top and bottom by the numerator to see it). So the true posterior is *always* the sigmoid of the log-odds $$a(x)$$.
+
+Logistic regression makes one assumption: that $$a(x)$$ is linear in $$x$$. Here is a case where that holds exactly. Let $$x$$ be one number, distributed as $$\mathcal{N}(2, 1)$$ in class 1 and $$\mathcal{N}(0, 1)$$ in class 0, with equal priors. Then
+
+$$
+a(x) = -\tfrac12 (x - 2)^2 + \tfrac12 x^2 = 2x - 2 .
+$$
+
+The $$x^2$$ terms cancel and a straight line is left. The same happens in any dimension when both classes are Gaussian with a shared covariance.
 
 ## Cross-entropy from the Bernoulli likelihood
 
@@ -144,7 +156,11 @@ $$
 \nabla_\theta \ell = \frac{p - y}{p(1 - p)} \cdot p(1 - p) \cdot x = (p - y)\, x.
 $$
 
-"Error times input", the same form as linear regression's gradient. A quicker check: substituting $$p = \sigma(z)$$ into the loss gives $$\ell = \log(1 + e^{z}) - yz$$, whose derivative in $$z$$ is $$\sigma(z) - y$$ directly. (This form never takes the log of a $$p$$ or $$1 - p$$ that has been rounded to 0. The fused "BCE with logits" functions in libraries compute it as $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, so that $$e^{z}$$ cannot overflow either; see [[Numerical Stability]].) Over $$n$$ examples the mean loss has gradient $$\frac{1}{n} X^\top (p - y)$$, with $$p$$ and $$y$$ now vectors.
+This is "error times input", the same form as linear regression's gradient. Over $$n$$ examples the mean loss has gradient $$\frac{1}{n} X^\top (p - y)$$, with $$p$$ and $$y$$ now vectors.
+
+**A quicker check.** Substitute $$p = \sigma(z)$$ into the loss. It simplifies to $$\ell = \log(1 + e^{z}) - yz$$, and its derivative in $$z$$ is $$\sigma(z) - y$$ directly.
+
+This form is also the one to use in code, because it never takes the log of a $$p$$ or $$1 - p$$ that has been rounded to 0. Libraries offer it as a fused function, often called "BCE with logits". They compute it as $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, so that $$e^{z}$$ cannot overflow either; see [[Numerical Stability]].
 
 **Why the cancellation matters.** The sigmoid is flat at both ends: $$p(1 - p)$$ is tiny when $$p$$ is near 0 or 1. Had we used squared error $$(p - y)^2$$ on the probability, the gradient in $$z$$ would be $$2(p - y)\,p(1 - p)$$ and keep that small factor. For a confidently wrong prediction, $$p = 0.01$$ with $$y = 1$$, that gives $$-0.0196$$, while cross-entropy gives $$p - y = -0.99$$, fifty times larger. The log in the cross-entropy exactly undoes the flatness of the sigmoid, so the model learns fastest from the mistakes it is most sure of ([[Loss Functions]]).
 
@@ -173,9 +189,16 @@ $$
 H = \frac{1}{n} \sum_{i=1}^n p_i (1 - p_i)\, x_i x_i^\top = \frac{1}{n} X^\top S X, \qquad S = \operatorname{diag}\big(p_i(1 - p_i)\big).
 $$
 
-For any direction $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, so the loss is [[Convexity|convex]] in $$\theta$$: no bad local minima. There is no closed-form solution (setting $$X^\top(p - y) = 0$$ gives equations that are nonlinear in $$\theta$$), but [[Gradient Descent]] reaches the global minimum. Since $$p(1 - p) \le \tfrac14$$, the curvature is never larger than that of the fixed quadratic with Hessian $$\frac{1}{4n} X^\top X$$, so a learning rate below $$2$$ divided by that matrix's largest eigenvalue is safe (see [[Gradient Descent]]). Classical solvers instead use Newton's method, $$\theta \leftarrow \theta - H^{-1}\nabla$$; each Newton step solves a weighted least-squares problem with weights $$S$$, which is why it is also called iteratively reweighted least squares.
+For any direction $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, because every factor in the sum is zero or positive. So the loss never curves down in any direction: it is [[Convexity|convex]] in $$\theta$$, and there are no bad local minima.
+
+There is no closed-form solution, because setting $$X^\top(p - y) = 0$$ gives equations that are nonlinear in $$\theta$$. But [[Gradient Descent]], which repeats the small step worked by hand above, reaches the global minimum.
 
 One exception: if the classes are perfectly separable, there is no finite minimum. Scaling $$\theta$$ up keeps the boundary in place but makes every prediction more confident, so the loss keeps falling as $$\lVert \theta \rVert \to \infty$$ and the weights grow without bound. [[Regularization]] restores a finite optimum.
+
+Two practical points about the solvers, which later notes explain in full:
+
+- **How large a step is safe.** Since $$p(1 - p) \le \tfrac14$$, the curvature is never larger than that of the fixed quadratic with Hessian $$\frac{1}{4n} X^\top X$$. A learning rate below $$2$$ divided by that matrix's largest eigenvalue is therefore safe (see [[Gradient Descent]]).
+- **Newton's method.** Classical solvers use the curvature to choose the step, $$\theta \leftarrow \theta - H^{-1}\nabla$$. Each Newton step solves a weighted least-squares problem with weights $$S$$, which is why it is also called iteratively reweighted least squares.
 
 Figure 3 runs all of this on real data: the probabilities the model outputs, whether they can be trusted as probabilities, and what happens when the classes are separable.
 

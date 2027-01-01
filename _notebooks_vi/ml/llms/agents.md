@@ -214,24 +214,36 @@ Người tham gia vào nhiệm vụ cũng là một phần của môi trường.
 <figcaption>Hình 4. Một môi trường và một rollout trong đó. Trên: agent gửi các bước và nhận về các quan sát; công cụ và người dùng mô phỏng đều thuộc về môi trường, còn bộ kiểm tra biến trạng thái cuối thành phần thưởng. Dưới: rollout dưới dạng một chuỗi. Chỉ những gì mô hình viết (màu xanh dương) có loss mask bằng 1; các phần màu xám được đọc nhưng không dùng để huấn luyện.</figcaption>
 </figure>
 
-**Chỉ huấn luyện trên token của chính mô hình.** Trong một rollout, token của mô hình xen kẽ với kết quả công cụ và tin nhắn của người dùng. Những phần đó do môi trường viết, mà động lực học của môi trường thì biến mất khỏi [[Policy Gradients|policy gradient]], nên ta loại chúng ra bằng một **loss mask** (mặt nạ cho loss): $$m_t = 1$$ với các token do mô hình sinh ra, $$m_t = 0$$ với phần còn lại. Với prompt $$x$$ và advantage $$\hat A$$, một rollout đóng góp gradient
+**Chỉ huấn luyện trên token của chính mô hình.** Sau một rollout thành công, RL làm cho các token trong đó dễ xuất hiện hơn. Nhưng rollout còn chứa kết quả công cụ và tin nhắn của người dùng, là những phần do môi trường viết. Làm cho những phần này dễ xuất hiện hơn sẽ dạy mô hình dự đoán kết quả tìm kiếm, chứ không phải tìm kiếm giỏi hơn.
+
+Vì vậy khi huấn luyện, người ta dùng một **loss mask** (mặt nạ cho loss), mỗi token một con số: $$m_t = 1$$ với các token do mô hình sinh ra và $$m_t = 0$$ với phần còn lại. Gọi $$x$$ là prompt, $$y_t$$ là token ở vị trí $$t$$, và $$\hat A$$ là advantage, cho biết rollout này tốt hơn mong đợi bao nhiêu. Rollout đóng góp gradient
 
 $$
 \hat A \sum_t m_t \, \nabla_\theta \log \pi_\theta(y_t \mid x, y_{<t}) .
 $$
 
-Các token bị che vẫn nằm trong ngữ cảnh $$y_{<t}$$ và ảnh hưởng đến những gì theo sau; chúng chỉ không phải là mục tiêu cần học. Khi bỏ mask, độ chính xác trung bình của Search-R1 (Jin và cộng sự, 2025) trên bảy bộ dữ liệu hỏi đáp giảm từ 0.43 xuống 0.34.
+Một token có $$m_t = 0$$ không thêm gì vào tổng này. Nó vẫn nằm trong ngữ cảnh $$y_{<t}$$ và ảnh hưởng đến những gì theo sau. Mask không bỏ mất phần nào đáng lẽ phải có: cách môi trường trả lời không phụ thuộc vào trọng số $$\theta$$ của mô hình, nên các token của môi trường đằng nào cũng biến mất khỏi [[Policy Gradients|policy gradient]].
+
+Ảnh hưởng của mask khá lớn. Khi bỏ mask, độ chính xác trung bình của Search-R1 (Jin và cộng sự, 2025) trên bảy bộ dữ liệu hỏi đáp giảm từ 0.43 xuống 0.34.
 
 **Reward hacking.** Agent tối ưu theo bộ kiểm tra, không phải theo ý định đằng sau nó. Trong lúc một reasoning model lớn được huấn luyện, các agent học được cách gọi `exit(0)` để kết thúc chương trình trước khi chạy hết các test, và mẹo này lan ra gần như mọi môi trường cho đến khi được vá (Baker và cộng sự, 2025). Hãy đặt bộ kiểm tra ngoài tầm với của agent, giấu các test hoặc chỉ cho đọc, cho agent một cách trung thực để nói "việc này không làm được" (Zhong và cộng sự, 2025), và đọc lại bản ghi của những lần chạy thành công.
 
 ## Chi phí của agent {#what-agents-cost}
-Nếu không dọn bớt, ngữ cảnh của một agent chỉ có dài ra. Giả sử một nhiệm vụ bắt đầu bằng một prompt 2,000 token và mỗi bước trong 40 bước thêm 500 token gồm suy nghĩ, lời gọi và quan sát. Ngữ cảnh cuối cùng chứa $$2{,}000 + 40 \cdot 500 = 22{,}000$$ token. Nếu mỗi bước đều tính lại toàn bộ ngữ cảnh từ đầu, mô hình sẽ phải xử lý
+Nếu không dọn bớt, ngữ cảnh của một agent chỉ có dài ra. Giả sử một nhiệm vụ bắt đầu bằng một prompt 2,000 token và mỗi bước trong 40 bước thêm 500 token gồm suy nghĩ, lời gọi và quan sát. Ngữ cảnh cuối cùng chứa $$2{,}000 + 40 \cdot 500 = 22{,}000$$ token.
+
+**Đọc lại mọi thứ từ đầu thì rất tốn.** Nếu mỗi bước đều tính lại toàn bộ ngữ cảnh, bước 1 đọc 2,000 token, bước 2 đọc 2,500, bước 3 đọc 3,000, và cứ thế tiếp tục. Cộng cả 40 bước lại là
 
 $$
 \sum_{i=0}^{39} (2{,}000 + 500\, i) = 40 \cdot 2{,}000 + 500 \cdot \frac{39 \cdot 40}{2} = 80{,}000 + 390{,}000 = 470{,}000
 $$
 
-token ở giai đoạn prefill, tăng theo bình phương số bước. Giữ [[KV Cache]] giữa các bước (cùng với **prefix caching** trong hệ thống phục vụ, xem [[Inference Serving]]) giúp mỗi bước chỉ phải xử lý 500 token mới, tổng cộng 22,000 token. Nhưng cache phải được giữ trong bộ nhớ GPU suốt cả episode. Với một mô hình có hình dạng như Llama-3-8B (32 lớp, 8 KV head có số chiều 128, bf16), cache tốn $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ byte, tức 128 KiB cho mỗi token, nên một ngữ cảnh agent dài 100,000 token cần khoảng 13 GB cho mỗi episode đang chạy. Mỗi bước decoding còn phải đọc toàn bộ cache đó, nên các bước chậm dần khi ngữ cảnh dài ra. Nén ngữ cảnh và subagent vì thế không chỉ để cải thiện chất lượng mà còn để giảm chi phí. Nếu 420 trong 500 token của mỗi bước là quan sát và chỉ giữ lại 10 quan sát gần nhất, ngữ cảnh cuối cùng chứa $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ token chứ không phải 22,000. Nhưng mỗi lần sửa ngữ cảnh lại làm cache mất hiệu lực từ vị trí đó trở đi, nên hãy dọn ít lần, và mỗi lần dọn nhiều.
+token ở giai đoạn prefill (đọc đầu vào trước khi viết). Tổng này tăng theo bình phương số bước.
+
+**Cache giúp khỏi phải đọc lại.** Nếu giữ [[KV Cache]] giữa các bước, mỗi bước chỉ phải xử lý 500 token mới, tổng cộng 22,000 token. Trong một hệ thống phục vụ, cách này gọi là **prefix caching** ([[Inference Serving]]).
+
+**Bù lại, cache tốn bộ nhớ.** Nó phải được giữ trong bộ nhớ GPU suốt cả episode. Với một mô hình có hình dạng như Llama-3-8B (32 lớp, 8 KV head có số chiều 128, bf16), cache tốn $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ byte, tức 128 KiB cho mỗi token. Một ngữ cảnh agent dài 100,000 token khi đó cần khoảng 13 GB cho mỗi episode đang chạy. Mỗi bước decoding còn phải đọc toàn bộ cache đó, nên các bước chậm dần khi ngữ cảnh dài ra.
+
+**Ngữ cảnh ngắn hơn thì đỡ tốn cả hai.** Vì thế nén ngữ cảnh và subagent không chỉ để cải thiện chất lượng mà còn để giảm chi phí. Giả sử 420 trong 500 token của mỗi bước là quan sát, và chỉ giữ lại 10 quan sát gần nhất. Khi đó ngữ cảnh cuối cùng chứa $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ token chứ không phải 22,000. Nhưng mỗi lần sửa ngữ cảnh lại làm cache mất hiệu lực từ vị trí đó trở đi, nên hãy dọn ít lần, và mỗi lần dọn nhiều.
 
 ## Sandbox và quyền hạn {#sandboxes-and-permissions}
 Agent hành động trên hệ thống thật, nên sai lầm của nó có hậu quả thật: file bị xóa, email bị gửi đi, tiền bị tiêu. Cách làm tiêu chuẩn:

@@ -144,7 +144,11 @@ $$
 \lVert u - v \rVert^2 = 2 - 2\cos(u, v),
 $$
 
-nên chuẩn hóa các embedding rồi dùng L2 sẽ cho cùng thứ hạng láng giềng như cosine. Khoảng cách Mahalanobis là khoảng cách Euclid sau khi "làm trắng" (whitening) dữ liệu bằng $$\Sigma^{-1/2}$$, và bản thân khoảng cách Euclid chính là Mahalanobis với $$\Sigma = I$$.
+nên chuẩn hóa các embedding rồi dùng L2 sẽ cho cùng thứ hạng láng giềng như cosine.
+
+Khoảng cách Mahalanobis là khoảng cách Euclid sau khi dữ liệu đã được đổi thang đo. Hãy bắt đầu với các đặc trưng không tương quan. Khi đó nó chia mỗi chênh lệch cho độ lệch chuẩn của đặc trưng đó. Giả sử chiều cao dao động khoảng 10 cm và thu nhập khoảng 5 nghìn euro, và hai người chênh nhau 20 cm và 1 nghìn euro. Các chênh lệch đó bằng 2 và 0.2 lần độ lệch chuẩn, nên khoảng cách là $$\sqrt{2^2 + 0.2^2} \approx 2.01$$.
+
+Nếu các đặc trưng tương quan với nhau, nó còn khử cả tương quan, để đám mây dữ liệu trở nên tròn trước khi đo. Bước này gọi là **làm trắng** (whitening), và nó nhân dữ liệu với $$\Sigma^{-1/2}$$, trong đó $$\Sigma$$ là ma trận hiệp phương sai. Khi $$\Sigma = I$$ thì không có gì phải đổi thang, và Mahalanobis chính là khoảng cách Euclid thông thường.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="knn" data-config='{"k":3,"metric":"euclidean","query":[-0.25,0]}'></div>

@@ -53,7 +53,14 @@ i.e. put most of a bigger budget into a bigger model. GPT-3 (175B parameters, 30
 
 ## Chinchilla's loss surface
 
-**Chinchilla (Hoffmann et al., 2022).** DeepMind redid the analysis with three methods. The most direct is the **iso-FLOP** method: fix a budget $$C$$, train several model sizes, each on $$D = C / 6N$$ tokens, and plot final loss against $$N$$. The curve is U-shaped (too small a model underfits, too big a model sees too few tokens); its minimum is the best $$N$$ for that budget. Repeat for several budgets and fit a line through the minima on a log-log plot (Figure 2). The third method fits one formula to all runs:
+**Chinchilla (Hoffmann et al., 2022).** DeepMind redid the analysis with three methods. The most direct is the **iso-FLOP** method, which compares models that all cost the same to train:
+
+1. Fix a budget $$C$$.
+2. Train several model sizes $$N$$, each on the number of tokens that the budget allows, $$D = C / 6N$$.
+3. Plot the final loss against $$N$$. The curve is U-shaped: too small a model underfits, too big a model sees too few tokens. Its minimum is the best $$N$$ for that budget.
+4. Repeat for several budgets and fit a line through the minima on a log-log plot (Figure 2).
+
+The third method fits one formula to all runs:
 
 $$
 L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}} .
@@ -73,7 +80,17 @@ Why not the constants printed in the Chinchilla paper? They imply many more toke
 
 ## Deriving the compute-optimal model size
 
-The question is: for a fixed budget, which $$N$$ and $$D$$ give the lowest loss?
+For a fixed budget, which $$N$$ and $$D$$ give the lowest loss?
+
+Try a few sizes first. With $$C = 10^{21}$$ FLOPs, each choice of $$N$$ fixes $$D = C / 6N$$, and the fitted formula gives both penalties:
+
+| $$N$$ | $$D$$ | model penalty $$A / N^\alpha$$ | data penalty $$B / D^\beta$$ | loss |
+|---|---|---|---|---|
+| 0.7B | 238B | 0.403 | 0.143 | 2.366 |
+| 2.8B | 60B | 0.249 | 0.237 | 2.306 |
+| 11B | 15B | 0.154 | 0.392 | 2.366 |
+
+A bigger model lowers the first penalty and raises the second. The loss is lowest in the middle row, where the two penalties are almost equal. To find the exact point, and for any budget, solve
 
 $$
 \min_{N, D}\ E + A N^{-\alpha} + B D^{-\beta} \quad \text{subject to} \quad 6 N D = C .
@@ -91,9 +108,9 @@ $$
 \alpha \cdot \frac{A}{N^{\alpha}} = \beta \cdot \frac{B}{D^{\beta}} .
 $$
 
-This is the whole answer in words: **spend compute until the two penalties, weighted by their exponents, are equal.** If the model term were larger, moving a little compute from tokens to parameters would lower the loss, and vice versa. (Substituting $$D = C / 6N$$ and setting $$dL/dN = 0$$ gives the same condition.)
+In words: **at the best split, the two penalties, each multiplied by its exponent, are equal.** If the model term were larger, moving a little compute from tokens to parameters would lower the loss, and vice versa. (Substituting $$D = C / 6N$$ and setting $$dL/dN = 0$$ gives the same condition.)
 
-Solving this condition together with the budget gives two power laws:
+Solving this condition together with the budget gives two power laws, in which $$G$$ is a constant built from the fitted numbers:
 
 $$
 N_{\text{opt}} = G \left(\tfrac{C}{6}\right)^{\beta / (\alpha + \beta)}, \qquad D_{\text{opt}} = \frac{C/6}{N_{\text{opt}}} = G^{-1} \left(\tfrac{C}{6}\right)^{\alpha / (\alpha + \beta)}, \qquad G = \left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha + \beta)} .

@@ -101,7 +101,15 @@ $$
 \text{Xavier/Glorot (tanh):} \quad \sigma_w^2 = \frac{1}{n_{\text{in}}}, \qquad \text{He/Kaiming (ReLU):} \quad \sigma_w^2 = \frac{2}{n_{\text{in}}} .
 $$
 
-The **backward** pass gives a second condition. The gradient with respect to $$h$$ is $$W^\top g$$, where $$g = \partial L / \partial z$$; each of its entries is a sum over the $$n_{\text{out}}$$ outputs, so the same calculation gives a factor $$n_{\text{out}} \sigma_w^2$$ (times $$\tfrac12$$ for ReLU, whose slope is 0 half the time). Forward stability wants $$\sigma_w^2 \propto 1/n_{\text{in}}$$, backward stability wants $$\sigma_w^2 \propto 1/n_{\text{out}}$$. Glorot and Bengio compromised with the harmonic mean, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, which is what "Xavier initialization" means in most libraries. He et al. showed that for ReLU either condition alone is enough. With $$\sigma_w^2 = 2/n_{\text{in}}$$ each layer multiplies the gradient's variance by $$n_{\text{out}} / n_{\text{in}}$$, its output width over its input width. In the product over the network these ratios cancel, because one layer's output width is the next layer's input width. Only the last width over the first is left: one constant, not a factor per layer.
+These choices keep the *forward* signal steady. The **backward** pass gives a second condition:
+
+1. The gradient with respect to $$h$$ is $$W^\top g$$, where $$g = \partial L / \partial z$$ ([[Backpropagation]]). Each of its entries is a sum over the $$n_{\text{out}}$$ outputs, where each entry of $$z$$ was a sum over the $$n_{\text{in}}$$ inputs.
+2. The same calculation therefore gives a factor $$n_{\text{out}} \sigma_w^2$$ per layer (times $$\tfrac12$$ for ReLU, whose slope is 0 half the time).
+3. Forward stability wants $$\sigma_w^2 \propto 1/n_{\text{in}}$$, backward stability wants $$\sigma_w^2 \propto 1/n_{\text{out}}$$. When the two widths differ, one layer cannot satisfy both.
+
+Take a tanh layer with 400 inputs and 100 outputs. The forward pass wants $$\sigma_w^2 = 1/400 = 0.0025$$ and the backward pass wants $$1/100 = 0.01$$. Glorot and Bengio compromised with the harmonic mean, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, here $$2/500 = 0.004$$. This is what "Xavier initialization" means in most libraries.
+
+He et al. showed that for ReLU either condition alone is enough. With $$\sigma_w^2 = 2/n_{\text{in}}$$ each layer multiplies the gradient's variance by $$n_{\text{out}} / n_{\text{in}}$$, its output width over its input width. One layer's output width is the next layer's input width, so these ratios cancel in the product over the network. For two layers that go from width 400 to 100 to 200, the product is $$\tfrac{100}{400} \cdot \tfrac{200}{100} = \tfrac{200}{400}$$. Only the last width over the first is left: one constant, however many layers there are.
 
 Three practical points:
 
@@ -112,7 +120,13 @@ Three practical points:
 **Biases** start at 0. **Zero weights** do not work: every unit in a layer would compute the same function and receive the same gradient, so they would stay identical forever. Random initialization is what breaks this symmetry, and the scale is what makes it trainable.
 
 ### Initialization in Transformers
-Large language models often use a small fixed standard deviation (GPT-2 uses 0.02) rather than a fan-in formula, and rely on normalization layers to fix the scale of what each sublayer reads. They add one depth-dependent trick. In a [[Residual Connections|residual]] network the stream is a sum of the outputs of all $$N$$ residual branches (two per Transformer block: attention and MLP), so at initialization its variance grows like $$N$$. GPT-2 therefore scales the weights of each branch's output projection by $$1/\sqrt{N}$$, keeping the sum's variance independent of depth. A related trick for ResNets sets the last scale $$\gamma$$ of each residual branch to 0, so every block starts as the identity. How the initial scale and the learning rate should change with the *width* is the subject of μP ([[Hyperparameter Tuning]]).
+Large language models often use a small fixed standard deviation (GPT-2 uses 0.02) rather than a fan-in formula, and rely on normalization layers to fix the scale of what each sublayer reads. They also correct for depth.
+
+In a [[Residual Connections|residual]] network (the next note), each branch of layers *adds* its output to a running vector, the stream, instead of replacing it. A Transformer block has two such branches, attention and MLP. With $$N$$ branches the stream is a sum of $$N$$ outputs, so at initialization its variance grows like $$N$$: 24 branches of variance 1 add a variance of about 24. GPT-2 therefore multiplies the weights of each branch's output projection by $$1/\sqrt{N}$$. Each branch then adds variance $$1/N$$, and all $$N$$ together add about 1, whatever the depth.
+
+A related method for ResNets sets the last scale $$\gamma$$ of each residual branch to 0 ($$\gamma$$ belongs to batch normalization, below). Every branch then outputs 0 at first, so every block starts as the identity.
+
+How the initial scale and the learning rate should change with the *width* is the subject of μP ([[Hyperparameter Tuning]]).
 
 ## Batch normalization
 Initialization only controls step 0. As the weights change, the scale of every layer's input drifts, and each layer must keep adapting to a moving input distribution. **Batch normalization** (Ioffe and Szegedy, 2015) re-standardizes activations at every step.
@@ -137,13 +151,25 @@ At test time there may be a single example, and its prediction should not depend
 The batch dependence causes other problems too. With small batches (2 to 8 images, common in detection, segmentation and high-resolution work) the batch statistics are noisy and accuracy drops. Each example's output depends on the other examples in its batch, which leaks information in some setups (contrastive learning, for one) and complicates multi-GPU training, where each device sees only part of the batch unless the statistics are synchronized. For sequences of varying length it is unclear what to average over.
 
 ### Why it helps
-The original motivation was to reduce "internal covariate shift", the drift of each layer's input distribution. Later experiments questioned whether that is the real mechanism; a widely cited alternative is that BatchNorm makes the loss surface smoother, so larger learning rates are stable. One effect is easy to derive. Scaling the weights feeding a BatchNorm layer by any $$a > 0$$ changes nothing:
+The original motivation was to reduce "internal covariate shift", the drift of each layer's input distribution. Later experiments questioned whether that is the real mechanism; a widely cited alternative is that BatchNorm makes the loss surface smoother, so larger learning rates are stable. One effect is easy to derive.
+
+**The scale of the weights stops mattering.** Double the weights that feed a BatchNorm layer, and the values $$W h$$, their mean and their standard deviation all double. The division then removes the 2. The same holds for any factor $$a > 0$$:
 
 $$
 \mathrm{BN}(a W h) = \frac{a W h - a \mu}{a \sigma} = \mathrm{BN}(W h)
 $$
 
-(ignoring $$\epsilon$$). The loss is therefore constant along the ray $$aW$$, so its gradient is orthogonal to $$W$$ and shrinks like $$1/\lVert W \rVert$$. The *effective* step size on the direction of $$W$$ is $$\eta / \lVert W \rVert^2$$: if the weights grow, learning automatically slows. This self-stabilization is part of why BatchNorm networks tolerate high learning rates, and it explains a surprise: with BatchNorm, weight decay does not regularize the function at all (the scale is irrelevant); it shrinks $$\lVert W \rVert$$ and thereby *raises* the effective learning rate.
+(ignoring $$\epsilon$$). Only the *direction* of $$W$$ affects the output.
+
+**What this does to a training step.**
+
+1. Growing or shrinking $$W$$ leaves the loss unchanged, so the gradient has no part along $$W$$: it is orthogonal to $$W$$.
+2. The gradient shrinks like $$1/\lVert W \rVert$$. When the weights are twice as long, the same small step turns them half as far, so it changes the loss half as much.
+3. A step therefore has a length proportional to $$\eta / \lVert W \rVert$$, and it turns a vector of length $$\lVert W \rVert$$. The *effective* step size on the direction of $$W$$ is $$\eta / \lVert W \rVert^2$$.
+
+If the weights double in length, the effective step is 4 times smaller: when weights grow, learning automatically slows. This is part of why BatchNorm networks tolerate high learning rates.
+
+With BatchNorm, weight decay has an unusual effect. It does not regularize the function at all, because the scale of $$W$$ is irrelevant. It shrinks $$\lVert W \rVert$$ and thereby *raises* the effective learning rate.
 
 ## Layer normalization
 **Layer normalization** (Ba, Kiros and Hinton, 2016) normalizes over the other axis: over the $$d$$ features of **one** example, instead of over the batch for one feature. For a token vector $$x \in \mathbb{R}^{d}$$,
@@ -191,13 +217,27 @@ Figure 3 draws the same choices on an activation tensor with a batch axis, a cha
 </figure>
 
 ## The gradient through a normalization layer
-Normalization also changes the backward pass, in a way worth seeing once. Let $$\hat{x} = (x - \mu)/\sigma$$ over $$d$$ coordinates and let $$g = \partial L / \partial \hat{x}$$ be the incoming gradient. Differentiating through $$\mu$$ and $$\sigma$$ (both depend on every $$x_i$$) gives
+Normalization also changes the backward pass. Two kinds of change to the input $$x$$ have no effect on the normalized output: adding the same number to every coordinate, and stretching all deviations from the mean by the same factor. The gradient should therefore not ask for either of them, and the formula shows that it does not.
+
+Let $$\hat{x} = (x - \mu)/\sigma$$ over $$d$$ coordinates and let $$g = \partial L / \partial \hat{x}$$ be the incoming gradient. Differentiating through $$\mu$$ and $$\sigma$$ (both depend on every $$x_i$$) gives
 
 $$
 \frac{\partial L}{\partial x} = \frac{1}{\sigma} \Big( g - \mathrm{mean}(g) \, \mathbf{1} - \mathrm{mean}(g \odot \hat{x}) \, \hat{x} \Big) .
 $$
 
-Read it term by term. The factor $$1/\sigma$$ undoes the input's scale: a layer whose input is 10 times larger gets a 10 times smaller gradient, the backward counterpart of the scale invariance above. Subtracting $$\mathrm{mean}(g)$$ removes the component that would shift all coordinates together, and subtracting the $$\hat{x}$$ term removes the component that would rescale $$x$$; neither can change the output, so the gradient has no part along them. Frameworks implement exactly this formula, and it is what keeps the gradient's scale steady as it passes back through many normalized layers.
+Read it term by term:
+
+- Subtracting $$\mathrm{mean}(g)$$ removes the part that would shift all coordinates together.
+- Subtracting the $$\hat{x}$$ term removes the part that would stretch $$x$$ around its mean.
+- The factor $$1/\sigma$$ undoes the input's scale: a layer whose input is 10 times larger gets a 10 times smaller gradient.
+
+**By hand.** Take $$x = (1, 1, 3, 3)$$, so $$\mu = 2$$, $$\sigma = 1$$ and $$\hat{x} = (-1, -1, 1, 1)$$. Let the incoming gradient be $$g = (1, 0, 0, 3)$$.
+
+1. $$\mathrm{mean}(g) = 4/4 = 1$$. Subtracting it leaves $$(0, -1, -1, 2)$$.
+2. $$\mathrm{mean}(g \odot \hat{x}) = (-1 + 0 + 0 + 3)/4 = 0.5$$. Subtracting $$0.5 \, \hat{x}$$ leaves $$(0.5, -0.5, -1.5, 1.5)$$.
+3. Dividing by $$\sigma = 1$$ changes nothing, so this is the gradient for $$x$$.
+
+Its entries sum to 0, so it does not shift $$x$$, and its dot product with $$\hat{x}$$ is $$-0.5 + 0.5 - 1.5 + 1.5 = 0$$, so it does not stretch $$x$$. Frameworks implement exactly this formula, and it is what keeps the gradient's scale steady as it passes back through many normalized layers.
 
 ## Where the normalization goes
 In a CNN block the usual order is convolution, BatchNorm, ReLU. In a Transformer, the original design normalized *after* adding the residual (post-norm); most models since GPT-2 normalize the input of each sublayer instead (pre-norm), which keeps the residual path free of normalization and makes deep stacks stable. Some recent models also normalize each sublayer's output before it is added (Gemma 2 and 3), or normalize only that output (OLMo 2); the residual path stays free in these designs too. The difference only makes sense together with [[Residual Connections]], and the [[Transformer]] note compares the two.

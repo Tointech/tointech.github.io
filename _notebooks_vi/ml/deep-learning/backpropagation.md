@@ -60,7 +60,19 @@ $$
 Backprop tính biểu thức này cho mọi nút, duyệt các nút theo **thứ tự tô-pô ngược** (mỗi nút được xét sau tất cả các nút dùng đến nó), để mỗi $$\partial L / \partial c_j$$ đã sẵn sàng khi cần. Mỗi nút chỉ được xét một lần, nên lượt ngược chỉ tốn gấp một hằng số nhỏ so với lượt xuôi (khoảng 2× số FLOP với phép nhân ma trận, như sẽ thấy ở dưới).
 
 ## Tích vector–Jacobian {#vectorjacobian-products}
-Các nút thật nhận vào và trả ra vector, nên viết lại quy tắc đó dưới dạng ma trận sẽ tiện hơn. Một nút ánh xạ $$x \in \mathbb{R}^{n}$$ thành $$y = f(x) \in \mathbb{R}^{m}$$. [[Jacobian]] của nó, $$J = \partial y / \partial x$$, là ma trận $$m \times n$$ với các phần tử $$J_{ij} = \partial y_i / \partial x_j$$. Với loss vô hướng $$L$$, quy tắc chuỗi cho một tọa độ đầu vào là
+Các nút thật nhận vào và trả ra vector. Quy tắc vẫn như cũ: mỗi đầu vào gom một phần đóng góp từ mọi đầu ra mà nó đi vào. Đây là một nút có hai đầu vào và hai đầu ra:
+
+$$
+y_1 = x_1 + 2 x_2 , \qquad y_2 = 3 x_1 + 4 x_2 .
+$$
+
+Giả sử gradient thượng nguồn là $$\partial L / \partial y = (1, 0.5)$$. Đầu vào $$x_1$$ đi vào $$y_1$$ với độ dốc 1 và vào $$y_2$$ với độ dốc 3, nên
+
+$$
+\frac{\partial L}{\partial x_1} = 1 \cdot 1 + 0.5 \cdot 3 = 2.5 , \qquad \frac{\partial L}{\partial x_2} = 1 \cdot 2 + 0.5 \cdot 4 = 4 .
+$$
+
+Ma trận cho phép viết tất cả các tổng này cùng một lúc. Tổng quát, một nút ánh xạ $$x \in \mathbb{R}^{n}$$ thành $$y = f(x) \in \mathbb{R}^{m}$$. [[Jacobian]] của nó, $$J = \partial y / \partial x$$, là ma trận $$m \times n$$ gồm các độ dốc, $$J_{ij} = \partial y_i / \partial x_j$$; trong ví dụ trên, các hàng của nó là $$(1, 2)$$ và $$(3, 4)$$. Quy tắc chuỗi cho một tọa độ đầu vào là
 
 $$
 \frac{\partial L}{\partial x_j} = \sum_{i=1}^{m} \frac{\partial L}{\partial y_i} \, \frac{\partial y_i}{\partial x_j} ,
@@ -78,7 +90,7 @@ $$
 \frac{\partial L}{\partial x} = J_1^\top J_2^\top \cdots J_K^\top \, \frac{\partial L}{\partial y_K} ,
 $$
 
-và backprop tính tích này từ bên phải. Khi đó mỗi bước là một ma trận nhân với một *vector*; nếu tính từ bên trái, ta sẽ phải nhân các *ma trận* Jacobian với nhau, tốn kém hơn rất nhiều.
+và backprop tính tích này từ bên phải, bắt đầu bằng vector $$\partial L / \partial y_K$$. Khi đó mỗi bước là một ma trận nhân với một *vector*. Nếu tính từ bên trái, ta sẽ phải nhân các *ma trận* Jacobian với nhau. Với 1,000 đơn vị mỗi lớp, một ma trận nhân một vector tốn $$1{,}000^2$$ = 1 triệu phép nhân, còn một ma trận nhân một ma trận tốn $$1{,}000^3$$ = 1 tỉ phép nhân.
 
 Trong thực tế, **Jacobian không bao giờ được tạo ra thật sự.** Mỗi phép toán chỉ cần một hàm nhận gradient thượng nguồn và trả về VJP. Với ReLU trên một vector 4,096 chiều, $$J$$ sẽ là một ma trận đường chéo 4,096 × 4,096 (16.8 triệu phần tử, nhiều nhất 4,096 phần tử khác 0); trong khi VJP của nó chỉ là "nhân từng phần tử với $$\mathbb{1}[z > 0]$$". Với ánh xạ tuyến tính $$y = W x$$, $$J = W$$ và VJP là $$W^\top \delta$$. Mọi phép toán trong framework đều đi kèm đúng một hàm backward như vậy; các quy tắc cục bộ ở [mục đầu tiên](#gradients-flow-backwards-through-a-graph) (cộng, nhân, ReLU) chính là VJP của những nút nhỏ.
 
@@ -121,10 +133,23 @@ Loss là một số vô hướng duy nhất, còn tham số thì rất nhiều. 
 Chính những activation được lưu lại này, chứ không phải trọng số, thường chiếm phần lớn bộ nhớ khi huấn luyện; xem [[FLOPs and Memory of a Transformer]]. Gradient cũng có thể rất nhỏ, đó là lý do [[Mixed-Precision Training]] nhân loss lên để gradient fp16 không bị làm tròn về 0.
 
 ## Gradient biến mất và gradient bùng nổ {#vanishing-and-exploding-gradients}
-Với một mạng sâu thông thường $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, Jacobian của mỗi lớp là $$J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)}$$, và gradient đến được lớp đầu tiên là tích của tất cả chúng, như trong chuỗi VJP ở trên. Nếu mỗi thừa số làm chuẩn (norm) của gradient thay đổi khoảng $$\rho$$ lần, thì sau $$K$$ lớp hệ số đó là $$\rho^K$$: với 50 lớp, $$0.9^{50} \approx 0.005$$ còn $$1.1^{50} \approx 117$$. Sigmoid còn làm tình hình tệ hơn, vì $$\sigma'(z) \le \tfrac14$$: mười lớp sigmoid có thể làm gradient co lại $$4^{-10} \approx 10^{-6}$$ lần.
+Chuỗi VJP nhân gradient với một hệ số ở mỗi lớp, nên những sai lệch nhỏ so với 1 sẽ dồn lại. Nếu mỗi lớp làm chuẩn (norm) của gradient thay đổi khoảng $$\rho$$ lần, thì sau $$K$$ lớp hệ số đó là $$\rho^K$$. Với 50 lớp, $$0.9^{50} \approx 0.005$$: gradient gần như biến mất trước khi về đến lớp đầu tiên. Còn $$1.1^{50} \approx 117$$: gradient bùng nổ.
 
-Mọi cách chữa đều nhắm tới $$\rho \approx 1$$: [[ReLU]] có độ dốc đúng bằng 1 ở vùng hoạt động; khởi tạo He chọn thang đo trọng số sao cho hệ số mỗi lớp trung bình bằng 1, còn chuẩn hóa (normalization) điều chỉnh lại thang đo của activation ở mọi lớp (cả hai đều có trong [[Initialization and Normalization]]). [[Residual Connections]] thì thay đổi chính Jacobian: với $$y = x + f(x)$$,
+Điều gì quyết định $$\rho$$? Với một mạng sâu thông thường $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)})$$, hệ số của mỗi lớp là Jacobian của nó
 
+$$
+J_\ell = \mathrm{diag}\big(\phi'(z^{(\ell)})\big) W^{(\ell)} ,
+$$
+
+nên nó phụ thuộc vào độ dốc của hàm kích hoạt và thang đo của trọng số. Sigmoid có độ dốc $$\sigma'(z) \le \tfrac14$$, nên chỉ riêng các độ dốc của mười lớp sigmoid đã có thể làm gradient co lại $$4^{-10} \approx 10^{-6}$$ lần.
+
+Mọi cách chữa đều nhắm tới $$\rho \approx 1$$:
+
+- [[ReLU]] có độ dốc đúng bằng 1 ở vùng hoạt động.
+- Khởi tạo He chọn thang đo trọng số sao cho hệ số mỗi lớp trung bình bằng 1 ([[Initialization and Normalization]], bài tiếp theo).
+- Chuẩn hóa (normalization) điều chỉnh lại thang đo của activation ở mọi lớp (cùng bài đó).
+
+[[Residual Connections]] thì thay đổi chính Jacobian. Một lớp residual cộng đầu vào của nó vào đầu ra, $$y = x + f(x)$$, và ta được
 $$
 \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} + J_f^\top \frac{\partial L}{\partial y} ,
 $$

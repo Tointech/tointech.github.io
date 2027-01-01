@@ -120,13 +120,26 @@ Khi không khớp, điều đó có nghĩa là:
 
 ### Bắt đầu từ phân phối tiên nghiệm của các lớp {#starting-from-the-class-prior}
 
-Khi các lớp mất cân bằng, có một điểm xuất phát tốt hơn phân phối đều. Giả sử 1% số ảnh trong một tập dữ liệu kiểm tra lỗi sản phẩm có lỗi. Nếu bias của lớp cuối được đặt sao cho dự đoán ban đầu bằng tần suất các lớp $$\pi_k$$, loss kỳ vọng sẽ là
+Khi các lớp mất cân bằng, có một điểm xuất phát tốt hơn phân phối đều. Giả sử 1% số ảnh trong một tập dữ liệu kiểm tra lỗi sản phẩm có lỗi. Một mạng xuất phát với 50% cho mọi ảnh trước hết phải học rằng lỗi rất hiếm. Nó mất hàng trăm bước cho một điều này, và các gradient lớn lúc đầu có thể làm mất ổn định mọi thứ khác.
+
+Bạn đã biết sẵn điều đó, vậy hãy đặt nó vào mạng. Hãy đặt bias của lớp cuối sao cho dự đoán đầu tiên là 1% cho mọi ảnh. Với đầu ra sigmoid, bias cho $$p = 0.01$$ là $$b = \ln\big(0.01 / 0.99\big) = -4.60$$.
+
+Loss kỳ vọng lúc đầu cũng thay đổi:
+
+- 99% số ảnh không có lỗi, mỗi ảnh tốn $$-\ln 0.99 = 0.010$$;
+- 1% có lỗi, mỗi ảnh tốn $$-\ln 0.01 = 4.605$$.
+
+Trung bình là $$0.99 \cdot 0.010 + 0.01 \cdot 4.605 = 0.056$$, so với $$\ln 2 = 0.693$$ khi xuất phát từ phân phối đều. Vậy loss đầu tiên gần 0.056 nghĩa là bias đã được đặt đúng.
+
+Tổng quát, nếu lớp $$k$$ có tần suất $$\pi_k$$ và dự đoán ban đầu bằng đúng các tần suất này, loss kỳ vọng là
 
 $$
 \mathbb{E}[\ell] = -\sum_k \pi_k \log \pi_k = H(\pi),
 $$
 
-tức [[Entropy]] của phân phối nhãn. Với $$\pi = (0.99, 0.01)$$, giá trị này là $$0.056$$, so với $$\ln 2 = 0.693$$ khi xuất phát từ phân phối đều. Với đầu ra sigmoid, bias cho $$p = 0.01$$ là $$b = \ln\big(0.01 / 0.99\big) = -4.60$$. Nếu không làm vậy, hàng trăm bước đầu tiên sẽ chỉ dùng để học một điều là lỗi rất hiếm, và các gradient lớn lúc đầu đó có thể làm mất ổn định mọi thứ khác. Phép kiểm tra tương tự cũng áp dụng cho hồi quy: một mạng cho đầu ra khoảng 0 lúc khởi tạo, với mục tiêu đã chuẩn hóa (trung bình 0, phương sai 1), phải bắt đầu với sai số bình phương trung bình khoảng 1.
+tức [[Entropy]] của phân phối nhãn.
+
+Phép kiểm tra tương tự cũng áp dụng cho hồi quy. Một mạng cho đầu ra khoảng 0 lúc khởi tạo, với mục tiêu đã chuẩn hóa (trung bình 0, phương sai 1), phải bắt đầu với sai số bình phương trung bình khoảng 1.
 
 ## Overfit một batch duy nhất {#overfit-a-single-batch}
 
@@ -149,17 +162,41 @@ Một phép kiểm tra đi kèm hữu ích là **kiểm tra với nhãn ngẫu n
 
 Xem [[Train, Validation and Test Sets]] về rò rỉ dữ liệu.
 
-**Kiểm tra cái gì phụ thuộc vào cái gì.** Các phép thử ở trên không nhìn thấy được việc thiếu causal mask: loss ở bước 0 vẫn là $$\ln C$$, và một batch vẫn được học thuộc dù có mask hay không. Vì vậy hãy kiểm tra thẳng sự phụ thuộc. Cho một batch chạy qua mô hình, cộng các logit tại một vị trí $$t$$ của một mẫu, gọi `backward`, rồi xem gradient theo embedding đầu vào. Với mô hình ngôn ngữ, gradient này phải bằng đúng 0 tại mọi vị trí sau $$t$$ và với mọi mẫu khác trong batch. Một giá trị khác 0 ở sau $$t$$ nghĩa là mask bị thiếu hoặc lệch một vị trí. Một giá trị khác 0 ở một mẫu khác nghĩa là một phép reshape hay transpose đã làm lẫn lộn chiều batch, hoặc [[Batch Normalization|batch normalization]] đang ở chế độ huấn luyện, vốn trộn các mẫu một cách có chủ ý. Bài hướng dẫn của Karpathy, trong phần [Tìm hiểu thêm](#learn-more), khuyên dùng phép kiểm tra này.
+**Kiểm tra cái gì phụ thuộc vào cái gì.** Các phép thử ở trên không nhìn thấy được việc thiếu causal mask: loss ở bước 0 vẫn là $$\ln C$$, và một batch vẫn được học thuộc dù có mask hay không. Vì vậy hãy hỏi thẳng xem một đầu ra phụ thuộc vào những đầu vào nào. Gradient trả lời câu hỏi này: nếu thay đổi một đầu vào không thể làm đầu ra thay đổi, thì gradient của đầu ra theo đầu vào đó bằng đúng 0.
+
+1. Cho một batch chạy qua mô hình.
+2. Chọn một mẫu và một vị trí $$t$$, rồi cộng các logit tại đó.
+3. Gọi `backward` trên tổng ấy, rồi xem gradient theo embedding đầu vào.
+
+Với mô hình ngôn ngữ, gradient phải bằng đúng 0 tại mọi vị trí sau $$t$$, và với mọi mẫu khác trong batch. Nếu không phải vậy:
+
+- **Khác 0 ở sau $$t$$**: mask bị thiếu hoặc lệch một vị trí.
+- **Khác 0 ở một mẫu khác**: một phép reshape hay transpose đã làm lẫn lộn chiều batch, hoặc [[Batch Normalization|batch normalization]] đang ở chế độ huấn luyện, vốn trộn các mẫu một cách có chủ ý.
+
+Bài hướng dẫn của Karpathy, trong phần [Tìm hiểu thêm](#learn-more), khuyên dùng phép kiểm tra này.
 
 ### Kiểm tra gradient bằng sai phân hữu hạn {#checking-a-gradient-by-finite-differences}
 
-Nếu bạn tự viết một lớp với backward pass riêng, hãy so sánh gradient giải tích với gradient tính bằng số. Với một hàm vô hướng $$f$$ và một $$h$$ nhỏ, **sai phân trung tâm** (central difference)
+Nếu bạn tự viết một lớp với backward pass riêng, gradient của nó có thể sai mà không có thông báo lỗi nào. Để kiểm tra, hãy ước lượng gradient theo cách thứ hai: xê dịch đầu vào một lượng $$h$$ nhỏ rồi xem đầu ra thay đổi bao nhiêu.
+
+Hãy thử với $$f(x) = x^3$$ tại $$x = 2$$, nơi đạo hàm đúng là 12. Có hai cách xê dịch:
+
+| | công thức | $$h = 0.1$$ | $$h = 0.01$$ |
+|---|---|---|---|
+| sai phân một phía | $$\big(f(x+h) - f(x)\big)/h$$ | 12.61 | 12.0601 |
+| **sai phân trung tâm** (central difference) | $$\big(f(x+h) - f(x-h)\big)/(2h)$$ | 12.01 | 12.0001 |
+
+Sai phân trung tâm gần đúng hơn, và cũng cải thiện nhanh hơn: khi $$h$$ nhỏ đi 10 lần, sai số của nó giảm 100 lần, còn sai số của sai phân một phía chỉ giảm khoảng 10 lần. Vì vậy hãy dùng sai phân trung tâm.
+
+Lý do nằm ở [[Taylor Series|chuỗi Taylor]]. Khai triển cả $$f(x + h)$$ lẫn $$f(x - h)$$ rồi trừ đi, các số hạng bậc chẵn triệt tiêu nhau:
 
 $$
 \frac{f(x + h) - f(x - h)}{2h} = f'(x) + \frac{h^2}{6} f'''(x) + O(h^4)
 $$
 
-có sai số bậc $$h^2$$, trong khi sai phân một phía $$\big(f(x+h) - f(x)\big)/h$$ có sai số bậc $$h$$. (Khai triển cả hai $$f(x \pm h)$$ bằng [[Taylor Series|chuỗi Taylor]]; các số hạng bậc chẵn triệt tiêu nhau trong sai phân trung tâm.) Với $$f = \tanh$$ tại $$x = 0.7$$ và $$h = 10^{-4}$$, sai phân trung tâm có sai số tương đối $$3 \times 10^{-10}$$, còn sai phân một phía là $$6 \times 10^{-5}$$. Hãy so sánh bằng **sai số tương đối** $$\lvert g_a - g_n \rvert / \max(\lvert g_a \rvert, \lvert g_n \rvert)$$, tính bằng float64: khoảng $$10^{-7}$$ hoặc nhỏ hơn là đúng; $$10^{-2}$$ nghĩa là backward pass bị sai. Hãy kiểm tra vài tọa độ ngẫu nhiên của mọi tensor tham số, chứ đừng chỉ kiểm tra một.
+Sai số có bậc $$h^2$$, trong khi sai phân một phía có sai số bậc $$h$$. Với $$f = \tanh$$ tại $$x = 0.7$$ và $$h = 10^{-4}$$, sai phân trung tâm có sai số tương đối $$3 \times 10^{-10}$$, còn sai phân một phía là $$6 \times 10^{-5}$$.
+
+Giờ hãy so sánh gradient từ backward pass của bạn, $$g_a$$, với gradient tính bằng số, $$g_n$$. Dùng **sai số tương đối** $$\lvert g_a - g_n \rvert / \max(\lvert g_a \rvert, \lvert g_n \rvert)$$, tính bằng float64. Khoảng $$10^{-7}$$ hoặc nhỏ hơn là đúng; $$10^{-2}$$ nghĩa là backward pass bị sai. Hãy kiểm tra vài tọa độ ngẫu nhiên của mọi tensor tham số, chứ đừng chỉ kiểm tra một.
 
 ## Các tín hiệu cần theo dõi trong lúc chạy {#signals-to-watch-during-a-run}
 
@@ -175,13 +212,21 @@ $$
 
 Hướng không đổi, chỉ độ dài bị giới hạn ở $$c$$ (1.0 là lựa chọn phổ biến cho Transformer). Clipping giống như dây an toàn cho những batch xấu hiếm gặp; nếu nó kích hoạt ở phần lớn các bước, learning rate đang quá cao và clipping đang che giấu điều đó.
 
-**Tỷ lệ cập nhật trên tham số.** Với mỗi tensor trọng số, $$\lVert \Delta\theta \rVert / \lVert \theta \rVert$$ ở mỗi bước cho biết nó thay đổi nhanh đến đâu. Ghi chú của CS231n gợi ý tỷ lệ khoảng $$10^{-3}$$ như một quy tắc kinh nghiệm thô: nhỏ hơn nhiều thì lớp đó gần như không học, lớn hơn nhiều thì nó bị ghi đè sau mỗi vài trăm bước. Với [[Momentum and Adam|Adam]], tỷ lệ này dễ dự đoán. Bước của Adam cho tọa độ $$i$$ là $$\eta\, \hat m_i / (\sqrt{\hat v_i} + \epsilon)$$, và khi gradient nhất quán thì $$\hat m_i / \sqrt{\hat v_i} \approx \pm 1$$, nên mỗi tọa độ dịch chuyển khoảng $$\eta$$. Với một tensor có $$n$$ phần tử,
+**Tỷ lệ cập nhật trên tham số.** Một bước 0.001 là nhỏ với một trọng số bằng 1 và rất lớn với một trọng số bằng 0.001. Vì vậy hãy so độ lớn của bước với độ lớn của trọng số: với mỗi tensor trọng số, ghi lại $$\lVert \Delta\theta \rVert / \lVert \theta \rVert$$ ở mỗi bước. Ghi chú của CS231n gợi ý tỷ lệ khoảng $$10^{-3}$$ như một quy tắc kinh nghiệm thô. Nhỏ hơn nhiều thì lớp đó gần như không học; lớn hơn nhiều thì nó bị ghi đè sau mỗi vài trăm bước.
+
+Với [[Momentum and Adam|Adam]], tỷ lệ này dễ dự đoán:
+
+1. Bước của Adam cho tọa độ $$i$$ là $$\eta\, \hat m_i / (\sqrt{\hat v_i} + \epsilon)$$. Khi gradient nhất quán thì $$\hat m_i / \sqrt{\hat v_i} \approx \pm 1$$, nên mỗi tọa độ dịch chuyển khoảng $$\eta$$.
+2. Một tensor có $$n$$ phần tử, mỗi phần tử dịch chuyển $$\eta$$, có bước cập nhật dài $$\eta \sqrt{n}$$.
+3. Gọi $$\operatorname{rms}(\theta)$$ là căn bậc hai của trung bình bình phương các phần tử, tức độ lớn điển hình của chúng. Khi đó bản thân tensor có độ dài $$\sqrt{n}\, \operatorname{rms}(\theta)$$.
+
+Chia hai độ dài cho nhau, $$\sqrt{n}$$ triệt tiêu:
 
 $$
-\frac{\lVert \Delta\theta \rVert}{\lVert \theta \rVert} \approx \frac{\eta \sqrt{n}}{\sqrt{n}\, \operatorname{rms}(\theta)} = \frac{\eta}{\operatorname{rms}(\theta)},
+\frac{\lVert \Delta\theta \rVert}{\lVert \theta \rVert} \approx \frac{\eta \sqrt{n}}{\sqrt{n}\, \operatorname{rms}(\theta)} = \frac{\eta}{\operatorname{rms}(\theta)} .
 $$
 
-trong đó $$\operatorname{rms}(\theta)$$ là căn bậc hai của trung bình bình phương các phần tử. Với $$\eta = 3 \times 10^{-4}$$ và trọng số có RMS 0.02, tỷ lệ này là 0.015 mỗi bước, và đây là một cận trên: gradient nhiễu khiến $$\lvert \hat m_i \rvert / \sqrt{\hat v_i}$$ nhỏ hơn 1 khá nhiều. Tỷ lệ này hữu ích nhất khi xem *theo từng lớp*: một lớp có tỷ lệ gấp 100 lần các lớp khác (thường là lớp embedding hoặc lớp đầu ra) chính là nơi sự mất ổn định bắt đầu.
+Với $$\eta = 3 \times 10^{-4}$$ và trọng số có RMS 0.02, tỷ lệ này là 0.015 mỗi bước. Đây là một cận trên: gradient nhiễu khiến $$\lvert \hat m_i \rvert / \sqrt{\hat v_i}$$ nhỏ hơn 1 khá nhiều. Tỷ lệ này hữu ích nhất khi xem *theo từng lớp*: một lớp có tỷ lệ gấp 100 lần các lớp khác (thường là lớp embedding hoặc lớp đầu ra) chính là nơi sự mất ổn định bắt đầu.
 
 **Thống kê activation.** Trung bình và độ lệch chuẩn của đầu ra mỗi lớp, tỷ lệ ReLU bằng 0 trên cả batch ("chết"), tỷ lệ đơn vị tanh hoặc sigmoid bão hòa gần ±1, logit lớn nhất. [[Initialization and Normalization]] giải thích giá trị thế nào là khỏe mạnh: độ lệch chuẩn cỡ 1, không tăng hay giảm theo độ sâu. Trong Transformer, hãy theo dõi logit attention $$q^\top k / \sqrt{d}$$ và logit đầu ra: một xu hướng tăng đều đặn là dấu hiệu quen thuộc báo trước sự phân kỳ.
 
@@ -242,7 +287,11 @@ Các nguyên nhân thường gặp:
 
 ### Vì sao Adam có thể bước một bước rất lớn {#why-adam-can-take-a-huge-step}
 
-Adam chia cho $$\sqrt{v}$$, một trung bình trượt của bình phương gradient với hệ số suy giảm $$\beta_2$$. Giả sử một tọa độ có gradient nhỏ trong thời gian dài rồi đột nhiên nhận một gradient lớn gấp $$k$$ lần, $$k = 100$$, chẳng hạn do một token hiếm hay một đặc trưng hiếm. Bắt đầu từ trạng thái ổn định với gradient $$g_0$$, tức $$m = g_0$$ và $$v = g_0^2$$, rồi áp dụng một bước cập nhật với gradient $$100\, g_0$$ ($$\beta_1 = 0.9$$):
+[[Momentum and Adam|Adam]] dịch chuyển mỗi tọa độ một lượng $$\eta\, m / \sqrt{v}$$. Ở đây $$m$$ là trung bình trượt của các gradient và $$v$$ là trung bình trượt của bình phương chúng. Chia cho $$\sqrt{v}$$, tức độ lớn điển hình của gradient gần đây, thường giữ cho mọi bước ở gần $$\eta$$.
+
+Vấn đề nằm ở chữ "gần đây". Với hệ số suy giảm mặc định $$\beta_2 = 0.999$$, mỗi bước $$v$$ chỉ tiến được 0.1% quãng đường tới giá trị mới. Nếu gradient đột nhiên lớn hơn nhiều, $$m$$ phản ứng trước còn $$v$$ vẫn nhỏ, nên bước nhảy quá lớn.
+
+**Tính tay.** Một tọa độ có gradient $$g_0$$ trong thời gian dài, nên $$m = g_0$$, $$v = g_0^2$$ và bước nhảy là $$\eta$$. Rồi một token hiếm hay một đặc trưng hiếm cho một gradient $$100\, g_0$$. Với $$\beta_1 = 0.9$$, một lần cập nhật cho
 
 $$
 m = 0.9\, g_0 + 0.1 \cdot 100\, g_0 = 10.9\, g_0,
@@ -252,9 +301,16 @@ $$
 v = \beta_2\, g_0^2 + (1 - \beta_2)\, 10^4 g_0^2 .
 $$
 
-Với $$\beta_2 = 0.999$$: $$v = (0.999 + 10)\, g_0^2 = 11.0\, g_0^2$$, và bước nhảy là $$\eta\, m / \sqrt{v} = \eta \cdot 10.9 / 3.32 = 3.3\,\eta$$, lớn hơn ba lần cỡ bước bình thường $$\eta$$. Với $$\beta_2 = 0.95$$: $$v = (0.95 + 500)\, g_0^2 = 501\, g_0^2$$, và bước nhảy là $$\eta \cdot 10.9 / 22.4 = 0.49\,\eta$$. Bộ nhớ ngắn hơn cho phép $$v$$ bắt kịp thang gradient mới ngay lập tức.
+Độ lớn của bước nhảy phụ thuộc vào $$\beta_2$$:
 
-Trong trường hợp cực đoan, một tọa độ có gradient bằng 0 suốt hàng nghìn bước ($$m \approx 0$$, $$v \approx 0$$), thì gradient khác 0 đầu tiên sẽ cho một bước $$\eta (1 - \beta_1) / \sqrt{1 - \beta_2}$$, tức $$3.2\,\eta$$ với $$\beta_2 = 0.999$$ và $$0.45\,\eta$$ với $$\beta_2 = 0.95$$. Đây là một lý do khiến các mô hình ngôn ngữ lớn thường được huấn luyện với $$\beta_2 = 0.95$$ thay vì giá trị mặc định 0.999.
+| $$\beta_2$$ | $$v$$ | $$\sqrt{v}$$ | bước nhảy $$\eta\, m / \sqrt{v}$$ |
+|---|---|---|---|
+| 0.999 | $$(0.999 + 10)\, g_0^2 = 11.0\, g_0^2$$ | $$3.32\, g_0$$ | $$\eta \cdot 10.9 / 3.32 = 3.3\,\eta$$ |
+| 0.95 | $$(0.95 + 500)\, g_0^2 = 501\, g_0^2$$ | $$22.4\, g_0$$ | $$\eta \cdot 10.9 / 22.4 = 0.49\,\eta$$ |
+
+Với bộ nhớ dài, bước nhảy lớn hơn ba lần cỡ bình thường. Với bộ nhớ ngắn hơn, $$v$$ bắt kịp thang gradient mới ngay lập tức.
+
+**Trường hợp cực đoan.** Giả sử gradient bằng 0 suốt hàng nghìn bước, nên $$m \approx 0$$ và $$v \approx 0$$. Khi đó gradient khác 0 đầu tiên cho một bước $$\eta (1 - \beta_1) / \sqrt{1 - \beta_2}$$, dù gradient ấy lớn hay nhỏ. Bước này là $$3.2\,\eta$$ với $$\beta_2 = 0.999$$ và $$0.45\,\eta$$ với $$\beta_2 = 0.95$$. Đây là một lý do khiến các mô hình ngôn ngữ lớn thường được huấn luyện với $$\beta_2 = 0.95$$ thay vì giá trị mặc định 0.999.
 
 ### Xử lý đỉnh nhọn như thế nào {#what-to-do-about-spikes}
 

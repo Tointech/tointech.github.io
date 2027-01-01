@@ -24,7 +24,16 @@ The main risk is **catastrophic forgetting**: fine-tuning on a narrow dataset, e
 The same step adapts models to new inputs: [[Vision-Language Models]] like LLaVA fine-tune the LLM (fully or with LoRA) on image–instruction data after training a projector.
 
 ## The memory bill of full fine-tuning
-Every weight gets a gradient and [[Adam]] state. With [[Mixed Precision]] the usual budget is about 16 bytes per parameter (bf16 weights and gradients, plus fp32 master weights and two fp32 Adam moments), so a 6.7B model needs about 108 GB before counting activations, and every task produces a new 13 GB checkpoint.
+To train a weight you must store more than the weight: also its gradient and the state of [[Adam]]. [[Mixed Precision]] keeps some of these numbers in 2 bytes (bf16) and the ones that need more accuracy in 4 bytes (fp32). The usual budget is about 16 bytes per parameter:
+
+| Stored for each parameter | Format | Bytes |
+|---|---|---|
+| weight used in the forward and backward pass | bf16 | 2 |
+| gradient | bf16 | 2 |
+| accurate master copy of the weight, which the optimizer updates | fp32 | 4 |
+| the two moments of Adam | fp32 | 8 |
+
+So a 6.7B model needs about 108 GB before counting activations, and every task produces a new 13 GB checkpoint.
 
 ## LoRA
 Pretraining already taught the model grammar, facts and reasoning patterns. Fine-tuning only needs to *steer* that knowledge: answer in a dialogue format, prefer a style, specialize to a domain. The hypothesis behind LoRA is that such a steering change is simple, so the weight update $$\Delta W$$ has low **[[Rank]]**: it moves the layer's outputs along only a few directions. A rank-8 matrix of size 4096 × 4096 is fully described by two thin matrices with 8 columns, so we can learn those directly and never touch the big one.
@@ -72,23 +81,42 @@ $$
 Eight parameters define all 16 entries; every row is a multiple of $$A$$, so the rank is 1. For $$x = (1, 2, 0, 1)$$: $$Ax = 0.5 + 0 + 0 + 1 = 1.5$$, then $$B(Ax) = (1.5, 0, 3, -1.5)$$, the same as $$(BA)x$$ but computed with 8 multiplications instead of 16.
 
 ## Why B starts at zero
-Write $$s = \alpha / r$$ and $$g = \partial \mathcal{L} / \partial h$$ for the gradient arriving at the layer output. From $$h = W_0 x + s B (A x)$$, by the [[Chain Rule]]:
+The starting values of $$A$$ and $$B$$ must do two things. Training should begin exactly at the pretrained model, so $$BA$$ must be 0. And training must be able to leave that point, so at least one of the two matrices must receive a non-zero gradient. There are three choices:
+
+- **Both random:** $$\Delta W \ne 0$$ at step 0, so fine-tuning starts from a randomly perturbed model instead of the pretrained one.
+- **Both zero:** $$\Delta W = 0$$, but both gradients are zero forever. Training never starts.
+- **One zero, one random** (LoRA's choice): starts exactly at $$W_0$$ and still has a non-zero gradient.
+
+The gradients explain the last two. Write $$s = \alpha / r$$ and $$g = \partial \mathcal{L} / \partial h$$ for the gradient arriving at the layer output. From $$h = W_0 x + s B (A x)$$, by the [[Chain Rule]]:
 
 $$
 \frac{\partial \mathcal{L}}{\partial B} = s\, g\, (A x)^\top, \qquad \frac{\partial \mathcal{L}}{\partial A} = s\, B^\top g\, x^\top .
 $$
 
-At initialization $$B = 0$$, so the gradient for $$A$$ is zero, but the gradient for $$B$$ is not, because $$Ax$$ is a random projection of the input. After the first step $$B \ne 0$$ and both factors train. Compare the alternatives:
-
-- **Both zero:** both gradients are zero forever. Training never starts.
-- **Both random:** $$\Delta W \ne 0$$ at step 0, so fine-tuning starts from a randomly perturbed model instead of the pretrained one.
-- **One zero, one random** (LoRA's choice): starts exactly at $$W_0$$ and still has a non-zero gradient.
+The gradient for $$B$$ contains $$A$$, and the gradient for $$A$$ contains $$B$$. If both are zero, both gradients are zero. With $$B = 0$$ and $$A$$ random, the gradient for $$A$$ is zero, but the gradient for $$B$$ is not, because $$Ax$$ is a random projection of the input. After the first step $$B \ne 0$$, and both matrices train.
 
 ## The α/r scale
-$$BA = \sum_{i=1}^{r} b_i a_i^\top$$ is a sum of $$r$$ rank-one matrices ($$b_i$$ is column $$i$$ of $$B$$, $$a_i^\top$$ is row $$i$$ of $$A$$). With Adam, every parameter moves by roughly the learning rate per step, whatever the scale of its gradient. So if you double $$r$$ and the new directions push the same way, $$BA$$ grows about twice as fast. Dividing by $$r$$ cancels that: the effective step size of $$\Delta W$$ stays roughly the same when you change $$r$$, and you do not have to retune the learning rate. $$\alpha$$ is then just a constant; the LoRA authors set it to the first $$r$$ they tried and did not tune it, and many recipes use $$\alpha = r$$ or $$\alpha = 2r$$. (Later work argued that $$\alpha / \sqrt{r}$$ is the better scale when $$r$$ is large, because $$\alpha / r$$ makes high-rank adapters learn too slowly.)
+Suppose you find a good learning rate with $$r = 8$$ and then move to $$r = 16$$. Without a correction, the same learning rate would now be too large. The reason is that the update is a sum with one term per rank,
+
+$$
+BA = \sum_{i=1}^{r} b_i a_i^\top ,
+$$
+
+where $$b_i$$ is column $$i$$ of $$B$$ and $$a_i^\top$$ is row $$i$$ of $$A$$. With [[Adam]], every parameter moves by roughly the learning rate per step, whatever the scale of its gradient, so each term grows as fast as before. But there are now twice as many terms. If the new ones push the same way, $$BA$$ grows about twice as fast.
+
+Dividing by $$r$$ cancels that: the effective step size of $$\Delta W$$ stays roughly the same when you change $$r$$, and you do not have to retune the learning rate.
+
+$$\alpha$$ is then just a constant; the LoRA authors set it to the first $$r$$ they tried and did not tune it, and many recipes use $$\alpha = r$$ or $$\alpha = 2r$$. (Later work argued that $$\alpha / \sqrt{r}$$ is the better scale when $$r$$ is large, because $$\alpha / r$$ makes high-rank adapters learn too slowly.)
 
 ## Why a low-rank update is enough
-Any update can be written with the [[Singular Value Decomposition|SVD]] as $$\Delta W = \sum_i \sigma_i u_i v_i^\top$$ with $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$. The best rank-$$r$$ approximation keeps the first $$r$$ terms, and its squared (Frobenius) error is $$\sum_{i > r} \sigma_i^2$$. So LoRA loses little exactly when the singular values of the *ideal* update fall off quickly: when fine-tuning changes the layer along a few dominant directions.
+The [[Singular Value Decomposition|SVD]] writes any update as a sum of simple changes, $$\Delta W = \sum_i \sigma_i u_i v_i^\top$$. Each term changes the layer along one direction, and the singular value $$\sigma_i$$ says how strongly. They are sorted from strongest to weakest: $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$.
+
+The best rank-$$r$$ approximation keeps the first $$r$$ terms. What it loses, measured as the squared (Frobenius) error, is the sum of the squares of the rest, $$\sum_{i > r} \sigma_i^2$$. Two examples with four directions, both cut to rank 2:
+
+- Strengths 6, 3, 0.2 and 0.1: the error is $$0.2^2 + 0.1^2 = 0.05$$ out of a total of 45.05, about 0.1%.
+- Strengths 3, 3, 3 and 3: the error is $$3^2 + 3^2 = 18$$ out of 36, which is half.
+
+So LoRA loses little exactly when the singular values of the *ideal* update fall off quickly: when fine-tuning changes the layer along a few dominant directions.
 
 Three observations suggest they do:
 

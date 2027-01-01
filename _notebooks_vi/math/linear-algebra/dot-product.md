@@ -165,7 +165,20 @@ Viết $$\lVert \mathbf{x} \rVert$$ không kèm chỉ số nghĩa là L2. Với 
 
 ### Vì sao L1 cho trọng số thưa {#why-l1-gives-sparse-weights}
 
-[[Regularization]] cộng thêm vào loss một hình phạt L2 ($$\lVert \mathbf{w} \rVert_2^2$$, weight decay) hoặc L1 ($$\lVert \mathbf{w} \rVert_1$$, tạo tính thưa). Hình phạt kéo mọi trọng số về 0, và hai chuẩn này kéo theo những cách khác nhau. Hình phạt L2 $$\lambda \lVert \mathbf{w} \rVert_2^2$$ có đạo hàm $$2\lambda w_i$$ theo tọa độ $$i$$: lực kéo yếu dần khi $$w_i$$ nhỏ đi, nên trọng số co lại nhưng hầu như không bao giờ chạm đúng 0. Hình phạt L1 $$\lambda \lVert \mathbf{w} \rVert_1$$ có đạo hàm $$\lambda \cdot \mathrm{sign}(w_i)$$: một lực kéo không đổi dù $$w_i$$ nhỏ đến đâu, nên một trọng số có gradient của loss yếu hơn $$\lambda$$ sẽ bị kéo hẳn về 0 và nằm yên ở đó. Nhìn theo hình: các đường mức của loss thường chạm vào hình thoi L1 lần đầu tại một góc nhọn, nơi một số tọa độ bằng đúng 0; còn quả cầu L2 tròn trịa không có góc nào để "bắt" chúng. Hình 2a–b cho thấy sự khác biệt này trên một bài toán hồi quy thật.
+Khi huấn luyện mô hình, người ta thường cộng vào loss một hình phạt lên độ lớn của các trọng số, để trọng số không quá lớn ([[Regularization]]). Hình phạt có thể dùng chuẩn L2, $$\lambda \lVert \mathbf{w} \rVert_2^2$$ (weight decay), hoặc chuẩn L1, $$\lambda \lVert \mathbf{w} \rVert_1$$. Ở đây $$\lambda$$ quyết định hình phạt mạnh đến đâu. Cả hai đều kéo mọi trọng số về 0, nhưng chỉ L1 làm cho nhiều trọng số bằng đúng 0. Các trọng số như vậy gọi là **thưa** (sparse).
+
+Khác biệt nằm ở lực kéo của mỗi hình phạt khi trọng số đã nhỏ. Lực kéo là độ lớn của đạo hàm: $$2\lambda \lvert w_i \rvert$$ với L2 và $$\lambda$$ với L1. Với $$\lambda = 0.1$$:
+
+| trọng số | lực kéo L2 | lực kéo L1 |
+|---|---|---|
+| 1 | 0.2 | 0.1 |
+| 0.1 | 0.02 | 0.1 |
+| 0.01 | 0.002 | 0.1 |
+
+- **L2:** lực kéo yếu dần cùng với trọng số. Trọng số co lại nhưng hầu như không bao giờ chạm đúng 0.
+- **L1:** lực kéo giữ nguyên dù trọng số nhỏ đến đâu. Nếu loss đẩy ngược lại yếu hơn $$\lambda$$, trọng số bị kéo hẳn về 0 và nằm yên ở đó.
+
+Hình 1 cho thấy cùng điều đó bằng hình ảnh. Hãy tưởng tượng các đường mà trên đó loss không đổi, lan rộng dần từ bộ trọng số tốt nhất cho đến khi chạm vào hình thoi L1. Chúng thường chạm lần đầu tại một góc nhọn, và tại góc đó một số tọa độ bằng đúng 0. Quả cầu L2 tròn thì không có góc nào. Hình 2a–b cho thấy sự khác biệt này trên một bài toán hồi quy thật.
 
 ## Khoảng cách và độ tương đồng từ tích vô hướng {#distance-and-similarity-from-dot-products}
 
@@ -177,11 +190,42 @@ Bản thân tích vô hướng chưa phải là độ tương đồng: một vec
 
 ## Vì sao attention chia cho √d {#why-attention-divides-by-d}
 
-**4 hay 1,024 phần tử.** Lấy hai vector ngẫu nhiên, mỗi vector 4 phần tử, rồi hai vector khác, mỗi vector 1,024 phần tử. Các phần tử có độ lớn như nhau. Tích vô hướng của cặp nào thường lớn hơn, và lớn hơn bao nhiêu?
+[[Attention]] so sánh một vector query $$\mathbf{q}$$ với nhiều vector key $$\mathbf{k}$$. Mỗi lần so sánh là một tích vô hướng, gọi là điểm số. Sau đó, một hàm tên là [[Softmax|softmax]] biến các điểm số thành những trọng số có tổng bằng 1, và điểm số càng cao thì trọng số càng lớn.
 
-Cặp dài hơn, nhưng chỉ lớn hơn 16 lần, không phải 256 lần. Các số hạng dương và âm triệt tiêu nhau một phần, nên độ lớn điển hình tăng theo $$\sqrt{d}$$: khoảng 2 với 4 phần tử và 32 với 1,024 phần tử. Attention chia cho $$\sqrt{d}$$ để khử đúng mức tăng này.
+**Vấn đề: điểm số lớn.** Softmax phản ứng mạnh với khoảng cách giữa các điểm số. Dưới đây là ba key, lúc đầu có điểm số nhỏ, sau đó vẫn các điểm số ấy nhưng nhân với 8:
 
-[[Attention]] chấm điểm mọi query với mọi key bằng tích vô hướng $$\mathbf{q} \cdot \mathbf{k} / \sqrt{d}$$. Tích vô hướng tăng theo số chiều. Nếu $$\mathbf{q}$$ và $$\mathbf{k}$$ có $$d$$ thành phần độc lập với kỳ vọng 0 và phương sai 1, thì $$\mathbf{q} \cdot \mathbf{k} = \sum_i q_i k_i$$ có phương sai $$d$$, tức là độ lớn điển hình cỡ $$\sqrt{d}$$. Lý do: mỗi tích $$q_i k_i$$ có kỳ vọng 0 và phương sai $$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1 \cdot 1 = 1$$, và phương sai của $$d$$ số hạng độc lập cộng lại thành $$d$$. Chia cho $$\sqrt{d}$$ đưa các điểm số về lại phương sai 1. (Nói cách khác: hai vector *đơn vị* ngẫu nhiên trong không gian nhiều chiều gần như trực giao, với cosin cỡ $$1/\sqrt{d}$$.)
+| Điểm số | Trọng số sau softmax |
+| --- | --- |
+| 1, 0, −1 | 0.67, 0.24, 0.09 |
+| 8, 0, −8 | 0.9997, 0.0003, 0.0000001 |
+
+Ở hàng đầu, cả ba key đều có ảnh hưởng. Ở hàng thứ hai, một key chiếm gần hết. Khi đó mô hình bỏ qua các key còn lại, và cũng học rất chậm, vì thay đổi nhỏ ở điểm số hầu như không làm trọng số thay đổi.
+
+**Vì sao vector dài cho điểm số lớn.** Giả sử mỗi phần tử của $$\mathbf{q}$$ và $$\mathbf{k}$$ là $$+1$$ hoặc $$-1$$, chọn bằng cách tung đồng xu. Khi đó mỗi tích $$q_i k_i$$ cũng là $$+1$$ hoặc $$-1$$, và tích vô hướng cộng $$d$$ số như vậy lại.
+
+Việc này giống như đi $$d$$ bước, mỗi bước ngẫu nhiên sang trái hoặc sang phải. Một số bước triệt tiêu nhau, nên bạn không đi xa tới $$d$$ bước. Nhưng chúng hiếm khi triệt tiêu hết, nên bạn vẫn lệch khỏi điểm xuất phát. Khoảng cách điển hình là $$\sqrt{d}$$:
+
+| Số phần tử $$d$$ | Điểm số lớn nhất có thể | Độ lớn điển hình của điểm số, $$\sqrt{d}$$ |
+| --- | --- | --- |
+| 4 | 4 | 2 |
+| 64 | 64 | 8 |
+| 1,024 | 1,024 | 32 |
+
+Vậy vector dài hơn cho điểm số lớn hơn, ngay cả khi các vector là ngẫu nhiên và không có gì giống nhau.
+
+**Cách khắc phục.** Chia mỗi điểm số cho độ lớn điển hình của nó:
+
+$$
+\text{score} = \frac{\mathbf{q} \cdot \mathbf{k}}{\sqrt{d}} .
+$$
+
+Giờ độ lớn điển hình là 1, dù $$d$$ là 4 hay 1,024, và softmax không còn dồn gần hết trọng số vào một key chỉ vì các vector dài.
+
+**$$\sqrt{d}$$ từ đâu ra.** Phần này dùng phương sai, được giải thích trong [[Expectation and Variance]]. Giả sử các phần tử độc lập, có trung bình 0 và phương sai 1.
+
+1. Mỗi tích $$q_i k_i$$ có trung bình 0 và phương sai $$1 \cdot 1 = 1$$.
+2. Tích vô hướng cộng $$d$$ tích độc lập, và phương sai của chúng cộng lại, nên phương sai của nó là $$d$$.
+3. Độ lớn điển hình là độ lệch chuẩn, tức căn bậc hai của phương sai: $$\sqrt{d}$$.
 
 Hình 2c kiểm tra điều này bằng mô phỏng. Hình 2a–b là đường đi của các trọng số dưới hai loại hình phạt ở mục [Vì sao L1 cho trọng số thưa](#why-l1-gives-sparse-weights).
 
@@ -224,7 +268,7 @@ Lực kéo của hình phạt L2 lên một trọng số, $$2\lambda w_i$$, yế
 <details class="nb-check" markdown="1">
 <summary markdown="span">Các head attention dùng $$d = 64$$, với các thành phần của query và key có trung bình 0 và phương sai 1. Điểm thô $$\mathbf{q} \cdot \mathbf{k}$$ lớn cỡ nào, và nếu không chia cho $$\sqrt{d}$$ thì chuyện gì xảy ra?</summary>
 
-Điểm số có phương sai $$d = 64$$, tức độ lớn điển hình là $$\sqrt{64} = 8$$. Khi các điểm trải ra hàng chục đơn vị, softmax gần như thành one-hot, nên attention dính chặt vào một key và gradient của nó trở nên rất nhỏ. Chia cho $$\sqrt{d} = 8$$ đưa phương sai về lại 1.
+Điểm số có phương sai $$d = 64$$, tức độ lớn điển hình là $$\sqrt{64} = 8$$. Với điểm số lớn như vậy, softmax dồn gần hết trọng số vào một key và gradient của nó trở nên rất nhỏ, nên mô hình học chậm. Chia cho $$\sqrt{d} = 8$$ đưa phương sai về lại 1.
 
 </details>
 

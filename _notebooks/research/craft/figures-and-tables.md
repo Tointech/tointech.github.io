@@ -208,19 +208,30 @@ The standard error always gives the shortest bar, which is why it is popular and
 
 ### Do not judge by overlap
 
-It is tempting to say "the bars overlap, so there is no difference". That is wrong. For two independent means with equal standard error $$s$$, the difference has standard error $$\sqrt 2\, s$$. If two 95% intervals just touch, the means are $$2 \times 1.96\, s = 3.92\, s$$ apart, which is $$3.92 / \sqrt 2 = 2.77$$ standard errors of the difference: $$p \approx 0.006$$ with many runs, far below 0.05. So intervals can overlap a little and the difference can still be clear.
+It is tempting to say "the bars overlap, so there is no difference". That is wrong. Take two independent means from many runs, each with a standard error of 0.2, whose 95% intervals just touch:
+
+1. Each interval reaches $$1.96 \times 0.2 = 0.392$$ to either side of its mean. The intervals touch, so the means are $$2 \times 0.392 = 0.784$$ apart.
+2. The difference of the two means has its own standard error. Variances of independent values add, so it is $$\sqrt{0.2^2 + 0.2^2} = \sqrt 2 \times 0.2 = 0.283$$. This is less than the $$0.2 + 0.2 = 0.4$$ that comparing the two bars by eye assumes.
+3. The gap is therefore $$0.784 / 0.283 = 2.77$$ standard errors of the difference, which gives $$p \approx 0.006$$, far below 0.05.
+
+The result is the same for any standard error, as long as both means have the same one. So intervals can overlap a little and the difference can still be clear.
 
 The better fix is to plot the difference itself. In Figure 2 the intervals of A and "ours" overlap. But both methods used the same five seeds, and the differences are 0.9, 1.3, 0.4, 0.5 and 0.9, with mean 0.8 and 95% interval 0.35 to 1.25. That excludes zero. [[Experiments and Statistics]] explains why pairing helps, and what to do with many tasks or few runs.
 
 ## Smoothing learning curves
 
-Raw training curves are noisy, so tools draw an **exponential moving average** (EMA). TensorBoard, for example, keeps a running value
+Raw training curves are noisy, so tools draw an **exponential moving average** (EMA). At each step, the smoothed value $$s_t$$ is a mix of the previous smoothed value $$s_{t-1}$$ and the new raw value $$y_t$$. The number $$\beta$$, between 0 and 1, says how much of the old value to keep:
 
 $$
 s_t = \beta\, s_{t-1} + (1 - \beta)\, y_t
 $$
 
-and divides it by $$1 - \beta^t$$ to correct the start. The slider sets $$\beta$$. Two facts tell you what it costs. If the noise is independent from step to step, its standard deviation is multiplied by $$\sqrt{(1-\beta)/(1+\beta)}$$. And the smoothed curve runs behind a steady trend by $$\beta / (1 - \beta)$$ steps:
+For example, let $$\beta = 0.9$$ and let the smoothed loss be 2.0. If the next raw loss jumps to 3.0, the smoothed loss moves only to $$0.9 \times 2.0 + 0.1 \times 3.0 = 2.1$$. In TensorBoard, the smoothing slider sets $$\beta$$. TensorBoard starts from $$s_0 = 0$$, which makes the first values too small, and divides by $$1 - \beta^t$$ to correct this.
+
+A larger $$\beta$$ gives a calmer curve, and it has a price. Two facts describe both sides:
+
+- If the noise is independent from step to step, its standard deviation is multiplied by $$\sqrt{(1-\beta)/(1+\beta)}$$.
+- The smoothed curve runs behind a steady trend by $$\beta / (1 - \beta)$$ steps.
 
 | $$\beta$$ | noise left | delay |
 |---|---|---|

@@ -123,15 +123,18 @@ For example, $$x = (1, 2)$$ and $$y = (4, 6)$$ have differences $$3$$ and $$4$$,
 
 ## Links to the dot product and cosine
 
-Two identities are useful here. The first expands the square:
+Expanding the square writes a distance in terms of lengths and one dot product:
 
 $$
 \lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
 $$
 
-which lets libraries compute all pairwise distances with one matrix multiplication; and, for unit vectors, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, which ties it to [[Cosine Similarity]].
+Check it on the example above: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, so $$5 + 52 - 32 = 25 = 5^2$$.
 
-Check the first one on the example above: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, so $$5 + 52 - 32 = 25 = 5^2$$.
+This is useful in two ways.
+
+- **Speed.** To find the distances between all pairs of points, a library needs all the dot products $$x^\top y$$. With the points stored as rows of $$X$$, one matrix product $$XX^\top$$ contains all of them.
+- **Link to cosine.** For unit vectors both squared lengths are 1 and the dot product is the cosine, so $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$. A larger cosine means a smaller distance, so both give the same nearest neighbours ([[Cosine Similarity]]).
 
 ## Squared or not squared
 
@@ -152,7 +155,14 @@ Nothing about the people changed, only the units. Standardizing removes this arb
 
 ## Distances in high dimensions
 
-For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
+For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right).
+
+The reason is that a squared distance is a sum with one term per coordinate. With few coordinates, a pair of points can be lucky in all of them and land very close. With many coordinates, large and small terms balance out, and every pair gets nearly the same total. For two uniform random points in the unit cube, the squared distance is about
+
+- $$0.33 \pm 0.28$$ in 2 dimensions: the spread is 84% of the average;
+- $$167 \pm 6$$ in 1000 dimensions: the spread is only 4% of the average.
+
+(The number after ± is the standard deviation.) When all distances are nearly equal, being "nearest" says little, so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
 
 Real data are usually less extreme, because their coordinates depend on each other. For the 1797 digit images of [[Vectors]], 64 pixels each, the relative gap, defined as in Figure 1, is about 3.1 (each image in turn as the query, median); for 1797 uniform random points in 64 dimensions it is about 0.6. And for 98.8% of the images the nearest other image is the same digit. What counts is how many directions the data really vary in, not how many coordinates they have.
 

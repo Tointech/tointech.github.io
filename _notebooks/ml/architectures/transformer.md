@@ -87,9 +87,11 @@ The final vector is the embedding plus the sum of every sublayer's contribution.
 - **A fixed width.** All layers share the same $$d$$-dimensional stream. The model width $$d$$ is the bottleneck through which every layer communicates.
 
 ## Pre-norm, post-norm and RMSNorm
-Where the LayerNorm sits decides whether the identity path is really clean.
+The previous section relied on a clean identity path: each sublayer adds to the stream, and the gradient flows back along it unchanged. Where the LayerNorm sits decides whether that path is really clean.
 
-**Post-norm** (the original, Figure 1) puts LN *on* the residual path: $$x \leftarrow \mathrm{LN}(x + f(x))$$. The stream is renormalized after every sublayer, so the gradient travelling down the residual path passes through $$2N$$ LayerNorm Jacobians. In practice post-norm stacks are fragile: at initialization the gradients near the output are large, and deep models often diverge unless the learning rate is warmed up slowly.
+**Post-norm** (the original, Figure 1) puts LN *on* the residual path: $$x \leftarrow \mathrm{LN}(x + f(x))$$. The whole stream, and not only the update $$f(x)$$, goes through a LayerNorm after every sublayer. A stack of $$N$$ blocks has $$2N$$ sublayers, so the gradient travelling down the residual path is multiplied by the Jacobians of $$2N$$ LayerNorms on its way to the first layer. It no longer arrives unchanged.
+
+In practice post-norm stacks are fragile. At initialization the gradients near the output are large, and deep models often diverge unless the learning rate is warmed up slowly, that is, raised from near 0 over the first steps.
 
 **Pre-norm** (GPT-2 and most LLMs since) normalizes only the *copy* that a sublayer reads, and adds the result to an un-normalized stream:
 
@@ -97,7 +99,10 @@ $$
 X \leftarrow X + \mathrm{MHA}(\mathrm{LN}(X)), \qquad X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X)) .
 $$
 
-Now the stream is exactly the sum of the previous section, and the identity path runs through all the blocks without meeting a normalization; deep pre-norm stacks train stably. Two side effects: the stream's norm grows with depth (it is a sum of updates), so each later update is relatively smaller, and a **final LayerNorm** is needed before the output layer.
+Now the stream is exactly the sum of the previous section, and the identity path runs through all the blocks without meeting a normalization. Deep pre-norm stacks train stably. There are two side effects:
+
+- The stream is a sum of updates, so its norm grows with depth, and each later update is relatively smaller.
+- Nothing has normalized the stream by the time it reaches the top, so a **final LayerNorm** is needed before the output layer.
 
 **Normalizing the output.** A norm can also sit on the *output* of the sublayer, still inside the branch: $$x \leftarrow x + \mathrm{Norm}(f(x))$$. [OLMo 2](https://arxiv.org/abs/2501.00656) uses this instead of the input norm; [Gemma 2](https://arxiv.org/abs/2408.00118) uses both, $$x \leftarrow x + \mathrm{Norm}(f(\mathrm{Norm}(x)))$$. The stream stays a plain sum, and the norm fixes the size of each update, which helps stability in large runs. This is sometimes called "post-norm" too, so look at where the norm sits: on the residual path, as in Figure 1, or inside the branch.
 

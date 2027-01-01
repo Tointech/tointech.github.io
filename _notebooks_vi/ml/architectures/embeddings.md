@@ -72,19 +72,28 @@ Các bước song song trong Hình 1 chính là hiệu ứng nổi tiếng *king
 ## Hình học này từ đâu mà có {#where-the-geometry-comes-from}
 Vì sao huấn luyện lại đặt "cat" cạnh "dog"? Câu trả lời là *giả thuyết phân bố* (distributional hypothesis): những từ xuất hiện trong ngữ cảnh giống nhau thường có nghĩa giống nhau ("you shall know a word by the company it keeps", muốn biết một từ, hãy xem nó hay đi cùng những từ nào). Gradient descent biến điều đó thành hình học, và word2vec là nơi thấy rõ cơ chế này nhất.
 
-**Skip-gram với negative sampling.** Mỗi từ $$w$$ có hai vector: $$v_w$$ (dùng khi nó là từ trung tâm) và $$u_w$$ (dùng khi nó là từ ngữ cảnh). Với mỗi cặp $$(w, c)$$ xuất hiện cách nhau không quá vài từ, cùng $$k$$ từ "âm" (negative) ngẫu nhiên $$n_1, \dots, n_k$$, loss là
+**Skip-gram với negative sampling.** Mô hình được huấn luyện trên một câu hỏi đơn giản: hai từ này có xuất hiện gần nhau không? Trong câu "I fed my cat" (tôi cho con mèo ăn), cặp (cat, fed) là thật. Một cặp như (cat, piano), tạo ra bằng cách lấy một từ ngẫu nhiên, gọi là cặp *âm* (negative). Mô hình phải trả lời có với cặp thứ nhất và không với cặp thứ hai.
+
+Mỗi từ $$w$$ có hai vector: $$v_w$$, dùng khi nó là từ trung tâm, và $$u_w$$, dùng khi nó là từ ngữ cảnh. Điểm của một cặp là tích vô hướng $$u_c^\top v_w$$, và hàm [[Sigmoid]] $$\sigma$$ biến điểm đó thành xác suất cặp này là thật. Với mỗi cặp thật $$(w, c)$$, tức hai từ cách nhau không quá vài từ, và $$k$$ từ ngẫu nhiên $$n_1, \dots, n_k$$, loss là
 
 $$
-\ell = -\log \sigma(u_c^\top v_w) - \sum_{i=1}^{k} \log \sigma(-u_{n_i}^\top v_w) ,
+\ell = -\log \sigma(u_c^\top v_w) - \sum_{i=1}^{k} \log \sigma(-u_{n_i}^\top v_w) .
 $$
 
-trong đó $$\sigma$$ là hàm [[Sigmoid]]: mô hình cần cho cặp thật điểm cao và các cặp ngẫu nhiên điểm thấp. Dùng $$\frac{d}{dx} \log \sigma(x) = 1 - \sigma(x)$$ và $$\frac{d}{dx} \log \sigma(-x) = -\sigma(x)$$, gradient theo vector trung tâm là
+Số hạng thứ nhất nhỏ khi cặp thật có điểm cao, số hạng thứ hai nhỏ khi các cặp ngẫu nhiên có điểm thấp.
+
+Dùng $$\frac{d}{dx} \log \sigma(x) = 1 - \sigma(x)$$ và $$\frac{d}{dx} \log \sigma(-x) = -\sigma(x)$$, gradient theo vector trung tâm là
 
 $$
 \frac{\partial \ell}{\partial v_w} = -\big(1 - \sigma(u_c^\top v_w)\big)\, u_c + \sum_{i=1}^{k} \sigma(u_{n_i}^\top v_w)\, u_{n_i} .
 $$
 
-Vì vậy một bước gradient $$v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w$$ sẽ kéo $$v_w$$ *về phía* vector ngữ cảnh $$u_c$$ (kéo mạnh khi mô hình vẫn đánh giá thấp cặp này, tức là khi $$\sigma(u_c^\top v_w)$$ nhỏ) và đẩy nó *ra xa* vector của các từ ngẫu nhiên. Qua nhiều lần cập nhật, vector của mỗi từ bị kéo về phía các vector ngữ cảnh của những từ hay đi cùng nó. "cat" và "dog" có chung ngữ cảnh ("fed", "pet", "vet": cho ăn, thú cưng, bác sĩ thú y), nên chúng bị kéo về cùng các đích và cuối cùng nằm gần nhau; còn "apple" bị kéo về một chỗ khác.
+Một bước gradient $$v_w \leftarrow v_w - \eta\, \partial \ell / \partial v_w$$ trừ đi đại lượng này, nên nó làm hai việc:
+
+- **Kéo $$v_w$$ về phía vector ngữ cảnh thật $$u_c$$.** Lực kéo có độ mạnh $$1 - \sigma(u_c^\top v_w)$$. Nếu mô hình chỉ gán cho cặp thật xác suất 0.1, độ mạnh là 0.9. Khi xác suất đã lên 0.95, độ mạnh chỉ còn 0.05.
+- **Đẩy $$v_w$$ ra xa vector của các từ ngẫu nhiên.** Lực đẩy có độ mạnh $$\sigma(u_{n_i}^\top v_w)$$, nên một cặp ngẫu nhiên bị gán nhầm xác suất 0.7 sẽ bị đẩy ra xa với độ mạnh 0.7.
+
+Qua nhiều lần cập nhật, vector của mỗi từ bị kéo về phía các vector ngữ cảnh của những từ hay đi cùng nó. "cat" và "dog" có chung ngữ cảnh ("fed", "pet", "vet": cho ăn, thú cưng, bác sĩ thú y), nên chúng bị kéo về cùng các đích và cuối cùng nằm gần nhau; còn "apple" bị kéo về một chỗ khác.
 
 Skip-gram là một trong hai mô hình của bài báo word2vec gốc (Hình 2); mô hình còn lại, CBOW, dự đoán theo chiều ngược lại.
 
@@ -94,7 +103,14 @@ Skip-gram là một trong hai mô hình của bài báo word2vec gốc (Hình 2)
 <span class="nb-credit">Nguồn: Mikolov, Chen, Corrado and Dean (2013), <a href="https://arxiv.org/abs/1301.3781">Efficient Estimation of Word Representations in Vector Space</a>, Fig. 1.</span></figcaption>
 </figure>
 
-**Cùng cơ chế đó trong mô hình ngôn ngữ.** Lớp đầu ra chấm điểm token $$j$$ bằng $$e_j^\top h_t$$, trong đó $$h_t$$ tóm tắt ngữ cảnh. Với softmax và cross-entropy, gradient cho hàng $$e_j$$ là $$(p_j - y_j)\, h_t$$ (xác suất dự đoán trừ xác suất thật, xem [[Softmax]]): hàng của token đúng dịch về phía vector ngữ cảnh $$h_t$$, còn mọi hàng khác dịch ra xa, tỉ lệ với xác suất mà mô hình đã gán nhầm cho chúng. Những token được dự đoán từ các ngữ cảnh giống nhau rốt cuộc sẽ có các hàng giống nhau. Giữa các phương pháp, chỉ có định nghĩa "ngữ cảnh" là khác nhau: word2vec dùng một cửa sổ gồm các từ lân cận, mô hình ngôn ngữ dùng toàn bộ phần văn bản phía trước, còn mô hình contrastive (như CLIP) dùng bức ảnh tương ứng. Hình 3 cho thấy kết quả trong một mô hình nhỏ ở mức ký tự.
+**Cùng cơ chế đó trong mô hình ngôn ngữ.** Một [[Language Models|mô hình ngôn ngữ]] dự đoán token tiếp theo từ phần văn bản phía trước. Nó tóm tắt phần văn bản đó thành một vector $$h_t$$, và lớp đầu ra chấm điểm token $$j$$ bằng tích vô hướng $$e_j^\top h_t$$, trong đó $$e_j$$ là một hàng học được của token đó. Với softmax và cross-entropy, gradient cho hàng $$e_j$$ là $$(p_j - y_j)\, h_t$$: xác suất dự đoán trừ xác suất thật (xem [[Softmax]]).
+
+- Token đúng có $$y_j = 1$$. Nếu nó được dự đoán với xác suất 0.2, hàng của nó dịch về phía $$h_t$$ với độ mạnh 0.8.
+- Mọi token khác có $$y_j = 0$$. Một token sai được dự đoán với xác suất 0.5 sẽ có hàng dịch ra xa $$h_t$$ với độ mạnh 0.5.
+
+Vì vậy những token được dự đoán từ các ngữ cảnh giống nhau rốt cuộc sẽ có các hàng giống nhau.
+
+Giữa các phương pháp, chỉ có định nghĩa "ngữ cảnh" là khác nhau: word2vec dùng một cửa sổ gồm các từ lân cận, mô hình ngôn ngữ dùng toàn bộ phần văn bản phía trước, còn mô hình contrastive (như CLIP) dùng bức ảnh tương ứng. Hình 3 cho thấy kết quả trong một mô hình nhỏ ở mức ký tự.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/embeddings-makemore-2d.png" alt="Biểu đồ phân tán gồm 27 điểm có nhãn, là 26 chữ cái thường và một dấu chấm, đặt tại tọa độ embedding 2 chiều học được. Các nguyên âm a, e, i, o và u nằm cạnh nhau ở tận cùng bên trái; q nằm riêng ở tận cùng bên phải, g nằm riêng ở trên cùng, và dấu chấm ở gần đáy." width="400" loading="lazy">

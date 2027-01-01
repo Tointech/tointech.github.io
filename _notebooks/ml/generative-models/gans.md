@@ -1,6 +1,6 @@
 ---
 title: Generative Adversarial Networks
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
@@ -44,13 +44,15 @@ To see what this achieves, solve the inner maximization exactly, for a fixed $$G
 
 ### The optimal discriminator
 
+Start with one spot $$x$$ and count. Suppose that out of every 4 samples that land near $$x$$, 3 are real and 1 is fake. The best the discriminator can do there is to say "real with probability $$3/4$$". In general its best answer is the share of real samples at that spot. The calculation below confirms this.
+
 Write both expectations as integrals over $$x$$ (the second one over the generator's distribution $$p_g$$):
 
 $$
 V(D, G) = \int \Big( p_{\text{data}}(x) \log D(x) + p_g(x) \log\big(1 - D(x)\big) \Big) \, dx .
 $$
 
-$$D$$ can be chosen separately at every point $$x$$, so maximize the integrand pointwise. With $$a = p_{\text{data}}(x)$$, $$b = p_g(x)$$ and $$y = D(x)$$, the function $$a \log y + b \log(1 - y)$$ has derivative
+$$D$$ can be chosen separately at every point $$x$$, so we can make the expression under the integral as large as possible at each point on its own. With $$a = p_{\text{data}}(x)$$, $$b = p_g(x)$$ and $$y = D(x)$$, the function $$a \log y + b \log(1 - y)$$ has derivative
 
 $$
 \frac{a}{y} - \frac{b}{1 - y} = 0 \quad \Longrightarrow \quad a(1 - y) = b y \quad \Longrightarrow \quad y = \frac{a}{a + b} .
@@ -66,11 +68,22 @@ It is the probability that $$x$$ came from the data, if real and fake examples a
 
 ### The generator minimizes a Jensen–Shannon divergence
 
-Put $$D^*$$ back into $$V$$, and what the generator minimizes turns out to be a distance between the two distributions:
+Now put $$D^*$$ back into $$V$$. What is left measures how far apart the two distributions are. This measure is the **Jensen–Shannon divergence** (JSD), a relative of the [[KL Divergence]], and it is built in two steps:
+
+1. Mix the two distributions half and half: $$m = \tfrac12(p + q)$$.
+2. Average the KL divergences from each of them to the mixture:
+
+$$
+\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m) .
+$$
+
+It is symmetric, it lies between 0 and $$\log 2$$, and it is 0 only when $$p = q$$. With it, the value that the generator minimizes is
 
 $$
 V(D^*, G) = 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .
 $$
+
+Check the two extremes. If the distributions are equal, the JSD is 0 and $$V = -\log 4 \approx -1.39$$, the lowest possible value. If they do not overlap at all, the JSD is $$\log 2$$ and $$V = 0$$: the discriminator is never wrong.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The substitution, line by line</summary>
@@ -95,7 +108,7 @@ $$
 
 </details>
 
-The **Jensen–Shannon divergence** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m)$$, where $$m = \tfrac12(p + q)$$ is the mixture of the two, is a symmetric, bounded relative of the [[KL Divergence]]: it lies between 0 and $$\log 2$$ and is 0 only when $$p = q$$. So, *if* the discriminator is trained to optimality at every step, the generator minimizes the JSD to the data, and the unique global optimum is $$p_g = p_{\text{data}}$$, with $$D^* = 1/2$$ everywhere and $$V = -\log 4$$. Figure 1 shows the picture in one dimension.
+So, *if* the discriminator is trained to optimality at every step, the generator minimizes the JSD to the data. The unique global optimum is $$p_g = p_{\text{data}}$$, with $$D^* = 1/2$$ everywhere and $$V = -\log 4$$. Figure 1 shows the picture in one dimension.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 230" width="600" role="img" aria-label="Two panels: early in training the generated density is far from the data density and the optimal discriminator is near 0 or 1; late in training the densities nearly match and the discriminator is close to one half">
@@ -122,7 +135,12 @@ The **Jensen–Shannon divergence** $$\mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \ma
 <figcaption>Figure 1. A 1-D toy. Data N(1, 0.6²) in blue, generator in orange, and the optimal discriminator D* = p_data / (p_data + p_g) in dashed green (scale 0 to 1 on the right). Early on, D* is near 0 under the fakes and near 1 under the data: easy to tell apart. Once the generator nearly matches the data, D* is close to ½ where the samples are; it becomes exactly ½ everywhere only when p_g = p_data.</figcaption>
 </figure>
 
-Compare with maximum likelihood, which minimizes $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). That KL heavily penalizes a model that puts little mass where data exists, so likelihood models spread mass widely and cover everything, including blurry in-betweens. Divergences like the JSD also penalize putting mass where there is *no* data, which favours sharp, realistic samples, at the risk of ignoring parts of the data (below). This is at most part of the story: GANs trained to approximate the maximum-likelihood KL still give sharp samples and still drop modes ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). That points to the training procedure as the cause of the dropped modes; why the samples are sharp is not entirely clear.
+Compare with maximum likelihood, which minimizes $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). The two punish different mistakes:
+
+- **Missing data.** That KL heavily penalizes a model that puts little mass where data exists. So likelihood models spread their mass widely and cover everything, including blurry in-betweens.
+- **Inventing data.** Divergences like the JSD also penalize putting mass where there is *no* data. This favours sharp, realistic samples, at the risk of ignoring parts of the data (below).
+
+This explains at most part of what we see. GANs trained to approximate the maximum-likelihood KL still give sharp samples and still miss whole groups of data, called modes ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). That points to the training procedure as the cause of the dropped modes; why the samples are sharp is not entirely clear.
 
 ## The non-saturating generator loss
 
@@ -150,7 +168,11 @@ This is the same cancellation as in [[Logistic Regression]]: the log of a sigmoi
 
 The derivation assumed an optimal discriminator and a generator moving in the space of all distributions. Real training alternates small steps on two finite networks, and three problems follow.
 
-**Disjoint supports.** Natural images occupy a thin, low-dimensional set in pixel space, and so do a generator's outputs (they are a $$k$$-dimensional noise vector pushed through a network). Two such sets typically barely overlap. Then a discriminator can separate them almost perfectly, the JSD sits at its maximum $$\log 2$$ no matter how close the two sets are, and its gradient tells the generator nothing about which way to move. In practice the discriminator must be kept from winning too easily.
+**Disjoint supports.** The support of a distribution is the set of points it can produce. Natural images occupy a thin, low-dimensional set in pixel space, and so do a generator's outputs (they are a $$k$$-dimensional noise vector pushed through a network). Two such sets typically barely overlap.
+
+To see why this is a problem, shrink both sets to a single point on a line. All real data sit at 0, and all fakes sit at 10. The discriminator separates them perfectly, and the JSD has its maximum value $$\log 2$$. Now move the fakes to 1, much closer to the data. They still do not overlap, so the JSD is still $$\log 2$$. The generator has improved a lot, but the loss has not changed, so its gradient says nothing about which way to move.
+
+Real images behave almost the same way: with little overlap, the JSD stays near its maximum however close the two sets are. In practice the discriminator must be kept from winning too easily.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-vanishing-gradients.png" alt="Line plot, log scale from 10 to the minus 8 up to 10, of the generator loss gradient against discriminator training iterations from 0 to 4000, for generators trained for 1, 10 and 25 epochs. All three curves start near the top and fall by orders of magnitude; the 25-epoch curve falls fastest and ends lowest." width="420" loading="lazy">
@@ -178,7 +200,8 @@ Lower is better. With a single feature it is $$(\mu_r - \mu_g)^2 + (\sigma_r - \
 
 ## Fixes that made GANs work
 
-- **Wasserstein GAN.** Replace the JSD with the Wasserstein (earth mover's) distance (Figure 4), which measures how far mass must move to turn $$p_g$$ into $$p_{\text{data}}$$. It shrinks smoothly as the generated set approaches the data even when they do not overlap, so it gives useful gradients where the JSD is flat. Its dual form uses a *critic* (an unbounded score, no sigmoid) that must be 1-Lipschitz; the first version enforced this by clipping weights, a later one by a penalty on the critic's gradient norm.
+- **Wasserstein GAN.** Replace the JSD with the Wasserstein (earth mover's) distance (Figure 4), which measures how far mass must move to turn $$p_g$$ into $$p_{\text{data}}$$. In the example above, with data at 0, it is 10 when the fakes sit at 10 and 1 when they sit at 1. So it shrinks smoothly as the fakes approach the data, even without overlap, and gives useful gradients where the JSD is flat.
+- **The critic.** To compute this distance, a *critic* gives every sample a score: any number, with no sigmoid. The distance is the largest possible gap between the average score of real samples and the average score of fakes. Without a limit, the critic could make the gap as large as it likes by multiplying all scores. So it must be 1-Lipschitz: when the input moves by some distance, the score may change by at most that distance. The first version enforced this by clipping weights, a later one by a penalty on the critic's gradient norm.
 - **Spectral normalization.** Divide each discriminator weight matrix by its largest singular value (estimated cheaply by power iteration). Each linear layer then has Lipschitz constant 1, and with 1-Lipschitz activations such as ReLU so does the whole discriminator, which keeps its gradients well-behaved.
 - **Architecture and conditioning.** Convolutional GANs (DCGAN, Figure 5) established stable architectural defaults; StyleGAN injected the latent at every resolution of the generator and produced the photorealistic faces GANs are famous for. Conditional GANs feed a label or an input image to both networks (image-to-image translation, super-resolution).
 

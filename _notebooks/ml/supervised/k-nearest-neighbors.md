@@ -68,7 +68,15 @@ The variance falls as $$1/k$$. The bias grows with $$k$$ because the $$k$$-th ne
 
 ### How good can it get?
 
-kNN makes almost no assumptions, and with enough data it pays off. As the training set grows, the nearest neighbour of $$x$$ gets arbitrarily close to $$x$$, so its label becomes a sample from (almost) the same conditional distribution $$p(y \mid x)$$. A classic result of Cover and Hart (1967) follows: asymptotically, the 1-NN error rate is at most **twice** the Bayes error, the error of the best possible classifier. And if $$k$$ grows with $$n$$ while $$k/n \to 0$$, the neighbourhood both shrinks (bias goes to 0) and holds more points (variance goes to 0), so kNN converges to the Bayes-optimal classifier. These are asymptotic guarantees; how much data they need depends on the dimension, which is a problem in high dimensions.
+First, the limit that no classifier can beat. Suppose that at some input $$x$$, 90% of cases are blue and 10% are orange. The best possible classifier always answers blue here, and it is still wrong 10% of the time. This unavoidable error is called the **Bayes error**.
+
+Now take 1-NN with a very large training set. The nearest neighbour is almost at $$x$$, so its label is like a fresh random draw from the same mix: blue 90% of the time, orange 10%. 1-NN copies that label, and it is wrong when the copied label and the true label differ. That happens with probability $$0.9 \times 0.1 + 0.1 \times 0.9 = 0.18$$, a little less than twice 10%.
+
+This holds in general. A classic result of Cover and Hart (1967) says that, as the training set grows, the 1-NN error rate ends up at most **twice** the Bayes error.
+
+Using more neighbours closes the remaining gap. If $$k$$ grows with $$n$$ while $$k/n \to 0$$, the neighbourhood both shrinks (bias goes to 0) and holds more points (variance goes to 0), so kNN converges to the Bayes-optimal classifier.
+
+kNN needs almost no assumptions for this. But these guarantees are about unlimited data; how much data they need depends on the dimension, which is a problem in high dimensions.
 
 ## The distance is the model
 
@@ -90,9 +98,22 @@ Figure 2 shows what raw pixels give you. Each CIFAR-10 image is placed so that i
 
 ### The curse of dimensionality
 
-In high dimensions, neighbourhoods stop being local. Take points spread uniformly in the unit cube $$[0, 1]^d$$. To capture a fraction $$r$$ of the data, a smaller cube needs volume $$r$$, so edge length $$r^{1/d}$$. For 1% of the data ($$r = 0.01$$): edge 0.1 in $$d = 2$$, but $$0.01^{1/10} = 0.63$$ in $$d = 10$$ and $$0.01^{1/100} = 0.95$$ in $$d = 100$$. The "neighbourhood" of the 1% nearest points spans most of the range of every feature, so the bias term above is no longer small.
+In high dimensions, neighbourhoods stop being local. Take points spread uniformly in a square with side 1, and ask how big a smaller square must be to hold 1% of them. It needs 1% of the area, so its side is 0.1, because $$0.1 \times 0.1 = 0.01$$. A query's neighbours then lie within a tenth of the range of each feature.
 
-Distances also **concentrate**: they become nearly equal. With 1,000 uniform points and a random query, the ratio of the farthest to the nearest distance is about 70 in $$d = 2$$, 3.7 in $$d = 10$$, 1.4 in $$d = 100$$ and 1.1 in $$d = 1000$$ (the median over many simulated draws). When the nearest point is barely nearer than the farthest, "nearest" carries little information. The reason: the squared distance is a sum of $$d$$ independent terms, its mean grows like $$d$$ and its spread only like $$\sqrt d$$.
+In a cube the side must be 0.22, because $$0.22^3 \approx 0.01$$. In $$d$$ dimensions, holding a fraction $$r$$ of the data takes a side of $$r^{1/d}$$. For $$r = 0.01$$:
+
+| Dimensions $$d$$ | Side needed to hold 1% of the data |
+| --- | --- |
+| 2 | 0.10 |
+| 3 | 0.22 |
+| 10 | 0.63 |
+| 100 | 0.95 |
+
+In 100 dimensions, the "neighbourhood" of the 1% nearest points spans most of the range of every feature, so the bias term above is no longer small.
+
+Distances also **concentrate**: they become nearly equal. With 1,000 uniform points and a random query, the ratio of the farthest to the nearest distance is about 70 in $$d = 2$$, 3.7 in $$d = 10$$, 1.4 in $$d = 100$$ and 1.1 in $$d = 1000$$ (the median over many simulated draws). When the nearest point is barely nearer than the farthest, "nearest" carries little information.
+
+The reason is averaging. The squared distance adds up $$d$$ independent terms, one per feature. Its mean grows like $$d$$, but its spread grows only like $$\sqrt d$$, because large and small terms partly cancel. For two random points in the unit cube, the spread of the squared distance is 37% of its mean in $$d = 10$$, 12% in $$d = 100$$ and 4% in $$d = 1000$$.
 
 Real data escape the curse when they lie near a low-dimensional structure. Images have millions of pixels but natural images occupy a tiny, structured part of that space. This is why kNN on raw pixels is weak (the CS231n notes show it on CIFAR-10) while kNN on the [[Embeddings]] of a good network is strong: the network maps inputs to a space where distance tracks meaning.
 

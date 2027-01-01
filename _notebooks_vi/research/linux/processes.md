@@ -171,7 +171,14 @@ for step in range(start_step, total_steps):
 
 ### Vì sao job chết khi bạn đăng xuất {#why-your-job-dies-when-you-log-out}
 
-Khi kết nối SSH bị cắt (Wi-Fi rớt, laptop chuyển sang chế độ ngủ, bạn đóng cửa sổ terminal), `sshd` đóng terminal giả (pseudo-terminal). Kernel khi đó gửi **SIGHUP** ("hang-up", tức gác máy, một cái tên từ thời modem) tới tiến trình điều khiển của phiên, chính là shell đăng nhập của bạn. Trước khi thoát, bash gửi lại SIGHUP cho mọi job của nó, dù đang chạy hay đang dừng. Hành động mặc định của SIGHUP là kết thúc. Lần huấn luyện kéo dài ba ngày mà bạn khởi động bằng `python train.py &` chết theo kết nối. (Nếu bạn thoát bằng `exit`, bash không gửi SIGHUP tới các job đang chạy, trừ khi tùy chọn `huponexit` của nó được bật. Nhưng vấn đề tiếp theo thì vẫn còn.)
+Giả sử bạn khởi động một lần huấn luyện kéo dài ba ngày bằng `python train.py &`, rồi kết nối SSH bị cắt: Wi-Fi rớt, laptop chuyển sang chế độ ngủ, hoặc bạn đóng cửa sổ terminal. Trên server, những việc sau xảy ra:
+
+1. `sshd` đóng terminal giả (pseudo-terminal).
+2. Kernel gửi **SIGHUP** ("hang-up", tức gác máy, một cái tên từ thời modem) tới tiến trình điều khiển của phiên, chính là shell đăng nhập của bạn.
+3. Trước khi thoát, bash gửi lại SIGHUP cho mọi job của nó, dù đang chạy hay đang dừng.
+4. Hành động mặc định của SIGHUP là kết thúc, nên lần huấn luyện của bạn chết theo kết nối.
+
+Nếu bạn thoát bằng `exit`, bash không gửi SIGHUP tới các job đang chạy, trừ khi tùy chọn `huponexit` của nó được bật. Nhưng vấn đề tiếp theo thì vẫn còn.
 
 Ngay cả một job sống sót qua SIGHUP vẫn có thể chết sau đó: stdout và stderr của nó vẫn trỏ vào terminal đã đóng, và lệnh `print` tiếp theo sẽ thất bại với lỗi I/O. Các cách khắc phục, từ yếu nhất đến tốt nhất:
 
@@ -241,7 +248,14 @@ Nếu nạn nhân là một worker của data loader, tiến trình chính vẫn
 
 Các nguyên nhân thường gặp khi huấn luyện: quá nhiều worker của data loader, mỗi worker giữ một bản sao riêng của một list Python lớn chứa tên file hay annotation; tập dữ liệu được cache trong RAM ở mỗi worker; một vòng lặp đánh giá giữ lại mọi tensor dự đoán trên CPU. Hãy theo dõi cột `available` của `free -h` giảm dần.
 
-List đó bị sao chép theo cách nào thì tùy phiên bản Python. Từ Python 3.14, một worker trên Linux mặc định nhận dataset qua pickle ([[PyTorch Essentials]]), nên nó có trọn một bản sao ngay từ đầu. Đến hết Python 3.13, worker khởi động bằng cách fork từ tiến trình chính và dùng chung list với nó, nhưng việc đếm tham chiếu ghi vào mọi đối tượng mà worker chạm tới, nên vùng nhớ dùng chung dần dần bị sao chép ra. RSS của các worker không cho thấy việc sao chép dần này, vì ngay từ đầu nó đã tính trọn các trang nhớ dùng chung. Dòng `Pss` trong `/proc/12345/smaps_rollup` thì có: nó chia mỗi trang dùng chung cho những tiến trình cùng dùng trang đó. Cách khắc phục cho cả hai trường hợp là lưu metadata lớn trong một vài tensor PyTorch lớn thay vì trong một list các đối tượng Python, vì các worker dùng chung vùng nhớ của tensor. Với tên file, đó là một tensor `uint8` chứa toàn bộ các byte và một tensor chứa vị trí bắt đầu của từng tên. Mảng NumPy chỉ được dùng chung đến hết Python 3.13.
+Các bản sao của một list cộng lại rất nhanh. Nếu list chiếm 4 GB và có 8 worker, các bản sao đầy đủ đưa tổng cộng lên 4 + 8 × 4 = 36 GB. List bị sao chép theo cách nào thì tùy phiên bản Python:
+
+- **Từ Python 3.14**, một worker trên Linux mặc định nhận dataset qua pickle, tức là biến một đối tượng thành các byte rồi dựng lại nó ở tiến trình kia ([[PyTorch Essentials]]). Worker có trọn một bản sao ngay từ đầu.
+- **Đến hết Python 3.13**, worker khởi động bằng cách fork từ tiến trình chính và dùng chung list với nó. Nhưng trong mỗi đối tượng, Python lưu số tham chiếu tới đối tượng đó, và cập nhật con số này mỗi khi đối tượng được dùng. Mỗi lần cập nhật là một lần ghi, và khi một tiến trình ghi vào vùng nhớ dùng chung, kernel cấp cho nó một bản sao riêng của khối nhớ đó (gọi là một *trang*, page). Vì vậy list dần dần bị sao chép, ngay cả khi code của bạn chỉ đọc nó.
+
+RSS của các worker không cho thấy việc sao chép dần này, vì ngay từ đầu nó đã tính trọn các trang nhớ dùng chung. Dòng `Pss` trong `/proc/12345/smaps_rollup` thì có: nó chia mỗi trang dùng chung cho những tiến trình cùng dùng trang đó.
+
+Cách khắc phục giống nhau cho cả hai trường hợp: lưu metadata lớn trong một vài tensor PyTorch lớn thay vì trong một list các đối tượng Python, vì các worker dùng chung vùng nhớ của tensor. Với tên file, đó là một tensor `uint8` chứa toàn bộ các byte và một tensor chứa vị trí bắt đầu của từng tên. Mảng NumPy chỉ được dùng chung đến hết Python 3.13.
 
 Một lỗi có liên quan nằm ở vùng bộ nhớ dùng chung `/dev/shm`, nơi PyTorch đặt các tensor mà nhiều tiến trình cùng dùng, chẳng hạn các batch mà worker chuyển cho tiến trình chính: bên trong Docker, vùng này mặc định chỉ có 64 MB, khiến data loader báo "bus error" hoặc lỗi bộ nhớ dùng chung cho đến khi bạn khởi động container với `--shm-size` lớn hơn ([[CUDA, Drivers and Python Environments]]).
 
@@ -256,7 +270,7 @@ uptime                    # ... load average: 23.10, 18.52, 12.07
 
 Có hai nguyên nhân gây quá tải CPU đặc thù của ML:
 
-- **Quá nhiều luồng (thread oversubscription).** PyTorch, NumPy và OpenCV mỗi thư viện đều khởi tạo một nhóm luồng (thread pool) với số luồng bằng toàn bộ số lõi. Tám worker của data loader, mỗi worker khởi động 64 luồng trên một máy 64 lõi, sẽ tranh nhau các lõi và chạy chậm hơn so với khi mỗi worker chỉ có một luồng. Hãy đặt `OMP_NUM_THREADS` (và `torch.set_num_threads`) thành một số nhỏ cho mỗi tiến trình; cũng vì lý do này mà `torchrun` đặt `OMP_NUM_THREADS=1` khi nó khởi động nhiều tiến trình và bạn chưa tự đặt biến này. Bên trong một worker của data loader, PyTorch đã tự giới hạn ở một luồng, nhưng OpenCV cài bằng pip có nhóm luồng riêng mà `OMP_NUM_THREADS` không điều khiển được: hãy gọi `cv2.setNumThreads(1)` trong worker.
+- **Quá nhiều luồng (thread oversubscription).** Một *luồng* (thread) là một dòng công việc bên trong một tiến trình, và một tiến trình có thể chạy nhiều luồng cùng lúc trên các lõi khác nhau. PyTorch, NumPy và OpenCV mỗi thư viện đều khởi tạo một nhóm luồng, mỗi lõi của máy một luồng. Trên một máy 64 lõi, tám worker của data loader, mỗi worker khởi động 64 luồng, tạo ra 8 × 64 = 512 luồng. Chúng tranh nhau 64 lõi và chạy chậm hơn so với khi mỗi worker chỉ có một luồng. Hãy đặt `OMP_NUM_THREADS` (và `torch.set_num_threads`) thành một số nhỏ cho mỗi tiến trình; cũng vì lý do này mà `torchrun` đặt `OMP_NUM_THREADS=1` khi nó khởi động nhiều tiến trình và bạn chưa tự đặt biến này. Bên trong một worker của data loader, PyTorch đã tự giới hạn ở một luồng, nhưng OpenCV cài bằng pip có nhóm luồng riêng mà `OMP_NUM_THREADS` không điều khiển được: hãy gọi `cv2.setNumThreads(1)` trong worker.
 - **Quá nhiều worker trên một máy dùng chung.** `num_workers=32` cho mỗi GPU trên một máy tám GPU là 256 tiến trình worker, tức bốn tiến trình cho mỗi lõi của một server 64 lõi.
 
 Để cư xử chu đáo với các việc chạy nền như tiền xử lý, hãy hạ độ ưu tiên của chúng:
@@ -289,7 +303,7 @@ ncdu ~                    # không bắt buộc: trình duyệt tương tác xem
 
 `du -sh -- *` liệt kê từng mục trong thư mục hiện tại, trừ các mục ẩn, vì `*` bỏ qua những tên bắt đầu bằng dấu chấm; `sort -h` hiểu các hậu tố K, M và G. `du -ah -d 1 ~ | sort -h` tính cả các mục ẩn. Với thư mục home, điều này quan trọng: mục lớn nhất thường là `~/.cache`, nơi Hugging Face, PyTorch và pip mặc định lưu những gì đã tải về. Ổ đĩa đầy sẽ khiến quá trình huấn luyện crash ở lần lưu checkpoint tiếp theo, thường kèm một thông báo lỗi khó hiểu, và trên ổ đĩa dùng chung thì nó làm hỏng job của tất cả mọi người. Có hai cách hết chỗ ít ai ngờ tới:
 
-- **Inode.** Mỗi file dùng một inode, và nhiều hệ thống file, trong đó có ext4, có số inode cố định, được định sẵn từ lúc tạo hệ thống file. Giải nén hàng triệu ảnh crop nhỏ hoặc khung hình video thành các file PNG riêng lẻ có thể dùng cạn inode trong khi `df -h` vẫn báo còn chỗ trống; khi đó mọi thao tác ghi đều thất bại với "No space left on device". Gói chúng vào vài file lớn (HDF5, các shard tar của WebDataset, LMDB, hoặc Zarr có bật sharding, vì Zarr thông thường ghi mỗi chunk thành một file) sẽ tránh được chuyện này, và đọc cũng nhanh hơn nhiều.
+- **Inode.** Inode là bản ghi mà hệ thống file dùng để lưu chủ sở hữu, kích thước và vị trí trên đĩa của một file. Mỗi file dùng một inode, và nhiều hệ thống file, trong đó có ext4, có số inode cố định, được định sẵn từ lúc tạo hệ thống file. Giải nén hàng triệu ảnh crop nhỏ hoặc khung hình video thành các file PNG riêng lẻ có thể dùng cạn inode trong khi `df -h` vẫn báo còn chỗ trống; khi đó mọi thao tác ghi đều thất bại với "No space left on device". Gói chúng vào vài file lớn (HDF5, các shard tar của WebDataset, LMDB, hoặc Zarr có bật sharding, vì Zarr thông thường ghi mỗi chunk thành một file) sẽ tránh được chuyện này, và đọc cũng nhanh hơn nhiều.
 - **Đã xóa nhưng vẫn đang mở.** Xóa một file log 200 GB mà một tiến trình đang chạy vẫn ghi vào sẽ không giải phóng dung lượng cho tới khi tiến trình đó đóng file. `lsof +L1` liệt kê những file như vậy.
 
 Hãy dọn dẹp `/tmp` và vùng scratch sau khi job chạy xong, và chỉ giữ checkpoint của những lần chạy thất bại khi bạn còn cần đến chúng.

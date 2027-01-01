@@ -42,13 +42,20 @@ Công thức này cũng được dùng lại ngoài ngôn ngữ: [[Diffusion Mod
 
 ## Vị trí tương đối là phép xoay {#relative-positions-are-rotations}
 
-Với mỗi cặp tọa độ, việc tiến thêm $$k$$ bước là một phép xoay cố định, không phụ thuộc vào $$pos$$:
+Thứ tự thường quan trọng dưới dạng khoảng cách: "từ ngay trước từ này", "từ cách đây 3 token về trước". Sẽ có ích nếu cách mã hóa xử lý một khoảng cách như vậy giống nhau ở mọi chỗ trong văn bản.
+
+Các kim đồng hồ làm được điều này. Một kim có tần số $$\omega = 0.5$$ quay 0.5 radian mỗi vị trí. Từ vị trí 2 đến vị trí 5, góc của nó đi từ 1 đến 2.5; từ vị trí 10 đến vị trí 13, góc đi từ 5 đến 6.5. Cả hai lần nó đều quay 1.5: ba bước luôn ứng với cùng một góc quay.
+
+Tổng quát, tiến thêm $$k$$ bước làm kim quay một góc $$\omega k$$, dù xuất phát từ vị trí $$pos$$ nào. Viết cho một cặp tọa độ, đó là một ma trận xoay không chứa $$pos$$:
 
 $$
 \begin{pmatrix} \sin(\omega (pos+k)) \\ \cos(\omega (pos+k)) \end{pmatrix} = \begin{pmatrix} \cos \omega k & \sin \omega k \\ -\sin \omega k & \cos \omega k \end{pmatrix} \begin{pmatrix} \sin(\omega \, pos) \\ \cos(\omega \, pos) \end{pmatrix} .
 $$
 
-Hệ quả là tích vô hướng giữa hai vector mã hóa chỉ phụ thuộc vào khoảng cách giữa chúng: $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$, và lớn nhất khi $$k = 0$$. Nhờ vậy mô hình dễ biểu diễn những ý như "nhìn lùi lại 3 token". Ma trận query $$W_Q$$ chỉ cần chứa một phép xoay cố định, ứng với $$-3$$ bước. Phép xoay này biến $$PE(p)$$ thành $$PE(p-3)$$, nên điểm cao nhất rơi vào key ở vị trí $$p - 3$$, và cùng một ma trận đó dùng được ở mọi $$p$$.
+Từ đó có hai điều hữu ích:
+
+- **Tích vô hướng giữa hai vector mã hóa chỉ phụ thuộc vào khoảng cách giữa chúng:** $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$, và lớn nhất khi $$k = 0$$.
+- **"Nhìn lùi lại 3 token" trở nên dễ biểu diễn.** Trong [[Attention]], ma trận query $$W_Q$$ chỉ cần chứa một phép xoay cố định, ứng với $$-3$$ bước. Phép xoay này biến $$PE(p)$$ thành $$PE(p-3)$$, nên điểm cao nhất rơi vào key ở vị trí $$p - 3$$, và cùng một ma trận đó dùng được ở mọi $$p$$.
 
 ## Tính tay các hàm sin với d = 4 {#the-sinusoids-for-d--4-by-hand}
 
@@ -83,7 +90,7 @@ Một bảng như vậy học được gì? Hình 1 mở bảng vị trí của 
 <span class="nb-credit">Dữ liệu: embedding vị trí của GPT-2 small (Radford et al. 2019; openai-community/gpt2, giấy phép MIT). Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
-**Phép cộng tác động thế nào lên điểm.** Với bất kỳ cách mã hóa cộng $$p_m$$ nào, điểm attention giữa vị trí $$m$$ và $$n$$ là
+**Phép cộng tác động thế nào lên điểm.** Phép cộng có một tác dụng phụ. Gọi $$x_m$$ là nội dung của token ở vị trí $$m$$ và $$p_m$$ là vector vị trí của nó, học được hay hình sin đều được. Attention chỉ thấy tổng $$x_m + p_m$$, nên điểm giữa vị trí $$m$$ và $$n$$ khai triển thành bốn số hạng:
 
 $$
 \begin{aligned}
@@ -93,13 +100,17 @@ M &= W_Q W_K^\top .
 \end{aligned}
 $$
 
-Nội dung và vị trí tuyệt đối bị trộn lẫn trong bốn số hạng, và ngay cả số hạng cuối cũng chỉ phụ thuộc riêng vào khoảng cách $$n - m$$ khi $$M$$ có dạng đặc biệt. Mạng có thể học cách rút ra thứ tự tương đối, nhưng không có gì buộc nó phải làm vậy, và tín hiệu vị trí, vốn chỉ được cộng một lần ở lớp dưới cùng, phải được giữ lại qua mọi lớp của luồng residual.
+Số hạng đầu so nội dung với nội dung, đúng thứ ta muốn. Hai số hạng tiếp theo so nội dung với một vị trí tuyệt đối, chẳng hạn "từ này" với "ô số 57". Số hạng cuối so hai vị trí với nhau, nhưng nó chỉ phụ thuộc riêng vào khoảng cách $$n - m$$ khi $$M$$ có dạng đặc biệt.
+
+Vậy mạng có thể học cách rút ra thứ tự tương đối, nhưng không có gì buộc nó phải làm vậy. Tín hiệu vị trí cũng chỉ được cộng một lần, ở lớp dưới cùng, và phải được giữ lại qua mọi lớp phía trên. (Mỗi lớp cộng đầu ra của mình vào cùng một vector chạy dọc mạng, gọi là luồng residual, xem [[Residual Connections]].)
 
 ## Mã hóa vị trí bằng phép xoay (RoPE) {#rotary-position-embedding-rope}
 
 Phần lớn các LLM hiện đại (họ Llama và hầu hết các mô hình mở về sau) dùng **RoPE** (rotary position embedding). Nó không cộng thêm gì vào đầu vào. Thay vào đó, bên trong *mỗi* lớp attention, nó xoay mỗi query và key một góc tỉ lệ với vị trí của chính nó, dùng đúng các tần số $$\omega_i$$ như các hàm sin.
 
-Chia $$q$$ và $$k$$ thành $$d/2$$ cặp tọa độ. Ở đây $$d$$ là kích thước query của một head, gọi là $$d_k$$ trong [[Attention]], không phải độ rộng mô hình, và các $$\omega_i$$ cũng được tính với $$d$$ này. Gọi $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$ là phép xoay một vector 2 chiều một góc $$\theta$$. Với cặp $$i$$, query ở vị trí $$m$$ và key ở vị trí $$n$$ trở thành
+**Vì sao phép xoay có tác dụng.** Ta muốn điểm của một query và một key phụ thuộc vào nội dung và khoảng cách giữa chúng, chứ không phụ thuộc vào chỗ của cặp này trong văn bản. Tích vô hướng của hai vector 2 chiều chỉ phụ thuộc vào độ dài của chúng và góc giữa chúng. Hãy xoay query một góc 3 (radian) vì nó ở vị trí 3, và xoay key một góc 1 vì nó ở vị trí 1. Góc giữa chúng đã thay đổi 2, đúng bằng khoảng cách giữa hai vị trí. Giờ chuyển chính cặp đó đến vị trí 7 và 5. Cả hai vector quay thêm 4, nên góc giữa chúng vẫn vậy, và điểm cũng vậy. Hình 2 bên dưới vẽ ví dụ này.
+
+**Cùng lập luận đó dưới dạng công thức.** Chia $$q$$ và $$k$$ thành $$d/2$$ cặp tọa độ. Ở đây $$d$$ là kích thước query của một head, gọi là $$d_k$$ trong [[Attention]], không phải độ rộng mô hình, và các $$\omega_i$$ cũng được tính với $$d$$ này. Gọi $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$ là phép xoay một vector 2 chiều một góc $$\theta$$. Với cặp $$i$$, query ở vị trí $$m$$ và key ở vị trí $$n$$ trở thành
 
 $$
 \tilde q_m = R(m\,\omega_i)\, q, \qquad \tilde k_n = R(n\,\omega_i)\, k .

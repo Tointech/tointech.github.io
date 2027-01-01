@@ -62,7 +62,13 @@ $$
 
 **Định thức** (determinant) $$\det A$$ là hệ số mà $$A$$ nhân vào diện tích (thể tích trong 3 chiều trở lên), kèm dấu trừ nếu nó lật hướng. Với ma trận $$2 \times 2$$ $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$$, hình vuông đơn vị biến thành hình bình hành dựng trên hai cột $$(a, c)$$ và $$(b, d)$$, có diện tích có dấu là $$ad - bc$$. Với $$A$$ của ta: $$\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$$, đúng bằng diện tích hình bình hành tô màu trong widget.
 
-**Ma trận đơn vị** (identity) $$I$$ giữ nguyên mọi vector; **ma trận nghịch đảo** (inverse) $$A^{-1}$$ (nếu tồn tại) hoàn tác $$A$$: $$A^{-1}A = I$$. $$\det A = 0$$ nghĩa là không gian bị ép xuống một tập có số chiều thấp hơn. Khi đó hai đầu vào khác nhau rơi vào cùng một đầu ra, thông tin phân biệt chúng đã mất, và không ma trận nào có thể hoàn tác $$A$$: không có nghịch đảo. Trong code, đừng tính ma trận nghịch đảo để giải hệ: với $$A\mathbf{x} = \mathbf{b}$$ hãy dùng hàm giải (`np.linalg.solve`), đừng dùng `inv(A) @ b` — cách này nhanh hơn và chính xác hơn.
+**Ma trận đơn vị** (identity) $$I$$ giữ nguyên mọi vector. **Ma trận nghịch đảo** (inverse) $$A^{-1}$$, nếu tồn tại, hoàn tác $$A$$: $$A^{-1}A = I$$.
+
+Có những ma trận không thể hoàn tác. Lấy phép chiếu $$P = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$$, giữ nguyên tọa độ thứ nhất và đặt tọa độ thứ hai bằng 0. Nó đưa $$(2, 1)$$ về $$(2, 0)$$, và cũng đưa $$(2, 5)$$ về $$(2, 0)$$. Nếu chỉ biết đầu ra $$(2, 0)$$, bạn không thể biết nó đến từ đầu vào nào, nên không ma trận nào đưa bạn quay lại được.
+
+Định thức cho ta biết điều này. $$P$$ ép cả mặt phẳng xuống một đường thẳng, nên mọi diện tích đều thành 0 và $$\det P = 0$$. Nói chung, một ma trận vuông có nghịch đảo đúng khi định thức của nó khác 0.
+
+Trong code, đừng tính ma trận nghịch đảo để giải $$A\mathbf{x} = \mathbf{b}$$. Hãy dùng hàm giải (`np.linalg.solve`), đừng dùng `inv(A) @ b`, vì hàm giải nhanh hơn và chính xác hơn.
 
 ## Nhân ma trận là hợp các phép biến đổi {#matrix-multiplication-is-composition}
 
@@ -115,13 +121,26 @@ Trong tổng $$\sum_l A_{il} B_{lj}$$, chỉ số $$l$$ chạy qua $$k$$ tọa �
 
 ### Góc nhìn tích ngoài {#the-outer-product-view}
 
-Có một cách thứ ba để đọc một tích, và học máy dùng nó liên tục. Gom tổng theo chỉ số bên trong $$l$$ thay vì theo phần tử $$(i, j)$$:
+Có một cách thứ ba để đọc một tích. Nó bắt đầu từ một cột nhân một hàng, gọi là **tích ngoài** (outer product). Ví dụ,
+
+$$
+\begin{bmatrix} 2 \\ 1 \end{bmatrix} \begin{bmatrix} 3 & 4 \end{bmatrix} = \begin{bmatrix} 6 & 8 \\ 3 & 4 \end{bmatrix}.
+$$
+
+Kết quả là một ma trận đầy đủ, nhưng nó chứa rất ít thông tin: cả hai hàng đều là bội của $$(3, 4)$$, và cả hai cột đều là bội của $$(2, 1)$$. Một ma trận như vậy chỉ có một hướng độc lập. Ta nói nó có **hạng 1** ([[Span, Basis and Rank]] giải thích đầy đủ về hạng).
+
+Mọi tích ma trận đều là tổng của các mảnh như thế. Trong công thức quen thuộc, bạn cố định một phần tử $$(i, j)$$ rồi lấy tổng theo chỉ số bên trong $$l$$. Ở đây bạn cố định $$l$$ trước, và lấy cả ma trận mà nó đóng góp:
 
 $$
 AB = \sum_{l=1}^{k} (\text{column } l \text{ of } A)\,(\text{row } l \text{ of } B).
 $$
 
-Mỗi số hạng là một cột nhân một hàng, tức một ma trận $$m \times n$$ có hạng 1 (gọi là tích ngoài, outer product). Vậy một tích có kích thước bên trong $$k$$ là tổng của $$k$$ mảnh hạng 1, và hạng của nó tối đa là $$k$$. Đó là ý tưởng đằng sau [[Fine-Tuning and LoRA|LoRA]] (một bản cập nhật $$d \times d$$ được viết thành $$(d \times r)(r \times d)$$ với $$r$$ nhỏ) và đằng sau gradient của trọng số theo batch trong [[Jacobian, Hessian and Matrix Calculus]] (tổng của một tích ngoài cho mỗi mẫu).
+Mỗi số hạng là một ma trận $$m \times n$$ có hạng 1. Vậy một tích có kích thước bên trong $$k$$ là tổng của $$k$$ mảnh hạng 1, và hạng của nó tối đa là $$k$$.
+
+Học máy dùng góc nhìn này ở hai chỗ mà bạn sẽ gặp sau:
+
+- [[Fine-Tuning and LoRA|LoRA]] viết một bản cập nhật lớn $$d \times d$$ thành $$(d \times r)(r \times d)$$ với $$r$$ nhỏ. Bản cập nhật khi đó là tổng của chỉ $$r$$ mảnh, nên số lượng con số phải huấn luyện ít hơn nhiều.
+- Gradient của một ma trận trọng số trên một batch là tổng của một tích ngoài cho mỗi mẫu ([[Jacobian, Hessian and Matrix Calculus]]).
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Thử tính: các mảnh hạng 1 của ví dụ đang dùng có cộng lại thành $$AB$$ không?</summary>
@@ -150,7 +169,11 @@ Phép chuyển vị đảo ngược thứ tự: $$(AB)^\top = B^\top A^\top$$. P
 
 ## Lớp, batch và phần còn lại của ML {#layers-batches-and-the-rest-of-ml}
 
-Một lớp nơ-ron có 3 đầu vào và 2 đầu ra có ma trận trọng số $$W \in \mathbb{R}^{2 \times 3}$$ và độ lệch (bias) $$\mathbf{b}$$, và tính $$W\mathbf{x} + \mathbf{b}$$. Với một batch gồm 64 đầu vào xếp thành các hàng của $$X \in \mathbb{R}^{64 \times 3}$$, cả batch chỉ là một phép nhân $$X W^\top \in \mathbb{R}^{64 \times 2}$$ — kiểm tra kích thước: $$(64 \times 3)(3 \times 2)$$.
+Một lớp nơ-ron có 3 đầu vào và 2 đầu ra có ma trận trọng số $$W \in \mathbb{R}^{2 \times 3}$$ và độ lệch (bias) $$\mathbf{b}$$. Với một đầu vào $$\mathbf{x}$$ viết thành cột, nó tính $$W\mathbf{x} + \mathbf{b}$$.
+
+Trên thực tế, nhiều đầu vào được xử lý cùng lúc. Một batch gồm 64 đầu vào được lưu với mỗi đầu vào là một **hàng**, thành $$X \in \mathbb{R}^{64 \times 3}$$. Vì các đầu vào giờ là hàng nên công thức được chuyển vị: $$(W\mathbf{x})^\top = \mathbf{x}^\top W^\top$$. Làm vậy cho cả 64 hàng cùng lúc, ta được một phép nhân duy nhất, $$X W^\top$$, rồi cộng $$\mathbf{b}$$ vào từng hàng. Kích thước khớp nhau: $$(64 \times 3)(3 \times 2) \to (64 \times 2)$$, mỗi đầu vào cho một hàng gồm 2 đầu ra.
+
+Vài phép nhân này xuất hiện ở khắp nơi trong học máy:
 
 - [[Neural Networks]]: mỗi lớp kết nối đầy đủ là $$\mathbf{h} = \sigma(W\mathbf{x} + \mathbf{b})$$, một phép nhân ma trận rồi đến một hàm phi tuyến.
 - [[Linear Regression]] xếp dữ liệu thành một ma trận thiết kế (design matrix) $$X$$ và dự đoán $$\hat{\mathbf{y}} = X\mathbf{w}$$; nghiệm dạng đóng giải hệ $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$.

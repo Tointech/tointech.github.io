@@ -54,7 +54,14 @@ Semantic segmentation dễ thiết lập nhất và là thứ các phần tiếp
 ## Phân loại từng pixel bằng mạng tích chập hoàn toàn {#per-pixel-classification-with-a-fully-convolutional-network}
 Semantic segmentation là phân loại ảnh thực hiện tại từng pixel. Nếu một bộ phân loại ảnh cho ra $$K$$ điểm lớp, thì một mạng phân vùng cho ra một map $$K$$ kênh có cùng chiều cao và chiều rộng với ảnh, $$\hat Y \in \mathbb{R}^{H \times W \times K}$$, mỗi pixel một [[Softmax]]. Map nhãn dự đoán là argmax theo kênh tại từng pixel.
 
-**Fully convolutional network** (FCN, mạng tích chập hoàn toàn, 2015) chỉ ra cách lấy một map như vậy từ một bộ phân loại thông thường. Một CNN phân loại kết thúc bằng các lớp dense, vốn cần kích thước đầu vào cố định và vứt bỏ thông tin vị trí. Nhưng một lớp dense trên map $$7 \times 7 \times C$$ chính là một phép tích chập $$7 \times 7$$, và các lớp dense phía sau là tích chập $$1 \times 1$$. Viết lại như vậy, mạng nhận ảnh kích thước bất kỳ và cho ra một *lưới* điểm lớp thay vì một vector: một bản phân vùng thô. Trọng số phân loại đã pretrain được giữ nguyên, nên [[Transfer Learning]] từ ImageNet lập tức hữu ích cho phân vùng.
+Một CNN phân loại không làm được việc này ngay. Nó kết thúc bằng các lớp dense, vốn cần kích thước đầu vào cố định và trộn mọi vị trí lại với nhau, nên đầu ra nói "ô tô" mà không nói ở đâu. **Fully convolutional network** (FCN, mạng tích chập hoàn toàn, 2015) chỉ ra cách lấy một map từ một bộ phân loại như vậy mà không đổi trọng số của nó.
+
+1. **Xem lớp dense đầu tiên.** Đầu vào của nó là một feature map kích thước $$7 \times 7 \times C$$, và mỗi đơn vị của nó lấy tổng có trọng số của toàn bộ $$7 \cdot 7 \cdot C$$ con số.
+2. **Coi nó như một bộ lọc.** Một bộ lọc tích chập $$7 \times 7$$ cũng lấy đúng tổng có trọng số đó trên cửa sổ $$7 \times 7$$ nằm dưới nó. Trên một map $$7 \times 7$$ chỉ có một cửa sổ, nên hai cách cho cùng kết quả.
+3. **Dùng ảnh lớn hơn.** Giờ feature map lớn hơn $$7 \times 7$$. Lớp dense không còn vừa nữa, nhưng bộ lọc thì trượt trên map và cho một kết quả tại mỗi vị trí.
+4. **Làm tương tự với các lớp dense phía sau.** Chúng chỉ nhìn các đầu ra tại một vị trí, nên trở thành tích chập $$1 \times 1$$.
+
+Giờ mạng nhận ảnh kích thước bất kỳ và cho ra một *lưới* điểm lớp thay vì một vector: một bản phân vùng thô. Trọng số phân loại đã pretrain được giữ nguyên, nên [[Transfer Learning]] từ ImageNet lập tức hữu ích cho phân vùng.
 
 Vướng mắc nằm ở độ phân giải. Một backbone điển hình giảm kích thước 32 lần, nên một ảnh đường phố $$512 \times 1024$$ cho một map điểm $$16 \times 32$$, mỗi ô phủ $$32 \times 32$$ pixel. Phóng nó lên kích thước đầy đủ cho ra những vệt mờ không có cạnh sắc và mất hết các vật mảnh. FCN cải thiện điều này bằng cách cộng thêm map điểm từ các lớp sớm hơn, mịn hơn (stride 16 và 8) trước khi phóng to. Ý tưởng đó, kết hợp "cái gì" thô với "ở đâu" mịn, được dùng trong hầu hết các kiến trúc phân vùng về sau.
 
@@ -78,24 +85,36 @@ Với tích chập có padding và bốn lần giảm kích thước 2×, một 
 Các mô hình phân vùng hiện đại giữ nguyên hình dạng này với các thành phần mạnh hơn: một encoder ResNet hay [[Vision Transformer]] pretrain trên tập dữ liệu lớn, và một decoder nhẹ. Các mô hình kiểu DeepLab đi một con đường khác để giữ độ phân giải, được mô tả ngay sau đây.
 
 ## Phóng to và transposed convolution {#upsampling-and-the-transposed-convolution}
-Decoder cần làm các map *lớn hơn*. Hai lựa chọn phổ biến:
+Decoder cần làm các map *lớn hơn*. Có hai lựa chọn phổ biến.
 
-- **Nội suy rồi tích chập.** Đổi kích thước bằng nội suy nearest-neighbour hoặc bilinear (không có tham số), rồi áp một phép tích chập thường để tinh chỉnh.
-- **Transposed convolution** (đôi khi bị gọi nhầm là "deconvolution"): một lớp phóng to được học. Mỗi giá trị đầu vào nhân với toàn bộ kernel và "đóng dấu" nó lên đầu ra, các con dấu dịch đi $$s$$ pixel đầu ra cho mỗi pixel đầu vào; chỗ nào các con dấu chồng lên nhau thì cộng lại. Đây chính là phép toán mà [[Backpropagation]] dùng để truyền gradient ngược qua một phép tích chập có stride, nhưng chạy theo chiều xuôi ([[Convolutional Neural Networks]] có chứng minh).
+**Nội suy rồi tích chập.** Đổi kích thước bằng nội suy nearest-neighbour hoặc bilinear (không có tham số), rồi áp một phép tích chập thường để tinh chỉnh.
 
-Theo một trục, với độ dài đầu vào $$n$$, kích thước kernel $$k$$, stride $$s$$ và padding $$p$$, độ dài đầu ra là
+**Transposed convolution** (đôi khi bị gọi nhầm là "deconvolution"). Đây là phép phóng to có trọng số được học. Mỗi giá trị đầu vào nhân với toàn bộ kernel và "đóng dấu" kết quả lên đầu ra. Con dấu dịch đi $$s$$ vị trí đầu ra cho mỗi vị trí đầu vào, và chỗ nào các con dấu chồng lên nhau thì cộng lại.
 
-$$
-n_{\text{out}} = (n - 1)\, s - 2p + k ,
-$$
+**Tính tay.** Lấy đầu vào 1 chiều $$x = (1, 2)$$, kernel $$w = (1, 2, 1)$$ và stride $$s = 2$$ (Hình 3).
 
-nghịch đảo của công thức tích chập $$n = \lfloor (n_{\text{out}} + 2p - k)/s \rfloor + 1$$. Hai thiết lập chuẩn gấp đôi kích thước: $$k = 2, s = 2, p = 0$$ cho $$(n - 1) \cdot 2 + 2 = 2n$$, và $$k = 4, s = 2, p = 1$$ cho $$(n - 1) \cdot 2 - 2 + 4 = 2n$$. Với một map $$16 \times 16$$, cả hai đều cho $$32 \times 32$$.
-
-**Tính tay.** Đầu vào 1 chiều $$x = (1, 2)$$, kernel $$w = (1, 2, 1)$$, stride 2, không padding. Đầu ra có $$(2 - 1) \cdot 2 + 3 = 5$$ phần tử. Đầu vào thứ nhất đóng dấu $$1 \cdot w = (1, 2, 1)$$ tại các vị trí 0 đến 2; đầu vào thứ hai đóng dấu $$2 \cdot w = (2, 4, 2)$$ tại các vị trí 2 đến 4, xa hơn hai bước. Cộng lại:
+1. Đầu vào thứ nhất đóng dấu $$1 \cdot w = (1, 2, 1)$$ tại các vị trí 0 đến 2.
+2. Đầu vào thứ hai đóng dấu $$2 \cdot w = (2, 4, 2)$$ xa hơn hai bước, tại các vị trí 2 đến 4.
+3. Vị trí 2 nhận giá trị từ cả hai. Cộng lại được
 
 $$
 y = (1,\ 2,\ 1 + 2,\ 4,\ 2) = (1,\ 2,\ 3,\ 4,\ 2) .
 $$
+
+Hai đầu vào đã thành năm đầu ra. Đây chính là phép toán mà [[Backpropagation]] dùng để truyền gradient ngược qua một phép tích chập có stride, nhưng chạy theo chiều xuôi ([[Convolutional Neural Networks]] có chứng minh).
+
+**Kích thước đầu ra.** Với $$n$$ đầu vào, con dấu cuối cùng bắt đầu sau con dấu đầu tiên $$(n - 1)\, s$$ vị trí và dài $$k$$, trong đó $$k$$ là kích thước kernel. Padding $$p$$ cắt bỏ $$p$$ vị trí ở mỗi đầu. Vậy độ dài đầu ra theo một trục là
+
+$$
+n_{\text{out}} = (n - 1)\, s - 2p + k .
+$$
+
+Trong ví dụ, $$(2 - 1) \cdot 2 - 0 + 3 = 5$$. Đây là nghịch đảo của công thức tích chập $$n = \lfloor (n_{\text{out}} + 2p - k)/s \rfloor + 1$$. Hai thiết lập chuẩn làm kích thước tăng gấp đôi:
+
+- $$k = 2, s = 2, p = 0$$ cho $$(n - 1) \cdot 2 + 2 = 2n$$.
+- $$k = 4, s = 2, p = 1$$ cho $$(n - 1) \cdot 2 - 2 + 4 = 2n$$.
+
+Với một map $$16 \times 16$$, cả hai đều cho $$32 \times 32$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 230" width="640" role="img" aria-label="Transposed convolution một chiều. Các ô đầu vào 1 và 2. Ô thứ nhất đóng dấu kernel nhân 1, giá trị 1, 2, 1, tại vị trí đầu ra 0 đến 2; ô thứ hai đóng dấu kernel nhân 2, giá trị 2, 4, 2, tại vị trí 2 đến 4. Tổng là 1, 2, 3, 4, 2; vị trí 2 nhận hai lần đóng góp.">
@@ -192,7 +211,15 @@ trong đó $$TP_c$$ đếm các pixel được gán đúng lớp $$c$$, $$FP_c$$
 
 Pixel accuracy không phân biệt được hai mô hình; mIoU cho thấy B tìm được phần lớn cái cột còn A không tìm được gì. Kiểm tra lại liên hệ Dice: $$2 \cdot 0.429 / 1.429 = 0.60$$.
 
-Hai quy ước quan trọng khi so sánh các con số. Các benchmark như Cityscapes và PASCAL VOC cộng dồn $$TP$$, $$FP$$ và $$FN$$ của từng lớp trên *toàn bộ* tập test rồi tính IoU một lần; lấy trung bình IoU của từng ảnh sẽ cho một con số khác, và IoU theo ảnh không xác định với một lớp vắng mặt cả trong ảnh lẫn trong dự đoán. Với panoptic segmentation, **panoptic quality** (PQ) trước hết ghép các vùng dự đoán với vùng thật (IoU trên 0.5) rồi kết hợp chất lượng phân vùng với chất lượng phát hiện: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert)$$. Ở đây $$TP$$, $$FP$$ và $$FN$$ là các vùng được ghép, vùng thừa và vùng bị bỏ sót, không phải pixel.
+**Khi so sánh các con số, hãy xem IoU được lấy trung bình thế nào.** Các benchmark như Cityscapes và PASCAL VOC cộng dồn $$TP$$, $$FP$$ và $$FN$$ của từng lớp trên *toàn bộ* tập test rồi tính IoU một lần. Lấy trung bình IoU của từng ảnh sẽ cho một con số khác, và IoU theo ảnh không xác định với một lớp vắng mặt cả trong ảnh lẫn trong dự đoán.
+
+**Panoptic segmentation có chỉ số riêng**, vì nó phải đánh giá cả việc các vùng được khoanh tốt đến đâu lẫn việc từng đối tượng có được tìm thấy không. **Panoptic quality** (PQ) trước hết ghép các vùng dự đoán với các vùng thật có IoU trên 0.5. Ở đây $$TP$$, $$FP$$ và $$FN$$ đếm các vùng được ghép, vùng thừa và vùng bị bỏ sót, không phải pixel:
+
+$$
+\mathrm{PQ} = \frac{\sum_{\text{TP}} \mathrm{IoU}}{\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert} .
+$$
+
+Giả sử một bức ảnh có 3 ô tô. Mô hình ghép được hai chiếc, với IoU 0.8 và 0.6, bỏ sót chiếc thứ ba, và dự đoán thêm một chiếc không có thật. Khi đó $$\mathrm{PQ} = 1.4 / (2 + 0.5 + 0.5) = 0.47$$. Khoanh vùng kém hơn làm tử số giảm; đối tượng bị bỏ sót hoặc bịa ra làm mẫu số tăng.
 
 ## Segment Anything {#segment-anything}
 Mọi mô hình ở trên chỉ phân vùng một danh sách lớp cố định mà nó đã được huấn luyện. **Segment Anything** (SAM, 2023) thì phân vùng bất cứ thứ gì người dùng chỉ vào. Nó có ba phần: một image encoder [[Vision Transformer]] lớn, chạy một lần cho mỗi ảnh; một prompt encoder cho điểm, khung hoặc một mask thô; và một mask decoder nhẹ kết hợp hai thứ đó bằng [[Attention]] và cho ra mask trong chưa tới một giây, để người dùng có thể nhấp chuột tương tác. Một cú nhấp chuột là mơ hồ (cái bánh xe, chiếc xe, hay chiếc xe cùng rơ-moóc của nó?), nên SAM cho ra ba mask ứng viên kèm IoU dự đoán cho mỗi mask.
@@ -222,7 +249,7 @@ $$n_{\text{out}} = (32 - 1) \cdot 2 - 2 + 3 = 63$$, tức $$63 \times 63$$. Các
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mô hình cảnh đường phố có pixel accuracy 98% nhưng mIoU chỉ 0.45. Làm sao cả hai cùng đúng?</summary>
 
-Pixel accuracy bị chi phối bởi các lớp lớn (đường, tòa nhà, trời), mà mô hình làm đúng. mIoU lấy trung bình IoU qua các lớp, nên các lớp nhỏ như cột điện, biển báo và xe đạp có trọng lượng ngang với lớp đường; nếu mô hình phân vùng chúng kém, IoU thấp của chúng kéo giá trị trung bình xuống. Ví dụ tính tay trong phần [Thước đo](#pixel-accuracy-iou-and-dice) cho thấy đúng hiệu ứng này.
+Pixel accuracy bị chi phối bởi các lớp lớn (đường, tòa nhà, trời), mà mô hình làm đúng. mIoU lấy trung bình IoU qua các lớp, nên các lớp nhỏ như cột điện, biển báo và xe đạp có trọng lượng ngang với lớp đường; nếu mô hình phân vùng chúng kém, IoU thấp của chúng kéo giá trị trung bình xuống. Ví dụ tính tay trong phần [Pixel accuracy, IoU và Dice](#pixel-accuracy-iou-and-dice) cho thấy đúng hiệu ứng này.
 
 </details>
 

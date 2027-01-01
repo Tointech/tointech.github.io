@@ -1,6 +1,6 @@
 ---
 title: Autoencoders and VAEs
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [generative-models, deep-learning]
 aliases: [VAE, Autoencoder]
@@ -65,7 +65,13 @@ $$
 p_\theta(x) = \int p_\theta(x \mid z) \, p(z) \, dz .
 $$
 
-Tích phân này chính là trở ngại. Với một $$x$$ cho trước, gần như mọi $$z$$ rút từ prior đều giải mã ra một thứ chẳng liên quan, nên ước lượng [[Monte Carlo]] bằng cách lấy mẫu $$z$$ từ prior cần một số lượng mẫu khổng lồ. Ta muốn chỉ lấy mẫu những $$z$$ có thể đã sinh ra $$x$$, tức lấy từ phân phối hậu nghiệm (posterior) $$p_\theta(z \mid x)$$, nhưng việc đó lại đòi hỏi chính $$p_\theta(x)$$.
+Tích phân này lấy trung bình $$p_\theta(x \mid z)$$ trên mọi mã có thể có, và mã nào được prior $$p(z)$$ rút ra thường xuyên hơn thì được tính nhiều hơn.
+
+**Vì sao tích phân này khó tính.** Gần như mọi $$z$$ đều giải mã ra một thứ chẳng giống $$x$$ chút nào. Để các con số nhỏ gọn, giả sử chỉ có 1,000 mã, khả năng như nhau. Một mã trong số đó sinh ra $$x$$ với xác suất 0.5, còn các mã khác hầu như không bao giờ. Khi đó $$p_\theta(x) = 0.5 / 1{,}000 = 0.0005$$.
+
+Giờ hãy thử ước lượng con số này bằng cách rút 100 mã ngẫu nhiên, như trong [[Monte Carlo]]. Khoảng 90% số lần, mã hữu ích duy nhất kia không nằm trong đó ($$0.999^{100} \approx 0.90$$), và ước lượng chỉ đơn giản là 0. Trong một không gian ẩn thật, các mã hữu ích còn hiếm hơn nhiều, nên cách này cần một số lượng mẫu khổng lồ.
+
+**Điều gì sẽ giúp được.** Ta muốn chỉ rút những mã có thể đã sinh ra $$x$$. Phân phối của chúng là phân phối hậu nghiệm (posterior) $$p_\theta(z \mid x)$$: khả năng của từng mã sau khi đã thấy $$x$$. Theo [[Bayes' Theorem]], nó bằng $$p_\theta(x \mid z) \, p(z) / p_\theta(x)$$, và như vậy lại cần chính $$p_\theta(x)$$ mà ta không tính được.
 
 Câu trả lời của VAE là một **encoder** *xấp xỉ* posterior: một mạng nhận $$x$$ và trả về một phân phối Gauss
 
@@ -108,19 +114,23 @@ Giờ encoder trả về một giá trị trung bình và một độ lệch chu
 
 ## Suy ra ELBO {#deriving-the-elbo}
 
-Ta muốn tính $$\log p_\theta(x)$$. Nhân và chia cho $$q_\phi(z \mid x)$$ bên trong tích phân, để nó trở thành một kỳ vọng theo phân phối của encoder:
+Ta muốn làm $$\log p_\theta(x)$$ lớn lên, nhưng không tính được nó. Lối ra là tìm một đại lượng mà ta tính *được* và không bao giờ lớn hơn $$\log p_\theta(x)$$. Khi đẩy đại lượng đó lên, ta bảo đảm cho $$\log p_\theta(x)$$ một mức tối thiểu ngày càng cao.
+
+**Bước 1. Để encoder chọn mã.** Rút mã từ prior thì gần như mã nào cũng bỏ phí, nên ta rút từ phân phối của encoder $$q_\phi(z \mid x)$$. Để tích phân không đổi, nhân và chia cho $$q_\phi(z \mid x)$$ bên trong nó:
 
 $$
 \log p_\theta(x) = \log \int q_\phi(z \mid x) \, \frac{p_\theta(x, z)}{q_\phi(z \mid x)} \, dz = \log \mathbb{E}_{q_\phi} \left[ \frac{p_\theta(x, z)}{q_\phi(z \mid x)} \right] .
 $$
 
-Hàm log là hàm lõm, nên theo bất đẳng thức Jensen, log của một kỳ vọng thì không nhỏ hơn kỳ vọng của log:
+Phép chia bù lại cho cách rút mới. Một mã được encoder rút thường xuyên gấp 10 lần so với prior thì mỗi lần chỉ được tính bằng một phần mười.
+
+**Bước 2. Đưa log vào trong phép trung bình.** Log của một trung bình thì khó ước lượng từ một hai mẫu, còn trung bình của các log thì dễ. Hai thứ này không bằng nhau, nhưng bất đẳng thức Jensen ([[Convexity]]) cho biết cái nào lớn hơn. Lấy hai giá trị 1 và 9: log của trung bình là $$\log 5 \approx 1.61$$, còn trung bình của các log là $$(\log 1 + \log 9)/2 \approx 1.10$$. Vì log là hàm lõm, log của trung bình không bao giờ nhỏ hơn:
 
 $$
 \log p_\theta(x) \ge \mathbb{E}_{q_\phi} \left[ \log \frac{p_\theta(x, z)}{q_\phi(z \mid x)} \right] =: \mathrm{ELBO}(x) .
 $$
 
-Đây là **evidence lower bound (ELBO)**, tức cận dưới của evidence ("evidence" là một tên gọi khác của $$p(x)$$). Tách $$p_\theta(x, z) = p_\theta(x \mid z) \, p(z)$$:
+**Bước 3. Tách cận này thành hai phần.** Vế phải được gọi là **evidence lower bound (ELBO)**, tức cận dưới của evidence ("evidence" là một tên gọi khác của $$p(x)$$). Tách $$p_\theta(x, z) = p_\theta(x \mid z) \, p(z)$$:
 
 $$
 \mathrm{ELBO}(x) = \mathbb{E}_{q_\phi} \big[ \log p_\theta(x \mid z) \big] + \mathbb{E}_{q_\phi} \left[ \log \frac{p(z)}{q_\phi(z \mid x)} \right]
@@ -136,7 +146,12 @@ $$
 \log p_\theta(x) = \mathrm{ELBO}(x) + \mathrm{KL}\big( q_\phi(z \mid x) \,\Vert\, p_\theta(z \mid x) \big) .
 $$
 
-Khoảng chênh chính là [[KL Divergence]] từ encoder đến posterior thật, và đại lượng này không bao giờ âm. Vì vậy, cực đại hóa ELBO theo $$\phi$$ làm encoder xấp xỉ posterior tốt hơn, còn cực đại hóa nó theo $$\theta$$ thì đẩy (một cận dưới của) likelihood lên. Cả hai mạng được huấn luyện cùng nhau trên cùng một hàm mục tiêu; loss của VAE là $$-\mathrm{ELBO}$$, lấy trung bình trên dữ liệu.
+Khoảng chênh chính là [[KL Divergence]] từ encoder đến posterior thật, và đại lượng này không bao giờ âm. Vì vậy, nâng ELBO lên có hai tác dụng:
+
+- theo $$\phi$$, nó thu hẹp khoảng chênh: encoder xấp xỉ posterior tốt hơn;
+- theo $$\theta$$, nó đẩy (một cận dưới của) likelihood lên.
+
+Cả hai mạng được huấn luyện cùng nhau trên cùng một hàm mục tiêu. Loss của VAE là $$-\mathrm{ELBO}$$, lấy trung bình trên dữ liệu.
 
 ### Đọc hiểu hai số hạng {#reading-the-two-terms}
 
@@ -187,9 +202,18 @@ Số hạng cuối đó cũng giải thích một chi tiết khi cài đặt. En
 
 ## Thủ thuật tham số hóa lại {#the-reparameterization-trick}
 
-Số hạng tái tạo là một kỳ vọng theo $$z \sim q_\phi(z \mid x)$$, trong thực tế được ước lượng bằng một mẫu duy nhất cho mỗi ví dụ. Nhưng làm sao chạy backpropagation qua bước "lấy mẫu $$z$$"? Một bước lấy mẫu không có đạo hàm theo $$\phi$$ theo nghĩa thông thường: tính ngẫu nhiên và các tham số bị quấn chặt vào nhau.
+Số hạng tái tạo là một kỳ vọng theo $$z \sim q_\phi(z \mid x)$$, trong thực tế được ước lượng bằng một mẫu duy nhất cho mỗi ví dụ. Nhưng làm sao chạy backpropagation qua bước "lấy mẫu $$z$$"?
 
-Hãy gỡ chúng ra. Một mẫu Gauss có thể viết thành một hàm tất định của các tham số và một nhiễu độc lập, không phụ thuộc tham số. Đó là **thủ thuật tham số hóa lại (reparameterization trick)**:
+**Vấn đề.** Để huấn luyện encoder, ta phải biết $$z$$ thay đổi thế nào khi $$\mu$$ thay đổi một chút. Nếu chỉ rút lại $$z$$, nó còn thay đổi vì may rủi nữa, và ta không biết phần thay đổi nào là do $$\mu$$. Một lần rút ngẫu nhiên không có đạo hàm theo $$\phi$$ theo nghĩa thông thường.
+
+**Cách khắc phục.** Rút riêng phần ngẫu nhiên, từ một phân phối không phụ thuộc vào encoder, rồi tính $$z$$ từ đó. Lấy một chiều với $$\mu = 2$$ và $$\sigma = 0.5$$, và giả sử lần rút từ $$\mathcal{N}(0, 1)$$ cho $$\epsilon = 1.2$$. Khi đó $$z = 2 + 0.5 \cdot 1.2 = 2.6$$.
+
+Giờ giữ nguyên $$\epsilon$$ này và thay đổi đầu ra của encoder:
+
+- tăng $$\mu$$ thêm 0.1 thì $$z$$ thành 2.7: nó dịch 0.1, nên đạo hàm là 1;
+- thay vào đó, tăng $$\sigma$$ thêm 0.1 thì $$z$$ thành $$2 + 0.6 \cdot 1.2 = 2.72$$: nó dịch 0.12, nên đạo hàm là 1.2, chính là $$\epsilon$$.
+
+Kết quả $$z$$ vẫn có đúng phân phối $$\mathcal{N}(\mu, \sigma^2)$$ mà ta muốn. Cách làm này gọi là **thủ thuật tham số hóa lại (reparameterization trick)**. Viết cho mọi chiều cùng lúc:
 
 $$
 z = \mu_\phi(x) + \sigma_\phi(x) \odot \epsilon, \qquad \epsilon \sim \mathcal{N}(0, I) .
@@ -201,7 +225,7 @@ $$
 \nabla_\phi \, \mathbb{E}_{\epsilon} \big[ \log p_\theta\big(x \mid \mu_\phi + \sigma_\phi \odot \epsilon\big) \big] = \mathbb{E}_{\epsilon} \big[ \nabla_\phi \log p_\theta\big(x \mid \mu_\phi + \sigma_\phi \odot \epsilon\big) \big] .
 $$
 
-Với một $$\epsilon$$ cố định, đường đi từ $$\phi$$ qua $$\mu$$ và $$\sigma$$ tới $$z$$ rồi tới loss là một đồ thị khả vi bình thường, và [[Backpropagation|backpropagation]] xử lý được: $$\partial z / \partial \mu = 1$$ và $$\partial z / \partial \sigma = \epsilon$$. Một cách khác là bộ ước lượng score-function (dùng trong [[Policy Gradients]]): nó dùng được cả với các mẫu không khả vi, nhưng phương sai cao hơn nhiều.
+Với một $$\epsilon$$ cố định, đường đi từ $$\phi$$ qua $$\mu$$ và $$\sigma$$ tới $$z$$ rồi tới loss là một đồ thị khả vi bình thường, và [[Backpropagation|backpropagation]] xử lý được: $$\partial z / \partial \mu = 1$$ và $$\partial z / \partial \sigma = \epsilon$$. Còn một cách khác là bộ ước lượng score-function, sẽ được giải thích sau trong bài [[Policy Gradients]]. Nó dùng được cả với các mẫu không khả vi, nhưng phương sai cao hơn nhiều.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/autoencoders-reparameterization-trick.png" alt="Hai đồ thị tính toán. Trái, Original form: các hình thoi tất định phi và x trỏ tới một hình tròn xanh ngẫu nhiên z có phân phối q của z khi biết phi và x, rồi trỏ tới f. Phải, Reparameterized form: phi, x và một hình tròn xanh ngẫu nhiên epsilon có phân phối p của epsilon trỏ tới một hình thoi tất định z bằng g của phi, x và epsilon, rồi trỏ tới f; các mũi tên đỏ ghi Backprop cho thấy gradient của f theo z được truyền tiếp về phi." width="560" loading="lazy">

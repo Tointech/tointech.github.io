@@ -52,13 +52,20 @@ Vì vậy, hãy xem chuỗi suy luận là một phép tính có ích và là m�
 ## Self-consistency {#self-consistency}
 Một chuỗi duy nhất có thể sai ở bất kỳ bước nào. Vì thường có nhiều cách lập luận đúng cùng dẫn đến một đáp án, và cũng có rất nhiều cách khác nhau để sai, Wang và cộng sự (2022) đề xuất **self-consistency** (tự nhất quán): lấy mẫu vài chuỗi ở [[Temperature|temperature]] $$T > 0$$, tách đáp án cuối của từng chuỗi, rồi trả về đáp án xuất hiện nhiều nhất. Với phép nhân ở trên, năm mẫu có thể kết thúc bằng 408, 408, 398, 408, 418; bỏ phiếu cho ra 408 dù hai chuỗi đã sai.
 
-Một mô hình đồ chơi cho thấy vì sao bỏ phiếu có tác dụng. Giả sử mỗi chuỗi được lấy mẫu đúng một cách độc lập với xác suất $$p$$. Với $$n$$ chuỗi và chỉ một đáp án sai cạnh tranh, kết quả bỏ phiếu đúng khi hơn một nửa số chuỗi đúng, tức là một phần đuôi của phân phối nhị thức:
+Một phép tính nhỏ cho thấy vì sao bỏ phiếu có tác dụng. Giả sử mỗi chuỗi đúng với xác suất 0.6, độc lập với các chuỗi khác, và mọi chuỗi sai đều cho cùng một đáp án sai. Bỏ phiếu trên 3 chuỗi cho kết quả đúng khi có ít nhất hai chuỗi đúng:
+
+- cả ba đúng: $$0.6^3 = 0.216$$
+- đúng hai chuỗi: $$3 \cdot 0.6^2 \cdot 0.4 = 0.432$$, vì chuỗi sai có thể là bất kỳ chuỗi nào trong ba chuỗi
+
+Cộng lại là 0.648, tốt hơn mức 0.6 của một chuỗi duy nhất. Với $$n$$ chuỗi, mỗi chuỗi đúng với xác suất $$p$$, ta cộng mọi trường hợp có hơn một nửa số chuỗi đúng:
 
 $$
 P(\text{majority correct}) = \sum_{j > n/2} \binom{n}{j} p^j (1-p)^{n-j} .
 $$
 
-Với $$p = 0.6$$, công thức cho 0.648 khi có 3 chuỗi, 0.683 khi có 5 và 0.826 khi có 21: con số tăng dần về 1. Với $$p = 0.4$$ và một đáp án sai cạnh tranh thì ngược lại, nó giảm dần về 0. Trong thực tế, lỗi thường rải ra trên nhiều đáp án sai khác nhau, và khi đó đáp án đúng chỉ cần là đáp án phổ biến nhất. Với $$p = 0.4$$ và các đáp án sai chia đều cho sáu khả năng (mỗi khả năng 0.1), bỏ phiếu theo đa số tương đối đúng với xác suất khoảng 0.60 khi có 5 chuỗi và 0.93 khi có 21.
+Với $$p = 0.6$$, công thức cho 0.683 khi có 5 chuỗi và 0.826 khi có 21: con số tăng dần về 1. Với $$p = 0.4$$ thì ngược lại, nó giảm dần về 0, vì giờ đáp án sai mới là đáp án thường gặp hơn.
+
+Trong thực tế, lỗi thường rải ra trên nhiều đáp án sai khác nhau, và khi đó đáp án đúng chỉ cần là đáp án phổ biến nhất. Với $$p = 0.4$$ và các đáp án sai chia đều cho sáu khả năng (mỗi khả năng 0.1), bỏ phiếu theo đa số tương đối đúng với xác suất khoảng 0.60 khi có 5 chuỗi và 0.93 khi có 21.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 480 280" width="480" role="img" aria-label="Accuracy của bỏ phiếu đa số theo số chuỗi suy luận được lấy mẫu, với ba phân phối đáp án đồ chơi">
@@ -114,7 +121,22 @@ Giả sử năm mẫu cho 17 × 24 kết thúc bằng 418, 418, 408, 398 và 418
 
 Tích này ước lượng xác suất để mọi bước đều đúng, nên best-of-N trả về 408, dù chỉ một mẫu tìm ra nó. Cũng những điểm số ấy có thể làm trọng số khi bỏ phiếu, giúp cắt sớm các chuỗi hỏng trong lúc tìm kiếm, hoặc cho RL một phần thưởng dày đặc hơn, ở từng bước.
 
-Trên 500 bài toán thi đấu với 1,860 mẫu mỗi bài, PRM chọn được đáp án đúng cho 78.2% số bài, mô hình học từ nhãn kết quả được 72.4%, còn bỏ phiếu được 69.6% (Lightman và cộng sự, 2023). Nhưng một verifier học được thì có lúc sai, và tìm càng lâu thì càng gặp nhiều chỗ sai của nó. Nếu 30% số mẫu là đúng và 1% số mẫu là sai nhưng lại được chấm cao hơn mọi mẫu đúng, best-of-N thành công với xác suất $$0.99^N - 0.69^N$$ (không mẫu nào đánh lừa được verifier, và có ít nhất một mẫu đúng): 0.88 khi $$N = 10$$, nhưng chỉ còn 0.37 khi $$N = 100$$. Hình 3 cho thấy hiện tượng này ở mức nhẹ hơn với một reward model thật; [[RLHF and DPO]] bàn thêm về kiểu tối ưu quá mức này.
+Trên 500 bài toán thi đấu với 1,860 mẫu mỗi bài, PRM chọn được đáp án đúng cho 78.2% số bài, mô hình học từ nhãn kết quả được 72.4%, còn bỏ phiếu được 69.6% (Lightman và cộng sự, 2023).
+
+Nhưng một verifier học được thì có lúc sai, và lấy càng nhiều mẫu thì càng dễ gặp một chỗ sai của nó. Giả sử có ba loại mẫu: 30% là đúng, 69% là sai và bị chấm điểm thấp, còn 1% là sai nhưng lại được chấm cao hơn mọi mẫu đúng. Khi đó best-of-N thành công khi không có mẫu nào thuộc loại thứ ba và có ít nhất một mẫu đúng:
+
+- không có mẫu nào thuộc loại thứ ba: xác suất $$0.99^N$$;
+- từ các trường hợp này, trừ đi những trường hợp mà mọi mẫu đều thuộc loại thứ hai: xác suất $$0.69^N$$.
+
+Vì vậy tỷ lệ thành công là $$0.99^N - 0.69^N$$:
+
+| Số mẫu $$N$$ | Không mẫu nào đánh lừa được verifier, $$0.99^N$$ | Tỷ lệ thành công |
+|---|---|---|
+| 1 | 0.99 | 0.30 |
+| 10 | 0.90 | 0.88 |
+| 100 | 0.37 | 0.37 |
+
+Những mẫu đầu tiên giúp tìm ra một đáp án đúng. Sau đó, lấy thêm mẫu chủ yếu chỉ cho verifier thêm cơ hội bị đánh lừa. Hình 3 cho thấy hiện tượng này ở mức nhẹ hơn với một reward model thật; [[RLHF and DPO]] bàn thêm về kiểu tối ưu quá mức này.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/reasoning-verifier-selection.svg" alt="Bốn biểu đồ tỷ lệ thành công, từ 0 đến 1, theo số mẫu k từ 1 đến 10,000 trên trục log: Llama-3 8B và 70B Instruct trên GSM8K và trên MATH. Đường pass@k màu xanh dương tăng tới khoảng 1 ở mọi biểu đồ. Trên MATH với mô hình 8B, nó tăng từ 0.27 lên 0.98, trong khi bỏ phiếu đa số (xanh lá) và bỏ phiếu có trọng số theo reward (đỏ) chững lại quanh 0.41, còn best-of-N với reward model (cam) đạt đỉnh khoảng 0.35 rồi giảm xuống 0.31. Các biểu đồ còn lại có cùng thứ tự nhưng khoảng cách nhỏ hơn." width="680" loading="lazy">
@@ -156,7 +178,14 @@ Bài luận hay bản kế hoạch không có đáp án chuẩn, nên phần th�
 ## Test-time compute: một trục scaling mới {#test-time-compute-as-a-scaling-axis}
 [[Pretraining and Scaling Laws|Scaling law]] mô tả loss giảm thế nào khi tăng lượng tính toán lúc huấn luyện. Reasoning model thêm vào một trục thứ hai: với cùng một mô hình, accuracy trên các bài khó thường tăng khi nó được phép nghĩ lâu hơn, hoặc khi lấy thêm mẫu rồi kiểm chứng, dù mức tăng nhỏ dần. Nhiều sản phẩm dùng reasoning model cho người dùng chỉnh trực tiếp trục này qua một thiết lập mức nỗ lực (effort) hay ngân sách suy nghĩ (thinking budget).
 
-Snell và cộng sự (2024) đã đo sự đánh đổi này trên các bài toán thi đấu (Hình 5). Với từng câu hỏi, chọn giữa sửa đáp án tuần tự và lấy mẫu song song thì được kết quả ngang với best-of-N thông thường mà có khi chỉ cần một phần tư số mẫu, chưa kể 2,048 mẫu cho mỗi câu hỏi dùng để ước lượng câu đó khó đến đâu. So với một mô hình lớn hơn khoảng 14 lần với cùng tổng FLOPs, việc tính thêm lúc inference thắng ở mọi nhóm câu hỏi trừ nhóm khó nhất khi mô hình chỉ phục vụ ít token inference so với số token pretraining của nó; khi lượng inference tăng lên, mô hình lớn hơn thắng trước ở các câu khó, rồi đến các câu trung bình, và chỉ còn các câu dễ là vẫn có lợi khi nghĩ lâu hơn.
+Snell và cộng sự (2024) đã đo điều này trên các bài toán thi đấu (Hình 5), với hai câu hỏi.
+
+**Nên tiêu phần tính toán thêm như thế nào?** Một mô hình có thể sửa một đáp án nhiều lần liên tiếp, hoặc viết nhiều đáp án song song. Chọn giữa hai cách đó cho từng câu hỏi thì được kết quả ngang với best-of-N thông thường mà có khi chỉ cần một phần tư số mẫu. Con số này chưa kể 2,048 mẫu cho mỗi câu hỏi dùng để ước lượng câu đó khó đến đâu.
+
+**Cách này có tốt hơn dùng một mô hình lớn hơn không?** Họ so sánh với một mô hình lớn hơn khoảng 14 lần, ở cùng tổng FLOPs. Câu trả lời phụ thuộc vào số token mô hình sẽ viết ra khi được sử dụng, so với số token nó đã được pretrain:
+
+- Khi có ít token inference, việc tính thêm lúc inference thắng ở mọi nhóm câu hỏi trừ nhóm khó nhất.
+- Khi lượng inference tăng lên, mô hình lớn hơn thắng trước ở các câu khó, rồi đến các câu trung bình. Chỉ còn các câu dễ là vẫn có lợi khi nghĩ lâu hơn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/reasoning-test-time-compute.png" alt="Hai ô hình có tiêu đề Iteratively Revising Answers at Test-time. Bên trái: accuracy trên MATH theo ngân sách sinh từ 1 đến 256 mẫu trên trục log; cách sửa đáp án tối ưu về tính toán (xanh) tăng từ khoảng 19% lên 44% khi dùng best-of-N có trọng số, cao hơn lấy mẫu song song (đỏ) ở khoảng 40%; các đường nét đứt cho bỏ phiếu đa số thấp hơn vài điểm. Bên phải: biểu đồ cột về mức cải thiện accuracy tương đối khi dùng tính toán lúc inference so với một mô hình lớn hơn 14 lần, nhóm theo tỷ lệ giữa số token inference và số token pretraining (nhỏ hơn nhiều so với 1, khoảng 1, lớn hơn nhiều so với 1) và theo câu hỏi dễ, trung bình, khó; các cột dương (+21.6, +27.8, +11.8%) khi tỷ lệ thấp và chuyển sang âm với câu hỏi trung bình và khó khi tỷ lệ cao (-24.3, -37.2%)." width="680" loading="lazy">

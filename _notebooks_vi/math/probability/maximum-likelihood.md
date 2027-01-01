@@ -38,7 +38,7 @@ Bạn thấy gì?
 
 ## Likelihood và log-likelihood âm {#the-likelihood-and-the-negative-log-likelihood}
 
-Một mô hình $$p(x \mid \theta)$$ gán xác suất cho dữ liệu khi biết các tham số $$\theta$$. Với dữ liệu i.i.d. $$x_1, \dots, x_n$$, **likelihood** (hàm hợp lý) là xác suất của toàn bộ tập dữ liệu, được xem như một hàm của $$\theta$$:
+Một mô hình $$p(x \mid \theta)$$ gán xác suất cho dữ liệu khi biết các tham số $$\theta$$. Giả sử dữ liệu $$x_1, \dots, x_n$$ là các lần rút độc lập từ cùng một phân phối ("i.i.d."), giống như tung nhiều lần cùng một đồng xu. Khi đó xác suất của chúng nhân với nhau. **Likelihood** (hàm hợp lý) là xác suất của toàn bộ tập dữ liệu, được xem như một hàm của $$\theta$$, và ước lượng hợp lý cực đại (MLE) là giá trị $$\theta$$ làm nó lớn nhất (viết là $$\arg\max$$):
 
 $$
 L(\theta) = \prod_{i=1}^{n} p(x_i \mid \theta), \qquad
@@ -72,23 +72,35 @@ Tổng quát, $$\hat\theta = k / n$$ khi có $$k$$ lần ngửa trong $$n$$ lầ
 
 ## Ước lượng chắc chắn đến đâu? {#how-sure-is-the-estimate}
 
-Widget cho thấy đường likelihood hẹp dần khi $$n$$ tăng. Bề rộng của đỉnh chính là độ bất định của ước lượng, và ta đo nó bằng độ cong của log-likelihood.
+Widget cho thấy đường likelihood hẹp dần khi $$n$$ tăng. Bề rộng của đỉnh chính là độ bất định của ước lượng. Đỉnh hẹp nghĩa là chỉ có ít giá trị $$\theta$$ giải thích tốt dữ liệu. Đỉnh rộng nghĩa là còn nhiều đồng xu khả dĩ.
 
-Đỉnh nhọn nghĩa là câu trả lời chắc chắn, đỉnh phẳng nghĩa là còn nhiều đồng xu khả dĩ. Với đồng xu, độ cong tại đỉnh cho sai số điển hình như sau:
+Với đồng xu, sai số điển hình của ước lượng, gọi là **sai số chuẩn** (standard error), là
 
 $$
 \text{standard error} \approx \sqrt{\frac{\hat\theta (1 - \hat\theta)}{n}} .
 $$
 
-Với đồng xu, độ cong của log-likelihood là
+| Dữ liệu | $$\hat\theta$$ | Sai số chuẩn |
+|---|---|---|
+| 7 lần ngửa trong 10 lần tung | 0.7 | $$\sqrt{0.21/10} \approx 0.145$$ |
+| 700 lần ngửa trong 1000 lần tung | 0.7 | $$\sqrt{0.21/1000} \approx 0.0145$$ |
 
-$$
-\ell''(\theta) = -\frac{k}{\theta^2} - \frac{n - k}{(1 - \theta)^2} .
-$$
+Với 10 lần tung, mọi giá trị từ khoảng 0.4 đến 0.9 đều phù hợp với dữ liệu. Muốn chắc chắn hơn mười lần thì cần nhiều dữ liệu hơn một trăm lần, đúng quy luật $$1/\sqrt{n}$$ như trong [[Expectation and Variance]].
 
-Tại $$\hat\theta = k/n$$, biểu thức này rút gọn thành $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$: độ cong tăng tỉ lệ thuận với $$n$$. Gần đỉnh, log-likelihood xấp xỉ một parabol, nên likelihood xấp xỉ một hình chuông Gauss có độ lệch chuẩn $$1/\sqrt{-\ell''(\hat\theta)}$$, chính là công thức ở trên.
+**Công thức này từ đâu ra.** Đỉnh hẹp thì cong gắt ở trên cùng, còn đỉnh rộng thì cong thoải. Đạo hàm bậc hai đo mức độ cong này, gọi là **độ cong** (curvature).
 
-Đại lượng này gọi là sai số chuẩn (standard error). Với 7 lần ngửa trong 10 lần tung, nó bằng $$\sqrt{0.21/10} \approx 0.145$$: mọi giá trị từ khoảng 0.4 đến 0.9 đều phù hợp với dữ liệu. (Cộng hai sai số chuẩn vào 0.7 thì được tới 0.99, nhưng với 10 lần tung, parabol chỉ là một xấp xỉ thô: một đồng xu ra ngửa 99% số lần gần như không bao giờ cho 3 lần sấp.) Với 700 lần ngửa trong 1000 lần tung, nó bằng $$0.0145$$. Muốn chắc chắn hơn mười lần thì cần nhiều dữ liệu hơn một trăm lần, đúng quy luật $$1/\sqrt{n}$$ như trong [[Expectation and Variance]]. (Độ cong kỳ vọng trên mỗi mẫu được gọi là **thông tin Fisher**, Fisher information.)
+1. Với đồng xu, đạo hàm bậc hai của log-likelihood là
+
+   $$
+   \ell''(\theta) = -\frac{k}{\theta^2} - \frac{n - k}{(1 - \theta)^2} .
+   $$
+
+2. Tại đỉnh, $$\hat\theta = k/n$$, biểu thức này rút gọn thành $$-n / \big(\hat\theta (1 - \hat\theta)\big)$$. Vậy độ cong tăng tỉ lệ thuận với $$n$$.
+3. Gần đỉnh, log-likelihood xấp xỉ một parabol, nên likelihood xấp xỉ một hình chuông Gauss. Độ lệch chuẩn của nó là $$1/\sqrt{-\ell''(\hat\theta)}$$, chính là công thức ở trên.
+
+Khi chỉ có 10 lần tung, parabol chỉ là một xấp xỉ thô. Cộng hai sai số chuẩn vào 0.7 thì được tới 0.99, nhưng một đồng xu ra ngửa 99% số lần gần như không bao giờ cho 3 lần sấp.
+
+(Độ cong kỳ vọng trên mỗi mẫu được gọi là **thông tin Fisher**, Fisher information.)
 
 ## MLE cho phân phối Gauss {#the-mle-for-a-gaussian}
 
@@ -129,13 +141,27 @@ $$
 
 ## Các hàm loss từ đâu mà có {#where-loss-functions-come-from}
 
-Trong supervised learning (học có giám sát), ta không mô hình hóa đầu vào $$\mathbf{x}$$, mà chỉ mô hình hóa nhãn khi biết đầu vào: một mô hình $$p(y \mid \mathbf{x}, \theta)$$. Theo quy tắc nhân, $$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}, \theta)$$, và $$p(\mathbf{x})$$ không phụ thuộc vào $$\theta$$, nên cực đại hóa likelihood của các cặp dữ liệu đồng nghĩa với cực tiểu hóa **NLL có điều kiện**
+Trong supervised learning (học có giám sát), mô hình nhìn một đầu vào $$\mathbf{x}$$ và dự đoán nhãn $$y$$ của nó. Khi đó maximum likelihood hỏi: theo mô hình, các nhãn thật có xác suất bao nhiêu?
+
+Lấy một bộ lọc thư rác và ba email. Với mỗi email, bộ lọc cho một xác suất rằng đó là thư rác:
+
+| Email | P(thư rác) dự đoán | Nhãn thật | Xác suất gán cho nhãn thật | $$-\log$$ của nó |
+|---|---|---|---|---|
+| 1 | 0.9 | thư rác | 0.9 | 0.105 |
+| 2 | 0.2 | không phải thư rác | 0.8 | 0.223 |
+| 3 | 0.6 | thư rác | 0.6 | 0.511 |
+
+Likelihood của ba nhãn là $$0.9 \cdot 0.8 \cdot 0.6 = 0.432$$. NLL là tổng của cột cuối, bằng 0.839. Huấn luyện thay đổi bộ lọc để tổng này nhỏ đi, nên tổng này chính là loss.
+
+Tổng quát, một mô hình $$p(y \mid \mathbf{x}, \theta)$$ được huấn luyện bằng cách cực tiểu hóa **NLL có điều kiện**
 
 $$
 -\sum_{i=1}^n \log p(y_i \mid \mathbf{x}_i, \theta) .
 $$
 
-Chọn hàm loss chính là chọn mô hình nhiễu $$p(y \mid \mathbf{x})$$:
+Bản thân các đầu vào thì không cần mô hình hóa. Theo quy tắc nhân, $$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}, \theta)$$, và $$p(\mathbf{x})$$ không phụ thuộc vào $$\theta$$, nên nó không làm thay đổi giá trị $$\theta$$ tốt nhất.
+
+Mỗi giả định khác nhau về $$p(y \mid \mathbf{x})$$, tức mô hình nhiễu, cho một hàm loss khác nhau. Mỗi loss dưới đây có bài riêng ở phần sau; điều cần nhớ ở đây là tất cả đều đến từ cùng một công thức:
 
 - **Nhiễu Gauss → sai số bình phương.** $$y = f_\theta(\mathbf{x}) + \varepsilon$$ với $$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$ nghĩa là $$p(y \mid \mathbf{x}) = \mathcal{N}(f_\theta(\mathbf{x}), \sigma^2)$$. Thay $$\mu$$ bằng $$f_\theta(\mathbf{x}_i)$$ trong phép tính ở trên: NLL là $$\frac{1}{2\sigma^2} \sum_i (y_i - f_\theta(\mathbf{x}_i))^2 + \text{const}$$, chính là sai số bình phương trung bình của [[Linear Regression]].
 - **Nhiễu Laplace → sai số tuyệt đối.** Với $$p(y \mid \mathbf{x}) \propto \exp(-\lvert y - f_\theta(\mathbf{x}) \rvert / b)$$, NLL là $$\frac1b \sum_i \lvert y_i - f_\theta(\mathbf{x}_i) \rvert + \text{const}$$. Đuôi nặng hơn nghĩa là các điểm ngoại lai (outlier) bị phạt nhẹ hơn, đó là lý do loss L1 ít bị ngoại lai làm lệch hơn.
@@ -180,7 +206,15 @@ MAP vẫn là một **ước lượng điểm**: nó giữ lại đỉnh của h
 
 Tiên nghiệm là một lựa chọn của người mô hình hóa. Khi có ít dữ liệu, ước lượng MAP chủ yếu là tiên nghiệm; hãy báo cáo nó đúng như vậy, đừng trình bày như thể đó là điều dữ liệu cho thấy.
 
-Hình 1 áp dụng phép tính với phân phối Gauss, lập luận về độ cong và MAP cho số đo thật: cân nặng của chim cánh cụt Gentoo. Với ước lượng MAP của trung bình, dùng tiên nghiệm $$\mathcal{N}(\mu_0, \tau^2)$$ cho $$\mu$$ và giữ $$\sigma$$ cố định, các phép biến đổi như trên cho ra một trung bình có trọng số theo độ chính xác (precision), $$\hat\mu_{\text{MAP}} = \big(n\bar x / \sigma^2 + \mu_0 / \tau^2\big) / \big(n / \sigma^2 + 1 / \tau^2\big)$$: tiên nghiệm có sức nặng ngang với $$\sigma^2 / \tau^2$$ quan sát thêm, mỗi quan sát có giá trị $$\mu_0$$.
+Hình 1 áp dụng phép tính với phân phối Gauss, lập luận về độ cong và MAP cho số đo thật: cân nặng của chim cánh cụt Gentoo.
+
+Để dùng MAP, ta cần một tiên nghiệm cho trung bình $$\mu$$. Hình này dùng $$\mathcal{N}(\mu_0, \tau^2)$$ với $$\mu_0 = 3.71$$ kg và $$\tau = 0.44$$ kg, và giữ $$\sigma$$ cố định ở 0.502 kg. Các phép biến đổi như trên cho ra một trung bình có trọng số giữa trung bình dữ liệu $$\bar x$$ và trung bình tiên nghiệm $$\mu_0$$:
+
+$$
+\hat\mu_{\text{MAP}} = \frac{n\bar x / \sigma^2 + \mu_0 / \tau^2}{n / \sigma^2 + 1 / \tau^2} .
+$$
+
+Tiên nghiệm có sức nặng ngang với $$\sigma^2 / \tau^2$$ quan sát thêm, mỗi quan sát có giá trị $$\mu_0$$. Ở đây, đó là $$0.502^2 / 0.44^2 \approx 1.3$$ con chim thêm vào, nặng 3.71 kg. Như vậy là nhiều so với 1 con chim thật, và rất ít so với 123 con.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/maximum-likelihood-penguins.png" alt="Ba hình con. a: các đường đồng mức của log-likelihood âm Gauss cho 123 số đo cân nặng của chim cánh cụt Gentoo, theo trung bình và độ lệch chuẩn, là các hình bầu dục lồng nhau quanh điểm cực tiểu tại trung bình 5.076 kg và độ lệch chuẩn 0.502 kg. b: likelihood của trung bình, co giãn để đỉnh bằng 1, cho 5 con đầu tiên, 20 con đầu tiên và cả 123 con; các đường cong hẹp dần khi n tăng, với sai số chuẩn 0.225, 0.112 và 0.045 kg. c: các ước lượng trung bình cập nhật dần theo số chim, trục log; trung bình mẫu (MLE) dao động trong một dải hẹp dần, còn ước lượng MAP bắt đầu ở 4.39 kg, bị kéo về phía trung bình tiên nghiệm 3.71 kg, và chỉ còn cách MLE chưa tới 0.1 kg khi có 20 con." loading="lazy">
@@ -190,9 +224,13 @@ Hình 1 áp dụng phép tính với phân phối Gauss, lập luận về độ
 
 ### Tiên nghiệm Gauss chính là weight decay {#a-gaussian-prior-is-weight-decay}
 
-Một tiên nghiệm Gauss nói rằng: "các trọng số có lẽ nhỏ". Viết thành loss, niềm tin này trở thành khoản phạt $$\lambda \lVert \mathbf{w} \rVert^2$$, tức là weight decay. Niềm tin càng chắc thì $$\lambda$$ càng lớn.
+Trọng số lớn thường là dấu hiệu mô hình đã khớp theo nhiễu trong dữ liệu ([[Regularization]]). Một tiên nghiệm Gauss có tâm tại 0 nói rằng: "các trọng số có lẽ nhỏ". Viết thành loss, niềm tin này trở thành một khoản phạt $$\lambda \lVert \mathbf{w} \rVert^2$$ lên bình phương độ dài của vector trọng số $$\mathbf{w}$$, tức là **weight decay**. Niềm tin càng chắc thì $$\lambda$$ càng lớn.
 
-Đặt một tiên nghiệm $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ lên các trọng số $$\mathbf{w}$$: khi đó $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$. Với nhiễu Gauss có phương sai $$\sigma^2$$, NLL là $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$. Nhân hàm mục tiêu MAP với $$2\sigma^2$$:
+Để suy ra điều này, hãy viết hai phần của hàm mục tiêu MAP rồi cộng lại:
+
+1. NLL, với nhiễu Gauss có phương sai $$\sigma^2$$, là $$\sum_i (y_i - f_{\mathbf{w}}(\mathbf{x}_i))^2 / (2\sigma^2) + \text{const}$$.
+2. Log-tiên nghiệm âm, với tiên nghiệm $$\mathcal{N}(\mathbf{0}, \tau^2 I)$$ trên các trọng số, là $$-\log p(\mathbf{w}) = \lVert \mathbf{w} \rVert^2 / (2\tau^2) + \text{const}$$.
+3. Nhân tổng này với $$2\sigma^2$$, việc này không làm điểm cực tiểu dịch chuyển:
 
 $$
 \hat{\mathbf{w}}_{\text{MAP}} = \arg\min_{\mathbf{w}} \; \sum_i \big(y_i - f_{\mathbf{w}}(\mathbf{x}_i)\big)^2 + \lambda \lVert \mathbf{w} \rVert^2, \qquad \lambda = \sigma^2 / \tau^2 .

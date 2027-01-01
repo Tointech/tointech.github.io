@@ -44,15 +44,25 @@ $$
 J_{ij} = \frac{\partial f_i}{\partial x_j}, \qquad f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + J\,\mathbf{h}.
 $$
 
-Hàng $$i$$ là gradient của đầu ra $$i$$; cột $$j$$ cho biết mọi đầu ra phản ứng thế nào với đầu vào $$j$$. Ba ma trận Jacobian bạn gặp trong mọi mạng:
+Hàng $$i$$ là gradient của đầu ra $$i$$; cột $$j$$ cho biết mọi đầu ra phản ứng thế nào với đầu vào $$j$$.
+
+Lấy ánh xạ trong hình ở trên, $$f(x, y) = (x + \sin y,\ y + \sin x)$$, tại điểm $$(-2, 1)$$. Hàng đầu chứa các đạo hàm của $$x + \sin y$$, hàng thứ hai chứa các đạo hàm của $$y + \sin x$$:
+
+$$
+J = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix} \approx \begin{bmatrix} 1 & 0.54 \\ -0.42 & 1 \end{bmatrix} .
+$$
+
+Giờ hãy dịch một bước $$\mathbf{h} = (0.01, 0.02)$$. Ma trận dự đoán các đầu ra thay đổi $$J\mathbf{h} \approx (0.0208, 0.0158)$$. Thay đổi thật là $$(0.0206, 0.0159)$$.
+
+Ba ma trận Jacobian bạn gặp trong mọi mạng:
 
 - **Lớp tuyến tính** $$\mathbf{y} = W\mathbf{x} + \mathbf{b}$$: $$J = W$$. Một ánh xạ tuyến tính chính là xấp xỉ tuyến tính tốt nhất của chính nó.
 - **Hàm kích hoạt theo từng phần tử** như ReLU: đầu ra $$i$$ chỉ phụ thuộc vào đầu vào $$i$$, nên $$J$$ là ma trận đường chéo, bằng $$1$$ ở chỗ $$x_i > 0$$ và bằng $$0$$ ở những chỗ khác.
-- **Softmax** $$\mathbf{s} = \mathrm{softmax}(\mathbf{z})$$: $$\partial s_i / \partial z_j = s_i(\delta_{ij} - s_j)$$, tức là $$J = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$$. Mọi đầu ra đều phụ thuộc vào mọi đầu vào, vì các xác suất phải có tổng bằng 1.
+- **Softmax** $$\mathbf{s} = \mathrm{softmax}(\mathbf{z})$$, hàm biến các điểm số $$\mathbf{z}$$ thành các xác suất $$\mathbf{s}$$: $$\partial s_i / \partial z_j = s_i(\delta_{ij} - s_j)$$, trong đó $$\delta_{ij}$$ bằng 1 nếu $$i = j$$ và bằng 0 trong các trường hợp còn lại. Viết thành ma trận, $$J = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$$. Mọi đầu ra đều phụ thuộc vào mọi đầu vào, vì các xác suất phải có tổng bằng 1.
 
 ### Tính ma trận Jacobian của softmax {#deriving-the-softmax-jacobian}
 
-Tăng một điểm số thì phần của chính nó tăng lên, nhưng mọi phần khác phải giảm đi, vì các phần luôn cộng lại bằng 1. Công thức $$s_i\delta_{ij} - s_i s_j$$ nói đúng điều này bằng con số.
+Tăng một điểm số thì phần của chính nó tăng lên, nhưng mọi phần khác phải giảm đi, vì các phần luôn cộng lại bằng 1. Công thức $$s_i\delta_{ij} - s_i s_j$$ nói đúng điều này. Với các phần $$(0.7, 0.2, 0.1)$$, khi tăng điểm số thứ nhất, chúng thay đổi với tốc độ $$0.7 - 0.7 \cdot 0.7 = 0.21$$, $$-0.2 \cdot 0.7 = -0.14$$ và $$-0.1 \cdot 0.7 = -0.07$$, cộng lại bằng 0.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Phép suy ra, hai phép kiểm tra và mối liên hệ với cross-entropy</summary>
@@ -73,7 +83,16 @@ $$
 
 ## Backpropagation nhân các ma trận Jacobian mà không cần dựng chúng ra {#backpropagation-multiplies-jacobians-without-building-them}
 
-Với một hàm hợp, các ma trận Jacobian nhân với nhau: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$ — đó là phép cộng theo các đường đi của [[Chain Rule|quy tắc chuỗi]], được thực hiện bằng phép nhân ma trận. Khi hàm cuối cùng là một loss vô hướng $$L$$, thừa số ngoài cùng bên trái là một vector hàng $$\partial L / \partial \mathbf{y}$$, và tích $$\frac{\partial L}{\partial \mathbf{y}} J$$ là một **tích vector–Jacobian** (vector–Jacobian product). [[Backpropagation]] tính đúng những tích này, đi ngược từ loss, và không bao giờ dựng ra một ma trận Jacobian: với ReLU, tích đó là một mặt nạ (mask) theo từng phần tử; với lớp tuyến tính, nó là $$W^\top \boldsymbol\delta$$. (Ma trận Jacobian của ReLU trên một lớp rộng 4096 sẽ có $$4096^2 \approx 16.8$$ triệu phần tử, và tất cả trừ 4096 phần tử đều bằng 0.)
+**Vấn đề: ma trận Jacobian rất lớn.** Một lớp ReLU có 4096 đầu vào và 4096 đầu ra có ma trận Jacobian với $$4096^2 \approx 16.8$$ triệu phần tử, và tất cả trừ 4096 phần tử đều bằng 0. Dựng một ma trận như vậy cho mọi lớp rồi nhân hết chúng với nhau thì rất lãng phí.
+
+**Chỉ cần một hàng.** Với một hàm hợp, các ma trận Jacobian nhân với nhau: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$. Đó là phép cộng theo các đường đi của [[Chain Rule|quy tắc chuỗi]], được thực hiện bằng phép nhân ma trận. Khi hàm cuối cùng là một loss vô hướng $$L$$, thừa số ngoài cùng bên trái là một vector hàng $$\partial L / \partial \mathbf{y}$$. Một hàng nhân một ma trận lại là một hàng, nên nếu bắt đầu từ loss, bạn luôn chỉ phải mang theo một hàng. Mỗi bước là một tích $$\frac{\partial L}{\partial \mathbf{y}} J$$, gọi là **tích vector–Jacobian** (vector–Jacobian product).
+
+**Mỗi lớp có một cách tính tắt cho tích của nó**, nên không bao giờ phải dựng ma trận $$J$$:
+
+- **ReLU:** giữ các phần tử của hàng ở những chỗ đầu vào dương và cho các phần tử khác bằng 0. Với đầu vào $$(0.5, -2, 1)$$, hàng $$(3, -1, 2)$$ trở thành $$(3, 0, 2)$$.
+- **Lớp tuyến tính:** nhân với $$W$$, ma trận mà lớp đã lưu sẵn.
+
+[[Backpropagation]] tính đúng những tích này, đi ngược từ loss.
 
 **Hàng hay cột?** Vì mỗi đầu ra ứng với một hàng, đạo hàm của một loss vô hướng là một hàng $$1 \times n$$, và quy tắc chuỗi được viết là $$\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{y}} J$$. Với lớp tuyến tính, đó là $$\boldsymbol\delta^\top W$$, trong đó $$\boldsymbol\delta$$ là vector cột gồm các số $$\partial L / \partial y_i$$. Gradient thường được lưu thành cột, nên phần lớn thời gian bạn sẽ gặp dạng chuyển vị, $$\nabla_{\mathbf{x}} L = J^\top \nabla_{\mathbf{y}} L$$, ở đây là $$W^\top \boldsymbol\delta$$. Mỗi sách viết một kiểu: Mathematics for Machine Learning viết gradient thành hàng, Deep Learning book viết thành cột. Các con số vẫn như nhau, nên hãy kiểm tra shape trước khi chép một đẳng thức. Từ đây trở đi, gradient là vector cột.
 
@@ -227,6 +246,18 @@ $$
 
 Hãy nhìn dọc theo từng vector riêng một. Ở đó bài toán chỉ có một biến, và mỗi bước nhân khoảng cách còn lại với cùng một con số, $$1 - \eta\lambda_i$$.
 
+**Một ví dụ.** Cho độ cong bằng 1 theo hướng phẳng và bằng 10 theo hướng dốc, và bắt đầu ở khoảng cách 1 so với cực tiểu theo cả hai hướng. Mỗi learning rate cho kết quả như sau:
+
+| $$\eta$$ | Hướng phẳng: mỗi bước nhân với | Hướng dốc: mỗi bước nhân với | Khoảng cách sau 10 bước (phẳng, dốc) |
+| --- | --- | --- | --- |
+| 0.05 | 0.95 | 0.5 | 0.60, 0.001 |
+| 0.18 | 0.82 | −0.8 | 0.14, 0.11 |
+| 0.25 | 0.75 | −1.5 | 0.06, 57.7 |
+
+Với $$\eta = 0.05$$, hướng dốc xong rất nhanh, nhưng hướng phẳng hầu như chưa nhúc nhích. Với $$\eta = 0.25$$, hướng phẳng đi nhanh hơn, nhưng hướng dốc lại tăng vọt ra xa. Một learning rate phải dùng chung cho cả hai hướng, và độ cong càng chênh lệch thì thỏa hiệp càng tệ.
+
+**Trường hợp tổng quát.** Bảng trên đến từ một phép tính ngắn.
+
 Một bước với learning rate $$\eta$$ là
 
 $$
@@ -245,7 +276,12 @@ Thừa số $$1 - \eta\lambda_i$$ cho biết điều gì xảy ra theo từng h�
 - **Zig-zag.** Nếu $$\eta\lambda_{\max} > 1$$, thừa số của hướng dốc là số âm: điểm lặp vọt quá và đổi phía sau mỗi bước.
 - **Bò chậm.** Hướng phẳng nhất co lại theo thừa số $$1 - \eta\lambda_{\min}$$ mỗi bước. Với $$\eta$$ vừa dưới $$2/\lambda_{\max}$$, thừa số đó chỉ nhỉnh hơn $$1 - 2\lambda_{\min}/\lambda_{\max} = 1 - 2/\kappa$$ một chút: rất gần 1 khi $$\kappa$$ lớn.
 
-Learning rate cố định tốt nhất cân bằng hai đầu, $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, khi đó cả hai thừa số có độ lớn $$(\kappa - 1)/(\kappa + 1)$$. Với $$\kappa = 10$$, con số này là $$9/11 \approx 0.82$$, và để giảm sai số 100 lần cần khoảng 23 bước. Với $$\kappa = 1000$$, thừa số là $$0.998$$ và cần khoảng 2,300 bước. Đó chính là ý nghĩa chính xác của câu "điều kiện xấu (ill-conditioning) làm huấn luyện chậm đi", và cũng là một phần lý do ta chuẩn hóa đầu vào, dùng các lớp chuẩn hóa (normalization layer) và co giãn theo từng tọa độ như [[Momentum and Adam|Adam]]: tất cả đều nhằm làm $$\kappa$$ hiệu dụng nhỏ đi.
+Learning rate cố định tốt nhất cân bằng hai đầu: $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, khi đó hướng phẳng nhất và hướng dốc nhất co lại theo cùng một thừa số, có độ lớn $$(\kappa - 1)/(\kappa + 1)$$. Ngay cả với lựa chọn tốt nhất này, $$\kappa$$ lớn vẫn chậm:
+
+- Với $$\kappa = 10$$, thừa số là $$9/11 \approx 0.82$$, và để giảm sai số 100 lần cần khoảng 23 bước.
+- Với $$\kappa = 1000$$, thừa số là $$0.998$$, và cần khoảng 2,300 bước.
+
+Một bài toán có $$\kappa$$ lớn được gọi là có **điều kiện xấu** (ill-conditioned). Việc chuẩn hóa đầu vào, các lớp chuẩn hóa (normalization layer) và phép co giãn theo từng tọa độ của [[Momentum and Adam|Adam]] đều một phần nhằm làm $$\kappa$$ hiệu dụng nhỏ đi.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.18,"momentum":0,"steps":30,"start":[-4,2]}'></div>
@@ -256,7 +292,19 @@ Learning rate cố định tốt nhất cân bằng hai đầu, $$\eta = 2/(\lam
 
 **Phương pháp Newton** nhảy thẳng tới cực tiểu của xấp xỉ bậc hai, $$\mathbf{h} = -H^{-1} \nabla f$$. (Điểm đó chỉ là cực tiểu nếu mọi trị riêng của $$H$$ đều dương; nếu không, nó là điểm yên ngựa hoặc cực đại, xem [[Taylor Series]].) Trên một cái bát bậc hai, nó đáp đúng vào cực tiểu chỉ sau một bước, bất kể $$\kappa$$ là bao nhiêu. Tuy nhiên, với một mạng có $$n$$ tham số, $$H$$ có $$n^2$$ phần tử ($$10^{18}$$ với một tỷ tham số), nên học sâu dùng các phương pháp bậc nhất, còn [[Momentum and Adam]] thêm một phép co giãn rẻ theo từng tọa độ để thay cho độ cong thật.
 
-Thứ bạn vẫn tính được là một tích với $$H$$. Ma trận Hessian là ma trận Jacobian của gradient, nên $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: **tích Hessian–vector** (Hessian–vector product) $$H\mathbf{v}$$ cho biết gradient thay đổi thế nào khi bạn đi theo $$\mathbf{v}$$. Vi phân tự động (automatic differentiation) tính nó chính xác, với chi phí chỉ gấp vài lần chi phí tính một gradient, và không bao giờ phải lưu $$H$$. Lặp lại $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, xem [[Eigenvalues and Eigenvectors]]) sẽ tìm ra trị riêng có trị tuyệt đối lớn nhất, kể cả với một mạng lớn. Nếu nó dương thì đó là $$\lambda_{\max}$$. Nếu nó âm, chẳng hạn $$-c$$, hãy chạy lại phép lặp đó trên $$H + cI$$ rồi trừ $$c$$ khỏi kết quả.
+Thứ bạn vẫn tính được là tích của $$H$$ với một vector. Ma trận Hessian là ma trận Jacobian của gradient, nên một bước nhỏ theo $$\mathbf{v}$$ làm gradient thay đổi như sau:
+
+$$
+\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v} .
+$$
+
+Vì vậy **tích Hessian–vector** (Hessian–vector product) $$H\mathbf{v}$$ cho biết gradient thay đổi thế nào khi bạn đi theo $$\mathbf{v}$$. Vi phân tự động (automatic differentiation) tính nó chính xác, với chi phí chỉ gấp vài lần chi phí tính một gradient, và không bao giờ phải lưu $$H$$.
+
+Chừng đó là đủ để tìm $$\lambda_{\max}$$, con số quyết định learning rate ổn định lớn nhất, kể cả với một mạng lớn. Cách làm là power iteration ([[Eigenvalues and Eigenvectors]]):
+
+1. Bắt đầu từ một vector ngẫu nhiên và lặp lại $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$. Cách này tìm ra trị riêng có trị tuyệt đối lớn nhất.
+2. Nếu nó dương thì đó là $$\lambda_{\max}$$, và bạn đã xong.
+3. Nếu nó âm, chẳng hạn $$-c$$, hãy chạy lại phép lặp đó trên $$H + cI$$. Cộng $$cI$$ làm mọi trị riêng tăng thêm $$c$$, nên không còn trị riêng nào âm và phép lặp tìm ra $$\lambda_{\max} + c$$. Trừ $$c$$ khỏi kết quả.
 
 ### Gradient và Hessian của bình phương tối thiểu {#gradient-and-hessian-of-least-squares}
 

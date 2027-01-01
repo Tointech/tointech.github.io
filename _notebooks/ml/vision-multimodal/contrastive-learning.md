@@ -48,9 +48,17 @@ $$
 4. **Gradient for the cat row** with respect to its similarities, $$(p - e_{\text{cat}})/\tau = (0.405, -0.899, 0.495)$$: raise cat–cat, and push hardest against the tiger view (0.495), the most confusable negative.
 
 ## Temperature
-Cosines live in $$[-1, 1]$$, so logits live in $$[-1/\tau, 1/\tau]$$. With $$\tau = 1$$ the softmax can never be confident; small $$\tau$$ sharpens it and concentrates the gradient on the hardest negatives. Too small and training becomes unstable and over-separates genuinely similar images. SimCLR found values around 0.1 to 0.5 work well; [[CLIP]] learns $$\tau$$.
+Cosines lie between −1 and 1, and softmax needs larger gaps than that to be confident. Take the best possible case: the positive has cosine 1 and all 255 negatives have cosine 0. Without a temperature ($$\tau = 1$$) the positive gets
 
-In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.001, 0.025, 0.128)$$, mean 0.051: only the tiger row, where the cat view scores 0.5, still contributes. With $$\tau = 1$$ the mean is 0.776 and even the easy dog row keeps a loss of 0.666.
+$$
+p^+ = \frac{e^{1}}{e^{1} + 255 \cdot e^{0}} = 0.01 .
+$$
+
+The encoder has done everything right and the loss is still large. Dividing the cosines by $$\tau = 0.1$$ first turns the logits into 10 and 0, and the positive gets $$p^+ = 0.99$$.
+
+**A small $$\tau$$ also decides who gets pushed.** It sharpens the softmax, so the gradient concentrates on the hardest negatives. In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.001, 0.025, 0.128)$$, mean 0.051: only the tiger row, where the cat view scores 0.5, still contributes much. With $$\tau = 1$$ the mean is 0.776, and even the easy dog row keeps a loss of 0.666.
+
+**Too small is bad too.** Training becomes unstable and pushes genuinely similar images too far apart. SimCLR found that values around 0.1 to 0.5 work well; [[CLIP]] learns $$\tau$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div>
@@ -58,10 +66,24 @@ In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.
 </figure>
 
 ## InfoNCE bounds mutual information
-Why the name, and what does the loss estimate? NCE is noise-contrastive estimation, an older way to fit a model: train it to tell real data from noise samples. Here the negatives play the noise. "Info" stands for mutual information. At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimizing the loss maximizes a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
+The name has two parts. **NCE** is noise-contrastive estimation, an older way to fit a model: train it to tell real data from noise samples. Here the negatives play the noise. **Info** stands for [[Mutual Information]], which measures how much knowing one view tells you about the other. A low loss guarantees that the two views share at least a certain amount of it.
+
+Take an anchor with 255 negatives. An encoder that knows nothing gives all 256 candidates the same similarity, and its loss is $$\log 256 = 5.55$$. (With the natural logarithm the unit is called a nat.) Suppose training brings the loss down to 2.0. The encoder now finds the partner much better than by guessing, which is possible only if the two views carry common information. Van den Oord et al. showed how much there must be: at least the drop in the loss, here $$5.55 - 2.0 = 3.55$$ nats. In general, with $$K$$ negatives,
+
+$$
+I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}} .
+$$
+
+So minimizing the loss raises a lower bound on the mutual information between the two views. The loss cannot go below 0, so the bound can never exceed $$\log(K+1)$$; more negatives allow a higher bound.
 
 ## Why more negatives help
-Two reasons, both checkable with numbers. First, the task gets harder and more informative: the chance loss, and the cap on the mutual-information bound, is $$\log(K+1)$$, which is 5.55 nats for a batch giving $$K = 255$$ negatives but 9.70 nats for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$). Second, the gradient comes mostly from hard negatives, and those are rare: if 1 image in 1,000 is a real confuser for a given anchor, a batch with 255 negatives contains 0.26 of them on average, one with 16,382 contains about 16. A small batch is mostly easy negatives with near-zero gradient. The price is memory for the encoder activations of the whole batch, which is why MoCo (below) keeps a queue of old embeddings instead.
+There are two reasons.
+
+**The task is harder and teaches more.** Finding the partner among 256 candidates is easier than among 16,383, the number for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$ negatives). The chance loss $$\log(K+1)$$, which is also the cap on the mutual-information bound, rises from 5.55 nats to 9.70 nats.
+
+**Hard negatives are rare.** The gradient comes mostly from negatives that look like the anchor. Suppose 1 image in 1,000 is a real confuser for a given anchor. A batch with 255 negatives then contains 0.26 of them on average, so most anchors have none. A batch with 16,382 negatives contains about 16. A small batch is mostly easy negatives with near-zero gradient.
+
+The price is memory: the encoder activations of the whole batch must be kept for the backward pass. This is why MoCo ([below](#methods-after-simclr)) keeps a queue of old embeddings instead.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-batch-size.png" alt="Grouped bar chart of top-1 accuracy (50 to 70 percent) against training epochs from 100 to 1000, with six bars per group for batch sizes 256 to 8192. At 100 epochs accuracy rises from about 57.5 for batch 256 to about 64.8 for batch 8192; at 1000 epochs all batch sizes lie between about 67 and 69." width="560" loading="lazy">

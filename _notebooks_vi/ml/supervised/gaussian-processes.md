@@ -16,13 +16,22 @@ aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
 
 [[Linear Regression]] chọn một họ hàm, $$f(x) = w^\top x$$, rồi ước lượng tham số của nó. Một phiên bản Bayes sẽ đặt một phân phối tiên nghiệm (prior) lên $$w$$, từ đó sinh ra một phân phối trên các đường thẳng. Gaussian process bỏ qua tham số và đặt phân phối trực tiếp lên các hàm.
 
-Làm sao một phân phối xác suất có thể sống trên các hàm, vốn có vô số giá trị? Thông qua giá trị tại hữu hạn đầu vào. Một **Gaussian process** (GP, quá trình Gauss) là một tập các biến ngẫu nhiên $$f(x)$$, mỗi biến cho một đầu vào $$x$$, sao cho mọi tập con hữu hạn của chúng đều có phân phối Gauss đồng thời:
+Làm sao một phân phối xác suất có thể sống trên các hàm, vốn có vô số giá trị? Bằng cách mỗi lần chỉ mô tả các giá trị tại một vài đầu vào.
+
+Bắt đầu với hai đầu vào, $$x = 0$$ và $$x = 1$$. Trước khi thấy dữ liệu, ta không biết $$f(0)$$ hay $$f(1)$$, nên coi chúng là hai số ngẫu nhiên, mỗi số có trung bình 0 và phương sai 1. Nếu ta tin rằng hàm trơn, hai số này phải gần giống nhau, nên ta cho chúng một hiệp phương sai dương, chẳng hạn 0.6. Cùng nhau, chúng tuân theo một phân phối Gauss hai biến. Nếu giờ ta biết $$f(0)$$ cao, ta cũng kỳ vọng $$f(1)$$ khá cao.
+
+Gaussian process làm như vậy với số đầu vào bất kỳ. Phát biểu chính xác, một **Gaussian process** (GP, quá trình Gauss) là một tập các biến ngẫu nhiên $$f(x)$$, mỗi biến cho một đầu vào $$x$$, sao cho mọi tập con hữu hạn của chúng đều có phân phối Gauss đồng thời:
 
 $$
 \big(f(x_1), \dots, f(x_n)\big) \sim \mathcal{N}(\mathbf{m}, K), \qquad m_i = m(x_i), \qquad K_{ij} = k(x_i, x_j) .
 $$
 
-Ta viết $$f \sim \mathcal{GP}(m, k)$$. **Hàm trung bình** $$m(x)$$ là giá trị kỳ vọng tại $$x$$, thường lấy bằng 0 sau khi đã trừ trung bình của các giá trị đích. **Hàm hiệp phương sai** hay **kernel** $$k(x, x')$$ là hiệp phương sai giữa $$f(x)$$ và $$f(x')$$. Hãy hình dung $$f$$ là một vector Gauss với một tọa độ cho mỗi đầu vào có thể có: ta không bao giờ xử lý nó toàn bộ, chỉ xử lý các tọa độ tại những đầu vào ta quan tâm, và mọi phép tính đều là phép tính với một phân phối Gauss nhiều chiều thông thường ([[Gaussian Distribution#The multivariate Gaussian|phân phối Gauss nhiều chiều]]).
+Ta viết $$f \sim \mathcal{GP}(m, k)$$. Hai hàm xác định nó:
+
+- **Hàm trung bình** $$m(x)$$ là giá trị kỳ vọng tại $$x$$, thường lấy bằng 0 sau khi đã trừ trung bình của các giá trị đích.
+- **Hàm hiệp phương sai** hay **kernel** $$k(x, x')$$ là hiệp phương sai giữa $$f(x)$$ và $$f(x')$$. Trong ví dụ trên, $$k(0, 1) = 0.6$$.
+
+Hãy hình dung $$f$$ là một vector Gauss với một tọa độ cho mỗi đầu vào có thể có. Ta không bao giờ xử lý nó toàn bộ, chỉ xử lý các tọa độ tại những đầu vào ta quan tâm, nên mọi phép tính đều là phép tính với một phân phối Gauss nhiều chiều thông thường ([[Gaussian Distribution#The multivariate Gaussian|phân phối Gauss nhiều chiều]]).
 
 ## Kernel như một độ tương đồng {#kernels-as-similarity}
 
@@ -41,7 +50,23 @@ với hai siêu tham số.
 
 ## Prior trên các hàm {#the-prior-over-functions}
 
-Để thấy một GP tin vào điều gì trước khi có dữ liệu, hãy rút mẫu từ nó. Chọn một lưới đầu vào $$x_1, \dots, x_m$$, dựng ma trận $$K$$ cỡ $$m \times m$$, phân tích $$K = L L^\top$$ bằng phân tích Cholesky, rút $$z \sim \mathcal{N}(0, I)$$ và đặt $$f = L z$$ (trước đó cộng thêm một lượng "jitter" rất nhỏ như $$10^{-8} I$$ vào $$K$$ để ổn định số học). Nối $$m$$ giá trị lại, ta được một đường cong. Hình 1a cho thấy năm lần rút như vậy với $$\ell = 1$$ và $$\sigma_f = 1$$: các đường cong trơn, cứ khoảng vài đơn vị lại đổi hướng và phần lớn nằm trong khoảng $$\pm 2$$. Mỗi đường là một hàm mà mô hình xem là hợp lý trước khi thấy dữ liệu.
+Để thấy một GP tin vào điều gì trước khi có dữ liệu, hãy rút các hàm ngẫu nhiên từ nó. Máy tính dễ dàng rút các số Gauss độc lập, nhưng các giá trị của một hàm trơn phải tương quan với nhau. Vì vậy ta rút các số độc lập rồi trộn chúng lại.
+
+Với hai đầu vào 0 và 1, $$\ell = 1$$ và $$\sigma_f = 1$$, hiệp phương sai là $$k(0, 1) = 0.607$$. Rút $$z_1, z_2 \sim \mathcal{N}(0, 1)$$ độc lập và đặt
+
+$$
+f(0) = z_1, \qquad f(1) = 0.607\, z_1 + 0.795\, z_2 .
+$$
+
+Cả hai giá trị đều có phương sai 1 (với giá trị thứ hai, $$0.607^2 + 0.795^2 = 1$$), và vì cùng chứa $$z_1$$ nên hiệp phương sai của chúng là 0.607, đúng như yêu cầu.
+
+Để có cả một đường cong, hãy làm tương tự trên một lưới đầu vào:
+
+1. Chọn một lưới $$x_1, \dots, x_m$$ và dựng ma trận $$K$$ cỡ $$m \times m$$ gồm các giá trị kernel.
+2. Phân tích $$K = L L^\top$$ bằng phân tích Cholesky, trong đó $$L$$ là ma trận tam giác dưới. Các hàng của nó là các trọng số trộn; với hai đầu vào ở trên, chúng là $$(1, 0)$$ và $$(0.607, 0.795)$$. Trước đó, cộng thêm một lượng "jitter" rất nhỏ như $$10^{-8} I$$ vào $$K$$ để ổn định số học.
+3. Rút $$z \sim \mathcal{N}(0, I)$$ và đặt $$f = L z$$. Khi đó hiệp phương sai của $$f$$ là $$L L^\top = K$$.
+
+Nối $$m$$ giá trị lại, ta được một đường cong. Hình 1a cho thấy năm lần rút như vậy với $$\ell = 1$$ và $$\sigma_f = 1$$: các đường cong trơn, cứ khoảng vài đơn vị lại đổi hướng và phần lớn nằm trong khoảng $$\pm 2$$. Mỗi đường là một hàm mà mô hình xem là hợp lý trước khi thấy dữ liệu.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-processes-prior-posterior.png" alt="Ba khung với x từ −5 đến 5. a: năm đường cong ngẫu nhiên trơn, phần lớn nằm trong một dải xám từ −2 đến 2. b: hai điểm dữ liệu đen tại (0, 1) và (2, −1); một đường trung bình xanh đi qua cả hai và trở về 0 ở xa; một dải xanh nhạt thu hẹp về độ rộng bằng 0 tại dữ liệu và mở rộng đến ±2 ở xa chúng; một thanh sai số màu cam tại x = 1 trải từ khoảng −1.19 đến 1.19 quanh 0; ba đường mẫu màu xám đều đi qua hai điểm. c: mười hai điểm đen có nhiễu giữa x = −4.5 và 2, một đường thật nét đứt và một đường trung bình xanh bám sát nó ở chỗ có dữ liệu; sau x = 2 đường trung bình trôi về 0 và dải mở rộng, trong khi đường nét đứt hạ xuống khoảng −1.4." loading="lazy">
@@ -51,13 +76,21 @@ với hai siêu tham số.
 
 ## Posterior sau khi thấy dữ liệu {#the-posterior-after-seeing-data}
 
-Bây giờ hãy quan sát hàm tại các đầu vào huấn luyện $$X = (x_1, \dots, x_n)$$, trước hết là không có nhiễu, $$y_i = f(x_i)$$. Để dự đoán tại các đầu vào test $$X_*$$, hãy viết ra phân phối đồng thời của các giá trị huấn luyện và các giá trị test. Theo định nghĩa của GP, nó là phân phối Gauss:
+**Trước hết, một quan sát.** Giả sử ta quan sát $$y_1 = f(x_1)$$, không có nhiễu, và muốn dự đoán $$f$$ tại một đầu vào test $$x_*$$. Hai giá trị này có phân phối Gauss đồng thời, nên công thức hai biến trong [[Gaussian Distribution]] cho trung bình và phương sai của $$f(x_*)$$ khi đã biết $$y_1$$:
+
+$$
+\mu(x_*) = \frac{k(x_1, x_*)}{k(x_1, x_1)}\, y_1, \qquad \sigma^2(x_*) = k(x_*, x_*) - \frac{k(x_1, x_*)^2}{k(x_1, x_1)} .
+$$
+
+Dự đoán là một phần của giá trị quan sát được, và phương sai giảm đi đúng phần mà quan sát đó giải thích được. Với $$k(x_1, x_1) = k(x_*, x_*) = 1$$, $$k(x_1, x_*) = 0.607$$ và $$y_1 = 1$$, dự đoán là 0.607 và phương sai giảm từ 1 xuống $$1 - 0.607^2 = 0.632$$. Nếu $$x_*$$ ở xa $$x_1$$, hiệp phương sai gần bằng 0, và ta trở về với prior.
+
+**Nhiều quan sát.** Trường hợp tổng quát là cùng phép tính đó, nhưng với ma trận. Quan sát hàm tại các đầu vào huấn luyện $$X = (x_1, \dots, x_n)$$, vẫn không có nhiễu, $$y_i = f(x_i)$$, và dự đoán tại các đầu vào test $$X_*$$. Cần ba khối giá trị kernel: $$K$$ giữa các đầu vào huấn luyện, $$K_*$$ giữa đầu vào huấn luyện và đầu vào test, và $$K_{**}$$ giữa các đầu vào test. Theo định nghĩa của GP, các giá trị huấn luyện và các giá trị test có phân phối Gauss đồng thời:
 
 $$
 \begin{pmatrix} \mathbf{y} \\ \mathbf{f}_* \end{pmatrix} \sim \mathcal{N}\!\left( \mathbf{0},\ \begin{pmatrix} K & K_* \\ K_*^\top & K_{**} \end{pmatrix} \right), \qquad K = k(X, X),\quad K_* = k(X, X_*),\quad K_{**} = k(X_*, X_*) .
 $$
 
-Điều kiện hóa một phân phối Gauss đồng thời theo một số tọa độ của nó lại cho một phân phối Gauss, với các công thức chuẩn (phiên bản ma trận của công thức hai biến trong [[Gaussian Distribution]]):
+Điều kiện hóa một phân phối Gauss đồng thời theo một số tọa độ của nó lại cho một phân phối Gauss. Các công thức là phiên bản ma trận của hai công thức ở trên, với $$K^{-1}$$ thay cho phép chia:
 
 $$
 \mathbf{f}_* \mid \mathbf{y} \sim \mathcal{N}(\boldsymbol\mu_*, \Sigma_*), \qquad \boldsymbol\mu_* = K_*^\top K^{-1} \mathbf{y}, \qquad \Sigma_* = K_{**} - K_*^\top K^{-1} K_* .
@@ -115,7 +148,21 @@ $$
 \log p(\mathbf{y} \mid X, \theta) = -\tfrac12\, \mathbf{y}^\top K_y^{-1} \mathbf{y} \;-\; \tfrac12 \log \det K_y \;-\; \tfrac{n}{2} \log 2\pi ,
 $$
 
-với các siêu tham số $$\theta = (\ell, \sigma_f, \sigma_n)$$. Số hạng thứ nhất thưởng cho việc khớp dữ liệu. Số hạng thứ hai phạt độ phức tạp: một mô hình linh hoạt ($$\ell$$ ngắn, $$\sigma_f$$ lớn) có ma trận hiệp phương sai với định thức lớn, nghĩa là nó rải xác suất ra trên rất nhiều tập dữ liệu có thể có, nên dành ít xác suất hơn cho bất kỳ tập cụ thể nào. Cực đại hóa tổng này là một "dao cạo Occam" có sẵn. Đây là **ước lượng hợp lý cực đại loại II** (type-II maximum likelihood, hay empirical Bayes): [[Maximum Likelihood and MAP Estimation|maximum likelihood]] áp dụng cho các siêu tham số, sau khi bản thân hàm đã được lấy tích phân bỏ đi. Trong thực tế nó được cực đại hóa bằng một optimizer dựa trên gradient, khởi đầu từ vài điểm khác nhau, vì hàm này có thể có nhiều cực đại cục bộ.
+với các siêu tham số $$\theta = (\ell, \sigma_f, \sigma_n)$$. Số hạng thứ nhất thưởng cho việc khớp dữ liệu. Số hạng thứ hai phạt một mô hình cho phép quá nhiều khả năng.
+
+Để thấy hai số hạng cạnh tranh với nhau, lấy một quan sát duy nhất $$y = 1$$. Khi đó $$K_y$$ chỉ là một con số, tức phương sai $$v$$ mà mô hình gán cho $$y$$:
+
+| Phương sai $$v$$ | Số hạng thứ nhất, $$-\tfrac12 y^2 / v$$ | Số hạng thứ hai, $$-\tfrac12 \log v$$ | Mật độ xác suất của $$y = 1$$ |
+| --- | --- | --- | --- |
+| 0.1 | −5 | 1.15 | 0.009 |
+| 1 | −0.5 | 0 | 0.242 |
+| 100 | −0.005 | −2.30 | 0.040 |
+
+Với $$v = 0.1$$, mô hình chờ đợi các giá trị gần 0, và 1 là một bất ngờ. Với $$v = 100$$, gần như giá trị nào cũng chấp nhận được, nên mô hình dành ít xác suất cho từng giá trị, kể cả 1. Mô hình ở giữa là tốt nhất.
+
+Khi có nhiều quan sát, định thức của $$K_y$$ đóng vai trò của $$v$$. Một mô hình linh hoạt ($$\ell$$ ngắn, $$\sigma_f$$ lớn) có định thức lớn: nó rải xác suất ra trên rất nhiều tập dữ liệu có thể có, nên dành ít xác suất hơn cho bất kỳ tập cụ thể nào. Vì vậy, cực đại hóa tổng này ưu tiên mô hình đơn giản nhất mà vẫn giải thích được dữ liệu, một nguyên tắc có tên là dao cạo Occam.
+
+Phương pháp này gọi là **ước lượng hợp lý cực đại loại II** (type-II maximum likelihood, hay empirical Bayes): [[Maximum Likelihood and MAP Estimation|maximum likelihood]] áp dụng cho các siêu tham số, sau khi bản thân hàm đã được lấy tích phân bỏ đi. Trong thực tế nó được cực đại hóa bằng một optimizer dựa trên gradient, khởi đầu từ vài điểm khác nhau, vì hàm này có thể có nhiều cực đại cục bộ.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-processes-length-scale.png" alt="Ba khung. a: mười hai điểm có nhiễu với ℓ = 0.3; đường trung bình màu cam đi gần mọi điểm nhưng võng về 0 giữa chúng, với một dải phình to ở mọi khoảng trống; log ML = −9.7. b: cùng các điểm với ℓ = 3; đường trung bình màu xanh lá là một sóng chậm bỏ lỡ các chỗ nhô, với độ lệch chuẩn nhiễu khớp được là 0.40 và log ML = −13.7. c: log marginal likelihood theo ℓ trên trục log từ 0.1 đến 5, một đỉnh duy nhất tại ℓ = 0.88 (chấm xanh dương, khoảng −5.9), chấm cam tại ℓ = 0.3 (−9.7) và chấm xanh lá tại ℓ = 3 (−13.7)." loading="lazy">
@@ -145,7 +192,14 @@ $$
 \text{UCB}(x) = \mu(x) + \kappa\, \sigma(x), \qquad \text{EI}(x) = (\mu(x) - g^+)\, \Phi(z) + \sigma(x)\, \phi(z), \quad z = \frac{\mu(x) - g^+}{\sigma(x)} ,
 $$
 
-trong đó $$\Phi$$ và $$\phi$$ là hàm phân phối tích lũy và hàm mật độ của phân phối chuẩn tắc. Expected improvement (EI) chính xác là lượng kỳ vọng mà một lần đánh giá mới vượt qua $$g^+$$, theo phân phối dự đoán của GP. Một điểm hấp dẫn nếu trung bình của nó cao (khai thác) hoặc độ bất định của nó lớn (khám phá). Sau đó đánh giá, thêm điểm vào, khớp lại và lặp lại. Snoek, Larochelle và Adams (2012) cần ít lần thử hơn hẳn grid search ở hai mô hình, và vượt một chuyên gia con người trên một mạng tích chập (lỗi test 15% so với 18% trên CIFAR-10); xem [[Hyperparameter Tuning]] để biết khi nào nó đáng dùng hơn random search đơn giản (mỗi lần thử tốn kém, không gian tìm kiếm nhỏ).
+trong đó $$\Phi$$ và $$\phi$$ là hàm phân phối tích lũy và hàm mật độ của phân phối chuẩn tắc.
+
+- **UCB** (upper confidence bound, cận trên của khoảng tin cậy) chấm điểm một điểm bằng một phỏng đoán lạc quan: trung bình cộng $$\kappa$$ độ lệch chuẩn. Giả sử accuracy tốt nhất đến nay là 0.90 và $$\kappa = 2$$. Cấu hình A có trung bình 0.91 và độ lệch chuẩn 0.01, nên được 0.93 điểm. Cấu hình B có trung bình 0.88 và độ lệch chuẩn 0.04, nên được 0.96 điểm. UCB thử B, dù trung bình của nó thấp hơn, vì B có thể hóa ra tốt hơn nhiều.
+- **EI** (expected improvement, mức cải thiện kỳ vọng) chính xác là lượng kỳ vọng mà một lần đánh giá mới vượt qua $$g^+$$, theo phân phối dự đoán của GP. Nó cho A 0.011 và B 0.008, nên ở đây nó chọn A.
+
+Với cả hai, một điểm hấp dẫn nếu trung bình của nó cao (khai thác) hoặc độ bất định của nó lớn (khám phá). Sau đó đánh giá, thêm điểm vào, khớp lại và lặp lại.
+
+Snoek, Larochelle và Adams (2012) cần ít lần thử hơn hẳn grid search ở hai mô hình, và vượt một chuyên gia con người trên một mạng tích chập (lỗi test 15% so với 18% trên CIFAR-10); xem [[Hyperparameter Tuning]] để biết khi nào nó đáng dùng hơn random search đơn giản (mỗi lần thử tốn kém, không gian tìm kiếm nhỏ).
 
 **Độ bất định biết dữ liệu nằm ở đâu.** Phương sai của GP lớn ở xa dữ liệu huấn luyện, đúng chỗ mà một mô hình ước lượng điểm sẽ ngoại suy với sự tự tin không có cơ sở. Khi kernel và mô hình nhiễu hợp lý, các khoảng của nó được hiệu chuẩn tốt ([[Calibration and Uncertainty]]); nhiễu $$\sigma_n^2$$ nắm bắt phần nhiễu không thể giảm (aleatoric), còn phương sai posterior của $$f$$ nắm bắt phần mà thêm dữ liệu sẽ loại bỏ được (epistemic). [[Active Learning]] dùng trực tiếp phần sau: gán nhãn tiếp ở chỗ phương sai lớn nhất. Trong địa thống kê, chính mô hình này, dưới tên **kriging**, đã được dùng từ lâu để nội suy các phép đo giữa các điểm lấy mẫu, và GP cũng là mô hình thay thế (surrogate) phổ biến cho các mô phỏng vật lý chậm.
 

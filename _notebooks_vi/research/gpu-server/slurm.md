@@ -18,7 +18,7 @@ Hãy hình dung một server của phòng lab có 8 GPU và năm sinh viên, kh�
 
 **Bộ lập lịch** thay cảnh "ai nhanh thì được" bằng một hàng đợi:
 
-- **Đặt chỗ.** Mỗi job khai báo nó cần gì. Trong lúc job chạy, các GPU, nhân CPU và bộ nhớ đó chỉ thuộc về riêng nó. Slurm bắt buộc điều này: job của bạn chỉ thấy các GPU của chính nó (Slurm đặt `CUDA_VISIBLE_DEVICES`, và trên đa số cluster thì cgroup của Linux giấu các GPU còn lại), còn job nào dùng quá bộ nhớ đã xin sẽ bị giết, thay vì làm chậm các job bên cạnh.
+- **Đặt chỗ.** Mỗi job khai báo nó cần gì. Trong lúc job chạy, các GPU, nhân CPU và bộ nhớ đó chỉ thuộc về riêng nó. Slurm bắt buộc điều này: job của bạn chỉ thấy các GPU của chính nó (Slurm đặt `CUDA_VISIBLE_DEVICES`, và trên đa số cluster thì cgroup, một tính năng của kernel Linux giới hạn những gì một tiến trình được dùng, giấu các GPU còn lại), còn job nào dùng quá bộ nhớ đã xin sẽ bị giết, thay vì làm chậm các job bên cạnh.
 - **Xếp hàng.** Nếu tài nguyên đang bận, job sẽ chờ chứ không thất bại. Bạn có thể gửi job lúc nửa đêm rồi đi ngủ.
 - **Chia sẻ công bằng** (fair share). Độ ưu tiên giảm với những người dùng và nhóm gần đây đã dùng nhiều, và tăng với những ai chưa dùng, nên không ai độc chiếm cluster được lâu.
 - **Giới hạn.** Mỗi partition có thời gian chạy tối đa (thường từ 24 đến 72 giờ) để hàng đợi luôn di chuyển, cộng thêm hạn mức cho mỗi người dùng về số GPU hay số job đang chạy.
@@ -220,7 +220,14 @@ Nhiều cluster còn cho phép SSH vào một compute node *khi bạn đang có 
 
 ## Huấn luyện nhiều node với torchrun {#multi-node-training-with-torchrun}
 
-Huấn luyện phân tán ([[Data Parallelism]], [[Collective Communication]]) cần mỗi GPU một tiến trình, và mỗi tiến trình phải biết tổng số tiến trình (world size), rank toàn cục của chính nó, rank cục bộ (local rank) trên node, và địa chỉ của một điểm hẹn (rendezvous) để gặp các tiến trình khác. Slurm biết hết những điều này; bạn chỉ cần chuyển chúng cho PyTorch. Cách làm thường gặp là chạy **mỗi node một `torchrun`**, và mỗi `torchrun` khởi chạy mỗi GPU một tiến trình:
+Huấn luyện phân tán ([[Data Parallelism]], [[Collective Communication]]) cần mỗi GPU một tiến trình. Với 2 node, mỗi node 8 GPU, ta có 16 tiến trình. Mỗi tiến trình phải biết bốn điều:
+
+- **world size**, tức tổng số tiến trình: 2 × 8 = 16;
+- **local rank** (rank cục bộ), tức số thứ tự của nó trên node của mình, từ 0 đến 7. Số này quyết định tiến trình dùng GPU nào;
+- **global rank** (rank toàn cục), tức số thứ tự của nó trong tất cả các tiến trình, từ 0 đến 15. Ví dụ, local rank 3 trên node thứ hai là global rank 8 + 3 = 11;
+- địa chỉ của một **điểm hẹn** (rendezvous), nơi các tiến trình gặp nhau khi khởi động.
+
+Slurm biết những node nào thuộc về job; bạn chỉ cần chuyển thông tin này cho PyTorch. Cách làm thường gặp là chạy **mỗi node một `torchrun`**, và mỗi `torchrun` khởi chạy mỗi GPU một tiến trình:
 
 ```bash
 #!/bin/bash
@@ -299,7 +306,12 @@ trap on_usr1 USR1
 wait "$PID"                            # trả về sớm khi tín hiệu tới, rồi trap chạy
 ```
 
-Có hai chi tiết giúp cách này hoạt động. Thứ nhất, bash chỉ chạy trap giữa hai lệnh; nếu Python chạy ở tiền cảnh, trap sẽ phải chờ đến khi Python chạy xong, lúc đó đã quá muộn. Chạy Python ở chế độ nền và chặn ở `wait` cho phép tín hiệu ngắt lệnh wait ngay lập tức. Thứ hai, `train.py` phải tự xử lý SIGUSR1, ví dụ trong một callback `signal.signal(signal.SIGUSR1, handler)` đặt một cờ mà vòng lặp huấn luyện kiểm tra sau mỗi bước, rồi lưu checkpoint và thoát gọn gàng (bài [[Processes and Resources]] có sẵn đoạn code như vậy). Năm phút là khoảng dư để ghi một checkpoint lớn; hãy tăng lên với các mô hình lớn trên hệ thống file chậm.
+Năm phút trước giới hạn, những việc sau xảy ra: tín hiệu tới, lệnh `wait` cuối cùng trả về, trap chạy `on_usr1`, Python lưu checkpoint rồi thoát, và job quay lại hàng đợi. Có hai chi tiết giúp cách này hoạt động:
+
+1. Python phải chạy ở chế độ nền. Bash chỉ chạy trap giữa hai lệnh, nên nếu Python chạy ở tiền cảnh, trap sẽ phải chờ đến khi Python chạy xong, lúc đó đã quá muộn. Với `&`, Python chạy nền, `$!` cho biết PID của nó, còn chính bash thì đứng chờ ở `wait`. Tín hiệu ngắt `wait` ngay lập tức.
+2. `train.py` phải tự xử lý SIGUSR1. Ví dụ, một callback `signal.signal(signal.SIGUSR1, handler)` đặt một cờ. Vòng lặp huấn luyện kiểm tra cờ này sau mỗi bước, và nếu cờ đã được đặt thì lưu checkpoint rồi thoát gọn gàng (bài [[Processes and Resources]] có sẵn đoạn code như vậy).
+
+Năm phút là khoảng dư để ghi một checkpoint lớn; hãy tăng lên với các mô hình lớn trên hệ thống file chậm.
 
 Nếu bạn khởi chạy huấn luyện bằng `torchrun` trên một node, `$PID` là tiến trình launcher, và SIGUSR1 sẽ giết nó trước khi worker nào kịp lưu. Thay vào đó, hãy gửi tín hiệu tới các tiến trình con của nó, tức các worker: `pkill -USR1 -P "$PID"`. Các worker cũng phải dừng ở cùng một bước, nên hãy để chúng thống nhất cờ dừng bằng một phép all-reduce; nếu không, một số worker sẽ bị treo trong một collective mà các worker khác đã rời đi.
 

@@ -71,7 +71,9 @@ $$
 
 tham số (các trọng số cộng với một bias cho mỗi kênh đầu ra), **không phụ thuộc vào kích thước ảnh**. Với 64 kênh vào và 128 kênh ra: $$9 \cdot 64 \cdot 128 + 128 = 73{,}856$$. Cùng một lớp đó dùng được cho ảnh 32×32 lẫn ảnh 1024×1024.
 
-**Tính đẳng biến với phép tịnh tiến** (translation equivariance). Dịch đầu vào đi $$(a, b)$$ điểm ảnh, $$x'_{i,j} = x_{i-a,\, j-b}$$. Khi đó
+**Tính đẳng biến với phép tịnh tiến** (translation equivariance). Khi vật thể trong ảnh di chuyển thì đầu ra thay đổi ra sao? Lấy bộ phát hiện cạnh 1 chiều ở trên. Tín hiệu $$(0, 0, 0, 1, 1, 1)$$ cho đầu ra $$(0, 1, 1, 0)$$. Dịch tín hiệu sang phải một bước, $$(0, 0, 0, 0, 1, 1)$$, thì đầu ra thành $$(0, 0, 1, 1)$$: vẫn phản hồi đó, lệch sang phải một bước.
+
+Điều này đúng với mọi kernel. Dịch đầu vào đi $$(a, b)$$ điểm ảnh, $$x'_{i,j} = x_{i-a,\, j-b}$$. Khi đó
 
 $$
 y'_{i,j} = \sum_{u,v} K_{u,v} \, x'_{i+u,\, j+v} = \sum_{u,v} K_{u,v} \, x_{i-a+u,\, j-b+v} = y_{i-a,\, j-b} .
@@ -114,13 +116,27 @@ Ví dụ:
 ## Pooling và vùng tiếp nhận {#pooling-and-the-receptive-field}
 **Pooling** tóm tắt mỗi cửa sổ nhỏ bằng một hàm cố định, thường gặp nhất là hàm lấy giá trị lớn nhất (max). Max pool 2×2 với stride 2 giảm chiều cao và chiều rộng đi một nửa, giữ lại phản hồi mạnh nhất trong mỗi cửa sổ. Nó không có tham số nào, và làm đầu ra không nhạy với những dịch chuyển nhỏ bên trong một cửa sổ: một cạnh bị lệch sang trái một điểm ảnh vẫn cho ra cùng giá trị max. Nhiều CNN hiện đại thay pooling bằng tích chập có stride, tức là giảm kích thước bằng trọng số học được, và kết thúc bằng **global average pooling** (lấy một giá trị trung bình cho mỗi kênh trên toàn bản đồ) trước bộ phân loại.
 
-**Vùng tiếp nhận** (receptive field) của một đơn vị là vùng đầu vào có thể ảnh hưởng đến nó. Một lớp 3×3 nhìn thấy 3×3 điểm ảnh. Một lớp 3×3 thứ hai đặt lên trên nhìn thấy 3×3 vị trí của lớp thứ nhất, mỗi vị trí phủ 3×3 điểm ảnh và chồng lên nhau: tổng cộng là 5×5. Tổng quát, gọi $$j_\ell$$ là tích các stride của các lớp $$1, \dots, \ell$$ (khoảng cách, tính bằng điểm ảnh đầu vào, giữa hai đơn vị liền kề của lớp $$\ell$$), ta có
+**Vùng tiếp nhận** (receptive field) của một đơn vị là vùng đầu vào có thể ảnh hưởng đến nó. Một lớp 3×3 nhìn thấy 3×3 điểm ảnh. Một đơn vị của lớp 3×3 thứ hai đặt lên trên nhìn thấy 3×3 đơn vị của lớp thứ nhất. Đơn vị ở giữa phủ 3 điểm ảnh theo chiều ngang, còn các đơn vị bên cạnh vươn thêm một điểm ảnh về mỗi phía, nên vùng tiếp nhận là 5×5. Mỗi lớp 3×3 tiếp theo lại thêm 2 điểm ảnh vào bề rộng.
+
+**Giảm kích thước làm nó lớn nhanh hơn.** Sau một lớp pool có stride 2, hai đơn vị liền kề cách nhau 2 điểm ảnh đầu vào. Lớp 3×3 tiếp theo vẫn chỉ vươn một đơn vị về mỗi phía, nhưng giờ khoảng đó là 2 điểm ảnh, nên nó thêm 4 điểm ảnh thay vì 2. Sau lớp pool thứ hai, các đơn vị cách nhau 4 điểm ảnh, và một lớp 3×3 thêm 8. Đây là phép đếm cho một chồng bảy lớp:
+
+| Lớp | Khoảng cách giữa các đầu vào của nó, tính bằng điểm ảnh | Bề rộng nó thêm | Vùng tiếp nhận |
+|---|---|---|---|
+| conv 3×3 | 1 | 2 | 3 |
+| conv 3×3 | 1 | 2 | 5 |
+| pool 2×2 | 1 | 1 | 6 |
+| conv 3×3 | 2 | 4 | 10 |
+| conv 3×3 | 2 | 4 | 14 |
+| pool 2×2 | 2 | 2 | 16 |
+| conv 3×3 | 4 | 8 | 24 |
+
+Tổng quát, một lớp có kích thước kernel $$k_\ell$$ thêm $$k_\ell - 1$$ bước, và mỗi bước rộng bằng khoảng cách giữa các đầu vào của nó. Khoảng cách đó là tích các stride của mọi lớp trước đó. Gọi $$j_\ell$$ là tích các stride của các lớp $$1, \dots, \ell$$, ta có vùng tiếp nhận
 
 $$
 r_\ell = r_{\ell-1} + (k_\ell - 1) \, j_{\ell-1}, \qquad r_0 = 1, \quad j_0 = 1 .
 $$
 
-Mỗi lớp thêm $$k - 1$$ bước, và mỗi bước rộng bằng khoảng cách hiện tại. Lấy dãy conv3, conv3, pool2, conv3, conv3, pool2, conv3: vùng tiếp nhận lớn dần qua các giá trị $$3, 5, 6, 10, 14, 16, 24$$. Chính việc giảm kích thước làm cho nó lớn nhanh: sau các lớp pool, mỗi lớp 3×3 thêm 8 điểm ảnh thay vì 2. Nhờ vậy các lớp sâu nhìn thấy những vùng lớn và có thể phản ứng với cả một vật thể, còn các lớp đầu chỉ thấy cạnh. Thứ bậc cạnh → kết cấu → bộ phận → vật thể này hiện rõ khi ta trực quan hóa những gì làm các nơ-ron trong một CNN đã huấn luyện phản ứng mạnh.
+Nhờ vậy các lớp sâu nhìn thấy những vùng lớn và có thể phản ứng với cả một vật thể, còn các lớp đầu chỉ thấy cạnh. Thứ bậc cạnh → kết cấu → bộ phận → vật thể này hiện rõ khi ta trực quan hóa những gì làm các nơ-ron trong một CNN đã huấn luyện phản ứng mạnh.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convolutional-networks-receptive-field.png" alt="Bốn sơ đồ của một mạng 1 chiều vẽ bằng các cột hình tròn: một cột đầu vào gồm 11 đơn vị và các lớp ẩn, mỗi lớp có vài kênh. Các hình nêm màu xám cho thấy những đầu vào nào ảnh hưởng đến các đơn vị được tô sáng. (a) Lớp ẩn thứ nhất: 3 đầu vào. (b) Lớp ẩn thứ hai: 5 đầu vào. (c) Lớp ẩn thứ ba, với stride 2: 7 đầu vào. (d) Lớp ẩn thứ tư: toàn bộ đầu vào." width="520" loading="lazy">
@@ -133,7 +149,18 @@ Mỗi lớp thêm $$k - 1$$ bước, và mỗi bước rộng bằng khoảng c�
 **Vì sao xếp chồng các lớp 3×3.** Hai lớp 3×3 có vùng tiếp nhận 5×5, giống một lớp 5×5, nhưng chỉ cần $$2 \cdot 9 = 18$$ thay vì 25 trọng số cho mỗi cặp kênh, lại có thêm một hàm phi tuyến ở giữa. Ba lớp 3×3 tương đương một lớp 7×7 với 27 thay vì 49 trọng số. Nhận xét này (từ VGG) là lý do các CNN ra đời sau đó, như ResNet và U-Net, thực hiện gần như toàn bộ phần lọc không gian bằng kernel 3×3. Kernel lớn quay trở lại cùng với tích chập depthwise (xem bên dưới), nơi một kernel $$k \times k$$ chỉ tốn $$k^2$$ trọng số cho mỗi kênh: ConvNeXt dùng 7×7.
 
 ## Backpropagation qua phép tích chập {#backpropagation-through-a-convolution}
-Phép tích chập là một ánh xạ tuyến tính, tức một ma trận thưa rất lớn với các trọng số kernel lặp lại dọc theo các đường chéo, nên có thể áp dụng [[Backpropagation]] trực tiếp. Có hai kết quả nên biết:
+Phép tích chập chỉ gồm nhân và cộng, nên có thể áp dụng trực tiếp các quy tắc của [[Backpropagation]]. Đây là trường hợp nhỏ nhất mà vẫn thấy rõ: một đầu vào 1 chiều $$(x_0, x_1, x_2)$$ và một kernel $$(K_0, K_1)$$ cho hai đầu ra,
+
+$$
+y_0 = K_0 x_0 + K_1 x_1 , \qquad y_1 = K_0 x_1 + K_1 x_2 .
+$$
+
+Cho $$x = (1, 2, 3)$$, và gradient đi tới hai đầu ra lần lượt là 1 và 0.5.
+
+- Trọng số $$K_0$$ được dùng ở cả hai đầu ra, nên hai phần đóng góp của nó cộng lại: $$1 \cdot x_0 + 0.5 \cdot x_1 = 1 + 1 = 2$$. Tương tự, $$K_1$$ nhận $$1 \cdot x_1 + 0.5 \cdot x_2 = 2 + 1.5 = 3.5$$.
+- Đầu vào $$x_1$$ cũng được dùng ở cả hai đầu ra, một lần với $$K_1$$ và một lần với $$K_0$$. Gradient của nó là $$1 \cdot K_1 + 0.5 \cdot K_0$$. Ở đây các trọng số kernel xuất hiện theo thứ tự đảo ngược.
+
+Hai quy luật này cũng đúng trong 2 chiều, khi phép tích chập vẫn là một ánh xạ tuyến tính: một ma trận thưa rất lớn với các trọng số kernel lặp lại dọc theo các đường chéo.
 
 - **Gradient theo kernel.** Trọng số $$K_{u,v}$$ được dùng ở mọi vị trí đầu ra, nên gradient của nó là tổng theo các vị trí: $$\partial L / \partial K_{u,v} = \sum_{i,j} (\partial L / \partial y_{i,j}) \, x_{i+u,\, j+v}$$. Bản thân đó cũng là một phép tương quan, giữa đầu vào và gradient đầu ra. Chia sẻ trọng số có nghĩa là mọi vị trí đều góp phần huấn luyện cùng một bộ phát hiện.
 - **Gradient theo đầu vào.** Mỗi điểm ảnh đầu vào đi vào mọi đầu ra có cửa sổ phủ lên nó, nên gradient của nó là phép tương quan giữa gradient đầu ra và kernel *đã lật*: một "tích chập chuyển vị". Chính phép toán này, khi dùng theo chiều xuôi với stride, là lớp **tích chập chuyển vị** (transposed convolution) mà các decoder dùng để tăng kích thước (upsample) ([[Autoencoders and VAEs]], U-Net).

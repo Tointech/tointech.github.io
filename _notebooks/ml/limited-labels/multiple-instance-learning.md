@@ -60,28 +60,43 @@ Take a bag of five image patches whose (instance-level) scores for "bird" are $$
 Neither fixed rule is right for every task. The fix is to *learn* the weights.
 
 ## Attention-based MIL
-Attention-based MIL (ABMIL, Ilse, Tomczak and Welling, 2018) pools with a learned weighted average. Each instance embedding gets a scalar score from a small network, the scores go through a [[Softmax]] over the instances of the bag, and the result weights the average:
+Attention-based MIL (ABMIL, Ilse, Tomczak and Welling, 2018) pools with a weighted average whose weights are learned. It takes three steps:
+
+1. **Score each instance.** A small network turns the embedding $$h_k$$ of instance $$k$$ into one number $$e_k$$. A higher score means the instance matters more for the bag.
+2. **Turn the scores into weights.** A [[Softmax]] over all instances of the bag gives weights $$a_k$$ that are positive and sum to 1.
+3. **Average.** The bag vector $$z$$ is the average of the embeddings with these weights.
 
 $$
 e_k = w^\top \tanh(V h_k), \qquad a_k = \frac{\exp(e_k)}{\sum_{j=1}^{K} \exp(e_j)}, \qquad z = \sum_{k=1}^{K} a_k h_k .
 $$
 
-Here $$h_k \in \mathbb{R}^d$$ is the instance embedding (often after a trainable linear layer that reduces $$d$$), $$V \in \mathbb{R}^{L \times d}$$ projects it to a hidden size $$L$$ (such as 128), and $$w \in \mathbb{R}^L$$ reads out the score. The weights are positive and sum to 1, so $$z$$ is a convex combination of instance embeddings, and a classifier on $$z$$ gives the bag probability $$\hat Y = \sigma(c^\top z + b)$$, trained with binary [[Cross-Entropy|cross-entropy]] on bag labels. This is the [[Attention|attention]] of Transformers reduced to a single learned query $$w$$, with keys $$\tanh(V h_k)$$ and values $$h_k$$.
+In the scoring network, $$V \in \mathbb{R}^{L \times d}$$ maps the embedding $$h_k \in \mathbb{R}^d$$ to $$L$$ hidden units (such as 128), and $$w \in \mathbb{R}^L$$ combines them into the score. Often a trainable linear layer first reduces $$d$$. A classifier on $$z$$ gives the bag probability $$\hat Y = \sigma(c^\top z + b)$$. Everything is trained with binary [[Cross-Entropy|cross-entropy]] on bag labels, so $$V$$ and $$w$$ learn which instances matter without any instance label.
 
-The pooling is permutation invariant (a sum over instances, with weights that depend only on each instance's own content) and it interpolates between the fixed rules: equal scores give the mean, one score far above the rest approaches the max.
+This is the [[Attention|attention]] of Transformers reduced to a single learned query $$w$$, with keys $$\tanh(V h_k)$$ and values $$h_k$$.
+
+The pooling is permutation invariant: it is a sum over instances, and each score depends only on that instance's own content. It also lies between the two fixed rules. Equal scores give the mean; one score far above the rest approaches the max.
 
 **Back to the five patches.** Suppose the scorer has learned $$e = (0, 0, 0, 0, 3)$$. Then $$a_5 = e^3/(4 + e^3) = 20.09/24.09 = 0.834$$ and each background patch gets 0.042. With a linear head, the pooled score is $$0.834 \cdot 0.9 + 0.166 \cdot 0.1 = 0.767$$: close to the max, while still using every instance.
 
 **The same positive in 1,000 patches.** With the same score of 3 against 999 zeros, $$a = 20.09 / (999 + 20.09) = 0.020$$, and the pooled score is only $$0.116$$. Softmax normalization dilutes too, unless the score gap grows with the bag: for the positive patch to take half the weight it needs $$e^{e_{\text{pos}}} = 999$$, i.e. a gap of $$\ln 999 \approx 6.9$$. Score gaps must scale like $$\log K$$, which the network can learn, but this is why bag size and the fraction of informative instances matter in practice.
 
 ### How the attention scores learn
-Which instances gain weight during training? Differentiate $$z$$ with respect to one score $$e_k$$. Using the softmax derivative $$\partial a_j / \partial e_k = a_j (\delta_{jk} - a_k)$$:
+Only the bag has a label, so how does the model find out which instances deserve weight?
+
+**Back to the five patches at the start of training.** All scores are equal, so every patch has weight 0.2 and the pooled score is the mean, 0.26. The bag is positive, so the loss falls if the pooled score rises. What happens if we raise one patch's score a little?
+
+- Raise the bird patch, at 0.9. It is above the current 0.26, so giving it more weight pulls the pooled score up. Per unit of its score, the pooled score changes by $$0.2 \cdot (0.9 - 0.26) = +0.128$$.
+- Raise a background patch, at 0.1. It is below 0.26, so the pooled score goes down, by $$0.2 \cdot (0.1 - 0.26) = -0.032$$.
+
+The gradient therefore raises the score of the bird patch and lowers the others, although nobody told the model which patch shows the bird.
+
+**In general**, differentiate $$z$$ with respect to one score $$e_k$$. Using the softmax derivative $$\partial a_j / \partial e_k = a_j (\delta_{jk} - a_k)$$, where $$\delta_{jk}$$ is 1 if $$j = k$$ and 0 otherwise:
 
 $$
 \frac{\partial z}{\partial e_k} = \sum_j a_j (\delta_{jk} - a_k)\, h_j = a_k h_k - a_k \sum_j a_j h_j = a_k\, (h_k - z) .
 $$
 
-Raising instance $$k$$'s score moves $$z$$ toward $$h_k$$. If the loss would improve by moving $$z$$ in that direction, for instance toward bird features on a positive bag, the gradient raises $$e_k$$. Instances that differ from the current summary in a useful direction gain weight; instances that look like the average get little signal. Unlike max pooling, every instance gets some gradient, in proportion to its current weight.
+Raising instance $$k$$'s score moves $$z$$ toward $$h_k$$. Instances that differ from the current average in a useful direction gain weight; instances that look like the average get little signal. Unlike max pooling, every instance gets some gradient, in proportion to its current weight.
 
 ### The gated variant
 Ilse et al. noted that $$\tanh$$ is nearly linear for small inputs, which can limit how complex a scoring function the single layer learns. The **gated** version multiplies elementwise by a sigmoid gate with its own weights $$U \in \mathbb{R}^{L \times d}$$:

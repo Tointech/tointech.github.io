@@ -153,9 +153,22 @@ Còn hai hàng khác không với các phần tử trụ (pivot) ở cột 1 và
 
 ### Ma trận hạng một {#rank-one-matrices}
 
-Những ma trận khác không đơn giản nhất có hạng 1: một tích ngoài $$\mathbf{u}\mathbf{v}^\top$$. Mỗi cột đều là bội của $$\mathbf{u}$$ (cột $$j$$ là $$v_j \mathbf{u}$$). Mọi ma trận hạng $$r$$ đều là tổng của $$r$$ ma trận hạng một, và [[Singular Value Decomposition]] tìm ra tổng tốt nhất như vậy. Có hai quy tắc đáng nhớ: $$\operatorname{rank}(AB) \le \min(\operatorname{rank} A, \operatorname{rank} B)$$, vì mọi đầu ra $$AB\mathbf{x}$$ đều nằm trong không gian cột của $$A$$, và mọi đầu vào bị $$B$$ đưa về 0 thì cũng bị $$AB$$ đưa về 0; và $$\operatorname{rank}(A + B) \le \operatorname{rank} A + \operatorname{rank} B$$.
+Những ma trận khác không đơn giản nhất có hạng 1. Chúng là một cột nhân một hàng, tức một tích ngoài $$\mathbf{u}\mathbf{v}^\top$$. Với $$\mathbf{u} = (1, 2)$$ và $$\mathbf{v} = (3, 4)$$,
 
-Một hệ quả trong [[Attention]]: ma trận điểm số $$n \times n$$ $$QK^\top$$, với $$Q$$ và $$K$$ kích thước $$n \times d_k$$, có hạng tối đa là $$d_k$$, dù chuỗi dài đến đâu.
+$$
+\mathbf{u}\mathbf{v}^\top = \begin{bmatrix} 3 & 4 \\ 6 & 8 \end{bmatrix} .
+$$
+
+Cột 1 là $$3\mathbf{u}$$ và cột 2 là $$4\mathbf{u}$$. Nói chung, cột $$j$$ là $$v_j \mathbf{u}$$, nên mọi cột đều nằm trên một đường thẳng.
+
+Các hạng lớn hơn được ghép từ những ma trận này: mọi ma trận hạng $$r$$ đều là tổng của $$r$$ ma trận hạng một. [[Singular Value Decomposition]] tìm ra tổng tốt nhất như vậy.
+
+Có hai quy tắc cho biết hạng thay đổi thế nào khi bạn nhân hoặc cộng:
+
+- **Một tích không thể có hạng lớn hơn hạng của mỗi thừa số:** $$\operatorname{rank}(AB) \le \min(\operatorname{rank} A, \operatorname{rank} B)$$. Khi tính $$AB\mathbf{x}$$, vector đi qua $$B$$ trước rồi mới đến $$A$$. Những hướng bị $$B$$ ép về 0 đã mất trước khi đến $$A$$, và mọi đầu ra đều nằm trong không gian cột của $$A$$.
+- **Một tổng có hạng tối đa bằng hai hạng cộng lại:** $$\operatorname{rank}(A + B) \le \operatorname{rank} A + \operatorname{rank} B$$. Các cột của nó được tạo từ các cột của $$A$$ và các cột của $$B$$ gộp lại.
+
+Quy tắc thứ nhất có một hệ quả trong [[Attention]], nơi một chuỗi $$n$$ token cho ra một bảng điểm số $$n \times n$$ là $$QK^\top$$, với $$Q$$ và $$K$$ kích thước $$n \times d_k$$. Hạng của bảng này tối đa là $$d_k$$, dù chuỗi dài đến đâu. Với $$n = 1000$$ và $$d_k = 64$$, bảng có một triệu phần tử nhưng hạng tối đa là 64.
 
 ## Không gian null và định lý hạng–số chiều null {#null-space-and-ranknullity}
 
@@ -188,21 +201,34 @@ Nói bằng lời: mỗi chiều trong $$n$$ chiều đầu vào hoặc được
 
 ## Đặc trưng cộng tuyến trong hồi quy tuyến tính {#collinear-features-in-linear-regression}
 
-[[Linear Regression]] giải hệ phương trình chuẩn (normal equations) $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$, trong đó $$X$$ là ma trận dữ liệu $$n \times d$$ (mỗi hàng một mẫu, mỗi cột một đặc trưng). Nghiệm $$\mathbf{w} = (X^\top X)^{-1} X^\top \mathbf{y}$$ đòi hỏi $$X^\top X$$ khả nghịch, và $$X^\top X$$ có cùng hạng với $$X$$. Vậy câu hỏi là: các cột đặc trưng có độc lập tuyến tính không?
-
-Chúng không độc lập nếu một đặc trưng là tổ hợp của các đặc trưng khác, chẳng hạn $$x_3 = x_1 + x_2$$ (tổng giá = giá trước thuế + thuế, hoặc các cột one-hot cộng với một cột hằng số). Lấy bốn mẫu
+[[Linear Regression]] dự đoán một giá trị mục tiêu bằng tổng có trọng số của các đặc trưng, và học các trọng số $$\mathbf{w}$$ từ dữ liệu. Điều gì xảy ra nếu một đặc trưng là tổ hợp của các đặc trưng khác, chẳng hạn $$x_3 = x_1 + x_2$$? Chuyện này rất hay gặp: tổng giá = giá trước thuế + thuế, hoặc các cột one-hot cộng với một cột hằng số. Lấy bốn mẫu, mỗi hàng một mẫu:
 
 $$
-X = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \\ 2 & 1 & 3 \end{bmatrix}, \qquad X^\top X = \begin{bmatrix} 6 & 3 & 9 \\ 3 & 3 & 6 \\ 9 & 6 & 15 \end{bmatrix} .
+X = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \\ 2 & 1 & 3 \end{bmatrix} .
 $$
 
-$$X$$ có hạng 2, nên ma trận $$3 \times 3$$ $$X^\top X$$ có hạng 2 và định thức bằng 0. Giả sử mục tiêu là $$y = x_1 + x_2$$. Khi đó $$\mathbf{w} = (1, 1, 0)$$ khớp hoàn hảo, nhưng $$(0, 0, 1)$$ cũng vậy, và $$(1, 1, 0) + t(-1, -1, 1)$$ với mọi $$t$$ cũng vậy: có thể cộng thêm tùy ý hướng null $$(-1, -1, 1)$$ mà dự đoán không hề thay đổi. Dự đoán (đường khớp) là duy nhất, còn các trọng số thì không, nên đọc "độ quan trọng của đặc trưng" từ chúng là vô nghĩa. Có ba cách xử lý tiêu chuẩn:
+Giả sử mục tiêu là $$y = x_1 + x_2$$. Trọng số $$\mathbf{w} = (1, 1, 0)$$ khớp hoàn hảo. Nhưng $$(0, 0, 1)$$ cũng khớp hoàn hảo, vì $$x_3$$ đã chứa sẵn tổng đó. $$(-9, -9, 10)$$ cũng vậy: với mẫu cuối cùng nó cho $$-9 \cdot 2 - 9 \cdot 1 + 10 \cdot 3 = 3$$, đúng bằng $$2 + 1$$.
+
+Các nghiệm này chỉ khác nhau một bội của $$(-1, -1, 1)$$, một vector thuộc không gian null của $$X$$: cộng thêm nó thì trọng số thay đổi, còn mọi dự đoán giữ nguyên. Vậy dự đoán là duy nhất, còn trọng số thì không. Đọc "độ quan trọng của đặc trưng" từ những trọng số như vậy là vô nghĩa.
+
+Công thức tính trọng số cũng hỏng vì cùng lý do. Bình phương tối thiểu dẫn đến hệ phương trình chuẩn (normal equations) $$X^\top X \mathbf{w} = X^\top \mathbf{y}$$, với nghiệm $$\mathbf{w} = (X^\top X)^{-1} X^\top \mathbf{y}$$. Nghiệm này đòi hỏi $$X^\top X$$ khả nghịch. Nhưng $$X^\top X$$ luôn có cùng hạng với $$X$$, ở đây là 2, trong khi nó là ma trận $$3 \times 3$$:
+
+$$
+X^\top X = \begin{bmatrix} 6 & 3 & 9 \\ 3 & 3 & 6 \\ 9 & 6 & 15 \end{bmatrix}, \qquad \det(X^\top X) = 0 .
+$$
+
+Nó không có nghịch đảo. Có ba cách xử lý tiêu chuẩn:
 
 - **Bỏ đặc trưng thừa** (ví dụ bỏ một trong các cột one-hot khi đã có hệ số chặn).
 - **Giả nghịch đảo** (pseudo-inverse). Trong mọi nghiệm, chọn nghiệm có chuẩn nhỏ nhất. Ở đây đó là $$(\tfrac13, \tfrac13, \tfrac23)$$, nghiệm này trải trọng số ra các cột tương quan với nhau. [[Singular Value Decomposition|SVD]] tính được nghiệm này.
-- **Ridge regression** (hồi quy ridge). Giải $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ ([[Regularization]]). Cộng $$\lambda I$$ là cộng $$\lambda$$ vào mọi trị riêng của $$X^\top X$$, vốn đều $$\ge 0$$, nên ma trận khả nghịch với mọi $$\lambda > 0$$.
+- **Ridge regression** (hồi quy ridge). Giải $$(X^\top X + \lambda I)\mathbf{w} = X^\top \mathbf{y}$$ với một $$\lambda > 0$$ nhỏ ([[Regularization]]). Ma trận này luôn khả nghịch, vì nó không đưa vector khác không $$\mathbf{u}$$ nào về 0: $$\mathbf{u}^\top (X^\top X + \lambda I)\mathbf{u} = \lVert X\mathbf{u} \rVert^2 + \lambda \lVert \mathbf{u} \rVert^2 > 0$$.
 
-Hai tình huống liên quan: khi có nhiều đặc trưng hơn số mẫu ($$d > n$$), $$\operatorname{rank}(X) \le n < d$$, nên $$X^\top X$$ luôn suy biến. Và khi các đặc trưng **gần như** cộng tuyến, $$X^\top X$$ khả nghịch nhưng có một trị riêng rất nhỏ, nên các trọng số dao động dữ dội khi dữ liệu thay đổi một chút. Hạng chính xác chỉ là câu hỏi có hoặc không; đại số tuyến tính số (numerical linear algebra) hỏi một câu khác: ma trận gần với một ma trận hạng thấp hơn đến mức nào, và các giá trị kỳ dị (singular value) trả lời câu hỏi đó.
+Có hai tình huống liên quan nên biết:
+
+- **Nhiều đặc trưng hơn số mẫu** ($$d > n$$). Khi đó $$\operatorname{rank}(X) \le n < d$$, nên $$X^\top X$$ không bao giờ khả nghịch.
+- **Các đặc trưng gần như cộng tuyến.** Nếu $$x_3$$ gần bằng, nhưng không đúng bằng, $$x_1 + x_2$$, thì $$X^\top X$$ khả nghịch, nhưng nó vẫn đưa một hướng về gần 0. Dịch trọng số theo hướng đó hầu như không làm thay đổi độ khớp, nên chỉ cần dữ liệu thay đổi một chút là trọng số có thể dịch đi rất xa.
+
+Ở trường hợp thứ hai, hạng vẫn đầy đủ mà rắc rối thì như cũ. Vì vậy trên thực tế, câu hỏi hữu ích là ma trận gần với một ma trận hạng thấp hơn đến mức nào. Các giá trị kỳ dị (singular value) trong [[Singular Value Decomposition]] trả lời câu hỏi đó.
 
 Hình 2 cho thấy cả ba tình huống trên dữ liệu thật: một ma trận dữ liệu thiếu hạng, một bài toán hồi quy cộng tuyến hoàn toàn, và một bài toán gần như cộng tuyến.
 

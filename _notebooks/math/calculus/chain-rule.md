@@ -68,7 +68,14 @@ Now put numbers on the animation. $$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$,
 
 **Two machines.** What if $$x$$ feeds two machines, and both feed $$z$$? The nudge now arrives twice.
 
-If $$x$$ influences $$z$$ through several intermediate variables $$u_1, \dots, u_k$$, add up the contributions of all paths:
+Take $$u_1 = 2x$$, $$u_2 = x + 1$$ and $$z = u_1 u_2$$. At $$x = 1$$ we have $$u_1 = 2$$, $$u_2 = 2$$ and $$z = 4$$. Nudge $$x$$ by 0.01 and follow each path:
+
+1. Through $$u_1$$: $$u_1$$ grows by 0.02, and $$z$$ grows $$u_2 = 2$$ times as much, by 0.04.
+2. Through $$u_2$$: $$u_2$$ grows by 0.01, and $$z$$ grows $$u_1 = 2$$ times as much, by 0.02.
+
+Together $$z$$ grows by 0.06, six times the nudge, so the derivative is $$4 + 2 = 6$$. Multiplying out gives the same: $$z = 2x^2 + 2x$$ has slope $$4x + 2 = 6$$. (The exact new value is $$2.02 \cdot 2.01 = 4.0602$$. The extra 0.0002 is the product of the two small changes, and it disappears as the nudge shrinks.)
+
+In general, if $$x$$ influences $$z$$ through several intermediate variables $$u_1, \dots, u_k$$, add up the contributions of all paths:
 
 $$
 \frac{\partial z}{\partial x} = \sum_{j=1}^{k} \frac{\partial z}{\partial u_j} \, \frac{\partial u_j}{\partial x}.
@@ -88,31 +95,38 @@ With many intermediate nodes the number of paths multiplies, but the sum never h
 
 ## The chain rule for vectors
 
-Now let everything be a vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. The derivative of $$g$$ is its **Jacobian** $$J_g$$, the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$ (details in [[Jacobian, Hessian and Matrix Calculus]]).
+In a network, $$\mathbf{x}$$, $$\mathbf{u}$$ and $$\mathbf{z}$$ are vectors. There is then one derivative for every pair of an output and an input, and we collect them in a matrix, with one row per output and one column per input. This matrix is called the **Jacobian** ([[Jacobian, Hessian and Matrix Calculus]] covers it in detail).
 
-Apply the many-paths rule to one output $$z_i$$ and one input $$x_j$$. The paths go through each of the $$k$$ intermediate coordinates $$u_l$$:
+**By hand.** Take $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ and $$f(u_1, u_2) = u_1 u_2$$ at $$\mathbf{x} = (2, 1)$$, so $$\mathbf{u} = (2, 3)$$. The Jacobians of the two functions are
+
+$$
+J_g = \begin{bmatrix} x_2 & x_1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}, \qquad
+J_f = \begin{bmatrix} u_2 & u_1 \end{bmatrix} = \begin{bmatrix} 3 & 2 \end{bmatrix} .
+$$
+
+Now ask how $$z$$ reacts to $$x_1$$. There are two paths, so add them: $$3 \cdot 1$$ through $$u_1$$ plus $$2 \cdot 1$$ through $$u_2$$ gives 5. For $$x_2$$ the two paths give $$3 \cdot 2 + 2 \cdot 1 = 8$$. These are the row-times-column sums of a matrix product:
+
+$$
+J_f J_g = \begin{bmatrix} 3 & 2 \end{bmatrix} \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 5 & 8 \end{bmatrix} .
+$$
+
+Direct check: $$z = x_1^2 x_2 + x_1 x_2^2$$, so $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ and $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
+
+**In general.** Let $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. Then $$J_g$$ is the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$. Apply the many-paths rule to one output $$z_i$$ and one input $$x_j$$. The paths go through each of the $$k$$ intermediate coordinates $$u_l$$:
 
 $$
 \frac{\partial z_i}{\partial x_j} = \sum_{l=1}^{k} \frac{\partial z_i}{\partial u_l} \, \frac{\partial u_l}{\partial x_j} = \sum_{l=1}^{k} (J_f)_{il}\, (J_g)_{lj} = (J_f J_g)_{ij} .
 $$
 
-Each entry of the combined derivative adds up all paths from one input to one output. That sum is *literally* the row-times-column formula of matrix multiplication, so
+Each entry of the combined derivative adds up all paths from one input to one output. That sum is the row-times-column formula of matrix multiplication, so
 
 $$
 J_{f \circ g} = J_f \, J_g .
 $$
 
-This is the composition rule of [[Matrices]] again: the best linear approximation of $$g$$ is $$\mathbf{h} \mapsto J_g \mathbf{h}$$, that of $$f$$ is $$J_f$$, and composing linear maps multiplies their matrices. The shapes $$(m \times k)(k \times n)$$ match because the output of $$g$$ is the input of $$f$$; the order matters too, since $$J_f J_g$$ is not $$J_g J_f$$ (usually it does not even have valid shapes).
+This is the composition rule of [[Matrices]] again: the best linear approximation of $$g$$ is $$\mathbf{h} \mapsto J_g \mathbf{h}$$, that of $$f$$ is $$J_f$$, and composing linear maps multiplies their matrices.
 
-**By hand.** Take $$g(x_1, x_2) = (x_1 x_2,\ x_1 + x_2)$$ and $$f(u_1, u_2) = u_1 u_2$$ at $$\mathbf{x} = (2, 1)$$, so $$\mathbf{u} = (2, 3)$$. Then
-
-$$
-J_f = \begin{bmatrix} u_2 & u_1 \end{bmatrix} = \begin{bmatrix} 3 & 2 \end{bmatrix}, \qquad
-J_g = \begin{bmatrix} x_2 & x_1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}, \qquad
-J_f J_g = \begin{bmatrix} 5 & 8 \end{bmatrix} .
-$$
-
-The 5 is the sum of the two paths from $$x_1$$: $$3 \cdot 1$$ through $$u_1$$ plus $$2 \cdot 1$$ through $$u_2$$. Direct check: $$z = x_1^2 x_2 + x_1 x_2^2$$, so $$\partial z / \partial x_1 = 2x_1 x_2 + x_2^2 = 5$$ and $$\partial z / \partial x_2 = x_1^2 + 2x_1 x_2 = 8$$. ✓
+The shapes $$(m \times k)(k \times n)$$ match because the output of $$g$$ is the input of $$f$$. The order matters too: $$J_f J_g$$ is not $$J_g J_f$$, and usually the second product does not even have valid shapes.
 
 ## The backward pass on a computation graph
 
@@ -192,10 +206,19 @@ $$
 \frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{h}_3}\; J_3\; J_2\; J_1 .
 $$
 
-Matrix multiplication is associative, so the brackets can go anywhere and the answer is the same. The **cost** is not. Say every layer has width $$d$$, so each $$J$$ is $$d \times d$$, and the first factor $$\partial L / \partial \mathbf{h}_3$$ is a $$1 \times d$$ row (one output, $$d$$ inputs).
+Matrix multiplication is associative, so the brackets can go anywhere and the answer is the same. The **cost** is different. Say every layer has width $$d$$, so each $$J$$ is $$d \times d$$, and the first factor $$\partial L / \partial \mathbf{h}_3$$ is a $$1 \times d$$ row (one output, $$d$$ inputs). Call this row $$\mathbf{r}$$.
+
+Count the multiplications for $$d = 3$$. A $$1 \times 3$$ row times a $$3 \times 3$$ matrix takes 9. A $$3 \times 3$$ matrix times a $$3 \times 3$$ matrix takes 27.
+
+| Order | First product | Second | Third | Total |
+| --- | --- | --- | --- | --- |
+| From the loss: $$((\mathbf{r} J_3) J_2) J_1$$ | 9 | 9 | 9 | 27 |
+| From the input: $$\mathbf{r} (J_3 (J_2 J_1))$$ | 27 | 27 | 9 | 63 |
+
+The two orders have names:
 
 - **Reverse mode** starts at the loss and always carries a thin row of numbers: cheap at every step.
-- **Forward mode** starts at the input and builds full square matrices: expensive at every step.
+- **Forward mode** starts at the input and builds full square matrices: expensive at every step until the last.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Try it: with $$d = 1000$$, how many multiplications does each order need?</summary>

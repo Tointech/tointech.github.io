@@ -34,7 +34,14 @@ Figure 1 shows the trade-off measured for real models.
 
 At batch size 1 a decode step reads all weights from HBM to produce one token: for a 7B model in bf16, 14 GB at about 2.0 TB/s on an A100 80GB, about 7 ms ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|How fast can a 7B model talk?]]). The Tensor Cores are idle more than 99% of the time.
 
-Now decode $$B$$ sequences in the same step. Each weight matrix multiplies a $$B \times d$$ block instead of a single vector: the weights are read once and used $$B$$ times. The step time, by the [[Arithmetic Intensity and the Roofline Model|roofline]], is the larger of compute time and memory time:
+Now decode $$B$$ sequences in the same step. Each weight matrix multiplies a $$B \times d$$ block instead of a single vector: the weights are read once and used $$B$$ times. Only the KV caches are read separately for each sequence. Suppose each cache is 0.27 GB:
+
+- **One sequence** reads $$14 + 0.27 = 14.27$$ GB, which takes 7.1 ms.
+- **32 sequences** read $$14 + 32 \cdot 0.27 \approx 22.6$$ GB, which takes 11.3 ms.
+
+The step takes 1.6 times as long and produces 32 times as many tokens.
+
+In general, a step needs time to compute and time to read memory, and the two overlap. By the [[Arithmetic Intensity and the Roofline Model|roofline]], the step time is the larger of them:
 
 $$
 T_{\text{step}}(B) \approx \max\!\left( \frac{2NB}{\pi},\ \frac{2N + B \cdot c}{\beta} \right) ,
@@ -132,7 +139,13 @@ Three things make continuous batching work in practice:
 
 ## Speculative decoding
 
-Batching raises throughput, but one user's tokens still come one forward pass at a time. Since a decode step is memory-bound, verifying several tokens in one pass costs about the same as generating one: the weights are read once either way. **Speculative decoding** exploits this.
+Batching raises throughput, but one user's tokens still come one forward pass at a time. Since a decode step is memory-bound, verifying several tokens in one pass costs about the same as generating one: the weights are read once either way. **Speculative decoding** exploits this. A small, fast model guesses the next few tokens, and the large model checks all the guesses in a single pass.
+
+**An example.** The text so far is "The cat sat", and the small model guesses "on the red mat". The large model reads these four words at once and says, for each position, what it would have written there itself. It agrees with "on" and "the", but in the third place it would have written "warm". So we keep "on the", replace "red" by "warm" and throw "mat" away, because it was a guess about what follows "red". One pass of the large model gave three words instead of one.
+
+**With sampling,** the large model does not have one fixed answer, only a probability for each token. Suppose the small model proposes some token with probability 0.6, but the large model gives it only 0.3. Then the small model proposes it twice as often as it should, so we accept it half of the time. If the large model gives the token at least as much probability as the small one does, we always accept it.
+
+The full procedure:
 
 1. A cheap **draft model** $$q$$ (a much smaller model of the same family, or extra prediction heads) proposes $$k$$ tokens autoregressively: $$\tilde x_1, \dots, \tilde x_k$$.
 2. The large **target model** $$p$$ runs one forward pass over the prefix plus all $$k$$ drafts, giving its own distribution $$p(\cdot)$$ at each of the $$k + 1$$ positions.

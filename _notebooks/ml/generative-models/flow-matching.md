@@ -35,17 +35,25 @@ What to notice:
 - With one step, all particles land on the same point, the average of the data, where there is hardly any data. At the start every particle sees only the average direction.
 - So bent paths need many steps. This is why this note cares about straight ones.
 
-CNFs were introduced with neural ODEs (Chen et al., 2018) and trained by maximum likelihood. The log density along a trajectory obeys $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$ (the divergence, the trace of the Jacobian of $$v$$), so evaluating the likelihood of one training example means solving an ODE and estimating traces at every solver step. That made training slow, and CNFs stayed niche. **Flow matching** (Lipman et al., 2022; closely related to rectified flow by Liu et al. and stochastic interpolants by Albergo and Vanden-Eijnden, all 2022) removes the simulation from training altogether: the field is learned by regression on samples, exactly as cheaply as a diffusion model's noise predictor.
+**Why training such a model used to be slow.** CNFs were introduced with neural ODEs (Chen et al., 2018) and trained by maximum likelihood. For that, the model must say how likely each training example is. To find out, one had to follow the example along its whole path with an ODE solver and keep track, at every solver step, of how much the surrounding cloud is being squeezed or spread out. That made training slow, and CNFs stayed niche.
+
+(In symbols, the log density along a trajectory obeys $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$. The right-hand side contains the divergence, the trace of the [[Jacobian]] of $$v$$. The divergence is positive where the field spreads particles apart, and there the density falls.)
+
+**Flow matching** (Lipman et al., 2022; closely related to rectified flow by Liu et al. and stochastic interpolants by Albergo and Vanden-Eijnden, all 2022) removes the simulation from training altogether: the field is learned by regression on samples, exactly as cheaply as a diffusion model's noise predictor.
 
 ## Probability paths and the continuity equation
 
-As the particles move, their distribution changes: $$p_0$$ is the noise, $$p_t$$ is the cloud at time $$t$$, $$p_1$$ should be the data distribution $$q$$. The family $$(p_t)_{t \in [0,1]}$$ is a **probability path**. A field $$v$$ **generates** a path if moving particles along $$v$$ turns $$p_0$$ into exactly $$p_t$$ at every $$t$$. The condition is the **continuity equation**, conservation of probability mass:
+As the particles move, their distribution changes: $$p_0$$ is the noise, $$p_t$$ is the cloud at time $$t$$, $$p_1$$ should be the data distribution $$q$$. The family $$(p_t)_{t \in [0,1]}$$ is a **probability path**. A field $$v$$ **generates** a path if moving particles along $$v$$ turns $$p_0$$ into exactly $$p_t$$ at every $$t$$.
+
+How can we check that a field generates a path? Count particles. Take a small interval on a line, and suppose that mass flows in at its left end at a rate of 0.3 per unit of time and flows out at its right end at a rate of 0.1. Then the mass inside grows at a rate of 0.2. Particles are only moved, never created or destroyed, so nothing else can change it.
+
+The rate at which mass passes a point $$x$$ is the density times the velocity, $$p v$$. So in one dimension the rule is $$\partial_t p = -\partial_x (p v)$$: the density at a point falls if more mass flows out to the right than flows in from the left. In any dimension it is called the **continuity equation**:
 
 $$
 \frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big( p_t(x) \, v(x, t) \big) = 0 .
 $$
 
-In one dimension it reads $$\partial_t p = -\partial_x (p v)$$: the product $$p v$$ is the flux of mass through the point $$x$$, and the mass in a small interval grows by the inflow at one end minus the outflow at the other. Mass is neither created nor destroyed, only moved.
+This note uses it only once, in the closed proof below.
 
 ## The flow matching objective
 
@@ -65,19 +73,19 @@ $$
 x_t = (1 - t) \, x_0 + t \, x_1 .
 $$
 
-At time $$t$$ this point is Gaussian, $$p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)$$, sliding from the standard Gaussian at $$t = 0$$ to a spike at $$x_1$$ at $$t = 1$$. The velocity of a particle on this path is constant,
+At time $$t$$ this point is Gaussian, $$p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)$$, sliding from the standard Gaussian at $$t = 0$$ to a spike at $$x_1$$ at $$t = 1$$. For example, take the noise $$x_0 = -1$$ and the data point $$x_1 = 3$$. At $$t = 0.25$$ the particle is at $$0.75 \cdot (-1) + 0.25 \cdot 3 = 0$$. It covers the distance $$3 - (-1) = 4$$ in one unit of time, so its velocity is 4 the whole way. In general the velocity is constant,
 
 $$
-\frac{d x_t}{d t} = x_1 - x_0 ,
+\frac{d x_t}{d t} = x_1 - x_0 .
 $$
 
-and expressed as a field over positions (substituting $$x_0 = (x - t x_1)/(1 - t)$$) it is
+A field must give the velocity from the position $$x$$ alone, without knowing $$x_0$$. So substitute $$x_0 = (x - t x_1)/(1 - t)$$:
 
 $$
 u_t(x \mid x_1) = x_1 - \frac{x - t x_1}{1 - t} = \frac{x_1 - x}{1 - t} :
 $$
 
-point from where you are toward $$x_1$$, at the speed needed to arrive at $$t = 1$$. (Lipman et al. keep a tiny final width $$\sigma_{\min}$$, $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$; with $$\sigma_{\min} = 0$$ it is the line above, the rectified-flow path.)
+point from where you are toward $$x_1$$, at the speed needed to arrive at $$t = 1$$. In the example, at position 0 and $$t = 0.25$$, this gives $$(3 - 0)/0.75 = 4$$ again. (Lipman et al. keep a tiny final width $$\sigma_{\min}$$, $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$; with $$\sigma_{\min} = 0$$ it is the line above, the rectified-flow path.)
 
 ### The marginal path and field
 
@@ -87,7 +95,11 @@ $$
 p_t(x) = \int p_t(x \mid x_1) \, q(x_1) \, dx_1 ,
 $$
 
-which is the noise at $$t = 0$$ and the data distribution at $$t = 1$$, what we want. Which field generates it? The natural guess is the average of the conditional fields, weighted by how likely each $$x_1$$ is to have produced a particle at $$x$$:
+which is the noise at $$t = 0$$ and the data distribution at $$t = 1$$, what we want. Which field generates it?
+
+Consider data with only two points, $$-2$$ and $$+2$$, equally likely. A particle is at $$x = 0.25$$ at time $$t = 0.5$$. If it is on its way to $$+2$$, its velocity is $$(2 - 0.25)/0.5 = 3.5$$. If it is on its way to $$-2$$, its velocity is $$(-2 - 0.25)/0.5 = -4.5$$. The field can give only one velocity at this spot, and the natural guess is the average, weighted by how likely each destination is. Here $$+2$$ has probability 0.88 and $$-2$$ has probability 0.12 (the [one-dimensional example](#a-one-dimensional-example) below shows how to compute this), and the weighted average is about 2.55.
+
+For general data the same average reads
 
 $$
 u_t(x) = \int u_t(x \mid x_1) \, \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 = \mathbb{E}\big[ u_t(x \mid x_1) \;\big\vert\; x_t = x \big] .
@@ -122,13 +134,15 @@ where the last line uses the definition of $$u_t$$ (multiply both sides of it by
 
 ### Why the conditional loss has the same gradient
 
-Define the **conditional flow matching** loss, which uses only quantities we can sample:
+We want the network to learn the average velocity $$u_t(x)$$, which we cannot compute. What we can do is draw one random data point $$x_1$$ and compute the velocity toward it. So use that as the target. This is the **conditional flow matching** loss:
 
 $$
 L_{\text{CFM}}(\theta) = \mathbb{E}_{t, \; x_1 \sim q, \; x \sim p_t(\cdot \mid x_1)} \Big[ \big\lVert v_\theta(x, t) - u_t(x \mid x_1) \big\rVert^2 \Big] .
 $$
 
-This loss asks the network to predict the velocity of one random pair. The surprise is that it differs from $$L_{\text{FM}}$$ only by a constant that does not depend on $$\theta$$. A constant has no slope, so training with either loss gives the same gradient.
+At first this looks like the wrong target, because the same point can get different answers. At $$x = 0.25$$ and $$t = 0.5$$ in the example above, the network is told 3.5 in 88% of the cases and −4.5 in the other 12%. But it must give one answer for that point, and the answer with the smallest squared error is the average of the targets ([[Loss Functions]], [[Expectation and Variance]]). That average is 2.55, exactly the $$u_t(x)$$ we wanted.
+
+The general statement is that $$L_{\text{CFM}}$$ differs from $$L_{\text{FM}}$$ only by a constant that does not depend on $$\theta$$. A constant has no slope, so training with either loss gives the same gradient.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof, term by term</summary>
@@ -153,7 +167,7 @@ which is the cross term of $$L_{\text{CFM}}$$. Equal.
 
 </details>
 
-Hence $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. This is the familiar fact that squared-error regression on noisy targets learns their conditional mean ([[Loss Functions]], [[Expectation and Variance]]): we regress on the conditional velocity of a random pair, and the minimizer is its average given $$x$$, which is the marginal field. The same argument justifies the noise-prediction loss of diffusion models.
+Hence $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. The same argument justifies the noise-prediction loss of diffusion models.
 
 ## The training recipe
 
@@ -266,7 +280,14 @@ $$
 x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),
 $$
 
-with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx 0$$ (data), and its conditional velocity target is $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. The linear path is $$\alpha_t = t$$, $$\sigma_t = 1 - t$$. (Here $$\alpha_t$$ is the weight of the data, $$\sqrt{\bar{\alpha}_t}$$ in the notation of [[Diffusion Models]], not $$1 - \beta_t$$.) The variance-preserving path of a DDPM, $$\alpha_t^2 + \sigma_t^2 = 1$$ (with time reversed and reparametrized), is another member of the family, and flow matching on that path recovers the deterministic probability-flow ODE of the diffusion model. So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths; they differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.
+with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx 0$$ (data). Here $$\alpha_t$$ is the weight of the data and $$\sigma_t$$ the weight of the noise. (So $$\alpha_t$$ corresponds to $$\sqrt{\bar{\alpha}_t}$$ in the notation of [[Diffusion Models]], not to $$1 - \beta_t$$.) The conditional velocity target is the time derivative, $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$.
+
+Two choices of the weights give the two families:
+
+- **Linear path:** $$\alpha_t = t$$ and $$\sigma_t = 1 - t$$. The weights add up to 1.
+- **Path of a DDPM:** $$\alpha_t^2 + \sigma_t^2 = 1$$ (with time reversed and reparametrized). The *squared* weights add up to 1, which keeps the variance fixed, so it is called variance-preserving. Flow matching on this path recovers the deterministic probability-flow ODE of the diffusion model.
+
+So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths. They differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': seven coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': seven straight coloured lines run from the same starting points to the dot." width="480" loading="lazy">

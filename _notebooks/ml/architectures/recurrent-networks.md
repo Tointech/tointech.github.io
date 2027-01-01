@@ -95,10 +95,14 @@ $$
 \frac{\partial L}{\partial W_{hh}} = \sum_{t=1}^{T} \Big( \delta_t \odot (1 - h_t^2) \Big) h_{t-1}^\top , \qquad \delta_t = \frac{\partial L}{\partial h_t} ,
 $$
 
-where $$1 - h_t^2$$ is the tanh derivative and $$\delta_t$$ collects gradient from the output at step $$t$$ *and* from all later steps through $$h_{t+1}$$. Storing all $$T$$ hidden states for the backward pass costs memory linear in $$T$$; **truncated BPTT** splits long sequences into chunks (say 100 steps), carries the hidden state across chunks in the forward pass, but stops the gradient at chunk boundaries.
+where $$1 - h_t^2$$ is the tanh derivative. The term $$\delta_t$$ collects gradient from two places: from the output at step $$t$$, and from all later steps, which depend on $$h_t$$ through $$h_{t+1}$$. So the computation starts at the last step and works back to the first.
+
+The backward pass needs all $$T$$ hidden states, so memory grows linearly with $$T$$. For long sequences this is too much. **Truncated BPTT** splits the sequence into chunks (say 100 steps). The forward pass still carries the hidden state from one chunk to the next, but the gradient stops at each chunk boundary.
 
 ## Why gradients vanish or explode
-How does the loss at step $$T$$ depend on the state at an earlier step $$t$$? By the [[Chain Rule]], through every step in between:
+How much does the state at an early step $$t$$ still matter for the loss at a later step $$T$$? Start with the scalar RNN from above, $$h_t = \tanh(0.5 \, h_{t-1} + x_t)$$. A small change in $$h_{t-1}$$ is multiplied by the weight 0.5, and then by the slope of tanh, which is at most 1. So each step passes on at most half of the change, and after 30 steps at most $$0.5^{30} \approx 10^{-9}$$ of it is left. With a weight of 1.1 in place of 0.5, and tanh slopes close to 1, the change would grow instead, by up to $$1.1^{30} \approx 17$$.
+
+With a vector state the argument is the same, with the matrix $$W_{hh}$$ in place of the weight. By the [[Chain Rule]], the effect goes through every step in between:
 
 $$
 \frac{\partial h_T}{\partial h_t} = \prod_{k=t+1}^{T} \frac{\partial h_k}{\partial h_{k-1}} = \prod_{k=t+1}^{T} \mathrm{diag}\big(1 - h_k^2\big) \, W_{hh} .
@@ -110,7 +114,9 @@ $$
 \Big\lVert \frac{\partial h_T}{\partial h_t} \Big\rVert \le \lVert W_{hh} \rVert^{\,T-t} .
 $$
 
-If the largest singular value of $$W_{hh}$$ is below 1, the gradient from $$T - t$$ steps back shrinks **at least** geometrically: with 0.9 and 30 steps, $$0.9^{30} \approx 0.04$$. If $$W_{hh}$$ has an [[Eigenvalues|eigenvalue]] of magnitude above 1, the product can grow geometrically along that eigenvector: $$1.1^{30} \approx 17$$, and saturating tanh units are the only brake. (Without the tanh, the product is $$W_{hh}^{T-t}$$, which for large $$T - t$$ grows or shrinks like the same power of the magnitude of its largest eigenvalue.)
+If the largest singular value of $$W_{hh}$$ is below 1, the gradient from $$T - t$$ steps back shrinks **at least** geometrically: with 0.9 and 30 steps, $$0.9^{30} \approx 0.04$$.
+
+If $$W_{hh}$$ has an [[Eigenvalues|eigenvalue]] of magnitude above 1, the product can grow geometrically along that eigenvector, and only saturating tanh units, whose slope is small, hold it back. (Without the tanh, the product is $$W_{hh}^{T-t}$$, which for large $$T - t$$ grows or shrinks like the same power of the magnitude of its largest eigenvalue.)
 
 The consequence is specific. A *vanishing* gradient does not stop training; it makes the network blind to **long-range dependencies**. The gradient signal saying "the verb at step 40 should agree with the subject at step 2" arrives scaled down by $$0.9^{38} \approx 0.02$$ and is drowned by local signals, so in practice vanilla RNNs learn dependencies spanning about 10 to 20 steps and little beyond.
 
@@ -128,25 +134,35 @@ $$
 The direction is kept and only the step length is capped, so a rare huge gradient (a "cliff" in the loss surface) cannot throw the weights far away. Clipping by global norm, often at $$c = 1$$, is still standard when training Transformers. It does nothing for vanishing gradients, which need a change of architecture.
 
 ## The LSTM
-The **long short-term memory** (LSTM, Hochreiter and Schmidhuber 1997) attacks the product of Jacobians directly. The problem in the plain RNN is that the state is *rewritten* at every step, $$h_t = \tanh(W h_{t-1} + \dots)$$, so the old state passes through a matrix and a squashing function each time. The LSTM adds a second state, the **cell** $$c_t$$, that is updated by addition, under the control of learned **gates**:
+The **long short-term memory** (LSTM, Hochreiter and Schmidhuber 1997) is built to avoid this long product. In the plain RNN the state is *rewritten* at every step, $$h_t = \tanh(W h_{t-1} + \dots)$$, so the old state passes through a matrix and a squashing function each time. The LSTM adds a second state, the **cell** $$c_t$$, and updates it by addition:
 
 $$
-f_t = \sigma(W_f [h_{t-1}, x_t] + b_f), \qquad i_t = \sigma(W_i [h_{t-1}, x_t] + b_i), \qquad o_t = \sigma(W_o [h_{t-1}, x_t] + b_o),
+c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t .
 $$
 
-$$
-\tilde{c}_t = \tanh(W_c [h_{t-1}, x_t] + b_c) ,
-$$
+Here $$\tilde{c}_t$$ is the **candidate**, the new content that could be written, and $$\odot$$ is elementwise product. The vectors $$f_t$$ and $$i_t$$ are **gates**: each of their entries is a number between 0 and 1 that says how much to let through. Take one entry of the cell that holds 3, and a candidate value of 0.8:
 
-$$
-c_t = f_t \odot c_{t-1} + i_t \odot \tilde{c}_t, \qquad h_t = o_t \odot \tanh(c_t) .
-$$
+- With $$f_t = 1$$ and $$i_t = 0$$, the entry stays at 3. It can be kept this way for many steps.
+- With $$f_t = 0$$ and $$i_t = 1$$, the entry is replaced by 0.8.
+- With $$f_t = 0.5$$ and $$i_t = 1$$, the entry becomes $$0.5 \cdot 3 + 0.8 = 2.3$$.
 
-Here $$[h_{t-1}, x_t]$$ is the concatenation of the previous output and the new input, $$\sigma$$ is the [[Sigmoid]] (so each gate is a vector of numbers in $$(0, 1)$$), and $$\odot$$ is elementwise product. Read the gates as soft switches:
+A third gate $$o_t$$ decides how much of the cell the rest of the network sees: $$h_t = o_t \odot \tanh(c_t)$$. So there are three gates:
 
 - the **forget gate** $$f_t$$ decides how much of each cell entry to keep;
 - the **input gate** $$i_t$$ decides how much of the candidate $$\tilde{c}_t$$ to write;
 - the **output gate** $$o_t$$ decides how much of the cell to expose as $$h_t$$.
+
+**Where the gates come from.** The network learns them. Each gate is a small layer of its own that reads the previous output and the new input, joined into one vector $$[h_{t-1}, x_t]$$, and ends in a [[Sigmoid]] $$\sigma$$, which keeps its values in $$(0, 1)$$:
+
+$$
+f_t = \sigma(W_f [h_{t-1}, x_t] + b_f), \qquad i_t = \sigma(W_i [h_{t-1}, x_t] + b_i), \qquad o_t = \sigma(W_o [h_{t-1}, x_t] + b_o) .
+$$
+
+The candidate is computed from the same vector, with a tanh:
+
+$$
+\tilde{c}_t = \tanh(W_c [h_{t-1}, x_t] + b_c) .
+$$
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/recurrent-networks-lstm-chain.png" alt="Three LSTM cells in a row, the outer two faded. In the middle cell, a horizontal line along the top carries the cell state through a multiply node and an add node; below it, four yellow boxes (sigma, sigma, tanh, sigma) read the previous output and the input x_t from a line along the bottom, and feed the multiply and add nodes; a tanh of the cell state is multiplied by the last gate to give the output h_t." width="640" loading="lazy">

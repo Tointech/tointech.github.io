@@ -73,7 +73,19 @@ $$
 33% more FLOPs per step. The extra time measured in practice is close to that: 30% for the deep networks of Chen et al. (next section), and 39% for a layer of a 22B model and 36% for a 1T model in Korthikanti et al. (below). This is why papers distinguish **model FLOPs utilization** (MFU, which counts only the $$6N$$ a step needs mathematically) from **hardware FLOPs utilization** (HFU, which also counts recomputed FLOPs). A run with full checkpointing can show 50% HFU and only 37.5% MFU; MFU is the honest number for comparing training efficiency.
 
 ## The √L schedule
-Is one layer per segment the best choice? Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) answered this for a general chain of layers. Let each layer keep activations of size $$A$$ when stored in full, and let a checkpoint (one layer's input) have size $$c$$. With segments of $$k$$ layers there are $$L/k$$ checkpoints and one segment of $$k$$ layers is recomputed at a time:
+Is one layer per segment the best choice? Long segments need few checkpoints, but the whole segment must be held in memory while it is recomputed. Short segments are the other way round. Try it on a chain of 16 layers, where each layer's only activation is its output, 1 unit of memory. Storing everything takes 16 units. With segments of $$k$$ layers:
+
+| layers per segment $$k$$ | checkpoints | segment being recomputed | peak |
+|---|---|---|---|
+| 1 | 16 | 1 | 17 |
+| 2 | 8 | 2 | 10 |
+| 4 | 4 | 4 | 8 |
+| 8 | 2 | 8 | 10 |
+| 16 | 1 | 16 | 17 |
+
+The best choice is in the middle, $$k = 4 = \sqrt{16}$$, and it halves the memory.
+
+Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) answered the question for a general chain of layers. Let each layer keep activations of size $$A$$ when stored in full, and let a checkpoint (one layer's input) have size $$c$$. With segments of $$k$$ layers there are $$L/k$$ checkpoints and one segment of $$k$$ layers is recomputed at a time:
 
 $$
 M(k) = \frac{L}{k}\, c + k A .
@@ -144,13 +156,19 @@ Applying the idea recursively (checkpoint within segments, and within those) bri
 Full recomputation treats every activation alike. But activations differ in two costs, the memory to store them and the FLOPs to recompute them, and the ratio varies enormously.
 
 ### The attention scores
-The $$5as^2b$$ term of the attention scores is the extreme case: the largest activation at long context, and cheap to recompute. Recomputing a layer's attention core (the score matmul $$QK^\top$$, the softmax, and the product with $$V$$) from the stored $$Q$$, $$K$$, $$V$$ costs $$4bs^2d$$ FLOPs, against a full layer forward of $$24bsd^2 + 4bs^2d$$. As a fraction of the whole step (three forward passes' worth of FLOPs):
+The $$5as^2b$$ term of the attention scores is the extreme case: the largest activation at long context, and cheap to recompute. Recomputing it means redoing a layer's attention core from the stored $$Q$$, $$K$$, $$V$$: the score matmul $$QK^\top$$, the softmax, and the product with $$V$$.
+
+How cheap is that? The core costs $$4bs^2d$$ FLOPs, against a full layer forward of $$24bsd^2 + 4bs^2d$$. When $$s = d$$, these are in the ratio 4 to 28. A whole training step costs as much as three forward passes, so 84 on the same scale, and redoing the core adds $$4/84 \approx 4.8\%$$. In general:
 
 $$
 \frac{4bs^2d}{3\,(24bsd^2 + 4bs^2d)} = \frac{s}{3\,(6d + s)} ,
 $$
 
-which for $$s = d = 4096$$ is $$1/21 \approx 4.8\%$$. Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) call this **selective activation recomputation**: recompute only the attention core and store everything else, which removes the $$5as^2b$$ term for a few percent of extra compute instead of 33%. Combined with tensor and sequence parallelism of degree $$t$$, which split the remaining $$34\,sbd$$ across GPUs, they bring per-layer activations to $$34\,sbd / t$$. [[FlashAttention]] does the same recomputation inside its backward kernel, so with it the attention scores are never stored to begin with.
+which for $$s = d = 4096$$ is the $$1/21 \approx 4.8\%$$ just found.
+
+Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) call this **selective activation recomputation**: recompute only the attention core and store everything else, which removes the $$5as^2b$$ term for a few percent of extra compute instead of 33%. Combined with tensor and sequence parallelism of degree $$t$$ ([[Tensor and Pipeline Parallelism#What gets divided|What gets divided]]), which split the remaining $$34\,sbd$$ across GPUs, they bring per-layer activations to $$34\,sbd / t$$.
+
+[[FlashAttention]] does the same recomputation inside its backward kernel, so with it the attention scores are never stored to begin with.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Block diagram of a self-attention layer: input X, a linear layer XW producing Q, K and V, a matrix product of Q and K, softmax, dropout, and a product with V giving output Y. A red dashed outline encloses Q, K, V, the two products, softmax and dropout." width="600" loading="lazy">

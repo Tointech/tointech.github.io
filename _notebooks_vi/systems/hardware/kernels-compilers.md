@@ -119,16 +119,23 @@ tức một phần tư lưu lượng, nên nhanh hơn khoảng 4 lần với cù
 <figcaption>Hình 2. Lưu lượng HBM của softmax theo hàng trên M phần tử bf16. Năm kernel eager, mỗi kernel đọc và ghi toàn bộ tensor (tổng cộng 16M byte); một kernel gộp chỉ đọc x một lần và ghi y một lần (4M byte).</figcaption>
 </figure>
 
-Khi một hàng quá dài để vừa SRAM, kernel gộp vẫn có thể chỉ đi qua dữ liệu một lượt nhờ mẹo online softmax: giữ một giá trị max tạm thời (running max) và một tổng tạm thời, tổng này được điều chỉnh lại theo tỉ lệ mỗi khi max thay đổi. Đó chính là bước giúp [[FlashAttention]] gộp cả một lớp attention vào một kernel.
+Khi một hàng quá dài để vừa SRAM, muốn ghi ra softmax thì phải đi qua hàng đó hai lượt: một lượt để tìm tổng, và một lượt để chia cho tổng. Nhưng attention không cần bản thân softmax, mà chỉ cần một tổng có trọng số tính từ nó. Để tính tổng này, một lượt là đủ nhờ mẹo online softmax: giữ một giá trị max tạm thời (running max) và một tổng tạm thời, tổng này được điều chỉnh lại theo tỉ lệ mỗi khi max thay đổi. Đó chính là bước giúp [[FlashAttention]] gộp cả một lớp attention vào một kernel.
 
 ### Gộp vào phần epilogue của phép nhân ma trận {#fusing-into-a-matmuls-epilogue}
-Phép nhân ma trận là compute-bound, nhưng *đầu ra* của nó vẫn phải đi qua HBM, và một phép toán theo phần tử ngay sau đó lại đọc đầu ra này lên. Xét lớp MLP đầu tiên của một mô hình cỡ 7B, $$m = 8192$$ token, $$d = 4096$$, ma trận trọng số $$d \times 4d$$, rồi đến bias và GELU. Ở chế độ eager, phép cộng bias đọc và ghi toàn bộ đầu ra $$m \times 4d$$, và GELU cũng vậy:
+Phép nhân ma trận là compute-bound, nhưng *đầu ra* của nó vẫn phải đi qua HBM, và một phép toán theo phần tử ngay sau đó lại đọc đầu ra này lên. Việc đó tốn bao nhiêu? Xét lớp MLP đầu tiên của một mô hình cỡ 7B: $$m = 8192$$ token, $$d = 4096$$, ma trận trọng số $$d \times 4d$$, rồi đến bias và GELU.
+
+1. Đầu ra của phép nhân ma trận có $$m \times 4d = 8192 \times 16{,}384 \approx 1.34 \times 10^8$$ số. Ở bf16 đó là khoảng 0.27 GB.
+2. Ở chế độ eager, tensor này đi qua HBM thêm bốn lần: phép cộng bias đọc nó rồi ghi ra, sau đó GELU đọc nó rồi ghi ra.
+
+Thừa số 2 ở đầu là 2 byte cho mỗi số, và mỗi số hạng trong ngoặc là một lần đọc và một lần ghi:
 
 $$
-\text{extra bytes} = 2 \times (2 \cdot 4md + 2 \cdot 4md) = 32\,md \approx 1.07 \text{ GB} ,
+\text{extra bytes} = 2 \times (2 \cdot 4md + 2 \cdot 4md) = 32\,md \approx 1.07 \text{ GB} .
 $$
 
-tức khoảng 0.54 ms ở 2 TB/s. Bản thân phép nhân ma trận là $$2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}$$ FLOP, khoảng 3.5 ms ở mức đỉnh 312 TFLOP/s, và gần 5 ms ở mức thực tế 70%. Như vậy hai phép toán theo phần tử tưởng "miễn phí" làm lớp này chậm thêm 10–15%. Một kernel nhân ma trận có **epilogue** (phần kết) được gộp sẽ áp bias và GELU lên tile tích lũy ngay trong register, ngay trước khi ghi ra, và lưu lượng thừa biến mất.
+Ở 2 TB/s, lượng này mất khoảng 0.54 ms. Bản thân phép nhân ma trận là $$2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}$$ FLOP, khoảng 3.5 ms ở mức đỉnh 312 TFLOP/s, và gần 5 ms ở mức thực tế 70%. Như vậy hai phép toán theo phần tử tưởng "miễn phí" làm lớp này chậm thêm 10–15%.
+
+Một **epilogue** (phần kết) được gộp sẽ tránh được điều này. Đó là một phần việc thêm ở cuối kernel nhân ma trận: kernel áp bias và GELU lên tile tích lũy khi tile còn nằm trong register, rồi mới ghi nó ra. Nhờ vậy lưu lượng thừa biến mất.
 
 ### Gộp kernel làm được gì và không làm được gì {#what-fusion-can-and-cannot-do}
 Gộp kernel có ích khi có một bên tạo ra và một bên dùng cùng một tensor, và bên dùng là memory-bound: chuỗi các phép toán từng điểm (pointwise), một phép pointwise dẫn vào một phép rút gọn (như trong softmax hay LayerNorm), và phần epilogue hoặc prologue (phần mở đầu) của phép nhân ma trận. Nó không giúp được một phép toán đơn lẻ vốn đã memory-bound (một phép toán theo phần tử lớn đọc hai đầu vào), và không gộp được qua một điểm mà ở đó cả một phép rút gọn phải hoàn tất trước khi làm tiếp, trừ khi có một mẹo đại số như online softmax gỡ bỏ sự phụ thuộc đó. Việc tìm ra những mẹo như vậy phần lớn vẫn là việc của con người.
@@ -209,7 +216,13 @@ Với phép nhân ma trận, một kernel Triton được tinh chỉnh tốt th�
 Viết kernel bằng tay cho từng mô hình là cách làm không scale được. Một **trình biên dịch** (compiler) nhìn vào toàn bộ phép tính, tìm các nhóm có thể gộp, và tự sinh ra kernel. `torch.compile(model)` trong PyTorch 2 làm việc này qua ba giai đoạn.
 
 ### Thu đồ thị bằng TorchDynamo {#graph-capture-with-torchdynamo}
-Để tối ưu xuyên qua nhiều toán tử, trình biên dịch trước hết cần một *đồ thị* (graph) của chúng, mà PyTorch eager thì không có: nó chỉ chạy Python. **TorchDynamo** can thiệp (hook) vào cơ chế thực thi frame của CPython (API PEP 523). Khi một hàm đã biên dịch được gọi, nó đọc bytecode của hàm, thực thi hàm ở dạng ký hiệu (symbolic), và ghi mọi phép toán tensor vào một đồ thị FX. Trong khi đó, phần Python thông thường (vòng lặp qua các lớp, tra cứu thuộc tính, câu lệnh if trên các cờ cấu hình) được thực thi ngay lúc trace và biến mất khỏi đồ thị.
+Để tối ưu xuyên qua nhiều toán tử, trình biên dịch trước hết cần nhìn thấy chúng cùng lúc, dưới dạng một *đồ thị* (graph): bản ghi cho biết những phép toán nào được chạy và đầu ra nào đi vào đầu vào nào. Với `gelu(x @ W + b)`, đồ thị là matmul → add → GELU, và nhìn vào đó trình biên dịch thấy rằng phép cộng và GELU có thể gộp lại. PyTorch eager không có đồ thị như vậy: nó chỉ chạy Python, hết dòng này đến dòng khác.
+
+**TorchDynamo** dựng đồ thị ngay khi hàm của bạn được gọi:
+
+1. Nó chen vào ngay trước khi Python chạy hàm, qua một điểm móc (hook) mà CPython cung cấp (API PEP 523), rồi đọc bytecode của hàm, tức các lệnh cấp thấp mà Python sẽ thực thi.
+2. Nó đi qua các lệnh này ở dạng ký hiệu (symbolic), dùng các ký hiệu giữ chỗ thay cho tensor thật, và ghi mọi phép toán tensor vào một đồ thị FX, định dạng của PyTorch cho loại đồ thị này.
+3. Phần Python thông thường (vòng lặp qua các lớp, tra cứu thuộc tính, câu lệnh if trên các cờ cấu hình) được thực thi ngay lúc đó, gọi là lúc trace, và biến mất khỏi đồ thị. Chẳng hạn một vòng lặp qua 32 lớp để lại trong đồ thị các phép toán của 32 lớp, còn vòng lặp thì không còn.
 
 Có hai cơ chế giúp cách làm này an toàn:
 
@@ -217,7 +230,14 @@ Có hai cơ chế giúp cách làm này an toàn:
 - **Graph break (đứt đồ thị).** Đoạn code mà Dynamo không trace được, chẳng hạn rẽ nhánh theo *giá trị* của một tensor (`if loss.item() > 0:`), một lệnh print, hay một lời gọi vào thư viện không được hỗ trợ, sẽ kết thúc đồ thị hiện tại. Đoạn code đó chạy bằng Python thông thường và một đồ thị mới bắt đầu sau nó. Chương trình vẫn đúng, nhưng gộp kernel không vượt qua được chỗ đứt, nên mô hình có nhiều graph break sẽ tăng tốc rất ít. `torch._dynamo.explain` và log biên dịch liệt kê các chỗ đứt này.
 
 ### Lượt backward với AOTAutograd {#the-backward-pass-with-aotautograd}
-Khi huấn luyện, lượt backward cũng phải được biên dịch. **AOTAutograd** trace trước phần backward của autograd ứng với đồ thị forward đã thu, tạo ra một đồ thị chung cho cả forward và backward. Sau đó một bộ phân hoạch (*partitioner*) tách nó thành một đồ thị forward và một đồ thị backward, và quyết định giá trị trung gian nào lượt forward phải lưu lại. Nó coi đây là một bài toán lát cắt cực tiểu (min-cut): lưu một tensor thì tốn bộ nhớ, tính lại nó ở lượt backward thì tốn FLOP, và các kết quả pointwise rẻ thường được tính lại ngay trong các kernel backward đã gộp thay vì được lưu. Đây chính là [[Activation Checkpointing]] được làm tự động, ở mức chi tiết từng toán tử.
+Khi huấn luyện, lượt backward cũng phải được biên dịch. **AOTAutograd** trace trước phần backward của autograd ứng với đồ thị forward đã thu, tạo ra một đồ thị chung cho cả forward và backward. Sau đó một bộ phân hoạch (*partitioner*) tách nó thành một đồ thị forward và một đồ thị backward.
+
+Việc tách này phải giải quyết một câu hỏi. Lượt backward cần một số giá trị trung gian của lượt forward. Chẳng hạn với $$y = e^x$$, đạo hàm lại chính là $$e^x$$. Với mỗi giá trị như vậy có hai lựa chọn:
+
+- lượt forward lưu tensor đó lại, tốn bộ nhớ;
+- lượt backward tính lại nó, tốn FLOP.
+
+Bộ phân hoạch coi lựa chọn này là một bài toán lát cắt cực tiểu (min-cut): nó tìm chỗ cắt đôi đồ thị chung sao cho các tensor đi qua lát cắt, tức những tensor phải lưu, có kích thước nhỏ nhất. Các kết quả pointwise rẻ thường được tính lại ngay trong các kernel backward đã gộp thay vì được lưu. Đây chính là [[Activation Checkpointing]] (tiết kiệm bộ nhớ bằng cách tính lại activation) được làm tự động, ở mức chi tiết từng toán tử.
 
 ### Sinh code bằng TorchInductor {#code-generation-with-torchinductor}
 **TorchInductor** chuyển (lower) các đồ thị xuống thành kernel. Nó nhóm các phép pointwise và các phép rút gọn thành kernel gộp, rồi xuất chúng ra dưới dạng code Triton trên GPU (và C++ với OpenMP trên CPU). Phép nhân ma trận và tích chập thường được giao cho cuBLAS hoặc cuDNN, còn các phép pointwise đứng trước và sau chúng có thể được gộp vào các kernel lân cận. Trong thực tế có hai chế độ đáng chú ý:

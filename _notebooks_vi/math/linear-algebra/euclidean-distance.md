@@ -124,15 +124,18 @@ Ví dụ, $$x = (1, 2)$$ và $$y = (4, 6)$$ chênh nhau $$3$$ và $$4$$, nên $$
 
 ## Liên hệ với tích vô hướng và cosine {#links-to-the-dot-product-and-cosine}
 
-Có hai đẳng thức hữu ích ở đây. Đẳng thức thứ nhất khai triển bình phương:
+Khai triển bình phương, ta viết được khoảng cách theo các độ dài và một tích vô hướng:
 
 $$
 \lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
 $$
 
-nhờ đó các thư viện tính được khoảng cách giữa mọi cặp điểm chỉ bằng một phép nhân ma trận; và đẳng thức thứ hai, với các vector đơn vị, $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$, gắn nó với [[Cosine Similarity]].
+Kiểm tra trên ví dụ ở trên: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, nên $$5 + 52 - 32 = 25 = 5^2$$.
 
-Kiểm tra đẳng thức thứ nhất trên ví dụ ở trên: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, nên $$5 + 52 - 32 = 25 = 5^2$$.
+Đẳng thức này hữu ích ở hai điểm.
+
+- **Tốc độ.** Để tìm khoảng cách giữa mọi cặp điểm, thư viện cần mọi tích vô hướng $$x^\top y$$. Khi các điểm được lưu thành các hàng của $$X$$, một phép nhân ma trận $$XX^\top$$ chứa tất cả chúng.
+- **Liên hệ với cosine.** Với các vector đơn vị, cả hai bình phương độ dài đều bằng 1 và tích vô hướng chính là cosine, nên $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$. Cosine càng lớn thì khoảng cách càng nhỏ, nên cả hai cho ra cùng các láng giềng gần nhất ([[Cosine Similarity]]).
 
 ## Có bình phương hay không {#squared-or-not-squared}
 
@@ -153,7 +156,14 @@ Bản thân ba người không hề thay đổi, chỉ có đơn vị đo thay �
 
 ## Khoảng cách trong không gian nhiều chiều {#distances-in-high-dimensions}
 
-Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải), nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
+Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải).
+
+Lý do là bình phương khoảng cách là một tổng, mỗi tọa độ góp một số hạng. Khi có ít tọa độ, một cặp điểm có thể tình cờ gần nhau ở mọi tọa độ và nằm rất sát nhau. Khi có nhiều tọa độ, các số hạng lớn và nhỏ bù trừ cho nhau, và cặp nào cũng có tổng gần như nhau. Với hai điểm ngẫu nhiên phân bố đều trong hình lập phương đơn vị, bình phương khoảng cách vào khoảng
+
+- $$0.33 \pm 0.28$$ trong 2 chiều: độ dao động bằng 84% giá trị trung bình;
+- $$167 \pm 6$$ trong 1000 chiều: độ dao động chỉ bằng 4% giá trị trung bình.
+
+(Số sau dấu ± là độ lệch chuẩn.) Khi mọi khoảng cách gần như bằng nhau, việc là điểm "gần nhất" không nói lên nhiều, nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
 
 Dữ liệu thật thường ít cực đoan hơn, vì các tọa độ của chúng phụ thuộc lẫn nhau. Với 1797 ảnh chữ số trong bài [[Vectors]], mỗi ảnh 64 điểm ảnh, khoảng chênh tương đối, định nghĩa như trong Hình 1, vào khoảng 3.1 (lần lượt lấy từng ảnh làm điểm truy vấn, rồi lấy trung vị); với 1797 điểm ngẫu nhiên phân bố đều trong 64 chiều, nó chỉ khoảng 0.6. Và với 98.8% số ảnh, ảnh gần nhất là cùng một chữ số. Điều quyết định là dữ liệu thật sự biến thiên theo bao nhiêu hướng, chứ không phải chúng có bao nhiêu tọa độ.
 

@@ -1,6 +1,6 @@
 ---
 title: Reimplementing a Paper
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [research-craft, reproducibility, implementation]
 aliases: [Replicating a Paper, Paper Replication]
@@ -44,7 +44,7 @@ $$
 \underbrace{50257\,d}_{38{,}597{,}376} + \underbrace{1024\,d}_{786{,}432} + 12 \times \underbrace{7{,}087{,}872}_{\text{one block}} + \underbrace{2d}_{1{,}536} = 124{,}439{,}808 .
 $$
 
-That is 124M, not 117M. The authors' [repository](https://github.com/openai/gpt-2) confirms that the original counts "were wrong due to an error". Someone who trusted the paper would have hunted for a bug in correct code.
+The four terms are the token embeddings, the position embeddings, the 12 blocks and the final layer norm. The total is 124M, not 117M. The authors' [repository](https://github.com/openai/gpt-2) confirms that the original counts "were wrong due to an error". Someone who trusted the paper would have hunted for a bug in correct code.
 
 ## Work in an order that isolates mistakes
 
@@ -130,9 +130,13 @@ Figure 2 compares three of these mistakes layer by layer, and now each one is ob
 <figcaption>Figure 2. Where each mistake starts (computed on GPT-2 124M). Each line is the difference from a correct 64-bit version, divided by the size of the correct values (median over words). Correct code stays at the level of rounding. The two wrong constants are visible from the first block. The transposed matrix gives exactly zero error up to block 5, so its line begins at block 6, and it points straight at the bug.</figcaption>
 </figure>
 
-The figure also answers a common question: how close is close enough? Correct code never matches exactly, because computer arithmetic rounds ([[Floating-Point Numbers]]). Here, rounding in 32-bit arithmetic gives a relative error of about one part in a million. The mistakes sit hundreds to hundreds of thousands of times higher. Hugging Face asks for agreement to within 0.001 in absolute terms, which is a sensible default, but scale matters. GPT-2's outputs are numbers around 100, and even the correct 32-bit version differed from the 64-bit one by up to 0.0017. So look at the *relative* error, and look for a **jump** between two layers rather than for a magic threshold.
+The figure also answers a common question: how close is close enough? Correct code never matches exactly, because computer arithmetic rounds ([[Floating-Point Numbers]]).
 
-In PyTorch, hooks make this a short script:
+A fixed limit on the difference does not work well, because it depends on how large the numbers are. Hugging Face asks for agreement to within 0.001, which is a sensible default. But GPT-2's outputs are numbers around 100, and even the correct 32-bit version differed from the 64-bit one by up to 0.0017. It would fail that limit without having a bug.
+
+So divide the difference by the size of the values. This is the *relative* error: $$0.0017 / 100 = 0.000017$$, which is tiny. In Figure 2, rounding in 32-bit arithmetic gives a relative error of about one part in a million, and the mistakes sit hundreds to hundreds of thousands of times higher. You do not need an exact threshold. Look for a **jump** between two layers.
+
+In PyTorch, a **hook** is a function that you attach to a layer and that runs every time the layer does. Here each hook saves the output of its layer, so one forward pass records all the internal values. The script then prints the relative error at each point:
 
 ```python
 import torch

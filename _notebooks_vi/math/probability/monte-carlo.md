@@ -42,7 +42,7 @@ $$
 \hat\pi = 4\,\frac{k}{n} .
 $$
 
-Một lần chạy với $$n = 1000$$ cho $$k = 783$$, nên $$\hat\pi = 3.132$$, lệch $$0.010$$. Ta nên kỳ vọng lệch bao nhiêu? Mỗi mũi phi tiêu là một biến Bernoulli có phương sai $$p(1 - p) = 0.785 \cdot 0.215 = 0.169$$, nên phần đóng góp $$4 \cdot [\text{inside}]$$ của một mũi có độ lệch chuẩn $$4\sqrt{0.169} = 1.64$$. Lấy trung bình $$n$$ mũi sẽ chia con số đó cho $$\sqrt{n}$$:
+Một lần chạy với $$n = 1000$$ cho $$k = 783$$, nên $$\hat\pi = 3.132$$, lệch $$0.010$$. Ta nên kỳ vọng lệch bao nhiêu? Mỗi mũi phi tiêu là một biến Bernoulli có phương sai $$p(1 - p) = 0.785 \cdot 0.215 = 0.169$$, nên phần đóng góp $$4 \cdot [\text{inside}]$$ của một mũi (bằng 4 nếu mũi đó rơi vào trong, bằng 0 nếu không) có độ lệch chuẩn $$4\sqrt{0.169} = 1.64$$. Lấy trung bình $$n$$ mũi sẽ chia con số đó cho $$\sqrt{n}$$:
 
 $$
 \text{standard error} = \frac{1.64}{\sqrt{1000}} \approx 0.052 .
@@ -129,13 +129,27 @@ Bộ ước lượng cần các mẫu từ $$p$$. Máy tính cho bạn các số
 
 ### Lấy mẫu bằng hàm ngược của CDF {#inverse-cdf-sampling}
 
-Cho $$F(x) = P(X \le x)$$ là hàm phân phối tích lũy của một phân phối liên tục, với hàm ngược $$F^{-1}$$. Khi đó $$X = F^{-1}(U)$$ có đúng phân phối đó:
+Giả sử bạn cần các thời gian chờ ngẫu nhiên từ một phân phối mũ, nhưng máy tính chỉ cho các số phân phối đều giữa 0 và 1. Ý tưởng là coi một số đều như một thứ hạng. $$u = 0.5$$ nghĩa là "giá trị có một nửa phân phối nằm dưới nó", tức là trung vị. $$u = 0.9$$ nghĩa là "giá trị có 90% nằm dưới nó".
+
+Hàm phân phối tích lũy $$F(x) = P(X \le x)$$ biến một giá trị thành thứ hạng của nó, nên hàm ngược $$F^{-1}$$ biến một thứ hạng thành giá trị. Với phân phối mũ có tham số tốc độ $$\lambda$$, $$F(x) = 1 - e^{-\lambda x}$$. Giải $$u = 1 - e^{-\lambda x}$$ được
+
+$$
+x = -\ln(1 - u)/\lambda .
+$$
+
+Với $$\lambda = 2$$:
+
+| Số đều $$u$$ | 0.1 | 0.5 | 0.9 |
+|---|---|---|---|
+| Mẫu $$x$$ | 0.053 | 0.347 | 1.151 |
+
+Cách này dùng được cho mọi phân phối liên tục: $$X = F^{-1}(U)$$ có đúng phân phối với CDF là $$F$$. Để kiểm tra, hãy tính xác suất để mẫu không vượt quá $$x$$:
 
 $$
 P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x) .
 $$
 
-Bước thứ nhất áp hàm đồng biến $$F$$ lên cả hai vế; bước thứ hai dùng tính chất $$P(U \le a) = a$$ của biến đều $$U$$. Ví dụ: phân phối mũ với tham số tốc độ $$\lambda$$ có $$F(x) = 1 - e^{-\lambda x}$$. Giải $$u = 1 - e^{-\lambda x}$$ được $$x = -\ln(1 - u)/\lambda$$. Với $$\lambda = 2$$ và $$u = 0.5$$: $$x = \ln 2 / 2 = 0.347$$, chính là trung vị, đúng như mong đợi.
+Bước thứ nhất áp hàm đồng biến $$F$$ lên cả hai vế; bước thứ hai dùng tính chất $$P(U \le a) = a$$ của biến đều $$U$$.
 
 ### Lấy mẫu token tiếp theo {#sampling-the-next-token}
 
@@ -151,9 +165,20 @@ $$
 x = \mu + \sigma \varepsilon .
 $$
 
-Nhiễu $$\varepsilon$$ được rút ra trước, không cần biết $$\mu$$ hay $$\sigma$$. Hai tham số chỉ dịch chuyển và kéo giãn nó. Vì vậy bạn có thể hỏi mẫu sẽ di chuyển thế nào nếu nhích một tham số. Đây là **mẹo tái tham số hóa** (reparameterization trick).
+Nhân với $$\sigma$$ làm phương sai nhân lên $$\sigma^2$$, còn cộng $$\mu$$ làm dịch chuyển trung bình, nên $$x \sim \mathcal{N}(\mu, \sigma^2)$$.
 
-Nhân với $$\sigma$$ làm phương sai nhân lên $$\sigma^2$$, còn cộng $$\mu$$ làm dịch chuyển trung bình, nên $$x \sim \mathcal{N}(\mu, \sigma^2)$$. Công thức trông đơn giản này lại rất quan trọng cho việc học. Giả sử $$\mu$$ và $$\sigma$$ là đầu ra của một mạng nơ-ron và bạn muốn tính gradient của $$\mathbb{E}_{x \sim \mathcal{N}(\mu, \sigma^2)}[f(x)]$$ theo chúng. Viết lại thành $$\mathbb{E}_{\varepsilon}[f(\mu + \sigma\varepsilon)]$$, tính ngẫu nhiên không còn phụ thuộc vào các tham số, nên gradient có thể đưa vào bên trong kỳ vọng:
+**Vì sao dạng này quan trọng cho việc học.** Giả sử $$\mu$$ là đầu ra của một mạng nơ-ron, và việc huấn luyện cần thay đổi $$\mu$$ để trung bình của một hàm $$f(x)$$ nào đó nhỏ đi. Bạn cần đạo hàm của trung bình đó theo $$\mu$$. Nếu bộ sinh số ngẫu nhiên chỉ đưa cho bạn mẫu $$x = 3.5$$, không có gì cho biết $$x$$ sẽ thay đổi thế nào nếu $$\mu$$ khác đi.
+
+Viết thành $$x = \mu + \sigma\varepsilon$$ thì biết được. Nhiễu $$\varepsilon$$ được rút ra trước, không cần biết $$\mu$$ hay $$\sigma$$, và hai tham số chỉ dịch chuyển và kéo giãn nó. Nếu tăng $$\mu$$ thêm 0.1 và giữ nguyên $$\varepsilon$$, mẫu cũng tăng thêm 0.1. Đây là **mẹo tái tham số hóa** (reparameterization trick).
+
+**Một ví dụ.** Lấy $$f(x) = x^2$$, $$\mu = 3$$ và $$\sigma = 1$$. Trung bình thật là $$\mathbb{E}[x^2] = \mu^2 + \sigma^2$$, nên đạo hàm của nó theo $$\mu$$ là $$2\mu = 6$$. Giờ hãy ước lượng nó từ các mẫu. Mỗi mẫu cho $$f'(x) = 2x$$:
+
+- $$\varepsilon = 0.5$$ cho $$x = 3.5$$ và ước lượng 7;
+- $$\varepsilon = -0.5$$ cho $$x = 2.5$$ và ước lượng 5.
+
+Trung bình của chúng là 6, đúng bằng giá trị thật.
+
+**Tổng quát**, tính ngẫu nhiên không còn phụ thuộc vào các tham số, nên đạo hàm có thể đưa vào bên trong kỳ vọng:
 
 $$
 \frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],
@@ -163,17 +188,34 @@ và chỉ một mẫu là đủ để ước lượng nó mà không bị chệc
 
 ## Bộ ước lượng score-function {#the-score-function-estimator}
 
-Khi các mẫu là rời rạc (token, hành động), không có $$\mu + \sigma\varepsilon$$ nào để lấy đạo hàm xuyên qua. Cách tổng quát là lấy đạo hàm của chính xác suất. Với một phân phối $$p_\theta$$ có tham số $$\theta$$:
+Đôi khi các mẫu là rời rạc, như token hay hành động. Bạn không thể nhích từ "cat" đi 0.1, nên không có $$\mu + \sigma\varepsilon$$ nào để lấy đạo hàm xuyên qua. Thứ mà tham số thay đổi được là *xác suất* của mỗi lựa chọn, nên ta lấy đạo hàm của xác suất.
+
+**Một ví dụ.** Một mô hình trả lời "có" với xác suất $$\theta$$ và "không" với xác suất $$1 - \theta$$. "Có" được thưởng 3 và "không" được thưởng 1. Phần thưởng trung bình là $$3\theta + 1 \cdot (1 - \theta) = 1 + 2\theta$$, nên đạo hàm của nó theo $$\theta$$ là 2. Ta muốn tìm ra số 2 này chỉ từ các mẫu.
+
+Ước lượng từ một mẫu là phần thưởng nhân với đạo hàm của log-xác suất của câu trả lời lấy được. Tại $$\theta = 0.5$$:
+
+| Mẫu | Phần thưởng | Đạo hàm của log-xác suất | Tích |
+|---|---|---|---|
+| có | 3 | $$1/\theta = 2$$ | 6 |
+| không | 1 | $$-1/(1 - \theta) = -2$$ | −2 |
+
+Mỗi câu trả lời xuất hiện một nửa số lần, nên trung bình là $$(6 - 2)/2 = 2$$, đúng như mong đợi.
+
+**Công thức tổng quát.** Với một phân phối $$p_\theta$$ có tham số $$\theta$$:
 
 $$
 \nabla_\theta\, \mathbb{E}_{x \sim p_\theta}[f(x)] = \sum_x f(x)\, \nabla_\theta p_\theta(x) = \sum_x f(x)\, p_\theta(x)\, \nabla_\theta \log p_\theta(x) = \mathbb{E}_{x \sim p_\theta}\big[f(x)\, \nabla_\theta \log p_\theta(x)\big] .
 $$
 
-Bước ở giữa dùng $$\nabla p = p\, \nabla \log p$$. Giờ gradient lại là một kỳ vọng theo $$p_\theta$$, nên ta có thể ước lượng nó bằng cách lấy mẫu. Đây là **REINFORCE**, cốt lõi của [[Policy Gradients]] và của việc fine-tuning mô hình ngôn ngữ bằng reinforcement learning (RL). Nó dùng được với mọi $$f$$, kể cả một phần thưởng không khả vi, nhưng phương sai của nó cao: $$f$$ nhân với toàn bộ score. Trừ đi một **baseline** $$b$$, tức dùng $$(f(x) - b)$$, vẫn giữ ước lượng không chệch (vì $$\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0$$) và có thể giảm phương sai rất nhiều.
+Bước ở giữa dùng $$\nabla p = p\, \nabla \log p$$, tức đạo hàm của logarit. Bước này quan trọng vì kết quả lại là một kỳ vọng theo $$p_\theta$$, nên ta có thể ước lượng nó bằng cách lấy mẫu. Đây là **REINFORCE**, cốt lõi của [[Policy Gradients]] và của việc fine-tuning mô hình ngôn ngữ bằng reinforcement learning (RL). Vector $$\nabla_\theta \log p_\theta(x)$$ được gọi là **score**.
+
+**Phương sai cao.** REINFORCE dùng được với mọi $$f$$, kể cả một phần thưởng không khả vi, nhưng từng ước lượng riêng lẻ có thể lệch xa: trong ví dụ, chúng là 6 và −2, còn giá trị thật là 2. Cách xử lý thường dùng là trừ một **baseline** $$b$$ khỏi phần thưởng, tức dùng $$(f(x) - b)$$. Với $$b = 2$$, phần thưởng trung bình trong ví dụ, hai tích trở thành $$(3 - 2) \cdot 2 = 2$$ và $$(1 - 2) \cdot (-2) = 2$$. Giờ cả hai đều đúng chính xác. Trong các bài toán thật vẫn còn nhiễu, nhưng baseline có thể giảm phương sai rất nhiều.
+
+Trừ đi $$b$$ vẫn giữ ước lượng không chệch, vì trung bình của score bằng 0: $$\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0$$.
 
 ## Importance sampling {#importance-sampling}
 
-Đôi khi bạn không thể lấy mẫu từ $$p$$, hoặc lấy mẫu từ $$p$$ rất phí công vì phần đáng quan tâm của $$f$$ lại hiếm khi xảy ra. Khi đó, hãy lấy mẫu từ một **phân phối đề xuất** (proposal) $$q$$ dễ hơn rồi đánh lại trọng số:
+Đôi khi bạn không thể lấy mẫu từ $$p$$, hoặc lấy mẫu từ $$p$$ rất phí công vì phần đáng quan tâm của $$f$$ lại hiếm khi xảy ra. Khi đó, hãy lấy mẫu từ một phân phối $$q$$ dễ hơn, gọi là **phân phối đề xuất** (proposal), rồi sửa lại bằng trọng số. Nếu $$q$$ sinh ra một giá trị thường xuyên gấp năm lần so với $$p$$, hãy tính mỗi mẫu như vậy với trọng số $$1/5$$. Tổng quát, trọng số của một giá trị là $$w(x) = p(x)/q(x)$$:
 
 $$
 \mathbb{E}_{p}[f(X)] = \sum_x p(x) f(x) = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_{q}\big[w(X) f(X)\big], \qquad w(x) = \frac{p(x)}{q(x)} .
@@ -195,7 +237,19 @@ Với cùng 10,000 mẫu, sai số chuẩn tương đối giảm xuống còn kh
 
 ### Khi nào nó hỏng {#when-it-goes-wrong}
 
-Phương sai của bộ ước lượng importance sampling được quyết định bởi $$\mathbb{E}_q[w^2 f^2]$$. Nếu $$q$$ nhỏ ở nơi $$p\,\lvert f \rvert$$ lớn, những mẫu hiếm hoi rơi vào đó sẽ mang trọng số khổng lồ, và phương sai có thể rất lớn hoặc thậm chí vô hạn. Khi đó, ước lượng trông ổn định trong một thời gian dài rồi bất ngờ nhảy vọt khi một mẫu có trọng số lớn xuất hiện. Một vài quy tắc kinh nghiệm: $$q$$ nên có đuôi nặng hơn $$p$$, không phải nhẹ hơn; $$q$$ lý tưởng tỉ lệ với $$p\,\lvert f \rvert$$; và **cỡ mẫu hiệu dụng** (effective sample size) $$(\sum_i w_i)^2 / \sum_i w_i^2$$ cho biết tập mẫu có trọng số của bạn đáng giá bằng bao nhiêu mẫu lấy từ $$p$$. Con số này không xét đến $$f$$: nó cho biết $$q$$ thay thế cho toàn bộ $$p$$ tốt đến đâu. Trong ví dụ sự kiện hiếm ở trên, nó chỉ khoảng 10 trên 10,000 mẫu, vậy mà ước lượng của $$P(X > 4)$$ chỉ sai khoảng 2%. Muốn đánh giá ước lượng cho một hàm $$f$$ cụ thể, hãy dùng $$w_i \lvert f(x_i) \rvert$$ thay cho $$w_i$$; ở ví dụ đó ta được khoảng 1,800.
+Importance sampling hỏng khi $$q$$ nhỏ ở nơi mà $$p\,\lvert f \rvert$$ lớn. Hiếm khi có mẫu rơi vào đó, nhưng khi có, trọng số $$p/q$$ của nó rất lớn. Khi đó, ước lượng trông ổn định trong một thời gian dài rồi bất ngờ nhảy vọt khi một mẫu có trọng số lớn xuất hiện. Phương sai, được quyết định bởi $$\mathbb{E}_q[w^2 f^2]$$, có thể rất lớn hoặc thậm chí vô hạn.
+
+Có hai quy tắc kinh nghiệm để chọn $$q$$: nó nên có đuôi nặng hơn $$p$$, không phải nhẹ hơn, và $$q$$ lý tưởng tỉ lệ với $$p\,\lvert f \rvert$$.
+
+Để kiểm tra một tập mẫu, hãy xem các trọng số chênh lệch nhau đến đâu. **Cỡ mẫu hiệu dụng** (effective sample size)
+
+$$
+\frac{(\sum_i w_i)^2}{\sum_i w_i^2}
+$$
+
+cho biết tập mẫu có trọng số của bạn đáng giá bằng bao nhiêu mẫu lấy từ $$p$$. Với 100 trọng số bằng nhau, nó bằng 100. Nếu một trọng số lớn hơn hẳn tất cả các trọng số khác, nó gần bằng 1.
+
+Con số này không xét đến $$f$$: nó cho biết $$q$$ thay thế cho toàn bộ $$p$$ tốt đến đâu. Trong ví dụ sự kiện hiếm ở trên, nó chỉ khoảng 10 trên 10,000 mẫu, vậy mà ước lượng của $$P(X > 4)$$ chỉ sai khoảng 2%. Muốn đánh giá ước lượng cho một hàm $$f$$ cụ thể, hãy dùng $$w_i \lvert f(x_i) \rvert$$ thay cho $$w_i$$; ở ví dụ đó ta được khoảng 1,800.
 
 Nếu $$p$$ chỉ được biết sai khác một hằng số, $$p = \tilde p / Z$$, hãy dùng trọng số **tự chuẩn hóa** (self-normalized) $$w_i / \sum_j w_j$$ tính từ $$\tilde p$$; $$Z$$ sẽ bị triệt tiêu, với cái giá là một độ chệch nhỏ. Khi đó $$q$$ phải phủ toàn bộ $$p$$, không chỉ phần mà $$f$$ quan tâm, vì trung bình của các trọng số phải ước lượng được $$Z$$.
 
@@ -203,9 +257,15 @@ Importance weight có mặt khắp nơi trong RL: các phương pháp off-policy
 
 ## Markov chain Monte Carlo {#markov-chain-monte-carlo}
 
-Một số phân phối chỉ được biết sai khác một hằng số chuẩn hóa, $$p(x) = \tilde p(x)/Z$$ với $$Z$$ không tính được, điển hình là một hậu nghiệm Bayes $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)$$ ([[Bayes' Theorem]]). Bạn có thể tính $$\tilde p$$ nhưng không thể lấy mẫu trực tiếp từ $$p$$. **Markov chain Monte Carlo** (MCMC) xây dựng một random walk (bước đi ngẫu nhiên) sao cho, sau đủ nhiều bước, các điểm nó đi qua có phân phối $$p$$.
+Một số phân phối chỉ được biết sai khác một hằng số chuẩn hóa: $$p(x) = \tilde p(x)/Z$$, trong đó bạn tính được $$\tilde p(x)$$ nhưng không tính được $$Z$$. Trường hợp điển hình là một hậu nghiệm Bayes, $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)$$ ([[Bayes' Theorem]]). Bạn không thể lấy mẫu trực tiếp từ một $$p$$ như vậy, nhưng vẫn có thể so sánh hai điểm, vì $$Z$$ triệt tiêu trong tỉ số $$p(x')/p(x) = \tilde p(x')/\tilde p(x)$$.
 
-Thuật toán **Metropolis–Hastings**, xuất phát từ điểm hiện tại $$x$$:
+**Markov chain Monte Carlo** (MCMC) dùng các tỉ số này để xây dựng một bước đi ngẫu nhiên (random walk) ghé thăm mỗi vùng thường xuyên đúng như $$p$$ quy định. Các điểm nó đi qua chính là các mẫu.
+
+**Phiên bản đơn giản nhất.** Từ điểm hiện tại, đề xuất một bước ngẫu nhiên có khả năng như nhau theo cả hai chiều. Nếu điểm mới có $$\tilde p$$ cao hơn, hãy đi tới đó. Nếu thấp hơn, chỉ đi tới đó với xác suất bằng tỉ số, còn không thì ở lại.
+
+Lấy hai điểm có $$\tilde p(x) = 2$$ và $$\tilde p(x') = 1$$. Các bước được đề xuất từ $$x$$ xuống $$x'$$ được chấp nhận một nửa số lần, còn các bước quay lên thì luôn được chấp nhận. Vậy bước đi rời $$x'$$ dễ gấp đôi so với rời $$x$$. Về lâu dài, nó ở $$x$$ nhiều thời gian gấp đôi, đúng như $$p$$ yêu cầu.
+
+**Phiên bản tổng quát.** Thuật toán **Metropolis–Hastings** còn cho phép các phân phối đề xuất $$q(x' \mid x)$$ thiên về một số hướng, và sửa lại cho điều đó. Xuất phát từ điểm hiện tại $$x$$:
 
 1. Đề xuất $$x' \sim q(x' \mid x)$$, ví dụ $$x' = x + 0.5\,\varepsilon$$ với $$\varepsilon$$ có phân phối Gauss.
 2. Tính xác suất chấp nhận
@@ -216,9 +276,19 @@ Thuật toán **Metropolis–Hastings**, xuất phát từ điểm hiện tại 
 
 3. Với xác suất $$a$$, di chuyển tới $$x'$$; nếu không thì ở lại $$x$$ (và ghi $$x$$ vào tập mẫu thêm một lần nữa).
 
-$$Z$$ bị triệt tiêu trong tỉ số, nên bạn không cần biết nó. Với một phân phối đề xuất đối xứng, các số hạng $$q$$ cũng triệt tiêu: luôn chấp nhận các bước đi lên dốc theo $$\tilde p$$, và chấp nhận các bước đi xuống dốc với xác suất bằng tỉ số mật độ. Quy tắc chấp nhận này làm cho chuỗi thỏa mãn **cân bằng chi tiết** (detailed balance), $$p(x) T(x \to x') = p(x') T(x' \to x)$$, nên dòng chảy giữa hai điểm bất kỳ bằng nhau theo cả hai chiều và $$p$$ không bị thay đổi sau mỗi bước.
+Với một phân phối đề xuất đối xứng, hai số hạng $$q$$ triệt tiêu nhau, và ta được phiên bản đơn giản ở trên.
 
-Cái giá phải trả: các mẫu liên tiếp tương quan với nhau, chuỗi cần một giai đoạn **burn-in** để quên đi điểm xuất phát, và $$n$$ mẫu tương quan chỉ có giá trị bằng ít mẫu độc lập hơn, nên quy luật $$\sigma/\sqrt{n}$$ chỉ đúng với một $$n$$ hiệu dụng nhỏ hơn. Các phân phối đề xuất kiểu random walk hoạt động kém khi số chiều tăng; các bộ lấy mẫu dựa trên gradient (Hamiltonian Monte Carlo, Langevin dynamics — bước theo $$\nabla \log \tilde p$$ cộng thêm nhiễu) làm tốt hơn nhiều, và Langevin sampling chính là tiền thân của vòng lặp lấy mẫu trong [[Diffusion Models]].
+**Vì sao nó hoạt động.** Gọi $$T(x \to x')$$ là xác suất để bước đi, khi đang ở $$x$$, di chuyển tới $$x'$$. Quy tắc chấp nhận làm cho lượng di chuyển giữa hai điểm bất kỳ bằng nhau theo cả hai chiều, gọi là **cân bằng chi tiết** (detailed balance):
+
+$$
+p(x)\, T(x \to x') = p(x')\, T(x' \to x) .
+$$
+
+Vậy nếu vị trí của bước đi đã có phân phối $$p$$, một bước nữa không làm phân phối đó thay đổi.
+
+Cái giá phải trả: các mẫu liên tiếp tương quan với nhau, chuỗi cần một giai đoạn **burn-in** để quên đi điểm xuất phát, và $$n$$ mẫu tương quan chỉ có giá trị bằng ít mẫu độc lập hơn, nên quy luật $$\sigma/\sqrt{n}$$ chỉ đúng với một $$n$$ hiệu dụng nhỏ hơn.
+
+Các phân phối đề xuất kiểu random walk hoạt động kém khi số chiều tăng; các bộ lấy mẫu dựa trên gradient (Hamiltonian Monte Carlo, Langevin dynamics — bước theo $$\nabla \log \tilde p$$ cộng thêm nhiễu) làm tốt hơn nhiều, và Langevin sampling chính là tiền thân của vòng lặp lấy mẫu trong [[Diffusion Models]].
 
 Hình 2 kiểm chứng bằng số đo ba nhận định chính của bài này: quy luật $$1/\sqrt{n}$$, mức giảm phương sai của importance sampling với sự kiện hiếm, và cái giá của các mẫu MCMC tương quan.
 

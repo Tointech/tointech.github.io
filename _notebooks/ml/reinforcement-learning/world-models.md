@@ -42,13 +42,26 @@ The main attraction is saving data. PETS, a planning method, matched two model-f
 *By hand.* An agent at position 0 wants to reach 3. In truth, the action $$+1$$ moves it by 1. Its model wrongly believes 0.9. In the model, three steps of $$+1$$ end at 2.7, closer to 3 than any other plan, so it takes one step and really arrives at 1. It looks, plans again, and reaches 3. The model was never exact, but it **ranked the actions correctly**, and looking again after every step threw the error away.
 
 ## How model errors grow
-**Small errors grow.** Each prediction starts from the previous one. If every step adds an error of at most $$\epsilon$$, and the world stretches an existing error by at most a factor $$L$$, the error after $$H$$ steps is at most
+**Small errors grow.** Each prediction starts from the previous one, so an early error is carried along. In some worlds it also gets larger on the way: two balls that start almost at the same place can be far apart after a few bounces.
+
+Suppose the model makes a new error of 0.01 at every step, and the world stretches every existing error by a factor of 1.2. After one step the error is 0.01. After two it is $$1.2 \cdot 0.01 + 0.01 = 0.022$$. After three it is $$1.2 \cdot 0.022 + 0.01 = 0.036$$.
+
+In general, if every step adds an error of at most $$\epsilon$$ and stretches the existing error by at most a factor $$L$$, the error after $$H$$ steps is at most
 
 $$
 \epsilon\,(1 + L + L^2 + \dots + L^{H-1}) .
 $$
 
-Take $$\epsilon = 0.01$$. For $$L = 1$$ the bound is 0.10 after 10 steps and 0.30 after 30. For $$L = 1.2$$, an unstable world, it is 0.26 and then 11.8. So how far ahead you can plan depends on how unstable the world is, as much as on how good the model is. The model also has to read its own slightly wrong outputs, which look unlike its training data: a [[Distribution Shift]] that it creates for itself.
+Here is this bound for $$\epsilon = 0.01$$:
+
+| World | After 10 steps | After 30 steps |
+|---|---|---|
+| $$L = 1$$, errors are only carried along | 0.10 | 0.30 |
+| $$L = 1.2$$, an unstable world | 0.26 | 11.8 |
+
+So how far ahead you can plan depends on how unstable the world is, as much as on how good the model is.
+
+There is a second problem. The model has to read its own slightly wrong outputs, which look unlike its training data: a [[Distribution Shift]] that it creates for itself.
 
 **The planner hunts for errors.** It searches for plans with a high *predicted* reward. Suppose 100 plans are all truly worth 10, and the model scores each with a random error of standard deviation 2. The best of 100 such errors is on average 2.5 standard deviations, so the winner looks worth about 15. Searching harder does not find a better plan, only a larger mistake. This is **model exploitation**, a close relative of [[Reinforcement Learning for Reasoning|reward hacking]].
 
@@ -102,7 +115,14 @@ Predicting every pixel far ahead is slow, and mostly wasted on leaves and clouds
 - **A memory without chance**, $$h_t$$. A fact such as "I picked up the key 50 steps ago" must survive for a long time. Copying it 50 times with random noise would destroy it.
 - **A random part**, $$z_t$$. Suppose a ball will bounce to $$-1$$ or $$+1$$ with equal chance. A model without chance, trained with squared error, predicts the average, 0, the one place the ball never goes. A random part lets it commit to one possible future at a time.
 
-At every real step the model first *guesses* $$z_t$$ from memory, then *corrects* the guess with the image. Training makes the corrected state good enough to rebuild the image and the reward, and makes the guess close to the correction. When the guesses are good, the images are no longer needed: from one real state, the model can run on its own guesses. The policy practises on those imagined trajectories, only 16 steps long, and a learned value covers what comes later (Figure 2).
+Training runs on real recordings. At every real step the model does two things:
+
+1. It *guesses* $$z_t$$ from memory, before seeing the image.
+2. It *corrects* the guess with the image.
+
+Training has two goals. The corrected state should be good enough to rebuild the image and the reward, and the guess should come close to the correction.
+
+When the guesses are good, the images are no longer needed: from one real state, the model can run on its own guesses. The policy practises on those imagined trajectories, only 16 steps long, and a learned value covers what comes later (Figure 2).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/world-models-rssm.png" alt="Two diagrams of a world model over three time steps. Left, training: images x are encoded into a grid of codes z and decoded back into images, while a memory h links the steps and receives the action. Right, imagination: only the first image is encoded; later codes are predicted from h, and each state outputs a reward r, a value v and an action a that is fed to the next step." width="680" loading="lazy">

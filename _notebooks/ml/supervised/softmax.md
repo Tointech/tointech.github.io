@@ -80,7 +80,7 @@ Properties worth remembering:
 
 - **Shift invariance**: $$\operatorname{softmax}(z + c) = \operatorname{softmax}(z)$$ for any constant $$c$$, because the factor $$e^{c}$$ appears in every term of the numerator and the denominator and cancels. Only differences of logits matter.
 - **Two classes = sigmoid**: divide top and bottom by $$e^{z_1}$$ to get $$\operatorname{softmax}(z_1, z_2)_1 = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2)$$, so [[Logistic Regression]] is the $$K = 2$$ case.
-- **A soft maximum**: the normalizer's log, $$\operatorname{LSE}(z) = \log \sum_j e^{z_j}$$, satisfies $$\max_k z_k \le \operatorname{LSE}(z) \le \max_k z_k + \log K$$ (the sum holds the largest term and at most $$K$$ of them), and its gradient is exactly $$\operatorname{softmax}(z)$$. So log-sum-exp is a smooth max, and softmax is the smooth version of the one-hot "which one is the max" vector.
+- **A soft maximum**: the log of the denominator, $$\operatorname{LSE}(z) = \log \sum_j e^{z_j}$$, is called **log-sum-exp**. It is close to the largest logit. For $$z = (2.0, 1.0, 0.1)$$ it is 2.42, a little above the maximum 2. In general $$\max_k z_k \le \operatorname{LSE}(z) \le \max_k z_k + \log K$$, because the sum contains the largest term and has $$K$$ terms, none larger than that one. So log-sum-exp is a smooth version of the max. Its gradient is exactly $$\operatorname{softmax}(z)$$ (derived below), which is a smooth version of the one-hot "which one is the max" vector.
 - **Temperature**: $$\operatorname{softmax}(z / T)$$. As $$T \to 0$$ it approaches a one-hot argmax; as $$T \to \infty$$ it approaches uniform (Figure 1).
 
 ## Softmax regression and its loss
@@ -157,15 +157,19 @@ With temperature $$T = 0.5$$ the logits double to $$(4, 2, 0.2)$$ and $$p = (0.8
 
 ## Label smoothing
 
-With a one-hot target, the loss only reaches 0 when $$p_y = 1$$, which needs $$z_y - z_k \to \infty$$. So training keeps pushing the logit gaps up long after the classes are separated, which makes models overconfident. **Label smoothing** replaces the target by a mix of the one-hot vector and the uniform distribution,
+With a one-hot target, the loss only reaches 0 when $$p_y = 1$$, which needs $$z_y - z_k \to \infty$$. So training keeps pushing the logit gaps up long after the classes are separated, which makes models overconfident.
+
+**Label smoothing** asks for a little less than certainty. Take 3 classes and a smoothing amount $$\varepsilon = 0.1$$. Remove 0.1 of the probability from the true class and share it equally among all 3 classes, 0.033 each. The target $$(1, 0, 0)$$ becomes $$(0.933, 0.033, 0.033)$$. In general, the target is a mix of the one-hot vector and the uniform distribution,
 
 $$
 q = (1 - \varepsilon)\, e_y + \frac{\varepsilon}{K}\mathbf{1}, \qquad \ell = -\sum_k q_k \log p_k,
 $$
 
-and the same derivation gives $$\partial \ell / \partial z = p - q$$. The optimum is now $$p = q$$, reached at a finite gap $$z_y - z_k = \log\big(q_y / q_k\big)$$. For $$K = 3$$ and $$\varepsilon = 0.1$$: $$q = (0.933, 0.033, 0.033)$$ and the gap stops at $$\log 28 = 3.33$$. The original [[Transformer]] was trained with $$\varepsilon = 0.1$$; it is a common default for image classifiers and translation models.
+and the same derivation gives $$\partial \ell / \partial z = p - q$$. The gradient is now zero when $$p = q$$, and this needs only a finite gap between the logits. Softmax gives $$p_y / p_k = e^{z_y - z_k}$$, so $$p = q$$ when $$z_y - z_k = \log\big(q_y / q_k\big)$$. In the example the ratio is $$0.9333 / 0.0333 = 28$$, and the gap stops growing at $$\log 28 = 3.33$$.
 
-In the cat, dog, bird example with $$\varepsilon = 0.1$$, the target becomes $$q = (0.933, 0.033, 0.033)$$ and the gradient $$p - q = (-0.274, 0.209, 0.065)$$: a smaller push on *cat* than $$-0.341$$, because 0.933 is now enough.
+For the cat, dog, bird logits above, the gradient becomes $$p - q = (-0.274, 0.209, 0.065)$$: a smaller push on *cat* than $$-0.341$$, because 0.933 is now enough.
+
+The original [[Transformer]] was trained with $$\varepsilon = 0.1$$; it is a common default for image classifiers and translation models.
 
 ## The log-sum-exp trick
 

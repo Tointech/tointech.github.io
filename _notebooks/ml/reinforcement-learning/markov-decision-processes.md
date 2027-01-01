@@ -1,6 +1,6 @@
 ---
 title: Markov Decision Processes
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [reinforcement-learning]
 aliases: [MDP]
@@ -120,7 +120,17 @@ The first says: the value of a state is the policy-weighted average of its actio
 
 ## The Bellman equation
 
-Value now = immediate reward + discounted value of where you land. Here is the derivation, one step per line. Start from the definition and use the return recursion:
+Value now = immediate reward + discounted value of where you land.
+
+Take state B of Figure 1 with the action *stay* and $$\gamma = 0.9$$. The reward is 2. The agent is then in B again with probability 0.9 and in A with probability 0.1. Suppose we already know that B is worth about 17 and A about 14. Then the value of B must be
+
+$$
+2 + 0.9 \cdot (0.9 \cdot 17 + 0.1 \cdot 14) = 2 + 0.9 \cdot 16.7 = 17.03 ,
+$$
+
+which agrees with the 17 we assumed. The values of neighbouring states have to fit together like this in every state, and that requirement is the Bellman equation.
+
+Here is the derivation, one step per line. Start from the definition and use the return recursion:
 
 $$
 V^\pi(s) = \mathbb{E}_\pi \big[ r_{t+1} + \gamma G_{t+1} \mid s_t = s \big] .
@@ -138,13 +148,21 @@ $$
 V^\pi(s) = \sum_a \pi(a \mid s) \Big[ R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^\pi(s') \Big] .
 $$
 
-This is the **Bellman expectation equation**. It is one linear equation per state. With $$n = \lvert \mathcal{S} \rvert$$ states, collect the values in a vector $$V^\pi \in \mathbb{R}^n$$, the policy-averaged rewards in $$R^\pi$$, and the policy-averaged transitions in a matrix $$P^\pi$$ with $$P^\pi_{ss'} = \sum_a \pi(a \mid s) P(s' \mid s, a)$$:
+This is the **Bellman expectation equation**. It is one linear equation per state, so with $$n = \lvert \mathcal{S} \rvert$$ states we have $$n$$ equations for $$n$$ unknown values, and we can solve them. The next section does this by hand for two states.
+
+For many states, matrix notation is shorter. Collect:
+
+- the values in a vector $$V^\pi \in \mathbb{R}^n$$;
+- the policy-averaged rewards in a vector $$R^\pi$$;
+- the policy-averaged transitions in a matrix $$P^\pi$$, with $$P^\pi_{ss'} = \sum_a \pi(a \mid s) P(s' \mid s, a)$$.
+
+Then
 
 $$
 V^\pi = R^\pi + \gamma P^\pi V^\pi \quad\Longrightarrow\quad (I - \gamma P^\pi)\, V^\pi = R^\pi \quad\Longrightarrow\quad V^\pi = (I - \gamma P^\pi)^{-1} R^\pi .
 $$
 
-The inverse exists because every row of $$P^\pi$$ sums to 1, so every eigenvalue of $$\gamma P^\pi$$ has modulus at most $$\gamma < 1$$ and $$I - \gamma P^\pi$$ cannot have a zero eigenvalue.
+The inverse always exists. Every row of $$P^\pi$$ sums to 1, so every eigenvalue of $$\gamma P^\pi$$ has modulus at most $$\gamma < 1$$, and $$I - \gamma P^\pi$$ cannot have a zero eigenvalue ([[Eigenvalues and Eigenvectors]]).
 
 ### Evaluating a policy on the two-state MDP
 
@@ -214,13 +232,22 @@ After sweep 1 only the cells next to the goal know about it; after sweep 2 the n
 
 ## Why value iteration converges
 
-The claim: $$\mathcal{T}$$ is a **contraction** in the max norm $$\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert$$. For any two value vectors $$V$$ and $$U$$:
+Value iteration starts from values that are simply made up, such as all zeros. Why does repeating the update repair them?
+
+Suppose every starting value is wrong by at most 10, and $$\gamma = 0.9$$. One sweep computes each new value from two parts:
+
+1. the reward, which is known exactly and adds no error;
+2. $$\gamma$$ times an average of the old values. An average of errors is never larger than the largest error, so it is off by at most 10, and multiplying by 0.9 leaves at most 9.
+
+Choosing the best action does not make this worse. So after one sweep every value is wrong by at most 9, after two by at most 8.1, and so on toward 0.
+
+To write this as a formula, measure the gap between two value vectors by its largest entry, the max norm $$\lVert V \rVert_\infty = \max_s \lvert V(s) \rvert$$. For any two value vectors $$V$$ and $$U$$:
 
 $$
 \lVert \mathcal{T} V - \mathcal{T} U \rVert_\infty \le \gamma\, \lVert V - U \rVert_\infty .
 $$
 
-In words: one sweep replaces each value by an average over next states, multiplied by $$\gamma$$. An average of gaps is never larger than the largest gap, and $$\gamma$$ shrinks it further.
+An update that shrinks every gap by a fixed factor below 1 is called a **contraction**.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Proof: why one sweep shrinks the gap</summary>
@@ -243,7 +270,9 @@ The last step uses that the probabilities sum to 1: an average of numbers is no 
 
 </details>
 
-By the Banach fixed-point theorem, a contraction has exactly one fixed point, and iterating it from anywhere converges there. The fixed point of $$\mathcal{T}$$ is $$V^*$$, since $$V^*$$ satisfies the optimality equation. Applying the inequality with $$U = V^*$$ (so $$\mathcal{T}U = U$$) $$k$$ times gives a concrete rate:
+A fixed point of $$\mathcal{T}$$ is a value vector that a sweep leaves unchanged. The true values $$V^*$$ are one, because they satisfy the optimality equation. By the Banach fixed-point theorem, a contraction has exactly one fixed point, and iterating it from anywhere converges there. So value iteration always ends at $$V^*$$.
+
+The speed follows as in the example. Apply the inequality $$k$$ times with $$U = V^*$$ (so $$\mathcal{T}U = U$$):
 
 $$
 \lVert V_k - V^* \rVert_\infty \le \gamma^k \lVert V_0 - V^* \rVert_\infty .

@@ -69,7 +69,15 @@ Phương sai giảm theo $$1/k$$. Độ chệch tăng theo $$k$$ vì láng giề
 
 ### Nó có thể tốt đến đâu? {#how-good-can-it-get}
 
-kNN gần như không đặt giả định nào, và khi có đủ dữ liệu thì điều này được đền đáp. Khi tập huấn luyện lớn dần, láng giềng gần nhất của $$x$$ tiến sát tùy ý tới $$x$$, nên nhãn của nó trở thành một mẫu lấy từ (gần như) cùng phân phối có điều kiện $$p(y \mid x)$$. Từ đó có một kết quả kinh điển của Cover và Hart (1967): về mặt tiệm cận, tỉ lệ lỗi của 1-NN không quá **hai lần** lỗi Bayes, tức lỗi của bộ phân loại tốt nhất có thể. Và nếu $$k$$ tăng theo $$n$$ trong khi $$k/n \to 0$$, vùng lân cận vừa thu nhỏ lại (độ chệch tiến về 0) vừa chứa nhiều điểm hơn (phương sai tiến về 0), nên kNN hội tụ về bộ phân loại tối ưu Bayes. Đây là những đảm bảo tiệm cận; cần bao nhiêu dữ liệu còn tùy vào số chiều, và đây là vấn đề khi số chiều cao.
+Trước hết là giới hạn mà không bộ phân loại nào vượt qua được. Giả sử tại một đầu vào $$x$$, 90% trường hợp là xanh và 10% là cam. Bộ phân loại tốt nhất có thể luôn trả lời xanh ở đây, và nó vẫn sai 10% số lần. Phần lỗi không thể tránh khỏi này được gọi là **lỗi Bayes** (Bayes error).
+
+Giờ xét 1-NN với một tập huấn luyện rất lớn. Láng giềng gần nhất nằm gần như ngay tại $$x$$, nên nhãn của nó giống như một lần rút ngẫu nhiên mới từ cùng tỉ lệ đó: 90% là xanh, 10% là cam. 1-NN chép lại nhãn này, và nó sai khi nhãn chép được khác với nhãn thật. Điều đó xảy ra với xác suất $$0.9 \times 0.1 + 0.1 \times 0.9 = 0.18$$, ít hơn hai lần 10% một chút.
+
+Điều này đúng một cách tổng quát. Một kết quả kinh điển của Cover và Hart (1967) nói rằng khi tập huấn luyện lớn dần, tỉ lệ lỗi của 1-NN rốt cuộc không quá **hai lần** lỗi Bayes.
+
+Dùng nhiều láng giềng hơn sẽ xóa nốt khoảng cách còn lại. Nếu $$k$$ tăng theo $$n$$ trong khi $$k/n \to 0$$, vùng lân cận vừa thu nhỏ lại (độ chệch tiến về 0) vừa chứa nhiều điểm hơn (phương sai tiến về 0), nên kNN hội tụ về bộ phân loại tối ưu Bayes.
+
+kNN gần như không cần giả định nào để có được điều này. Nhưng đây là những đảm bảo khi dữ liệu nhiều vô hạn; cần bao nhiêu dữ liệu còn tùy vào số chiều, và đây là vấn đề khi số chiều cao.
 
 ## Khoảng cách chính là mô hình {#the-distance-is-the-model}
 
@@ -91,9 +99,22 @@ Hình 2 cho thấy dùng thẳng điểm ảnh thô thì được gì. Mỗi ả
 
 ### Lời nguyền số chiều (curse of dimensionality) {#the-curse-of-dimensionality}
 
-Trong không gian nhiều chiều, các vùng lân cận không còn mang tính cục bộ. Xét các điểm phân bố đều trong khối lập phương đơn vị $$[0, 1]^d$$. Để chứa một tỉ lệ $$r$$ của dữ liệu, một khối lập phương nhỏ hơn cần có thể tích $$r$$, tức cạnh dài $$r^{1/d}$$. Với 1% dữ liệu ($$r = 0.01$$): cạnh dài 0.1 khi $$d = 2$$, nhưng là $$0.01^{1/10} = 0.63$$ khi $$d = 10$$ và $$0.01^{1/100} = 0.95$$ khi $$d = 100$$. "Vùng lân cận" chứa 1% số điểm gần nhất trải gần hết miền giá trị của mọi đặc trưng, nên số hạng độ chệch ở trên không còn nhỏ nữa.
+Trong không gian nhiều chiều, các vùng lân cận không còn mang tính cục bộ. Xét các điểm phân bố đều trong một hình vuông cạnh 1, và hỏi một hình vuông nhỏ hơn phải lớn đến đâu để chứa 1% số điểm. Nó cần 1% diện tích, nên cạnh của nó là 0.1, vì $$0.1 \times 0.1 = 0.01$$. Khi đó các láng giềng của một điểm truy vấn nằm trong một phần mười miền giá trị của mỗi đặc trưng.
 
-Các khoảng cách cũng **tập trung**: chúng trở nên gần bằng nhau. Với 1000 điểm phân bố đều và một điểm truy vấn ngẫu nhiên, tỉ số giữa khoảng cách xa nhất và gần nhất là khoảng 70 khi $$d = 2$$, 3.7 khi $$d = 10$$, 1.4 khi $$d = 100$$ và 1.1 khi $$d = 1000$$ (trung vị qua nhiều lần mô phỏng). Khi điểm gần nhất chỉ gần hơn điểm xa nhất một chút, chữ "gần nhất" chẳng mang nhiều thông tin. Lý do: bình phương khoảng cách là tổng của $$d$$ số hạng độc lập, trung bình của nó tăng theo $$d$$ còn độ phân tán chỉ tăng theo $$\sqrt d$$.
+Trong khối lập phương, cạnh phải là 0.22, vì $$0.22^3 \approx 0.01$$. Trong $$d$$ chiều, để chứa một tỉ lệ $$r$$ của dữ liệu thì cần cạnh dài $$r^{1/d}$$. Với $$r = 0.01$$:
+
+| Số chiều $$d$$ | Cạnh cần có để chứa 1% dữ liệu |
+| --- | --- |
+| 2 | 0.10 |
+| 3 | 0.22 |
+| 10 | 0.63 |
+| 100 | 0.95 |
+
+Trong 100 chiều, "vùng lân cận" chứa 1% số điểm gần nhất trải gần hết miền giá trị của mọi đặc trưng, nên số hạng độ chệch ở trên không còn nhỏ nữa.
+
+Các khoảng cách cũng **tập trung**: chúng trở nên gần bằng nhau. Với 1,000 điểm phân bố đều và một điểm truy vấn ngẫu nhiên, tỉ số giữa khoảng cách xa nhất và gần nhất là khoảng 70 khi $$d = 2$$, 3.7 khi $$d = 10$$, 1.4 khi $$d = 100$$ và 1.1 khi $$d = 1000$$ (trung vị qua nhiều lần mô phỏng). Khi điểm gần nhất chỉ gần hơn điểm xa nhất một chút, chữ "gần nhất" chẳng mang nhiều thông tin.
+
+Lý do là các số hạng bù trừ cho nhau. Bình phương khoảng cách cộng $$d$$ số hạng độc lập, mỗi đặc trưng một số hạng. Trung bình của nó tăng theo $$d$$, nhưng độ phân tán chỉ tăng theo $$\sqrt d$$, vì các số hạng lớn và nhỏ triệt tiêu bớt nhau. Với hai điểm ngẫu nhiên trong khối lập phương đơn vị, độ phân tán của bình phương khoảng cách bằng 37% trung bình của nó khi $$d = 10$$, 12% khi $$d = 100$$ và 4% khi $$d = 1000$$.
 
 Dữ liệu thực tế thoát khỏi lời nguyền này khi chúng nằm gần một cấu trúc ít chiều. Ảnh có hàng triệu điểm ảnh, nhưng ảnh tự nhiên chỉ chiếm một phần rất nhỏ và có cấu trúc của không gian đó. Đó là lý do kNN trên điểm ảnh thô thì yếu (bài giảng CS231n minh họa điều này trên CIFAR-10), còn kNN trên [[Embeddings]] của một mạng tốt thì mạnh: mạng ánh xạ đầu vào sang một không gian mà ở đó khoảng cách phản ánh ý nghĩa.
 

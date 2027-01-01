@@ -20,7 +20,7 @@ When `model.cuda()` runs, your request passes down through several pieces of sof
 - **The user-mode driver** (`libcuda.so`) is the library programs call; its interface is the **CUDA driver API**. It is installed together with the kernel driver, as one *driver package*, and the two must have exactly the same version.
 - **The CUDA runtime** (`libcudart.so`) is a friendlier layer over the driver API, and the **CUDA libraries** sit beside it: cuBLAS (matrix multiplication), cuDNN (convolutions, attention and other neural-network kernels), NCCL (communication between GPUs, see [[Collective Communication]]). These are the "CUDA 12.1" or "CUDA 11.8" that people talk about.
 - **The CUDA toolkit** is the developer kit: the runtime and libraries plus the compiler `nvcc` and headers. You need `nvcc` only to *compile* CUDA code: a custom CUDA extension, or a package such as flash-attn built from source.
-- **PyTorch** is compiled against one specific CUDA version, and the PyTorch wheels you install with pip **bring their own copy** of the runtime, cuBLAS, cuDNN and NCCL as Python packages (named like `nvidia-cublas-cu12`).
+- **PyTorch** is compiled against one specific CUDA version, and the PyTorch wheels (ready-built package files) you install with pip **bring their own copy** of the runtime, cuBLAS, cuDNN and NCCL as Python packages (named like `nvidia-cublas-cu12`).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 324" width="600" role="img" aria-label="The CUDA software stack from GPU hardware up to your code, with who installs each layer">
@@ -88,12 +88,23 @@ On a healthy server these often disagree, for example driver "12.4", nvcc "11.8"
 
 NVIDIA keeps the driver **backward compatible**: a newer driver runs programs built with any older CUDA. A driver whose nvidia-smi says 12.4 runs PyTorch built for CUDA 12.1, 11.8 or 11.3. The reverse does not hold in general: a CUDA 12 driver cannot run PyTorch built for CUDA 13.
 
-Within one major version NVIDIA adds **minor version compatibility**: software built with any CUDA 12.x runs on any driver at or above the first 12.x driver (version 525.60.13 on Linux), with some features unavailable. So PyTorch built for CUDA 12.4 runs on a driver that reports 12.2; what can fail is a call that needs a newer driver feature, or an extension that ships its code as PTX. For 11.x the floor is 450.80.02, and for 13.x it is 580.65.06. This is why "driver too old" errors are now mostly about the *major* version: CUDA 13 software on a CUDA 12 driver.
+Within one major version NVIDIA adds **minor version compatibility**: software built with any CUDA 12.x runs on any driver at or above the first 12.x driver (version 525.60.13 on Linux), with some features unavailable. For 11.x the floor is 450.80.02, and for 13.x it is 580.65.06.
+
+Take a server whose nvidia-smi says 12.2. The two rules give:
+
+| PyTorch built for | Does it run? | Why |
+|---|---|---|
+| CUDA 11.8 | yes | older than 12.2 |
+| CUDA 12.1 | yes | older than 12.2 |
+| CUDA 12.4 | usually | newer than 12.2, but the same major version |
+| CUDA 13.0 | no | newer major version |
+
+In the third row, two things can still fail: a call that needs a newer driver feature, or an extension that ships its code as PTX, an intermediate form that the driver must first compile for the GPU. The table also shows why "driver too old" errors are now mostly about the *major* version: CUDA 13 software on a CUDA 12 driver.
 
 There is also a **forward compatibility** package (`cuda-compat`) that lets a newer CUDA run on an older driver, but it works only on datacenter GPUs and needs to be set up by an admin or a container. In practice:
 
 - **The driver is the admin's decision**, and on shared servers it is upgraded rarely, because an upgrade needs a reboot and stops everyone's jobs.
-- **You pick the PyTorch build to match the driver.** The safe choice is the newest CUDA variant that is not above the version nvidia-smi prints. If nvidia-smi says 12.2, that is `cu121`. A later 12.x build such as `cu126` usually works as well; `cu130` does not.
+- **You pick the PyTorch build to match the driver.** The safe choice is the newest CUDA variant that is not above the version nvidia-smi prints. If nvidia-smi says 12.2, that is `cu121`, PyTorch's name for its CUDA 12.1 build. A later 12.x build such as `cu126` usually works as well; `cu130` does not.
 - **A plain `pip install torch` may be too new for your server.** On Linux it has installed a CUDA 13 build since PyTorch 2.11 (March 2026), and that needs driver 580 or newer. If your driver is a CUDA 12 one, install from the `cu126` index (for a Blackwell card, from `cu128`). PyTorch 2.14 is the last release that has it.
 - **New GPUs need new builds, and old GPUs need old ones.** Software must contain code compiled for the GPU's compute capability. An old PyTorch built before H100 existed has no `sm_90` code, and Blackwell GPUs need wheels built with CUDA 12.8 or newer. In the other direction, the CUDA 13 wheels have no code for Volta (V100) and older cards.
 
@@ -137,6 +148,8 @@ python -m pip install torch --index-url https://download.pytorch.org/whl/cu121  
 python -m pip install -r requirements.txt
 deactivate                            # leave the environment
 ```
+
+In the `torch` line, `--index-url` tells pip which server to download from. PyTorch keeps a separate index for each CUDA version, and the end of the URL names it: `cu121` is CUDA 12.1. Choose it with the compatibility rule above.
 
 `python -m pip` instead of plain `pip` guarantees that pip installs into the Python you are running, not into another one that happens to be earlier on the `PATH`. venv uses whatever Python version the system has; it cannot install a different one.
 
@@ -186,7 +199,11 @@ conda env export --from-history > environment.yml   # conda: only the conda pack
 conda env create -f environment.yml
 ```
 
-`pip freeze` pins *everything*, which is exact but brittle across operating systems. The short conda file carries over better, but it leaves out whatever you installed with pip, so keep both files. If the file contains a CUDA build such as `torch==2.5.1+cu121`, add `--extra-index-url https://download.pytorch.org/whl/cu121` to the install command, because PyPI does not have that build. A **lock file** is the better tool: you write the few packages you depend on (`pyproject.toml` or `requirements.in`), and a tool resolves and records the exact version of every dependency, often with hashes. `uv.lock` (from `uv add` / `uv lock`), `pip-compile` from pip-tools and `conda-lock` do this.
+`pip freeze` pins *everything*, which is exact but brittle across operating systems. The short conda file carries over better, but it leaves out whatever you installed with pip, so keep both files.
+
+If the file contains a CUDA build such as `torch==2.5.1+cu121`, add `--extra-index-url https://download.pytorch.org/whl/cu121` to the install command, because PyPI does not have that build.
+
+A **lock file** is the better tool. You write down only the few packages you depend on directly (`pyproject.toml` or `requirements.in`). A tool then works out every other package they need and records the exact version of each, often with a hash of the file so that a later install can check it got the same one. `uv.lock` (from `uv add` / `uv lock`), `pip-compile` from pip-tools and `conda-lock` do this.
 
 Also save the environment with each **run**, not just with the code. At the start of training, write the git commit, `pip freeze` and the GPU/driver info into the run's output directory:
 
@@ -270,13 +287,18 @@ ldd path/to/extension.so | grep "not found"
 
 **`CUDA error: device-side assert triggered`.** A check failed inside a GPU kernel, most often an index out of range: a class label ≥ the number of classes in cross-entropy, or a token ID ≥ the embedding size. Because kernels run asynchronously, the Python traceback points to a later, innocent line. Rerun with `CUDA_LAUNCH_BLOCKING=1 python train.py` (every kernel waits for the previous one, slow but the traceback is now correct), or run the same batch on the CPU, which gives a readable error. After a device-side assert the CUDA context is broken; restart the process.
 
-**Multi-GPU jobs that hang** at the first collective (or after a few steps). NCCL, the library that moves gradients between GPUs, is waiting for a partner that never comes, and PyTorch stops the job only after a timeout (10 minutes by default). Turn on logging first:
+**Multi-GPU jobs that hang** at the first collective (or after a few steps). A collective is an operation that all training processes, called ranks, must call together, such as the all-reduce that adds up their gradients ([[Collective Communication]]). NCCL, the library that carries it out, is waiting for a rank that never comes, and PyTorch stops the job only after a timeout (10 minutes by default). Turn on logging first:
 
 ```bash
 NCCL_DEBUG=INFO torchrun --nproc_per_node=4 train.py 2>&1 | tee nccl.log
 ```
 
-The log shows which transport NCCL chose (NVLink/P2P, shared memory, sockets, InfiniBand; see [[NVLink, PCIe and Interconnects]]) and where it stops. Common causes: one rank skipped a collective that the others called (a code path that depends on the rank, e.g. only rank 0 evaluates and calls an all-reduce); broken peer-to-peer copies on some PCIe workstations (test with `NCCL_P2P_DISABLE=1`); on multi-node jobs, NCCL picking the wrong network interface (`NCCL_SOCKET_IFNAME=eth0`, with the right name from `ip addr`) or a firewall between nodes. `TORCH_DISTRIBUTED_DEBUG=DETAIL` makes PyTorch check that all ranks call the same collectives.
+The log shows which transport NCCL chose (NVLink/P2P, shared memory, sockets, InfiniBand; see [[NVLink, PCIe and Interconnects]]) and where it stops. Common causes:
+
+- One rank skipped a collective that the others called, because a code path depends on the rank. For example, only rank 0 evaluates and calls an all-reduce. `TORCH_DISTRIBUTED_DEBUG=DETAIL` makes PyTorch check that all ranks call the same collectives.
+- Direct copies between GPUs (peer-to-peer) are broken, as on some PCIe workstations. Test with `NCCL_P2P_DISABLE=1`, which turns them off.
+- On a multi-node job, NCCL picked the wrong network interface. Name the right one with `NCCL_SOCKET_IFNAME=eth0`, using the name that `ip addr` shows.
+- On a multi-node job, a firewall blocks the traffic between the nodes.
 
 ## Cheat sheet
 
@@ -354,7 +376,7 @@ The PyTorch wheels bring their own CUDA runtime, cuBLAS, cuDNN and NCCL as `nvid
 
 **Figure 2: all the numbers.** What <code>pip install torch</code> downloads on Linux x86\_64 (Python 3.11 wheels, compressed sizes as PyPI lists them; installed sizes are larger).
 
-(a) For 2.5.1, the version in this note's examples: the torch wheel is 906 MB, and the CUDA runtime and libraries it depends on as separate <code>nvidia-\*</code> packages add 1.88 GB, led by cuDNN (665 MB) and cuBLAS (363 MB); with the Triton compiler the total is 3.00 GB. These are the green layers of Figure 1, and none of them needs a CUDA toolkit on the machine. The default PyPI build of 2.5.1 bundles CUDA 12.4; the <code>+cu121</code> build in the examples below comes from PyTorch's own package index and bundles CUDA 12.1 instead.
+(a) For 2.5.1, the version in this note's examples: the torch wheel is 906 MB, and the CUDA runtime and libraries it depends on as separate <code>nvidia-\*</code> packages add 1.88 GB, led by cuDNN (665 MB) and cuBLAS (363 MB); with the Triton compiler the total is 3.00 GB. These are the green layers of Figure 1, and none of them needs a CUDA toolkit on the machine. The default PyPI build of 2.5.1 bundles CUDA 12.4; the <code>+cu121</code> build in the examples above comes from PyTorch's own package index and bundles CUDA 12.1 instead.
 
 (b) The same lookup for every 2.y.0 release. A fresh environment cost 2.3 GB for 2.0 (CUDA 11.7) and 3.9 to 4.1 GB for the CUDA 12.8 builds of 2.8 to 2.10, then 2.7 GB when 2.11 moved to CUDA 13.0, and 3.0 GB for 2.15. With one environment per project, this is multiplied by the number of projects, which is one reason to keep caches and environments on a large disk and to delete old ones.
 

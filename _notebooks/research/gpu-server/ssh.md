@@ -12,7 +12,7 @@ aliases: [SSH, Port Forwarding, rsync, scp]
 
 ## What SSH actually is
 
-When you type `ssh alice@gpu-server`, two programs talk. On your laptop the **client** `ssh` opens a TCP connection to port 22 on the server. On the server a long-running program, the **daemon** `sshd`, is listening on that port. The two agree on a fresh encryption key (a Diffie-Hellman key exchange: both sides compute the same secret without ever sending it), and from then on every byte between them is encrypted and checked for tampering.
+When you type `ssh alice@gpu-server`, two programs talk. On your laptop the **client** `ssh` opens a TCP connection to port 22 on the server. (A *port* is a number that tells a machine which of its programs a network connection is for.) On the server a long-running program, the **daemon** `sshd`, is listening on that port. The two agree on a fresh encryption key (a Diffie-Hellman key exchange: both sides compute the same secret without ever sending it), and from then on every byte between them is encrypted and checked for tampering.
 
 Two questions must be answered before anything useful happens:
 
@@ -36,7 +36,18 @@ The same encrypted channel can carry more than a terminal: file transfers (scp, 
 
 ### How key authentication works
 
-A key pair is two files. The **private key** stays on your laptop and never leaves it. The **public key** can be shown to anyone. You put the public key on the server, in `~/.ssh/authorized_keys`. When you connect, your client uses the private key to sign an identifier that is unique to this connection (it comes out of the key exchange), and the server checks the signature with the public key. Only someone holding the private key can produce a valid signature, and the private key itself is never sent. That is why keys are safer than passwords (nothing to steal by watching the network, nothing to guess) and also more convenient (no typing).
+The goal is to prove who you are without sending a secret over the network. A key pair makes this possible. It is two files:
+
+- The **private key** stays on your laptop and never leaves it.
+- The **public key** can be shown to anyone. You put it on the server, in `~/.ssh/authorized_keys`.
+
+When you connect, they are used like this:
+
+1. The key exchange gives both sides an identifier that is unique to this connection.
+2. Your client signs the identifier with the private key and sends the signature.
+3. The server checks the signature with the public key. Only someone holding the private key can produce a valid signature.
+
+The private key itself is never sent. That is why keys are safer than passwords (nothing to steal by watching the network, nothing to guess). They are also more convenient (no typing).
 
 ### Making a key and installing it
 
@@ -65,6 +76,8 @@ ssh-add ~/.ssh/id_ed25519     # unlock the key once; asks for the passphrase
 ssh-add -l                    # list keys the agent holds
 ```
 
+In the first line, `ssh-agent -s` starts the agent and prints the settings that other programs need to find it. `eval` applies these settings to the current shell, so that `ssh-add` and `ssh` can reach the agent.
+
 On macOS the system agent can remember the passphrase in the keychain (`ssh-add --apple-use-keychain ~/.ssh/id_ed25519` on recent macOS, plus `UseKeychain yes` in the config below).
 
 There is also **agent forwarding** (`ssh -A`), which lets the server use your laptop's agent, for example to `git pull` from GitHub on the server with your laptop key. It is convenient but risky on a shared machine: anyone with root on that server can use your forwarded agent while you are connected. Prefer `ProxyJump` (below) for hopping between servers, and a separate deploy key on the server for Git if you can.
@@ -85,6 +98,8 @@ Your home directory itself must not be writable by group or others either (`chmo
 ## The config file
 
 Typing `ssh -p 2222 -i ~/.ssh/id_ed25519 alice@10.0.0.5` every time is error-prone. `~/.ssh/config` on your laptop gives each server a short name and remembers the options. Every SSH-based tool (scp, rsync, VS Code, git) reads it.
+
+In the example below, the laptop cannot reach the two GPU machines directly. It has to go through a third machine, the gateway, and the `ProxyJump` lines say so ([explained below](#why-proxyjump)).
 
 ```bash
 # ~/.ssh/config on the laptop
@@ -137,6 +152,8 @@ If the gateway asks for a one-time code (two-factor login), every new terminal, 
     ControlPersist 10m
 ```
 
+`ControlMaster auto` makes the first session the master. Later sessions find it through the socket file named in `ControlPath` and reuse its connection, so they do not log in again. In the file name, `%r` is the user, `%h` the host and `%p` the port.
+
 ## Port forwarding for Jupyter and TensorBoard
 
 Jupyter on the server listens on a network **port** (8888 by default), usually only on the server's own loopback address `localhost`, which is invisible from outside. Opening that port to the network would expose a code-execution service to everyone on it. Instead, SSH can carry the port through the encrypted connection.
@@ -176,7 +193,14 @@ Jupyter on the server listens on a network **port** (8888 by default), usually o
 
 ### Local forwarding with -L
 
-The pattern is `-L local_port:target_host:target_port`. It means: "listen on `local_port` on my laptop; whatever connects there, carry it through SSH, and on the *server side* connect to `target_host:target_port`." The target is resolved on the server, so `localhost` there means the server itself.
+The pattern is `-L local_port:target_host:target_port`. The two port numbers may differ, which makes it easier to see what each part does. Suppose Jupyter listens on port 8888 of `gpu01`, and on your laptop you run `ssh -L 8899:localhost:8888 gpu01`:
+
+1. `ssh` listens on port 8899 of your laptop.
+2. You open `http://localhost:8899` in the browser. Here `localhost` is the laptop, so the browser connects to `ssh`.
+3. `ssh` carries the browser's traffic through the encrypted connection to `gpu01`.
+4. On `gpu01`, `sshd` connects to `localhost:8888`. The target is looked up on the server, so this `localhost` is `gpu01` itself, and the traffic reaches Jupyter.
+
+Most of the time you can use the same number on both sides:
 
 ```bash
 # on gpu01 (inside tmux, so it survives disconnects)
@@ -206,7 +230,9 @@ Common problems:
 
 - `bind [127.0.0.1]:8888: Address already in use` means something on your laptop already uses 8888 (often a local Jupyter or an old tunnel). Pick another local port: `-L 8899:localhost:8888`, then browse to `localhost:8899`.
 - On a shared server, another user's Jupyter may already hold 8888, so yours starts on 8889 (Jupyter prints the port it chose). Forward the port it actually printed. Choosing a personal port number (say 8800 plus a number of your own) avoids the collision.
-- On a cluster the job runs on a compute node, say `gpu07`, that only the login node can reach. If you may SSH to the node of your own job (many clusters allow it), hop through the login node: `ssh -N -J login -L 8888:localhost:8888 alice@gpu07`. If not, the tunnel's target can be another host, `ssh -N -L 8888:gpu07:8888 login`, where "gpu07" is resolved by the login node. This second form fails with "Connection refused" while Jupyter listens only on `localhost`, so start Jupyter with `--ip=0.0.0.0`. Other users of the cluster can then reach the port too, and only the token protects it.
+- On a cluster the job runs on a compute node, say `gpu07`, that only the login node can reach. There are two ways to get there:
+  1. If you may SSH to the node of your own job (many clusters allow it), hop through the login node: `ssh -N -J login -L 8888:localhost:8888 alice@gpu07`.
+  2. If not, let the login node connect to the compute node: `ssh -N -L 8888:gpu07:8888 login`. The target is now another host, and the name `gpu07` is looked up by the login node. This fails with "Connection refused" while Jupyter listens only on `localhost`, so start Jupyter with `--ip=0.0.0.0`, which makes it accept connections from other machines. Other users of the cluster can then reach the port too, and only the token protects it.
 
 There is also **remote forwarding** (`-R`), the mirror image: a port on the server is carried back to your laptop. You rarely need it for ML work.
 

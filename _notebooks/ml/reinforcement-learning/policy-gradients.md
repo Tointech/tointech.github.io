@@ -55,6 +55,8 @@ $$
 
 Each $$\nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ is the direction that makes action $$a_t$$ more likely, and $$R(\tau)$$ says how hard to push.
 
+**Why the log?** By the chain rule, $$\nabla_\theta \log \pi_\theta = \nabla_\theta \pi_\theta / \pi_\theta$$: the change in the probability, divided by the probability itself. The division makes up for how often each action is tried. An action with probability 0.5 is tried five times as often as one with probability 0.1. Without the division it would be pushed five times as often, only because it is already popular. Dividing by 0.5 and by 0.1 cancels exactly this advantage.
+
 <details class="nb-more" markdown="1">
 <summary markdown="span">The derivation, one step at a time</summary>
 
@@ -94,11 +96,17 @@ The unknown dynamics have dropped out. We never need $$P$$, only the ability to 
 
 ## REINFORCE and reward-to-go
 
-Putting the two pieces together gives $$\nabla_\theta J = \mathbb{E}\big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, R(\tau) \big]$$: every action in the episode is credited with the episode's total reward. One refinement: an action at time $$t$$ cannot affect rewards that came before it. Those earlier rewards only add noise, and one can show their terms have expectation zero (by the same argument as the baseline result below). Dropping them replaces $$R(\tau)$$ by the **reward-to-go** $$G_t = \sum_{k \ge t} \gamma^{k-t} r_{k+1}$$:
+The formula above credits every action in an episode with the episode's total reward. That is more than it deserves.
+
+Take an episode of three steps with rewards 5, 0 and 1, without discounting. The total is 6, so all three actions are pushed up with weight 6. But the third action came after the 5 had already been paid, so it cannot have helped to earn it. A fairer weight for each action is the sum of the rewards from its own step on: 6, 1 and 1.
+
+This sum is the **reward-to-go**, $$G_t = \sum_{k \ge t} \gamma^{k-t} r_{k+1}$$. Using it in place of $$R(\tau)$$ gives
 
 $$
 \nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \Big[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, G_t \Big] .
 $$
+
+The gradient is still right on average: one can show that the dropped terms, the rewards from before the action, have expectation zero (by the same argument as the baseline result below). They only added noise.
 
 (The careful discounted version carries an extra $$\gamma^t$$ in front of each term, which practical implementations usually drop.) This is the **policy gradient theorem** in its sample form, and the algorithm that follows it is **REINFORCE** (Williams, 1992):
 
@@ -215,13 +223,28 @@ $$
 
 how much better action $$a$$ is than the policy's average behaviour in $$s$$. Positive advantage: make $$a$$ more likely; negative: less likely. This is the cleanest statement of what a policy gradient does.
 
-We do not know $$V^\pi$$, so we learn it: a second network, the **critic** $$V_\phi(s)$$, is trained by regression on returns or with [[Q-Learning|TD targets]], while the policy, the **actor**, is updated with the critic's advantage estimates. The simplest estimate uses the TD error
+We do not know $$V^\pi$$, so we learn it with a second network. There are now two roles:
+
+- the **critic** $$V_\phi(s)$$ estimates how good a state is. It is trained by regression on returns or with [[Q-Learning|TD targets]];
+- the **actor** is the policy. It is updated with the critic's advantage estimates.
+
+The simplest advantage estimate is the TD error:
 
 $$
 \hat A_t = \delta_t = r_{t+1} + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) ,
 $$
 
-which needs one step instead of a whole episode. It has low variance but is biased when the critic is wrong; the full $$G_t - V_\phi(s_t)$$ is unbiased but noisy. **Generalized advantage estimation** (GAE) interpolates between the two with an exponentially weighted sum of TD errors, $$\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l}$$, controlled by a parameter $$\lambda \in [0, 1]$$: $$\lambda = 0$$ gives $$\delta_t$$, and $$\lambda = 1$$ gives $$G_t - V_\phi(s_t)$$. This bias–variance dial is the same trade-off as Monte Carlo versus TD in [[Q-Learning]].
+For example, if the critic says $$V_\phi(s_t) = 5$$ and $$V_\phi(s_{t+1}) = 6$$, the reward is 1 and $$\gamma = 0.9$$, then $$\delta_t = 1 + 0.9 \cdot 6 - 5 = 1.4$$. The action turned out better than the critic expected, so make it more likely.
+
+This estimate needs one step instead of a whole episode. It has low variance but is biased when the critic is wrong. The full $$G_t - V_\phi(s_t)$$ is unbiased but noisy. This is the same trade-off as TD versus Monte Carlo in [[Q-Learning]].
+
+**Generalized advantage estimation** (GAE) chooses a point between the two. It adds up the TD errors of the following steps too, but counts later ones less and less:
+
+$$
+\hat A_t = \sum_{l \ge 0} (\gamma \lambda)^l\, \delta_{t+l} .
+$$
+
+With $$\gamma = 0.9$$ and $$\lambda = 0.5$$ each step counts 0.45 times as much as the one before. If the next TD errors are 1.4, −0.5 and 0.2 and the episode then ends, the estimate is $$1.4 - 0.45 \cdot 0.5 + 0.45^2 \cdot 0.2 \approx 1.22$$. The parameter $$\lambda \in [0, 1]$$ sets the balance: $$\lambda = 0$$ gives $$\delta_t$$, and $$\lambda = 1$$ gives $$G_t - V_\phi(s_t)$$.
 
 ## Why big steps break the policy
 
@@ -231,13 +254,19 @@ The underlying problem is that distance in parameter space is a poor measure of 
 
 ### PPO's clipped objective
 
-Collect a batch with the old policy $$\pi_{\text{old}}$$ and estimate advantages $$\hat A_t$$. To reuse that batch for several gradient steps, write the objective in terms of the probability ratio
+Collecting episodes is expensive, so we would like to take several gradient steps on the same batch. But after the first step the policy has changed, and the batch still comes from the old policy $$\pi_{\text{old}}$$. The actions that the new policy prefers appear too rarely in it.
+
+The remedy is to weight each action by how much more likely it has become, the probability ratio
 
 $$
 \rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{old}}(a_t \mid s_t)} .
 $$
 
-The surrogate $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$ is importance sampling: it estimates how the new policy would do using actions the old policy chose. At $$\theta = \theta_{\text{old}}$$ its gradient is exactly the policy gradient, since $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$ and $$\rho_t = 1$$ there. Further away, nothing stops the ratio from exploding. **PPO** (Schulman et al., 2017) clips it:
+If the old policy chose an action with probability 0.2 and the new one would choose it with probability 0.26, the action counts 1.3 times. This is importance sampling ([[Monte Carlo]]). With the advantages $$\hat A_t$$ estimated from the batch, the objective becomes the surrogate $$L(\theta) = \mathbb{E}_t[\rho_t(\theta)\, \hat A_t]$$: an estimate of how the new policy would do, from actions the old policy chose.
+
+At the start, where $$\theta = \theta_{\text{old}}$$ and $$\rho_t = 1$$, its gradient is exactly the policy gradient, since $$\nabla_\theta \rho_t = \rho_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$.
+
+The problem comes further away. For an action with a positive advantage, the surrogate keeps rewarding a larger and larger ratio, and nothing stops the policy from making the kind of big step we wanted to avoid. **PPO** (Schulman et al., 2017) therefore clips the ratio, so that going beyond a small range earns nothing:
 
 $$
 L^{\text{CLIP}}(\theta) = \mathbb{E}_t \Big[ \min\big( \rho_t(\theta)\, \hat A_t,\ \operatorname{clip}(\rho_t(\theta),\, 1 - \epsilon,\, 1 + \epsilon)\, \hat A_t \big) \Big] ,
@@ -261,7 +290,15 @@ $$
 
 REINFORCE on a full response is therefore the ordinary [[Language Models|next-token]] gradient on the model's own sample, scaled by the response's (baselined) reward.
 
-In [[RLHF and DPO|RLHF]] the reward comes from a reward model trained on human preferences and arrives only at the end of the response. PPO is the classic optimizer: a value head serves as the critic, and a per-token penalty $$-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big)$$ keeps the policy close to the supervised starting point $$\pi_{\text{ref}}$$, which limits reward hacking. That is the KL leash from the trust-region section, but now anchored to a fixed reference rather than to the previous iterate.
+In [[RLHF and DPO|RLHF]], a method explained in a later chapter, the reward comes from a reward model: a second network trained on human preferences to score whole responses. So the reward arrives only at the end of the response.
+
+PPO is the classic optimizer here. A value head (an extra output of the network) serves as the critic. There is also a penalty for every token,
+
+$$
+-\beta \log \big( \pi_\theta(y_t \mid \cdot) / \pi_{\text{ref}}(y_t \mid \cdot) \big) ,
+$$
+
+which grows when the policy gives a token a much higher probability than the supervised starting point $$\pi_{\text{ref}}$$ does. It is needed because the reward model is imperfect. A policy that moves far away can find responses that score high without being good, which is called reward hacking. The penalty is the KL limit from the trust-region section, but now measured from a fixed reference rather than from the previous iterate.
 
 **GRPO** (group relative policy optimization, introduced with DeepSeekMath) removes the critic. For each prompt it samples a group of $$G$$ responses, scores them, and uses the standardized reward within the group as every token's advantage,
 

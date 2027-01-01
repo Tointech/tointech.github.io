@@ -18,7 +18,12 @@ Start with what happens on the server when you log in (see [[Processes and Resou
 2. Your login shell, say bash, is started as a child of `sshd`. It is the *controlling process* of that terminal.
 3. When you type `python train.py`, bash starts python as **its** child, attached to the same terminal. Python's `print` writes to that terminal.
 
-Now the Wi-Fi drops or you close the laptop. `sshd` notices the connection is gone and closes its end of the pty. The kernel reacts the way it did for dial-up modems in the 1970s: the line "hung up", so it sends the signal **SIGHUP** (hang-up) to the terminal's controlling process, bash. Bash then sends SIGHUP to every job it started. The default action of SIGHUP is to terminate the process. Your training run is killed, no exception is raised, nothing is logged, and no checkpoint is written.
+Now the Wi-Fi drops or you close the laptop:
+
+1. `sshd` notices that the connection is gone and closes its end of the pty.
+2. The kernel sends the signal **SIGHUP** (hang-up) to the terminal's controlling process, bash. The name comes from the dial-up modems of the 1970s, where a lost connection meant that the line "hung up".
+3. Bash sends SIGHUP to every job it started.
+4. The default action of SIGHUP is to terminate the process, so your training run is killed. No exception is raised, nothing is logged, and no checkpoint is written.
 
 Even a process that ignored SIGHUP would be in trouble: its terminal no longer exists, so its next write to stdout fails.
 
@@ -170,6 +175,11 @@ bind '"' split-window -v -c "#{pane_current_path}"   # new panes open in the cur
 bind % split-window -h -c "#{pane_current_path}"
 bind r source-file ~/.tmux.conf \; display "config reloaded"   # Ctrl-b r reloads this file
 ```
+
+How to read the commands in this file:
+
+- `set -g` sets an option for all sessions, `setw -g` for all windows, and `set -s` for the server as a whole.
+- `bind` decides what a key does after the prefix. The two `split-window` lines keep the usual keys and add `-c`, the directory in which the new pane starts. `-v` puts the new pane below the current one, and `-h` puts it to the right.
 
 After editing, reload it inside a running server with `Ctrl-b :` then `source-file ~/.tmux.conf` (or `Ctrl-b r` once the binding exists). Some people move the prefix to Ctrl-a (`set -g prefix C-a`, `unbind C-b`, `bind C-a send-prefix`); it is a matter of taste.
 

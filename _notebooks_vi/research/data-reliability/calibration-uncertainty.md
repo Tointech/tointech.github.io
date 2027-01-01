@@ -121,13 +121,23 @@ Quá tự tin là một xu hướng thường gặp, không phải quy luật. M
 
 ### Phương pháp {#the-method}
 
-Giữ nguyên mạng đã huấn luyện. Chia toàn bộ logit $$z$$ của nó cho một số vô hướng $$T > 0$$ trước khi đưa vào softmax:
+Một mạng quá tự tin có các logit quá lớn, như mục trước đã cho thấy. Cách sửa đơn giản nhất là thu nhỏ tất cả chúng với cùng một hệ số.
+
+Mô hình ở Hình 1 là một ví dụ: các logit của nó lớn gấp đôi mức đúng. Với logit bằng 3, nó nói $$\sigma(3) = 0.953$$. Chia logit cho 2 thì nó nói $$\sigma(1.5) = 0.818$$, và đó là xác suất đúng. Dự đoán vẫn như cũ; chỉ có độ tự tin thay đổi.
+
+**Tổng quát**, giữ nguyên mạng đã huấn luyện và chia toàn bộ logit $$z$$ của nó cho một số $$T > 0$$, gọi là nhiệt độ, trước khi đưa vào softmax:
 
 $$
 \hat p_k(x; T) = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
 $$
 
-Tìm $$T$$ bằng cách cực tiểu hóa NLL trên một tập hiệu chuẩn giữ riêng (thường dùng chính tập validation). Với $$T > 1$$, phân phối dẹt ra và độ tự tin giảm; với $$T < 1$$, phân phối nhọn hơn. Vì chia cho một hằng số dương không làm đổi thứ tự các logit, lớp được dự đoán và accuracy giữ nguyên; với mô hình nhị phân, AUC cũng vậy. Khi có từ ba lớp trở lên, thứ tự *giữa các mẫu* có thể thay đổi: hai bộ logit $$(3, 2.5, -5)$$ và $$(3, 1.5, 1.5)$$ cho xác suất cao nhất là $$0.62$$ và $$0.69$$ khi $$T = 1$$, nhưng là $$0.56$$ và $$0.51$$ khi $$T = 2$$. Temperature scaling là cách sửa chỉ với một tham số, và trong so sánh của Guo và cộng sự, nó tốt ngang hoặc tốt hơn các phương pháp phức tạp hơn trên hầu hết các tập dữ liệu.
+Với $$T > 1$$, phân phối dẹt ra và độ tự tin giảm; với $$T < 1$$, phân phối nhọn hơn. Để chọn $$T$$, hãy thử các giá trị trên một tập hiệu chuẩn giữ riêng (thường dùng chính tập validation) và giữ giá trị cho NLL thấp nhất.
+
+**Điều gì giữ nguyên.** Chia cho một hằng số dương không làm đổi thứ tự các logit, nên lớp được dự đoán và accuracy giữ nguyên. Với mô hình nhị phân, AUC cũng vậy.
+
+**Điều gì có thể thay đổi.** Khi có từ ba lớp trở lên, thứ tự *giữa các mẫu* có thể thay đổi. Hai bộ logit $$(3, 2.5, -5)$$ và $$(3, 1.5, 1.5)$$ cho xác suất cao nhất là $$0.62$$ và $$0.69$$ khi $$T = 1$$, nhưng là $$0.56$$ và $$0.51$$ khi $$T = 2$$, nên mẫu được tự tin hơn giờ là mẫu kia.
+
+Temperature scaling chỉ có một tham số, và trong so sánh của Guo và cộng sự, nó tốt ngang hoặc tốt hơn các phương pháp phức tạp hơn trên hầu hết các tập dữ liệu.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","rabbit"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
@@ -169,8 +179,6 @@ $$
 
 tại nhiệt độ tốt nhất, logit của lớp đúng, tính trung bình, bằng logit mà mô hình *kỳ vọng* theo phân phối của chính nó. Một mô hình quá tự tin dồn kỳ vọng vào logit cao nhất ngay cả khi lớp đúng là lớp khác, nên $$\mathbb{E}_{\hat p}[z]$$ quá lớn và điểm tối ưu dịch về phía $$T$$ lớn hơn.
 
-Đối chiếu với Hình 1: logit bằng 3 cho $$\sigma(3) = 0.953$$; nếu logit lớn gấp đôi mức đúng, xác suất đúng phải là $$\sigma(1.5) = 0.818$$, và đó chính là điều $$T = 2$$ cho ra.
-
 ### Các phương pháp hiệu chuẩn lại khác {#other-recalibration-methods}
 
 - **Platt scaling** (nhị phân) khớp $$\sigma(a z + b)$$, tức một [[Logistic Regression]] trên logit; temperature scaling là trường hợp đặc biệt đa lớp với $$b = 0$$. **Vector scaling** cho mỗi lớp một hệ số co giãn và bias riêng; **matrix scaling** nhân các logit với một ma trận đầy đủ rồi cộng bias. Với $$K$$ lớp, chúng có $$2K$$ và $$K^2 + K$$ tham số, nên dễ overfitting trên các tập hiệu chuẩn nhỏ, nhất là matrix scaling.
@@ -189,7 +197,20 @@ Sự phân biệt này quyết định việc cần làm: ca aleatoric có thể
 
 ### Phân rã entropy {#the-entropy-decomposition}
 
-Giả sử ta có một phân phối trên các tham số $$\theta$$ (một posterior Bayes, hoặc xấp xỉ bằng các thành viên của một ensemble). Phân phối dự đoán là trung bình của các thành viên, $$\bar p(y \mid x) = \mathbb{E}_\theta\, p(y \mid x, \theta)$$. [[Entropy|Entropy]] của nó tách thành hai số hạng. Theo định nghĩa [[Mutual Information|thông tin tương hỗ]] giữa nhãn và tham số,
+Một cách để phân biệt hai loại là huấn luyện vài bản sao của mô hình, gọi là một ensemble, rồi xem chúng có đồng ý với nhau không. Đây là ba bản sao và xác suất chúng đưa ra cho lớp dương trên hai đầu vào:
+
+| | thành viên 1 | thành viên 2 | thành viên 3 | trung bình |
+|---|---|---|---|---|
+| đầu vào A | 0.5 | 0.5 | 0.5 | 0.5 |
+| đầu vào B | 0.99 | 0.01 | 0.5 | 0.5 |
+
+Hai giá trị trung bình bằng nhau, nên một mô hình đơn lẻ báo 0.5 sẽ không phân biệt được A với B. Nhưng hai tình huống khác nhau. Với A, thành viên nào cũng nói "chuyện này như tung đồng xu". Với B, các thành viên mâu thuẫn với nhau. [[Entropy]] cho phép đo điều này bằng con số:
+
+1. **Độ bất định tổng** là entropy của giá trị trung bình. Nó bằng $$\ln 2 = 0.693$$ nats với cả hai đầu vào.
+2. **Phần aleatoric:** lấy entropy của từng thành viên khi đứng riêng, rồi tính trung bình. Với A, kết quả là $$0.693$$. Với B, các thành viên có entropy $$0.056$$, $$0.056$$ và $$0.693$$, trung bình là $$0.268$$.
+3. **Phần epistemic:** phần còn lại, đến từ sự bất đồng. Với A, nó bằng $$0$$. Với B, nó là $$0.693 - 0.268 = 0.425$$, chiếm phần lớn độ bất định tổng.
+
+**Tổng quát**, giả sử ta có một phân phối trên các tham số $$\theta$$ (một posterior Bayes, hoặc xấp xỉ bằng các thành viên của một ensemble). Phân phối dự đoán là trung bình của các thành viên, $$\bar p(y \mid x) = \mathbb{E}_\theta\, p(y \mid x, \theta)$$. Phần còn lại ở bước 3, theo định nghĩa, chính là [[Mutual Information|thông tin tương hỗ]] giữa nhãn và tham số,
 
 $$
 I(y; \theta \mid x) = H\big[\bar p(y \mid x)\big] - \mathbb{E}_\theta\, H\big[p(y \mid x, \theta)\big],
@@ -201,9 +222,7 @@ $$
 \underbrace{H\big[\bar p(y \mid x)\big]}_{\text{total}} = \underbrace{\mathbb{E}_\theta\, H\big[p(y \mid x, \theta)\big]}_{\text{aleatoric}} + \underbrace{I(y; \theta \mid x)}_{\text{epistemic}} .
 $$
 
-Số hạng thứ nhất là mức bất định trung bình của từng thành viên khi đứng riêng: cao khi mọi thành viên đều nói "chuyện này như tung đồng xu". Số hạng thứ hai đo mức độ bất đồng giữa các thành viên: bằng không khi tất cả đều dự đoán cùng một phân phối.
-
-**Hai đầu vào, ba thành viên.** Với đầu vào A, cả ba thành viên ensemble đều dự đoán $$0.5$$ cho lớp dương. Entropy tổng là $$\ln 2 = 0.693$$ nats; entropy của mỗi thành viên cũng là $$0.693$$; thông tin tương hỗ bằng $$0$$. Toàn bộ độ bất định là aleatoric. Với đầu vào B, các thành viên dự đoán $$0.99$$, $$0.01$$ và $$0.5$$. Trung bình vẫn là $$0.5$$, nên entropy tổng vẫn là $$0.693$$, và một mô hình đơn lẻ chỉ báo xác suất trung bình sẽ không phân biệt được A với B. Nhưng entropy của các thành viên là $$0.056$$, $$0.056$$ và $$0.693$$, trung bình $$0.268$$, nên số hạng epistemic là $$0.693 - 0.268 = 0.425$$: phần lớn độ bất định đến từ sự bất đồng.
+Số hạng epistemic bằng không khi mọi thành viên đều dự đoán cùng một phân phối.
 
 ### Ensemble và MC dropout {#ensembles-and-mc-dropout}
 
@@ -223,7 +242,7 @@ Hình 3 cho thấy sự bất đồng giữa các thành viên trông ra sao tro
 
 ## Conformal prediction {#conformal-prediction}
 
-Hiệu chuẩn là một tính chất trung bình, còn điểm độ bất định thì không có bảo đảm gì. **Conformal prediction** biến điểm số của bất kỳ mô hình nào thành một *tập* nhãn chứa nhãn đúng với xác suất do bạn chọn, chỉ với giả định rằng các mẫu hiệu chuẩn và mẫu test là khả hoán (exchangeable).
+Hiệu chuẩn là một tính chất trung bình, còn điểm độ bất định thì không có bảo đảm gì. **Conformal prediction** biến điểm số của bất kỳ mô hình nào thành một *tập* nhãn chứa nhãn đúng với xác suất do bạn chọn. Nó chỉ giả định rằng các mẫu hiệu chuẩn và mẫu test là khả hoán (exchangeable): xáo trộn thứ tự của chúng không làm thay đổi gì, như khi tất cả được rút độc lập từ cùng một nguồn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Ba bức ảnh có nhãn fox squirrel (sóc cáo), dưới mỗi ảnh in tập dự đoán. Trái, một góc chụp nghiêng rõ nét: tập chỉ gồm fox squirrel, 0.99. Giữa, một con sóc trên cây cạnh một cái xô: fox squirrel 0.82, gray fox, bucket và rain barrel. Phải, một con vật trên nền sỏi, mặt bị mép trái của ảnh cắt mất: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver và polecat." width="640" loading="lazy">
@@ -233,7 +252,16 @@ Hiệu chuẩn là một tính chất trung bình, còn điểm độ bất đ�
 
 ### Split conformal, từng bước một {#split-conformal-step-by-step}
 
-Cố định một mức bỏ sót (miscoverage) $$\alpha$$, chẳng hạn $$0.1$$ cho độ phủ 90%.
+Ý tưởng là đo, trên các mẫu đã biết nhãn, xem mô hình thường sai đến mức nào, rồi giữ lại mọi nhãn không sai đến mức bất thường.
+
+**Một ví dụ nhỏ.** Ta muốn các tập chứa nhãn đúng trong 80% trường hợp, và ta có 9 ảnh có nhãn mà mô hình chưa từng được huấn luyện trên đó.
+
+1. Chấm mỗi ảnh bằng một trừ đi xác suất mà mô hình gán cho nhãn đúng. Điểm cao nghĩa là mô hình sai nặng. Xếp theo thứ tự (số bịa ra để minh họa): 0.02, 0.05, 0.10, 0.15, 0.25, 0.40, 0.55, 0.70, 0.90.
+2. Lấy điểm nhỏ thứ 8, tức 0.70, làm giới hạn. Quy tắc tổng quát bên dưới cho biết vì sao là thứ 8.
+3. Một ảnh mới được gán mèo 0.55, cáo 0.35 và chó 0.10. Nếu là nhãn đúng, chúng sẽ có điểm 0.45, 0.65 và 0.90.
+4. Giữ các nhãn có điểm không quá 0.70. Tập thu được là {mèo, cáo}.
+
+**Tổng quát**, cố định một mức bỏ sót (miscoverage) $$\alpha$$, tức tỉ lệ các tập được phép thiếu nhãn đúng, chẳng hạn $$0.1$$ cho độ phủ 90%.
 
 1. Lấy một tập hiệu chuẩn giữ riêng gồm $$n$$ mẫu có nhãn mà mô hình chưa từng được huấn luyện trên đó.
 2. Tính **điểm bất phù hợp (nonconformity score)** cho mỗi mẫu, lớn khi mô hình bất đồng với nhãn đúng; đơn giản nhất là $$s_i = 1 - \hat p_{y_i}(x_i)$$.
@@ -244,11 +272,13 @@ $$
 C(x) = \big\{ y : 1 - \hat p_y(x) \le \hat q \big\} .
 $$
 
-Với $$n = 1000$$ và $$\alpha = 0.1$$, $$k = \lceil 1001 \cdot 0.9 \rceil = 901$$: $$\hat q$$ là điểm hiệu chuẩn nhỏ thứ 901.
+Trong ví dụ nhỏ, $$n = 9$$ và $$\alpha = 0.2$$, nên $$k = \lceil 10 \cdot 0.8 \rceil = 8$$. Với $$n = 1000$$ và $$\alpha = 0.1$$, $$k = \lceil 1001 \cdot 0.9 \rceil = 901$$: $$\hat q$$ là điểm hiệu chuẩn nhỏ thứ 901.
 
 ### Vì sao độ phủ được bảo đảm {#why-the-coverage-holds}
 
-Gọi $$s_{n+1}$$ là điểm của mẫu test tại nhãn đúng của nó. Nhãn đúng nằm trong $$C(x_{n+1})$$ khi và chỉ khi $$s_{n+1} \le \hat q$$. Nếu $$n + 1$$ mẫu là khả hoán (chẳng hạn i.i.d.), thì điểm số của chúng cũng vậy, vì mô hình đã cố định và được huấn luyện trên dữ liệu khác. Giả sử không có điểm trùng nhau. Khi đó:
+Quay lại chín điểm ở trên, và thêm vào điểm của ảnh mới tại nhãn đúng của nó. Ta có mười điểm. Ảnh mới không có gì đặc biệt, nên điểm của nó có khả năng rơi vào bất kỳ vị trí nào trong mười vị trí như nhau. Nhãn đúng nằm trong tập khi điểm mới không lớn hơn điểm thứ 8 trong chín điểm cũ, tức là khi nó chiếm một trong 8 vị trí đầu. Xác suất đó là $$8/10 = 80\%$$.
+
+**Tổng quát**, gọi $$s_{n+1}$$ là điểm của mẫu test tại nhãn đúng của nó. Nhãn đúng nằm trong $$C(x_{n+1})$$ khi và chỉ khi $$s_{n+1} \le \hat q$$. Nếu $$n + 1$$ mẫu là khả hoán (chẳng hạn i.i.d.), thì điểm số của chúng cũng vậy, vì mô hình đã cố định và được huấn luyện trên dữ liệu khác. Giả sử không có điểm trùng nhau. Khi đó:
 
 - thứ hạng của $$s_{n+1}$$ trong toàn bộ $$n + 1$$ điểm có phân phối đều trên $$\{1, \dots, n + 1\}$$;
 - $$s_{n+1} \le \hat q$$, điểm hiệu chuẩn nhỏ thứ $$k$$, khi và chỉ khi $$s_{n+1}$$ xếp hạng không quá $$k$$ trong toàn bộ $$n + 1$$ điểm;

@@ -135,13 +135,17 @@ $$
 
 với một hệ số nhỏ ($$\alpha = 10^{-2}$$ trong Switch Transformer).
 
-**Vì sao nó hiệu quả.** Giả sử router nhất quán với chính nó, $$f_i = P_i$$. Khi đó $$\sum_i f_i P_i = \sum_i P_i^2$$, và với $$\sum_i P_i = 1$$ thì tổng bình phương đạt nhỏ nhất tại vector đều. Theo bất đẳng thức Cauchy–Schwarz,
+**Ba trường hợp bằng số.** Lấy $$E = 4$$ expert và xét $$E \sum_i f_i P_i$$, tức loss khi chưa nhân $$\alpha$$.
+
+- Cân bằng hoàn hảo: mọi $$f_i$$ và mọi $$P_i$$ đều là 0.25, cho $$4 \times 4 \times 0.25 \times 0.25 = 1$$.
+- Dồn hết về một chỗ: một expert có $$f_i = P_i = 1$$ còn các expert khác là 0, cho $$4 \times 1 = 4$$.
+- Ở giữa: tải $$f = (0.50, 0.25, 0.15, 0.10)$$ và xác suất trung bình $$P = (0.40, 0.30, 0.20, 0.10)$$ cho
 
 $$
-1 = \Big( \sum_{i=1}^{E} P_i \cdot 1 \Big)^2 \le E \sum_{i=1}^{E} P_i^2 ,
+E \sum_i f_i P_i = 4 \times (0.200 + 0.075 + 0.030 + 0.010) = 4 \times 0.315 = 1.26,
 $$
 
-nên $$E \sum_i P_i^2 \ge 1$$, dấu bằng xảy ra đúng khi mọi $$P_i = 1/E$$. Hệ số $$E$$ làm cho giá trị khi cân bằng luôn bằng 1 bất kể số expert, nên không cần chỉnh lại $$\alpha$$ khi $$E$$ thay đổi.
+cao hơn 26% so với giá trị khi cân bằng.
 
 **Gradient đi về đâu.** Chỉ $$P_i$$ mang gradient, và
 
@@ -149,15 +153,15 @@ $$
 \frac{\partial L_{\text{aux}}}{\partial P_i} = \alpha \, E \, f_i .
 $$
 
-Lực đẩy làm giảm xác suất của expert $$i$$ tỉ lệ với số token mà expert đó đang nhận. Các expert quá tải bị đẩy xuống mạnh nhất, các expert rảnh hầu như không bị đẩy, và lực đẩy này tác động qua softmax lên đầu ra router của mọi token.
+Lực đẩy làm giảm xác suất của expert $$i$$ tỉ lệ với số token mà expert đó đang nhận. Trong trường hợp cuối ở trên, expert 1 bị đẩy xuống mạnh gấp năm lần expert 4 (0.50 so với 0.10). Lực đẩy này tác động qua softmax lên đầu ra router của mọi token.
 
-**Một ví dụ bằng số.** Với $$E = 4$$, tải $$f = (0.50, 0.25, 0.15, 0.10)$$ và xác suất trung bình $$P = (0.40, 0.30, 0.20, 0.10)$$,
+**Vì sao cân bằng cho giá trị nhỏ nhất.** Giả sử router nhất quán với chính nó, $$f_i = P_i$$. Khi đó $$\sum_i f_i P_i = \sum_i P_i^2$$. Các $$P_i$$ có tổng bằng 1, và theo bất đẳng thức Cauchy–Schwarz
 
 $$
-E \sum_i f_i P_i = 4 \times (0.200 + 0.075 + 0.030 + 0.010) = 4 \times 0.315 = 1.26,
+1 = \Big( \sum_{i=1}^{E} P_i \cdot 1 \Big)^2 \le E \sum_{i=1}^{E} P_i^2 ,
 $$
 
-cao hơn 26% so với giá trị cân bằng là 1, và gradient lớn nhất rơi vào expert 1.
+nên $$E \sum_i P_i^2 \ge 1$$, dấu bằng xảy ra đúng khi mọi $$P_i = 1/E$$. Hệ số $$E$$ làm cho giá trị khi cân bằng luôn bằng 1 bất kể số expert, nên không cần chỉnh lại $$\alpha$$ khi $$E$$ thay đổi.
 
 ### Các cách cân bằng khác {#other-balancing-schemes}
 - **Router z-loss** (ST-MoE): một khoản phạt trên bình phương log-sum-exp của các logit router, giúp giữ logit nhỏ. Logit lớn làm softmax của router kém ổn định khi tính ở độ chính xác thấp ([[Numerical Stability]]); cũng vì lý do này, Switch Transformer tính router ở fp32 ngay cả khi phần còn lại chạy ở bf16 ([[Mixed-Precision Training]]).
@@ -179,7 +183,14 @@ trong đó **capacity factor** (hệ số dung lượng) CF lớn hơn 1 một c
 <span class="nb-credit">Nguồn: Fedus, Zoph and Shazeer (2021), <a href="https://arxiv.org/abs/2101.03961">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>, Fig. 3.</span></figcaption>
 </figure>
 
-**CF phải lớn đến đâu?** Lấy $$T = 4096$$ token, $$E = 64$$, $$k = 2$$. Tải trung bình là $$8192 / 64 = 128$$ lượt, và CF = 1.25 cho $$C = 160$$. Ngay cả khi định tuyến ngẫu nhiên đều *hoàn hảo*, tải vẫn dao động: tải của mỗi expert xấp xỉ phân phối nhị thức với độ lệch chuẩn $$\sqrt{8192 \cdot \tfrac{1}{64} \cdot \tfrac{63}{64}} \approx 11.2$$, và expert bận nhất trong 64 expert nằm quanh mức trung bình cộng thêm khoảng $$\sqrt{2 \ln 64} \approx 2.9$$ độ lệch chuẩn. Mô phỏng trường hợp này cho thấy expert bận nhất trung bình nhận khoảng 155 lượt (phân vị thứ 5–95 là 148–164), nên ngay cả định tuyến lý tưởng cũng cần CF ≈ 1.2 thì mới tránh được phần lớn các lần loại token; router thật còn kém đều hơn thế. CF lớn hơn thì lãng phí phép tính và bộ nhớ cho phần đệm; CF nhỏ hơn thì token bị loại. Khi huấn luyện, người ta thường dùng CF từ 1 đến 2, còn khi đánh giá thì dùng giá trị lớn hơn.
+**CF phải lớn đến đâu?** Lấy $$T = 4096$$ token, $$E = 64$$, $$k = 2$$.
+
+1. Tải trung bình là $$8192 / 64 = 128$$ lượt cho mỗi expert. Với CF = 1, buffer chứa đúng 128.
+2. Tải không bao giờ đều tuyệt đối. Ngay cả khi định tuyến ngẫu nhiên đều *hoàn hảo*, tải của mỗi expert xấp xỉ phân phối nhị thức với độ lệch chuẩn $$\sqrt{8192 \cdot \tfrac{1}{64} \cdot \tfrac{63}{64}} \approx 11.2$$.
+3. Điều quan trọng là expert bận nhất trong 64 expert. Nó nằm quanh mức trung bình cộng thêm khoảng $$\sqrt{2 \ln 64} \approx 2.9$$ độ lệch chuẩn. Mô phỏng trường hợp này cho trung bình khoảng 155 lượt (phân vị thứ 5–95 là 148–164).
+4. Vậy ngay cả định tuyến lý tưởng cũng cần CF ≈ 1.2 thì mới tránh được phần lớn các lần loại token. CF = 1.25 cho $$C = 160$$.
+
+Router thật còn kém đều hơn thế. CF lớn hơn thì lãng phí phép tính và bộ nhớ cho phần đệm; CF nhỏ hơn thì token bị loại. Khi huấn luyện, người ta thường dùng CF từ 1 đến 2, còn khi đánh giá thì dùng giá trị lớn hơn.
 
 Các cài đặt "dropless" (không loại token) tránh được sự đánh đổi này bằng cách cho mỗi expert một số lượng token thay đổi được, dùng phép nhân ma trận theo nhóm (grouped GEMM) hoặc thưa theo khối (block-sparse) thay cho buffer cố định (MegaBlocks là một thiết kế như vậy). Huấn luyện dropless kết hợp với cân bằng tải tốt giờ đã phổ biến.
 
@@ -236,13 +247,23 @@ Vector $$d$$ chiều của mỗi token đi đến $$k$$ expert rồi quay về. 
 Các lớp attention vốn dense được song song hóa như thường lệ bằng song song dữ liệu, song song tensor và song song pipeline ([[Data Parallelism]], [[Tensor and Pipeline Parallelism]]); song song expert là chiều thứ tư, chỉ áp dụng cho các lớp MoE.
 
 ## Triển khai mô hình MoE {#serving-an-moe-model}
-Khi suy luận (inference), tính thưa tiết kiệm FLOP nhưng không tiết kiệm bộ nhớ: mọi expert đều phải nằm sẵn trong bộ nhớ, vì token tiếp theo có thể cần bất kỳ expert nào. Trong lúc giải mã (decoding), công việc thường bị giới hạn bởi bộ nhớ ([[Inference Serving]]): thời gian mỗi bước là thời gian đọc những trọng số được dùng tới. Một token đơn lẻ chỉ đọc $$k$$ expert của nó, và đó là lợi thế của MoE. Tuy nhiên, một batch gồm $$B$$ token sẽ chạm tới hợp của tất cả các expert mà chúng chọn. Nếu mỗi token chọn $$k$$ trong $$E$$ expert một cách gần như ngẫu nhiên, thì số expert khác nhau được chạm tới có kỳ vọng là
+Khi suy luận (inference), tính thưa tiết kiệm FLOP nhưng không tiết kiệm bộ nhớ: mọi expert đều phải nằm sẵn trong bộ nhớ, vì token tiếp theo có thể cần bất kỳ expert nào. Trong lúc giải mã (decoding), công việc thường bị giới hạn bởi bộ nhớ ([[Inference Serving]]): thời gian mỗi bước là thời gian đọc những trọng số được dùng tới. Một token đơn lẻ chỉ đọc $$k$$ expert của nó, và đó là lợi thế của MoE.
+
+Batch làm lợi thế này yếu đi, vì các token khác nhau chọn các expert khác nhau, và mọi expert được chọn đều phải được đọc. Có bao nhiêu expert như vậy? Giả sử mỗi token trong $$B$$ token chọn $$k$$ trong $$E$$ expert một cách gần như ngẫu nhiên. Với Mixtral ($$E = 8$$, $$k = 2$$):
+
+1. Một token không chọn một expert cho trước với xác suất $$1 - 2/8 = 0.75$$.
+2. Cả 4 token của một batch nhỏ đều không chọn nó với xác suất $$0.75^4 \approx 0.32$$, nên nó bị đọc với xác suất 0.68.
+3. Tính trên 8 expert, đó là $$8 \times 0.68 \approx 5.5$$ expert bị đọc.
+
+Tổng quát, số expert khác nhau được chạm tới có kỳ vọng là
 
 $$
 E \left( 1 - \Big( 1 - \frac{k}{E} \Big)^{B} \right) .
 $$
 
-Với Mixtral ($$E = 8$$, $$k = 2$$), con số này là 2 expert khi $$B = 1$$, 5.5 khi $$B = 4$$ và 7.9 khi $$B = 16$$: chỉ cần batch lớn hơn một chút là gần như mọi expert đều bị đọc ở mỗi bước, và bước giải mã tốn lưu lượng bộ nhớ gần bằng một mô hình dense có kích thước bằng tổng số tham số. Vì vậy MoE được phục vụ hiệu quả nhất khi batch lớn và có song song expert, lúc đó expert nào cũng có đủ token để bị giới hạn bởi tính toán (compute-bound); đây cũng là cách các mô hình MoE lớn được triển khai.
+Với Mixtral, con số này là 2 expert khi $$B = 1$$, 5.5 khi $$B = 4$$ và 7.9 khi $$B = 16$$. Chỉ cần batch lớn hơn một chút là gần như mọi expert đều bị đọc ở mỗi bước, và bước giải mã tốn lưu lượng bộ nhớ gần bằng một mô hình dense có kích thước bằng tổng số tham số.
+
+Vì vậy MoE được phục vụ hiệu quả nhất khi batch lớn và có song song expert, lúc đó expert nào cũng có đủ token để bị giới hạn bởi tính toán (compute-bound); đây cũng là cách các mô hình MoE lớn được triển khai.
 
 ## Tự kiểm tra {#check-yourself}
 

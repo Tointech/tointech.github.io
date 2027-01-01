@@ -45,7 +45,16 @@ Làm sao tính được $$e^{0.1}$$ nếu chỉ dùng phép nhân và phép cộ
 
 Mỗi hệ số quyết định đúng một đạo hàm tại $$h = 0$$, nên có thể chọn từng hệ số một mà không làm hỏng các hệ số khác. Vì thế khi thêm một số hạng trong hình động, sự trùng khớp tại 0 không bao giờ mất đi.
 
-Lấy đạo hàm $$h^k$$ đúng $$k$$ lần, bạn được hằng số $$k!$$; lấy đạo hàm ít lần hơn thì vẫn còn lại một lũy thừa của $$h$$, bằng $$0$$ tại $$h = 0$$; lấy đạo hàm nhiều lần hơn thì được $$0$$. Vì vậy
+Hãy làm điều này với $$e^h$$, trong đó giá trị và mọi đạo hàm tại 0 phải bằng 1:
+
+1. **Giá trị.** Tại $$h = 0$$, $$p$$ chỉ còn lại $$c_0$$, nên $$c_0 = 1$$.
+2. **Độ dốc.** $$p'(h) = c_1 + 2c_2 h + 3c_3 h^2 + \dots$$, bằng $$c_1$$ tại $$h = 0$$. Vậy $$c_1 = 1$$.
+3. **Đạo hàm bậc hai.** $$p''(h) = 2c_2 + 6c_3 h + \dots$$, bằng $$2c_2$$ tại $$h = 0$$. Vậy $$c_2 = \tfrac12$$.
+4. **Đạo hàm bậc ba.** $$p^{(3)}(h) = 6c_3 + \dots$$, bằng $$6c_3$$ tại $$h = 0$$. Vậy $$c_3 = \tfrac16$$.
+
+Với bốn số hạng này, $$e^{0.1} \approx 1 + 0.1 + 0.005 + 0.000167 = 1.105167$$. Giá trị đúng là $$1.105171$$.
+
+Quy luật này đúng với mọi $$k$$. Lấy đạo hàm $$h^k$$ đúng $$k$$ lần sẽ kéo xuống các thừa số $$k, k-1, \dots, 1$$ và để lại hằng số $$k!$$. Đến lúc đó, mọi lũy thừa thấp hơn đã thành 0, còn mọi lũy thừa cao hơn vẫn chứa $$h$$ nên bằng 0 tại $$h = 0$$. Phần còn lại là
 
 $$
 p^{(k)}(0) = k!\, c_k .
@@ -79,13 +88,15 @@ $$
 
 ## Cần bao nhiêu số hạng? {#how-many-terms-do-you-need}
 
-Một quy tắc dễ nhớ: **sai số lớn cỡ bằng số hạng đầu tiên mà bạn bỏ đi.** Hai ví dụ sau làm điều này cụ thể hơn.
+Một quy tắc dễ nhớ: **sai số lớn cỡ bằng số hạng đầu tiên mà bạn bỏ đi.** Hai ví dụ bên dưới cho thấy điều này bằng con số.
 
-Sai số sau số hạng bậc $$n$$ có một dạng gọn gàng: với một điểm $$\xi$$ nào đó nằm giữa $$a$$ và $$a + h$$,
+Phát biểu chính xác trông gần như vậy. Sau số hạng bậc $$n$$, sai số bằng số hạng kế tiếp với một thay đổi: đạo hàm của nó được lấy tại một điểm $$\xi$$ nào đó nằm giữa $$a$$ và $$a + h$$, thay vì tại chính $$a$$:
 
 $$
 f(a + h) - \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\, h^k = \frac{f^{(n+1)}(\xi)}{(n+1)!}\, h^{n+1} .
 $$
+
+Bạn không biết $$\xi$$, nhưng khi $$h$$ nhỏ thì nó ở gần $$a$$. Khi đó sai số gần bằng số hạng kế tiếp của chuỗi, đúng như quy tắc dễ nhớ ở trên.
 
 ### e mũ 0.1 {#e-to-the-01}
 
@@ -182,15 +193,29 @@ $$
 L(\theta - \eta g) \approx L(\theta) - \eta\, \lVert g \rVert^2 + \frac{\eta^2}{2}\, g^\top H g .
 $$
 
-Đây là một parabol theo $$\eta$$. Phần tuyến tính kéo loss xuống, phần bậc hai (nếu $$g^\top H g > 0$$) đẩy nó lên trở lại. Từ đây đọc ra được mấy điều:
+**Một ví dụ.** Lấy $$L(w) = (w - 3)^2$$ tại $$w = 1$$. Loss bằng 4, gradient là $$g = -4$$ và đạo hàm bậc hai bằng 2, nên công thức cho $$4 - 16\eta + 16\eta^2$$:
 
-- Bước tốt nhất theo hướng $$-g$$ là điểm cực tiểu của parabol: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$.
+| $$\eta$$ | Loss sau một bước |
+| --- | --- |
+| 0.1 | 2.56 |
+| 0.5 | 0 |
+| 0.9 | 2.56 |
+| 1 | 4 |
+| 1.25 | 9 |
+
+Loss giảm cho tới $$\eta = 0.5$$ rồi tăng lên. Tại $$\eta = 1$$, nó quay về mức ban đầu, và vượt quá đó thì bước đi làm mọi thứ tệ hơn.
+
+Công thức tổng quát cũng diễn biến như vậy. Nó là một parabol theo $$\eta$$: phần tuyến tính kéo loss xuống, còn phần bậc hai (nếu $$g^\top H g > 0$$) đẩy nó lên trở lại. Từ đó suy ra ba điều:
+
+- Bước tốt nhất theo hướng $$-g$$ là điểm cực tiểu của parabol: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$. Trong ví dụ trên, $$16/32 = 0.5$$.
 - Loss sẽ *tăng* khi $$\eta > 2\lVert g \rVert^2 / (g^\top H g)$$, tức gấp đôi bước tốt nhất.
-- Vì $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$ ([[Eigenvalues|trị riêng]] lớn nhất của $$H$$ chặn trên độ cong theo mọi hướng), mọi $$\eta < 2/\lambda_{\max}$$ đều an toàn theo mọi hướng.
+- Mọi $$\eta < 2/\lambda_{\max}$$ đều an toàn, dù $$g$$ theo hướng nào. Ở đây $$\lambda_{\max}$$ là [[Eigenvalues|trị riêng]] lớn nhất của $$H$$, tức độ cong mạnh nhất trong mọi hướng, nên $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$. Vì vậy giới hạn ở ý trên không bao giờ nhỏ hơn $$2/\lambda_{\max}$$.
 
 Hình 1c cho thấy parabol này trên một loss logistic regression thật: nó bám sát loss thật từ $$\eta = 0$$ đến quá $$2\eta^\ast$$.
 
-Với một loss bậc hai, khai triển là chính xác, và ý cuối ở trên chính là quy tắc quen thuộc $$\eta < 2/\lambda_{\max}$$. Với $$L(w) = (w - 3)^2$$, độ cong bằng $$2$$, nên mọi $$\eta$$ nhỏ hơn $$1$$ đều hội tụ và $$\eta = 0.5$$ đáp đúng vào cực tiểu chỉ sau một bước, như [[Gradient Descent]] đã chỉ ra. Với một loss không phải bậc hai, lập luận tương tự vẫn đúng miễn là độ cong bị chặn — đó là descent lemma (bổ đề hạ dốc) trong bài đó. Khi đó, tỉ số $$\lambda_{\max} / \lambda_{\min}$$, tức số điều kiện, quyết định các hướng phẳng hội tụ chậm đến mức nào; [[Momentum and Adam]] là những nỗ lực để khắc phục điều đó.
+Với một loss bậc hai, khai triển là chính xác, và ý cuối ở trên chính là quy tắc quen thuộc $$\eta < 2/\lambda_{\max}$$. Trong ví dụ trên, độ cong bằng $$2$$, nên mọi $$\eta$$ nhỏ hơn $$1$$ đều hội tụ và $$\eta = 0.5$$ đáp đúng vào cực tiểu chỉ sau một bước, như [[Gradient Descent]] đã chỉ ra. Với một loss không phải bậc hai, lập luận tương tự vẫn đúng miễn là độ cong bị chặn; đó là descent lemma (bổ đề hạ dốc) trong bài đó.
+
+Độ cong lớn nhất giới hạn độ dài bước, nhưng các hướng có độ cong nhỏ lại cần bước dài hơn. Khi đó, tỉ số $$\lambda_{\max} / \lambda_{\min}$$, tức số điều kiện, quyết định các hướng phẳng này hội tụ chậm đến mức nào; [[Momentum and Adam]] là những nỗ lực để khắc phục điều đó.
 
 ## Phương pháp Newton {#newtons-method}
 
@@ -234,10 +259,10 @@ Thứ được dùng trong thực tế là các phương án thay thế rẻ hơ
 
 ## Những nơi khác khai triển này xuất hiện {#other-places-the-expansion-appears}
 
-Cùng một thủ thuật "giữ lại hai số hạng" xuất hiện khắp nơi trong học máy.
+Chỉ giữ lại hai hoặc ba số hạng đầu còn hữu ích ở nhiều phần khác của học máy. Các ví dụ này dùng những ý tưởng ở các bài sau, nên bạn có thể bỏ qua khi đọc lần đầu.
 
 - **Lan truyền độ bất định (delta method).** Nếu $$X$$ có trung bình $$\mu$$ và độ phân tán nhỏ, thì $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$, nên $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). Với $$X$$ có trung bình 10 và độ lệch chuẩn 1, $$\ln X$$ có độ lệch chuẩn khoảng $$1/10 = 0.1$$.
-- **KL divergence xét cục bộ là hàm bậc hai.** Khai triển $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ đến bậc hai theo $$\delta$$ cho $$\tfrac12\, \delta^\top F \delta$$, trong đó $$F$$ là ma trận thông tin Fisher (Fisher information) (các số hạng bậc 0 và bậc 1 biến mất vì KL bằng 0 và đạt cực tiểu tại $$\delta = 0$$). Với một đồng xu có $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, nên dịch sang $$p = 0.6$$ tốn khoảng $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nat; giá trị chính xác là $$0.0204$$. Đây là nền tảng của các phương pháp natural gradient và của trust region trong [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
+- **KL divergence xét cục bộ là hàm bậc hai.** KL đo một phân phối cách một phân phối khác bao xa. Khai triển $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ đến bậc hai theo $$\delta$$ cho $$\tfrac12\, \delta^\top F \delta$$, trong đó $$F$$ là ma trận thông tin Fisher (Fisher information) (các số hạng bậc 0 và bậc 1 biến mất vì KL bằng 0 và đạt cực tiểu tại $$\delta = 0$$). Với một đồng xu có $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, nên dịch sang $$p = 0.6$$ tốn khoảng $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nat; giá trị chính xác là $$0.0204$$. Đây là nền tảng của các phương pháp natural gradient và của trust region trong [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
 - **Tuyến tính hóa một mạng.** Một mạng $$f(x; \theta)$$ khai triển đến bậc nhất theo trọng số quanh $$\theta_0$$ là tuyến tính theo $$\theta - \theta_0$$. Với các mạng rất rộng, trọng số hầu như không dịch chuyển trong quá trình huấn luyện, nên mô hình tuyến tính này mô tả tốt quá trình huấn luyện (góc nhìn neural tangent kernel); các mạng thực tế thường dịch chuyển đủ xa để nó không còn đúng.
 - **Khi nào khai triển không còn đúng.** Mạng ReLU chỉ trơn từng khúc, nên khai triển chỉ đúng bên trong một vùng tuyến tính, và loss của một mạng sâu có thể đổi độ cong ngay trong một bước. Warmup learning rate và gradient clipping được dùng một phần vì mô hình bậc hai chỉ đáng tin ở gần điểm hiện tại.
 

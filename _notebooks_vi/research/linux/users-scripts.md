@@ -127,11 +127,24 @@ umask          # thường là 0022 hoặc 0002
 umask 002      # đặt cho shell hiện tại (ghi vào ~/.bashrc để giữ lâu dài)
 ```
 
-Với umask 022, file mới có quyền 644 và thư mục có quyền 755: nhóm của bạn đọc được nhưng không ghi được. Với 002, file là 664 và thư mục là 775: nhóm của bạn ghi được nữa.
+Ba chữ số cuối của umask cho biết cần bỏ những bit nào của chủ file, của nhóm và của người khác. (Số 0 đứng đầu dành cho các bit đặc biệt ở phần tiếp theo.)
+
+Với umask 022, một file mới bắt đầu từ 666. Chữ số của chủ file là 0, nên chủ file giữ nguyên 6 (đọc và ghi). Chữ số của nhóm là 2, nó bỏ quyền ghi và để lại 4 (đọc). Với người khác cũng vậy, nên file có quyền 644. Tương tự, một thư mục đi từ 777 xuống 755. Nhóm của bạn đọc được nhưng không ghi được.
+
+Với umask 002, chỉ người khác mất quyền ghi. File là 664 và thư mục là 775, nên nhóm của bạn cũng ghi được.
 
 ### Một thư mục dự án dùng chung cho cả lab {#a-shared-project-directory-for-the-lab}
 
 Giả sử cả lab dùng chung một tập dữ liệu đã tiền xử lý và một thư mục kết quả. Mục tiêu: mọi người trong `mil-lab` đều đọc và thêm file được, người ngoài không nhìn thấy, và file mới vẫn được chia sẻ mà không ai phải chạy lại `chmod`.
+
+Có hai mặc định cản trở việc này:
+
+1. Một file mới thuộc về nhóm chính của người tạo ra nó. File Bob tạo thuộc nhóm `bob`, nên không ai khác trong lab sửa được.
+2. Với umask 022, nhóm hoàn toàn không được ghi vào file mới.
+
+**Bit setgid** giải quyết vấn đề thứ nhất. Trên một thư mục, nó khiến file và thư mục con mới tạo thừa hưởng nhóm của thư mục đó, thay vì nhóm chính của người tạo. `ls -l` hiện nó thành `s` trong bộ ba của nhóm, như `drwxrwsr-x` (octal 2775). Umask 002 giải quyết vấn đề thứ hai.
+
+Một người thiết lập thư mục:
 
 ```bash
 mkdir -p /data/projects/mil
@@ -140,7 +153,11 @@ chmod -R g+rwX,o-rwx /data/projects/mil     # nhóm được đọc, ghi và đi
 find /data/projects/mil -type d -exec chmod g+s {} +   # bật setgid trên mọi thư mục
 ```
 
-và mỗi thành viên thêm `umask 002` vào `~/.bashrc` của mình. **Bit setgid** trên một thư mục (hiện thành `s` trong bộ ba của nhóm, như `drwxrwsr-x`, octal 2775) khiến file và thư mục con mới tạo thừa hưởng nhóm của thư mục đó, thay vì nhóm chính của người tạo. Nếu không có nó, file Bob tạo sẽ thuộc nhóm `bob`, và không ai khác sửa được. Muốn kiểm soát chi tiết hơn, danh sách điều khiển truy cập (access control list, ACL: `setfacl -m u:bob:rx file`, `getfacl file`) cho phép cấp quyền cho từng người dùng riêng lẻ, nếu hệ thống file hỗ trợ.
+Dòng cuối dùng `find` để liệt kê mọi thư mục trong cây (`-type d`) rồi chạy `chmod g+s` trên tất cả.
+
+Sau đó mỗi thành viên thêm `umask 002` vào `~/.bashrc` của mình.
+
+Muốn kiểm soát chi tiết hơn, danh sách điều khiển truy cập (access control list, ACL: `setfacl -m u:bob:rx file`, `getfacl file`) cho phép cấp quyền cho từng người dùng riêng lẻ, nếu hệ thống file hỗ trợ.
 
 `/tmp` cho thấy thêm một bit nữa: `ls -ld /tmp` in ra `drwxrwxrwt`. Ai cũng được tạo file ở đó, còn **sticky bit** (`t`) nghĩa là chỉ chủ của một file mới được xóa hoặc đổi tên nó, nên người dùng không xóa được file tạm của nhau.
 
@@ -226,7 +243,7 @@ set -euo pipefail
 - `-u`: dùng một biến chưa được đặt sẽ là lỗi, thay vì được coi là chuỗi rỗng. Nhờ vậy bắt được lỗi gõ nhầm như `$OTUDIR`.
 - `-o pipefail`: một pipeline thất bại nếu bất kỳ khâu nào thất bại, chứ không chỉ khâu cuối ([[Processes and Resources]] giải thích mã thoát).
 
-Có hai cái bẫy. `grep` thoát với mã 1 khi không tìm thấy gì, và dưới `-e` điều đó làm script dừng; phép tính như `((i++))` trả về trạng thái 1 khi giá trị cũ là 0, nên cũng làm script dừng:
+Có hai cái bẫy. `grep` thoát với mã 1 khi không tìm thấy gì, và dưới `-e` điều đó làm script dừng; phép tính như `((i++))`, tức cộng 1 vào `i`, trả về trạng thái 1 khi giá trị cũ là 0, nên cũng làm script dừng:
 
 ```bash
 n=$(grep -c nan train.log || true)   # không khớp cũng không sao: || true biến thất bại thành thành công
@@ -266,7 +283,12 @@ Các dấu cách bên trong `[ ]` là bắt buộc: `[ -f "$f" ]`, không phải
 
 ## Một script chạy cả loạt thí nghiệm (sweep) {#a-script-that-launches-a-sweep}
 
-Ghép các mảnh lại với nhau: huấn luyện mọi tổ hợp learning rate và seed, mỗi lần chạy một GPU, mỗi đợt chạy vài GPU, mỗi lần chạy có log riêng, và ghi lại chính xác phiên bản code đã dùng.
+Ghép các mảnh lại với nhau: huấn luyện mọi tổ hợp learning rate và seed, mỗi lần chạy một GPU, mỗi đợt chạy vài GPU, mỗi lần chạy có log riêng, và ghi lại chính xác phiên bản code đã dùng. Script dưới đây làm việc này qua bốn bước:
+
+1. Kiểm tra rằng thư mục output chưa tồn tại, tạo nó, và lưu commit Git vào đó.
+2. Bảo đảm rằng các lần huấn luyện cũng bị dừng nếu chính script bị dừng sớm.
+3. Lặp qua cả 3 × 3 = 9 cặp learning rate và seed. Mỗi lần chạy khởi động ở chế độ nền, trên GPU tiếp theo, với file log riêng.
+4. Cứ sau `NGPU` lần chạy, chờ cho chúng xong rồi mới bắt đầu đợt tiếp theo.
 
 ```bash
 #!/usr/bin/env bash
@@ -304,11 +326,12 @@ echo "all $i runs ended; check the logs for failures"
 
 Hãy chạy nó bên trong tmux để nó không bị dừng khi bạn đăng xuất ([[tmux and Long-Running Jobs]]): `NGPU=4 ./sweep.sh runs/2026-12-06_lr`. Script hoạt động như sau:
 
+- Dòng có `[ ! -e "$OUT" ]` kiểm tra rằng `$OUT` chưa tồn tại. Nếu nó đã tồn tại, phần trong ngoặc nhọn sẽ chạy: in một thông báo ra stderr (`>&2`) rồi dừng script với trạng thái 1.
 - `LRS=(...)` là một mảng bash, và `"${LRS[@]}"` khai triển thành các phần tử của mảng, mỗi phần tử là một từ.
 - `gpu=$(( i % NGPU ))` là phép tính số học của shell: các lần chạy 0, 1, 2, 3 vào GPU 0, 1, 2, 3, rồi lần chạy 4 lại vào GPU 0.
 - Dấu `&` ở cuối khởi chạy mỗi lần chạy ở chế độ nền (background); `wait` dừng lại cho tới khi mọi tiến trình nền đã xong. Vậy script khởi chạy bốn lần, chờ cả bốn xong, rồi khởi chạy bốn lần tiếp theo. Nếu các lần chạy dài ngắn khác nhau, `wait -n` (chờ bất kỳ một tiến trình nào xong) giúp GPU ít phải ngồi không hơn, đổi lại phải quản lý phức tạp hơn một chút.
 - `wait` không có tham số luôn trả về 0, nên `set -e` không nhận ra một lần chạy bị crash, và dòng cuối vẫn được in ra dù cả chín lần chạy đều thất bại. Hãy tìm những lần chạy chưa tới epoch cuối bằng `grep -L`, như trong [[Pipes and Text Processing]].
-- `trap '...' EXIT` chạy một lệnh khi script kết thúc: bình thường, sau một lỗi, hay vì Ctrl-C hoặc `kill` (chỉ `kill -9` là bỏ qua nó). Ở đây nó quan trọng vì các lệnh mà script khởi chạy với `&` sẽ phớt lờ Ctrl-C (SIGINT): nếu thiếu dòng này, Ctrl-C sẽ dừng script nhưng để lại bốn lần chạy vẫn huấn luyện trên GPU.
+- `trap '...' EXIT` chạy một lệnh khi script kết thúc: bình thường, sau một lỗi, hay vì Ctrl-C hoặc `kill` (chỉ `kill -9` là bỏ qua nó). Lệnh ở đây là `kill $(jobs -p)`, trong đó `jobs -p` in ra PID của các lần chạy nền. Nó quan trọng vì các lệnh mà script khởi chạy với `&` sẽ phớt lờ Ctrl-C (SIGINT): nếu thiếu dòng này, Ctrl-C sẽ dừng script nhưng để lại bốn lần chạy vẫn huấn luyện trên GPU.
 - `\` ở cuối dòng nghĩa là lệnh còn tiếp ở dòng sau; sau nó không được có gì cả, kể cả một dấu cách.
 - Mã hash Git và bản diff chưa commit giúp truy ngược mọi kết quả về đúng code đã tạo ra nó, đúng như điều [[Experiments and Statistics]] yêu cầu với mọi con số bạn báo cáo. Bản diff bỏ sót những file mới mà Git chưa từng thấy, nên hãy chạy `git add -N` với chúng trước ([[Git on the Command Line]]).
 

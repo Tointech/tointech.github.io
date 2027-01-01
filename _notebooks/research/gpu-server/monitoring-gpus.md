@@ -140,7 +140,7 @@ NVIDIA defines GPU-Util as the percentage of time, over the last sample period (
 So read GPU-Util in one direction only:
 
 - **Low GPU-Util is a reliable alarm.** If it sits at 30%, the GPU is idle 70% of the time, almost always waiting for data or for the CPU. This is the most common problem and the easiest to fix (see "Low utilization" below).
-- **High GPU-Util is not proof of efficiency.** A batch-size-1 inference loop, a model with many tiny layers, or a memory-bound kernel can all show 100%. The middle and bottom rows of Figure 1 look identical to someone who reads only the percentage.
+- **High GPU-Util is not proof of efficiency.** A batch-size-1 inference loop, a model with many tiny layers, or a memory-bound kernel can all show 100%. The top and bottom rows of Figure 1 look identical to someone who reads only the percentage.
 
 The honest measure of how well training uses the hardware is **MFU** (model FLOPs utilization): the FLOPs your model needs per second divided by the GPU's peak. For a Transformer, training costs about 6 FLOPs per parameter per token ([[FLOPs and Memory of a Transformer]]). Say your 1.3B-parameter model trains at 12,000 tokens/s on one A100 (peak about 312 TFLOP/s in dense bf16):
 
@@ -221,7 +221,13 @@ nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits \
     done
 ```
 
-`IFS=', '` tells `read` to split each line at commas and spaces, so `pid` and `mem` get the two columns ([[Pipes and Text Processing]] explains pipes and `while read`). Two more ways to find GPU users:
+The loop works like this:
+
+1. `nvidia-smi` prints one line per GPU process, such as `123456, 71224`, and the pipe passes these lines to the loop ([[Pipes and Text Processing]] explains pipes).
+2. `while ... read -r pid mem` takes one line at a time and stores its two columns in `pid` and `mem` ([[Users, Permissions and Scripts]] has more on loops). `IFS=', '` tells `read` to split the line at commas and spaces.
+3. `$(ps ... -p "$pid")` looks up the user, the running time and the command of that PID, and `echo` prints them after the memory.
+
+Two more ways to find GPU users:
 
 ```bash
 nvtop                          # shows the USER column directly
@@ -283,7 +289,11 @@ torch.cuda.empty_cache()             # give unused cached blocks back to the dri
 
 `empty_cache()` frees only blocks that no tensor uses. It does not free tensors you still reference, and it makes the next allocations slower, so do not call it in a training loop. Its real use is in a Jupyter notebook: after `del model` and `import gc; gc.collect()`, it returns the memory so another process can use it. A Jupyter kernel that has touched CUDA holds its context and cache until you restart the kernel, which is the most common way to "lose" a GPU on a shared server.
 
-When you hit `CUDA out of memory`, read the whole message. It reports how much is allocated by PyTorch and how much is *reserved but unallocated*. If the reserved-but-unallocated part is large, the memory is fragmented into blocks of the wrong size; setting `PYTORCH_ALLOC_CONF=expandable_segments:True` before starting often helps (before PyTorch 2.10 the variable was called `PYTORCH_CUDA_ALLOC_CONF`, a name that still works). Otherwise you really need less: a smaller batch with gradient accumulation, [[Mixed-Precision Training]], [[Activation Checkpointing]], or sharding with [[ZeRO and FSDP]].
+When you hit `CUDA out of memory`, read the whole message. It reports how much memory PyTorch has allocated to tensors, and how much is *reserved but unallocated*, which means held in the cache but not used by any tensor. This second number tells you what to do.
+
+**If it is large**, the memory is fragmented: enough is free in total, but not in one piece. For example, two separate free blocks of 3 GiB cannot hold one tensor of 4 GiB, although 6 GiB are free. Setting `PYTORCH_ALLOC_CONF=expandable_segments:True` before starting often helps (before PyTorch 2.10 the variable was called `PYTORCH_CUDA_ALLOC_CONF`, a name that still works).
+
+**If it is small**, you really need less memory: a smaller batch with gradient accumulation, [[Mixed-Precision Training]], [[Activation Checkpointing]], or sharding with [[ZeRO and FSDP]].
 
 ### Leftover processes
 
@@ -313,7 +323,13 @@ A shared GPU server works on trust. A few habits keep it working:
 
 ## Finding the cause of low utilization
 
-GPU-Util low or jumping between 0% and 100%? The GPU is waiting. There are three usual suspects, and one experiment separates them: time the **data** and the **compute** of each step separately.
+GPU-Util low or jumping between 0% and 100%? The GPU is waiting, usually for one of three things:
+
+- the files of the next batch are read too slowly;
+- the CPU takes too long to decode and prepare the batch;
+- copying the batch to the GPU takes too long.
+
+The first two make the training loop wait for its next batch. So start by timing the **data** and the **compute** of each step separately. The code below counts the copy as compute.
 
 ```python
 import time, torch

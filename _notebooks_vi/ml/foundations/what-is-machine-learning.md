@@ -44,7 +44,9 @@ $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-Cách làm này gọi là **empirical risk minimization** (ERM, cực tiểu hóa rủi ro thực nghiệm). Huấn luyện chính là giải bài toán $$\min_\theta \hat{R}(\theta)$$, thường bằng [[Gradient Descent]]; khoảng cách giữa $$\hat{R}$$ và $$R$$ là chủ đề của bài [[Overfitting and Generalization]]. ERM còn giả định rằng dữ liệu huấn luyện và dữ liệu kiểm tra đến từ cùng một $$p(x, y)$$: nếu thế giới thay đổi (người dùng mới, camera mới) thì các đảm bảo cũng mất theo. Trong một benchmark, mô hình nhận diện động vật từ ảnh bẫy camera đạt macro F1 47.0 ở những camera đã dùng để huấn luyện, nhưng chỉ còn 31.0 ở camera mới (Koh et al., 2021). Cách xử lý nằm trong bài [[Distribution Shift]].
+Cách làm này gọi là **empirical risk minimization** (ERM, cực tiểu hóa rủi ro thực nghiệm). Huấn luyện chính là giải bài toán $$\min_\theta \hat{R}(\theta)$$, thường bằng [[Gradient Descent]]; khoảng cách giữa $$\hat{R}$$ và $$R$$ là chủ đề của bài [[Overfitting and Generalization]].
+
+ERM còn giả định rằng dữ liệu huấn luyện và dữ liệu kiểm tra đến từ cùng một $$p(x, y)$$: nếu thế giới thay đổi (người dùng mới, camera mới) thì các đảm bảo cũng mất theo. Trong một benchmark, mô hình nhận diện động vật từ ảnh bẫy camera đạt macro F1 (một điểm số từ 0 đến 100, tính mọi lớp như nhau, xem [[Evaluation Metrics]]) 47.0 ở những camera đã dùng để huấn luyện, nhưng chỉ còn 31.0 ở camera mới (Koh et al., 2021). Cách xử lý nằm trong bài [[Distribution Shift]].
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Pipeline supervised learning: dữ liệu, mô hình, loss, vòng cập nhật, rồi suy luận">
@@ -125,7 +127,16 @@ Thử $$\theta = (0.5, 1.5)$$: dự đoán là $$2, 3.5, 5$$, sai số là $$0, 
 
 ## Ba nguồn sai số {#three-sources-of-error}
 
-Gọi $$R^\ast$$ là rủi ro thấp nhất mà bất kỳ hàm nào có thể đạt được (nhiễu đặt ra một mức sàn). Mô hình mà ta thực sự đưa vào sử dụng, $$\tilde\theta$$, không đạt được mức đó vì ba lý do riêng biệt. Ký hiệu $$\theta_{\mathcal{H}}$$ là tham số tốt nhất trong họ mô hình của ta (rủi ro thật thấp nhất) và $$\hat\theta$$ là điểm cực tiểu chính xác của rủi ro thực nghiệm. Cộng vào rồi trừ đi các số hạng, ta được một đẳng thức chính xác:
+Giả sử mô hình ta đưa vào sử dụng có rủi ro 0.12, trong khi hàm tốt nhất có thể có rủi ro 0.05 (nhiễu đặt ra mức sàn này). Phần chênh 0.07 đến từ đâu? Hãy so sánh bốn mô hình:
+
+| Mô hình | Ký hiệu | Rủi ro trong ví dụ này |
+|---|---|---|
+| hàm tốt nhất trong mọi hàm | rủi ro $$R^\ast$$ | 0.05 |
+| mô hình tốt nhất trong họ mô hình của ta | $$\theta_{\mathcal{H}}$$ | 0.08 |
+| điểm cực tiểu chính xác của rủi ro thực nghiệm | $$\hat\theta$$ | 0.11 |
+| mô hình ta đưa vào sử dụng | $$\tilde\theta$$ | 0.12 |
+
+Mỗi lần xuống một hàng trong bảng là thêm một sai số: $$0.03 + 0.03 + 0.01 = 0.07$$. Ba bước này có tên riêng, và tổng của chúng luôn khớp chính xác:
 
 $$
 R(\tilde\theta) - R^\ast = \underbrace{R(\theta_{\mathcal{H}}) - R^\ast}_{\text{approximation}} + \underbrace{R(\hat\theta) - R(\theta_{\mathcal{H}})}_{\text{estimation}} + \underbrace{R(\tilde\theta) - R(\hat\theta)}_{\text{optimization}}.

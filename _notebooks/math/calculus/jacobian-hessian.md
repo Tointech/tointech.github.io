@@ -43,15 +43,25 @@ $$
 J_{ij} = \frac{\partial f_i}{\partial x_j}, \qquad f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + J\,\mathbf{h}.
 $$
 
-Row $$i$$ is the gradient of output $$i$$; column $$j$$ says how all outputs respond to input $$j$$. Three Jacobians you meet in every network:
+Row $$i$$ is the gradient of output $$i$$; column $$j$$ says how all outputs respond to input $$j$$.
+
+Take the map from the figure above, $$f(x, y) = (x + \sin y,\ y + \sin x)$$, at the point $$(-2, 1)$$. The first row holds the derivatives of $$x + \sin y$$, the second those of $$y + \sin x$$:
+
+$$
+J = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix} \approx \begin{bmatrix} 1 & 0.54 \\ -0.42 & 1 \end{bmatrix} .
+$$
+
+Now move by $$\mathbf{h} = (0.01, 0.02)$$. The matrix predicts that the outputs change by $$J\mathbf{h} \approx (0.0208, 0.0158)$$. The true change is $$(0.0206, 0.0159)$$.
+
+Three Jacobians you meet in every network:
 
 - **Linear layer** $$\mathbf{y} = W\mathbf{x} + \mathbf{b}$$: $$J = W$$. A linear map is its own best linear approximation.
 - **Element-wise activation** such as ReLU: output $$i$$ depends only on input $$i$$, so $$J$$ is diagonal, with $$1$$ where $$x_i > 0$$ and $$0$$ elsewhere.
-- **Softmax** $$\mathbf{s} = \mathrm{softmax}(\mathbf{z})$$: $$\partial s_i / \partial z_j = s_i(\delta_{ij} - s_j)$$, i.e. $$J = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$$. Every output depends on every input, because the probabilities must sum to 1.
+- **Softmax** $$\mathbf{s} = \mathrm{softmax}(\mathbf{z})$$, which turns scores $$\mathbf{z}$$ into probabilities $$\mathbf{s}$$: $$\partial s_i / \partial z_j = s_i(\delta_{ij} - s_j)$$, where $$\delta_{ij}$$ is 1 if $$i = j$$ and 0 otherwise. As a matrix, $$J = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$$. Every output depends on every input, because the probabilities must sum to 1.
 
 ### Deriving the softmax Jacobian
 
-Raise one score and its own share goes up, but all the other shares must go down, because the shares always add up to 1. The formula $$s_i\delta_{ij} - s_i s_j$$ says just this, with numbers.
+Raise one score and its own share goes up, but all the other shares must go down, because the shares always add up to 1. The formula $$s_i\delta_{ij} - s_i s_j$$ says just this. For shares $$(0.7, 0.2, 0.1)$$, raising the first score changes them at the rates $$0.7 - 0.7 \cdot 0.7 = 0.21$$, $$-0.2 \cdot 0.7 = -0.14$$ and $$-0.1 \cdot 0.7 = -0.07$$, which add up to 0.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The derivation, two checks and the link to cross-entropy</summary>
@@ -72,7 +82,16 @@ Here $$\delta_{ij}$$ is 1 if $$i = j$$ and 0 otherwise: the numerator of $$s_i$$
 
 ## Backpropagation multiplies Jacobians without building them
 
-For a composition, Jacobians multiply: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$ — the [[Chain Rule]]'s sum over paths, done by matrix multiplication. When the last function is a scalar loss $$L$$, the leftmost factor is a row vector $$\partial L / \partial \mathbf{y}$$, and the product $$\frac{\partial L}{\partial \mathbf{y}} J$$ is a **vector–Jacobian product**. [[Backpropagation]] computes exactly these, from the loss backward, and never builds a Jacobian: for ReLU the product is an element-wise mask, for a linear layer it is $$W^\top \boldsymbol\delta$$. (The ReLU Jacobian of a 4096-wide layer would have $$4096^2 \approx 16.8$$ million entries, all but 4096 of them zero.)
+**The problem: Jacobians are large.** A ReLU layer with 4096 inputs and 4096 outputs has a Jacobian with $$4096^2 \approx 16.8$$ million entries, all but 4096 of them zero. Building such a matrix for every layer and multiplying them all would be very wasteful.
+
+**Only a row is needed.** For a composition, Jacobians multiply: $$J_{f \circ g}(\mathbf{x}) = J_f(g(\mathbf{x}))\, J_g(\mathbf{x})$$. This is the [[Chain Rule]]'s sum over paths, done by matrix multiplication. When the last function is a scalar loss $$L$$, the leftmost factor is a row vector $$\partial L / \partial \mathbf{y}$$. A row times a matrix is again a row, so starting from the loss you only ever carry a row. Each step is a product $$\frac{\partial L}{\partial \mathbf{y}} J$$, called a **vector–Jacobian product**.
+
+**Each layer has a shortcut for its product**, so the matrix $$J$$ is never built:
+
+- **ReLU:** keep the entries of the row where the input was positive and set the others to 0. For the inputs $$(0.5, -2, 1)$$, the row $$(3, -1, 2)$$ becomes $$(3, 0, 2)$$.
+- **Linear layer:** multiply by $$W$$, which the layer already stores.
+
+[[Backpropagation]] computes exactly these products, from the loss backward.
 
 **Row or column?** With one row per output, the derivative of a scalar loss is a $$1 \times n$$ row, and the chain rule reads $$\frac{\partial L}{\partial \mathbf{x}} = \frac{\partial L}{\partial \mathbf{y}} J$$. For a linear layer that is $$\boldsymbol\delta^\top W$$, where $$\boldsymbol\delta$$ is the column of the numbers $$\partial L / \partial y_i$$. A gradient is usually stored as a column, so you mostly see the transpose, $$\nabla_{\mathbf{x}} L = J^\top \nabla_{\mathbf{y}} L$$, here $$W^\top \boldsymbol\delta$$. Books differ: Mathematics for Machine Learning writes gradients as rows, the Deep Learning book as columns. The numbers are the same, so check shapes before you copy an identity. From here on, gradients are columns.
 
@@ -226,6 +245,18 @@ $$
 
 Look along one eigenvector at a time. There the problem has a single variable, and every step multiplies the distance that is left by the same number, $$1 - \eta\lambda_i$$.
 
+**An example.** Let the curvature be 1 in the flat direction and 10 in the steep one, and start at distance 1 from the minimum in both. Here is what each learning rate does:
+
+| $$\eta$$ | Flat direction: each step multiplies by | Steep direction: each step multiplies by | Distances after 10 steps (flat, steep) |
+| --- | --- | --- | --- |
+| 0.05 | 0.95 | 0.5 | 0.60, 0.001 |
+| 0.18 | 0.82 | −0.8 | 0.14, 0.11 |
+| 0.25 | 0.75 | −1.5 | 0.06, 57.7 |
+
+With $$\eta = 0.05$$ the steep direction is finished quickly, but the flat one has barely moved. With $$\eta = 0.25$$ the flat direction goes faster, but the steep one blows up. One learning rate has to serve both directions, and the larger the difference in curvature, the worse the compromise.
+
+**The general case.** The table follows from one short calculation.
+
 One step with learning rate $$\eta$$ is
 
 $$
@@ -244,7 +275,12 @@ The factor $$1 - \eta\lambda_i$$ tells you what happens in each direction:
 - **Zig-zag.** If $$\eta\lambda_{\max} > 1$$, the factor for the steep direction is negative: the iterate overshoots and flips sides every step.
 - **Crawl.** The flattest direction shrinks by $$1 - \eta\lambda_{\min}$$ per step. With $$\eta$$ just under $$2/\lambda_{\max}$$ that is just above $$1 - 2\lambda_{\min}/\lambda_{\max} = 1 - 2/\kappa$$: close to 1 when $$\kappa$$ is large.
 
-The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, where both factors have size $$(\kappa - 1)/(\kappa + 1)$$. For $$\kappa = 10$$ that is $$9/11 \approx 0.82$$, and cutting the error by 100× takes about 23 steps. For $$\kappa = 1000$$ the factor is $$0.998$$ and it takes about 2,300 steps. This is the precise sense in which ill-conditioning makes training slow, and why input standardization, normalization layers and the per-coordinate rescaling of [[Momentum and Adam|Adam]] are partly motivated by making the effective $$\kappa$$ smaller.
+The best single learning rate balances the two ends: $$\eta = 2/(\lambda_{\min} + \lambda_{\max})$$, where the flattest and the steepest direction shrink by the same factor, $$(\kappa - 1)/(\kappa + 1)$$ in size. Even with this best choice, a large $$\kappa$$ is slow:
+
+- For $$\kappa = 10$$ the factor is $$9/11 \approx 0.82$$, and cutting the error by 100× takes about 23 steps.
+- For $$\kappa = 1000$$ the factor is $$0.998$$, and it takes about 2,300 steps.
+
+A problem with a large $$\kappa$$ is called **ill-conditioned**. Input standardization, normalization layers and the per-coordinate rescaling of [[Momentum and Adam|Adam]] are partly motivated by making the effective $$\kappa$$ smaller.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.18,"momentum":0,"steps":30,"start":[-4,2]}'></div>
@@ -255,7 +291,19 @@ The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} 
 
 **Newton's method** jumps to the minimum of the quadratic approximation, $$\mathbf{h} = -H^{-1} \nabla f$$. (That point is a minimum only if every eigenvalue of $$H$$ is positive; otherwise it is a saddle or a maximum, see [[Taylor Series]].) On a quadratic bowl it lands exactly on the minimum in one step, whatever $$\kappa$$ is. For a network with $$n$$ parameters, though, $$H$$ has $$n^2$$ entries ($$10^{18}$$ for a billion parameters), so deep learning uses first-order methods, with [[Momentum and Adam]] adding cheap per-coordinate rescaling instead of true curvature.
 
-What you can afford is a product with $$H$$. The Hessian is the Jacobian of the gradient, so $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: the **Hessian–vector product** $$H\mathbf{v}$$ says how the gradient changes as you move along $$\mathbf{v}$$. Automatic differentiation computes it exactly, for a small multiple of the cost of one gradient, and never stores $$H$$. Repeating $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, see [[Eigenvalues and Eigenvectors]]) then finds the eigenvalue of largest size, even for a large network. If it is positive, it is $$\lambda_{\max}$$. If it is negative, say $$-c$$, run the same iteration on $$H + cI$$ and subtract $$c$$ from the result.
+What you can afford is a product of $$H$$ with one vector. The Hessian is the Jacobian of the gradient, so a small move along $$\mathbf{v}$$ changes the gradient like this:
+
+$$
+\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v} .
+$$
+
+The **Hessian–vector product** $$H\mathbf{v}$$ therefore says how the gradient changes as you move along $$\mathbf{v}$$. Automatic differentiation computes it exactly, for a small multiple of the cost of one gradient, and never stores $$H$$.
+
+This is enough to find $$\lambda_{\max}$$, which sets the largest stable learning rate, even for a large network. The method is power iteration ([[Eigenvalues and Eigenvectors]]):
+
+1. Start from a random vector and repeat $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$. This finds the eigenvalue of largest size.
+2. If it is positive, it is $$\lambda_{\max}$$, and you are done.
+3. If it is negative, say $$-c$$, run the same iteration on $$H + cI$$. Adding $$cI$$ raises every eigenvalue by $$c$$, so none is negative any more and the iteration finds $$\lambda_{\max} + c$$. Subtract $$c$$ from the result.
 
 ### Gradient and Hessian of least squares
 

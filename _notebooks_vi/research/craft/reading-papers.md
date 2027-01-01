@@ -212,7 +212,7 @@ Bài báo và repository của nó thường không khớp nhau, và repository 
 - **Giá trị mặc định** trong code khác với siêu tham số trong bài, hoặc phụ lục của bài liệt kê giá trị cho một tập dữ liệu khác.
 - **Các mẹo không được nhắc tới**: trung bình động hàm mũ (EMA) của trọng số, gradient clipping, warmup cho learning rate, label smoothing, augmentation lúc test, một độ phân giải đầu vào khác.
 - **Chi tiết đánh giá**: một cách cài đặt metric khác, cách tách token hay hậu xử lý khác; đánh giá trên tập validation; checkpoint được chọn theo điểm test.
-- **Quy mô**: số GPU khác làm thay đổi batch size tổng, và do đó cả learning rate phù hợp.
+- **Quy mô**: số GPU khác làm thay đổi batch size tổng, tức batch trên mỗi GPU nhân với số GPU. Với 32 mẫu mỗi GPU, 8 GPU cho batch 256, còn 2 GPU chỉ cho 64. Khi đó learning rate đã chỉnh cho 256 có thể không còn hợp với lần chạy của bạn.
 - **Phần mềm**: phiên bản thư viện thay đổi giá trị mặc định, cách tính số học và đôi khi cả kết quả.
 
 Hãy đọc các issue của repository trước khi bắt đầu: rất có thể ai đó đã hỏi vì sao con số không khớp. Khi không thể thu hẹp được một khoảng chênh, hãy báo con số của bạn cạnh con số của bài báo và nói rõ bạn đã thay đổi những gì. Nếu có điều gì thực sự không rõ, tác giả thường sẵn lòng trả lời một câu hỏi cụ thể.

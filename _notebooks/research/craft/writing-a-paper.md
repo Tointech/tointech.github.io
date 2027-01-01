@@ -94,7 +94,7 @@ Claims come in strengths, and each needs its own kind of evidence:
 - **"There is a case where..."** needs one example that is beyond doubt.
 - **"X usually improves Y"** needs many datasets or settings, and a statement of how they were chosen.
 - **"X is better than Z"** needs Z tuned with the same effort, and intervals or paired tests ([[Experiments and Statistics]]).
-- **"X works because of M"** needs an intervention on M: change M and show that the effect changes. Removing a part shows *that* it matters, not *why*.
+- **"X works because of M"** needs an intervention on M: change M and show that the effect changes. In the example, M is optimizer noise. The team lowers the final learning rate to almost zero, which leaves little noise to cancel, and the gain falls from 4.5% to 1.1%. Removing a part shows *that* it matters, not *why*.
 
 The last one is broken most easily. Lipton and Steinhardt (2018) list speculation presented as explanation among the common faults of machine learning papers. The repair costs nothing: keep the speculation, but label it. "We suspect that..." is honest; "This is because..." needs an experiment.
 
@@ -198,7 +198,15 @@ An outline can be changed in minutes, eight written pages cannot. So expand in s
 
 At a large machine learning conference, typically three reviewers write reports and give scores. An **area chair** then reads the reports, runs the discussion and recommends a decision. At NeurIPS the reviewers judge quality (are the claims supported?), clarity, significance and originality. NeurIPS 2026 accepted 25.7% of its 30,709 main-track submissions.
 
-How reliable is the decision? In 2021 NeurIPS sent 882 submissions to two independent committees. They disagreed on 203 papers, or 23.0% (Figure 4). Together they made 401 acceptances in $$2 \times 882 = 1764$$ decisions, a rate of $$p = 0.227$$. Two committees accepting at random at that rate would disagree on $$2p(1-p) = 35.1\%$$ of papers, so review is better than a lottery, but not by a wide margin. And of the papers one committee accepted, $$203/401 = 50.6\%$$ were rejected by the other.
+How reliable is the decision? In 2021 NeurIPS sent 882 submissions to two independent committees. They disagreed on 203 papers, or 23.0% (Figure 4).
+
+To judge that number, compare it with two committees that accept papers at random, at the same rate:
+
+1. Together the real committees made 401 acceptances in $$2 \times 882 = 1764$$ decisions, a rate of $$p = 401/1764 = 0.227$$.
+2. Random committees disagree when the first accepts and the second rejects, which has probability $$p(1-p) = 0.227 \times 0.773 = 0.176$$, or the other way round, which is equally likely.
+3. So they would disagree on $$2p(1-p) = 35.1\%$$ of papers.
+
+Review is better than a lottery, 23.0% against 35.1%, but not by a wide margin. The noise is easier to see among the accepted papers: of those that one committee accepted, $$203/401 = 50.6\%$$ were rejected by the other.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 208" width="640" role="img" aria-label="Two stacked bars for 882 submissions. NeurIPS 2021 committees: 99 accepted by both, 203 by one, 580 by neither. Random decisions: 46 by both, 310 by one, 527 by neither">

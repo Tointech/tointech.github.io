@@ -55,17 +55,29 @@ Each validation speaks for one population, one period and one use. No model is "
 
 ### The threshold comes from the consequences
 
-Suppose acting on a true case gains $$B$$ and acting on a false one costs $$C$$. With a calibrated probability $$p$$, acting is worth it when the expected gain is positive:
+Start with a question you can ask any user: *"how many needless inspections would you accept to catch one real fault?"* Say the answer is 9. Catching one fault is then worth 9 inspections. Now look at 100 machines that all get the same probability of a fault, assuming that it is calibrated:
+
+| probability | real faults | gain | needless inspections | inspect? |
+|---|---|---|---|---|
+| 20% | 20 | $$20 \times 9 = 180$$ | 80 | yes |
+| 10% | 10 | $$10 \times 9 = 90$$ | 90 | break-even |
+| 5% | 5 | $$5 \times 9 = 45$$ | 95 | no |
+
+So this user should act above 10%. The threshold comes from the answer 9, and the model plays no part in it.
+
+**In general**, suppose acting on a true case gains $$B$$ and acting on a false one costs $$C$$. With a calibrated probability $$p$$, acting is worth it when the expected gain is positive:
 
 $$
 p\,B - (1 - p)\,C > 0 \quad\Longleftrightarrow\quad p > p_t = \frac{C}{B + C} .
 $$
 
-Turned around, this is a question you can ask any user: *"how many needless inspections would you accept to catch one real fault?"* If the answer is 9, then $$C/B = 1/9$$ and the threshold is $$p_t = 1/10$$. People weigh costs differently, so evaluate a *range* of thresholds.
+For the user above, $$C/B = 1/9$$ and $$p_t = 1/10$$. People weigh costs differently, so evaluate a *range* of thresholds.
 
 ### Net benefit
 
-Now add up gains and costs over $$n$$ test cases. Acting above $$p_t$$ gives $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$ in total. Divide by $$n B$$, and use $$C/B = p_t/(1 - p_t)$$ from the formula above:
+The same exchange turns a whole test result into one number. For the user above, 9 false alarms cancel one true case. Say a model is tested on 1,000 cases and acts on 30 true ones and 90 false ones. The false alarms cancel $$90/9 = 10$$ true cases, so 20 are left. Divided by the 1,000 cases, so that test sets of different sizes can be compared, that is $$0.02$$.
+
+**In general**, acting above $$p_t$$ on $$n$$ test cases gives $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$ in total. Divide by $$B$$ to count in true cases, and by $$n$$ to get a value per case. With $$C/B = p_t/(1 - p_t)$$ from the formula above:
 
 $$
 \mathrm{NB}(p_t) = \frac{\mathrm{TP}}{n} - \frac{\mathrm{FP}}{n} \cdot \frac{p_t}{1 - p_t} .

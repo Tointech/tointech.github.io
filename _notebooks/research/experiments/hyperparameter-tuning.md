@@ -109,7 +109,16 @@ The stability limit is not a property of the learning rate alone. Figure 2 shows
 
 Suppose you can afford $$n$$ trials to tune $$d$$ hyperparameters. A **grid** puts $$n^{1/d}$$ values on each axis and tries every combination. **Random search** draws each trial's $$d$$ values independently from their ranges (log-uniform where appropriate).
 
-When all $$d$$ hyperparameters matter equally, the two do about equally well. But usually only a few matter, and you do not know which in advance. Say only $$k$$ of the $$d$$ affect the result. The grid then tests only $$n^{k/d}$$ distinct combinations of the important ones: every other trial repeats an important value with a different, irrelevant setting of the rest. Random search tests $$n$$ distinct values of every hyperparameter, important or not. With $$n = 9$$, $$d = 2$$, $$k = 1$$: the grid tries 3 values of the one that matters, random search tries 9 (Figure 3). With $$n = 81$$ and $$d = 4$$, the grid tries only 3 values per axis.
+When all $$d$$ hyperparameters matter equally, the two do about equally well. But usually only a few matter, and you do not know which in advance.
+
+Take 9 trials and two hyperparameters, where only the first one affects the result (Figure 3):
+
+- **Grid**: 3 values of the first times 3 values of the second. The important hyperparameter gets only 3 different values, and each is tested three times with a different setting of the one that does not matter.
+- **Random**: every trial draws a new value of both, so the important hyperparameter gets 9 different values.
+
+With more hyperparameters the grid gets worse. With 81 trials and 4 hyperparameters it still tests only 3 values of each, because $$3^4 = 81$$, while random search tests 81.
+
+In general, if only $$k$$ of the $$d$$ hyperparameters matter, $$n$$ grid trials test only $$n^{k/d}$$ distinct combinations of the important ones, and random search tests $$n$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Nine grid trials versus nine random trials in two dimensions where only the horizontal hyperparameter matters">
@@ -238,13 +247,25 @@ If the gradient changes little over those $$k$$ steps, $$\hat g_j(\theta_{j-1}) 
 
 **Square-root scaling for Adam.** Adam's step does not grow with the gradient size, so the argument above does not carry over. A common heuristic keeps the variance of the update constant instead: the mini-batch noise variance falls as $$1/b$$, an update proportional to $$\eta$$ times that noise has variance proportional to $$\eta^2 / b$$, and keeping it fixed gives $$\eta \propto \sqrt{b}$$. Treat it as a starting point for a search, not a law.
 
-**The critical batch size.** Neither rule holds forever. McCandlish et al. ("An Empirical Model of Large-Batch Training") model the trade-off with the **gradient noise scale** $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, where $$G$$ is the true gradient and $$\Sigma$$ the covariance of single-example gradients. It is the batch size at which the noise in the gradient estimate is about as large as the signal. The steps $$S$$ and examples $$E$$ needed to reach a given loss behave like
+**The critical batch size.** Neither rule holds forever. A larger batch helps because averaging over more examples removes noise from the gradient. Once the noise is small, averaging over still more examples gives almost the same gradient, and the extra examples are wasted.
+
+The change happens around one particular batch size, the **gradient noise scale** $$B_{\text{noise}}$$, at which the noise in the gradient estimate is about as large as the gradient itself. McCandlish et al. ("An Empirical Model of Large-Batch Training") model the steps $$S$$ and the examples $$E$$ needed to reach a given loss as
 
 $$
 S = S_{\min}\Big(1 + \frac{B_{\text{noise}}}{b}\Big), \qquad E = E_{\min}\Big(1 + \frac{b}{B_{\text{noise}}}\Big).
 $$
 
-Far below $$B_{\text{noise}}$$, doubling $$b$$ halves the number of steps at no extra data cost (perfect scaling). Far above it, doubling $$b$$ saves almost no steps and doubles the data used. At $$b = B_{\text{noise}}$$ you pay twice the minimum in both. The noise scale grows as the loss falls, which is one reason large runs increase the batch size during training.
+Here $$S_{\min}$$ is the smallest possible number of steps and $$E_{\min}$$ the smallest possible number of examples. Suppose $$B_{\text{noise}} = 1{,}000$$:
+
+| batch $$b$$ | steps | examples |
+|---|---|---|
+| 100 | $$11\, S_{\min}$$ | $$1.1\, E_{\min}$$ |
+| 1,000 | $$2\, S_{\min}$$ | $$2\, E_{\min}$$ |
+| 10,000 | $$1.1\, S_{\min}$$ | $$11\, E_{\min}$$ |
+
+Far below $$B_{\text{noise}}$$, doubling $$b$$ nearly halves the number of steps at almost no extra data cost. Far above it, doubling $$b$$ saves almost no steps and nearly doubles the data used.
+
+The noise scale can be estimated from gradients: $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, where $$G$$ is the true gradient and $$\operatorname{tr}(\Sigma)$$ is the total variance of single-example gradients, summed over all coordinates. It grows as the loss falls, which is one reason large runs increase the batch size during training.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":4,"steps":60}'></div>
@@ -259,13 +280,21 @@ Tuning a 7-billion-parameter model directly is not affordable. The hope is to tu
 
 ### Why the best learning rate moves with width
 
-Take a hidden layer $$h = W x$$ with fan-in $$n$$, where the entries of $$x$$ are of order 1. Its gradient is an outer product $$\delta x^\top$$, where $$\delta$$ is the backpropagated error. With Adam each entry of the update has size about $$\eta$$ and, when gradients are consistent, the sign of the gradient, so $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. The change in the layer's output is
+Take a hidden layer $$h = W x$$. Each output $$h_i$$ is a sum over $$n$$ inputs, where $$n$$ is the width of the layer before it (the fan-in), and the entries of $$x$$ are of order 1. The question is how much one update changes $$h_i$$.
+
+**A small case.** Suppose $$x = (1, -1, 1, 1)$$, and the gradient says that $$h_i$$ should go up. With Adam every weight moves by about $$\eta$$, in the direction that helps: up where $$x_j = 1$$, down where $$x_j = -1$$. Each of the 4 weights therefore raises $$h_i$$ by $$\eta$$, and together they raise it by $$4\eta$$. With 1,000 inputs the same update raises it by $$1{,}000\,\eta$$. The learning rate is the same, but the output moves 250 times as far.
+
+**In general.** Let $$\delta$$ be the backpropagated error, so that the gradient of $$W$$ is the outer product $$\delta x^\top$$. When gradients are consistent, Adam's update is $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. The change in the layer's output is
 
 $$
 \Delta h_i = \sum_{j=1}^{n} \Delta W_{ij}\, x_j \approx -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} \lvert x_j \rvert \approx -\eta\, \operatorname{sign}(\delta_i)\, n\, \mathbb{E}\lvert x \rvert .
 $$
 
-All $$n$$ terms have the same sign, because the update is aligned with $$x$$. So they add up coherently, and the change grows linearly with the width $$n$$. (A quick numpy check with $$x \sim \mathcal{N}(0, 1)$$ and $$\eta = 10^{-3}$$ gives $$\lvert \Delta h \rvert$$ = 0.21, 0.80 and 3.3 for $$n$$ = 256, 1,024 and 4,096, matching $$\eta\, n \sqrt{2/\pi}$$.) Contrast the initial weights: random signs give a sum of order $$\sqrt{n}$$, which initialization scales away with its $$1/\sqrt{n}$$ standard deviation. Updates are correlated with the input; initial weights are not. So with one global $$\eta$$, wider models take effectively larger steps in their hidden layers, and the best $$\eta$$ must shrink as width grows.
+All $$n$$ terms have the same sign, because the update is aligned with $$x$$. They add up, and the change grows linearly with the width $$n$$. (A quick numpy check with $$x \sim \mathcal{N}(0, 1)$$ and $$\eta = 10^{-3}$$ gives $$\lvert \Delta h \rvert$$ = 0.21, 0.80 and 3.3 for $$n$$ = 256, 1,024 and 4,096, matching $$\eta\, n \sqrt{2/\pi}$$.)
+
+**Why initialization does not have this problem.** The initial weights have random signs that know nothing about $$x$$, so most terms cancel and the sum is only of order $$\sqrt{n}$$. Initialization scales this away by giving the weights a standard deviation of $$1/\sqrt{n}$$.
+
+So with one global $$\eta$$, wider models take effectively larger steps in their hidden layers, and the best $$\eta$$ must shrink as width grows.
 
 ### The μP fix
 

@@ -103,24 +103,26 @@ Xếp chồng nhiều lớp mở rộng phạm vi mỗi nút nhìn thấy. Sau m
 
 ## Graph Convolutional Network {#graph-convolutional-networks}
 
-**Graph convolutional network** (GCN, mạng tích chập đồ thị) của Kipf và Welling (2017) là cách chọn $$\phi$$ và $$\psi$$ đơn giản nhất được dùng rộng rãi. Dưới dạng ma trận, một lớp là
-
-$$
-H^{(l+1)} = \sigma\big(\hat A \, H^{(l)} \, W^{(l)}\big), \qquad \hat A = \tilde D^{-1/2} \tilde A \tilde D^{-1/2}, \qquad \tilde A = A + I ,
-$$
-
-trong đó $$H^{(0)} = X$$, $$W^{(l)}$$ là một ma trận trọng số được học, $$\sigma$$ là một hàm phi tuyến như ReLU, và $$\tilde D$$ là ma trận đường chéo chứa bậc của $$\tilde A$$, $$\tilde d_i = d_i + 1$$. Viết cho một nút:
+**Graph convolutional network** (GCN, mạng tích chập đồ thị) của Kipf và Welling (2017) là cách chọn $$\phi$$ và $$\psi$$ đơn giản nhất được dùng rộng rãi. Mỗi nút cộng vector của chính nó với vector của các láng giềng, mỗi vector được nhân với một hệ số, rồi nhân tổng đó với một ma trận trọng số học được và áp dụng một hàm phi tuyến $$\sigma$$ như ReLU:
 
 $$
 h_i' = \sigma\Big( \sum_{j \in N(i) \cup \{i\}} \frac{1}{\sqrt{\tilde d_i \, \tilde d_j}} \; W^\top h_j \Big) .
 $$
 
-Mỗi thành phần đều có lý do.
+Ở đây $$\tilde d_i = d_i + 1$$ đếm số láng giềng của $$i$$ cộng với chính nút đó. Mỗi thành phần đều có lý do.
 
-- **$$H W$$** là một lớp tuyến tính bình thường, áp dụng cho mọi nút với cùng trọng số.
-- **Nhân với $$\hat A$$** trộn hàng của mỗi nút với hàng của các láng giềng: đó là bước tổng hợp, làm cho mọi nút cùng lúc bằng một phép nhân ma trận thưa.
-- **Vòng tự nối $$A + I$$** giữ đặc trưng của chính nút trong phép cập nhật. Không có nó, $$h_i'$$ chỉ phụ thuộc vào các láng giềng.
-- **Phép chuẩn hóa** ngăn độ lớn phụ thuộc vào bậc. Với $$\tilde A$$ thuần, một nút có 500 láng giềng sẽ cộng 500 vector còn một nút có 2 láng giềng chỉ cộng 2; xếp chồng nhiều lớp sẽ làm các nút bậc cao bùng nổ. Chia cho $$\sqrt{\tilde d_i \tilde d_j}$$ còn làm cho thông điệp từ một nút trung tâm (hub, nút có rất nhiều liên kết) có trọng lượng nhỏ hơn, vì hub nối với tất cả mọi người.
+- **Ma trận trọng số $$W$$** là một lớp tuyến tính bình thường, giống nhau cho mọi nút.
+- **Chính nút đó cũng nằm trong tổng** (một *vòng tự nối*, self-loop). Không có nó, $$h_i'$$ chỉ phụ thuộc vào các láng giềng.
+- **Hệ số chuẩn hóa** ngăn độ lớn của tổng phụ thuộc vào bậc. Không có nó, một nút có 500 láng giềng sẽ cộng khoảng 500 vector còn một nút có 2 láng giềng chỉ cộng khoảng 2. Xếp chồng nhiều lớp sẽ làm các nút bậc cao bùng nổ.
+- **Hệ số này còn dùng bậc của nút gửi, $$\tilde d_j$$**, nên thông điệp từ một nút trung tâm (hub, nút có rất nhiều liên kết) có trọng lượng nhỏ hơn. Với một nút có $$\tilde d_i = 2$$, một láng giềng có $$\tilde d_j = 2$$ gửi với trọng số $$1/\sqrt{4} = 0.5$$, còn một hub có $$\tilde d_j = 500$$ gửi với trọng số $$1/\sqrt{1000} \approx 0.03$$. Hub nối với tất cả mọi người, nên việc có liên kết với nó nói lên rất ít.
+
+**Dưới dạng ma trận**, một lớp cập nhật mọi nút cùng lúc:
+
+$$
+H^{(l+1)} = \sigma\big(\hat A \, H^{(l)} \, W^{(l)}\big), \qquad \hat A = \tilde D^{-1/2} \tilde A \tilde D^{-1/2}, \qquad \tilde A = A + I ,
+$$
+
+trong đó $$H^{(0)} = X$$ và $$W^{(l)}$$ là ma trận trọng số của lớp $$l$$. Cộng $$I$$ vào $$A$$ là thêm các vòng tự nối. $$\tilde D$$ là ma trận đường chéo chứa các bậc $$\tilde d_i$$, và nhân với $$\tilde D^{-1/2}$$ ở cả hai phía là chia phần tử $$(i, j)$$ cho $$\sqrt{\tilde d_i \tilde d_j}$$. Khi đó nhân với $$\hat A$$ trộn hàng của mỗi nút với hàng của các láng giềng, bằng một phép nhân ma trận thưa.
 
 Cách khác là **chuẩn hóa theo bước đi ngẫu nhiên** (random-walk normalization) $$\tilde D^{-1} \tilde A$$, chia mỗi hàng cho bậc của nó, nên mỗi nút lấy trung bình đơn giản của chính nó và các láng giềng. Dạng đối xứng giữ cho $$\hat A$$ đối xứng, với các trị riêng nằm trong $$(-1, 1]$$ ([[Eigenvalues and Eigenvectors]]); tổng mỗi hàng của nó không đúng bằng 1.
 
@@ -168,15 +170,34 @@ Vì thứ được học là một hàm của đặc trưng và vùng lân cận
 
 ## Graph attention network {#graph-attention-networks}
 
-Trong GCN, trọng số của một láng giềng bị cố định bởi bậc. **Graph attention network** (GAT, Veličković và cộng sự, 2018) thay vào đó học trọng số này từ đặc trưng, bằng cơ chế [[Attention]]:
+Trong GCN, trọng số của một láng giềng bị cố định bởi bậc. **Graph attention network** (GAT, Veličković và cộng sự, 2018) thay vào đó học trọng số này từ đặc trưng, bằng cơ chế [[Attention]]. Nhờ vậy một láng giềng không liên quan đến nút $$i$$ (một liên kết nhiễu) có thể nhận trọng số nhỏ, điều mà GCN không làm được. Một lớp có ba bước.
+
+Thứ nhất, mỗi cạnh nhận một điểm số, tính từ các vector ở hai đầu của nó bằng một vector học được $$a$$:
 
 $$
-e_{ij} = \mathrm{LeakyReLU}\big(a^\top [\, W h_i \Vert W h_j \,]\big), \qquad \alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in N(i) \cup \{i\}} \exp(e_{ik})}, \qquad h_i' = \sigma\Big(\sum_{j \in N(i) \cup \{i\}} \alpha_{ij} W h_j\Big) .
+e_{ij} = \mathrm{LeakyReLU}\big(a^\top [\, W h_i \Vert W h_j \,]\big) .
 $$
 
-Một điểm số được tính cho mỗi cạnh, một [[Softmax]] trên vùng lân cận của mỗi nút biến các điểm số thành trọng số có tổng bằng 1, và phép cập nhật là trung bình có trọng số của các láng giềng đã biến đổi. Cấu trúc này chính là attention với điểm số bị giới hạn trên các cạnh: nút $$i$$ chỉ chú ý đến các láng giềng của nó. Như trong Transformer, nhiều head chạy song song và đầu ra của chúng được nối lại. Một láng giềng không liên quan đến nút $$i$$ (một liên kết nhiễu) có thể nhận trọng số nhỏ, điều mà GCN không làm được.
+Ở đây $$\Vert$$ nối hai vector thành một, như trong GraphSAGE. Thứ hai, một [[Softmax]] trên vùng lân cận của mỗi nút biến các điểm số thành trọng số có tổng bằng 1:
 
-**GATv2.** Attention này yếu hơn vẻ ngoài của nó. Tách $$a = [a_1 \Vert a_2]$$: điểm số là $$\mathrm{LeakyReLU}(a_1^\top W h_i + a_2^\top W h_j)$$, và vì LeakyReLU là hàm tăng, thứ tự mà nút $$i$$ xếp hạng các láng giềng chỉ phụ thuộc vào $$a_2^\top W h_j$$. Nếu một nút ưu tiên láng giềng 3 hơn láng giềng 4 thì mọi nút có liên kết với cả hai cũng vậy. GATv2 (Brody, Alon và Yahav, 2021) áp dụng $$a$$ sau hàm phi tuyến, $$e_{ij} = a^\top \mathrm{LeakyReLU}\big(W [\, h_i \Vert h_j \,]\big)$$, nên thứ hạng có thể phụ thuộc vào $$i$$. Chi phí gần như không đổi, còn kết quả thì tốt hơn GAT trên các benchmark của bài báo, nên đây là lựa chọn mặc định tốt hơn.
+$$
+\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k \in N(i) \cup \{i\}} \exp(e_{ik})} .
+$$
+
+Thứ ba, nút lấy trung bình có trọng số của các láng giềng đã biến đổi:
+
+$$
+h_i' = \sigma\Big(\sum_{j \in N(i) \cup \{i\}} \alpha_{ij} W h_j\Big) .
+$$
+
+Đây chính là attention với điểm số bị giới hạn trên các cạnh: nút $$i$$ chỉ chú ý đến các láng giềng của nó. Như trong Transformer, nhiều head chạy song song và đầu ra của chúng được nối lại.
+
+**GATv2.** Attention này yếu hơn vẻ ngoài của nó: mọi nút đều xếp hạng các láng giềng theo cùng một thứ tự. Để thấy vì sao, hãy tách $$a = [a_1 \Vert a_2]$$, khi đó điểm số là $$\mathrm{LeakyReLU}(a_1^\top W h_i + a_2^\top W h_j)$$. Số hạng thứ nhất thuộc về nút $$i$$, số hạng thứ hai thuộc về láng giềng $$j$$. Giả sử láng giềng 3 đóng góp 1 còn láng giềng 4 đóng góp 0.5:
+
+- Một nút có số hạng riêng là 2 so $$2 + 1$$ với $$2 + 0.5$$, và ưu tiên láng giềng 3.
+- Một nút có số hạng riêng là −1 so $$-1 + 1$$ với $$-1 + 0.5$$, và cũng ưu tiên láng giềng 3.
+
+Số hạng riêng của nút làm mọi điểm số của nó dịch đi cùng một lượng, và LeakyReLU là hàm tăng, nên thứ tự không bao giờ đổi. GATv2 (Brody, Alon và Yahav, 2021) áp dụng $$a$$ sau hàm phi tuyến, $$e_{ij} = a^\top \mathrm{LeakyReLU}\big(W [\, h_i \Vert h_j \,]\big)$$, nên thứ hạng có thể phụ thuộc vào $$i$$. Chi phí gần như không đổi, còn kết quả thì tốt hơn GAT trên các benchmark của bài báo, nên đây là lựa chọn mặc định tốt hơn.
 
 **Chọn hàm tổng hợp nào?** Lựa chọn này giới hạn những gì một GNN phân biệt được. Trung bình không phân biệt được một nút có một láng giềng loại $$x$$ với một nút có ba láng giềng loại $$x$$; max cũng không. Tổng thì phân biệt được. Xu và cộng sự (2019) chứng minh rằng GNN truyền thông điệp phân biệt được nhiều nhất là những đồ thị mà phép kiểm tra đẳng cấu Weisfeiler–Lehman cổ điển phân biệt được, và rằng một phép tổng theo sau bởi một MLP, $$h_i' = \mathrm{MLP}\big((1 + \epsilon) h_i + \sum_{j \in N(i)} h_j\big)$$ (lớp **GIN**), đạt được giới hạn đó. Tổng hợp bằng trung bình vẫn là lựa chọn đúng khi *tỉ lệ* các loại láng giềng quan trọng hơn số lượng của chúng.
 
@@ -192,7 +213,20 @@ Một mini-batch gồm nhiều đồ thị nhỏ là một đồ thị lớn kh�
 
 ## Độ sâu và over-smoothing {#depth-and-over-smoothing}
 
-Một CNN hoạt động tốt nhất với hàng chục lớp; một GNN điển hình chỉ dùng hai đến bốn lớp. Lý do thấy ngay trong công thức GCN. Mỗi lớp thay vector của một nút bằng một trung bình có trọng số trên vùng lân cận, và lấy trung bình lặp lại sẽ xóa đi khác biệt. Bỏ qua trọng số và hàm phi tuyến thì $$L$$ lớp tính $$\hat A^L X$$. Với một đồ thị liên thông, trị riêng lớn nhất của $$\hat A$$ là 1, với vector riêng tỉ lệ với $$(\sqrt{\tilde d_1}, \dots, \sqrt{\tilde d_n})$$, và mọi trị riêng khác có trị tuyệt đối nhỏ hơn 1. Vì vậy khi $$L$$ tăng, $$\hat A^L$$ tiến tới phép chiếu lên đúng vector riêng đó: vector của mọi nút trở thành cùng một vector nhân với $$\sqrt{\tilde d_i}$$, và các nút không còn phân biệt được. Hiện tượng này gọi là **over-smoothing** (làm mịn quá mức; Li, Han và Wu, 2018).
+Một CNN hoạt động tốt nhất với hàng chục lớp; một GNN điển hình chỉ dùng hai đến bốn lớp. Lý do là mỗi lớp lấy trung bình một nút với các láng giềng của nó, và lấy trung bình lặp lại sẽ xóa đi khác biệt.
+
+Hãy thử trên đồ thị ở Hình 1, với phép trung bình đơn giản và mỗi nút một số. Bắt đầu từ đặc trưng thứ nhất, $$(1, 0, 1, 2)$$ cho các nút 1 đến 4:
+
+| Bước | Nút 1 | Nút 2 | Nút 3 | Nút 4 |
+|---|---|---|---|---|
+| 0 | 1 | 0 | 1 | 2 |
+| 1 | 0.5 | 1 | 0.5 | 1 |
+| 2 | 0.75 | 0.75 | 0.75 | 1 |
+| 3 | 0.75 | 0.81 | 0.75 | 0.88 |
+
+Khoảng cách giữa giá trị lớn nhất và nhỏ nhất đi từ 2 xuống 0.5, 0.25 rồi khoảng 0.13. Sau vài bước nữa, cả bốn nút giữ gần như cùng một số. Hiện tượng này gọi là **over-smoothing** (làm mịn quá mức; Li, Han và Wu, 2018).
+
+**Với GCN.** Bỏ qua trọng số và hàm phi tuyến thì $$L$$ lớp tính $$\hat A^L X$$. Khi $$L$$ lớn, điều gì xảy ra là do các trị riêng của $$\hat A$$ quyết định ([[Eigenvalues and Eigenvectors]]). Với một đồ thị liên thông, trị riêng lớn nhất là 1, với vector riêng tỉ lệ với $$(\sqrt{\tilde d_1}, \dots, \sqrt{\tilde d_n})$$, và mọi trị riêng khác có trị tuyệt đối nhỏ hơn 1. Mỗi lần nhân với $$\hat A$$ làm mọi hướng khác co lại, nên khi $$L$$ tăng, $$\hat A^L$$ tiến tới phép chiếu lên đúng vector riêng đó. Vector của mọi nút trở thành cùng một vector nhân với $$\sqrt{\tilde d_i}$$, và các nút không còn phân biệt được.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/graph-neural-networks-karate.png" alt="Ba khung. a: mạng câu lạc bộ karate, 34 nút và 78 cạnh, tô màu xanh hoặc cam theo phe, hai thủ lĩnh được khoanh tròn; các nút xanh và cam tạo thành hai nhóm nối với nhau lỏng lẻo. b: biểu đồ phân tán hai đầu ra của một GCN ba lớp chưa huấn luyện, các nút cam nằm dọc một đường ở góc trên bên trái và các nút xanh ở góc dưới bên phải; một hộp chữ ghi 97% tách tuyến tính với seed này, trung vị 91% trên 200 seed và 59% với điểm ngẫu nhiên. c: độ tương đồng cosine trung bình giữa các thành viên theo số bước lan truyền k trên thang log từ 1 đến 128; đường cùng câu lạc bộ đi lên từ 0.23 và đường khác câu lạc bộ từ 0.05, khoảng cách tô bóng giữa chúng lớn nhất ở k = 3 và cả hai đạt 1 vào khoảng k = 30." loading="lazy">

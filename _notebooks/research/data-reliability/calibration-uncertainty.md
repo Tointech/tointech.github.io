@@ -120,13 +120,23 @@ Overconfidence is a common pattern, not a law. Minderer et al. (2021) compared n
 
 ### The method
 
-Keep the trained network fixed. Divide all its logits $$z$$ by one scalar $$T > 0$$ before the softmax:
+An overconfident network has logits that are too large, as the last section showed. The simplest repair is to shrink them all by the same factor.
+
+The model in Figure 1 is an example: its logits are twice as large as they should be. For a logit of 3 it says $$\sigma(3) = 0.953$$. Divide the logit by 2 and it says $$\sigma(1.5) = 0.818$$, which is the right probability. The prediction is the same; only the confidence has changed.
+
+**In general**, keep the trained network fixed and divide all its logits $$z$$ by one number $$T > 0$$, the temperature, before the softmax:
 
 $$
 \hat p_k(x; T) = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
 $$
 
-Fit $$T$$ by minimizing the NLL on a held-out calibration set (the validation set is the usual choice). With $$T > 1$$ the distribution flattens and confidence drops; with $$T < 1$$ it sharpens. Because dividing by a positive constant preserves the order of the logits, the predicted class and the accuracy are unchanged; for a binary model, so is the AUC. With three or more classes the order *between* examples can change: the logits $$(3, 2.5, -5)$$ and $$(3, 1.5, 1.5)$$ give top probabilities $$0.62$$ and $$0.69$$ at $$T = 1$$, but $$0.56$$ and $$0.51$$ at $$T = 2$$. Temperature scaling is a one-parameter fix and, in Guo et al.'s comparison, it was as good as or better than richer methods on most datasets.
+With $$T > 1$$ the distribution flattens and confidence drops; with $$T < 1$$ it sharpens. To choose $$T$$, try values on a held-out calibration set (the validation set is the usual choice) and keep the one with the lowest NLL.
+
+**What stays the same.** Dividing by a positive constant preserves the order of the logits, so the predicted class and the accuracy are unchanged. For a binary model, so is the AUC.
+
+**What can change.** With three or more classes, the order *between* examples can change. The logits $$(3, 2.5, -5)$$ and $$(3, 1.5, 1.5)$$ give top probabilities $$0.62$$ and $$0.69$$ at $$T = 1$$, but $$0.56$$ and $$0.51$$ at $$T = 2$$, so the more confident example is now the other one.
+
+Temperature scaling has only one parameter and, in Guo et al.'s comparison, it was as good as or better than richer methods on most datasets.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","rabbit"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
@@ -168,8 +178,6 @@ $$
 
 at the best temperature, the logit of the true class equals on average the logit the model *expects* under its own distribution. An overconfident model puts its expectation on the top logit even when the true class is another one, so $$\mathbb{E}_{\hat p}[z]$$ is too large and the optimum moves to larger $$T$$.
 
-Check it against Figure 1: a logit of 3 gives $$\sigma(3) = 0.953$$; if the logits are twice too large, the right probability is $$\sigma(1.5) = 0.818$$, which is what $$T = 2$$ produces.
-
 ### Other recalibration methods
 
 - **Platt scaling** (binary) fits $$\sigma(a z + b)$$, a [[Logistic Regression]] on the logit; temperature scaling is the $$b = 0$$ multiclass special case. **Vector scaling** gives each class its own scale and bias; **matrix scaling** multiplies the logits by a full matrix and adds a bias. With $$K$$ classes they have $$2K$$ and $$K^2 + K$$ parameters, so they overfit small calibration sets, matrix scaling most of all.
@@ -188,7 +196,20 @@ The distinction matters for what to do: aleatoric cases may need a second expert
 
 ### The entropy decomposition
 
-Suppose we have a distribution over parameters $$\theta$$ (a Bayesian posterior, or approximately the members of an ensemble). The predictive distribution averages the members, $$\bar p(y \mid x) = \mathbb{E}_\theta\, p(y \mid x, \theta)$$. Its [[Entropy|entropy]] splits into two terms. By the definition of [[Mutual Information|mutual information]] between the label and the parameters,
+One way to tell the two kinds apart is to train several copies of the model, called an ensemble, and see whether they agree. Here are three copies and their probabilities for the positive class on two inputs:
+
+| | member 1 | member 2 | member 3 | average |
+|---|---|---|---|---|
+| input A | 0.5 | 0.5 | 0.5 | 0.5 |
+| input B | 0.99 | 0.01 | 0.5 | 0.5 |
+
+The averages are equal, so a single model that reports 0.5 could not tell A from B. But the situations differ. On A, every member says "this is a coin flip". On B, the members contradict each other. [[Entropy]] puts numbers on this:
+
+1. **Total uncertainty** is the entropy of the average. It is $$\ln 2 = 0.693$$ nats for both inputs.
+2. **Aleatoric part:** take the entropy of each member on its own, then average. On A this is $$0.693$$. On B the members have $$0.056$$, $$0.056$$ and $$0.693$$, which average to $$0.268$$.
+3. **Epistemic part:** what is left over, which comes from the disagreement. On A it is $$0$$. On B it is $$0.693 - 0.268 = 0.425$$, most of the total.
+
+**In general**, suppose we have a distribution over parameters $$\theta$$ (a Bayesian posterior, or approximately the members of an ensemble). The predictive distribution averages the members, $$\bar p(y \mid x) = \mathbb{E}_\theta\, p(y \mid x, \theta)$$. What is left over in step 3 is, by definition, the [[Mutual Information|mutual information]] between the label and the parameters,
 
 $$
 I(y; \theta \mid x) = H\big[\bar p(y \mid x)\big] - \mathbb{E}_\theta\, H\big[p(y \mid x, \theta)\big],
@@ -200,9 +221,7 @@ $$
 \underbrace{H\big[\bar p(y \mid x)\big]}_{\text{total}} = \underbrace{\mathbb{E}_\theta\, H\big[p(y \mid x, \theta)\big]}_{\text{aleatoric}} + \underbrace{I(y; \theta \mid x)}_{\text{epistemic}} .
 $$
 
-The first term is the average uncertainty each member has on its own: high when every member says "this is a coin flip". The second is how much the members disagree: zero when they all predict the same distribution.
-
-**Two inputs, three members.** On input A, three ensemble members each predict $$0.5$$ for the positive class. Total entropy is $$\ln 2 = 0.693$$ nats; each member's entropy is also $$0.693$$; the mutual information is $$0$$. All the uncertainty is aleatoric. On input B, the members predict $$0.99$$, $$0.01$$ and $$0.5$$. The average is again $$0.5$$, so total entropy is again $$0.693$$, and a single model reporting the mean probability could not tell A from B. But the members' entropies are $$0.056$$, $$0.056$$ and $$0.693$$, averaging $$0.268$$, so the epistemic term is $$0.693 - 0.268 = 0.425$$: most of the uncertainty is disagreement.
+The epistemic term is zero when all members predict the same distribution.
 
 ### Ensembles and MC dropout
 
@@ -222,7 +241,7 @@ Figure 3 shows what the disagreement between members looks like on a regression 
 
 ## Conformal prediction
 
-Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose, assuming only that calibration and test examples are exchangeable.
+Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose. It assumes only that calibration and test examples are exchangeable: shuffling them would change nothing, as when all are drawn independently from the same source.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Three photographs labelled fox squirrel, with the prediction set printed under each. Left, a clear side view: the set is just fox squirrel, 0.99. Middle, a squirrel on a tree next to a bucket: fox squirrel 0.82, gray fox, bucket and rain barrel. Right, an animal on gravel with its face cut off by the left edge: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver and polecat." width="640" loading="lazy">
@@ -232,7 +251,16 @@ Calibration is an average property and uncertainty scores have no guarantee. **C
 
 ### Split conformal, step by step
 
-Fix a miscoverage level $$\alpha$$, say $$0.1$$ for 90% coverage.
+The idea is to measure, on examples with known labels, how wrong the model usually is, and then to keep every label that would not be unusually wrong.
+
+**A small example.** We want sets that contain the true label 80% of the time, and we have 9 labelled images the model has not trained on.
+
+1. Score each image by one minus the probability that the model gave to the true label. A high score means that the model was badly wrong. Sorted (invented numbers): 0.02, 0.05, 0.10, 0.15, 0.25, 0.40, 0.55, 0.70, 0.90.
+2. Take the 8th smallest score, 0.70, as the limit. The general rule below says why the 8th.
+3. A new image gets cat 0.55, fox 0.35 and dog 0.10. As true labels they would score 0.45, 0.65 and 0.90.
+4. Keep the labels that score at most 0.70. The set is {cat, fox}.
+
+**In general**, fix a miscoverage level $$\alpha$$, the share of sets that may miss the true label, say $$0.1$$ for 90% coverage.
 
 1. Take a held-out calibration set of $$n$$ labelled examples the model has not trained on.
 2. Compute a **nonconformity score** for each, large when the model disagrees with the true label; the simplest is $$s_i = 1 - \hat p_{y_i}(x_i)$$.
@@ -243,11 +271,13 @@ $$
 C(x) = \big\{ y : 1 - \hat p_y(x) \le \hat q \big\} .
 $$
 
-With $$n = 1000$$ and $$\alpha = 0.1$$, $$k = \lceil 1001 \cdot 0.9 \rceil = 901$$: $$\hat q$$ is the 901st smallest calibration score.
+In the small example $$n = 9$$ and $$\alpha = 0.2$$, so $$k = \lceil 10 \cdot 0.8 \rceil = 8$$. With $$n = 1000$$ and $$\alpha = 0.1$$, $$k = \lceil 1001 \cdot 0.9 \rceil = 901$$: $$\hat q$$ is the 901st smallest calibration score.
 
 ### Why the coverage holds
 
-Let $$s_{n+1}$$ be the score of the test example at its true label. The true label is in $$C(x_{n+1})$$ exactly when $$s_{n+1} \le \hat q$$. If the $$n + 1$$ examples are exchangeable (for instance i.i.d.), so are their scores, because the model is fixed and was trained on other data. Assume no ties. Then:
+Go back to the nine scores, and add the score of the new image at its true label. That makes ten scores. The new image is not special, so its score is equally likely to take any of the ten places in the order. The true label is in the set when the new score is no larger than the 8th of the nine old ones, that is, when it takes one of the first 8 places. The chance is $$8/10 = 80\%$$.
+
+**In general**, let $$s_{n+1}$$ be the score of the test example at its true label. The true label is in $$C(x_{n+1})$$ exactly when $$s_{n+1} \le \hat q$$. If the $$n + 1$$ examples are exchangeable (for instance i.i.d.), so are their scores, because the model is fixed and was trained on other data. Assume no ties. Then:
 
 - the rank of $$s_{n+1}$$ among all $$n + 1$$ scores is uniform on $$\{1, \dots, n + 1\}$$;
 - $$s_{n+1} \le \hat q$$, the $$k$$-th smallest calibration score, exactly when $$s_{n+1}$$ ranks at most $$k$$ among all $$n + 1$$;

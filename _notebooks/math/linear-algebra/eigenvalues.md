@@ -80,13 +80,21 @@ $$
 A\mathbf{v} = \lambda \mathbf{v}.
 $$
 
-Rewrite it as $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$. A nonzero solution exists only if $$A - \lambda I$$ squashes space, i.e.
+How do you find such a $$\lambda$$ without trying every direction? Move everything to one side. Since $$\lambda \mathbf{v}$$ is the same as $$\lambda I \mathbf{v}$$, the equation becomes
+
+$$
+(A - \lambda I)\mathbf{v} = \mathbf{0}.
+$$
+
+So the matrix $$A - \lambda I$$ sends the nonzero vector $$\mathbf{v}$$ to zero. It also sends $$\mathbf{0}$$ to zero. Two different inputs share one output, so this matrix has no inverse, and a square matrix has no inverse exactly when its determinant is 0 ([[Matrices]]). Therefore
 
 $$
 \det(A - \lambda I) = 0 \quad (\text{the characteristic equation}).
 $$
 
-Solve for $$\lambda$$, then for each $$\lambda$$ solve for $$\mathbf{v}$$. Useful checks: the eigenvalues sum to the **trace** (sum of the diagonal) and multiply to the **determinant**.
+This equation contains only $$\lambda$$; the unknown $$\mathbf{v}$$ is gone. Solve it for $$\lambda$$ first. Then put each $$\lambda$$ back into $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$ and solve for $$\mathbf{v}$$.
+
+Two checks are useful: the eigenvalues sum to the **trace** (sum of the diagonal) and multiply to the **determinant**.
 
 ### The matrix of Figure 1 by hand
 
@@ -110,7 +118,15 @@ Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
 ## Powers of a matrix
 
-Suppose an $$n \times n$$ matrix $$A$$ has $$n$$ linearly independent eigenvectors $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. Then they form a basis, and any vector can be written in it: $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$. Applying $$A$$ is now trivial, because $$A$$ acts on each piece by a plain number:
+What happens if you apply the same matrix many times? Take the example matrix $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ and the vector $$(1, 0)$$, and ask for $$A^{10}(1, 0)$$. Doing ten multiplications is slow. Eigenvectors give a shortcut.
+
+1. Split the vector into eigenvectors: $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$.
+2. Apply $$A$$ once. Each part is only multiplied by its eigenvalue, 3 or 1: $$A(1, 0) = \tfrac12 \cdot 3\,(1, 1) + \tfrac12 \cdot 1\,(1, -1) = (2, 1)$$.
+3. Apply it ten times. Each part is multiplied by its eigenvalue ten times: $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$.
+
+The result points almost exactly along $$(1, 1)$$: the part with the largest eigenvalue has taken over. Repeating the multiplication to find that direction is called **power iteration**.
+
+The same works for any $$n \times n$$ matrix $$A$$ that has $$n$$ linearly independent eigenvectors $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. They form a basis, so any vector can be split as $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$, and
 
 $$
 A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
@@ -118,7 +134,7 @@ A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
 A^t\mathbf{x} = c_1 \lambda_1^t \mathbf{v}_1 + \dots + c_n \lambda_n^t \mathbf{v}_n .
 $$
 
-In matrix form, put the eigenvectors in the columns of $$V$$ and the eigenvalues on the diagonal of $$\Lambda$$. The $$n$$ equations $$A\mathbf{v}_i = \lambda_i \mathbf{v}_i$$ say $$AV = V\Lambda$$, so
+The same fact can be written with matrices. Put the eigenvectors in the columns of $$V$$ and the eigenvalues on the diagonal of $$\Lambda$$. Column $$i$$ of $$AV$$ is $$A\mathbf{v}_i$$, and column $$i$$ of $$V\Lambda$$ is $$\lambda_i \mathbf{v}_i$$. These are equal, so $$AV = V\Lambda$$, and multiplying by $$V^{-1}$$ on the right gives
 
 $$
 A = V \Lambda V^{-1}, \qquad A^t = V \Lambda^t V^{-1}
@@ -126,9 +142,12 @@ $$
 
 (in $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$ every inner $$V^{-1}V$$ cancels). Read right to left: $$V^{-1}$$ finds the coordinates $$c_i$$, $$\Lambda^t$$ scales each one, $$V$$ assembles the result.
 
-The consequence is the reason eigenvalues matter for deep and recurrent networks: after many steps, every component is multiplied by $$\lambda_i^t$$. Components with $$\lvert \lambda_i \rvert > 1$$ explode, those with $$\lvert \lambda_i \rvert < 1$$ die out, and the one with the largest $$\lvert \lambda \rvert$$ dominates.
+This is why eigenvalues matter for [[Recurrent Neural Networks]], which multiply by the same weight matrix at every step, and for very deep networks. After $$t$$ steps each part has been multiplied by $$\lambda_i^t$$:
 
-With the example matrix: write $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Then $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: after many multiplications the largest eigenvalue's direction takes over. This is the idea behind **power iteration**, and it is what happens in [[Recurrent Neural Networks]]: multiplying by the same weight matrix at every step makes gradients scale like $$\lambda^t$$, exploding if $$\lvert\lambda\rvert > 1$$, vanishing if $$\lvert\lambda\rvert < 1$$.
+- If $$\lvert \lambda_i \rvert > 1$$, the part explodes: $$1.1^{50} \approx 117$$.
+- If $$\lvert \lambda_i \rvert < 1$$, it dies out: $$0.9^{50} \approx 0.005$$.
+
+Gradients passing back through the steps scale in the same way. These are the exploding and vanishing gradients of recurrent networks.
 
 ## Symmetric matrices
 
@@ -173,7 +192,13 @@ For non-symmetric matrices, eigenvectors need not be orthogonal (and may not exi
 
 Two later ideas ask the same question about a symmetric matrix: for a unit direction $$\mathbf{u}$$, how big is the number $$\mathbf{u}^\top A \mathbf{u}$$? In [[PCA]], $$A$$ is the covariance matrix and $$\mathbf{u}^\top A \mathbf{u}$$ is the variance of the data along $$\mathbf{u}$$. For a loss, $$A$$ is the [[Hessian]] and $$\mathbf{u}^\top A \mathbf{u}$$ is the curvature along $$\mathbf{u}$$.
 
-The answer is a blend of the eigenvalues. A direction $$\mathbf{u}$$ is partly along each eigenvector, and $$\mathbf{u}^\top A \mathbf{u}$$ averages the eigenvalues with those shares as weights.
+Start with an example. Take $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$, with eigenvalues 3 along $$(1, 1)$$ and 1 along $$(1, -1)$$.
+
+- Along the first eigenvector, $$\mathbf{u} = (1, 1)/\sqrt2$$, the number is 3, the first eigenvalue.
+- Along the second, $$\mathbf{u} = (1, -1)/\sqrt2$$, it is 1, the second eigenvalue.
+- Along $$\mathbf{u} = (1, 0)$$, halfway between the two, it is 2, which is the average $$3 \cdot \tfrac12 + 1 \cdot \tfrac12$$.
+
+This holds in general. A direction $$\mathbf{u}$$ lies partly along each eigenvector, and $$\mathbf{u}^\top A \mathbf{u}$$ averages the eigenvalues with those shares as weights.
 
 To see why, write $$\mathbf{y} = Q^\top \mathbf{u}$$ (the coordinates of $$\mathbf{u}$$ along the orthonormal eigenvectors; still $$\lVert \mathbf{y} \rVert = 1$$, because a rotation keeps lengths). Then
 
@@ -186,11 +211,11 @@ The weights $$y_i^2$$ are non-negative and sum to 1, so $$\mathbf{u}^\top A \mat
 What follows from $$\mathbf{u}^\top A \mathbf{u}$$ being an average:
 
 - It always lies between $$\lambda_{\min}$$ and $$\lambda_{\max}$$, and it reaches $$\lambda_{\max}$$ exactly when $$\mathbf{u}$$ is the top eigenvector. So "the direction of maximum variance" in PCA is the top eigenvector of the covariance, and the variance it captures is $$\lambda_{\max}$$.
-- If every $$\lambda_i > 0$$, then $$\mathbf{u}^\top A \mathbf{u} > 0$$ in every direction: $$A$$ is **positive definite**, and the function $$\mathbf{x}^\top A \mathbf{x}$$ is a bowl. Mixed signs give a saddle. This is the second-derivative test of [[Jacobian, Hessian and Matrix Calculus]]. A large ratio $$\lambda_{\max} / \lambda_{\min}$$ (the condition number) makes [[Gradient Descent]] zig-zag, and [[Convexity]] holds for a twice-differentiable function exactly when its Hessian has no negative eigenvalues anywhere.
+- If every $$\lambda_i > 0$$, then $$\mathbf{u}^\top A \mathbf{u} > 0$$ in every direction: $$A$$ is **positive definite**, and the function $$\mathbf{x}^\top A \mathbf{x}$$ is a bowl. Mixed signs give a saddle: up in some directions, down in others. This is the second-derivative test of [[Jacobian, Hessian and Matrix Calculus]].
+- If $$\lambda_{\max}$$ is much larger than $$\lambda_{\min} > 0$$, the bowl is a narrow valley, steep across and nearly flat along. This makes [[Gradient Descent]] zig-zag. The ratio $$\lambda_{\max} / \lambda_{\min}$$ is called the condition number.
+- A twice-differentiable function is [[Convexity|convex]] exactly when its Hessian has no negative eigenvalues anywhere, so that it never curves downward.
 
-Check with $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$: for $$\mathbf{u} = (1, 0)$$, $$\mathbf{u}^\top A \mathbf{u} = 2$$. Its eigen-coordinates are $$y = (1/\sqrt2,\ 1/\sqrt2)$$, so the weighted average is $$3 \cdot \tfrac12 + 1 \cdot \tfrac12 = 2$$. ✓ For $$\mathbf{u} = (1, 1)/\sqrt2$$ it is $$3 = \lambda_{\max}$$.
-
-Figure 2 shows both of these facts on real covariance matrices, together with the power iteration from the eigen-coordinates section.
+Figure 2 shows on real covariance matrices that the eigenvectors are the axes of the data and that the variance stays between the two eigenvalues. Its last panel shows the power iteration from [Powers of a matrix](#powers-of-a-matrix).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/eigenvalues-covariance.png" alt="Three panels. a: scatter of standardized flipper length against body mass for 342 penguins, a cloud stretched along the diagonal, with a grey ellipse, a long orange arrow v₁ along the diagonal (λ₁ = 1.88) and a short green arrow v₂ perpendicular to it (λ₂ = 0.13). b: the variance of the data along a unit direction u plotted against the direction's angle from −90 to 90 degrees; a black curve and blue measured dots rise and fall between a green dashed line at 0.13 (reached at −45 degrees) and an orange dashed line at 1.88 (reached at 45 degrees). c: on a log scale, the angle between the power-iteration vector and the top eigenvector of the wine correlation matrix falls from about 65 degrees to 0.00001 degrees in 25 steps, along a straight dashed line of slope 0.53 per step." loading="lazy">

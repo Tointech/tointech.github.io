@@ -35,14 +35,18 @@ $$
 \text{gap} = R(\hat\theta) - \hat{R}(\hat\theta).
 $$
 
-**Why training error is optimistic.** For a *fixed* $$\theta$$, chosen before looking at the data, $$\hat{R}(\theta)$$ is an average of $$n$$ independent losses, so its expectation is exactly $$R(\theta)$$: an honest estimate. The trouble is that $$\hat\theta$$ is not fixed. It was picked *because* it scores well on these particular points, including their noise. Let $$\theta^\ast$$ be the best parameter for the true risk. Then, step by step:
+**Why training error is optimistic.** For a *fixed* $$\theta$$, chosen before looking at the data, $$\hat{R}(\theta)$$ is an average of $$n$$ independent losses, so its expectation is exactly $$R(\theta)$$: an honest estimate. The trouble is that $$\hat\theta$$ is not fixed. It was picked *because* it scores well on these particular points, including their noise.
+
+To see the effect, compare $$\hat\theta$$ with $$\theta^\ast$$, the best parameter for the true risk. $$\theta^\ast$$ does not depend on the training data.
+
+1. On the training data, $$\hat\theta$$ scores at least as well as $$\theta^\ast$$, because training picked the lowest training error: $$\hat{R}(\hat\theta) \le \hat{R}(\theta^\ast)$$.
+2. $$\theta^\ast$$ is fixed, so on average its training error is honest: $$\mathbb{E}\big[\hat{R}(\theta^\ast)\big] = R(\theta^\ast)$$.
+3. On new data, nothing beats $$\theta^\ast$$: $$R(\theta^\ast) \le R(\hat\theta)$$.
+
+Average over training sets and put the three together:
 
 $$
-\hat{R}(\hat\theta) \le \hat{R}(\theta^\ast) \qquad (\hat\theta \text{ minimizes } \hat{R}),
-$$
-
-$$
-\mathbb{E}\big[\hat{R}(\hat\theta)\big] \le \mathbb{E}\big[\hat{R}(\theta^\ast)\big] = R(\theta^\ast) \le \mathbb{E}\big[R(\hat\theta)\big] \qquad (\theta^\ast \text{ is fixed and minimizes } R).
+\mathbb{E}\big[\hat{R}(\hat\theta)\big] \le R(\theta^\ast) \le \mathbb{E}\big[R(\hat\theta)\big] .
 $$
 
 So on average, training error ≤ the best achievable risk ≤ test error. The training error is biased low, and the only honest estimate of $$R(\hat\theta)$$ comes from data the model never saw ([[Train, Validation and Test Sets]]).
@@ -57,7 +61,16 @@ The gap grows with the number of parameters (capacity) and shrinks with the amou
 
 ## The bias-variance decomposition
 
-The gap says *that* test error exceeds training error. The decomposition says *where* test error comes from. Use squared loss and let $$y = f(x) + \varepsilon$$, where $$f$$ is the true function and the noise $$\varepsilon$$ has mean 0 and variance $$\sigma^2$$. Let $$\hat f_{\mathcal{D}}$$ be the model trained on a random dataset $$\mathcal{D}$$. The claim, at a fixed input $$x$$ and averaging over datasets and test noise:
+The gap says *that* test error exceeds training error. The decomposition says *where* test error comes from.
+
+Imagine training the same model on many different training sets and looking at its predictions for one input. They can go wrong in two ways:
+
+- **Bias**: the *average* of the predictions misses the true value. No single training set is to blame; the model itself is off.
+- **Variance**: the predictions scatter, because each training set gives a different model. You never see this with one dataset, which is why it is easy to underestimate.
+
+The **noise** in the test target itself is a third part, and no model can remove it. [Bias and variance by hand](#bias-and-variance-by-hand) computes all three for four predictions.
+
+With squared loss the three parts add up exactly. Let $$y = f(x) + \varepsilon$$, where $$f$$ is the true function and the noise $$\varepsilon$$ has mean 0 and variance $$\sigma^2$$. Let $$\hat f_{\mathcal{D}}$$ be the model trained on a random dataset $$\mathcal{D}$$. The claim, at a fixed input $$x$$ and averaging over datasets and test noise:
 
 $$
 \mathbb{E}\big[(y - \hat f_{\mathcal{D}}(x))^2\big] = \underbrace{\big(\mathbb{E}[\hat f_{\mathcal{D}}(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\big[\hat f_{\mathcal{D}}(x)\big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{noise}}.
@@ -92,7 +105,7 @@ $$f - \bar f$$ is a constant, and $$\mathbb{E}[\bar f - \hat f] = \bar f - \bar 
 
 </details>
 
-**What the terms mean.** Bias is the error of the *average* model, the one you would get by averaging fits from infinitely many training sets. Variance is how much the model would change if you redrew the training set; you never see it with one dataset, which is why it is easy to underestimate. It is also why averaging helps: the mean of $$M$$ independently trained models keeps the bias and divides the variance by up to $$M$$ (less when the models are correlated). Bigger models lower bias and raise variance; the noise term is a floor no model can beat.
+**What follows from it.** Bigger models lower bias and raise variance; the noise term is a floor no model can beat. The decomposition also shows why averaging helps: the mean of $$M$$ independently trained models keeps the bias and divides the variance by up to $$M$$ (less when the models are correlated).
 
 Figure 1 fits polynomials to one dataset. Figure 2 repeats the experiment on many datasets and measures the terms of the decomposition directly: bias² falls with the degree, variance rises, and the expected test error, their sum plus the noise floor, traces a **U**.
 
@@ -122,9 +135,15 @@ The same knobs appear under other names:
 
 ## Beyond the U-curve
 
-[[Neural Networks]] are hugely overparameterized yet often generalize, sometimes with "double descent", a second fall in test error past the point where the model can interpolate the training data. The U-curve is the classical picture, not a law.
+The U-curve is the classical picture, not a law. [[Neural Networks]] often have far more parameters than training examples, and yet they often generalize. Sometimes the test error even falls a second time as the model grows, once the model is large enough to fit the training data exactly. This is called **double descent**.
 
-Linear regression already shows the mechanism. Past $$d = n$$ there are infinitely many parameter vectors that fit the training data exactly, and gradient descent started from zero converges to the one with the smallest norm. As $$d$$ grows further, that minimum-norm interpolant can become smoother and its test error can fall again. Which solution the optimizer picks, its implicit bias, is one proposed reason why large networks generalize better than parameter counts suggest.
+Linear regression with $$d$$ parameters and $$n$$ examples already shows the mechanism:
+
+1. Past $$d = n$$ there are infinitely many parameter vectors that fit the training data exactly.
+2. Gradient descent started from zero converges to the one with the smallest norm, that is, the one with the smallest weights overall.
+3. As $$d$$ grows further, this smallest-norm solution can become smoother, and its test error can fall again.
+
+So it matters which of the many solutions the optimizer picks. This tendency is called its **implicit bias**, and it is one proposed reason why large networks generalize better than parameter counts suggest.
 
 Figure 3 measures the three pictures of this note on real data: the U-curve, its bias-variance decomposition, and double descent.
 
@@ -147,15 +166,23 @@ Figure 3 measures the three pictures of this note on real data: the U-curve, its
 
 The networks memorized pure noise. So the same architecture and the same optimizer can end with a tiny gap or the largest possible one, and capacity alone cannot tell the two cases apart.
 
-**Why the classical bounds say nothing here.** Suppose the model must be one of $$M$$ functions listed before seeing the data, and the loss lies between 0 and 1. With probability at least $$1 - \delta$$, for whichever one training picks,
+**Why the classical bounds say nothing here.** Classical theory limits how far the true error can lie above the training error. It does this by counting how many functions training could have chosen. Suppose the model must be one of $$M$$ functions listed before seeing the data, and the loss lies between 0 and 1. With probability at least $$1 - \delta$$, for whichever one training picks,
 
 $$
 R(\hat\theta) \le \hat{R}(\hat\theta) + \sqrt{\frac{\ln M + \ln(1/\delta)}{2n}} .
 $$
 
-More candidates mean more chances that one looks good by luck. Now put in the Inception above: 1,649,402 parameters of 32 bits give $$M = 2^{52{,}780{,}864}$$, and with $$n = 50{,}000$$ the square root is about 19. A bound of 19 on an error rate that cannot exceed 1 is **vacuous**: true but useless. Refined measures of capacity hit the same wall. **VC dimension** is the largest number of points a model class can label in every possible way; **Rademacher complexity** is how well the class can fit random labels, and the experiment shows it is close to its maximum.
+More candidates mean more chances that one looks good by luck, so the square root grows with $$M$$. More data make luck less likely, so it shrinks with $$n$$. With $$M = 1{,}000$$ functions, $$n = 10{,}000$$ examples and $$\delta = 0.05$$ it is about 0.022: with 95% probability, the true error is at most about 2 percentage points above the training error.
 
-**What is missing: a preference.** These measures ask what a model *can* represent, not what training *tends to* return. A network can express wild functions, but among the many that fit the data, training usually finds a fairly simple one. Wilson (2025) calls this a **soft inductive bias**: keep every function available, and prefer the simple ones. It also gives bounds that work: replace $$\ln M$$ by the length of a compressed description of the trained network. A network that learned real structure compresses well; one that memorized noise does not. In this way Lotfi et al. (2022) guaranteed, with 95% confidence, an error of at most 58.2% on CIFAR-10 for a small convolutional network with about 64,000 parameters, still more than its 50,000 training images, where guessing gives 90%. Spending 80% of the training set on choosing the preference first tightens this to 16.6%, but the authors warn that such a bound mostly shows how good that first step already was. The same idea explains **benign overfitting**: a model may fit even its noisy points exactly and still predict well, if it absorbs the noise in ways that barely affect other inputs. This is not guaranteed: at the peak in Figure 3c, fitting the training data exactly ruins the model.
+Now put in the Inception above: 1,649,402 parameters of 32 bits give $$M = 2^{52{,}780{,}864}$$, and with $$n = 50{,}000$$ the square root is about 19. A bound of 19 on an error rate that cannot exceed 1 is **vacuous**: true but useless.
+
+Refined measures of capacity hit the same wall. **VC dimension** is the largest number of points a model class can label in every possible way; **Rademacher complexity** is how well the class can fit random labels, and the experiment shows it is close to its maximum.
+
+**What is missing: a preference.** These measures ask what a model *can* represent, not what training *tends to* return. A network can express wild functions, but among the many that fit the data, training usually finds a fairly simple one. Wilson (2025) calls this a **soft inductive bias**: keep every function available, and prefer the simple ones.
+
+This view also gives bounds that work: replace $$\ln M$$ by the length of a compressed description of the trained network. A network that learned real structure compresses well; one that memorized noise does not. In this way Lotfi et al. (2022) guaranteed, with 95% confidence, an error of at most 58.2% on CIFAR-10, where guessing gives 90%. Their network was a small convolutional one with about 64,000 parameters, still more than its 50,000 training images. Spending 80% of the training set on choosing the preference first tightens the bound to 16.6%, but the authors warn that such a bound mostly shows how good that first step already was.
+
+The same idea explains **benign overfitting**: a model may fit even its noisy points exactly and still predict well, if it absorbs the noise in ways that barely affect other inputs. This is not guaranteed: at the peak in Figure 3c, fitting the training data exactly ruins the model.
 
 Where the preference comes from is still debated. The optimizer is one candidate, as in the minimum-norm example above. Another is **flat minima**, solutions whose loss barely changes when the weights are nudged. The evidence is mixed: Dinh et al. (2017) showed that rescaling the weights of a ReLU network can make a minimum arbitrarily sharp without changing its function, and Andriushchenko et al. (2023) found that sharpness does not correlate well with generalization in modern settings.
 

@@ -55,7 +55,14 @@ Khi kiểm tra, student chạy ở $$T = 1$$. Hệ số $$T^2$$ trông có vẻ 
 
 ### Hệ số T² từ đâu ra {#where-the-t-comes-from}
 
-Tăng $$T$$ làm gradient của loss mềm nhỏ đi hai lần: một lần vì các logit bị chia cho $$T$$, và thêm một lần nữa vì các xác suất đã làm mềm của teacher và student tiến lại gần nhau. Với $$K$$ lớp và $$T$$ lớn hơn nhiều so với các logit, gradient theo logit $$v_i$$ của student trở thành
+Làm mềm có một tác dụng phụ: temperature càng cao, gradient mà loss mềm gửi về student càng yếu. Trong phần kiểm tra bằng số bên dưới, đi từ $$T = 1$$ lên $$T = 4$$ làm nó nhỏ đi khoảng 14 lần. Nếu không hiệu chỉnh, tăng $$T$$ cũng sẽ làm teacher có ít ảnh hưởng hơn trong tổng có trọng số.
+
+Gradient nhỏ đi vì hai lý do, mỗi lý do góp khoảng một hệ số $$1/T$$:
+
+1. Các logit bị chia cho $$T$$, nên một thay đổi ở logit chỉ còn $$1/T$$ tác dụng thông thường.
+2. Các xác suất đã làm mềm của teacher và student tiến lại gần nhau, nên phần khác biệt cần sửa còn ít hơn.
+
+Với $$K$$ lớp và $$T$$ lớn hơn nhiều so với các logit, gradient theo logit $$v_i$$ của student trở thành
 
 $$
 \frac{\partial \mathcal{L}_{\text{soft}}}{\partial v_i} \approx \frac{1}{T} \cdot \frac{v_i - z_i}{K T} = \frac{1}{K T^2}\,\big(v_i - z_i\big) .
@@ -82,7 +89,17 @@ $$
 
 Có hai kết luận. Thứ nhất, ở temperature cao, distillation trở thành **khớp logit** (logit matching): đây là gradient của $$\frac{1}{2 K T^2} \sum_i (v_i - z_i)^2$$, tức sai số bình phương giữa logit của student và của teacher. Thứ hai, gradient co lại theo $$1/T^2$$. Nhân loss mềm với $$T^2$$ sẽ bù lại điều đó, nhờ vậy tỷ lệ cân bằng giữa hai thành phần do $$\alpha$$ quy định không đổi khi bạn thay đổi $$T$$.
 
-**Kiểm tra bằng số.** Lấy logit của student $$v = (4, 4, 1, 0)$$, tức đang sai khi cho mèo và chó ngang nhau. Ở $$T = 1$$, gradient mềm là $$(-0.425, 0.409, 0.007, 0.008)$$, chuẩn bằng 0.59. Ở $$T = 4$$, nó là $$(-0.032, 0.024, -0.003, 0.012)$$, chuẩn 0.042: nhỏ hơn khoảng 14 lần, gần với $$T^2 = 16$$. Sau khi nhân với $$T^2 = 16$$, nó thành $$(-0.52, 0.38, -0.04, 0.18)$$. Hãy so sánh hướng của hai vector: ở $$T = 1$$, gradient trên cáo và ô tô chỉ bằng khoảng 2% gradient trên mèo, nên student hầu như không học được gì về chúng; ở $$T = 4$$, thành phần ô tô bằng một phần ba thành phần mèo và đẩy logit ô tô của student xuống gần logit của teacher. Đó chính là tri thức ẩn đang được truyền sang.
+**Kiểm tra bằng số.** Dùng logit của teacher ở trên và lấy logit của student $$v = (4, 4, 1, 0)$$, tức đang sai khi cho mèo và chó ngang nhau. Gradient của loss mềm là:
+
+| | mèo | chó | cáo | ô tô | chuẩn |
+|---|---|---|---|---|---|
+| $$T = 1$$ | −0.425 | 0.409 | 0.007 | 0.008 | 0.59 |
+| $$T = 4$$ | −0.032 | 0.024 | −0.003 | 0.012 | 0.042 |
+| $$T = 4$$, nhân với $$T^2 = 16$$ | −0.52 | 0.38 | −0.04 | 0.18 | 0.67 |
+
+Ở $$T = 4$$, gradient nhỏ hơn khoảng 14 lần, gần với $$T^2 = 16$$. Nhân với 16 đưa nó về lại gần bằng cỡ ở $$T = 1$$.
+
+Hướng của gradient cũng thay đổi. Ở $$T = 1$$, gradient trên cáo và ô tô chỉ bằng khoảng 2% gradient trên mèo, nên student hầu như không học được gì về chúng. Ở $$T = 4$$, thành phần ô tô bằng một phần ba thành phần mèo và đẩy logit ô tô của student xuống gần logit của teacher. Đó chính là tri thức ẩn đang được truyền sang.
 
 Trong thực tế, $$T$$ thường nằm trong khoảng từ 1 đến khoảng 5, và khi teacher mạnh thì thành phần mềm thường được gán trọng số lớn nhất. Với mô hình ngôn ngữ, người ta hay dùng $$T = 1$$ và bỏ hẳn thành phần nhãn cứng: phân phối token tiếp theo của teacher vốn đã trải trên nhiều token hợp lý.
 
@@ -104,7 +121,19 @@ Với một [[Language Models|mô hình ngôn ngữ]], đầu ra là một chu�
 
 ### KL trên chuỗi là tổng các KL trên token {#a-sequence-kl-is-a-sum-of-token-kls}
 
-Lấy KL thuận (forward KL) trên toàn bộ chuỗi và khai triển log của mỗi tích thành một tổng:
+Bắt đầu với KL thuận (forward KL) giữa các chuỗi trọn vẹn. Nó so sánh xác suất của mọi chuỗi có thể có, nhiều đến mức không liệt kê nổi. Nhưng nó tách được thành các KL giữa những phân phối token tiếp theo, vốn dễ tính.
+
+Một ví dụ rất nhỏ cho thấy cách tách. Mỗi token là A hoặc B, và một chuỗi có hai token:
+
+| Xác suất của A | teacher $$p$$ | student $$q$$ | KL trên token |
+|---|---|---|---|
+| token thứ nhất | 0.8 | 0.6 | 0.092 |
+| token thứ hai, sau A | 0.9 | 0.6 | 0.226 |
+| token thứ hai, sau B | 0.5 | 0.5 | 0 |
+
+Tính trực tiếp trên bốn chuỗi AA, AB, BA và BB, KL bằng 0.273. Các KL trên token cho cùng con số đó: $$0.092 + 0.8 \cdot 0.226 + 0.2 \cdot 0 = 0.273$$. Hai trọng số 0.8 và 0.2 là tần suất *teacher* bắt đầu bằng A hoặc bằng B.
+
+Với trường hợp tổng quát, khai triển log của mỗi tích thành một tổng:
 
 $$
 \mathrm{KL}(P \,\Vert\, Q) = \mathbb{E}_{y \sim P}\left[ \log \frac{P(y \mid x)}{Q(y \mid x)} \right]
@@ -216,7 +245,16 @@ $$
 
 Cực đại hóa biểu thức này chính là reinforcement learning (học tăng cường, xem [[Policy Gradients]]), trong đó mỗi token nhận phần thưởng là "log-xác suất mà teacher gán cho nó", cộng thêm một khoản thưởng entropy. So với RLHF ([[RLHF and DPO]]): ở đó chỉ có một phần thưởng duy nhất (một con số) cho cả câu trả lời, do một reward model đưa ra. Ở đây phần thưởng dày đặc, mỗi token một phần thưởng, nên cần ít mẫu hơn nhiều để học, và teacher có thể chỉ cho student biết chính xác nó sai ở đâu.
 
-**Vì sao dùng KL ngược cho student nhỏ.** Phân phối của teacher thường có nhiều mode (nhiều cách diễn đạt hoặc nhiều hướng giải hợp lệ khác nhau). Một student quá nhỏ để biểu diễn hết các mode đó, nếu được huấn luyện bằng KL thuận, buộc phải rải xác suất để phủ mọi mode, kể cả vùng xác suất thấp nằm giữa chúng, và khi lấy mẫu nó sẽ tạo ra những thứ pha trộn mà không mode nào sinh ra. KL ngược cho phép nó tập trung vào những mode nó biểu diễn tốt và chỉ phạt nó khi nó viết ra thứ mà teacher thấy khó xảy ra. Đây chính là sự đánh đổi giữa phủ khối xác suất (mass-covering) và bám mode (mode-seeking) của [[Cross-Entropy and KL Divergence#Forward and reverse KL|KL thuận và KL ngược]], nay ở mức cả câu trả lời. Cái giá của on-policy distillation là student phải sinh văn bản trong lúc huấn luyện, chậm hơn so với teacher forcing trên văn bản cố định. Teacher cũng phải cho biết xác suất của từng token mà student viết ra, nên một API chỉ trả về văn bản là không đủ, và hai mô hình thường phải dùng chung tokenizer.
+**Vì sao dùng KL ngược cho student nhỏ.** Phân phối của teacher thường có nhiều mode, chẳng hạn nhiều cách diễn đạt hoặc nhiều hướng giải hợp lệ khác nhau. Một student nhỏ có thể không biểu diễn nổi tất cả. Giả sử một prompt có hai câu trả lời tốt, X và Y; teacher cho mỗi câu 0.49, và cho 0.02 vào một câu pha trộn của hai câu, vốn là câu sai. Student chỉ làm được một trong hai việc (số liệu tự đặt cho ví dụ này):
+
+| Student | X | pha trộn | Y | KL thuận | KL ngược |
+|---|---|---|---|---|---|
+| rải đều ra | 0.30 | 0.40 | 0.30 | 0.42 | 0.90 |
+| tập trung vào X | 0.96 | 0.02 | 0.02 | 1.24 | 0.58 |
+
+KL thuận ưu tiên student thứ nhất, vì nó phạt student thứ hai do gần như không bao giờ viết Y. Nhưng student thứ nhất lại viết câu pha trộn sai tới 40% số lần. KL ngược ưu tiên student thứ hai: nó chủ yếu phạt khi student viết ra thứ mà teacher thấy khó xảy ra, và cho phép bỏ qua Y. Đây chính là sự đánh đổi giữa phủ khối xác suất (mass-covering) và bám mode (mode-seeking) của [[Cross-Entropy and KL Divergence#Forward and reverse KL|KL thuận và KL ngược]], nay ở mức cả câu trả lời.
+
+**Cái giá phải trả.** Student phải sinh văn bản trong lúc huấn luyện, chậm hơn so với teacher forcing trên văn bản cố định. Teacher cũng phải cho biết xác suất của từng token mà student viết ra, nên một API chỉ trả về văn bản là không đủ, và hai mô hình thường phải dùng chung tokenizer.
 
 **Làm lần lượt cả hai.** Sequence-level distillation và on-policy distillation phối hợp tốt khi chạy nối tiếp nhau. Trước hết fine-tune student trên các câu trả lời do teacher viết, để câu trả lời của nó bắt đầu giống của teacher; sau đó chuyển sang on-policy distillation để sửa những chỗ nó vẫn còn sai. Báo cáo Qwen3 (2025) huấn luyện các mô hình nhỏ theo cách này: xuất phát từ cùng một mô hình 8B đã qua giai đoạn đầu, giai đoạn on-policy cho kết quả toán và lập trình tốt hơn reinforcement learning, mà chỉ tốn khoảng một phần mười số giờ GPU.
 

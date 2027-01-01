@@ -1,6 +1,6 @@
 ---
 title: Residual Connections
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [deep-learning]
 aliases: [ResNet, Skip Connections]
@@ -117,7 +117,13 @@ $$
 The branches are even weaker than the plain layers (slope 0.1 against 0.5 in size), yet 12% of the gradient survives instead of a millionth. With $$F' = 0$$ it would be exactly 1. The general lesson: in a plain network the per-layer factor is whatever the layer happens to be, and it gets raised to the power $$L$$; in a residual network the per-layer factor is $$1$$ plus a small number, and $$(1 + \delta)^L$$ stays moderate when $$\lvert \delta \rvert$$ is around $$1/L$$ or smaller.
 
 ### Many paths of different lengths
-Unroll three blocks, $$x_3 = x_2 + F_3(x_2)$$ and so on, and multiply out the Jacobians:
+At every block, a signal can take the skip or go through the branch. Multiplying out the Jacobians lists all the possible routes. For two blocks,
+
+$$
+(I + J_2)(I + J_1) = I + J_1 + J_2 + J_2 J_1 ,
+$$
+
+where $$J_k$$ is the Jacobian of branch $$F_k$$. The four terms are the four routes: skip both blocks, use only branch 1, use only branch 2, or use both. Three blocks, $$x_3 = x_2 + F_3(x_2)$$ and so on, give eight:
 
 $$
 \frac{\partial x_3}{\partial x_0} = (I + J_3)(I + J_2)(I + J_1)
@@ -127,7 +133,14 @@ $$
 = I + J_1 + J_2 + J_3 + J_2 J_1 + J_3 J_1 + J_3 J_2 + J_3 J_2 J_1 .
 $$
 
-Each term is one path through the network: the skip at some blocks, the branch at others. With $$L$$ blocks there are $$2^{L}$$ paths, and their lengths follow a binomial distribution, mostly around $$L/2$$. The gradient is a sum over all of them, and the short paths, which pass through few Jacobians, carry most of it. One reading (Veit et al., 2016) is that a ResNet behaves like an ensemble of many shallower networks sharing weights. Consistent with this, deleting a single middle block of a trained ResNet hurts accuracy only slightly, while deleting one layer of a plain network destroys it.
+With $$L$$ blocks there are $$2^{L}$$ paths, and most of them go through about $$L/2$$ branches (the lengths follow a binomial distribution).
+
+**Short paths carry most of the gradient.** The gradient is the sum over all paths, and a path is multiplied by one Jacobian for every branch it uses. Take 20 blocks whose branches all have slope 0.1:
+
+- There are 20 paths through one branch. Each contributes 0.1, so together they contribute 2.
+- There are 184,756 paths through ten branches. Each contributes only $$0.1^{10}$$, so together they contribute about 0.00002.
+
+One reading (Veit et al., 2016) is that a ResNet behaves like an ensemble of many shallower networks sharing weights. Consistent with this, deleting a single middle block of a trained ResNet hurts accuracy only slightly, because the paths that skip this block still work. Deleting one layer of a plain network destroys it, because its only path is cut.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/residual-connections-unravelled-paths.png" alt="Two diagrams. (a) A chain of four residual blocks f1 to f4, each with a skip arrow around it and a plus node after it, from input x to output y; one route is drawn dashed. (b) The same network expanded into a sum: the input x, the output of f1 alone (white), a small network f1 then f2 (orange), a network built from f1, f2 and f3 (grey), and a larger network ending in f4 (teal), all feeding one plus node that gives y. The dashed route from (a) appears again in (b)." width="560" loading="lazy">
@@ -172,15 +185,22 @@ so that nothing at all sits on the skip path. Then $$x_L = x_\ell + \sum_{k > \e
 The same choice reappears in Transformers as **post-norm** (LayerNorm after the addition, the original design) versus **pre-norm** (LayerNorm at the start of each branch, GPT-2 and most models since); pre-norm is easier to train for the same reason. The [[Transformer]] note compares the two.
 
 ### The stream grows with depth
-There is a price for the clean path. If the branch outputs are roughly independent of the stream, their variances add:
+There is a price for the clean path. Every block adds something to the stream, so the stream grows with depth. How fast depends on whether the branches contain a normalization layer.
+
+**With normalization, the growth is slow.** A normalization layer in the branch makes the variance a branch writes independent of the variance it reads. Say every branch writes variance 1. If the branch outputs are roughly independent of the stream, the variances add: a stream that starts at variance 1 has variance $$1 + 10 = 11$$ after 10 blocks. In general
 
 $$
 \mathrm{Var}(x_L) \approx \mathrm{Var}(x_0) + \sum_{k=1}^{L} \mathrm{Var}\big(F_k\big) ,
 $$
 
-so the stream's variance grows linearly with the number of blocks. This needs a normalization layer somewhere in each branch, which makes the variance a branch writes independent of the variance it reads. Without one, a He-initialized branch that starts with a ReLU, like the pre-activation block above, writes about as much variance as it reads, so every block *doubles* the stream's variance: after 24 blocks it has grown by a factor of $$2^{24} \approx 1.7 \times 10^7$$. (A branch that starts with a weight layer writes twice what it reads, so the growth is faster still.)
+so the variance grows linearly with the number of blocks.
 
-Two remedies for the linear growth are standard. One is to start each branch near zero, by setting the last BatchNorm scale $$\gamma$$ of every residual branch to 0 (each block then starts as the exact identity). The other, used in GPT-2, scales the initial weights of each branch's output layer by $$1/\sqrt{N}$$ for $$N$$ residual branches (two per Transformer block), so the sum has variance independent of depth ([[Initialization and Normalization]]).
+**Without normalization, the growth is exponential.** A He-initialized branch that starts with a ReLU, like the pre-activation block above, then writes about as much variance as it reads. The first block reads 1 and adds 1, which makes 2. The second reads 2 and adds 2, which makes 4. Every block *doubles* the stream's variance, and after 24 blocks it has grown by a factor of $$2^{24} \approx 1.7 \times 10^7$$. (A branch that starts with a weight layer writes twice what it reads, so the growth is faster still.)
+
+So each branch needs a normalization layer. Two remedies for the linear growth that remains are standard:
+
+- **Start each branch at zero.** Set the last BatchNorm scale $$\gamma$$ of every residual branch to 0. Each block then starts as the exact identity.
+- **Scale the branches down.** GPT-2 multiplies the initial weights of each branch's output layer by $$1/\sqrt{N}$$ for $$N$$ residual branches (two per Transformer block). Each branch then adds only $$1/N$$ of its variance, so the sum does not depend on depth ([[Initialization and Normalization]]).
 
 ## The residual stream in Transformers
 A Transformer applies the same idea to two kinds of sublayer, attention and MLP, each added to a running vector:

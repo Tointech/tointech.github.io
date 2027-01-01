@@ -88,7 +88,17 @@ Mỗi bước loại bỏ cùng một tỷ lệ của phần sai số còn lại
 
 ## Thung lũng hẹp {#narrow-valleys}
 
-Gần một điểm cực tiểu $$\theta^\ast$$ mà ở đó mọi trị riêng của Hessian đều dương, một hàm loss trơn trông giống một cái bát bậc hai ([[Taylor Expansion|khai triển Taylor]] bậc hai), nên trường hợp bậc hai cho ta biết GD hành xử thế nào ở đó. (Theo một hướng có trị riêng bằng 0, các số hạng bậc cao hơn mới quyết định, và GD có thể chậm hơn nhiều.) Lấy
+Mô hình thật có nhiều tham số, và loss dốc theo hướng này hơn hướng khác. Một learning rate phải dùng chung cho tất cả các hướng. Lấy cái bát trong Hình 1, $$L = \tfrac12(x^2 + 10y^2)$$, có độ cong 1 theo $$x$$ và 10 theo $$y$$. Theo quy tắc một chiều, mỗi bước nhân $$x$$ với $$1 - \eta$$ và $$y$$ với $$1 - 10\eta$$:
+
+| $$\eta$$ | Hệ số của $$x$$ | Hệ số của $$y$$ | Điều xảy ra |
+|---|---|---|---|
+| 0.03 | 0.97 | 0.7 | $$y$$ co lại nhanh, $$x$$ bò rất chậm |
+| 0.19 | 0.81 | −0.9 | cả hai đều co lại, và $$y$$ đổi dấu sau mỗi bước |
+| 0.21 | 0.79 | −1.1 | $$y$$ tăng sau mỗi bước: GD phân kỳ |
+
+Hướng dốc giới hạn $$\eta$$ lớn được đến đâu, và khi đó hướng thoải phải chờ.
+
+**Trường hợp tổng quát.** Gần một điểm cực tiểu $$\theta^\ast$$ mà ở đó mọi trị riêng của Hessian đều dương, một hàm loss trơn trông giống một cái bát bậc hai ([[Taylor Expansion|khai triển Taylor]] bậc hai), nên trường hợp bậc hai cho ta biết GD hành xử thế nào ở đó. (Theo một hướng có trị riêng bằng 0, các số hạng bậc cao hơn mới quyết định, và GD có thể chậm hơn nhiều.) Lấy
 
 $$
 L(\theta) = \tfrac12 (\theta - \theta^\ast)^\top A\, (\theta - \theta^\ast),
@@ -123,13 +133,22 @@ $$
 0 < \eta < \frac{2}{\lambda_{\max}}.
 $$
 
-**Tốc độ.** Tọa độ chậm nhất quyết định nhịp độ. Với tốc độ $$\rho(\eta) = \max_i \lvert 1 - \eta\lambda_i \rvert$$, chỉ hai giá trị biên là quan trọng: $$1 - \eta\lambda_{\min}$$ (hướng thoải nhất, quá chậm nếu $$\eta$$ nhỏ) và $$\eta\lambda_{\max} - 1$$ (hướng dốc nhất, vọt quá nếu $$\eta$$ lớn). $$\eta$$ tốt nhất cân bằng hai giá trị này:
+**Tốc độ.** Hướng chậm nhất quyết định nhịp độ. Hệ số của nó là hệ số có độ lớn lớn nhất, $$\rho(\eta) = \max_i \lvert 1 - \eta\lambda_i \rvert$$. Chỉ hai hướng ở hai đầu là quan trọng:
+
+- Hướng thoải nhất có hệ số $$1 - \eta\lambda_{\min}$$, gần bằng 1 (chậm) nếu $$\eta$$ nhỏ.
+- Hướng dốc nhất bị vọt quá, và hệ số của nó có độ lớn $$\eta\lambda_{\max} - 1$$, lớn nếu $$\eta$$ lớn.
+
+Tăng $$\eta$$ làm hệ số thứ nhất tốt lên và hệ số thứ hai xấu đi, nên $$\eta$$ tốt nhất làm cho chúng bằng nhau:
 
 $$
 1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1 \quad\Longrightarrow\quad \eta^\ast = \frac{2}{\lambda_{\min} + \lambda_{\max}}, \qquad \rho^\ast = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
 $$
 
-trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiện** (condition number). Trong Hình 1, $$\lambda = 1$$ và $$10$$, nên $$\eta^\ast = 2/11 = 0.18$$ và sai số co lại theo hệ số $$\rho^\ast = 9/11 = 0.82$$ sau mỗi bước. Để giảm sai số đi 1000 lần cần khoảng 34 bước khi $$\kappa = 10$$, khoảng 345 bước khi $$\kappa = 100$$, và khoảng 3,450 bước khi $$\kappa = 1000$$: số bước tăng tỷ lệ thuận với $$\kappa$$. Thung lũng dài và hẹp thì chậm, vì mọi hướng phải dùng chung một learning rate. Chuẩn hóa thang đo đặc trưng (feature scaling), tiền điều kiện (preconditioning, như kích thước bước riêng cho từng tham số của Adam) và [[Momentum and Adam|momentum]] đều nhắm vào $$\kappa$$.
+trong đó $$\kappa = \lambda_{\max} / \lambda_{\min}$$ là **số điều kiện** (condition number). Trong Hình 1, $$\lambda = 1$$ và $$10$$, nên $$\eta^\ast = 2/11 = 0.18$$ và sai số co lại theo hệ số $$\rho^\ast = 9/11 = 0.82$$ sau mỗi bước.
+
+Để giảm sai số đi 1000 lần cần khoảng 34 bước khi $$\kappa = 10$$, khoảng 345 bước khi $$\kappa = 100$$, và khoảng 3,450 bước khi $$\kappa = 1000$$: số bước tăng tỷ lệ thuận với $$\kappa$$.
+
+Vậy thung lũng dài và hẹp thì chậm, vì mọi hướng phải dùng chung một learning rate. Chuẩn hóa thang đo đặc trưng (feature scaling, ở bên dưới) làm $$\kappa$$ nhỏ lại. Bài [[Momentum and Adam]] trình bày hai cách khác: momentum, và kích thước bước riêng cho từng tham số.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.19,"momentum":0,"steps":40,"play":true,"start":[-4,2.5]}'></div>
@@ -148,7 +167,11 @@ Hình 2 đo hiện tượng này trên một bài toán bình phương tối thi
 
 ## Tính trơn và bổ đề giảm dần {#smoothness-and-the-descent-lemma}
 
-Hàm loss thực tế không phải hàm bậc hai, nhưng cận trên vẫn đúng nếu độ cong không bao giờ vượt quá một giá trị $$\beta$$ nào đó (trong tài liệu thường viết là $$L$$): loss là **$$\beta$$-trơn** (smooth) khi gradient của nó thay đổi nhanh nhất chỉ gấp $$\beta$$ lần tốc độ thay đổi của $$\theta$$, $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Khi đó, quanh bất kỳ điểm nào, loss luôn nằm dưới một hàm bậc hai:
+Với hàm bậc hai, độ cong ở đâu cũng như nhau, và nó cho biết $$\eta$$ lớn được đến đâu. Ở một hàm loss thực tế, độ cong thay đổi từ chỗ này sang chỗ khác. Ta vẫn có được một bảo đảm nếu độ cong không bao giờ vượt quá một giá trị $$\beta$$ nào đó (trong tài liệu thường viết là $$L$$).
+
+Một loss như vậy gọi là **$$\beta$$-trơn** (smooth). Nói chính xác, gradient của nó thay đổi nhanh nhất chỉ gấp $$\beta$$ lần tốc độ thay đổi của $$\theta$$: $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Chẳng hạn, $$(w - 3)^2$$ có gradient $$2(w - 3)$$, nên $$\beta = 2$$.
+
+Khi đó, quanh bất kỳ điểm $$\theta$$ nào, loss luôn nằm dưới một hàm bậc hai, với $$g = \nabla L(\theta)$$:
 
 $$
 L(\theta') \le L(\theta) + g^\top (\theta' - \theta) + \frac{\beta}{2}\lVert \theta' - \theta \rVert^2 .
@@ -177,9 +200,9 @@ Loss không thể giảm mãi, nên qua nhiều bước, gradient buộc phải 
 
 ## Chọn learning rate {#setting-the-learning-rate}
 
-Trong deep learning, độ cong không cố định. Người ta đã quan sát thấy GD trên toàn bộ dữ liệu (full-batch) với mạng nơ-ron làm tăng độ sắc (sharpness) $$\lambda_{\max}$$ cho đến khi nó dao động quanh $$2/\eta$$, hiện tượng gọi là edge of stability (bờ ổn định), nơi loss vẫn giảm nhưng không giảm đơn điệu. Đây là một lý do khiến learning rate trong thực tế được tìm bằng cách thử vài giá trị và được thay đổi trong quá trình huấn luyện theo một lịch trình (schedule) ([[Stochastic Gradient Descent]]).
+Trong thực tế, hãy thử các giá trị theo thang log (1e-1, 1e-2, 1e-3, ...). Nếu loss bùng nổ hoặc thành NaN thì thường là $$\eta$$ quá lớn. Nếu loss gần như không nhúc nhích thì $$\eta$$ quá nhỏ.
 
-Loss bùng nổ hoặc thành NaN thường có nghĩa là $$\eta$$ quá lớn; loss gần như không nhúc nhích nghĩa là quá nhỏ. Hãy thử các giá trị theo thang log (1e-1, 1e-2, 1e-3, ...).
+Vì sao không tính luôn giới hạn $$2/\lambda_{\max}$$? Trong deep learning, độ cong không cố định. Người ta đã quan sát thấy GD trên toàn bộ dữ liệu (full-batch) với mạng nơ-ron làm tăng độ cong lớn nhất $$\lambda_{\max}$$, gọi là **độ sắc (sharpness)**, cho đến khi nó dao động quanh $$2/\eta$$. Hiện tượng này gọi là **edge of stability** (bờ ổn định): loss vẫn giảm, nhưng không giảm ở mọi bước. Đây là một lý do khiến learning rate được tìm bằng cách thử vài giá trị, và được thay đổi trong quá trình huấn luyện theo một lịch trình (schedule) ([[Stochastic Gradient Descent]]).
 
 ## Tự kiểm tra {#check-yourself}
 

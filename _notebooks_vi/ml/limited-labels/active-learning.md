@@ -100,7 +100,7 @@ Cả ba đều đồng ý $$x_1$$ là mẫu ít hữu ích nhất. Chúng bất 
 ### Những gì điểm số bất định không phân biệt được {#what-uncertainty-scores-cannot-tell-apart}
 Uncertainty sampling thừa hưởng mọi điểm yếu trong xác suất của mô hình.
 
-- **Calibration.** Mạng sâu thường quá tự tin ([[Calibration and Uncertainty]]), nên điểm số của chúng xếp hạng các mẫu không hoàn hảo. Việc xếp hạng chỉ cần *thứ tự* đúng, nên dễ dãi hơn so với yêu cầu calibration, nhưng sự quá tự tin trên những đầu vào lạ lại che khuất chính những mẫu mà active learning muốn tìm.
+- **Calibration.** Một mô hình được calibration tốt khi có thể tin vào độ tự tin của nó đúng theo nghĩa đen: trong các câu trả lời nó đưa ra với độ tự tin 80%, khoảng 80% là đúng ([[Calibration and Uncertainty]]). Mạng sâu thường quá tự tin, nên điểm số của chúng xếp hạng các mẫu không hoàn hảo. Việc xếp hạng chỉ cần *thứ tự* đúng, nên dễ dãi hơn so với yêu cầu calibration, nhưng sự quá tự tin trên những đầu vào lạ lại che khuất chính những mẫu mà active learning muốn tìm.
 - **Nhiễu hay thiếu hiểu biết.** Một mẫu có thể có dự đoán gần đều vì nó thực sự mơ hồ (một bức ảnh mờ, một phiếu hỗ trợ khớp với hai danh mục, một nhãn mà người gán nhãn không thống nhất) hoặc vì mô hình chưa từng thấy thứ gì giống nó. Gán nhãn cho loại thứ nhất dạy được rất ít và có thể lặp lại mãi: lúc nào cũng còn thêm những mẫu mơ hồ. Một đầu ra softmax duy nhất không tách được hai trường hợp này; phần tiếp theo thì làm được.
 - **Điểm ngoại lai.** Những đầu vào rác (file hỏng, văn bản lạc đề) thường vừa bất định vừa không đại diện, nên gán nhãn cho chúng là phí ngân sách.
 
@@ -116,34 +116,42 @@ $$
 Với $$M = 5$$ và ba lớp, phiếu (5, 0, 0) cho 0 bit, (3, 2, 0) cho 0.971 bit và (2, 2, 1) cho 1.522 bit. Sự bất đồng đo mức độ khác nhau giữa các mô hình hợp lý, và đó chính là điều mà thêm nhãn có thể giải quyết.
 
 ### BALD {#bald}
-Bayesian active learning by disagreement (BALD; Houlsby và cộng sự, 2011) làm cho ý tưởng này chặt chẽ. Xem tham số $$\theta$$ là chưa chắc chắn, với phân phối hậu nghiệm $$p(\theta \mid \mathcal{L})$$. Một nhãn hữu ích là nhãn cho ta biết nhiều về $$\theta$$. Mức giảm kỳ vọng của độ bất định về $$\theta$$ khi quan sát được nhãn $$y$$ của $$x$$ chính là thông tin tương hỗ ([[Mutual Information]]) giữa $$y$$ và $$\theta$$:
+Một mô hình có thể cho 50% vì hai lý do khác nhau: mẫu đó mơ hồ, hoặc mô hình chưa học đủ. Chỉ trong trường hợp thứ hai thì thêm nhãn mới có ích. Vài mô hình cùng lúc có thể phân biệt hai trường hợp này.
 
-$$
-a_{\text{BALD}}(x) = I(y; \theta \mid x, \mathcal{L}) = H[\theta \mid \mathcal{L}] - \mathbb{E}_{y \sim p(y \mid x, \mathcal{L})}\, H[\theta \mid x, y, \mathcal{L}] .
-$$
+**Ba mẫu nhị phân, mỗi mẫu ba mô hình.** Các con số là xác suất mà mỗi mô hình gán cho lớp dương:
 
-Entropy trên hàng triệu tham số thì không tính nổi. Nhưng thông tin tương hỗ có tính đối xứng, nên cùng đại lượng này tính được trong không gian nhãn, vốn chỉ có $$C$$ giá trị:
+| mẫu | ba mô hình | trung bình | entropy của trung bình (bit) | trung bình của ba entropy (bit) | hiệu |
+|---|---|---|---|---|---|
+| $$A$$ | 0.5, 0.5, 0.5 | 0.5 | 1.000 | 1.000 | 0 |
+| $$B$$ | 0.95, 0.05, 0.5 | 0.5 | 1.000 | 0.524 | 0.476 |
+| $$C$$ | 0.9, 0.9, 0.9 | 0.9 | 0.469 | 0.469 | 0 |
 
-$$
-\begin{aligned}
-I(y; \theta \mid x, \mathcal{L}) &= H[y \mid x, \mathcal{L}] - H[y \mid x, \theta, \mathcal{L}] \\
-&= H\big[\bar p(y \mid x)\big] - \mathbb{E}_{\theta \sim p(\theta \mid \mathcal{L})}\, H\big[p(y \mid x, \theta)\big] ,
-\end{aligned}
-$$
+- $$A$$: mọi mô hình đều nói "như tung đồng xu". Bản thân mẫu này mơ hồ, và thêm nhãn cũng không thay đổi được điều đó. Loại bất định này gọi là **aleatoric** (ngẫu nhiên).
+- $$B$$: hai trong ba mô hình rất tự tin, nhưng theo hai hướng ngược nhau. Ít nhất một mô hình sai, và một nhãn sẽ cho biết đó là mô hình nào. Loại bất định mà thêm dữ liệu có thể xóa bỏ gọi là **epistemic** (nhận thức).
+- $$C$$: các mô hình đồng ý với nhau và khá tự tin.
 
-trong đó $$\bar p(y \mid x) = \mathbb{E}_{\theta}\, p(y \mid x, \theta)$$ là dự đoán trung bình, và dòng thứ hai dùng tính chất: khi đã biết $$\theta$$ thì nhãn chỉ phụ thuộc vào $$x$$. Đây chính là phép phân tách "toàn phần trừ ngẫu nhiên (aleatoric)" trong [[Calibration and Uncertainty]]: BALD đúng bằng phần *nhận thức (epistemic)* của entropy dự đoán. Với $$M$$ mẫu $$\theta_1, \dots, \theta_M$$ (các thành viên ensemble hoặc các lần chạy MC-dropout, Gal, Islam và Ghahramani 2017),
+Lấy mẫu theo entropy chỉ nhìn vào trung bình, nên chấm $$A$$ và $$B$$ ngang nhau. Cột cuối tách được hai mẫu này. Cột đó chính là điểm số của Bayesian active learning by disagreement (BALD; Houlsby và cộng sự, 2011): độ bất định toàn phần trừ đi độ bất định mà từng mô hình tự có. Với $$M$$ mô hình $$\theta_1, \dots, \theta_M$$ (các thành viên ensemble hoặc các lần chạy MC-dropout, Gal, Islam và Ghahramani 2017),
 
 $$
 \hat a_{\text{BALD}}(x) = H\Big[\frac{1}{M} \sum_{m=1}^{M} p(y \mid x, \theta_m)\Big] - \frac{1}{M} \sum_{m=1}^{M} H\big[p(y \mid x, \theta_m)\big] .
 $$
 
-**Ba ví dụ nhị phân, mỗi ví dụ ba mẫu.** Xác suất lớp dương từ ba mẫu tham số, entropy tính bằng bit:
+**Điểm số này từ đâu mà có.** Phần này dùng thông tin tương hỗ ([[Mutual Information]]). Xem tham số $$\theta$$ của mô hình là chưa chắc chắn: sau khi thấy dữ liệu có nhãn, chúng tuân theo một phân phối $$p(\theta \mid \mathcal{L})$$. Một nhãn hữu ích là nhãn cho ta biết nhiều về $$\theta$$. Mức giảm kỳ vọng của độ bất định về $$\theta$$ khi quan sát được nhãn $$y$$ của $$x$$ chính là thông tin tương hỗ giữa $$y$$ và $$\theta$$:
 
-- $$A$$: (0.5, 0.5, 0.5). Trung bình 0.5, entropy toàn phần 1.000, mỗi thành viên 1.000, nên BALD $$= 0$$. Mọi mô hình đều đồng ý đây là tung đồng xu: nhiễu ngẫu nhiên (aleatoric).
-- $$B$$: (0.95, 0.05, 0.5). Trung bình vẫn là 0.5, entropy toàn phần 1.000. Entropy của các thành viên là 0.286, 0.286, 1.000, trung bình 0.524, nên BALD $$= 0.476$$. Các mô hình bất đồng mạnh: một nhãn sẽ loại bỏ được một số mô hình.
-- $$C$$: (0.9, 0.9, 0.9). Entropy toàn phần và trung bình đều là 0.469, BALD $$= 0$$.
+$$
+a_{\text{BALD}}(x) = I(y; \theta \mid x, \mathcal{L}) = H[\theta \mid \mathcal{L}] - \mathbb{E}_{y \sim p(y \mid x, \mathcal{L})}\, H[\theta \mid x, y, \mathcal{L}] .
+$$
 
-Lấy mẫu theo entropy chấm $$A$$ và $$B$$ ngang nhau; BALD chọn $$B$$ và bỏ qua $$A$$, mẫu mơ hồ mà dù thêm bao nhiêu nhãn cũng không thể trở nên chắc chắn.
+Entropy trên hàng triệu tham số thì không tính nổi. Nhưng thông tin tương hỗ có tính đối xứng: điều $$y$$ cho biết về $$\theta$$ bằng đúng điều $$\theta$$ cho biết về $$y$$. Vì vậy cùng đại lượng này tính được từ nhãn, vốn chỉ có $$C$$ giá trị:
+
+$$
+\begin{aligned}
+I(y; \theta \mid x, \mathcal{L}) &= H[y \mid x, \mathcal{L}] - H[y \mid x, \theta, \mathcal{L}] \\
+&= H\big[\bar p(y \mid x)\big] - \mathbb{E}_{\theta \sim p(\theta \mid \mathcal{L})}\, H\big[p(y \mid x, \theta)\big] .
+\end{aligned}
+$$
+
+Ở đây $$\bar p(y \mid x) = \mathbb{E}_{\theta}\, p(y \mid x, \theta)$$ là dự đoán trung bình, và dòng thứ hai dùng tính chất: khi đã biết $$\theta$$ thì nhãn chỉ phụ thuộc vào $$x$$. Thay các kỳ vọng bằng trung bình trên $$M$$ mô hình, ta được điểm số ở trên. [[Calibration and Uncertainty]] cũng tách độ bất định toàn phần thành phần aleatoric và phần epistemic theo cách này.
 
 Hình 2 cho thấy các điểm số này so với nhau ra sao trên một bài toán thật: chữ số MNIST với một CNN nhỏ và MC-dropout, bắt đầu từ 20 ảnh có nhãn và thu thêm 10 ảnh mỗi vòng.
 
@@ -170,13 +178,23 @@ Nó ưu tiên những mẫu sẽ làm tham số dịch chuyển nhiều nhất. 
 Tính đại diện cũng quan trọng. Một mẫu ở vùng dày đặc của pool đại diện cho nhiều mẫu khác; một điểm ngoại lai cô lập chỉ đại diện cho chính nó.
 
 ### Chọn core-set {#core-set-selection}
-Sener và Savarese (2018) xem việc chọn batch là bài toán phủ pool. Nhúng mọi mẫu bằng lớp áp chót của mô hình hiện tại, $$z = g(x)$$, rồi chọn một batch $$\mathcal{B}$$ sao cho mọi điểm trong pool đều gần một điểm có nhãn nào đó:
+Sener và Savarese (2018) xem việc chọn batch là bài toán phủ pool: chọn batch sao cho mọi điểm trong pool đều có một điểm có nhãn ở gần. "Gần" được đo giữa các embedding $$z = g(x)$$, lấy từ lớp áp chót của mô hình hiện tại.
+
+**Trên một đường thẳng.** Pool là $$\{1, 2, 10, 11, 20\}$$, điểm $$\mathcal{L} = \{0\}$$ đã có nhãn, và ta được gán nhãn thêm $$b = 3$$ điểm. Mỗi lần, chọn điểm xa nhất so với mọi điểm đã có nhãn hoặc đã chọn:
+
+1. Khoảng cách tới điểm đã chọn gần nhất là 1, 2, 10, 11, 20. Chọn 20.
+2. Với các điểm 1, 2, 10, 11, khoảng cách giờ là 1, 2, 10, 9. Chọn 10.
+3. Với các điểm 1, 2, 11, khoảng cách giờ là 1, 2, 1. Chọn 2.
+
+Batch $$\{20, 10, 2\}$$ phủ được cả đường thẳng: giờ không điểm nào cách một điểm đã chọn quá 1. Một điểm số bất định tình cờ đạt đỉnh quanh 10 và 11 sẽ tiêu hai nhãn vào cùng một vùng.
+
+**Trong trường hợp tổng quát**, ta tìm
 
 $$
 \min_{\mathcal{B} : \lvert \mathcal{B} \rvert = b} \; \max_{x \in \mathcal{U} \cup \mathcal{L}} \; \min_{x' \in \mathcal{L} \cup \mathcal{B}} \lVert z(x) - z(x') \rVert .
 $$
 
-Đây là bài toán $$k$$-center, thuộc lớp NP-khó, nhưng thuật toán tham lam (greedy) cho nghiệm xấp xỉ, kém tối ưu không quá 2 lần: lặp $$b$$ lần, mỗi lần chọn điểm trong pool xa nhất so với mọi điểm có nhãn và các điểm đã chọn, rồi thêm nó vào.
+Hãy đọc từ phải sang trái: lấy khoảng cách từ mỗi điểm tới điểm có nhãn gần nhất, tìm điểm có khoảng cách này lớn nhất, rồi chọn batch làm cho khoảng cách lớn nhất đó nhỏ nhất có thể. Đây là bài toán $$k$$-center. Tìm đúng batch tốt nhất là bài toán NP-khó, tức là quá chậm với pool lớn, nhưng quy tắc chọn trong ví dụ không bao giờ để lại khoảng cách lớn nhất vượt quá hai lần mức tốt nhất có thể.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/active-learning-core-set-cover.png" alt="Sơ đồ: khoảng hai mươi chấm đỏ rải rác trên mặt phẳng và bốn chấm xanh, mỗi chấm xanh là tâm của một đường tròn đen lớn có cùng bán kính delta s, vẽ bằng một mũi tên. Bốn đường tròn chồng lên nhau cùng chứa mọi chấm đỏ." width="420" loading="lazy">
@@ -184,16 +202,23 @@ $$
 <span class="nb-credit">Nguồn: Sener &amp; Savarese (2018), <a href="https://arxiv.org/abs/1708.00489">Active Learning for Convolutional Neural Networks: A Core-Set Approach</a>, Fig. 1.</span></figcaption>
 </figure>
 
-Một ví dụ một chiều: pool là $$\{1, 2, 10, 11, 20\}$$ và $$\mathcal{L} = \{0\}$$, với $$b = 3$$. Khoảng cách tới điểm đã chọn gần nhất là 1, 2, 10, 11, 20, nên chọn 20. Giờ các khoảng cách là 1, 2, 10, 9: chọn 10. Rồi 1, 2, 1: chọn 2. Batch $$\{20, 10, 2\}$$ phủ được cả đường thẳng, trong khi một điểm số bất định tình cờ đạt đỉnh quanh 10 và 11 sẽ tiêu hai nhãn vào cùng một vùng. Core-set hoàn toàn không dùng độ bất định; nó hoạt động tốt nhất khi embedding tốt và số chiều vừa phải, và việc tính khoảng cách giữa mọi cặp điểm trở nên đắt đỏ với pool rất lớn.
+Core-set hoàn toàn không dùng độ bất định. Nó hoạt động tốt nhất khi embedding tốt và số chiều vừa phải, và việc tính khoảng cách giữa mọi cặp điểm trở nên đắt đỏ với pool rất lớn.
 
 ### BADGE {#badge}
-BADGE (Ash và cộng sự, 2020) kết hợp cả hai thông qua gradient của lớp cuối. Với một lớp tuyến tính $$W$$ ở đầu ra, đặt trên đặc trưng $$z$$ và loss cross-entropy, gradient ứng với nhãn $$c$$ là
+Core-set bỏ qua độ bất định, còn điểm số bất định thì bỏ qua sự đa dạng. BADGE (Ash và cộng sự, 2020) kết hợp cả hai bằng cách gán cho mỗi mẫu một vector: dài khi mô hình không chắc chắn, và chỉ theo các hướng khác nhau với các loại mẫu khác nhau. Gradient của lớp cuối là một vector như vậy.
 
-$$
-\nabla_W \ell(x, c) = \big(p(\cdot \mid x) - e_c\big)\, z^\top ,
-$$
+1. **Đoán nhãn.** Ta chưa biết nhãn thật, nên dùng chính dự đoán của mô hình $$\hat y = \arg\max_c p(c \mid x)$$.
+2. **Tính gradient mà nhãn đó sẽ tạo ra.** Với một lớp tuyến tính $$W$$ ở đầu ra, đặt trên đặc trưng $$z$$ và loss cross-entropy, gradient ứng với nhãn $$c$$ là
 
-trong đó $$e_c$$ là vector one-hot của $$c$$ (gradient của [[Softmax]]). BADGE dùng chính dự đoán của mô hình $$\hat y = \arg\max_c p(c \mid x)$$ làm nhãn giả định và biểu diễn mỗi mẫu bằng gradient này, được duỗi phẳng. Chuẩn của nó là $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$: nhỏ với những dự đoán tự tin (với $$x_1$$ ở trên, $$\lVert p - e_{\hat y} \rVert = 0.12$$; với $$x_3$$ là $$0.73$$). Sau đó batch được chọn bằng cách khởi tạo k-means++ ([[k-Means Clustering]]), chọn điểm với xác suất tỉ lệ với bình phương khoảng cách tới các điểm đã chọn. Gradient lớn (bất định) và hướng khác nhau (đa dạng) đều được ưu tiên, mà không cần thêm một tham số để cân bằng hai yếu tố.
+   $$
+   \nabla_W \ell(x, c) = \big(p(\cdot \mid x) - e_c\big)\, z^\top ,
+   $$
+
+   trong đó $$e_c$$ là vector one-hot của $$c$$ (gradient của [[Softmax]]). Dùng $$c = \hat y$$ và duỗi kết quả thành một vector dài.
+3. **Xem độ dài của nó.** Độ dài là $$\lVert p - e_{\hat y} \rVert \, \lVert z \rVert$$. Với mẫu $$x_1$$ tự tin ở trên, $$p - e_{\hat y} = (-0.10, 0.05, 0.05)$$, có độ dài $$0.12$$. Với mẫu $$x_3$$ không chắc chắn, nó là $$(-0.6, 0.3, 0.3)$$, có độ dài $$0.73$$.
+4. **Chọn các vector cách xa nhau.** BADGE dùng cách khởi tạo k-means++ ([[k-Means Clustering]]): mỗi điểm mới được chọn với xác suất tỉ lệ với bình phương khoảng cách tới điểm đã chọn gần nhất.
+
+Vector dài (bất định) và hướng khác nhau (đa dạng) đều được ưu tiên, mà không cần thêm một tham số để cân bằng hai yếu tố.
 
 ### Cold start {#the-cold-start}
 Ở vòng đầu tiên (cold start, khởi đầu lạnh) chưa có mô hình nào đủ tốt để chấm điểm: một bộ phân loại huấn luyện trên 20 nhãn ngẫu nhiên cho độ bất định không đáng tin, và khi đó uncertainty sampling có thể cứ bám mãi vào một vùng. Những cách khởi đầu phổ biến là một tập khởi đầu ngẫu nhiên, hoặc một lựa chọn chỉ dựa trên tính đa dạng trong không gian embedding đã pretraining: phân cụm pool bằng đặc trưng từ một mô hình [[Transfer Learning|đã pretraining]] hoặc [[Self-Supervised Learning|self-supervised]] rồi gán nhãn cho mẫu gần tâm mỗi cụm nhất. Khi ngân sách rất nhỏ, những mẫu điển hình, mang tính đại diện giúp ích nhiều hơn những mẫu bất định (Hacohen và cộng sự, 2022); độ bất định chỉ trở nên hữu ích khi mô hình đã khá.

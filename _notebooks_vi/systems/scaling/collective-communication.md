@@ -49,7 +49,17 @@ Sau reduce-scatter, rank $$k$$ sở hữu tổng hoàn chỉnh của mảnh $$k$
 ## Ring all-reduce {#the-ring-all-reduce}
 Xếp $$p$$ GPU thành một vòng, $$0 \to 1 \to \dots \to p-1 \to 0$$, mỗi GPU chỉ gửi cho GPU kề bên phải.
 
-**Reduce-scatter trong $$p - 1$$ bước.** Ở bước $$s = 0, 1, \dots, p-2$$, GPU $$i$$ gửi mảnh $$(i - s) \bmod p$$ trong buffer hiện tại của nó cho GPU $$i+1$$, GPU này cộng nó vào bản sao mảnh đó của mình. Một mảnh đi vòng quanh sẽ nhặt thêm phần đóng góp của một GPU sau mỗi chặng. Sau $$p - 1$$ chặng, nó đã đi qua mọi GPU, nên GPU $$i$$ giữ tổng hoàn chỉnh của mảnh $$(i + 1) \bmod p$$.
+**Tính tay với ba GPU.** Mỗi GPU giữ ba mảnh a, b, c, ở đây mỗi mảnh chỉ là một con số, và GPU nào cũng cần ba tổng 111, 222 và 333. Ở bước 1, GPU 0 gửi mảnh a của nó, GPU 1 gửi mảnh b và GPU 2 gửi mảnh c. Bên nhận cộng thứ vừa đến vào bản sao của mình. Ở bước 2, mỗi GPU chuyển tiếp đúng mảnh mà nó vừa cộng vào:
+
+| | ban đầu (a, b, c) | sau bước 1 | sau bước 2 |
+|---|---|---|---|
+| GPU 0 | 1, 2, 3 | 1, 2, 303 | 1, **222**, 303 |
+| GPU 1 | 10, 20, 30 | 11, 20, 30 | 11, 20, **333** |
+| GPU 2 | 100, 200, 300 | 100, 220, 300 | **111**, 220, 300 |
+
+Sau hai bước, mỗi GPU sở hữu một tổng hoàn chỉnh (in đậm), và đó chính là một reduce-scatter. Thêm hai bước nữa để chuyền các số in đậm quanh vòng, rồi GPU nào cũng có đủ cả ba. Ở bước nào cả ba đường truyền cũng đều bận.
+
+**Reduce-scatter trong $$p - 1$$ bước.** Cách này đúng với mọi $$p$$. Một mảnh đi vòng quanh sẽ nhặt thêm phần đóng góp của một GPU sau mỗi chặng. Sau $$p - 1$$ chặng, nó đã đi qua mọi GPU, nên tổng của nó đã hoàn chỉnh. Viết bằng ký hiệu: ở bước $$s = 0, 1, \dots, p-2$$, GPU $$i$$ gửi mảnh $$(i - s) \bmod p$$ trong buffer hiện tại của nó cho GPU $$i+1$$, GPU này cộng nó vào bản sao mảnh đó của mình. Cuối cùng, GPU $$i$$ giữ tổng hoàn chỉnh của mảnh $$(i + 1) \bmod p$$.
 
 **All-gather trong $$p - 1$$ bước nữa.** Giờ mỗi mảnh hoàn chỉnh lại được chuyền quanh vòng thêm một lượt, lần này được sao chép thay vì cộng, cho đến khi GPU nào cũng có đủ.
 
@@ -197,7 +207,15 @@ $$
 T_{\text{ring}} = 2(p - 1)\, \alpha + 2 \, \frac{p - 1}{p} \, \frac{N}{\beta} .
 $$
 
-Số hạng băng thông giữ nguyên khi $$p$$ tăng; **số hạng độ trễ tăng tuyến tính** theo $$p$$. Với gradient lớn, số hạng thứ hai chiếm ưu thế và ring là lý tưởng. Với thông điệp nhỏ trên nhiều GPU, số hạng thứ nhất lấn át, và các thư viện chuyển sang thuật toán **cây (tree)**, chỉ cần khoảng $$\log_2 p$$ bước nối tiếp, đổi lại tốn thêm một ít băng thông. NCCL chọn thuật toán và giao thức cho từng lời gọi dựa trên kích thước thông điệp và cấu trúc kết nối (topology).
+Số hạng băng thông giữ nguyên khi $$p$$ tăng; **số hạng độ trễ tăng tuyến tính** theo $$p$$. Số hạng nào đáng kể là tùy kích thước thông điệp. Với 8 GPU, $$\beta = 300$$ GB/s và giả sử $$\alpha = 5\ \mu\text{s}$$:
+
+| thông điệp $$N$$ | số hạng độ trễ | số hạng băng thông |
+|---|---|---|
+| 16 KB | 70 µs | 0.1 µs |
+| 25 MB | 70 µs | 146 µs |
+| 14 GB | 70 µs | 81,667 µs |
+
+Với gradient lớn, số hạng thứ hai chiếm ưu thế và ring là lý tưởng. Với thông điệp nhỏ trên nhiều GPU, số hạng thứ nhất lấn át, và các thư viện chuyển sang thuật toán **cây (tree)**, chỉ cần khoảng $$\log_2 p$$ bước nối tiếp, đổi lại tốn thêm một ít băng thông. NCCL chọn thuật toán và giao thức cho từng lời gọi dựa trên kích thước thông điệp và cấu trúc kết nối (topology).
 
 Hình 3 cho thấy cả hai chế độ trong một phép đo trên một node 8 GPU.
 
@@ -213,16 +231,24 @@ $$\beta$$ không phải một con số duy nhất. Một cụm A100 điển hìn
 - **NVLink bên trong một server**: khoảng 300 GB/s mỗi chiều cho mỗi GPU (tổng 600 GB/s) giữa 8 GPU của một node, đi qua NVSwitch nên mọi cặp GPU đều nối trực tiếp với nhau.
 - **Mạng giữa các server**: InfiniBand hoặc Ethernet, thường là một đường 200 Gb/s (25 GB/s) cho mỗi GPU. Chậm hơn khoảng 12 lần tính trên mỗi GPU.
 
-Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất. Vì vậy các thư viện dùng thuật toán **phân cấp (hierarchical)**: reduce-scatter bên trong mỗi node qua NVLink, all-reduce các mảnh giờ đã nhỏ hơn 8 lần giữa các node (mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác), rồi all-gather bên trong mỗi node. NCCL đạt hiệu quả tương tự bằng cách chạy nhiều vòng hoặc nhiều cây cùng lúc, mỗi cái ra khỏi server qua một card mạng khác nhau. Dù theo cách nào, thứ quyết định khi đi giữa các server là tổng băng thông mạng của cả server, ở đây là $$8 \times 25 = 200$$ GB/s, chứ không phải của một đường truyền riêng lẻ. Khoảng cách giữa NVLink và mạng cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với tensor parallelism, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao tensor parallelism chỉ nằm trong một node]].
+Một vòng trải qua nhiều server sẽ chạy với tốc độ của chặng chậm nhất, nên sẽ lãng phí NVLink. Vì vậy các thư viện dùng thuật toán **phân cấp (hierarchical)**, làm càng nhiều việc càng tốt bên trong mỗi server trước:
+
+1. Reduce-scatter bên trong mỗi node qua NVLink. Giờ mỗi GPU trong 8 GPU giữ một mảnh, nhỏ hơn buffer đầy đủ 8 lần.
+2. All-reduce các mảnh này giữa các node, mỗi GPU dùng đường mạng riêng của nó, song song với các GPU khác.
+3. All-gather bên trong mỗi node qua NVLink.
+
+NCCL đạt hiệu quả tương tự bằng cách chạy nhiều vòng hoặc nhiều cây cùng lúc, mỗi cái ra khỏi server qua một card mạng khác nhau. Dù theo cách nào, thứ quyết định khi đi giữa các server là tổng băng thông mạng của cả server, ở đây là $$8 \times 25 = 200$$ GB/s, chứ không phải của một đường truyền riêng lẻ. Ví dụ ở mục [All-reduce gradient của một mô hình 7B](#all-reducing-a-7b-models-gradients) tính thời gian cho cả ba bước.
+
+Khoảng cách giữa NVLink và mạng cũng là thứ quyết định nên đặt mỗi kiểu song song ở đâu; với tensor parallelism, điều này được suy ra trong [[Tensor and Pipeline Parallelism#Why tensor parallelism stays inside a node|vì sao tensor parallelism chỉ nằm trong một node]].
 
 ## Chiến lược nào dùng phép tập thể nào {#which-strategy-uses-which-collective}
-Từ góc nhìn của mạng, mỗi chiến lược song song là một mẫu hình các phép tập thể. Trong danh sách dưới đây, $$\Psi = 2N_{\text{params}}$$ là kích thước trọng số bf16, $$b \cdot s$$ là số token trong một micro-batch và $$d$$ là độ rộng mô hình.
+Từ góc nhìn của mạng, mỗi chiến lược song song là một mẫu hình các phép tập thể. Bản thân các chiến lược được dạy ở những bài tiếp theo, nên khi đọc lần đầu, hãy coi danh sách này là phần xem trước và quay lại sau. Trong đó, $$\Psi = 2N_{\text{params}}$$ là kích thước trọng số bf16, $$b \cdot s$$ là số token trong một micro-batch (phần của batch mà một GPU xử lý mỗi lượt) và $$d$$ là độ rộng mô hình.
 
-- **[[Data Parallelism|DDP]]**: một all-reduce gradient mỗi bước, khoảng $$2\Psi$$ mỗi GPU, chồng lấp với backward pass theo từng bucket.
-- **[[ZeRO and FSDP|ZeRO]]-1/2**: reduce-scatter gradient, all-gather trọng số đã cập nhật; vẫn là $$2\Psi$$.
-- **[[ZeRO and FSDP|FSDP]] / ZeRO-3**: all-gather trọng số của mỗi lớp ở forward pass và một lần nữa ở backward pass, reduce-scatter gradient của lớp đó: khoảng $$3\Psi$$. Các phép gather nằm trên critical path (đường găng), nên chúng được nạp trước (prefetch).
-- **Tensor parallelism**: mỗi lớp có hai all-reduce trên một activation kích thước $$b \cdot s \cdot d$$ ở forward pass và hai ở backward pass (hoặc các cặp reduce-scatter + all-gather khi dùng sequence parallelism). Các phép này diễn ra thường xuyên và chặn việc tính toán, nên tensor parallelism được giữ trong phạm vi NVLink.
-- **Pipeline parallelism**: không có phép tập thể nào, chỉ có các lần gửi point-to-point một activation giữa các stage kề nhau; đủ rẻ để đi qua mạng giữa các server.
+- **[[Data Parallelism|DDP]]**: mỗi GPU có một bản sao đầy đủ của mô hình và một phần riêng của batch. Một all-reduce gradient mỗi bước, khoảng $$2\Psi$$ mỗi GPU, chồng lấp với backward pass theo từng bucket.
+- **[[ZeRO and FSDP|ZeRO]]-1/2**: giống DDP, nhưng các GPU chia nhau giữ trạng thái optimizer, và ở stage 2 chia cả gradient. Reduce-scatter gradient, all-gather trọng số đã cập nhật; vẫn là $$2\Psi$$.
+- **[[ZeRO and FSDP|FSDP]] / ZeRO-3**: các GPU chia nhau giữ cả trọng số. All-gather trọng số của mỗi lớp ở forward pass và một lần nữa ở backward pass, reduce-scatter gradient của lớp đó: khoảng $$3\Psi$$. Một lớp không thể bắt đầu trước khi trọng số của nó đến, nên các phép gather được khởi động sớm (prefetch).
+- **[[Tensor and Pipeline Parallelism|Tensor parallelism]]**: mỗi ma trận trọng số được cắt thành nhiều phần, mỗi GPU một phần. Mỗi lớp có hai all-reduce trên một activation kích thước $$b \cdot s \cdot d$$ ở forward pass và hai ở backward pass (hoặc các cặp reduce-scatter + all-gather khi dùng sequence parallelism). Các phép này diễn ra thường xuyên và chặn việc tính toán, nên tensor parallelism được giữ trong phạm vi NVLink.
+- **[[Tensor and Pipeline Parallelism|Pipeline parallelism]]**: mỗi GPU giữ một số lớp. Không có phép tập thể nào, chỉ có các lần gửi point-to-point một activation giữa các stage kề nhau; đủ rẻ để đi qua mạng giữa các server.
 - **Expert parallelism** (Mixture of Experts): một all-to-all để gửi token tới expert của chúng và một all-to-all nữa để mang kết quả về, ở mọi lớp MoE.
 - **Suy luận với tensor parallelism**: vẫn hai all-reduce mỗi lớp, nhưng ở bước decode, mỗi lần chỉ mang $$b \cdot d$$ con số. Với $$b = 1$$ và $$d = 8192$$ ở bf16 là 16 KB, quá nhỏ để bị giới hạn bởi băng thông: số hạng độ trễ quyết định. Một mô hình 70B với 80 lớp thực hiện 160 lần như vậy cho mỗi token; giả sử mỗi lần 20 µs thì tốn khoảng 3 ms mỗi token, một phần đáng kể trong ngân sách độ trễ của [[Inference Serving]].
 

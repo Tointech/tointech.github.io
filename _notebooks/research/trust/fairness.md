@@ -88,13 +88,29 @@ ProPublica called the score biased. Among people who were *not* arrested again, 
 
 ## Why you cannot have everything
 
-Could a better score satisfy both sides? In general, no, and simple counting shows why. Let $$\pi$$ be the **base rate**: the share of a group with $$Y = 1$$. For every true positive there are $$(1 - \mathrm{PPV})/\mathrm{PPV}$$ false positives. Divide the false positives by the number of people with $$Y = 0$$, and you get
+Could a better score satisfy both sides? In general, no, and simple counting shows why.
+
+Take two groups of 100 people. In group A, 60 of them have $$Y = 1$$; in group B, only 20. This share is called the **base rate**. Now suppose a model treats both groups equally well by two measures: it finds 75% of the people with $$Y = 1$$ (the true-positive rate, TPR), and 75% of its positive decisions are right (the precision, PPV). Count the people:
+
+| | Group A | Group B |
+|---|---|---|
+| People with $$Y = 1$$ | 60 | 20 |
+| True positives: 75% of them | 45 | 15 |
+| False positives: one for every three true ones | 15 | 5 |
+| People with $$Y = 0$$ | 40 | 80 |
+| **False-positive rate** (FPR) | 15 of 40 = 37.5% | 5 of 80 = 6.25% |
+
+The third row follows from the precision: if 75% of the positive decisions are right, there is one wrong decision for every three right ones. Group A has more true positives, so it also has more false ones, and it has fewer people with $$Y = 0$$ to share them. Its false-positive rate is six times as high, although the model is equally precise in both groups and finds the same share of each.
+
+The same count works for any numbers. Let $$\pi$$ be the base rate. For every true positive there are $$(1 - \mathrm{PPV})/\mathrm{PPV}$$ false positives, which is $$0.25/0.75 = 1/3$$ in the example. Divide the false positives by the number of people with $$Y = 0$$, and you get
 
 $$
 \mathrm{FPR} = \frac{\pi}{1 - \pi} \cdot \frac{1 - \mathrm{PPV}}{\mathrm{PPV}} \cdot \mathrm{TPR} .
 $$
 
-This holds in every group, for every classifier (Chouldechova, 2017). In the ProPublica data 51.4% of Black and 39.4% of White defendants were arrested again, so $$\pi/(1-\pi)$$ is 1.059 in one group and 0.649 in the other. Suppose someone builds a new score with the *same* precision (63.0%) and the *same* true-positive rate (72.0%) in both groups. The formula then forces
+This holds in every group, for every classifier (Chouldechova, 2017). If two groups have the same PPV and the same TPR but different base rates, only the first factor differs, and so the false-positive rates differ.
+
+Now the real case. In the ProPublica data 51.4% of Black and 39.4% of White defendants were arrested again, so $$\pi/(1-\pi)$$ is 1.059 in one group and 0.649 in the other. Suppose someone builds a new score with the *same* precision (63.0%) and the *same* true-positive rate (72.0%) in both groups. The formula then forces
 
 $$
 \mathrm{FPR}_{\text{Black}} = 1.059 \times 0.588 \times 0.720 \approx 0.448, \qquad
@@ -145,7 +161,18 @@ The picture is similar for methods that protect the worst group. The best known,
 
 ## Small groups fool you
 
-The groups you worry about most are often the smallest, so their numbers are the noisiest. A true-positive rate is computed only on the positive cases. With a true rate of 0.8 and $$n$$ positives, the 95% interval is about $$\pm 1.96\sqrt{0.8 \times 0.2 / n}$$: ±11 points for 50 positives, ±2.5 points for 1,000. To detect a gap of 5 points reliably (80% power) you need about 1,000 positives *in each group*. If one person in ten is a positive, that is 10,000 people per group.
+The groups you worry about most are often the smallest, so their numbers are the noisiest. A true-positive rate is computed only on the positive cases, and a small group may have only a few dozen of them.
+
+How large is the noise? Suppose the true rate is 0.8. With $$n$$ positive cases, the measured rate lies within about $$\pm 1.96\sqrt{0.8 \times 0.2 / n}$$ of it 95% of the time:
+
+| Positive cases $$n$$ | Error of the measured rate (95% range) |
+|---|---|
+| 50 | ±11 points |
+| 1,000 | ±2.5 points |
+
+With 50 positive cases, a model that truly finds 80% can therefore show 70% or 90% by luck alone.
+
+Comparing two groups takes more data, because both rates are noisy. To detect a gap of 5 points in four out of five attempts (80% power), you need about 1,000 positives *in each group*. If one person in ten is a positive, that is 10,000 people per group.
 
 There is a second trap. If you check many groups and report the worst, chance alone gives you a bad one. Figure 3 shows a model that is *equally good* for every group. With 20 groups of 50 positives each, the worst group is expected to show a true-positive rate of 0.69 instead of 0.80.
 

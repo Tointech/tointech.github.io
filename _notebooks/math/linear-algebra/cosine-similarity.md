@@ -111,7 +111,7 @@ Key properties:
 
 - **Scale invariant**: $$\cos(a x, b y) = \cos(x, y)$$ for any $$a, b > 0$$.
 - **Link to Euclidean distance**: for unit vectors, $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2\cos(x, y)$$. So after normalization, ranking by cosine and ranking by [[Euclidean Distance]] give the same neighbours.
-- **Cosine distance** $$1 - \cos(x, y)$$ is handy but is *not* a true metric (it can break the triangle inequality); the angle $$\arccos(\cos(x, y))$$ is.
+- **Cosine distance** $$1 - \cos(x, y)$$ is handy but is *not* a true metric, because a detour can come out shorter than the direct way. Take three arrows at 0°, 45° and 90°. The direct distance from the first to the last is $$1 - \cos 90° = 1$$, but going through the middle one costs only $$2(1 - \cos 45°) \approx 0.59$$. The angle itself, $$\arccos(\cos(x, y))$$, is a true metric.
 - With non-negative features (counts, TF-IDF) the value lies in $$[0, 1]$$.
 
 Check the link on the example: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ has squared length $$1$$.

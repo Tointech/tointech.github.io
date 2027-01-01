@@ -90,19 +90,25 @@ A highway is the usual picture: latency is how long the drive takes, bandwidth i
 
 ### Hiding latency needs bytes in flight
 
-GPUs deal with latency by not waiting for it. An SM keeps many warps resident (up to 64 warps, 2048 threads, on an A100) and switches to a warp whose data has arrived while others wait ([[How a GPU Works#Hiding latency|hiding latency]]). How much parallel work is enough? **Little's law** from queueing theory says that a pipe with bandwidth $$\beta$$ and latency $$\lambda$$ is full only if
+GPUs deal with latency by not waiting for it. An SM keeps many warps resident (up to 64 warps, 2048 threads, on an A100) and switches to a warp whose data has arrived while others wait ([[How a GPU Works#Hiding latency|hiding latency]]). How much parallel work is enough?
+
+Go back to the highway. If the drive takes 10 minutes and 30 cars should arrive every minute, then $$10 \times 30 = 300$$ cars must be on the road at any moment. With fewer cars there are gaps, however many lanes the road has. Memory works the same way, with bytes in place of cars. A memory with bandwidth $$\beta$$ and latency $$\lambda$$ is fully used only if
 
 $$
 \text{bytes in flight} = \beta \times \lambda .
 $$
 
-Suppose an HBM load takes 600 cycles at 1.41 GHz, about 425 ns (an assumed round number; the order of magnitude is what matters). Then keeping 2.0 TB/s busy needs
+This is **Little's law** from queueing theory.
+
+Now put in the numbers of an A100. Suppose an HBM load takes 600 cycles at 1.41 GHz, about 425 ns (an assumed round number; the order of magnitude is what matters). Then keeping 2.0 TB/s busy needs
 
 $$
-2.0 \times 10^{12}\ \text{B/s} \times 425 \times 10^{-9}\ \text{s} \approx 850\ \text{KB in flight},
+2.0 \times 10^{12}\ \text{B/s} \times 425 \times 10^{-9}\ \text{s} \approx 850\ \text{KB in flight}.
 $$
 
-or about 7.9 KB per SM. That is one 4-byte load outstanding for each of an SM's 2048 threads. A kernel with too few threads, or threads that issue one load and then wait for it, cannot reach full bandwidth even though the bandwidth exists. This is one reason small kernels on small tensors run far below every roof.
+Shared among 108 SMs, this is about 7.9 KB per SM. An SM holds up to 2048 threads, so each of them must have about one 4-byte load under way at any moment.
+
+A kernel with too few threads, or threads that issue one load and then wait for it, cannot reach full bandwidth even though the bandwidth exists. This is one reason small kernels on small tensors run far below every roof.
 
 ### What latency hiding cannot fix
 

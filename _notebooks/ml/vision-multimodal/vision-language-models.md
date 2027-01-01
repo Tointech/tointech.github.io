@@ -22,7 +22,11 @@ $$
 Z_v = g(X_v) \in \mathbb{R}^{N_v \times d_v}, \qquad H_v = Z_v W \in \mathbb{R}^{N_v \times d_{\text{LLM}}} .
 $$
 
-LLaVA uses all patch outputs of the second-to-last ViT layer (not just the pooled [CLS] vector), so $$N_v$$ equals the number of patches. The last layer scored about one point lower in the paper's test. The authors' guess is that CLIP's last layer focuses more on global and abstract properties of the image, while the layer before it keeps more of the local detail that questions about specific regions need. The visual tokens $$H_v$$ and the embedded text instruction $$H_q$$ form one sequence (in training, the paper puts the image before or after the first question at random), and the LLM is trained with the usual next-token loss, counted only on the answer tokens $$X_a$$:
+**Which features.** LLaVA keeps all patch outputs, not just the pooled [CLS] vector, so $$N_v$$ equals the number of patches. It takes them from the second-to-last ViT layer, because the last layer scored about one point lower in the paper's test. The authors' guess is that CLIP's last layer focuses more on global and abstract properties of the image, while the layer before it keeps more of the local detail that questions about specific regions need.
+
+**What the LLM sees.** The visual tokens $$H_v$$ and the embedded text instruction $$H_q$$ form one sequence. In training, the paper puts the image before or after the first question at random.
+
+**What it learns from.** The LLM is trained with the usual next-token loss, counted only on the tokens of the answer $$X_a$$. Each answer token $$x_i$$ is predicted from the image, the question $$X_q$$ and the answer tokens before it:
 
 $$
 p(X_a \mid X_v, X_q) = \prod_{i=1}^{L} p_\theta\big(x_i \mid X_v,\ X_q,\ X_{a, < i}\big) .
@@ -139,8 +143,8 @@ Take a 7B LLM (width 4096, 32 layers, 32 heads of size 128, 16-bit values, 4,096
 1. **Visual tokens.** At 224 pixels: $$(224/14)^2 = 16^2 = 256$$. At 336 pixels: $$(336/14)^2 = 24^2 = 576$$.
 2. **Projector size.** Linear 1024 → 4096: $$1024 \cdot 4096 + 4096 = 4{,}198{,}400$$ parameters. MLP 1024 → 4096 → 4096: $$4{,}198{,}400 + 4096 \cdot 4096 + 4096 = 20{,}979{,}712$$, about 21M, i.e. 0.3% of the LLM. Stage 1 trains only these.
 3. **Context.** One 336-pixel image already uses $$576/4096 = 14\%$$ of the context. Tiling it as 2×2 crops plus one downsized overview costs $$5 \cdot 576 = 2{,}880$$ tokens (70%). Eight video frames would cost $$8 \cdot 576 = 4{,}608$$ tokens and not fit at all, which is why video models pool or resample per frame.
-4. **KV cache.** Each token stores a key and a value per layer: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ bytes = 0.5 MiB. The 576 visual tokens alone take $$288$$ MiB per sequence in the [[KV Cache]].
-5. **Prefill compute.** About $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOPs just to read the image tokens (ignoring attention), before a single answer token is generated.
+4. **KV cache.** While it writes the answer, the LLM keeps the attention keys and values of all earlier tokens in memory, so that it does not compute them again. Each token stores a key and a value per layer: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ bytes = 0.5 MiB. The 576 visual tokens alone take $$288$$ MiB per sequence in the [[KV Cache]].
+5. **Prefill compute.** Prefill is the first pass, in which the LLM reads the whole prompt. It takes about $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOPs just to read the image tokens (ignoring attention), before a single answer token is generated.
 6. **A gigapixel image.** A 100,000 × 100,000-pixel image (a large satellite scene or a microscopy scan) at 14-pixel patches would be $$(100{,}000/14)^2 \approx 51$$ million tokens. No context window holds that; reasoning over such images first aggregates tiles, for example with [[Multiple Instance Learning]].
 
 The lesson: tiling, many images or video frames quickly exceed the context and multiply cost; budget visual tokens like any other resource. Longer contexts only move the limit: 128K tokens hold $$131{,}072/576 \approx 227$$ such images, under four minutes of video at one frame per second.

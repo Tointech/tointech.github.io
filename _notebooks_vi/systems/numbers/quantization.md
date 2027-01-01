@@ -17,13 +17,21 @@ Lượng tử hóa là **làm tròn theo một cây thước ít vạch**. Thư�
 Trọng số của mạng nơ-ron phần lớn nhỏ và phân bố hình chuông, nên một cây thước đặt khéo sẽ mất rất ít thông tin. Kẻ thù là **giá trị ngoại lai (outlier)**: chỉ một giá trị rất lớn cũng kéo giãn cây thước đến mức mọi giá trị bình thường dồn vào cùng vài vạch (hãy thử công tắc outlier trong widget bên dưới).
 
 ## Scale và zero-point {#scale-and-zero-point}
-Công thức tổng quát ánh xạ một số thực $$x$$ thành một số nguyên $$b$$ bit $$q$$, dùng một **hệ số tỉ lệ (scale)** $$s > 0$$ (độ rộng, tính theo số thực, của một nấc trên thước) và một **zero-point** nguyên $$z$$ (số nguyên đại diện cho số thực 0):
+Bắt đầu với trường hợp đơn giản nhất. Cho các vạch trên thước cách nhau $$s = 0.02$$, và lấy trọng số $$x = 0.513$$.
+
+1. **Đếm số nấc.** $$0.513 / 0.02 = 25.65$$.
+2. **Làm tròn.** Vạch gần nhất là vạch số 26. Số nguyên này, $$q = 26$$, là thứ được lưu.
+3. **Đọc ngược lại.** $$\hat{x} = 0.02 \cdot 26 = 0.52$$, sai số 0.007.
+
+Công thức tổng quát thêm hai điều. Một số nguyên $$b$$ bit có giá trị nhỏ nhất và lớn nhất, $$q_{\min}$$ và $$q_{\max}$$, nên mọi thứ vượt ra ngoài bị cắt (clamp) về giới hạn. Và khi các giá trị không nằm quanh 0, ta có thể dịch thước đi một số nguyên $$z$$, được giải thích [ở dưới](#asymmetric-quantization); với trọng số, nó thường bằng 0.
+
+Vậy một số thực $$x$$ được ánh xạ thành một số nguyên $$b$$ bit $$q$$, dùng một **hệ số tỉ lệ (scale)** $$s > 0$$ (độ rộng, tính theo số thực, của một nấc trên thước) và một **zero-point** nguyên $$z$$ (số nguyên đại diện cho số thực 0):
 
 $$
 q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\frac{x}{s}\right) + z,\ q_{\min},\ q_{\max}\right), \qquad \hat{x} = s\,(q - z) .
 $$
 
-Đọc từ trái sang phải: chia cho độ rộng một nấc để đếm số nấc, làm tròn thành số nấc nguyên, dịch đi $$z$$, rồi cắt về các số nguyên vừa với $$b$$ bit. Giải lượng tử (dequantize) thì làm ngược lại phép dịch và phép chia. Chỉ có bước làm tròn và bước cắt là làm mất thông tin.
+Tính ngược về $$\hat{x}$$ gọi là giải lượng tử (dequantize). Nó đảo lại phép dịch và phép chia. Chỉ có bước làm tròn và bước cắt là làm mất thông tin.
 
 ### Lượng tử hóa đối xứng (absmax) {#symmetric-absmax-quantization}
 Nếu các giá trị xếp gần như cân đối quanh 0, như trọng số chẳng hạn, ta đặt $$z = 0$$ và làm cây thước đối xứng. Giá trị có độ lớn lớn nhất phải rơi vào mức cuối cùng $$2^{b-1} - 1$$, nên
@@ -96,7 +104,13 @@ Nhóm nhỏ còn giúp dùng được cả *số dấu phẩy động* 4 bit. V�
 | MXFP4 | 32 | một lũy thừa của 2 (8 bit) | $$4 + 8/32 = 4.25$$ |
 | NVFP4 | 16 | fp8 E4M3, cộng một hệ số fp32 cho cả tensor | $$4 + 8/16 = 4.5$$ |
 
-Lấy bốn trọng số ở trên làm một khối (Hình 1). NVFP4 đưa giá trị lớn nhất về 6, mức cao nhất của lưới: $$s = 2.54/6 = 0.423$$ (chưa kể chính $$s$$ cũng được làm tròn sang fp8), nên $$x/s = (1.21,\ -3.09,\ 0.11,\ 6)$$ được làm tròn thành $$(1,\ -3,\ 0,\ 6)$$ và $$\hat{x} = (0.42,\ -1.27,\ 0,\ 2.54)$$. MXFP4 chỉ chọn được một lũy thừa của 2, ở đây là $$s = 0.5$$, và cho $$(0.5,\ -1.5,\ 0,\ 3)$$. int4 có $$s = 2.54/7 = 0.363$$ và cho $$(0.36,\ -1.45,\ 0,\ 2.54)$$. Lưới số dấu phẩy động mịn hơn ở các giá trị nhỏ và thô hơn ở các giá trị lớn: trong NVFP4, ở một phần ba thấp nhất của thang, mỗi nấc bằng 8% giá trị lớn nhất, sau đó là 17%, rồi 33%, còn một nấc int4 là 14% ở mọi nơi.
+Lấy bốn trọng số ở trên, $$(0.513,\ -1.309,\ 0.047,\ 2.54)$$, làm một khối và làm tròn chúng về 4 bit theo ba cách (Hình 1):
+
+- **int4** đưa trọng số lớn nhất về mức cuối cùng của nó, 7. Hệ số tỉ lệ là $$s = 2.54/7 = 0.363$$, và kết quả là $$(0.36,\ -1.45,\ 0,\ 2.54)$$.
+- **NVFP4** đưa trọng số lớn nhất về 6, mức cao nhất của lưới. Hệ số tỉ lệ là $$s = 2.54/6 = 0.423$$ (chưa kể chính $$s$$ cũng được làm tròn sang fp8). Khi đó $$x/s = (1.21,\ -3.09,\ 0.11,\ 6)$$ được làm tròn thành $$(1,\ -3,\ 0,\ 6)$$, và $$\hat{x} = (0.42,\ -1.27,\ 0,\ 2.54)$$.
+- **MXFP4** có cùng lưới đó nhưng chỉ chọn được hệ số tỉ lệ là một lũy thừa của 2, ở đây là $$s = 0.5$$. Kết quả là $$(0.5,\ -1.5,\ 0,\ 3)$$.
+
+Lưới số dấu phẩy động mịn hơn ở các giá trị nhỏ và thô hơn ở các giá trị lớn. Trong NVFP4, ở một phần ba thấp nhất của thang, mỗi nấc bằng 8% giá trị lớn nhất, sau đó là 17%, rồi 33%. Một nấc int4 là 14% ở mọi nơi.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 186" width="620" role="img" aria-label="Độ lớn của bốn trọng số, 0.047, 0.513, 1.309 và 2.54, được làm tròn trên ba cây thước. int4 có tám mức cách đều nhau từ 0 đến 2.54. MXFP4 có các mức 0, 0.25, 0.5, 0.75, 1, 1.5, 2 và 3. NVFP4 có các mức 0, 0.21, 0.42, 0.64, 0.85, 1.27, 1.69 và 2.54.">
@@ -170,9 +184,16 @@ Lấy bốn trọng số ở trên làm một khối (Hình 1). NVFP4 đưa giá
 Các GPU Blackwell của NVIDIA nhân trực tiếp cả hai định dạng, nhanh gấp 4 đến 6 lần bf16, nên cả trọng số *lẫn* activation đều có thể ở 4 bit, khi phục vụ và [[Mixed-Precision Training#Going below bf16|cả khi huấn luyện]].
 
 ## Chỉ lượng tử hóa trọng số, hay cả trọng số lẫn activation {#weight-only-versus-weights-and-activations}
-**Chỉ trọng số (weight-only)** (ví dụ W4A16: trọng số int4, activation bf16). Trọng số được giải lượng tử sang bf16 ngay trên chip, ngay trước phép matmul, và matmul chạy bằng bf16. Số FLOP không giảm, nhưng số byte phải đọc từ HBM giảm 4 lần. Đó chính là điều giúp ích cho bước giải mã (decoding) bị giới hạn bởi bộ nhớ (memory-bound) khi batch nhỏ ([[Arithmetic Intensity and the Roofline Model|mô hình roofline]]); khi batch lớn, việc giải lượng tử trở thành gánh nặng thêm và lợi ích mờ dần.
+Có hai việc có thể làm mô hình chậm: đọc trọng số từ bộ nhớ, và thực hiện phép tính. Việc nào đang là giới hạn sẽ quyết định lượng tử hóa giúp được gì.
 
-**Cả trọng số lẫn activation** (W8A8, int8 hoặc fp8). Với hệ số tỉ lệ theo kênh $$s_j$$ cho trọng số và hệ số tỉ lệ theo token $$s_t$$ cho activation, cả hai hệ số đều đưa ra ngoài được:
+- **Bộ nhớ là giới hạn** khi một người dùng nhận văn bản từng token một. Mỗi token mới cần đọc toàn bộ trọng số một lần, nhưng tính rất ít với mỗi trọng số, nên GPU phần lớn thời gian chờ bộ nhớ.
+- **Phép tính là giới hạn** khi đọc cả một prompt dài trong một lượt (gọi là *prefill*), hoặc khi phục vụ nhiều người dùng cùng lúc trong một batch lớn. Khi đó mỗi trọng số được dùng nhiều lần sau khi đã đọc.
+
+[[Arithmetic Intensity and the Roofline Model|Mô hình roofline]] sẽ nói chính xác điều này ở phần sau.
+
+**Chỉ trọng số (weight-only)** (ví dụ W4A16: trọng số int4, activation bf16). Trọng số được lưu ở 4 bit và giải lượng tử sang bf16 ngay trên chip, ngay trước phép matmul, và matmul chạy bằng bf16. Phần tính toán không được lợi gì, nhưng số byte phải đọc từ bộ nhớ chính của GPU (HBM) giảm 4 lần. Đó chính là điều giúp ích cho trường hợp thứ nhất, sinh từng token với batch nhỏ. Khi batch lớn, việc giải lượng tử trở thành gánh nặng thêm và lợi ích mờ dần.
+
+**Cả trọng số lẫn activation** (W8A8, int8 hoặc fp8). Ở đây cả hai vế của phép nhân đều là số ít bit, nên chính phép tính trở nên rẻ hơn. Với hệ số tỉ lệ theo kênh $$s_j$$ cho trọng số và hệ số tỉ lệ theo token $$s_t$$ cho activation, cả hai hệ số đều đưa ra ngoài được:
 
 $$
 y_{tj} \approx s_t\, s_j \sum_i q_{ti}\, q_{ji} .
@@ -196,7 +217,7 @@ Các Transformer lớn gặp một phiên bản tệ hơn ở *activation*: khi 
 Các cách khắc phục chính:
 
 - **Tách riêng outlier.** LLM.int8() tính vài chiều outlier bằng fp16 và phần còn lại bằng int8.
-- **Chuyển cái khó từ activation sang trọng số.** Với mọi vector dương $$c$$, ta có chính xác $$XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)$$. Chia các kênh outlier của $$X$$ cho các $$c_i$$ lớn, và nhân các hàng tương ứng của $$W$$ với chúng, sẽ làm phẳng activation; còn trọng số (với hệ số tỉ lệ theo kênh) hấp thụ phần này dễ dàng. Đây là ý tưởng của SmoothQuant.
+- **Chuyển cái khó từ activation sang trọng số.** Lấy hai activation $$(1,\ 50)$$ và các trọng số của chúng $$(0.8,\ 0.02)$$. Tích là $$1 \cdot 0.8 + 50 \cdot 0.02 = 1.8$$. Giờ chia activation lớn cho 25 và nhân trọng số của nó với 25: $$(1,\ 2)$$ và $$(0.8,\ 0.5)$$ cũng cho $$0.8 + 1 = 1.8$$. Kết quả không đổi, còn outlier đã biến mất. Tổng quát, với mọi vector dương $$c$$, ta có chính xác $$XW = \big(X \operatorname{diag}(c)^{-1}\big)\big(\operatorname{diag}(c)\, W\big)$$: mỗi kênh của $$X$$ được chia cho $$c_i$$ và hàng tương ứng của $$W$$ được nhân với nó. Trọng số, với hệ số tỉ lệ theo kênh, hấp thụ phần này dễ dàng. Đây là ý tưởng của SmoothQuant.
 - **Xoay.** Nhân với một ma trận trực giao $$R$$ và chuyển vị của nó, $$XW = (XR)(R^\top W)$$, sẽ trải một kênh lớn ra nhiều kênh, nên không còn giá trị đơn lẻ nào áp đảo. QuaRot dùng phép xoay ngẫu nhiên, còn SpinQuant học phép xoay.
 - **Bù sai số làm tròn.** Với trọng số 4 bit, các phương pháp như GPTQ làm tròn trọng số từng cột một, và điều chỉnh các trọng số chưa làm tròn để triệt tiêu sai số mà mỗi lần làm tròn gây ra trên các activation hiệu chuẩn. AWQ thì phóng to vài kênh trọng số gặp activation lớn trước khi làm tròn.
 

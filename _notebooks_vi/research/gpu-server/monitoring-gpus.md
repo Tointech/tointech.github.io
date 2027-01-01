@@ -222,7 +222,13 @@ nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits \
     done
 ```
 
-`IFS=', '` bảo `read` tách mỗi dòng tại dấu phẩy và dấu cách, nên `pid` và `mem` nhận hai cột tương ứng (bài [[Pipes and Text Processing]] giải thích pipe và `while read`). Thêm hai cách nữa để tìm ai đang dùng GPU:
+Vòng lặp hoạt động như sau:
+
+1. `nvidia-smi` in ra mỗi tiến trình GPU một dòng, chẳng hạn `123456, 71224`, và pipe chuyển các dòng này cho vòng lặp ([[Pipes and Text Processing]] giải thích pipe).
+2. `while ... read -r pid mem` lấy từng dòng một và lưu hai cột của nó vào `pid` và `mem` ([[Users, Permissions and Scripts]] nói thêm về vòng lặp). `IFS=', '` bảo `read` tách dòng tại dấu phẩy và dấu cách.
+3. `$(ps ... -p "$pid")` tra người dùng, thời gian đã chạy và dòng lệnh của PID đó, rồi `echo` in chúng ra sau lượng bộ nhớ.
+
+Thêm hai cách nữa để tìm ai đang dùng GPU:
 
 ```bash
 nvtop                          # hiện thẳng cột USER
@@ -284,7 +290,11 @@ torch.cuda.empty_cache()             # trả các khối trong cache không dùn
 
 `empty_cache()` chỉ giải phóng các khối không có tensor nào dùng. Nó không giải phóng các tensor bạn vẫn đang tham chiếu tới, và nó làm các lần cấp phát sau chậm hơn, nên đừng gọi nó trong vòng lặp huấn luyện. Công dụng thật của nó là trong Jupyter notebook: sau `del model` và `import gc; gc.collect()`, nó trả bộ nhớ lại để tiến trình khác dùng được. Một Jupyter kernel đã đụng tới CUDA sẽ giữ context và cache của nó cho đến khi bạn khởi động lại kernel. Đây là cách phổ biến nhất để "đánh mất" một GPU trên server dùng chung.
 
-Khi gặp lỗi `CUDA out of memory`, hãy đọc hết thông báo. Nó cho biết PyTorch đã cấp phát bao nhiêu và bao nhiêu là *đã giữ chỗ nhưng chưa cấp phát*. Nếu phần đã giữ chỗ nhưng chưa cấp phát lớn, bộ nhớ đang bị phân mảnh thành các khối sai kích thước; đặt `PYTORCH_ALLOC_CONF=expandable_segments:True` trước khi chạy thường giúp được (trước PyTorch 2.10, biến này tên là `PYTORCH_CUDA_ALLOC_CONF`; tên cũ vẫn dùng được). Nếu không thì bạn thật sự cần dùng ít bộ nhớ hơn: batch nhỏ hơn kèm tích lũy gradient (gradient accumulation), [[Mixed-Precision Training]], [[Activation Checkpointing]], hoặc chia nhỏ (sharding) với [[ZeRO and FSDP]].
+Khi gặp lỗi `CUDA out of memory`, hãy đọc hết thông báo. Nó cho biết PyTorch đã cấp phát bao nhiêu bộ nhớ cho các tensor, và bao nhiêu là *đã giữ chỗ nhưng chưa cấp phát*, tức nằm trong cache mà không tensor nào dùng. Con số thứ hai này cho biết bạn cần làm gì.
+
+**Nếu nó lớn**, bộ nhớ đang bị phân mảnh: tổng phần trống thì đủ, nhưng không liền một khối. Ví dụ, hai khối trống 3 GiB nằm tách rời không chứa được một tensor 4 GiB, dù có tới 6 GiB đang trống. Đặt `PYTORCH_ALLOC_CONF=expandable_segments:True` trước khi chạy thường giúp được (trước PyTorch 2.10, biến này tên là `PYTORCH_CUDA_ALLOC_CONF`; tên cũ vẫn dùng được).
+
+**Nếu nó nhỏ**, bạn thật sự cần dùng ít bộ nhớ hơn: batch nhỏ hơn kèm tích lũy gradient (gradient accumulation), [[Mixed-Precision Training]], [[Activation Checkpointing]], hoặc chia nhỏ (sharding) với [[ZeRO and FSDP]].
 
 ### Tiến trình còn sót lại {#leftover-processes}
 
@@ -314,7 +324,13 @@ Một server GPU dùng chung vận hành dựa trên lòng tin. Vài thói quen 
 
 ## Tìm nguyên nhân utilization thấp {#finding-the-cause-of-low-utilization}
 
-GPU-Util thấp, hoặc nhảy qua lại giữa 0% và 100%? GPU đang phải chờ. Có ba nghi phạm thường gặp, và một thí nghiệm có thể tách chúng ra: đo riêng thời gian cho **dữ liệu** và cho **tính toán** ở mỗi bước.
+GPU-Util thấp, hoặc nhảy qua lại giữa 0% và 100%? GPU đang phải chờ, thường là chờ một trong ba thứ:
+
+- các file của batch tiếp theo được đọc quá chậm;
+- CPU mất quá nhiều thời gian để giải mã và chuẩn bị batch;
+- việc chép batch sang GPU mất quá nhiều thời gian.
+
+Hai thứ đầu khiến vòng lặp huấn luyện phải chờ batch tiếp theo. Vì vậy, hãy bắt đầu bằng cách đo riêng thời gian cho **dữ liệu** và cho **tính toán** ở mỗi bước. Đoạn code dưới đây tính việc chép vào phần tính toán.
 
 ```python
 import time, torch

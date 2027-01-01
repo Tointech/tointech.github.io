@@ -148,7 +148,11 @@ python train.py 2>&1 | tee -a train.log     # ghi nối vào cuối thay vì ghi
 
 ### Vì sao log trống trơn {#why-the-log-is-empty}
 
-Bạn chạy `python train.py > train.log` và `tail -f train.log` không hiện gì suốt mấy phút, thậm chí mấy giờ. Chương trình vẫn chạy bình thường. Khi stdout là terminal, Python đẩy output ra (flush) sau mỗi dòng; khi stdout là file hoặc pipe, Python gom output vào một bộ đệm rồi ghi theo từng cục. Cách này nhanh hơn nhưng làm bạn thấy kết quả muộn. Trên ổ đĩa cục bộ, bộ đệm này chứa khoảng 8 KiB cho tới Python 3.13 và 128 KiB từ bản 3.14; trên hệ thống file qua mạng (NFS), nó có thể lên tới 1 MiB ở mọi phiên bản. Với bản 3.14 trên ổ cục bộ, một log như ở trên sẽ trống trơn suốt khoảng 2,000 dòng đầu, tức 18 giờ huấn luyện. Sửa bằng một trong các cách sau:
+Bạn chạy `python train.py > train.log`, rồi chạy `tail -f train.log`, lệnh in các dòng mới của một file ngay khi chúng tới, nhưng nó không hiện gì suốt mấy phút, thậm chí mấy giờ. Chương trình vẫn chạy bình thường. Output của nó đang nằm chờ trong một **bộ đệm** (buffer), tức một vùng nhớ gom văn bản lại trước khi ghi ra.
+
+Khi stdout là terminal, Python đẩy hết bộ đệm ra (flush) sau mỗi dòng. Khi stdout là file hoặc pipe, Python chờ đến khi bộ đệm đầy rồi mới ghi tất cả cùng một lúc. Cách này nhanh hơn nhưng làm bạn thấy kết quả muộn.
+
+Muộn bao lâu thì tùy kích thước bộ đệm. Trên ổ đĩa cục bộ, nó chứa khoảng 8 KiB cho tới Python 3.13 và 128 KiB từ bản 3.14; trên hệ thống file qua mạng (NFS), nó có thể lên tới 1 MiB ở mọi phiên bản. Một dòng của log ở trên dài khoảng 66 ký tự, nên 128 KiB chứa được khoảng 2,000 dòng. Lần chạy này trung bình 34 giây mới in một dòng, nên với Python 3.14 trên ổ cục bộ, file sẽ trống trơn suốt 18 giờ huấn luyện đầu tiên. Sửa bằng một trong các cách sau:
 
 ```bash
 python -u train.py > train.log              # -u: stdout và stderr không dùng bộ đệm
@@ -241,7 +245,18 @@ tr ',' '\t' < a.csv       # thay ký tự: dấu phẩy thành tab
 
 `cut` tách theo đúng một ký tự phân cách, nên một chuỗi nhiều dấu cách liên tiếp sẽ làm nó rối; `awk` (bên dưới) tách theo bất kỳ chuỗi khoảng trắng nào, và thường là lựa chọn tốt hơn cho log.
 
-Cách làm histogram này vẫn hiệu quả với dữ liệu lớn hơn nhiều so với một file log đồ chơi. Hình 2 chạy một phép đếm từ (`tr -cs 'A-Za-z' '\n' | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn`) trên văn bản thật và đo thời gian cùng bộ nhớ tăng thế nào theo kích thước đầu vào, đặt cạnh một chương trình awk một dòng và một script Python làm cùng việc.
+Cách làm histogram này vẫn hiệu quả với dữ liệu lớn hơn nhiều so với một file log đồ chơi. Pipeline sau đếm số lần xuất hiện của mỗi từ trong một văn bản:
+
+```bash
+tr -cs 'A-Za-z' '\n' < text.txt | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn
+```
+
+1. Lệnh `tr` đầu tiên thay mỗi chuỗi ký tự không phải chữ cái bằng một dấu xuống dòng, nên mỗi từ nằm trên một dòng riêng. `-c` nghĩa là "mọi thứ trừ các ký tự này", còn `-s` gộp các dấu xuống dòng lặp lại thành một.
+2. Lệnh `tr` thứ hai đổi mọi chữ cái thành chữ thường, để "The" và "the" được tính là cùng một từ.
+3. `sort` đưa các từ giống nhau về cạnh nhau, và `uniq -c` đếm chúng.
+4. `sort -rn` đưa từ xuất hiện nhiều nhất lên đầu.
+
+Hình 2 chạy pipeline này trên văn bản thật và đo thời gian cùng bộ nhớ tăng thế nào theo kích thước đầu vào, đặt cạnh một chương trình awk một dòng và một script Python làm cùng việc.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Ba panel. a: biểu đồ cột ngang của mười hai từ xuất hiện nhiều nhất trong tiny-shakespeare theo kết quả đếm của pipeline, đứng đầu là the (6,287), and, i và to; tổng 208,503 từ, 11,455 từ khác nhau. b: đồ thị log-log của thời gian chạy theo kích thước đầu vào từ 5.6 đến 178 MB; pipeline dùng sort và Python cùng tăng lên khoảng 14 và 12 giây, awk lên 6 giây, còn grep -c, vốn chỉ đọc file, mất 0.3 giây. c: đồ thị log-log của bộ nhớ đỉnh theo kích thước đầu vào; awk và grep giữ quanh 3 MiB, pipeline quanh 8 MiB và Python quanh 12 MiB ở mọi kích thước, trong khi sort khi được đưa một file chứa các từ (nét đứt) tăng từ khoảng 100 MiB lên 3,200 MiB." loading="lazy">
@@ -294,6 +309,13 @@ head -3 loss.txt
 300 1.8403
 ```
 
+Hãy đọc chương trình awk từ trái sang phải:
+
+1. `$3 == "train"` chọn các dòng train.
+2. `split($5, s, "=")` cắt `step=100` tại dấu `=`. Từ `step` vào `s[1]`, còn số `100` vào `s[2]`.
+3. `split($6, l, "=")` làm y như vậy với `loss=2.4176`, nên `l[2]` là `2.4176`.
+4. `print s[2], l[2]` in ra hai con số đó.
+
 Một file văn bản hai cột như thế này nạp được bằng một dòng NumPy (`np.loadtxt("loss.txt")`), hoặc vẽ ngay trong terminal bằng các công cụ không bắt buộc như `gnuplot`.
 
 **Đếm và tìm vị trí các loss NaN:**
@@ -316,7 +338,11 @@ awk '$3 == "val" { split($6, a, "="); if (a[2] > best) { best = a[2]; line = $0 
 [2026-12-06 10:08:24] val epoch=3 loss=0.7031 acc=0.7521
 ```
 
-Cách dùng `sort` tách mỗi dòng tại các dấu `=` (`-t=`), nên trường thứ tư là accuracy, rồi sắp theo giá trị số, lớn nhất lên đầu. Cách dùng `awk` giữ một giá trị lớn nhất cập nhật dần. Lưu ý rằng epoch cuối (0.7488) không phải epoch tốt nhất: nếu bạn đánh giá checkpoint cuối cùng, bạn không báo cáo mô hình được chọn theo tập validation.
+Cách dùng `sort` tách mỗi dòng tại các dấu `=` (`-t=`), nên trường thứ tư là accuracy, rồi sắp theo giá trị số, lớn nhất lên đầu.
+
+Cách dùng `awk` giữ lại accuracy tốt nhất tính tới lúc đó. Biến `best` ban đầu rỗng, và ở đây được tính là 0. Mỗi khi gặp một dòng có accuracy lớn hơn, `best` nhận con số đó và `line` nhận cả dòng (`$0`). Sau dòng cuối cùng, `END` in ra dòng đã lưu.
+
+Lưu ý rằng epoch cuối (0.7488) không phải epoch tốt nhất: nếu bạn đánh giá checkpoint cuối cùng, bạn không báo cáo mô hình được chọn theo tập validation.
 
 **Loss huấn luyện trung bình, bỏ qua NaN:**
 
@@ -329,9 +355,11 @@ awk '$3 == "train" && $6 != "loss=nan" { split($6, kv, "="); s += kv[2]; n++ }
 mean train loss 1.2132 over 15 steps
 ```
 
+Với mỗi dòng train không phải NaN, `s += kv[2]` cộng loss vào một tổng dồn và `n++` cộng 1 vào bộ đếm. Cuối cùng, `s / n` là giá trị trung bình.
+
 Việc loại NaN một cách tường minh là cần thiết: tùy phiên bản awk, chuỗi `nan` được đọc thành 0 hoặc thành NaN, và trường hợp nào thì giá trị trung bình cũng sai.
 
-**Tóm tắt nhiều lần chạy cùng lúc.** Với mỗi lần chạy một thư mục (`runs/seed0/train.log`, `runs/seed1/train.log`, ...):
+**Tóm tắt nhiều lần chạy cùng lúc.** Giả sử mỗi lần chạy có một thư mục riêng (`runs/seed0/train.log`, `runs/seed1/train.log`, ...). Một vòng lặp `for` chạy cùng những lệnh đó một lần cho mỗi file, với tên file nằm trong biến `f` ([[Users, Permissions and Scripts]] nói thêm về vòng lặp):
 
 ```bash
 for f in runs/*/train.log; do
@@ -368,6 +396,11 @@ jq -r 'select(.split == "val") | "\(.epoch) \(.acc)"' metrics.jsonl   # epoch v�
 jq -s 'map(select(.split == "val")) | max_by(.acc)' metrics.jsonl     # -s: đọc mọi dòng vào một mảng
 jq '.' config.json                                              # in đẹp bất kỳ file JSON nào
 ```
+
+Trong các bộ lọc này, `.split` nghĩa là trường `split` của bản ghi hiện tại, và `select(...)` chỉ giữ một bản ghi nếu điều kiện trong ngoặc là đúng. Dấu gạch đứng chuyển kết quả cho bộ lọc tiếp theo, giống như pipe của shell.
+
+- Ở lệnh thứ hai, mỗi `\(...)` đặt một giá trị vào văn bản được in ra.
+- Ở lệnh thứ ba, `-s` trước hết gom mọi bản ghi vào một mảng. Sau đó `map` áp dụng `select` cho từng bản ghi, và `max_by(.acc)` trả về bản ghi có accuracy cao nhất.
 
 Trên cùng dữ liệu với log dạng văn bản, lệnh thứ ba in ra bản ghi của epoch 3. Phân tích JSON chắc chắn hơn tách văn bản: các trường có thể đổi thứ tự hoặc được thêm vào mà không làm hỏng các lệnh một dòng của bạn. Có một cái bẫy: `json.dumps` của Python ghi NaN thành `NaN` trần, vốn không phải JSON hợp lệ và bị các parser nghiêm ngặt từ chối; thay vào đó, hãy ghi `null` (hoặc một chuỗi).
 

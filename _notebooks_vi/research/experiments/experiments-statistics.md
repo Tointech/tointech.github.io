@@ -51,13 +51,24 @@ Mẫu số là $$n - 1$$ chứ không phải $$n$$, vì các độ lệch đư�
 
 ### Khoảng tin cậy khi có ít seed {#confidence-intervals-with-few-seeds}
 
-Nếu các điểm số có phân phối xấp xỉ Gauss, $$(\bar x - \mu) / (s / \sqrt{n})$$ tuân theo phân phối Student $$t$$ với $$n - 1$$ bậc tự do. Phân phối này có đuôi dày hơn [[Gaussian Distribution|phân phối chuẩn]], vì bản thân $$s$$ cũng nhiễu khi $$n$$ nhỏ. Khoảng tin cậy 95% là
+**Khoảng tin cậy 95%** là một khoảng quanh $$\bar x$$, được dựng sao cho trong 95% số lần lặp lại thí nghiệm, nó chứa trung bình thật $$\mu$$. Với điểm số có phân phối Gauss và $$\sigma$$ đã biết, đó là $$\bar x$$ cộng trừ 1.96 sai số chuẩn, thường làm tròn thành "± 2 sai số chuẩn".
+
+Khi có ít seed, quy tắc này quá lạc quan, vì ta không biết $$\sigma$$ mà phải dùng ước lượng $$s$$ thay thế. Ba seed có thể tình cờ rơi gần nhau. Khi đó $$s$$ quá nhỏ, và khoảng tin cậy cũng vậy. Để vẫn đúng 95% số lần, khoảng này phải rộng hơn, và càng ít seed thì càng phải rộng:
+
+| số seed $$n$$ | số sai số chuẩn ở mỗi bên |
+|---|---|
+| 3 | 4.303 |
+| 5 | 2.776 |
+| 10 | 2.262 |
+| rất nhiều | 1.96 |
+
+Chỉ với 3 seed, khoảng tin cậy rộng hơn gấp đôi so với quy tắc "± 2 sai số chuẩn".
+
+Các con số này đến từ **phân phối Student $$t$$**, là phân phối của $$(\bar x - \mu) / (s / \sqrt{n})$$ khi các điểm số có phân phối xấp xỉ Gauss. Nó trông giống [[Gaussian Distribution|phân phối chuẩn]] nhưng có đuôi dày hơn. Hình dạng của nó phụ thuộc vào $$n - 1$$, gọi là số **bậc tự do**: có bao nhiêu độ lệch độc lập được dùng để tính $$s$$. Gọi $$t_{n-1,\,0.975}$$ là con số trong bảng (phía trên nó còn 2.5%, và do đối xứng, phía dưới số đối của nó cũng còn 2.5%), khoảng tin cậy là
 
 $$
-\bar x \pm t_{n-1,\,0.975} \cdot \frac{s}{\sqrt{n}},
+\bar x \pm t_{n-1,\,0.975} \cdot \frac{s}{\sqrt{n}} .
 $$
-
-với $$t_{2,\,0.975} = 4.303$$ (3 seed), $$t_{4,\,0.975} = 2.776$$ (5 seed) và $$t_{9,\,0.975} = 2.262$$ (10 seed), so với 1.96 của phân phối chuẩn. Chỉ với 3 seed, khoảng tin cậy rộng hơn gấp đôi so với quy tắc "± 2 sai số chuẩn".
 
 **Tính tay với năm seed.** Phương pháp A cho các accuracy 84.9, 85.4, 85.0, 85.8, 85.3.
 
@@ -79,7 +90,7 @@ $$
 \sqrt{\frac{s_A^2}{n} + \frac{s_B^2}{n}} = \sqrt{\frac{0.127}{5} + \frac{0.097}{5}} = 0.212 .
 $$
 
-Tỷ số $$t = 0.40 / 0.212 = 1.89$$ (kiểm định $$t$$ của Welch, khoảng 7.9 bậc tự do) cho p-value hai phía khoảng 0.10. Chưa thuyết phục: hai đám điểm chồng lên nhau (Hình 1, bên trái).
+Vậy khoảng cách này rộng bằng $$t = 0.40 / 0.212 = 1.89$$ sai số chuẩn. Như thế có nhiều không? **p-value** trả lời câu hỏi này: nó là xác suất thấy một khoảng cách ít nhất lớn bằng thế này, theo bất kỳ chiều nào, nếu thực ra hai phương pháp tốt ngang nhau ([nói thêm về p-value](#p-values-power-and-how-many-seeds)). Ở đây nó khoảng 0.10 (kiểm định $$t$$ của Welch, khoảng 7.9 bậc tự do), tức chỉ riêng may rủi cũng tạo ra khoảng cách như vậy trong khoảng một phần mười số thí nghiệm. Chưa thuyết phục: hai đám điểm chồng lên nhau (Hình 1, bên trái).
 
 **So sánh ghép cặp.** Nhưng các lần chạy không độc lập: seed $$i$$ của A và seed $$i$$ của B có chung cách khởi tạo và thứ tự dữ liệu, và trong Hình 1, những seed tốt cho A cũng tốt cho B. Hãy xét hiệu theo từng seed $$d_i = x_i^B - x_i^A$$: 0.5, 0.3, 0.6, 0.4, 0.2. Trung bình của chúng là 0.40, độ lệch chuẩn $$s_d = 0.158$$, nên
 
@@ -161,7 +172,11 @@ $$
 
 Khi seed ảnh hưởng đến hai phương pháp theo cùng một cách, hiệp phương sai dương và bị trừ đi. Ở đây hệ số tương quan giữa A và B qua các seed là 0.90: $$0.127 + 0.097 - 2 \times 0.90 \times 0.356 \times 0.311 = 0.025 = 0.158^2$$. Kiểm định không ghép cặp bỏ qua hiệp phương sai, nên phóng đại nhiễu lên khoảng $$\sqrt{0.224 / 0.025} \approx 3$$ lần.
 
-Ghép cặp chỉ có lợi khi các cặp cùng chia sẻ một thứ thực sự tác động lên cả hai điểm số: cùng cách chia dữ liệu, cùng các mẫu kiểm tra, cùng thứ tự batch và, khi kiến trúc cho phép, cùng trọng số khởi tạo. Dùng chung một con số seed không bảo đảm được điều nào trong số đó. Hai mạng dùng trong Hình 2 (bên dưới) có độ rộng khác nhau, nên cùng một seed cho chúng trọng số khởi tạo khác nhau, và cả thứ tự batch cũng khác nhau, vì scikit-learn lấy cả trọng số lẫn phép xáo trộn từ cùng một bộ sinh số ngẫu nhiên. Qua 200 seed dùng chung, tương quan giữa accuracy của hai mạng là $$-0.08$$, với khoảng tin cậy 95% là $$[-0.21, 0.06]$$. Ghép cặp những lần chạy như vậy vẫn hợp lệ, nhưng nó không loại bớt chút nhiễu nào mà còn tốn bậc tự do: với 5 seed rút từ những lần chạy này, kiểm định ghép cặp nhận ra mạng tốt hơn ở một nửa số lần, còn kiểm định không ghép cặp thì ở gần hai phần ba số lần. Hãy ước lượng tương quan từ những lần chạy trước đó rồi mới trông cậy vào nó.
+Ghép cặp chỉ có lợi khi các cặp cùng chia sẻ một thứ thực sự tác động lên cả hai điểm số: cùng cách chia dữ liệu, cùng các mẫu kiểm tra, cùng thứ tự batch và, khi kiến trúc cho phép, cùng trọng số khởi tạo. Dùng chung một con số seed không bảo đảm được điều nào trong số đó.
+
+Hai mạng dùng trong Hình 2 (bên dưới) là một ví dụ. Chúng có độ rộng khác nhau, nên cùng một seed cho chúng trọng số khởi tạo khác nhau. Thứ tự batch cũng khác nhau, vì scikit-learn lấy cả trọng số lẫn phép xáo trộn từ cùng một bộ sinh số ngẫu nhiên. Qua 200 seed dùng chung, tương quan giữa accuracy của hai mạng là $$-0.08$$, với khoảng tin cậy 95% là $$[-0.21, 0.06]$$: không có dấu hiệu nào cho thấy một seed tốt cho mạng này cũng tốt cho mạng kia.
+
+Ghép cặp những lần chạy như vậy vẫn hợp lệ, nhưng nó không loại bớt chút nhiễu nào. Nó còn có cái giá của nó, vì năm hiệu số chỉ còn 4 bậc tự do, ít hơn kiểm định không ghép cặp, nên kiểm định phải thận trọng hơn. Với 5 seed rút từ những lần chạy này, kiểm định ghép cặp nhận ra mạng tốt hơn ở một nửa số lần, còn kiểm định không ghép cặp thì ở gần hai phần ba số lần. Hãy ước lượng tương quan từ những lần chạy trước đó rồi mới trông cậy vào nó.
 
 ### Kiểm định McNemar {#mcnemars-test}
 
@@ -190,25 +205,45 @@ Mỗi ca bị bỏ ra khỏi một mẫu rút lại với xác suất $$(1 - 1/n
 
 ### Lấy mẫu lại theo nhóm {#resampling-groups}
 
-Bootstrap giả định rằng các đơn vị được rút lại là độc lập. Nhưng thường thì không phải vậy: 50 bức ảnh do một người dùng tải lên có chung máy ảnh, ánh sáng và chủ đề yêu thích của người đó; 50 câu nói của một người nói có chung giọng và micro; 50 mảnh ảnh cắt từ ảnh chụp của một bệnh nhân có chung bệnh nhân đó. Hãy gọi nguồn chung đó là một **nhóm**. Giả sử mỗi nhóm đóng góp $$m$$ mẫu, mỗi mẫu có phương sai $$\sigma^2$$, và hai mẫu trong cùng một nhóm có hệ số tương quan $$\rho$$. Tổng trên một nhóm có phương sai $$m\sigma^2 + m(m-1)\rho\sigma^2$$, nên với $$k$$ nhóm độc lập, trung bình trên tất cả $$km$$ mẫu có phương sai
+Bootstrap giả định rằng các đơn vị được rút lại là độc lập. Nhưng thường thì không phải vậy: 50 bức ảnh do một người dùng tải lên có chung máy ảnh, ánh sáng và chủ đề yêu thích của người đó; 50 câu nói của một người nói có chung giọng và micro; 50 mảnh ảnh cắt từ ảnh chụp của một bệnh nhân có chung bệnh nhân đó. Hãy gọi nguồn chung đó là một **nhóm**.
+
+Các mẫu trong cùng một nhóm lặp lại một phần thông tin của nhau. Trong trường hợp cực đoan, khi 50 bức ảnh của một người dùng giống hệt nhau, chúng chỉ đáng giá một bức ảnh chứ không phải 50. Ảnh thật nằm ở khoảng giữa, và hệ số tương quan $$\rho$$ giữa hai mẫu cùng nhóm cho biết nằm ở đâu: 0 là độc lập, 1 là giống hệt.
+
+**Hệ số thiết kế** (design effect) biến điều này thành một con số. Với $$m$$ mẫu mỗi nhóm, nó bằng $$1 + (m-1)\rho$$, và cho biết phương sai của trung bình lớn hơn bao nhiêu lần so với khi các mẫu độc lập. Lấy 100 người dùng, mỗi người 50 ảnh và $$\rho = 0.3$$:
+
+1. Hệ số thiết kế là $$1 + 49 \times 0.3 = 15.7$$.
+2. 5,000 bức ảnh chỉ mang lượng thông tin tương đương khoảng $$5000 / 15.7 \approx 318$$ bức ảnh độc lập.
+3. Một phép bootstrap ở mức từng ảnh, hay sai số chuẩn tính ở mức từng ảnh, sẽ cho khoảng tin cậy hẹp đi khoảng $$\sqrt{15.7} \approx 4$$ lần so với thực tế.
+
+Cách khắc phục là rút lại theo **nhóm** (cluster bootstrap): rút người dùng có hoàn lại và giữ tất cả ảnh của họ. Tổng quát hơn, hãy rút lại ở đúng cấp độ mà dữ liệu độc lập với nhau, cũng là cấp độ bạn dùng để chia dữ liệu ([[Train, Validation and Test Sets]]).
+
+**Công thức từ đâu ra.** Giả sử mỗi mẫu có phương sai $$\sigma^2$$. Tổng trên một nhóm gồm $$m$$ phương sai $$\sigma^2$$ và $$m(m-1)$$ hiệp phương sai $$\rho\sigma^2$$, mỗi cặp mẫu có thứ tự ứng với một cái. Với $$k$$ nhóm độc lập, trung bình trên tất cả $$km$$ mẫu có phương sai
 
 $$
 \operatorname{Var}(\bar x) = \frac{k\big(m\sigma^2 + m(m-1)\rho\sigma^2\big)}{(km)^2} = \frac{\sigma^2}{km}\,\big(1 + (m - 1)\rho\big).
 $$
 
-Thừa số $$1 + (m-1)\rho$$ được gọi là **hệ số thiết kế** (design effect). Với 100 người dùng, mỗi người 50 ảnh và $$\rho = 0.3$$, hệ số này là $$1 + 49 \times 0.3 = 15.7$$: 5,000 bức ảnh chỉ mang lượng thông tin tương đương khoảng $$5000 / 15.7 \approx 318$$ bức ảnh độc lập. Một phép bootstrap ở mức từng ảnh, hay sai số chuẩn tính ở mức từng ảnh, sẽ cho khoảng tin cậy hẹp đi khoảng $$\sqrt{15.7} \approx 4$$ lần so với thực tế. Hãy rút lại theo **nhóm** (cluster bootstrap): rút người dùng có hoàn lại và giữ tất cả ảnh của họ. Tổng quát hơn, hãy rút lại ở đúng cấp độ mà dữ liệu độc lập với nhau, cũng là cấp độ bạn dùng để chia dữ liệu ([[Train, Validation and Test Sets]]).
+Thừa số đầu là phương sai khi các mẫu độc lập, thừa số sau là hệ số thiết kế.
 
 ## p-value, lực kiểm định, và cần bao nhiêu seed {#p-values-power-and-how-many-seeds}
 
 **p-value** là xác suất, nếu không có khác biệt thật nào, để thu được một kết quả ít nhất cũng cực đoan như kết quả đã quan sát. Nó không phải là xác suất để giả thuyết không (null hypothesis) đúng, và một p-value lớn không chứng tỏ hai phương pháp ngang nhau; có thể nó chỉ cho thấy thí nghiệm quá nhỏ để phân biệt được. Khoảng tin cậy thường nói được nhiều hơn: khoảng ghép cặp $$[0.20, 0.60]$$ ở trên cho biết cả việc B tốt hơn lẫn tốt hơn khoảng bao nhiêu.
 
-Trước khi chạy, hãy hỏi bạn cần bao nhiêu seed. Để phát hiện một khác biệt thật $$\delta$$ giữa hai phương pháp có độ lệch chuẩn theo seed là $$\sigma$$, dùng kiểm định hai phía không ghép cặp ở mức $$\alpha = 0.05$$ với lực kiểm định (power) 80% (tức 80% khả năng phát hiện được khác biệt khi nó có thật), phép xấp xỉ chuẩn thông thường cho số seed mỗi phương pháp là
+Trước khi chạy, hãy hỏi bạn cần bao nhiêu seed. Câu trả lời phụ thuộc vào hai độ lớn: khác biệt thật $$\delta$$ mà bạn muốn phát hiện, và độ lệch chuẩn theo seed $$\sigma$$ che khuất nó.
+
+1. Với $$n$$ seed cho mỗi phương pháp, hiệu của hai trung bình có sai số chuẩn $$\sigma\sqrt{2/n}$$. Càng nhiều seed, nó càng nhỏ.
+2. Ở mức thông dụng $$\alpha = 0.05$$, một khác biệt được coi là có ý nghĩa khi nó cách 0 ít nhất 1.96 sai số chuẩn.
+3. Một khác biệt thật bằng đúng 1.96 sai số chuẩn chỉ vượt qua ngưỡng ở một nửa số lần, vì giá trị đo được rơi xuống dưới giá trị thật cũng thường xuyên như rơi lên trên. Muốn có 80% khả năng vượt qua, gọi là **lực kiểm định** (power) 80%, khác biệt thật phải cao hơn thêm 0.84 sai số chuẩn nữa.
+
+Vậy $$\delta$$ phải bằng $$1.96 + 0.84 = 2.8$$ sai số chuẩn, tức là $$\delta = 2.8\,\sigma\sqrt{2/n}$$. Giải theo $$n$$, ta được số seed cho mỗi phương pháp:
 
 $$
 n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2} = \frac{2 \times (1.96 + 0.84)^2\, \sigma^2}{\delta^2} \approx \frac{15.7\, \sigma^2}{\delta^2}.
 $$
 
-Muốn phát hiện một mức cải thiện bằng một độ lệch chuẩn theo seed ($$\delta = \sigma$$) cần khoảng 16 seed cho mỗi phương pháp. Nửa độ lệch chuẩn thì cần khoảng 63. Đó là lý do các so sánh một seed cho những cải thiện nhỏ phần lớn chỉ là nhiễu. Ghép cặp có ích khi điểm số trong các cặp tương quan với nhau: công thức trở thành $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, trong đó các hiệu có phương sai $$\sigma_d^2 = 2\sigma^2(1 - \rho)$$. Theo công thức này, $$\rho = 0.9$$ giảm số seed xuống còn một phần mười, còn $$\rho = 0$$ thì không tiết kiệm được gì. Khi chỉ có vài cặp, kiểm định t cần nhiều hơn con số của công thức: 4 seed thay vì 1.6 với $$\rho = 0.9$$ và $$\delta = \sigma$$. Khi mỗi lần chạy tốn kém, hãy dồn công sức vào việc ghép cặp các phép so sánh và làm tập test lớn lên trước khi chi thêm cho nhiều seed hơn.
+Ở đây $$z_{1-\alpha/2} = 1.96$$ và $$z_{1-\beta} = 0.84$$ là hai con số ở trên, tra từ phân phối chuẩn, với $$1 - \beta = 0.8$$ là lực kiểm định. Muốn phát hiện một mức cải thiện bằng một độ lệch chuẩn theo seed ($$\delta = \sigma$$) cần khoảng 16 seed cho mỗi phương pháp. Nửa độ lệch chuẩn thì cần khoảng 63. Đó là lý do các so sánh một seed cho những cải thiện nhỏ phần lớn chỉ là nhiễu.
+
+**Ghép cặp có thể tiết kiệm seed.** Công thức trở thành $$n \approx 7.8\, \sigma_d^2 / \delta^2$$, trong đó các hiệu ghép cặp có phương sai $$\sigma_d^2 = 2\sigma^2(1 - \rho)$$ và $$\rho$$ là tương quan giữa các điểm số trong cặp. Theo công thức này, $$\rho = 0.9$$ giảm số seed xuống còn một phần mười, còn $$\rho = 0$$ thì không tiết kiệm được gì. Khi chỉ có vài cặp, kiểm định t cần nhiều hơn con số của công thức: 4 seed thay vì 1.6 với $$\rho = 0.9$$ và $$\delta = \sigma$$. Khi mỗi lần chạy tốn kém, hãy dồn công sức vào việc ghép cặp các phép so sánh và làm tập test lớn lên trước khi chi thêm cho nhiều seed hơn.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="seed-variance" data-config='{"gap":0.4,"sd":0.35,"seeds":3,"rho":0}'></div>
@@ -247,19 +282,33 @@ Hình 2 kiểm chứng ba khẳng định của bài này (hai loại nhiễu, s
 
 ## Dùng lại tập test {#test-set-reuse}
 
-Mỗi lần bạn xem điểm kiểm tra rồi thay đổi một thứ gì đó, tập test lại rò rỉ một chút vào các lựa chọn của bạn. Một tập test cố định chịu được đến mức nào? Với một mô hình cố định, lỗi kiểm tra $$\widehat{\text{err}}$$ trên $$n$$ ca độc lập là trung bình của các loss bị chặn, và bất đẳng thức Hoeffding cho
+Mỗi lần bạn xem điểm kiểm tra rồi thay đổi một thứ gì đó, tập test lại rò rỉ một chút vào các lựa chọn của bạn. Một tập test cố định chịu được đến mức nào?
+
+Hãy bắt đầu với những mô hình đều được cố định *từ trước*, khi chưa ai thấy kết quả kiểm tra nào. Với $$n = 10{,}000$$ ca kiểm tra, bảng sau cho biết lỗi đo được có thể cách lỗi thật bao xa, với mọi mô hình cùng lúc, ở xác suất 95%:
+
+| số mô hình được kiểm tra | khoảng cách lớn nhất $$\varepsilon$$ |
+|---|---|
+| 1 | 0.014 |
+| 20 | 0.018 |
+| 1,000 | 0.023 |
+
+Một nghìn mô hình chỉ tốn hơn một mô hình chút ít, đó là lý do các tập test lớn dùng chung vẫn hữu ích trong thời gian dài.
+
+**Các con số từ đâu ra.** Với một mô hình cố định, lỗi đo được $$\widehat{\text{err}}$$ là trung bình trên $$n$$ ca độc lập, mỗi ca có giá trị từ 0 đến 1. Bất đẳng thức Hoeffding cho biết một trung bình như vậy hiếm khi cách xa lỗi thật:
 
 $$
 P\big(\lvert \widehat{\text{err}} - \text{err} \rvert > \varepsilon\big) \le 2 e^{-2 n \varepsilon^2}.
 $$
 
-Nếu bạn đánh giá $$k$$ mô hình được chọn *từ trước*, bất đẳng thức hợp cho biết cả $$k$$ ước lượng đều nằm trong phạm vi $$\varepsilon$$ quanh giá trị thật với xác suất ít nhất $$1 - \delta$$ khi $$2k\, e^{-2n\varepsilon^2} = \delta$$, tức là
+Với $$k$$ mô hình, khả năng có ít nhất một ước lượng lệch quá $$\varepsilon$$ lớn hơn nhiều nhất $$k$$ lần. Đặt tổng này bằng $$\delta$$, xác suất sai mà bạn chấp nhận (ở đây là 0.05), ta có $$2k\, e^{-2n\varepsilon^2} = \delta$$, và do đó
 
 $$
 \varepsilon = \sqrt{\frac{\ln(2k/\delta)}{2n}} .
 $$
 
-Với $$n = 10{,}000$$ và $$\delta = 0.05$$: $$\varepsilon = 0.014$$ cho một mô hình, 0.018 cho 20 mô hình và 0.023 cho 1,000 mô hình. Cái giá của việc so sánh nhiều lần chỉ tăng theo logarit, đó là lý do các tập test lớn dùng chung vẫn hữu ích trong thời gian dài. Nhưng bất đẳng thức này giả định $$k$$ mô hình đã được cố định trước khi nhìn thấy bất kỳ kết quả kiểm tra nào. Khi mỗi mô hình mới được thiết kế sau khi đã xem điểm của các mô hình trước (dùng lại kiểu **thích nghi** (adaptive), cũng chính là cách nghiên cứu thực sự diễn ra), bảo đảm này không còn đúng nữa và việc overfit vào tập test có thể diễn ra nhanh hơn nhiều.
+Số mô hình $$k$$ chỉ nằm trong logarit, nên khoảng cách tăng rất chậm.
+
+**Điều gì làm mất bảo đảm này.** Nghiên cứu hiếm khi làm việc với các mô hình cố định từ trước. Mỗi mô hình mới được thiết kế sau khi đã xem điểm của các mô hình trước, gọi là dùng lại kiểu **thích nghi** (adaptive). Khi đó bảo đảm này không còn đúng nữa, và việc overfit vào tập test có thể diễn ra nhanh hơn nhiều.
 
 Quy tắc thực hành:
 

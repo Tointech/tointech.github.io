@@ -135,13 +135,17 @@ $$
 
 with a small coefficient ($$\alpha = 10^{-2}$$ in the Switch Transformer).
 
-**Why it works.** Suppose the router were self-consistent, $$f_i = P_i$$. Then $$\sum_i f_i P_i = \sum_i P_i^2$$, and with $$\sum_i P_i = 1$$ the sum of squares is minimized by the uniform vector. By Cauchy–Schwarz,
+**Three cases in numbers.** Take $$E = 4$$ experts and look at $$E \sum_i f_i P_i$$, the loss without $$\alpha$$.
+
+- Perfect balance: every $$f_i$$ and every $$P_i$$ is 0.25, which gives $$4 \times 4 \times 0.25 \times 0.25 = 1$$.
+- Complete collapse: one expert has $$f_i = P_i = 1$$ and the others 0, which gives $$4 \times 1 = 4$$.
+- In between: loads $$f = (0.50, 0.25, 0.15, 0.10)$$ and mean probabilities $$P = (0.40, 0.30, 0.20, 0.10)$$ give
 
 $$
-1 = \Big( \sum_{i=1}^{E} P_i \cdot 1 \Big)^2 \le E \sum_{i=1}^{E} P_i^2 ,
+E \sum_i f_i P_i = 4 \times (0.200 + 0.075 + 0.030 + 0.010) = 4 \times 0.315 = 1.26,
 $$
 
-so $$E \sum_i P_i^2 \ge 1$$, with equality exactly when every $$P_i = 1/E$$. The factor $$E$$ makes the balanced value equal to 1 whatever the number of experts, so $$\alpha$$ need not be retuned when $$E$$ changes.
+26% above the balanced value.
 
 **Where the gradient goes.** Only $$P_i$$ carries a gradient, and
 
@@ -149,15 +153,15 @@ $$
 \frac{\partial L_{\text{aux}}}{\partial P_i} = \alpha \, E \, f_i .
 $$
 
-The push to lower expert $$i$$'s probability is proportional to how many tokens it currently receives. Overloaded experts are pushed down hardest, idle ones barely at all, and the push acts through the softmax on every token's router output.
+The push to lower expert $$i$$'s probability is proportional to how many tokens it currently receives. In the last case above, expert 1 is pushed down five times as hard as expert 4 (0.50 against 0.10). The push acts through the softmax on every token's router output.
 
-**A number.** With $$E = 4$$, loads $$f = (0.50, 0.25, 0.15, 0.10)$$ and mean probabilities $$P = (0.40, 0.30, 0.20, 0.10)$$,
+**Why balance gives the smallest value.** Suppose the router were self-consistent, $$f_i = P_i$$. Then $$\sum_i f_i P_i = \sum_i P_i^2$$. The $$P_i$$ add up to 1, and by Cauchy–Schwarz
 
 $$
-E \sum_i f_i P_i = 4 \times (0.200 + 0.075 + 0.030 + 0.010) = 4 \times 0.315 = 1.26,
+1 = \Big( \sum_{i=1}^{E} P_i \cdot 1 \Big)^2 \le E \sum_{i=1}^{E} P_i^2 ,
 $$
 
-26% above the balanced value of 1, and the largest gradient goes to expert 1.
+so $$E \sum_i P_i^2 \ge 1$$, with equality exactly when every $$P_i = 1/E$$. The factor $$E$$ makes the balanced value equal to 1 whatever the number of experts, so $$\alpha$$ need not be retuned when $$E$$ changes.
 
 ### Other balancing schemes
 - **Router z-loss** (ST-MoE): a penalty on the squared log-sum-exp of the router logits, which keeps logits small. Large logits make the router softmax brittle in low precision ([[Numerical Stability]]); for the same reason the Switch Transformer computes the router in fp32 even when the rest runs in bf16 ([[Mixed-Precision Training]]).
@@ -179,7 +183,14 @@ where the **capacity factor** CF is a little above 1. A token routed to an exper
 <span class="nb-credit">Source: Fedus, Zoph and Shazeer (2021), <a href="https://arxiv.org/abs/2101.03961">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>, Fig. 3.</span></figcaption>
 </figure>
 
-**How big must CF be?** Take $$T = 4096$$ tokens, $$E = 64$$, $$k = 2$$. The mean load is $$8192 / 64 = 128$$ slots, and CF = 1.25 gives $$C = 160$$. Even with *perfectly* uniform random routing, loads fluctuate: each expert's load is roughly binomial with standard deviation $$\sqrt{8192 \cdot \tfrac{1}{64} \cdot \tfrac{63}{64}} \approx 11.2$$, and the busiest of 64 experts sits near the mean plus about $$\sqrt{2 \ln 64} \approx 2.9$$ standard deviations. A simulation of this case gives a busiest expert of about 155 slots on average (5th–95th percentile 148–164), so even ideal routing needs CF ≈ 1.2 to avoid most drops; real routers are less even. A larger CF wastes compute and memory on padding; a smaller one drops tokens. Training commonly uses CF between 1 and 2, and evaluation a larger value.
+**How big must CF be?** Take $$T = 4096$$ tokens, $$E = 64$$, $$k = 2$$.
+
+1. The mean load is $$8192 / 64 = 128$$ slots per expert. With CF = 1 the buffer would hold exactly 128.
+2. Loads are never exactly equal. Even with *perfectly* uniform random routing, each expert's load is roughly binomial with standard deviation $$\sqrt{8192 \cdot \tfrac{1}{64} \cdot \tfrac{63}{64}} \approx 11.2$$.
+3. What matters is the busiest of the 64 experts. It sits near the mean plus about $$\sqrt{2 \ln 64} \approx 2.9$$ standard deviations. A simulation of this case gives about 155 slots on average (5th–95th percentile 148–164).
+4. So even ideal routing needs CF ≈ 1.2 to avoid most drops. CF = 1.25 gives $$C = 160$$.
+
+Real routers are less even than this. A larger CF wastes compute and memory on padding; a smaller one drops tokens. Training commonly uses CF between 1 and 2, and evaluation a larger value.
 
 "Dropless" implementations avoid the trade-off by giving each expert a variable number of tokens, using grouped or block-sparse matrix multiplications instead of fixed buffers (MegaBlocks is one such design). Dropless training with good balancing is now common.
 
@@ -236,13 +247,23 @@ Each token's $$d$$-dimensional vector travels to $$k$$ experts and back. With $$
 The attention layers, which are dense, are parallelized as usual with data, tensor and pipeline parallelism ([[Data Parallelism]], [[Tensor and Pipeline Parallelism]]); expert parallelism is a fourth dimension, applied only to the MoE layers.
 
 ## Serving an MoE model
-At inference, the sparsity saves FLOPs but not memory: all experts must be resident, because the next token may need any of them. During decoding the work is usually memory-bound ([[Inference Serving]]): the time per step is the time to read the weights that are touched. A single token reads only its $$k$$ experts, which is the MoE's advantage. A batch of $$B$$ tokens, however, touches the union of their experts. If each picks $$k$$ of $$E$$ roughly at random, the expected number of distinct experts touched is
+At inference, the sparsity saves FLOPs but not memory: all experts must be resident, because the next token may need any of them. During decoding the work is usually memory-bound ([[Inference Serving]]): the time per step is the time to read the weights that are touched. A single token reads only its $$k$$ experts, which is the MoE's advantage.
+
+A batch weakens this advantage, because different tokens choose different experts and every chosen expert must be read. How many is that? Suppose each of $$B$$ tokens picks $$k$$ of the $$E$$ experts roughly at random. For Mixtral ($$E = 8$$, $$k = 2$$):
+
+1. One token misses a given expert with probability $$1 - 2/8 = 0.75$$.
+2. All 4 tokens of a small batch miss it with probability $$0.75^4 \approx 0.32$$, so it is read with probability 0.68.
+3. Over the 8 experts, that is $$8 \times 0.68 \approx 5.5$$ experts read.
+
+In general the expected number of distinct experts touched is
 
 $$
 E \left( 1 - \Big( 1 - \frac{k}{E} \Big)^{B} \right) .
 $$
 
-For Mixtral ($$E = 8$$, $$k = 2$$) that is 2 experts at $$B = 1$$, 5.5 at $$B = 4$$ and 7.9 at $$B = 16$$: beyond a small batch nearly every expert is read at every step, and the decode step costs about as much memory traffic as a dense model of the total size. MoE serving is therefore at its best at large batch with expert parallelism, where every expert has enough tokens to be compute-bound, which is how large MoE models are deployed.
+For Mixtral that is 2 experts at $$B = 1$$, 5.5 at $$B = 4$$ and 7.9 at $$B = 16$$. Beyond a small batch nearly every expert is read at every step, and the decode step costs about as much memory traffic as a dense model of the total size.
+
+MoE serving is therefore at its best at large batch with expert parallelism, where every expert has enough tokens to be compute-bound, which is how large MoE models are deployed.
 
 ## Check yourself
 

@@ -170,7 +170,14 @@ for step in range(start_step, total_steps):
 
 ### Why your job dies when you log out
 
-When your SSH connection is cut (the Wi-Fi dropped, the laptop slept, you closed the terminal window), `sshd` closes the pseudo-terminal. The kernel then sends **SIGHUP** ("hang-up", a name from modem days) to the session's controlling process, your login shell. Bash, before exiting, resends SIGHUP to all of its jobs, running or stopped. The default action of SIGHUP is to terminate. Your three-day training run started with `python train.py &` dies with the connection. (If you leave with `exit` instead, bash does not send SIGHUP to running jobs unless its `huponexit` option is set. The next problem still applies.)
+Suppose you start a three-day training run with `python train.py &`, and then your SSH connection is cut: the Wi-Fi dropped, the laptop slept, or you closed the terminal window. On the server, this happens:
+
+1. `sshd` closes the pseudo-terminal.
+2. The kernel sends **SIGHUP** ("hang-up", a name from modem days) to the session's controlling process, which is your login shell.
+3. Before it exits, bash resends SIGHUP to all of its jobs, running or stopped.
+4. The default action of SIGHUP is to terminate, so your training run dies with the connection.
+
+If you leave with `exit` instead, bash does not send SIGHUP to running jobs unless its `huponexit` option is set. The next problem still applies.
 
 Even a job that survives SIGHUP can die later: its stdout and stderr still point at the closed terminal, and the next `print` fails with an I/O error. The fixes, from weakest to best:
 
@@ -240,7 +247,14 @@ If the victim is a data loader worker, the main process survives and raises an e
 
 Common causes in training: too many data loader workers, each holding its own copy of a big Python list of file names or annotations; a dataset cached in RAM per worker; an evaluation loop that keeps every prediction tensor on the CPU. Watch the `available` column of `free -h` shrink.
 
-How the list gets copied depends on the Python version. Since Python 3.14, a worker on Linux by default receives the dataset by pickling ([[PyTorch Essentials]]), so it has a full copy from the start. Up to Python 3.13 it starts as a fork of the main process and shares the list with it, but reference counting writes to every object the worker touches, so the shared memory is gradually copied. The RSS of the workers does not show this gradual copying, because it counted the shared pages in full from the start. The `Pss` line in `/proc/12345/smaps_rollup` does: it splits each shared page among the processes that use it. The remedy in both cases is to store large metadata in a few large PyTorch tensors rather than in a list of Python objects, because the workers share the memory of a tensor. For file names, that means one `uint8` tensor with all the bytes and one with the position where each name starts. A NumPy array is shared only up to Python 3.13.
+Copies of a list add up quickly. If the list takes 4 GB and there are 8 workers, full copies bring the total to 4 + 8 × 4 = 36 GB. How the list gets copied depends on the Python version:
+
+- **Since Python 3.14**, a worker on Linux by default receives the dataset by pickling, which turns an object into bytes and rebuilds it in the other process ([[PyTorch Essentials]]). The worker has a full copy from the start.
+- **Up to Python 3.13**, a worker starts as a fork of the main process and shares the list with it. But Python stores in every object a count of the references to it, and updates this count whenever the object is used. Each update is a write, and when a process writes to shared memory, the kernel gives it its own copy of that block of memory (a *page*). So the list is gradually copied, even if your code only reads it.
+
+The RSS of the workers does not show the gradual copying, because it counted the shared pages in full from the start. The `Pss` line in `/proc/12345/smaps_rollup` does: it splits each shared page among the processes that use it.
+
+The remedy is the same in both cases: store large metadata in a few large PyTorch tensors rather than in a list of Python objects, because the workers share the memory of a tensor. For file names, that means one `uint8` tensor with all the bytes and one with the position where each name starts. A NumPy array is shared only up to Python 3.13.
 
 A related failure is the shared memory area `/dev/shm`, where PyTorch keeps tensors that several processes share, such as the batches that workers pass to the main process: inside Docker it defaults to 64 MB, which gives "bus error" or shared-memory errors from the data loader until you start the container with a larger `--shm-size` ([[CUDA, Drivers and Python Environments]]).
 
@@ -255,7 +269,7 @@ The **load average** is the average number of processes that are running or wait
 
 Two causes of CPU overload are specific to ML:
 
-- **Thread oversubscription.** PyTorch, NumPy and OpenCV each start a thread pool sized to all cores. Eight data loader workers that each start 64 threads on a 64-core machine fight over the cores and run slower than with one thread each. Set `OMP_NUM_THREADS` (and `torch.set_num_threads`) to a small number per process; `torchrun` sets `OMP_NUM_THREADS=1` when it starts several processes and you have not set it, for this reason. Inside a data loader worker PyTorch already limits itself to one thread, but OpenCV from pip has its own thread pool, which `OMP_NUM_THREADS` does not control: call `cv2.setNumThreads(1)` in the worker.
+- **Thread oversubscription.** A *thread* is one stream of work inside a process, and a process can run several at once on different cores. PyTorch, NumPy and OpenCV each start a group of threads, one per core of the machine. On a 64-core machine, eight data loader workers that each start 64 threads make 8 × 64 = 512 threads. They fight over the 64 cores and run slower than with one thread each. Set `OMP_NUM_THREADS` (and `torch.set_num_threads`) to a small number per process; `torchrun` sets `OMP_NUM_THREADS=1` when it starts several processes and you have not set it, for this reason. Inside a data loader worker PyTorch already limits itself to one thread, but OpenCV from pip has its own thread pool, which `OMP_NUM_THREADS` does not control: call `cv2.setNumThreads(1)` in the worker.
 - **Too many workers on a shared box.** `num_workers=32` per GPU on an eight-GPU machine is 256 worker processes, four for every core of a 64-core server.
 
 To be considerate with background work such as preprocessing, lower its priority:
@@ -288,7 +302,7 @@ ncdu ~                    # optional: interactive browser of disk usage
 
 `du -sh -- *` lists each entry of the current directory except the hidden ones, because `*` skips names that start with a dot; `sort -h` understands the K, M and G suffixes. `du -ah -d 1 ~ | sort -h` includes the hidden ones. In a home directory that matters: `~/.cache`, where Hugging Face, PyTorch and pip keep their downloads by default, is often the largest. A full disk makes training crash at the next checkpoint, often with a confusing error, and on a shared disk it breaks everyone's jobs. Two less obvious ways to run out:
 
-- **Inodes.** Each file uses one inode, and many file systems, ext4 among them, have a fixed number of inodes, set when they are created. Extracting millions of small image crops or video frames as separate PNGs can exhaust the inodes while `df -h` still shows free space; writes then fail with "No space left on device". Packing them into a few large files (HDF5, WebDataset tar shards, LMDB, or Zarr with sharding, since plain Zarr writes one file per chunk) avoids this and is also much faster to read.
+- **Inodes.** An inode is the record in which the file system keeps the owner, the size and the disk location of a file. Each file uses one, and many file systems, ext4 among them, have a fixed number of inodes, set when they are created. Extracting millions of small image crops or video frames as separate PNGs can exhaust the inodes while `df -h` still shows free space; writes then fail with "No space left on device". Packing them into a few large files (HDF5, WebDataset tar shards, LMDB, or Zarr with sharding, since plain Zarr writes one file per chunk) avoids this and is also much faster to read.
 - **Deleted but open.** Deleting a 200 GB log that a running process is still writing to does not free the space until the process closes it. `lsof +L1` lists such files.
 
 Clean up `/tmp` and scratch space after your jobs, and keep checkpoints from failed runs only as long as you need them.

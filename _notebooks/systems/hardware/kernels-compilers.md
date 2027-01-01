@@ -118,16 +118,23 @@ a quarter of the traffic, so about 4× faster for the same FLOPs. It also never 
 <figcaption>Figure 2. HBM traffic of a row softmax over M bf16 elements. Five eager kernels each read and write the full tensor (16M bytes in total); one fused kernel reads x once and writes y once (4M bytes).</figcaption>
 </figure>
 
-When a row is too long for SRAM, a fused kernel can still make a single pass with the online softmax trick, a running max and a rescaled running sum. That is exactly the step that lets [[FlashAttention]] fuse a whole attention layer into one kernel.
+When a row is too long for SRAM, writing out the softmax takes two passes over it: one to find the sum, and one to divide by it. But attention does not need the softmax itself, only a weighted sum made with it. For that, a single pass is enough with the online softmax trick: keep a running max and a running sum, and rescale the sum whenever the max changes. That is exactly the step that lets [[FlashAttention]] fuse a whole attention layer into one kernel.
 
 ### Fusing into a matmul's epilogue
-A matmul is compute-bound, but its *output* still crosses HBM, and an elementwise op right after it reads that output back. Take the first MLP layer of a 7B-class model, $$m = 8192$$ tokens, $$d = 4096$$, a $$d \times 4d$$ weight, then bias and GELU. In eager mode the bias add reads and writes the $$m \times 4d$$ output, and so does GELU:
+A matmul is compute-bound, but its *output* still crosses HBM, and an elementwise op right after it reads that output back. How much does this cost? Take the first MLP layer of a 7B-class model: $$m = 8192$$ tokens, $$d = 4096$$, a $$d \times 4d$$ weight, then bias and GELU.
+
+1. The output of the matmul has $$m \times 4d = 8192 \times 16{,}384 \approx 1.34 \times 10^8$$ numbers. In bf16 that is about 0.27 GB.
+2. In eager mode this tensor crosses HBM four more times: the bias add reads it and writes it, and then GELU reads it and writes it.
+
+The factor 2 in front is the 2 bytes per number, and each bracket term is one read and one write:
 
 $$
-\text{extra bytes} = 2 \times (2 \cdot 4md + 2 \cdot 4md) = 32\,md \approx 1.07 \text{ GB} ,
+\text{extra bytes} = 2 \times (2 \cdot 4md + 2 \cdot 4md) = 32\,md \approx 1.07 \text{ GB} .
 $$
 
-about 0.54 ms at 2 TB/s. The matmul itself is $$2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}$$ FLOPs, about 3.5 ms at the 312 TFLOP/s peak and closer to 5 ms at a realistic 70%. So the two "free" elementwise ops add 10–15% to the layer. A matmul kernel with a fused **epilogue** applies the bias and GELU to its accumulator tile in registers, just before writing it, and the extra traffic disappears.
+At 2 TB/s this takes about 0.54 ms. The matmul itself is $$2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}$$ FLOPs, about 3.5 ms at the 312 TFLOP/s peak and closer to 5 ms at a realistic 70%. So the two "free" elementwise ops add 10–15% to the layer.
+
+A fused **epilogue** avoids this. It is a piece of extra work at the end of the matmul kernel: the kernel applies the bias and GELU to its accumulator tile while the tile is still in registers, and only then writes it. The extra traffic disappears.
 
 ### What fusion can and cannot do
 Fusion helps where there is a producer and a consumer of the same tensor and the consumer is memory-bound: pointwise chains, a pointwise op into a reduction (as in softmax or LayerNorm), and epilogues and prologues of matmuls. It cannot help a single op that is already memory-bound on its own (one big elementwise op reading two inputs), and it cannot fuse across a point where a full reduction must finish before anything can continue, unless an algebraic trick such as the online softmax removes the dependency. Finding such tricks is still mostly human work.
@@ -208,7 +215,13 @@ For matmuls, a well-tuned Triton kernel is usually close to cuBLAS. Its real val
 Writing kernels by hand for every model does not scale. A **compiler** looks at the whole computation, finds the fusible groups, and generates the kernels itself. `torch.compile(model)` in PyTorch 2 does this in three stages.
 
 ### Graph capture with TorchDynamo
-To optimize across ops, the compiler first needs a *graph* of them, and eager PyTorch has none: it just runs Python. **TorchDynamo** hooks into CPython's frame evaluation (the PEP 523 API). When a compiled function is called, it reads the function's bytecode, symbolically runs it, and records every tensor operation into an FX graph, while ordinary Python (loops over layers, attribute lookups, if-statements on configuration flags) is executed at trace time and disappears from the graph.
+To optimize across ops, the compiler first needs to see them together, as a *graph*: a record of which operations run and which output goes into which input. For `gelu(x @ W + b)` the graph is matmul → add → GELU, and from it a compiler can see that the add and the GELU can be fused. Eager PyTorch has no such graph: it just runs Python, one line after another.
+
+**TorchDynamo** builds the graph while your function is being called:
+
+1. It steps in just before Python runs the function, through a hook that CPython provides (the PEP 523 API), and reads the function's bytecode, the low-level instructions that Python would execute.
+2. It goes through these instructions symbolically, with placeholders instead of real tensors, and records every tensor operation into an FX graph, PyTorch's format for such graphs.
+3. Ordinary Python (loops over layers, attribute lookups, if-statements on configuration flags) is executed at this moment, called trace time, and disappears from the graph. A loop over 32 layers, for example, leaves the operations of 32 layers in the graph and no loop.
 
 Two mechanisms make this safe:
 
@@ -216,7 +229,14 @@ Two mechanisms make this safe:
 - **Graph breaks.** Code Dynamo cannot trace, such as a branch on a tensor's *value* (`if loss.item() > 0:`), a print, or a call into an unsupported library, ends the current graph. That code runs in ordinary Python and a new graph starts after it. The program stays correct but fusion cannot cross the break, so a model with many graph breaks gets little speedup. `torch._dynamo.explain` and the compile logs list them.
 
 ### The backward pass with AOTAutograd
-For training, the backward pass must be compiled too. **AOTAutograd** traces the autograd backward of the captured forward graph ahead of time, giving one joint forward-backward graph. A *partitioner* then splits it into a forward graph and a backward graph and decides which intermediates the forward must save. It frames this as a min-cut problem: saving a tensor costs memory, recomputing it in the backward costs FLOPs, and cheap pointwise results are often recomputed inside the fused backward kernels instead of being stored. It is [[Activation Checkpointing]] done automatically at the granularity of single ops.
+For training, the backward pass must be compiled too. **AOTAutograd** traces the autograd backward of the captured forward graph ahead of time, giving one joint forward-backward graph. A *partitioner* then splits it into a forward graph and a backward graph.
+
+The split has to settle one question. The backward pass needs some intermediate values of the forward pass. For $$y = e^x$$, for example, the derivative is $$e^x$$ again. For each such value there are two options:
+
+- the forward pass saves the tensor, which costs memory;
+- the backward pass computes it again, which costs FLOPs.
+
+The partitioner frames this choice as a min-cut problem: it looks for the place to cut the joint graph in two where the tensors that cross the cut, which are the ones to save, are as small as possible. Cheap pointwise results are often recomputed inside the fused backward kernels instead of being stored. This is [[Activation Checkpointing]] (saving memory by computing activations again) done automatically at the granularity of single ops.
 
 ### Code generation with TorchInductor
 **TorchInductor** lowers the graphs to kernels. It groups pointwise ops and reductions into fused kernels and emits them as Triton code on GPUs (and C++ with OpenMP on CPUs). Matmuls and convolutions usually go to cuBLAS or cuDNN, while pointwise ops before and after them may be fused into neighbouring kernels. Two modes matter in practice:

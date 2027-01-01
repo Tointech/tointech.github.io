@@ -1,7 +1,7 @@
 ---
 title: Organizing a Research Project
 subtitle: "Tổ chức code và thí nghiệm cho một dự án nghiên cứu"
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: craft
 order: 3
 tags: [experiments, workflow, code]
@@ -28,7 +28,22 @@ Chỉ phần lõi của câu hỏi đó phải làm thật. Mọi thứ xung qua
 | C. Ý tưởng cho tín hiệu trên một tập con công khai nhỏ | 3 | 0.4 |
 | D. Huấn luyện quy mô đầy đủ thành công (cần A) | 15 | 0.7 |
 
-Theo thứ tự A, B, C, D, ta luôn tốn 10 ngày cho A. Ta đến được B với xác suất 0.9, đến C với $$0.9 \times 0.8 = 0.72$$ và đến D với $$0.72 \times 0.4 = 0.288$$. Chi phí kỳ vọng là $$10 + 0.9 \cdot 4 + 0.72 \cdot 3 + 0.288 \cdot 15 = 20.1$$ ngày. Theo thứ tự C, B, A, D, nó là $$3 + 0.4 \cdot 4 + 0.32 \cdot 10 + 0.288 \cdot 15 = 12.1$$ ngày. Xác suất để mọi thứ đều thành công vẫn như nhau, khoảng 0.20. Chỉ có cái giá của thất bại là thay đổi (Hình 1).
+Ta chỉ tốn công cho một việc nếu đến được nó, và chỉ đến được nó nếu mọi việc trước đó đều thành công. Vậy chi phí kỳ vọng của một việc là thời gian của nó nhân với xác suất đến được nó. Theo thứ tự A, B, C, D:
+
+| Việc | Xác suất đến được | Chi phí kỳ vọng (ngày) |
+|---|---|---|
+| A | 1 | $$1 \times 10 = 10$$ |
+| B | 0.9 | $$0.9 \times 4 = 3.6$$ |
+| C | $$0.9 \times 0.8 = 0.72$$ | $$0.72 \times 3 \approx 2.2$$ |
+| D | $$0.72 \times 0.4 = 0.288$$ | $$0.288 \times 15 \approx 4.3$$ |
+
+Tổng cộng là 20.1 ngày. Giờ hãy đưa việc C, vừa rẻ vừa rủi ro, lên đầu, theo thứ tự C, B, A, D. Ta chỉ đến được B với xác suất 0.4, và đến được việc dài A chỉ với xác suất $$0.4 \times 0.8 = 0.32$$:
+
+$$
+3 + 0.4 \cdot 4 + 0.32 \cdot 10 + 0.288 \cdot 15 = 12.1 \text{ days}.
+$$
+
+Xác suất để mọi thứ đều thành công vẫn như nhau, khoảng 0.20. Thứ tự thứ hai rẻ hơn vì giờ đây thất bại thường đến trước khi ta tốn 10 ngày cho A (Hình 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 680 336" width="680" role="img" aria-label="Hai biểu đồ bậc thang của cùng bốn việc. Theo thứ tự dự định A, B, C, D, diện tích tô màu là 20.1 ngày kỳ vọng. Theo thứ tự C, B, A, D, nó là 12.1.">
@@ -60,7 +75,14 @@ Theo thứ tự A, B, C, D, ta luôn tốn 10 ngày cho A. Ta đến được B 
 <figcaption>Hình 1. Chiều rộng là thời gian của một việc, chiều cao là xác suất phải làm đến việc đó, nên diện tích là chi phí kỳ vọng tính bằng ngày (con số trong mỗi khối). Khi C đứng đầu, việc dài là A hiếm khi phải làm (tính toán). <span class="nb-credit">Theo mô hình của Steinhardt, <a href="https://cs.stanford.edu/~jsteinhardt/ResearchasaStochasticDecisionProcess.html">Research as a Stochastic Decision Process</a>. Số liệu các việc là tự đặt; hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-Quy tắc đằng sau ví dụ này: trong phạm vi các ràng buộc cho phép (D cần A), việc nào có $$(1-p)/t$$ cao nhất thì làm trước, với $$p$$ là xác suất thành công và $$t$$ là thời gian. Đó là xác suất gặp thất bại tính trên mỗi ngày làm việc. Vậy quy tắc không phải là "khó nhất làm trước". Một việc rất rủi ro mất hai tháng có thể đợi sau một việc khá rủi ro chỉ mất một ngày.
+Cũng ý đó cho ta một quy tắc dùng được với mọi danh sách việc. Gọi $$p$$ là xác suất thành công của một việc và $$t$$ là thời gian của nó. Khi đó $$(1-p)/t$$ là xác suất gặp thất bại tính trên mỗi ngày làm việc, và việc nào có giá trị cao nhất thì làm trước. Trong ví dụ:
+
+- C: $$0.6/3 = 0.20$$
+- B: $$0.2/4 = 0.05$$
+- D: $$0.3/15 = 0.02$$
+- A: $$0.1/10 = 0.01$$
+
+Vậy làm C trước, rồi đến B. D có giá trị cao hơn A nhưng lại cần A, nên A đứng trước D. Lưu ý rằng quy tắc này không phải là "khó nhất làm trước": một việc rất rủi ro mất hai tháng có thể đợi sau một việc khá rủi ro chỉ mất một ngày.
 
 Các xác suất chỉ là phỏng đoán, nên những giá trị thô như 90%, 60% và 30% là đủ. Một thử nghiệm nhỏ (pilot) cũng có nhiễu: nó có thể loại một ý tưởng tốt hoặc cho qua một ý tưởng dở. Hãy coi nó là bộ lọc, không phải bằng chứng.
 
@@ -77,7 +99,7 @@ Lẫn lộn hai việc này sinh ra kết quả sai. Giả sử bạn thử 20 t
 Code cũng khác nhau. John Hughes và Ethan Perez [mô tả hai chế độ](https://www.lesswrong.com/posts/6P8GYb4AjtPXx6LLB/tips-and-code-for-empirical-research-workflows): notebook viết nhanh, không review kỹ khi còn đang thử ý tưởng; rồi đến script, test và review khi nó trở thành dự án thật sự. Trau chuốt code cho một ý tưởng sẽ chết vào thứ Sáu là lãng phí. Công bố từ một notebook vốn không được viết để dùng lâu dài là nguy hiểm. Ở giữa hai chế độ, hãy **viết lại pilot cho sạch sẽ và kiểm tra xem hiệu ứng có còn không**. Nếu nó biến mất, một trong hai phiên bản có bug, và bạn đã tìm ra nó sớm.
 
 ### Viết quy tắc trước khi có kết quả {#write-the-rule-before-the-result}
-Hãy giữ một cuốn nhật ký, và viết một nửa mỗi mục *trước khi* chạy:
+Hãy giữ một cuốn nhật ký, và viết một nửa mỗi mục *trước khi* chạy. Trong mục dưới đây, time masking nghĩa là che đi những đoạn ngắn của mỗi bản ghi âm khi huấn luyện, còn cặp seed nghĩa là mỗi seed được chạy một lần có masking và một lần không:
 
 > **E07. Time masking có giúp khi chỉ dùng 10% số nhãn không?** (12 tháng 5)<br>
 > **Dự đoán:** +1 điểm accuracy trên tập validation.<br>
@@ -141,9 +163,11 @@ hydra:
       seed: range(0,5)
 ```
 
-Ai cũng đọc được đang so sánh gì (0 hay 2 mask), trên dữ liệu nào và với bao nhiêu seed. Hydra cũng lưu toàn bộ cấu hình cuối cùng cùng với mỗi run, kể cả những giá trị mặc định mà không ai gõ vào. Bản ghi đó quan trọng hơn việc chọn công cụ nào. Một dự án nhỏ chỉ cần tham số dòng lệnh thông thường, miễn là script có lưu chúng lại.
+Dòng `override` chọn tập dữ liệu với 10% số nhãn, còn `steps` thay một giá trị mặc định. Phần `sweeper` liệt kê các giá trị cần thử: 2 thiết lập mask (0 hoặc 2) với từng seed trong 5 seed (0 đến 4), tức 10 run.
 
-Có một cái bẫy đáng cảnh báo. Hydra ghép mỗi config khi job *bắt đầu chạy*, không phải khi bạn nộp nó ([tài liệu](https://hydra.cc/docs/tutorials/basic/running_your_app/multi-run/)). Nếu bạn sửa code hoặc config trong lúc mười job đang xếp hàng, các job sau sẽ dùng bản đã sửa. Hãy chạy từ một bản đóng băng của code đã commit, chẳng hạn một thư mục thứ hai tạo bằng `git worktree add --detach ../e07-code HEAD`.
+Ai đọc file này cũng thấy đang so sánh gì, trên dữ liệu nào và với bao nhiêu seed. Hydra cũng lưu toàn bộ cấu hình cuối cùng cùng với mỗi run, kể cả những giá trị mặc định mà không ai gõ vào. Bản ghi đó quan trọng hơn việc chọn công cụ nào. Một dự án nhỏ chỉ cần tham số dòng lệnh thông thường, miễn là script có lưu chúng lại.
+
+Có một cái bẫy đáng cảnh báo. Hydra ghép mỗi config khi job *bắt đầu chạy*, không phải khi bạn nộp nó ([tài liệu](https://hydra.cc/docs/tutorials/basic/running_your_app/multi-run/)). Nếu bạn sửa code hoặc config trong lúc mười job đang xếp hàng, các job sau sẽ dùng bản đã sửa. Hãy chạy từ một bản đóng băng của code đã commit. Chẳng hạn, `git worktree add --detach ../e07-code HEAD` tạo một thư mục thứ hai chứa commit gần nhất ([[Git on the Command Line]]), và những gì bạn sửa ở thư mục đầu không ảnh hưởng đến nó.
 
 ## Giữ đường đi từ dữ liệu đến mỗi con số {#keep-a-path-from-data-to-every-number}
 Hãy hình dung kết quả như một chuỗi (Hình 2). Mỗi bước đọc đầu ra của bước trước và ghi lại mình đã đọc phiên bản nào. Cách dễ nhất để gọi tên một phiên bản là dùng **hash**, một dấu vân tay ngắn sẽ đổi khi bất kỳ byte nào của file thay đổi.
@@ -175,7 +199,14 @@ Hãy hình dung kết quả như một chuỗi (Hình 2). Mỗi bước đọc �
 <figcaption>Hình 2. Đường đi từ dữ liệu đến một con số được công bố. Dưới mỗi hộp là những gì nó phải ghi lại để có thể lần ngược đường đi (sơ đồ). <span class="nb-credit">Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-**Đóng băng dữ liệu.** Code mặc định có phiên bản; dữ liệu thì không. Giả sử một tập test có 2,000 clip và mô hình A đúng 1,700 clip: 85.0%. Ai đó bỏ đi 60 clip hỏng, trong đó A đúng 15. Cùng mô hình ấy giờ đạt $$1685/1940 = 86.9\%$$. Nếu mô hình B chỉ được đánh giá sau lần dọn dẹp và đạt 86.5%, bảng sẽ nói B thắng 1.5 điểm. Thực ra B kém hơn. Vì vậy đừng bao giờ sửa một phiên bản dữ liệu: hãy tạo phiên bản mới, ghi vào danh sách quyết định, và đánh giá lại mọi mô hình.
+**Đóng băng dữ liệu.** Code mặc định có phiên bản; dữ liệu thì không. Giả sử một tập test có 2,000 clip và mô hình A đúng 1,700 clip. Sau đó ai đó bỏ đi 60 clip hỏng, trong đó A đúng 15. Mô hình B chỉ được đánh giá sau lần dọn dẹp:
+
+| Mô hình | Tập test ban đầu (2,000 clip) | Sau khi dọn dẹp (1,940 clip) |
+|---|---|---|
+| A | $$1700/2000 = 85.0\%$$ | $$1685/1940 = 86.9\%$$ |
+| B | không đánh giá | 86.5% |
+
+Nếu bài báo đặt con số cũ 85.0% cạnh 86.5%, B có vẻ thắng 1.5 điểm. Trên cùng các clip, A lại hơn. Vì vậy đừng bao giờ sửa một phiên bản dữ liệu: hãy tạo phiên bản mới, ghi vào danh sách quyết định, và đánh giá lại mọi mô hình.
 
 **Lưu cách chia dưới dạng danh sách ID**, không phải dưới dạng seed. Cùng một seed sẽ cho cách chia khác khi có thêm file hoặc khi thư viện thay đổi. Hãy chia theo đơn vị phải mới ở lúc test, chẳng hạn người nói, khách hàng hay ngôi nhà.
 

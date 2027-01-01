@@ -79,28 +79,32 @@ Hai lần dương tính đưa bạn từ 1% lên khoảng 80%. Mỗi bằng ch�
 
 ## Dạng tỉ lệ cược của định lý Bayes {#the-odds-form-of-bayes-theorem}
 
-Mục đầu tiên đã nói rằng cập nhật nhiều hay ít tùy vào việc bằng chứng dễ xảy ra khi giả thuyết này đúng *hơn bao nhiêu lần* so với khi giả thuyết kia đúng. Dạng tỉ lệ cược (odds) của định lý Bayes nói điều đó một cách chính xác. Viết định lý Bayes cho $$A$$ và cho $$\neg A$$ rồi chia cho nhau; đại lượng bằng chứng $$P(B)$$ khó tính sẽ triệt tiêu:
+Có một cách ngắn hơn để cập nhật như trên. Nó dùng **tỉ lệ cược** (odds): xác suất của "có" so với xác suất của "không". Tỉ lệ cược 1 : 4 nghĩa là xác suất 1/5.
+
+**Bài toán xét nghiệm theo tỉ lệ cược.** Trước khi xét nghiệm, tỉ lệ cược mắc bệnh là $$1 : 99$$. Kết quả dương tính dễ xảy ra ở người bệnh gấp $$0.99 / 0.05 = 19.8$$ lần so với người khỏe. Con số này là **tỉ số hợp lý** (likelihood ratio). Để cập nhật, nhân tỉ lệ cược với nó:
+
+1. Sau một lần dương tính: $$19.8 : 99 = 1 : 5$$, nên $$P(D \mid +) = 1/6$$, như ở trên.
+2. Sau hai lần dương tính: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, nên $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
+
+Cách tính này cũng cho thấy vì sao bệnh hiếm đánh lừa trực giác: một xét nghiệm mạnh (tỉ số 19.8) vẫn chưa đủ để thắng tỉ lệ cược 1 : 99.
+
+**Quy tắc tổng quát.** Viết định lý Bayes cho $$A$$ và cho $$\neg A$$ rồi chia cho nhau. Đại lượng bằng chứng $$P(B)$$ giống nhau ở cả hai, nên nó triệt tiêu:
 
 $$
 \frac{P(A \mid B)}{P(\neg A \mid B)} = \frac{P(B \mid A)}{P(B \mid \neg A)} \cdot \frac{P(A)}{P(\neg A)} .
 $$
 
-Nói gọn: **tỉ lệ cược hậu nghiệm = tỉ số hợp lý × tỉ lệ cược tiên nghiệm**. Tỉ lệ cược 1 : 4 nghĩa là xác suất 1/5. Tỉ số hợp lý (likelihood ratio) đo độ mạnh của bằng chứng: tỉ số bằng 1 nghĩa là bằng chứng dễ xảy ra như nhau dù giả thuyết nào đúng, nên không thay đổi gì; tỉ số bằng 20 nhân tỉ lệ cược của bạn lên 20 lần, bất kể bạn xuất phát từ đâu.
+Nói gọn: **tỉ lệ cược hậu nghiệm = tỉ số hợp lý × tỉ lệ cược tiên nghiệm**. Tỉ số hợp lý đo độ mạnh của bằng chứng. Tỉ số bằng 1 nghĩa là bằng chứng dễ xảy ra như nhau dù giả thuyết nào đúng, nên không thay đổi gì. Tỉ số bằng 20 nhân tỉ lệ cược của bạn lên 20 lần, bất kể bạn xuất phát từ đâu.
 
-Lấy log, phép nhân trở thành phép cộng:
+**Khi lấy log, bằng chứng cộng dồn lại.** Lấy log biến phép nhân thành phép cộng:
 
 $$
 \log \text{posterior odds} = \log \text{prior odds} + \log \text{likelihood ratio} .
 $$
 
-Mỗi bằng chứng, nếu độc lập với các bằng chứng khác khi đã biết giả thuyết đúng hay sai, cộng log tỉ số hợp lý của riêng nó vào một điểm số tích lũy. Đây đúng là dạng của [[Logistic Regression]]: logit $$\mathbf{w}^\top \mathbf{x} + b$$ là một log-odds, log-odds tiên nghiệm nằm trong bias $$b$$, và mỗi đặc trưng cộng thêm một phần bằng chứng có trọng số. Naive Bayes cũng có cùng dạng, chỉ khác là các trọng số được tính từ số đếm thay vì được học.
+Trong bài toán xét nghiệm, log tự nhiên của tỉ lệ cược tiên nghiệm là $$\ln(1/99) \approx -4.60$$, và mỗi lần dương tính cộng thêm $$\ln 19.8 \approx 2.99$$. Sau một lần, điểm số là $$-1.61$$, vẫn dưới 0, nên "nhiều khả năng khỏe mạnh". Sau hai lần là $$+1.38$$, trên 0, nên "nhiều khả năng mắc bệnh". Mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó theo cách này, miễn là nó độc lập với các bằng chứng khác khi đã biết giả thuyết đúng hay sai.
 
-**Bài toán xét nghiệm theo tỉ lệ cược.** Tỉ số hợp lý của xét nghiệm là $$0.99 / 0.05 = 19.8$$. Tỉ lệ cược tiên nghiệm là $$1 : 99$$.
-
-1. Sau một lần dương tính: $$19.8 : 99 = 1 : 5$$, nên $$P(D \mid +) = 1/6$$, như ở trên.
-2. Sau hai lần dương tính: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, nên $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
-
-Tính theo log tự nhiên, log-odds tiên nghiệm là $$\ln(1/99) \approx -4.60$$ và mỗi lần xét nghiệm dương tính cộng thêm $$\ln 19.8 \approx 2.99$$: sau một lần, điểm số là $$-1.61$$ (vẫn dưới 0, nên "nhiều khả năng khỏe mạnh"), sau hai lần là $$+1.38$$ (trên 0, "nhiều khả năng mắc bệnh"). Dạng tỉ lệ cược cũng cho thấy vì sao bệnh hiếm đánh lừa trực giác: một xét nghiệm mạnh (tỉ số 19.8) vẫn chưa đủ để thắng tỉ lệ cược 1 : 99.
+[[Logistic Regression]], một bộ phân loại sẽ học ở phần sau, có đúng dạng này. Điểm số $$\mathbf{w}^\top \mathbf{x} + b$$ của nó là một log-odds: log-odds tiên nghiệm nằm trong hằng số $$b$$, và mỗi đặc trưng cộng thêm một phần bằng chứng có trọng số. Naive Bayes cũng có cùng dạng, chỉ khác là các trọng số được tính từ số đếm thay vì được học.
 
 Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đoán xem một con chim cánh cụt Adelie có phải con đực không, trước hết dựa trên cân nặng, rồi thêm độ dày mỏ.
 
@@ -114,13 +118,22 @@ Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đ
 
 Đến giờ giả thuyết chỉ là có hoặc không. Nhiều khi nó là một con số: tỉ lệ $$\theta$$ khách hàng hài lòng của một cửa hàng là bao nhiêu? Lúc này tiên nghiệm là một hàm mật độ theo $$\theta$$, và hậu nghiệm cũng vậy. Lựa chọn quen thuộc là $$\text{Beta}(a, b)$$, có mật độ tỉ lệ với $$\theta^{a-1}(1-\theta)^{b-1}$$ và trung bình $$a/(a+b)$$. $$\text{Beta}(1, 1)$$ là phẳng; $$a + b$$ càng lớn thì niềm tin càng chắc.
 
-Quan sát $$k$$ khách hài lòng trong $$n$$ khách. Độ hợp lý là $$\theta^k (1-\theta)^{n-k}$$, nên
+**Cập nhật là cộng thêm số đếm.** Giả sử 8 trong 10 khách hài lòng. Cộng 8 khách hài lòng vào $$a$$ và 2 khách còn lại vào $$b$$:
+
+| Tiên nghiệm | Trung bình tiên nghiệm | Hậu nghiệm sau 8 trên 10 | Trung bình hậu nghiệm |
+|---|---|---|---|
+| $$\text{Beta}(1, 1)$$ | 0.5 | $$\text{Beta}(9, 3)$$ | $$9/12 = 0.75$$ |
+| $$\text{Beta}(10, 10)$$ | 0.5 | $$\text{Beta}(18, 12)$$ | $$18/30 = 0.60$$ |
+
+Tiên nghiệm chắc hơn thì dịch chuyển ít hơn.
+
+Để hiểu vì sao làm vậy là đúng, giả sử ta quan sát $$k$$ khách hài lòng trong $$n$$ khách. Độ hợp lý là $$\theta^k (1-\theta)^{n-k}$$. Nhân nó với tiên nghiệm, các số mũ cộng lại:
 
 $$
 p(\theta \mid \mathcal{D}) \propto \theta^{k}(1-\theta)^{n-k} \cdot \theta^{a-1}(1-\theta)^{b-1} = \theta^{a+k-1}(1-\theta)^{b+n-k-1} .
 $$
 
-Đó là $$\text{Beta}(a + k,\ b + n - k)$$: cập nhật chỉ là cộng thêm số đếm, không cần tính tích phân nào. Một tiên nghiệm mà hậu nghiệm vẫn thuộc cùng họ được gọi là **liên hợp** (conjugate) với độ hợp lý. (Phân phối Dirichlet làm điều tương tự cho dữ liệu categorical.) Tính liên hợp chỉ là sự tiện lợi, không phải lý do để tin vào tiên nghiệm.
+Đó là $$\text{Beta}(a + k,\ b + n - k)$$: vẫn là cùng họ đó, và không cần tính tích phân nào. Một tiên nghiệm mà hậu nghiệm vẫn thuộc cùng họ được gọi là **liên hợp** (conjugate) với độ hợp lý. (Phân phối Dirichlet làm điều tương tự cho dữ liệu categorical.) Tính liên hợp chỉ là sự tiện lợi, không phải lý do để tin vào tiên nghiệm.
 
 **Tiên nghiệm quan trọng đến đâu?** Trung bình hậu nghiệm là trung bình có trọng số giữa trung bình tiên nghiệm và tỉ lệ quan sát được:
 

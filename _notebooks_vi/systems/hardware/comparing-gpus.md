@@ -55,13 +55,15 @@ nên một mô hình 7B cần $$7 \times 10^9 \times 16 = 112$$ GB, chưa tính 
 - **cache của bộ cấp phát (allocator)**: PyTorch giữ lại các khối nhớ đã giải phóng để dùng lại, thay vì trả về cho driver, nên `nvidia-smi` hiển thị lượng bộ nhớ đang dùng nhiều hơn con số `torch.cuda.memory_allocated()` báo; `torch.cuda.memory_reserved()` cho tổng lượng đang được giữ trong cache. Hiện tượng phân mảnh (fragmentation) cũng có thể khiến bộ nhớ trống bị vỡ thành những mảnh quá nhỏ để chứa một tensor lớn.
 
 ### Thứ gì chiếm VRAM khi suy luận {#what-fills-it-during-inference}
-Khi phục vụ (serving), ta cần trọng số (2 byte mỗi tham số ở bf16, khoảng 0.5 byte khi [[Quantization|int4]] 4-bit) cộng với [[KV Cache]], thứ tăng theo batch size và độ dài ngữ cảnh. Một mô hình 7B có 32 lớp và 32 KV head, mỗi head kích thước 128, lưu
+Khi phục vụ (serving), ta cần trọng số (2 byte mỗi tham số ở bf16, khoảng 0.5 byte khi [[Quantization|int4]] 4-bit) cộng với [[KV Cache]]. Cache này tồn tại vì mỗi token mới đều nhìn lại mọi token trước đó: với mỗi token của cuộc hội thoại, mỗi attention head ở mỗi lớp lưu hai vector, một key và một value, để khỏi phải tính lại.
+
+Hãy đếm cho một mô hình 7B có 32 lớp và 32 KV head, mỗi head kích thước 128, ở bf16. Các thừa số dưới đây lần lượt là 2 vector (key và value), 32 lớp, 32 head, 128 số mỗi vector và 2 byte mỗi số:
 
 $$
-2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288 \text{ bytes} = 0.5 \text{ MiB per token},
+2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288 \text{ bytes} = 0.5 \text{ MiB per token}.
 $$
 
-nên một cuộc hội thoại 4096 token chiếm 2 GiB cache. Không có trạng thái của optimizer, không có gradient, activation nhỏ: suy luận chỉ cần khoảng một phần tám bộ nhớ so với huấn luyện cùng mô hình đó.
+Vậy một cuộc hội thoại 4096 token chiếm 2 GiB cache, và cache tăng theo batch size và độ dài ngữ cảnh. Không có trạng thái của optimizer, không có gradient, activation nhỏ: suy luận chỉ cần khoảng một phần tám bộ nhớ so với huấn luyện cùng mô hình đó.
 
 ### "CUDA out of memory" {#cuda-out-of-memory}
 Lỗi này nghĩa là có một lần cấp phát bộ nhớ không đáp ứng được: tổng của mọi thứ kể trên, ở thời điểm đỉnh (thường là trong backward pass), đã vượt quá dung lượng card. Các cách sửa đầu tiên, theo thứ tự nên thử:

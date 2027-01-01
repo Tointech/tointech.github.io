@@ -90,17 +90,25 @@ Dòng R-CNN cho thấy thiết kế hội tụ qua ba bước.
 </figure>
 
 ### Anchor và region proposal network {#anchors-and-the-region-proposal-network}
-RPN trượt một phép tích chập 3×3 nhỏ trên feature map của backbone. Tại mỗi vị trí, nó xét $$k$$ khung tham chiếu cố định gọi là **anchor**, có tâm tại vị trí đó: trong bài báo là 3 tỉ lệ kích thước (diện tích khung $$128^2$$, $$256^2$$, $$512^2$$ pixel) nhân 3 tỉ lệ khung hình (1:1, 1:2, 2:1), nên $$k = 9$$. Với mỗi anchor, nó cho ra một điểm objectness ("đối tượng hay nền?") và bốn độ lệch để biến anchor thành một khung tốt hơn. Với ảnh 1000×600, feature map stride 16 có kích thước khoảng 60×40, cho chừng $$60 \cdot 40 \cdot 9 \approx 20{,}000$$ anchor.
+Một mạng có số đầu ra cố định, nhưng một bức ảnh có thể chứa bao nhiêu đối tượng cũng được, ở bất cứ đâu. **Anchor** giải quyết việc này. Đó là các khung tham chiếu có kích thước và hình dạng cố định, đặt sẵn tại mọi vị trí của feature map trước khi nhìn vào ảnh. Mỗi anchor là một ô có vị trí và hình dạng biết trước, và mạng trả lời hai câu hỏi về nó: ô này có chứa đối tượng không, và phải dời và đổi kích thước khung thế nào cho khớp?
 
-Anchor biến bài toán "tìm khung ở bất cứ đâu" thành một bài toán dự đoán có kích thước cố định: mỗi anchor là một ô có vị trí và hình dạng biết trước, và mạng chỉ cần nói ô đó có chứa đối tượng không và cần đẩy nó đi bao nhiêu. Nhãn huấn luyện đến từ IoU: một anchor là **dương** nếu IoU của nó với một khung thật nào đó trên 0.7 (hoặc nó là anchor tốt nhất cho khung đó), là **âm** nếu IoU với mọi khung đều dưới 0.3, và bị bỏ qua trong các trường hợp còn lại.
+**Có bao nhiêu ô.** RPN trượt một phép tích chập 3×3 nhỏ trên feature map của backbone. Tại mỗi vị trí, nó xét $$k$$ anchor có tâm ở đó. Trong bài báo, đó là 3 tỉ lệ kích thước (diện tích khung $$128^2$$, $$256^2$$, $$512^2$$ pixel) nhân 3 tỉ lệ khung hình (1:1, 1:2, 2:1), nên $$k = 9$$. Với ảnh 1000×600, feature map stride 16, tức cứ 16 pixel có một vị trí, có kích thước khoảng 60×40. Như vậy có chừng $$60 \cdot 40 \cdot 9 \approx 20{,}000$$ anchor. Với mỗi anchor, RPN cho ra một điểm objectness ("đối tượng hay nền?") và bốn độ lệch.
 
-Các độ lệch được tính tương đối so với anchor, nên cùng một con số mang cùng ý nghĩa cho khung nhỏ lẫn khung lớn. Với tâm anchor $$(x_a, y_a)$$ và kích thước $$(w_a, h_a)$$, mục tiêu cho một khung thật $$(x, y, w, h)$$ (tâm và kích thước) là
+**Ô nào chứa đối tượng.** Nhãn huấn luyện đến từ IoU với các khung thật, tức các khung do người gán nhãn vẽ:
+
+- Một anchor là **dương** nếu IoU của nó với một khung thật nào đó trên 0.7, hoặc nếu nó là anchor tốt nhất cho khung đó.
+- Nó là **âm** nếu IoU với mọi khung đều dưới 0.3.
+- Nó bị bỏ qua trong các trường hợp còn lại.
+
+**Các độ lệch nói gì.** Lấy một anchor có tâm $$(100, 100)$$ và kích thước $$128 \times 128$$, và một ô tô có tâm $$(110, 92)$$ và kích thước $$160 \times 128$$. Khung phải dời 10 pixel sang phải, 8 pixel lên trên, và rộng ra 1.25 lần. Dời 10 pixel là nhiều với một anchor nhỏ nhưng ít với một anchor lớn, nên các độ dời được chia cho kích thước của anchor: $$10/128 = 0.078$$ và $$-8/128 = -0.0625$$. Với kích thước, mạng dự đoán logarit của tỉ số: $$\log 1.25 = 0.223$$ cho chiều rộng và $$\log 1 = 0$$ cho chiều cao.
+
+Tổng quát, với tâm anchor $$(x_a, y_a)$$ và kích thước $$(w_a, h_a)$$, mục tiêu cho một khung thật $$(x, y, w, h)$$ (tâm và kích thước) là
 
 $$
 t_x = \frac{x - x_a}{w_a}, \qquad t_y = \frac{y - y_a}{h_a}, \qquad t_w = \log \frac{w}{w_a}, \qquad t_h = \log \frac{h}{h_a} .
 $$
 
-**Tính tay.** Anchor: tâm $$(100, 100)$$, kích thước $$128 \times 128$$. Ô tô: tâm $$(110, 92)$$, kích thước $$160 \times 128$$. Khi đó $$t = (10/128,\ -8/128,\ \log 1.25,\ \log 1) = (0.078,\ -0.0625,\ 0.223,\ 0)$$. Các số nhỏ, gần không, bất kể ảnh lớn hay nhỏ: mục tiêu dễ học cho một head hồi quy.
+Chúng là các số nhỏ, gần không, bất kể ảnh lớn hay nhỏ, và những mục tiêu như vậy dễ học cho một head hồi quy.
 
 Các vùng đề xuất của RPN được lọc bằng non-maximum suppression (ở dưới) còn khoảng 300 lúc test; giai đoạn hai sau đó phân loại từng vùng vào $$K$$ lớp cộng nền và hồi quy ra khung cuối cùng. Cả hai giai đoạn dùng cùng một kiểu loss, một số hạng phân loại cộng một số hạng khung chỉ tính cho các khung tiền cảnh:
 
@@ -156,22 +164,32 @@ NMS là một quy tắc viết tay, không được học, và ngưỡng của n
 <span class="nb-credit">Nguồn: Carion et al. (2020), <a href="https://arxiv.org/abs/2005.12872">End-to-End Object Detection with Transformers</a>, ECCV 2020, Fig. 2.</span></figcaption>
 </figure>
 
-Vấn đề khi huấn luyện: 100 dự đoán không theo thứ tự nào, vậy mỗi dự đoán nên được so với khung thật nào? DETR trả lời bằng **bipartite matching** (ghép cặp hai phía). Với mỗi dự đoán $$i$$ và đối tượng thật $$j$$, nó tính một chi phí ghép, thấp khi dự đoán cho xác suất cao vào lớp của đối tượng và khung của nó ở gần (một khoảng cách L1 cộng một số hạng GIoU). **Thuật toán Hungarian** tìm phép gán một-một $$\hat\sigma$$ có tổng chi phí nhỏ nhất; các dự đoán không được ghép thì được gán "no object". Loss sau đó là loss phân loại cộng loss khung thông thường trên các cặp đã ghép. Vì mỗi đối tượng chỉ được ghép với đúng một dự đoán, một dự đoán trùng của cùng đối tượng sẽ bị phạt: nó phải học cách nói "no object".
+**Vấn đề khi huấn luyện.** 100 dự đoán không theo thứ tự nào, vậy mỗi dự đoán nên được so với khung thật nào? Với mỗi ảnh, DETR quyết định lại điều này bằng cách ghép các dự đoán với các đối tượng theo cặp một-một. Cách làm này gọi là **bipartite matching** (ghép cặp hai phía).
 
-**Tính tay.** Ba dự đoán, hai đối tượng, chi phí ghép:
+**Chi phí của một cặp.** Với mỗi dự đoán $$i$$ và đối tượng thật $$j$$, DETR tính một chi phí ghép. Chi phí này thấp khi dự đoán cho xác suất cao vào lớp của đối tượng và khung của nó ở gần (một khoảng cách L1 cộng một số hạng GIoU). Ba dự đoán và hai đối tượng có thể cho
 
 $$
 C = \begin{pmatrix} 0.1 & 0.3 \\ 0.2 & 0.9 \\ 0.8 & 0.7 \end{pmatrix} \quad (\text{rows: predictions } 1, 2, 3;\ \text{columns: objects } 1, 2).
 $$
 
-Ghép tham lam (greedy) lấy ô rẻ nhất trước, dự đoán 1 → đối tượng 1 (0.1), rồi lấy dự đoán tốt nhất còn lại cho đối tượng 2, là dự đoán 3 (0.7): tổng 0.8. Thuật toán Hungarian tìm phép gán có tổng chi phí thấp nhất mà không cần thử hết mọi cách: dự đoán 2 → đối tượng 1 và dự đoán 1 → đối tượng 2, tổng $$0.2 + 0.3 = 0.5$$. Dự đoán 3 không được ghép và được huấn luyện về "no object". Ghép tham lam có thể chốt một cặp rẻ mà chặn mất một phép gán tổng thể tốt hơn; phép gán tối ưu thì không.
+**Chọn các cặp.**
+
+- *Tham lam (greedy):* lấy ô rẻ nhất trước, dự đoán 1 → đối tượng 1 (0.1). Lựa chọn tốt nhất còn lại cho đối tượng 2 là dự đoán 3 (0.7). Tổng là 0.8.
+- *Tốt nhất về tổng thể:* dự đoán 2 → đối tượng 1 và dự đoán 1 → đối tượng 2. Tổng là $$0.2 + 0.3 = 0.5$$.
+
+Ghép tham lam có thể chốt một cặp rẻ mà chặn mất một phép gán tổng thể tốt hơn. **Thuật toán Hungarian** tìm phép gán $$\hat\sigma$$ có tổng chi phí nhỏ nhất mà không cần thử hết mọi cách.
+
+**Loss.** Các dự đoán không được ghép, ở đây là dự đoán 3, được huấn luyện về "no object". Các cặp đã ghép nhận loss phân loại cộng loss khung thông thường. Vì mỗi đối tượng chỉ được ghép với đúng một dự đoán, dự đoán thứ hai của cùng đối tượng đó luôn không được ghép. Nó bị phạt cho tới khi học được cách nói "no object", và đó là lý do DETR không cần NMS.
 
 Với backbone ResNet-50, DETR ngang bằng một Faster R-CNN đã được tinh chỉnh kỹ trên COCO (khoảng 42 AP) với một pipeline đơn giản hơn nhiều, nhưng cần khoảng 500 epoch huấn luyện và yếu hơn với vật nhỏ. Các hậu duệ như Deformable DETR, chỉ attend tới vài điểm lấy mẫu quanh mỗi query, hội tụ nhanh hơn nhiều, và các detector kiểu DETR nay thuộc nhóm chính xác nhất. Phép ghép một-một cũng đã đi vào các detector dày đặc: YOLOv10 (2024) và YOLO26 (2026) huấn luyện thêm một head ghép mỗi đối tượng với đúng một dự đoán, bên cạnh head quen thuộc ghép mỗi đối tượng với nhiều dự đoán, nên chúng có thể chạy không cần NMS, đổi lại độ chính xác giảm nhẹ.
 
 ## Mean average precision {#mean-average-precision}
 Một phát hiện được tính là **true positive** nếu IoU của nó với một khung thật cùng lớp đạt ngưỡng và khung đó chưa bị một phát hiện điểm cao hơn nhận trước; ngược lại nó là **false positive** (một bản trùng của đối tượng đã được tìm thấy là false positive). Các khung thật không bao giờ được ghép là **false negative**. Không có true negative nào để đếm, nên accuracy và đường ROC không có nghĩa ở đây; bài toán phát hiện dùng precision và recall ([[Evaluation Metrics]]).
 
-Với một lớp, sắp xếp mọi phát hiện trên tập test theo điểm rồi đi dần xuống danh sách. Sau mỗi phát hiện, tính precision (tỉ lệ các phát hiện tới lúc đó là đúng) và recall (tỉ lệ đối tượng thật đã được tìm thấy tới lúc đó). Vẽ precision theo recall cho ta đường precision–recall. Trước khi lấy diện tích, mỗi giá trị precision được thay bằng precision cao nhất ở mọi mức recall bằng hoặc lớn hơn, khiến đường cong không tăng. Diện tích dưới đường cong nội suy này là **average precision** (AP) của lớp đó; lấy trung bình qua các lớp được **mAP**.
+Một detector với ngưỡng điểm thấp tìm được nhiều đối tượng hơn nhưng cũng mắc nhiều lỗi hơn. Để đánh giá nó ở mọi ngưỡng cùng lúc, lấy một lớp, sắp xếp mọi phát hiện của lớp đó trên tập test theo điểm, rồi đi dần xuống danh sách. Sau mỗi phát hiện, tính hai con số:
+
+- **precision**: tỉ lệ các phát hiện tới lúc đó là đúng;
+- **recall**: tỉ lệ đối tượng thật đã được tìm thấy tới lúc đó.
 
 **Tính tay.** Một lớp, 3 đối tượng thật, 5 phát hiện sắp theo điểm: TP, TP, FP, TP, FP.
 
@@ -183,11 +201,15 @@ Với một lớp, sắp xếp mọi phát hiện trên tập test theo điểm 
 | 4 | 0.55 | TP | 3/4 = 0.75 | 3/3 = 1.00 |
 | 5 | 0.30 | FP | 3/5 = 0.60 | 1.00 |
 
-Precision nội suy bằng 1 cho tới recall 2/3 và bằng 0.75 từ đó tới 1 (giá trị 0.67 ở thứ hạng 3 được nâng lên 0.75, precision tốt nhất tại recall ít nhất 0.67). Diện tích là
+Vẽ precision theo recall cho ta đường precision–recall (Hình 4). Nó tụt xuống ở false positive tại thứ hạng 3 rồi tăng lại ở thứ hạng 4. Để bỏ những chỗ tụt như vậy, thay mỗi giá trị precision bằng precision cao nhất đạt được ở cùng mức recall hoặc mức cao hơn. Việc này gọi là nội suy. Ở đây giá trị 0.67 tại thứ hạng 3 thành 0.75, nên precision nội suy bằng 1 cho tới recall 2/3 và bằng 0.75 từ đó tới 1.
+
+Diện tích dưới đường cong nội suy này là **average precision** (AP) của lớp đó. Nó gồm ba bậc, mỗi bậc rộng 1/3:
 
 $$
 \mathrm{AP} = \tfrac{1}{3} \cdot 1 + \tfrac{1}{3} \cdot 1 + \tfrac{1}{3} \cdot 0.75 = 0.917 .
 $$
+
+Lấy trung bình AP qua mọi lớp được **mean average precision**, mAP.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 250" width="640" role="img" aria-label="Đồ thị precision-recall cho ví dụ tính tay. Các điểm thô tại recall 0.33, 0.67, 0.67, 1 và 1 với precision 1, 1, 0.67, 0.75 và 0.6 được nối bằng một đường gấp khúc mảnh; đường nội suy là một bậc thang đậm ở precision 1 tới recall 0.67 và 0.75 tới recall 1, phần diện tích bên dưới được tô màu và ghi AP = 0.917.">

@@ -49,9 +49,17 @@ $$
 4. **Gradient của hàng mèo** theo các độ tương đồng của nó, $$(p - e_{\text{cat}})/\tau = (0.405, -0.899, 0.495)$$: tăng ô mèo–mèo, và đẩy mạnh nhất vào view của hổ (0.495), mẫu âm dễ nhầm nhất.
 
 ## Nhiệt độ {#temperature}
-Cosine nằm trong $$[-1, 1]$$, nên logit nằm trong $$[-1/\tau, 1/\tau]$$. Với $$\tau = 1$$, softmax không bao giờ tự tin được; $$\tau$$ nhỏ làm softmax nhọn hơn và dồn gradient vào các mẫu âm khó nhất. Nhưng nhỏ quá thì huấn luyện mất ổn định và tách quá mức cả những ảnh thật sự giống nhau. SimCLR thấy các giá trị khoảng 0.1 đến 0.5 cho kết quả tốt; [[CLIP]] thì học luôn $$\tau$$.
+Cosine nằm giữa −1 và 1, mà softmax cần những khoảng cách lớn hơn thế mới tự tin được. Lấy trường hợp tốt nhất có thể: mẫu dương có cosine 1 và cả 255 mẫu âm có cosine 0. Không có nhiệt độ ($$\tau = 1$$), mẫu dương nhận
 
-Trong ví dụ trên, cùng ma trận $$S$$ nhưng với $$\tau = 0.1$$ cho loss từng hàng là $$(0.001, 0.025, 0.128)$$, trung bình 0.051: chỉ còn hàng hổ, nơi view của mèo đạt 0.5, là còn đóng góp. Với $$\tau = 1$$, trung bình là 0.776 và ngay cả hàng chó vốn dễ vẫn còn loss 0.666.
+$$
+p^+ = \frac{e^{1}}{e^{1} + 255 \cdot e^{0}} = 0.01 .
+$$
+
+Encoder đã làm đúng mọi thứ mà loss vẫn lớn. Nếu trước đó chia các cosine cho $$\tau = 0.1$$, các logit thành 10 và 0, và mẫu dương nhận $$p^+ = 0.99$$.
+
+**$$\tau$$ nhỏ còn quyết định mẫu nào bị đẩy.** Nó làm softmax nhọn hơn, nên gradient dồn vào các mẫu âm khó nhất. Trong ví dụ trên, cùng ma trận $$S$$ nhưng với $$\tau = 0.1$$ cho loss từng hàng là $$(0.001, 0.025, 0.128)$$, trung bình 0.051: chỉ còn hàng hổ, nơi view của mèo đạt 0.5, là còn đóng góp đáng kể. Với $$\tau = 1$$, trung bình là 0.776 và ngay cả hàng chó vốn dễ vẫn còn loss 0.666.
+
+**Nhỏ quá cũng không tốt.** Huấn luyện mất ổn định và đẩy những ảnh thật sự giống nhau ra quá xa. SimCLR thấy các giá trị khoảng 0.1 đến 0.5 cho kết quả tốt; [[CLIP]] thì học luôn $$\tau$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div>
@@ -59,10 +67,24 @@ Trong ví dụ trên, cùng ma trận $$S$$ nhưng với $$\tau = 0.1$$ cho loss
 </figure>
 
 ## InfoNCE là cận dưới của thông tin tương hỗ {#infonce-bounds-mutual-information}
-Vì sao có cái tên này, và loss này ước lượng cái gì? NCE là noise-contrastive estimation, một cách cũ hơn để khớp mô hình: huấn luyện nó phân biệt dữ liệu thật với các mẫu nhiễu. Ở đây các mẫu âm đóng vai nhiễu. Còn "Info" là thông tin tương hỗ (mutual information). Ở mức ngẫu nhiên (mọi độ tương đồng bằng nhau), loss bằng $$\log(K+1)$$. Van den Oord và cộng sự đã chỉ ra rằng $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, nên cực tiểu hóa loss chính là cực đại hóa một cận dưới của [[Mutual Information]] giữa hai view; càng nhiều mẫu âm thì cận này có thể càng cao.
+Cái tên có hai phần. **NCE** là noise-contrastive estimation, một cách cũ hơn để khớp mô hình: huấn luyện nó phân biệt dữ liệu thật với các mẫu nhiễu. Ở đây các mẫu âm đóng vai nhiễu. **Info** là thông tin tương hỗ ([[Mutual Information]]), đo xem biết một view thì cho ta biết bao nhiêu về view kia. Loss thấp bảo đảm rằng hai view có chung ít nhất một lượng thông tin nhất định.
+
+Lấy một anchor có 255 mẫu âm. Một encoder chưa biết gì cho cả 256 ứng viên cùng một độ tương đồng, và loss của nó là $$\log 256 = 5.55$$. (Khi dùng logarit tự nhiên, đơn vị gọi là nat.) Giả sử huấn luyện đưa loss xuống 2.0. Giờ encoder tìm ra cặp tốt hơn nhiều so với đoán mò, và điều này chỉ có thể xảy ra nếu hai view mang thông tin chung. Van den Oord và cộng sự đã chỉ ra lượng thông tin tối thiểu đó: ít nhất bằng mức giảm của loss, ở đây là $$5.55 - 2.0 = 3.55$$ nat. Tổng quát, với $$K$$ mẫu âm,
+
+$$
+I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}} .
+$$
+
+Vậy cực tiểu hóa loss sẽ nâng một cận dưới của thông tin tương hỗ giữa hai view. Loss không thể xuống dưới 0, nên cận này không bao giờ vượt quá $$\log(K+1)$$; càng nhiều mẫu âm thì cận này có thể càng cao.
 
 ## Vì sao nhiều mẫu âm lại có ích {#why-more-negatives-help}
-Có hai lý do, cả hai đều kiểm tra được bằng con số. Thứ nhất, nhiệm vụ trở nên khó hơn và cho nhiều thông tin hơn: loss ở mức ngẫu nhiên, cũng là trần của cận thông tin tương hỗ, bằng $$\log(K+1)$$; con số này là 5.55 nats với một batch cho $$K = 255$$ mẫu âm, nhưng là 9.70 nats với batch 8192 ảnh của SimCLR ($$K = 2N - 2 = 16{,}382$$). Thứ hai, gradient chủ yếu đến từ các mẫu âm khó, mà chúng thì hiếm: nếu cứ 1,000 ảnh mới có 1 ảnh thật sự dễ gây nhầm với một anchor cho trước, thì một batch có 255 mẫu âm trung bình chỉ chứa 0.26 ảnh như vậy, còn batch có 16,382 mẫu âm chứa khoảng 16 ảnh. Batch nhỏ gần như toàn mẫu âm dễ, với gradient gần bằng không. Cái giá phải trả là bộ nhớ để chứa activation của encoder cho cả batch; đó là lý do MoCo (bên dưới) giữ một hàng đợi các embedding cũ thay vì dùng batch lớn.
+Có hai lý do.
+
+**Nhiệm vụ khó hơn và dạy được nhiều hơn.** Tìm ra cặp trong 256 ứng viên dễ hơn trong 16,383 ứng viên, con số ứng với batch 8192 ảnh của SimCLR ($$K = 2N - 2 = 16{,}382$$ mẫu âm). Loss ở mức ngẫu nhiên $$\log(K+1)$$, cũng là trần của cận thông tin tương hỗ, tăng từ 5.55 nat lên 9.70 nat.
+
+**Mẫu âm khó thì hiếm.** Gradient chủ yếu đến từ những mẫu âm trông giống anchor. Giả sử cứ 1,000 ảnh mới có 1 ảnh thật sự dễ gây nhầm với một anchor cho trước. Khi đó một batch có 255 mẫu âm trung bình chỉ chứa 0.26 ảnh như vậy, nên phần lớn anchor không có ảnh nào. Một batch có 16,382 mẫu âm chứa khoảng 16 ảnh. Batch nhỏ gần như toàn mẫu âm dễ, với gradient gần bằng không.
+
+Cái giá phải trả là bộ nhớ: activation của encoder cho cả batch phải được giữ lại để chạy lượt backward. Đó là lý do MoCo ([bên dưới](#methods-after-simclr)) giữ một hàng đợi các embedding cũ thay vì dùng batch lớn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-batch-size.png" alt="Biểu đồ cột nhóm thể hiện độ chính xác top-1 (50 đến 70 phần trăm) theo số epoch huấn luyện từ 100 đến 1000, mỗi nhóm có sáu cột ứng với kích thước batch từ 256 đến 8192. Ở 100 epoch, độ chính xác tăng từ khoảng 57.5 với batch 256 lên khoảng 64.8 với batch 8192; ở 1000 epoch, mọi kích thước batch đều nằm trong khoảng 67 đến 69." width="560" loading="lazy">

@@ -158,13 +158,25 @@ For continuous variables, replace sums by integrals: $$p(x) = \int p(x, y)\,dy$$
 
 ### Conditional independence
 
-Two variables can be dependent only because they share a cause. Suppose two strangers $$A$$ and $$B$$ each look out of the window and take an umbrella with probability 0.8 if it rains and 0.1 if it is sunny, each deciding alone. **Given the weather** they are independent:
+Two variables can be dependent only because they share a cause. Suppose it rains with probability 0.3 and is sunny with probability 0.7. Two strangers, $$A$$ and $$B$$, each look out of the window and decide alone. Each takes an umbrella with probability 0.8 if it rains and 0.1 if it is sunny.
+
+**If you know the weather, they are independent.** On a rainy day both carry an umbrella with probability $$0.8 \cdot 0.8 = 0.64$$, and on a sunny day with probability $$0.1 \cdot 0.1 = 0.01$$. The two probabilities simply multiply, whatever the weather $$w$$ is:
 
 $$
 p(a, b \mid w) = p(a \mid w)\, p(b \mid w) .
 $$
 
-Without the weather they are not. $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$, but $$P(A, B) = 0.3 \cdot 0.8^2 + 0.7 \cdot 0.1^2 = 0.199$$, so $$P(B \mid A) = 0.199/0.31 \approx 0.64$$. Seeing one umbrella doubles the chance of the other, because it is evidence of rain. Once you know the weather, the first umbrella tells you nothing more. This assumption lets naive Bayes multiply the evidence of many features, one at a time, given the class.
+This is **conditional independence**: independence once $$w$$ is given.
+
+**If you do not know the weather, they are dependent.** Average over rainy and sunny days:
+
+1. $$B$$ has an umbrella: $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$.
+2. Both have one: $$P(A, B) = 0.3 \cdot 0.64 + 0.7 \cdot 0.01 = 0.199$$.
+3. $$B$$ has one, given that you saw $$A$$ with one: $$P(B \mid A) = 0.199/0.31 \approx 0.64$$.
+
+Seeing one umbrella doubles the chance of the other, from 0.31 to 0.64, because it is evidence of rain. Once you know the weather, the first umbrella tells you nothing more.
+
+Naive Bayes classifiers use this assumption: given the class, they treat the features as independent, so they can multiply the evidence of many features, one at a time.
 
 Conditioning can also *create* dependence. Two dice are independent, but if you are told that their sum is 7, the first die determines the second. So neither kind of independence implies the other: always ask "given what?"
 
@@ -262,7 +274,16 @@ Most named distributions come with a story. If the story fits your data, the for
 
 The [[Gaussian Distribution|Gaussian]], the story of a sum of many small effects, has its own note.
 
-**The Poisson is a binomial with many trials and a tiny $$p$$.** Cut an hour into $$n$$ short slots, each with an event with probability $$\lambda/n$$, and let $$n$$ grow. The chance of no event at all is $$(1 - \lambda/n)^n \to e^{-\lambda}$$, which is the formula at $$k = 0$$. A classic data set counts Prussian cavalrymen killed by horse kicks, over 200 corps-years: 109 had no death, 65 had one, 22 two, 3 three and 1 four. The mean is 0.61, and a Poisson(0.61) predicts 108.7, 66.3, 20.2, 4.1 and 0.6. The variance, 0.61, matches the mean, as the Poisson requires. Real counts with a variance well above their mean come in clusters, or at a changing rate.
+**The Poisson is a binomial with many trials and a tiny $$p$$.** Suppose an event happens $$\lambda$$ times per hour on average. Cut the hour into $$n$$ short slots, each with an event with probability $$\lambda/n$$. The number of events is then binomial. Now let $$n$$ grow. The chance of no event at all is $$(1 - \lambda/n)^n \to e^{-\lambda}$$, which is the Poisson formula at $$k = 0$$.
+
+A classic data set counts Prussian cavalrymen killed by horse kicks. It has 200 observations, each one army corps during one year, and the mean is 0.61 deaths. A Poisson with $$\lambda = 0.61$$ predicts the counts well:
+
+| Deaths in the year | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Observed | 109 | 65 | 22 | 3 | 1 |
+| Predicted by Poisson(0.61) | 108.7 | 66.3 | 20.2 | 4.1 | 0.6 |
+
+The variance, 0.61, matches the mean, as the Poisson requires. Real counts with a variance well above their mean come in clusters, or at a changing rate.
 
 **The exponential has no memory.** Waiting longer than $$t$$ means no event in time $$t$$, so $$P(X > t) = e^{-\lambda t}$$. Having already waited $$s$$, you still face $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, as if you had just arrived. That suits radioactive decay, but not a machine that wears out.
 

@@ -89,6 +89,15 @@ $$
 \frac{4 L\, n_{\text{ctx}}\, d}{2N} \approx \frac{4 L\, n_{\text{ctx}}\, d}{24 L d^2} = \frac{n_{\text{ctx}}}{6d} .
 $$
 
+At width $$d = 4096$$, the two costs are equal when $$n_{\text{ctx}} = 6d = 24{,}576$$ tokens:
+
+| context $$n_{\text{ctx}}$$ | attention FLOPs ÷ parameter FLOPs |
+|---|---|
+| 1,024 | 0.04 |
+| 4,096 | 0.17 |
+| 24,576 | 1 |
+| 131,072 | 5.3 |
+
 So attention is a small add-on while the context is shorter than the width, and dominates once $$n_{\text{ctx}} \gg 6d$$. With a causal mask, token $$t$$ only attends to $$t$$ earlier tokens, so a kernel that skips the masked blocks does about half this work on average.
 
 ### Utilization (MFU)
@@ -98,7 +107,7 @@ Model FLOPs utilization (MFU) is the achieved $$6N \times$$ (tokens per second) 
 ### Bytes per parameter
 - *Inference in bf16:* 2 bytes per parameter (weights only), plus the [[KV Cache]].
 - *Training with [[Mixed-Precision Training|mixed precision]] and [[Momentum and Adam|Adam]]:* bf16 weights (2) + bf16 gradients (2) + fp32 master weights (4) + Adam first moment $$m$$ (4) + second moment $$v$$ (4) $$= 16$$ bytes per parameter.
-- *KV cache* at inference: for each token and layer, keep one key and one value vector per KV head: $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot (\text{bytes per number})$$ bytes per token.
+- *KV cache* at inference: text is generated one token at a time, and each new token needs the keys and values of all earlier tokens. These are stored so that they need not be computed again ([[KV Cache]]). For each token, every layer keeps one key and one value vector per KV head (a head with its own keys and values; there are $$n_{\text{kv}}$$ of them): $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot (\text{bytes per number})$$ bytes per token.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 195" width="640" role="img" aria-label="Memory of a 7B model: 16 GB for inference, 112 GB for training state">
@@ -154,7 +163,12 @@ Model FLOPs utilization (MFU) is the achieved $$6N \times$$ (tokens per second) 
 ### Activation memory
 The backward formulas above need $$X$$ for $$\partial L / \partial W = X^\top G$$. So every layer input, and every intermediate that an elementwise backward needs, must be kept from the forward pass until the backward pass reaches it. Unlike the 16 bytes per parameter, this grows with batch size $$b$$ and sequence length $$s$$.
 
-Count what one layer saves for $$sb$$ tokens in 16-bit (2 bytes per number), following the Megatron-LM team's analysis, which assumes a standard GELU MLP with dropout and $$a$$ attention heads:
+To count them, it helps to see that the saved tensors are of two kinds:
+
+- **One vector per token.** A batch has $$sb$$ tokens, and a vector of width $$d$$ for each makes $$sbd$$ numbers. In 16-bit (2 bytes per number) that is $$2sbd$$ bytes.
+- **One score per pair of tokens.** Each of the $$a$$ attention heads has an $$s \times s$$ matrix for each sequence, so $$as^2b$$ numbers, or $$2as^2b$$ bytes.
+
+The table lists everything one layer saves, following the Megatron-LM team's analysis, which assumes a standard GELU MLP with dropout:
 
 | saved tensor | bytes |
 |---|---|
@@ -169,13 +183,25 @@ Count what one layer saves for $$sb$$ tokens in 16-bit (2 bytes per number), fol
 | MLP: dropout mask | $$sbd$$ |
 | two LayerNorm inputs | $$4sbd$$ |
 
-Adding the columns: $$(2+4+2+3) + (2+16+1) + 4 = 34$$, so each layer stores about
+Add the $$sbd$$ rows first: attention gives $$2+4+2+3 = 11$$, the MLP $$2+16+1 = 19$$ and the norms $$4$$, which makes 34. The $$as^2b$$ rows give $$2+1+2 = 5$$. So each layer stores about
 
 $$
 34\, sbd + 5\, a s^2 b \ \text{bytes}.
 $$
 
-The first term is linear in sequence length; the second, from the attention matrices, is quadratic and dominates at long context. Modern practice changes the details but not the picture. [[FlashAttention]] recomputes the scores in the backward pass instead of storing them, which removes the $$5as^2b$$ term; runs without dropout drop the masks; SwiGLU changes the MLP count a little. **Activation checkpointing** goes further: it stores only each layer's input ($$2sbd$$) and recomputes the rest during the backward pass, at the price of one extra forward pass.
+The first term is linear in sequence length. The second, from the attention matrices, is quadratic, so it takes over at long context. For one sequence with $$d = 4096$$ and $$a = 32$$ heads:
+
+| tokens $$s$$ | $$34\, sbd$$ | $$5\, as^2b$$ |
+|---|---|---|
+| 1,024 | 0.14 GB | 0.17 GB |
+| 4,096 | 0.57 GB | 2.7 GB |
+| 32,768 | 4.6 GB | 172 GB |
+
+These are the numbers for a single layer. Modern practice stores less:
+
+- [[FlashAttention]] recomputes the scores in the backward pass instead of storing them, which removes the $$5as^2b$$ term.
+- Runs without dropout drop the masks, and SwiGLU changes the MLP count a little.
+- **Activation checkpointing** stores only each layer's input ($$2sbd$$) and recomputes the rest during the backward pass, at the price of one extra forward pass ([[Activation Checkpointing]]).
 
 The terms do not all exist at the same time. Figure 3 is a memory profile of real training steps: weights stay for the whole run, activations rise during the forward pass and are freed as the backward pass consumes them, gradients build up during the backward pass, and the optimizer state appears at the first optimizer step and then stays.
 
@@ -193,7 +219,10 @@ Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\
 3. **Training compute** for $$D = 2 \times 10^{12}$$ tokens: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. An A100 peaks at roughly 312 TFLOP/s in dense bf16; at 40% MFU that is about $$1.25 \times 10^{14}$$ FLOP/s, so the run needs about $$6.7 \times 10^8$$ GPU-seconds $$\approx 7{,}800$$ GPU-days, or roughly 7.6 days on 1,024 A100s.
 4. **Attention overhead** at $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ extra FLOPs per token, versus $$2N \approx 1.4 \times 10^{10}$$: about 15% more.
 5. **Activations** for one 4096-token sequence ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, plus $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB if every layer stored its attention scores with dropout (about 34 GB without). That second number is why [[FlashAttention]] never materializes the score matrix.
-6. **Generation.** The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s, however many FLOP/s the GPU has. In [[Arithmetic Intensity and the Roofline Model|Roofline Model]] terms, decoding does about 2 FLOPs per 2-byte weight read ($$I \approx 1$$), far below the ridge, while training matmuls reuse each weight for thousands of tokens and sit on the compute roof.
+6. **Generation.** When the model writes text, memory and reading the weights matter more than FLOPs:
+   - *Memory.* The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16).
+   - *Reading the weights.* Each decoding step, which produces one token, must read all 14 GB of weights at batch size 1. At roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s, however many FLOP/s the GPU has.
+   - *In [[Arithmetic Intensity and the Roofline Model|Roofline Model]] terms:* decoding does about 2 FLOPs per 2-byte weight read ($$I \approx 1$$), far below the ridge, while training matmuls reuse each weight for thousands of tokens and sit on the compute roof.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>

@@ -1,7 +1,7 @@
 ---
 title: Gaussian Mixture Models and EM
 subtitle: "Mô hình hỗn hợp Gauss và thuật toán EM"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
@@ -84,7 +84,9 @@ $$
 \log p(x_1, \dots, x_n \mid \theta) = \sum_{i=1}^{n} \log \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k) .
 $$
 
-Vấn đề nằm ở tổng bên trong hàm log. Với một phân phối Gauss duy nhất, hàm log triệt tiêu hàm mũ và nghiệm tối ưu là trung bình mẫu và hiệp phương sai mẫu, ở dạng đóng. Còn ở đây, cho đạo hàm theo $$\mu_k$$ bằng 0 sẽ cho ra một phương trình trong đó đóng góp của mỗi điểm được đánh trọng số theo mức độ thành phần $$k$$ giải thích điểm đó, mà bản thân mức độ này lại phụ thuộc vào tất cả các tham số. Không có nghiệm dạng đóng, và hàm mục tiêu có nhiều cực đại cục bộ.
+Vấn đề nằm ở tổng bên trong hàm log. Với một phân phối Gauss duy nhất, hàm log triệt tiêu hàm mũ và nghiệm tối ưu là trung bình mẫu và hiệp phương sai mẫu, ở dạng đóng.
+
+Còn ở đây, phép tính rơi vào một vòng luẩn quẩn. Để tìm $$\mu_k$$ tốt nhất, ta cần biết mỗi điểm thuộc về thành phần $$k$$ bao nhiêu phần. Nhưng tỉ lệ đó lại phụ thuộc vào $$\mu_k$$ và vào mọi tham số khác. Vì vậy không có nghiệm dạng đóng, và hàm mục tiêu có nhiều cực đại cục bộ.
 
 Nhưng giả sử ta *biết* các nhãn $$z_i$$. Khi đó bài toán tách thành $$K$$ bài toán khớp một phân phối Gauss riêng rẽ: $$\pi_k$$ = tỉ lệ số điểm có nhãn $$k$$, $$\mu_k$$ và $$\Sigma_k$$ = trung bình và hiệp phương sai của các điểm đó. **Thuật toán EM** (expectation–maximization) tận dụng điều này: đoán nhãn một cách "mềm" từ các tham số hiện tại, khớp mô hình như thể những phỏng đoán đó là dữ liệu thật, rồi lặp lại.
 
@@ -106,13 +108,13 @@ $$
 
 Đây đúng là các công thức cho trường hợp biết nhãn, chỉ khác là mỗi điểm được tính một phần vào mọi thành phần.
 
-**Bước M từ đâu mà ra.** Nó cực đại hóa log-hợp lý *kỳ vọng* của dữ liệu đầy đủ (complete-data log-likelihood), với kỳ vọng lấy theo các responsibility:
+**Bước M từ đâu mà ra.** Nếu biết các nhãn, ta sẽ cực đại hóa log-hợp lý của cả điểm lẫn nhãn, gọi là log-hợp lý của *dữ liệu đầy đủ* (complete-data log-likelihood). Một điểm có nhãn $$k$$ sẽ góp vào đó $$\log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$. Ta không biết nhãn, nên lấy trung bình trên các nhãn có thể có, với trọng số là các responsibility. Một điểm có responsibility 0.8 và 0.2 góp 0.8 lần số hạng của thành phần 1 và 0.2 lần số hạng của thành phần 2. Cộng trên mọi điểm, ta được log-hợp lý *kỳ vọng* của dữ liệu đầy đủ:
 
 $$
 Q(\theta) = \sum_i \sum_k r_{ik} \big( \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) \big) .
 $$
 
-Giờ hàm log nằm trực tiếp trên từng phân phối Gauss, nên bài toán tách rời ra được. Với kỳ vọng (mean) của thành phần, chỉ có $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ phụ thuộc vào $$\mu_k$$, và gradient của nó là
+Giờ hàm log nằm trực tiếp trên từng phân phối Gauss, nên bài toán tách rời ra được, và có thể giải riêng cho từng tham số. Với trung bình của thành phần, chỉ có $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ phụ thuộc vào $$\mu_k$$. Cho gradient của nó bằng 0:
 
 $$
 \sum_i r_{ik}\, \Sigma_k^{-1} (x_i - \mu_k) = 0 \quad\Rightarrow\quad \sum_i r_{ik}\, x_i = N_k\, \mu_k ,
@@ -142,7 +144,15 @@ Thành phần 1 dịch về phía điểm 1, điểm mà giờ nó "sở hữu" 
 
 ## Vì sao EM không bao giờ làm giảm hàm hợp lý {#why-em-never-decreases-the-likelihood}
 
-EM trông giống một mẹo kinh nghiệm, nhưng thực ra nó là một phương pháp đi lên dần có cơ sở chặt chẽ. Log-hợp lý khó cực đại hóa trực tiếp, nên EM làm việc với một cận dưới $$\mathcal{F}(q, \theta)$$, trong đó $$q$$ là một phỏng đoán bất kỳ về các nhãn ẩn. Bước E chọn $$q$$ sao cho cận dưới chạm vào log-hợp lý tại các tham số hiện tại. Bước M dịch các tham số để nâng cận dưới lên. Log-hợp lý luôn nằm trên cận dưới, nên nó tăng ít nhất cũng bằng chừng đó.
+Mỗi vòng lặp EM thay đổi các nhãn phỏng đoán rồi thay đổi các tham số. Vì sao việc này không thể làm mô hình khớp kém đi?
+
+Log-hợp lý khó cực đại hóa trực tiếp, nên EM làm việc với một hàm dễ hơn và không bao giờ nằm trên nó, tức một cận dưới $$\mathcal{F}(q, \theta)$$, trong đó $$q$$ là một phỏng đoán bất kỳ về các nhãn ẩn. Một vòng lặp làm như sau:
+
+1. **Bước E.** Chọn $$q$$ sao cho cận dưới chạm vào log-hợp lý tại các tham số hiện tại. Trong ví dụ bốn điểm ở trên, cả hai đều bằng $$-7.22$$.
+2. **Bước M.** Giữ nguyên $$q$$ và dịch các tham số để nâng cận dưới lên. Trong ví dụ, nó tăng lên $$-6.41$$.
+3. Log-hợp lý tại các tham số mới không thể nằm dưới cận dưới, nên nó ít nhất là $$-6.41$$. Trong ví dụ, nó là $$-6.17$$.
+
+Vậy log-hợp lý tăng ít nhất bằng mức tăng của cận dưới. Bước E tiếp theo nâng cận dưới lên để lại chạm vào nó, và quá trình lặp lại.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Lập luận đầy đủ: cận dưới, hai bước và khoảng chênh KL</summary>
@@ -192,7 +202,17 @@ $$
 r_{ik} = \frac{\exp\big(-\lVert x_i - \mu_k \rVert^2 / 2\varepsilon\big)}{\sum_j \exp\big(-\lVert x_i - \mu_j \rVert^2 / 2\varepsilon\big)} ,
 $$
 
-tức là [[Softmax]] của các bình phương khoảng cách (lấy dấu âm), với nhiệt độ $$2\varepsilon$$. Khi $$\varepsilon \to 0$$, softmax trở thành một argmax cứng: $$r_{ik} = 1$$ với tâm gần nhất và bằng 0 với các tâm khác. Trung bình ở bước M trở thành trung bình thông thường của các điểm được gán. Đó chính xác là [[k-Means Clustering|thuật toán Lloyd]] của k-means. Vậy k-means là "EM cứng" cho một hỗn hợp các hình cầu nhỏ xíu có kích thước bằng nhau, điều này giải thích cả các giả định của nó (cụm tròn, kích thước tương tự nhau) lẫn lý do hàm mục tiêu của nó không bao giờ tăng.
+tức là [[Softmax]] của các bình phương khoảng cách (lấy dấu âm), với nhiệt độ $$2\varepsilon$$. Lấy một điểm cách tâm 1 một khoảng bằng 1 và cách tâm 2 một khoảng bằng 2, rồi cho $$\varepsilon$$ nhỏ dần:
+
+| $$\varepsilon$$ | Responsibility của tâm 1 | Responsibility của tâm 2 |
+| --- | --- | --- |
+| 1 | 0.818 | 0.182 |
+| 0.3 | 0.993 | 0.007 |
+| 0.1 | 0.9999997 | 0.0000003 |
+
+Tâm gần nhất chiếm trọn. Khi $$\varepsilon \to 0$$, softmax trở thành một argmax cứng: $$r_{ik} = 1$$ với tâm gần nhất và bằng 0 với các tâm khác. Trung bình ở bước M trở thành trung bình thông thường của các điểm được gán. Đó chính xác là [[k-Means Clustering|thuật toán Lloyd]] của k-means.
+
+Vậy k-means là "EM cứng" cho một hỗn hợp các hình cầu nhỏ xíu có kích thước bằng nhau, điều này giải thích cả các giả định của nó (cụm tròn, kích thước tương tự nhau) lẫn lý do hàm mục tiêu của nó không bao giờ tăng.
 
 ## Trong thực tế {#in-practice}
 

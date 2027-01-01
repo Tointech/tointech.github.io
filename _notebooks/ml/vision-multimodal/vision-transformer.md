@@ -110,11 +110,25 @@ Concretely, for ViT-B/16 at 224×224:
 5. Patch size 8 instead: $$28^2 = 784$$ tokens, $$(784/196)^2 = 16$$ times the attention cost. Patch size 32: 49 tokens, 1/16 of the cost.
 
 ## How patch size sets the cost
-Self-attention over $$N$$ tokens costs $$O(N^2 D)$$ per layer, and $$N$$ scales as $$1/P^2$$, so **halving the patch size multiplies the attention cost by 16**. The MLPs and projections cost $$O(N D^2)$$, so they only grow 4×. That is why patch size, not parameter count, is the main compute knob of a ViT.
+Patches half as wide give a finer view of the image. What do they cost? Take ViT-B on a 224-pixel image and go from 16-pixel to 8-pixel patches:
 
-So patch size is not a detail: ViT-B/16 and ViT-B/8 have nearly the same parameters but 16× different attention cost.
+- **Tokens.** The grid grows from 14×14 to 28×28, so there are 4 times as many patches: 784 instead of 196.
+- **Attention** compares every token with every other one. With 4 times as many tokens there are $$4^2 = 16$$ times as many pairs, so **halving the patch size multiplies the attention cost by 16**.
+- **Projections and MLPs** treat each token on its own, so their cost grows only 4 times.
+- **Parameters** barely change, because the same weights are applied to every token.
 
-The whole model does not cost 16× more, though, because at these sizes the $$N D^2$$ part is still the larger one. In multiply-adds, a layer spends $$2 N^2 D$$ on the two attention products and $$12 N D^2$$ on the projections and the MLP, so the first overtakes the second only at $$N = 6D$$, or 4,608 tokens for $$D = 768$$. At 224 pixels the 12 layers of ViT-B/16 take about 17.4 billion multiply-adds, 4% of them in the $$N^2$$ part; those of ViT-B/8 take about 78 billion, 15% of them there, so about 4.5 times as much in all ([[FLOPs and Memory of a Transformer]] does this count step by step).
+In symbols, with $$N$$ tokens of width $$D$$, attention costs $$O(N^2 D)$$ per layer and the rest costs $$O(N D^2)$$. The number of tokens $$N$$ grows as $$1/P^2$$ when the patch size $$P$$ shrinks.
+
+**The whole model costs about 4.5 times as much**, not 16, because attention is the smaller part at these sizes. In multiply-adds (one multiplication and one addition), a layer spends $$2 N^2 D$$ on the two attention products and $$12 N D^2$$ on the projections and the MLP. For the 12 layers, in billions of multiply-adds:
+
+| model | attention products | projections and MLP | total |
+|---|---|---|---|
+| ViT-B/16 | 0.7 | 16.7 | 17.4 |
+| ViT-B/8 | 11.4 | 66.7 | 78.0 |
+
+Attention takes 4% of the total at patch size 16 and 15% at patch size 8. It overtakes the rest only at $$N = 6D$$, or 4,608 tokens for $$D = 768$$. [[FLOPs and Memory of a Transformer]] does this count step by step.
+
+So patch size, not parameter count, is the main compute knob of a ViT.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="patches" data-config='{"image":224,"patch":16,"options":[8,14,16,32]}'></div>
@@ -137,9 +151,16 @@ The same care applies to preprocessing: each checkpoint expects its own resize, 
 Many newer ViTs need no resizing of position embeddings, because they drop the learned table and use rotary embeddings (RoPE, see [[Positional Encoding]]) in two dimensions. In every attention layer, half of the coordinate pairs of each query and key are rotated by an angle set by the patch's row, the other half by one set by its column. The angles are computed, not looked up, so any grid size works. DINOv3 (2025) is built this way.
 
 ## Why ViTs need more data
-A CNN, in contrast, builds in two strong assumptions (*inductive biases*): **locality** (a filter sees only a small neighbourhood) and **translation equivariance** (the same filter everywhere). ViT has almost none: every patch can attend to every other one from layer 1, and the 2D layout is only hinted at by the learned position embeddings. That flexibility is why ViTs need more data.
+A CNN filter that learns to detect an edge in the top-left corner detects it everywhere, because the same weights slide over the whole image. One example teaches every location. A ViT gets no such help. It has to discover from examples that nearby pixels matter more than distant ones, and that a cat in the corner is still a cat.
 
-Think of an inductive bias as knowledge the architecture gets for free. A CNN filter that learns to detect an edge in the top-left corner detects it everywhere, because the same weights slide over the whole image; one example teaches every location. A ViT has to discover from examples that nearby pixels matter more than distant ones and that a cat in the corner is still a cat. Its hypothesis class is larger, so (as in the [[Bias-Variance Tradeoff]]) it has lower bias but higher variance, and it needs more data to pin down the right function. The paper shows that with enough data it does learn these priors: the learned position embeddings end up encoding rows and columns (nearby patches get similar embeddings), and in early layers some heads attend only locally, like a convolution, while others already attend across the whole image.
+Assumptions that an architecture builds in before it sees any data are called *inductive biases*. A CNN has two strong ones:
+
+- **Locality**: a filter sees only a small neighbourhood.
+- **Translation equivariance**: the same filter is used everywhere, so when an object moves, its features move with it.
+
+A ViT has almost none. Every patch can attend to every other one from layer 1, and the 2D layout is only hinted at by the learned position embeddings. It can therefore represent more functions than a CNN, including many wrong ones, and it needs more data to pin down the right one. In the terms of the [[Bias-Variance Tradeoff]], it has lower bias but higher variance.
+
+With enough data it does learn these properties by itself, as the paper shows. The learned position embeddings end up encoding rows and columns (nearby patches get similar embeddings). In early layers some heads attend only locally, like a convolution, while others already attend across the whole image.
 
 In the original paper, trained on ImageNet alone (1.3M images) they trailed comparable ResNets; pre-trained on hundreds of millions of images they overtook them. Later work closed much of the small-data gap with strong augmentation and regularization, or with self-supervised pre-training ([[Contrastive Learning]]).
 

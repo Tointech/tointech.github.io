@@ -10,9 +10,13 @@ tags: [scaling, inference]
 {: .nb-path}
 
 ## Quá trình sinh văn bản tính lại những gì {#what-generation-recomputes}
-Một [[Language Models|mô hình ngôn ngữ]] chỉ có decoder sinh văn bản bằng cách [[Next-Token Prediction|dự đoán token tiếp theo]]: chạy mô hình trên prefix $$x_1, \dots, x_t$$, lấy mẫu $$x_{t+1}$$ từ phân phối ở vị trí cuối ([[Decoding and Sampling]]), nối nó vào, rồi lặp lại. Nếu làm y nguyên như vậy, bước $$t$$ phải chạy một forward pass đầy đủ trên cả $$t$$ token. Với $$N$$ tham số, mỗi bước tốn khoảng $$2N t$$ FLOPs, nên sinh $$T$$ token tốn khoảng $$2N \sum_t t \approx N T^2$$: tăng theo bình phương độ dài, và gần như toàn bộ là việc làm lặp lại.
+Một [[Language Models|mô hình ngôn ngữ]] chỉ có decoder sinh văn bản bằng cách [[Next-Token Prediction|dự đoán token tiếp theo]]: chạy mô hình trên prefix $$x_1, \dots, x_t$$, lấy mẫu $$x_{t+1}$$ từ phân phối ở vị trí cuối ([[Decoding and Sampling]]), nối nó vào, rồi lặp lại.
 
-Vì sao lại lặp? Hãy xem một lớp tính gì cho token $$i$$. Query, key và value của nó là các ánh xạ tuyến tính của hidden state của token đó: $$q_i = h_i W_Q$$, $$k_i = h_i W_K$$, $$v_i = h_i W_V$$. Với causal mask, $$h_i$$ ở mọi lớp chỉ phụ thuộc vào các token $$1, \dots, i$$ (mask che hết mọi token phía sau). Ta chứng minh bằng quy nạp theo lớp:
+Nếu làm y nguyên như vậy, bước nào cũng đưa cả prefix qua mô hình lần nữa: 1 token, rồi 2, rồi 3, cứ thế tiếp. Viết 1,000 token theo cách này phải xử lý $$1 + 2 + \dots + 1000 = 500{,}500$$ token, dù chỉ có 1,000 token là mới. Tổng quát, với $$N$$ tham số, bước $$t$$ tốn khoảng $$2N t$$ FLOPs, nên sinh $$T$$ token tốn khoảng $$2N \sum_t t \approx N T^2$$: tăng theo bình phương độ dài, và gần như toàn bộ là việc làm lặp lại.
+
+Vì sao lại lặp? Vì các token trước không nhìn thấy các token sau. Trong "The cat sat", causal mask chỉ cho "cat" nhìn "The" và chính nó. Khi "sat" được thêm vào, không có gì mà "cat" nhìn thấy bị thay đổi, nên mô hình tính ra cho "cat" đúng những con số như trước.
+
+Để kiểm tra điều này cho mọi lớp, hãy xem một lớp tính gì cho token $$i$$. Query, key và value của nó là các ánh xạ tuyến tính của hidden state của token đó: $$q_i = h_i W_Q$$, $$k_i = h_i W_K$$, $$v_i = h_i W_V$$. Vậy chỉ cần chứng tỏ rằng $$h_i$$ ở mọi lớp chỉ phụ thuộc vào các token $$1, \dots, i$$. Ta đi lên từng lớp một:
 
 - ở lớp 1, $$h_i$$ là embedding của $$x_i$$ cộng với vị trí của nó: chỉ phụ thuộc vào token $$i$$;
 - nếu ở lớp $$\ell$$, mọi hidden state $$h_j$$ với $$j \le i$$ chỉ phụ thuộc vào các token $$\le j$$, thì output attention của lớp $$\ell$$ ở vị trí $$i$$ chỉ trộn $$v_1, \dots, v_i$$, nên $$h_i$$ ở lớp $$\ell + 1$$ cũng chỉ phụ thuộc vào các token $$\le i$$.
@@ -140,7 +144,17 @@ Phục vụ một request gồm hai pha có đặc điểm hiệu năng trái ng
 ### Batching giúp phần trọng số, không giúp phần cache {#batching-helps-the-weights-not-the-cache}
 Phục vụ $$B$$ chuỗi cùng lúc biến mỗi bước decode thành một phép nhân ma trận $$B \times d$$ với $$d \times d$$: trọng số chỉ đọc một lần mà dùng $$B$$ lần, nên chi phí trọng số cho mỗi token giảm theo $$1/B$$. Đó là lý do server dùng batching ([[Inference Serving]]).
 
-Phần attention không được lợi như vậy. Mỗi chuỗi tính attention trên cache *của riêng nó*, nên batch càng lớn thì số byte cache phải đọc càng tăng theo đúng tỉ lệ. Hãy đếm FLOPs và byte của attention cho một chuỗi có $$t$$ token trong cache, với $$h$$ query head và $$n_{\text{kv}}$$ KV head mỗi lớp:
+Phần attention không được lợi như vậy. Mỗi chuỗi tính attention trên cache *của riêng nó*, nên batch càng lớn thì số byte cache phải đọc càng tăng theo đúng tỉ lệ. Với mô hình 7B ở trên, có 14 GB trọng số và 2.15 GB (2 GiB) cache cho mỗi chuỗi 4096 token, mỗi token sinh ra phải trả:
+
+| batch $$B$$ | trọng số đọc cho mỗi token | cache đọc cho mỗi token |
+|---|---|---|
+| 1 | 14 GB | 2.15 GB |
+| 10 | 1.4 GB | 2.15 GB |
+| 30 | 0.47 GB | 2.15 GB |
+
+Từ batch 7 trở đi, phần lớn số byte là cache.
+
+Việc đọc các byte này cũng chính là thứ giới hạn tốc độ. Để thấy vì sao, hãy đếm FLOPs và byte của attention cho một chuỗi có $$t$$ token trong cache, với $$h$$ query head và $$n_{\text{kv}}$$ KV head mỗi lớp:
 
 $$
 \text{FLOPs} = 2 \cdot 2 \cdot h \, d_{\text{head}} \, t \ \ (\text{scores and weighted sum}), \qquad \text{bytes} = 2 \cdot n_{\text{kv}} \, d_{\text{head}} \, t \cdot 2 \ \ (\text{read } K \text{ and } V \text{ in bf16}),
@@ -192,7 +206,9 @@ Một cache lớn dần từng token một rất khó cấp phát. Một server 
 <span class="nb-credit">Nguồn: Kwon et al. (2023), <a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
-**PagedAttention** của vLLM mượn ý tưởng bộ nhớ ảo của hệ điều hành: cache được lưu thành các khối có kích thước cố định (16 token trong bài báo; từ phiên bản 0.34, vLLM mặc định dùng 64 token), mỗi chuỗi có một bảng khối ánh xạ vị trí logic sang khối vật lý, và kernel attention đi theo bảng đó. Một chuỗi chỉ lấy khối mới khi khối cuối của nó đã đầy, nên phần lãng phí luôn dưới một khối cho mỗi chuỗi. Các khối còn có thể **dùng chung**: những request có cùng system prompt, hay nhiều mẫu sinh từ cùng một prompt, trỏ đến cùng các khối vật lý cho phần prefix chung, và chỉ sao chép một khối khi chúng bắt đầu khác nhau. **Prefix caching** giữ lại những khối như vậy giữa các request, để prompt lặp lại khỏi phải prefill lần nữa.
+**PagedAttention** của vLLM mượn ý tưởng bộ nhớ ảo của hệ điều hành. Cache được lưu thành các khối nhỏ có kích thước cố định (16 token trong bài báo; từ phiên bản 0.34, vLLM mặc định dùng 64 token), và các khối có thể nằm ở bất kỳ đâu trong bộ nhớ. Mỗi chuỗi có một bảng khối ghi lại từng khối nằm ở đâu, và kernel attention đi theo bảng đó. Một chuỗi chỉ lấy khối mới khi khối cuối của nó đã đầy, nên phần lãng phí luôn dưới một khối cho mỗi chuỗi. Với khối 16 token, một request 100 token lấy 7 khối và bỏ phí 12 ô.
+
+Các khối còn có thể **dùng chung**. Những request có cùng system prompt, hay nhiều mẫu sinh từ cùng một prompt, trỏ đến cùng các khối vật lý cho phần prefix chung, và chỉ sao chép một khối khi chúng bắt đầu khác nhau. **Prefix caching** giữ lại những khối như vậy giữa các request, để prompt lặp lại khỏi phải prefill lần nữa.
 
 Khi ngay cả bộ nhớ GPU phân trang cũng cạn, server hoặc tạm dừng (preempt) một request (bỏ cache của nó rồi tính lại sau, hoặc chuyển các khối của nó sang bộ nhớ CPU (host)), hoặc từ chối nhận thêm việc. Việc lập lịch đó là chủ đề của bài [[Inference Serving]].
 

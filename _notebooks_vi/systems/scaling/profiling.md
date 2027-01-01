@@ -377,7 +377,13 @@ Nếu cấu hình nhanh không vừa bộ nhớ, [[Activation Checkpointing]] đ
 
 ## Profiling nhiều GPU {#profiling-several-gpus}
 
-Trong huấn luyện đồng bộ, mọi GPU phải xong thì mới lấy trung bình gradient được, nên thời gian bước là một giá trị *lớn nhất*, không phải trung bình. GPU làm những GPU khác phải chờ gọi là **straggler**. Những lần khựng hiếm hoi cộng dồn rất nhanh. Nếu mỗi GPU trong 128 GPU khựng 500 bước một lần, mỗi GPU vào một lúc riêng, thì xác suất có ít nhất một GPU khựng ở một bước bất kỳ là $$1 - (1 - 1/500)^{128} \approx 23\%$$.
+Trong huấn luyện đồng bộ, mọi GPU phải xong thì mới lấy trung bình gradient được, nên thời gian bước là một giá trị *lớn nhất*, không phải trung bình. GPU làm những GPU khác phải chờ gọi là **straggler**.
+
+Những lần khựng hiếm hoi cộng dồn rất nhanh. Giả sử mỗi GPU trong 128 GPU khựng 500 bước một lần, mỗi GPU vào một lúc riêng:
+
+1. Một GPU đi qua một bước mà không khựng với xác suất $$1 - 1/500 = 0.998$$.
+2. Cả 128 GPU cùng đi qua bước đó mà không khựng với xác suất $$0.998^{128} \approx 0.77$$.
+3. Vậy có ít nhất một GPU khựng, và làm mọi GPU khác phải chờ, ở $$1 - 0.77 = 23\%$$ số bước.
 
 Lin et al. (2025) nghiên cứu 3,079 công việc huấn luyện LLM ở ByteDance, mỗi công việc ít nhất 128 GPU. Trong 42.5% số đó, straggler làm mất ít nhất 10%. Phần cứng hỏng hiếm khi là nguyên nhân. Các nguyên nhân phổ biến là công việc chia không đều, các chuỗi dài ngắn khác nhau, và bộ dọn rác (garbage collector) của Python làm mỗi tiến trình khựng vào một lúc khác nhau. Cho bộ dọn rác chạy ở cùng một bước trên mọi GPU đã cho thêm 12.6% ở một công việc.
 
@@ -385,13 +391,7 @@ Muốn tìm straggler, đừng so thời gian bước: nó giống nhau ở mọ
 
 ## Định luật Amdahl {#amdahls-law}
 
-Nếu một phần $$p$$ của bước nhanh hơn $$s$$ lần và phần còn lại giữ nguyên, mức tăng tốc là
-
-$$
-S = \frac{1}{(1-p) + p/s} \;\le\; \frac{1}{1-p} .
-$$
-
-**Ví dụ (số liệu tự đặt).** Một bước 200 ms gồm 40 ms chờ dữ liệu, 100 ms nhân ma trận, 40 ms cho các phép toán theo phần tử và 20 ms cho optimizer.
+Làm một phần của bước nhanh hơn chỉ có ích đúng bằng tỉ trọng của phần đó. Lấy một bước 200 ms (số liệu tự đặt): 40 ms chờ dữ liệu, 100 ms nhân ma trận, 40 ms cho các phép toán theo phần tử và 20 ms cho optimizer. Một GPU nhân ma trận nhanh gấp đôi làm 100 ms kia giảm một nửa, còn 100 ms của các phần khác giữ nguyên. Bảng dưới so sánh cách này với các cách chữa khác.
 
 | Cách chữa | Bước mới | Tăng tốc |
 |---|---|---|
@@ -401,6 +401,14 @@ $$
 | cả hai cách ngay trên | 0 + 100 + 10 + 20 = 130 ms | 1.54× |
 
 Hai cách chữa phần mềm rẻ tiền thắng chiếc GPU đắt tiền. Hãy lập bảng này trước khi bỏ ra một ngày cho bất cứ việc gì.
+
+Quy tắc tổng quát là **định luật Amdahl**. Nếu một phần $$p$$ của bước nhanh hơn $$s$$ lần và phần còn lại giữ nguyên, mức tăng tốc là
+
+$$
+S = \frac{1}{(1-p) + p/s} \;\le\; \frac{1}{1-p} .
+$$
+
+Ở hàng đầu, $$p = 100/200 = 0.5$$ và $$s = 2$$, nên $$S = 1/(0.5 + 0.25) = 1.33$$. Chặn trên ở vế phải là mức tăng tốc khi phần được cải thiện không còn tốn chút thời gian nào. Dù phép nhân ma trận nhanh đến đâu, bước này cũng không thể nhanh hơn quá $$1/(1 - 0.5) = 2$$ lần.
 
 Định luật này giả định các phần chạy nối tiếp nhau. Thường thì chúng chồng lên nhau. Giả sử các worker dữ liệu cần 150 ms cho mỗi batch ở chế độ nền và GPU cần 200 ms. Phần nạp dữ liệu không hiện ra trong profile. Giảm một nửa thời gian GPU còn 100 ms thì bước thành 150 ms, không phải 100: phần nạp dữ liệu là nút thắt mới. Vì thế Hình 1 bảo bạn quay lại câu hỏi 1 sau mỗi lần sửa.
 
