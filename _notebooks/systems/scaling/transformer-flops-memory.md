@@ -1,11 +1,11 @@
 ---
 title: FLOPs and Memory of a Transformer
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [scaling, transformer]
 aliases: [Counting FLOPs]
 ---
-> **Why it matters.** Before you train or serve a model you should know, within a factor of two, how many FLOPs it needs, how many bytes it occupies, and how long that will take on your GPUs. A few multiplications answer "does a 7B model fit on one GPU?", "how many GPU-days is this run?" and "why is generation slow?" — and they explain why sharding, FlashAttention and the KV cache exist.
+> **Why it matters.** Before you train or serve a model you should know, within a factor of two, how many FLOPs it needs, how many bytes it occupies, and how long that will take on your GPUs. A few multiplications answer "does a 7B model fit on one GPU?", "how many GPU-days is this run?" and "why is generation slow?". They also explain why sharding, FlashAttention and the KV cache exist.
 
 **Builds on:** [[Transformer]] · [[Matrix Multiplication]] · [[Backpropagation]] · [[Momentum and Adam|Adam]] · [[Mixed-Precision Training]] · [[Roofline Model]]<br>**Leads to:** [[Data Parallelism]] · [[Model Parallelism]] · [[Activation Checkpointing]] · [[FlashAttention]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -15,7 +15,7 @@ A Transformer is almost entirely [[Matrix Multiplication|matrix multiplications]
 
 Memory is bookkeeping too: count the **bytes per parameter** for everything you must keep (weights, gradients, optimizer state), then add the activations and caches that grow with batch size and sequence length.
 
-## Counting parameters: 12Ld²
+## Counting parameters
 With model width $$d$$, $$L$$ layers, an MLP of width $$4d$$ and vocabulary $$V$$, each layer has four $$d \times d$$ attention projections and two $$d \times 4d$$ MLP matrices (Figure 1):
 
 $$
@@ -56,12 +56,12 @@ ignoring biases and norms (they are $$O(d)$$, negligible). Gated MLPs (SwiGLU) u
 <figcaption>Figure 1. One Transformer layer in units of d × d: four attention projections (blue) and an MLP whose up- and down-projections are four squares each (orange). Twelve squares, so about 12d² parameters per layer.</figcaption>
 </figure>
 
-## Compute: FLOPs per token
+## FLOPs per token
 
-### Forward pass: 2 FLOPs per parameter per token
+### FLOPs of the forward pass
 Push $$t$$ tokens, stacked as the rows of $$X \in \mathbb{R}^{t \times d_{\text{in}}}$$, through a linear layer $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$. The product $$Y = XW$$ has $$t \cdot d_{\text{out}}$$ entries, each a dot product of length $$d_{\text{in}}$$: $$t\, d_{\text{in}} d_{\text{out}}$$ multiply-adds, or $$2\, t\, d_{\text{in}} d_{\text{out}}$$ FLOPs. Since the layer has $$d_{\text{in}} d_{\text{out}}$$ parameters, that is 2 FLOPs per parameter per token. Summed over all matrices, the forward pass costs about $$2N$$ FLOPs per token.
 
-### Backward pass: why training is 6N
+### Why training costs 6N
 [[Backpropagation]] receives $$G = \partial L / \partial Y$$ (same shape as $$Y$$) and must produce two things:
 
 $$
@@ -94,7 +94,7 @@ So attention is a small add-on while the context is shorter than the width, and 
 ### Utilization (MFU)
 Model FLOPs utilization (MFU) is the achieved $$6N \times$$ (tokens per second) divided by the GPU's peak FLOP/s. Well-tuned large runs often land somewhere around 30–50%.
 
-## Memory: what must be stored
+## What must be stored in memory
 ### Bytes per parameter
 - *Inference in bf16:* 2 bytes per parameter (weights only), plus the [[KV Cache]].
 - *Training with [[Mixed-Precision Training|mixed precision]] and [[Momentum and Adam|Adam]]:* bf16 weights (2) + bf16 gradients (2) + fp32 master weights (4) + Adam first moment $$m$$ (4) + second moment $$v$$ (4) $$= 16$$ bytes per parameter.
@@ -190,10 +190,10 @@ Take a 7B-class model with $$d = 4096$$, $$L = 32$$, $$32$$ heads of size $$d_{\
 
 1. **Parameters.** $$12 \cdot 4096^2 \cdot 32 = 6{,}442{,}450{,}944 \approx 6.4$$B in the layers, plus $$32{,}000 \cdot 4096 \approx 0.13$$B for the input embedding (another 0.13B if the output layer is separate): about 6.6–6.7B. Below we round to $$N = 7 \times 10^9$$.
 2. **Weights.** In bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Training state: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, which already exceeds one A100 80GB, so the optimizer state must be sharded ([[ZeRO and FSDP|ZeRO]]) or the model split ([[Tensor and Pipeline Parallelism|Model Parallelism]]).
-3. **Training compute** for $$D = 2 \times 10^{12}$$ tokens: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. An A100 peaks at roughly 312 TFLOP/s in dense bf16; at 40% MFU that is about $$1.25 \times 10^{14}$$ FLOP/s, so the run needs about $$6.7 \times 10^8$$ GPU-seconds $$\approx 7{,}800$$ GPU-days — roughly 7.6 days on 1,024 A100s.
+3. **Training compute** for $$D = 2 \times 10^{12}$$ tokens: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. An A100 peaks at roughly 312 TFLOP/s in dense bf16; at 40% MFU that is about $$1.25 \times 10^{14}$$ FLOP/s, so the run needs about $$6.7 \times 10^8$$ GPU-seconds $$\approx 7{,}800$$ GPU-days, or roughly 7.6 days on 1,024 A100s.
 4. **Attention overhead** at $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ extra FLOPs per token, versus $$2N \approx 1.4 \times 10^{10}$$: about 15% more.
 5. **Activations** for one 4096-token sequence ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, plus $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB if every layer stored its attention scores with dropout (about 34 GB without). That second number is why [[FlashAttention]] never materializes the score matrix.
-6. **Generation.** The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s — however many FLOP/s the GPU has. In [[Arithmetic Intensity and the Roofline Model|Roofline Model]] terms, decoding does about 2 FLOPs per 2-byte weight read ($$I \approx 1$$), far below the ridge, while training matmuls reuse each weight for thousands of tokens and sit on the compute roof.
+6. **Generation.** The KV cache costs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes $$= 0.5$$ MiB per token, so 2 GiB for a 4096-token context (32 GiB for a batch of 16). Each decoding step at batch size 1 must also read all 14 GB of weights; at roughly 2 TB/s of HBM bandwidth (A100 80GB) that alone takes about 7 ms, i.e. at most ~140 tokens/s, however many FLOP/s the GPU has. In [[Arithmetic Intensity and the Roofline Model|Roofline Model]] terms, decoding does about 2 FLOPs per 2-byte weight read ($$I \approx 1$$), far below the ridge, while training matmuls reuse each weight for thousands of tokens and sit on the compute roof.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>
@@ -212,7 +212,7 @@ The layers hold $$12 \cdot 8192^2 \cdot 80 \approx 6.4 \times 10^{10}$$ paramete
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does training cost about $$6N$$ FLOPs per token when the forward pass costs $$2N$$?</summary>
 
-For each linear layer the backward pass does two matmuls of the same size as the forward one: $$G W^\top$$, the gradient passed back to earlier layers, and $$X^\top G$$, the weight gradient the optimizer needs. That is $$4N$$ per token on top of the forward $$2N$$ ([Backward pass: why training is 6N](#backward-pass-why-training-is-6n)).
+For each linear layer the backward pass does two matmuls of the same size as the forward one: $$G W^\top$$, the gradient passed back to earlier layers, and $$X^\top G$$, the weight gradient the optimizer needs. That is $$4N$$ per token on top of the forward $$2N$$ ([Why training costs 6N](#why-training-costs-6n)).
 
 </details>
 

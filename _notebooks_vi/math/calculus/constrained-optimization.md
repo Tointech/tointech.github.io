@@ -1,13 +1,13 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
 subtitle: "Tối ưu có ràng buộc và nhân tử Lagrange"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
 ---
 
-> **Vì sao quan trọng?** Rất nhiều bài toán có dạng "làm cho cái này nhỏ nhất có thể, nhưng phải tuân theo các luật sau": một hướng có độ dài đơn vị với phương sai lớn nhất, một vector xác suất có tổng bằng 1, một bộ phân loại thỏa mãn mọi ràng buộc về lề. Nhân tử Lagrange (Lagrange multiplier) biến những bài toán có ràng buộc như vậy thành bài toán quen thuộc "cho gradient bằng 0", các điều kiện KKT mở rộng cách làm đó sang ràng buộc bất đẳng thức, và bài toán đối ngẫu mà chúng dẫn tới là cốt lõi của Support Vector Machine (SVM) và kernel trick.
+> **Vì sao quan trọng?** Rất nhiều bài toán có dạng "làm cho cái này nhỏ nhất có thể, nhưng phải tuân theo các luật sau": một hướng có độ dài đơn vị với phương sai lớn nhất, một vector xác suất có tổng bằng 1, một bộ phân loại thỏa mãn mọi ràng buộc về lề. Nhân tử Lagrange (Lagrange multiplier) biến những bài toán có ràng buộc như vậy thành bài toán quen thuộc "cho gradient bằng 0", các điều kiện KKT mở rộng cách làm đó sang ràng buộc bất đẳng thức, và bài toán đối ngẫu mà chúng dẫn tới là nền tảng của Support Vector Machine (SVM) và kernel trick.
 
 **Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Taylor Series]]<br>**Đọc tiếp:** [[Entropy]] · [[Principal Component Analysis]] · [[Support Vector Machines]] · [[Convexity]]
 {: .nb-path}
@@ -120,7 +120,7 @@ Vậy $$x = y = 5$$, diện tích 25, như trước, mà không cần rút biế
 
 ### Ý nghĩa của nhân tử {#what-the-multiplier-means}
 
-$$\lambda$$ không chỉ là một biến phụ. Nó là **giá của ràng buộc**: giá trị tốt nhất đạt được thay đổi nhanh đến đâu khi bạn nới lỏng ràng buộc. Thay 10 bằng một ngân sách $$c$$. Chuồng tốt nhất là $$x = y = c/2$$ với diện tích $$f^\ast(c) = c^2/4$$, nên
+Bản thân nhân tử $$\lambda$$ cũng có ý nghĩa riêng. Nó là **giá của ràng buộc**: giá trị tốt nhất đạt được thay đổi nhanh đến đâu khi bạn nới lỏng ràng buộc. Thay 10 bằng một ngân sách $$c$$. Chuồng tốt nhất là $$x = y = c/2$$ với diện tích $$f^\ast(c) = c^2/4$$, nên
 
 $$
 \frac{d f^\ast}{d c} = \frac{c}{2} = 5 \quad \text{at } c = 10,
@@ -128,13 +128,13 @@ $$
 
 đúng bằng $$\lambda$$ ta đã tìm được. Tăng ngân sách $$x + y$$ từ 10 lên 10.1 làm diện tích tăng khoảng $$5 \times 0.1 = 0.5$$ m² (chính xác là $$5.05^2 - 25 = 0.5025$$). Dấu thì tùy theo quy ước: ở đây $$\mathcal{L} = f - \lambda g$$; nếu viết $$\mathcal{L} = f + \lambda g$$ thì tốc độ này bằng $$-\lambda$$. Trong kinh tế học, $$\lambda$$ được gọi là giá bóng (shadow price); trong SVM ở bên dưới, nhân tử lớn đánh dấu những điểm huấn luyện đang "ghim" lời giải tại chỗ.
 
-### Điểm dừng là một ứng viên, chưa phải đáp án {#a-stationary-point-is-a-candidate-not-an-answer}
+### Kiểm tra điểm dừng {#checking-a-stationary-point}
 
 Các điều kiện Lagrange là điều kiện cần, không phải điều kiện đủ: chúng tìm ra cực đại, cực tiểu và điểm yên ngựa trên ràng buộc như nhau, và bạn vẫn phải so sánh các ứng viên (hoặc dùng [[Convexity|tính lồi]] để biết chỉ có một ứng viên). Chúng cũng cần $$\nabla g \neq 0$$ tại điểm tối ưu; nếu mặt ràng buộc có chỗ gãy hay chỗ nhọn tại đó, lập luận tiếp xúc sẽ không còn đúng.
 
 ## Ba kết quả từ một phương pháp {#three-results-from-one-method}
 
-Ba kết quả được dùng khắp notebook này đều suy ra được chỉ bằng một hàm Lagrange.
+Cùng phương pháp này cho ta ba kết quả được dùng trong nhiều bài khác.
 
 ### Phân phối có entropy cực đại là phân phối đều {#the-maximum-entropy-distribution-is-uniform}
 
@@ -172,7 +172,7 @@ $$
 
 Các điểm dừng là các [[Eigenvectors|vector riêng]] của $$\Sigma$$, và tại mỗi điểm, hàm mục tiêu bằng $$\mathbf{w}^\top \Sigma \mathbf{w} = \lambda\, \mathbf{w}^\top \mathbf{w} = \lambda$$. Vậy cực đại là vector riêng ứng với **trị riêng lớn nhất**, và nhân tử chính là phương sai giữ lại được. Với $$\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$, đáp án là $$\mathbf{w} = (1, 1)/\sqrt2$$ với phương sai 3; điểm dừng còn lại, $$(1, -1)/\sqrt2$$ với phương sai 1, là cực tiểu.
 
-## Ràng buộc bất đẳng thức: các điều kiện KKT {#inequality-constraints-the-kkt-conditions}
+## Ràng buộc bất đẳng thức và các điều kiện KKT {#inequality-constraints-and-the-kkt-conditions}
 
 Phần lớn ràng buộc thực tế là bất đẳng thức: một xác suất phải $$\ge 0$$, một lề phải $$\ge 1$$, một chuẩn phải $$\le r$$. Viết chúng thành $$h_j(\mathbf{x}) \le 0$$ và cực tiểu hóa $$f$$. Tại điểm tối ưu, mỗi bất đẳng thức ở một trong hai trạng thái.
 
@@ -207,7 +207,7 @@ Hình 2 kiểm tra các điều kiện này trên dữ liệu thật: bài toán
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Đối ngẫu: chặn dưới cho đáp án {#duality-bounding-the-answer-from-below}
+## Đối ngẫu {#duality}
 
 Hàm Lagrange còn cho ta một bài toán thứ hai, thường dễ hơn. Với các nhân tử cố định, hãy cực tiểu hóa hàm Lagrange theo $$\mathbf{x}$$ mà không có ràng buộc nào cả. Điều đó định nghĩa **hàm đối ngẫu** (dual function)
 

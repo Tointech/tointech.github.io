@@ -1,19 +1,19 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 ---
 
-> **Why it matters.** A layer maps a vector to a vector, and its weights form a matrix, so its derivatives are matrices too. The Jacobian is the derivative of a whole layer (backpropagation is a chain of Jacobian products), matrix calculus gives the gradient with respect to a weight matrix (the two matmuls of every backward pass), and the Hessian is the curvature of the loss, which explains why training is fast in some directions and painfully slow in others.
+> **Why it matters.** A layer maps a vector to a vector, and its weights form a matrix, so its derivatives are matrices too. The Jacobian is the derivative of a whole layer (backpropagation is a chain of Jacobian products), matrix calculus gives the gradient with respect to a weight matrix (the two matmuls of every backward pass), and the Hessian is the curvature of the loss, which explains why training is fast in some directions and slow in others.
 
 **Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Matrices]] · [[Eigenvalues and Eigenvectors]]<br>**Leads to:** [[Taylor Series]] · [[Backpropagation]] · [[Linear Regression]] · [[Convexity]] · [[Momentum and Adam]]
 {: .nb-path}
 
 ## From slope to gradient to Jacobian
 
-A derivative is the best linear approximation of a function near a point. For one input and one output that approximation is a number (a slope). For $$n$$ inputs and one output it is a vector (the gradient). For $$n$$ inputs and $$m$$ outputs it must be a linear map from $$\mathbb{R}^n$$ to $$\mathbb{R}^m$$ — a matrix: the **Jacobian**.
+A derivative is the best linear approximation of a function near a point. For one input and one output that approximation is a number (a slope). For $$n$$ inputs and one output it is a vector (the gradient). For $$n$$ inputs and $$m$$ outputs it must be a linear map from $$\mathbb{R}^n$$ to $$\mathbb{R}^m$$. That map is a matrix, called the **Jacobian**.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/jacobian-hessian.svg" alt="" width="120" height="84">
@@ -193,7 +193,7 @@ $$
 - Input: $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta$$ $$= (1 \cdot 1 + 0 \cdot (-2) + 3 \cdot 0,\ 2 \cdot 1 + (-1)(-2) + 1 \cdot 0)$$ $$= (1, 4)$$.
 - Check one entry: raise $$W_{21}$$ from 0 to 0.001. Then $$y_2 = -1.999$$, $$L = \tfrac12 (1 + 3.996001) = 2.4980005$$, and the slope is $$-0.0019995 / 0.001 \approx -2$$, the $$(2, 1)$$ entry. ✓
 
-## The Hessian: curvature of the loss
+## The Hessian matrix
 
 Go one level deeper for a scalar loss: how does the gradient itself change as you move? That is again a matrix, the **Hessian**. It measures curvature: a bowl that is steep in one direction and flat in another has very different Hessian eigenvalues, and gradient descent struggles on it.
 
@@ -238,7 +238,7 @@ $$
 y_{i,t+1} = (1 - \eta \lambda_i)\, y_{i,t}, \qquad \text{so} \qquad y_{i,t} = (1 - \eta \lambda_i)^t\, y_{i,0} .
 $$
 
-Read off everything from the factor $$1 - \eta\lambda_i$$:
+The factor $$1 - \eta\lambda_i$$ tells you what happens in each direction:
 
 - **Stability.** Every coordinate shrinks only if $$\lvert 1 - \eta \lambda_i \rvert < 1$$, i.e. $$0 < \eta < 2/\lambda_i$$, for every $$i$$. The steepest direction is the binding one: $$\eta < 2/\lambda_{\max}$$.
 - **Zig-zag.** If $$\eta\lambda_{\max} > 1$$, the factor for the steep direction is negative: the iterate overshoots and flips sides every step.
@@ -253,11 +253,11 @@ The best single learning rate balances the two ends, $$\eta = 2/(\lambda_{\min} 
 
 ### Newton's method, and why deep learning does without it
 
-**Newton's method** jumps to the minimum of the quadratic approximation, $$\mathbf{h} = -H^{-1} \nabla f$$. (That point is a minimum only if every eigenvalue of $$H$$ is positive; otherwise it is a saddle or a maximum, see [[Taylor Series]].) On a quadratic bowl it lands exactly on the minimum in one step, whatever $$\kappa$$ is. For a network with $$n$$ parameters, though, $$H$$ has $$n^2$$ entries — $$10^{18}$$ for a billion parameters — so deep learning uses first-order methods, with [[Momentum and Adam]] adding cheap per-coordinate rescaling instead of true curvature.
+**Newton's method** jumps to the minimum of the quadratic approximation, $$\mathbf{h} = -H^{-1} \nabla f$$. (That point is a minimum only if every eigenvalue of $$H$$ is positive; otherwise it is a saddle or a maximum, see [[Taylor Series]].) On a quadratic bowl it lands exactly on the minimum in one step, whatever $$\kappa$$ is. For a network with $$n$$ parameters, though, $$H$$ has $$n^2$$ entries ($$10^{18}$$ for a billion parameters), so deep learning uses first-order methods, with [[Momentum and Adam]] adding cheap per-coordinate rescaling instead of true curvature.
 
 What you can afford is a product with $$H$$. The Hessian is the Jacobian of the gradient, so $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: the **Hessian–vector product** $$H\mathbf{v}$$ says how the gradient changes as you move along $$\mathbf{v}$$. Automatic differentiation computes it exactly, for a small multiple of the cost of one gradient, and never stores $$H$$. Repeating $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, see [[Eigenvalues and Eigenvectors]]) then finds the eigenvalue of largest size, even for a large network. If it is positive, it is $$\lambda_{\max}$$. If it is negative, say $$-c$$, run the same iteration on $$H + cI$$ and subtract $$c$$ from the result.
 
-### Least squares: gradient, Hessian and normal equations
+### Gradient and Hessian of least squares
 
 Fitting a line to three points is small enough to compute everything by hand: the gradient, the curvature, the best line, and how large a step may be.
 

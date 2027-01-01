@@ -1,6 +1,6 @@
 ---
 title: Weak Supervision
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [limited-labels, weak-supervision]
 aliases: [Weakly Supervised Learning, Weak Labels, Programmatic Labeling, Snorkel, Noisy Labels, Positive-Unlabeled Learning]
@@ -19,10 +19,10 @@ Zhou (2018) sorts weak supervision into three kinds, by how the available labels
 
 Real datasets mix all three, and each kind has its own tools. Incomplete supervision is mostly the subject of [[Semi-Supervised Learning]] and active learning; this note covers it briefly and spends most of its time on inexact and inaccurate labels, on programmatic labelling (which produces inaccurate labels on purpose, at scale) and on the special case where only positive examples are labelled.
 
-## Incomplete labels: use the unlabelled data, or choose what to label
+## Incomplete labels
 When most examples are unlabelled, two strategies apply. Use the unlabelled examples directly, through self-supervised pretraining, consistency regularization or pseudo-labelling ([[Self-Supervised Learning]], [[Semi-Supervised Learning]]). Or spend the labelling budget better: **active learning** lets the model choose which examples to send to an annotator next, typically the ones it is most uncertain about, such as those whose predicted class probabilities have the highest entropy, so that each new label moves the decision boundary as much as possible. Active learning has its own pitfalls (uncertain examples are often outliers or ambiguous, and batches of them are redundant), covered in [[Active Learning]].
 
-## Inexact labels: learn the fine task from coarse labels
+## Inexact labels
 The typical inexact problem is **localization from tags**: we have image-level labels ("this photo contains a bicycle") and want boxes or pixel masks. The same pattern appears in video (a clip-level label, frame-level prediction wanted), audio (a recording tagged "dog bark", the bark's time stamps wanted) and text (a document label, the responsible sentence wanted). Treating the coarse example as a **bag** of parts with one label is the formal framework, [[Multiple Instance Learning]], which covers the pooling operators and the "at least one positive instance" assumption in detail.
 
 ### Class activation maps
@@ -90,7 +90,7 @@ Other common LFs are regular expressions, lookups in a knowledge base, heuristic
 <figcaption>Figure 1. The programmatic labelling pipeline. Labelling functions vote on each unlabelled example (or abstain), giving the label matrix Λ. A label model estimates how accurate each LF is from their agreements and disagreements, without ground truth, and outputs a probabilistic label per example. A discriminative end model is then trained on those soft labels.</figcaption>
 </figure>
 
-### The label model: weighting LFs by their accuracy
+### The label model
 The simplest combination is a **majority vote** over the non-abstaining LFs. It treats every LF as equally reliable, which they rarely are. Snorkel instead fits a generative model of how the votes arise. The simplest version assumes:
 
 - a class prior $$\pi = P(y = +1)$$, with $$y \in \{-1, +1\}$$;
@@ -163,7 +163,7 @@ which is [[Cross-Entropy and KL Divergence|cross-entropy]] with a soft target, s
 ### Distant supervision
 **Distant supervision** labels data by aligning it with an existing resource. The classic case is relation extraction (Mintz et al. 2009): a knowledge base states that (Paris, capital of, France). Every sentence that mentions both Paris and France is labelled as expressing "capital of". Many do not ("she flew from Paris to Lyon, France"), so the labels are noisy, and the fix is again multiple instance learning: treat all sentences that mention the pair as a bag and assume only that **at least one** expresses the relation. The same idea labels images from their hashtags or alt text, and audio from the title of the video it came from. At web scale these weak signals are enough to pretrain strong models: Mahajan et al. (2018) pretrained on billions of public photos with hashtags as labels, and [[CLIP]] treats the alt text of 400 million web images as weak supervision for an image–text contrastive loss.
 
-## Inaccurate labels: learning with label noise
+## Inaccurate labels
 [[Data Quality]] covers where label noise comes from, the kinds of noise (symmetric, class-conditional, instance-dependent), what symmetric noise does to the learned probabilities and to test-set measurements, and the practical first steps (find suspicious labels with out-of-fold predictions, relabel). This section covers the methods that train through noise rather than cleaning it first.
 
 ### The noise transition matrix
@@ -280,7 +280,7 @@ $$
 
 Every term can now be estimated: the first and last from the labelled positives, the middle one from the unlabelled data. This is the **unbiased PU risk** (du Plessis, Niu and Sugiyama). The last term is the correction: it subtracts the contribution of the positives hidden in the unlabelled set, which the middle term wrongly treats as negatives. It requires that the labelled positives are a random sample of all positives, the **SCAR** assumption (selected completely at random); if only the easiest positives get labelled, the correction is wrong.
 
-### nnPU: keep the negative part non-negative
+### The nnPU estimator
 With a flexible model the unbiased estimator overfits in a recognizable way. The combination $$\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]$$ estimates $$(1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]$$, which can never be negative. On a finite sample, a network can make it negative by assigning very high positive scores to the training positives: their loss for label $$-1$$ grows, the subtracted term grows faster than the unlabelled term, and the estimated risk drops below zero while the classifier gets worse. **nnPU** (Kiryo et al. 2017) clamps it:
 
 $$

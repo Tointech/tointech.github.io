@@ -1,6 +1,6 @@
 ---
 title: Attention
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -168,7 +168,7 @@ Mỗi token trong $$n$$ token đọc từ $$m$$ token nguồn; không cần caus
 <span class="nb-credit">Nguồn: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
 </figure>
 
-## Dùng chung key và value: MQA và GQA {#sharing-keys-and-values-mqa-and-gqa}
+## Dùng chung key và value với MQA và GQA {#sharing-keys-and-values-with-mqa-and-gqa}
 Khi mô hình sinh văn bản, mỗi token mới đều dùng attention để nhìn vào mọi token trước đó. Key và value của các token này không đổi, nên chúng được lưu trong [[KV Cache]] thay vì tính lại. Với mỗi token, cache giữ một key và một value cho mọi lớp và mọi head:
 
 $$

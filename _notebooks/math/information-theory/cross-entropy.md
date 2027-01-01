@@ -1,20 +1,20 @@
 ---
 title: Cross-Entropy and KL Divergence
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [information-theory]
 aliases: [Cross-Entropy, KL Divergence]
 parents: [Loss Functions]
 ---
 
-> **Why it matters.** Cross-entropy is *the* loss for classification and language modelling: it scores how well a predicted distribution matches the true one. KL divergence is the "distance" between distributions hiding inside it, and it reappears in VAEs, knowledge distillation, RLHF penalties and variational inference.
+> **Why it matters.** Cross-entropy is the standard loss for classification and language modelling. It scores how well a predicted distribution matches the true one. KL divergence is the part of it that measures how far apart the two distributions are, and it is also used in VAEs, knowledge distillation, RLHF penalties and variational inference.
 
 **Builds on:** [[Entropy]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Surprise under the wrong belief
 
-Suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$ — believing the wrong thing always costs extra surprise.
+Suppose outcomes really come from a distribution $$p$$, but you *believe* they come from $$q$$ and design your expectations (or your code) for $$q$$. Your average surprise is then the **cross-entropy** $$H(p, q)$$. It can never be lower than the true entropy $$H(p)$$, because wrong beliefs add extra surprise on average.
 
 That extra cost is the **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. It is zero only when $$q = p$$.
 
@@ -77,7 +77,7 @@ Individual terms can be negative (outcome C above), but the total never is. Why 
 
 ### Why KL is never negative
 
-The logarithm curve always lies below its tangent line. That one picture is enough: the gains from outcomes you overrated can never make up for the losses from outcomes you underrated.
+The logarithm curve always lies below its tangent line. This is why KL is never negative: the gains from outcomes you overrated can never make up for the losses from outcomes you underrated.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof</summary>
@@ -99,7 +99,7 @@ So $$\mathrm{KL}(p \,\Vert\, q) \ge 0$$. Equality needs $$t = 1$$ in every term,
 
 ## Cross-entropy as a training loss
 
-### One-hot labels: the classification loss
+### Classification with one-hot labels
 
 With a one-hot label ($$p = 1$$ on the true class $$y$$, 0 elsewhere), the sum collapses to one term:
 
@@ -107,7 +107,7 @@ $$
 H(p, q) = -\log q(y),
 $$
 
-the negative log-probability the model gave the right answer — exactly the NLL of [[Maximum Likelihood Estimation]]. For two classes with predicted $$\hat y = q(1)$$ this is the **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$. Since a one-hot $$p$$ has $$H(p) = 0$$, here cross-entropy and KL are the same number.
+the negative log-probability the model gave the right answer, which is the NLL of [[Maximum Likelihood Estimation]]. For two classes with predicted $$\hat y = q(1)$$ this is the **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$. Since a one-hot $$p$$ has $$H(p) = 0$$, here cross-entropy and KL are the same number.
 
 In nats, when the true class is "cat":
 
@@ -115,7 +115,7 @@ In nats, when the true class is "cat":
 - Model gives cat probability 0.1: loss $$= -\ln 0.1 \approx 2.303$$.
 - Model gives cat probability 0.001: loss $$\approx 6.91$$. Confident mistakes are punished hard.
 
-A uniform guess over 10 classes scores $$\ln 10 \approx 2.30$$ — a useful sanity check for the loss at initialization.
+A uniform guess over 10 classes scores $$\ln 10 \approx 2.30$$, which is a useful check for the loss at initialization.
 
 The loss is not the accuracy. It keeps rewarding more confidence in answers that are already correct, so it can keep falling while accuracy is flat, and vice versa.
 
@@ -150,7 +150,7 @@ Maximum likelihood finds the model closest in KL to the data, and as $$n$$ grows
 
 </details>
 
-### Soft targets: label smoothing and distillation
+### Soft targets in label smoothing and distillation
 
 Nothing forces the target $$p$$ to be one-hot.
 

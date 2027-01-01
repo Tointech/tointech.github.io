@@ -1,7 +1,7 @@
 ---
 title: Multiple Instance Learning
 subtitle: "Học đa thể hiện"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 6
 tags: [weak-supervision, vision]
 aliases: [MIL, Whole-Slide Images]
@@ -108,7 +108,7 @@ ABMIL chấm điểm từng thể hiện một cách riêng lẻ: nó không bi�
 - **CLAM** (Lu và cộng sự, 2021) giữ attention pooling, dùng một nhánh attention cho mỗi lớp, và thêm một loss phân cụm ở mức thể hiện, đẩy những thể hiện được chú ý nhiều nhất và ít nhất về phía các nhãn giả, giúp đặc trưng của thể hiện được giám sát trực tiếp hơn.
 - **Các bộ tổng hợp dạng Transformer** như TransMIL chạy các lớp [[Transformer]] trên các embedding của thể hiện, để các thể hiện có thể chú ý đến nhau trước khi gộp. Với hàng chục nghìn thể hiện, self-attention đầy đủ rất tốn kém (bậc hai theo $$K$$), nên các mô hình này dùng các phép xấp xỉ attention hiệu quả, gom nhóm theo vùng, hoặc cấu trúc phân cấp (từ mảnh lên vùng lên toàn bộ ảnh).
 
-## Ứng dụng: ảnh tiêu bản toàn phần {#application-whole-slide-images}
+## Ứng dụng cho ảnh tiêu bản toàn phần {#application-to-whole-slide-images}
 Ứng dụng hiện đại nổi tiếng nhất của MIL là phân loại ảnh tiêu bản toàn phần (whole-slide image, WSI) trong giải phẫu bệnh số (computational pathology). Ứng dụng này dùng đến mọi thành phần của phương pháp ở quy mô thật, nên rất đáng để đi qua từng bước.
 
 ### Một nhãn cho một ảnh hàng tỷ điểm ảnh {#one-label-for-a-gigapixel-image}

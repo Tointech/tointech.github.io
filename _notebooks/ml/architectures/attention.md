@@ -1,6 +1,6 @@
 ---
 title: Attention
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [deep-learning, nlp]
 ---
@@ -141,7 +141,7 @@ $$
 \mathrm{MHA}(X) = \big[\mathrm{head}_1, \dots, \mathrm{head}_h\big] \, W_O , \qquad W_O \in \mathbb{R}^{d \times d} .
 $$
 
-The $$h$$ outputs (each $$n \times d/h$$) are concatenated back to $$n \times d$$, and $$W_O$$ mixes them. Splitting is free: $$h$$ heads of width $$d/h$$ have the same $$3d^2$$ projection parameters and the same FLOPs as one head of width $$d$$, plus $$d^2$$ for $$W_O$$, so $$4d^2$$ in total. For example, $$d = 512$$ with $$h = 8$$ gives $$d_k = 64$$.
+The $$h$$ outputs (each $$n \times d/h$$) are concatenated back to $$n \times d$$, and $$W_O$$ mixes them. Splitting adds no cost: $$h$$ heads of width $$d/h$$ have the same $$3d^2$$ projection parameters and the same FLOPs as one head of width $$d$$, plus $$d^2$$ for $$W_O$$, so $$4d^2$$ in total. For example, $$d = 512$$ with $$h = 8$$ gives $$d_k = 64$$.
 
 Figure 2 shows the whole computation as the original Transformer paper draws it.
 
@@ -168,7 +168,7 @@ Each of the $$n$$ tokens reads from the $$m$$ source tokens; no causal mask is n
 <span class="nb-credit">Source: Bahdanau, Cho and Bengio (2014), <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>, Fig. 3(a).</span></figcaption>
 </figure>
 
-## Sharing keys and values: MQA and GQA
+## Sharing keys and values with MQA and GQA
 When a model generates text, each new token attends to all previous tokens. Their keys and values do not change, so they are stored in a [[KV Cache]] instead of being recomputed. Per token, the cache holds a key and a value for every layer and every head:
 
 $$

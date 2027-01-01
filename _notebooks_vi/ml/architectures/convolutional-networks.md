@@ -1,7 +1,7 @@
 ---
 title: Convolutional Neural Networks
 subtitle: "Mạng nơ-ron tích chập"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -62,7 +62,7 @@ $$
 
 Một lớp có $$C_{\text{out}}$$ kernel như vậy, mỗi kernel ứng với một kênh đầu ra, nên tensor trọng số có kích thước $$C_{\text{out}} \times C_{\text{in}} \times k \times k$$. Mỗi kênh đầu ra là một bộ phát hiện được áp dụng ở mọi nơi; đầu ra là một chồng gồm $$C_{\text{out}}$$ feature map.
 
-## Chia sẻ trọng số: số tham số và tính đẳng biến {#weight-sharing-parameters-and-equivariance}
+## Chia sẻ trọng số {#weight-sharing}
 **Số tham số.** Một phép tích chập 3×3 từ $$C_{\text{in}}$$ sang $$C_{\text{out}}$$ kênh có
 
 $$
@@ -93,7 +93,7 @@ $$
 
 FLOP (một phép nhân và một phép cộng cho mỗi trọng số tại mỗi vị trí đầu ra). Một phép tích chập 3×3 với 64 kênh vào và 64 kênh ra trên bản đồ 56×56 chỉ có 36,864 trọng số nhưng tốn $$2 \cdot 9 \cdot 64 \cdot 64 \cdot 56 \cdot 56 \approx 231$$ triệu FLOP. CNN nặng về tính toán nhưng nhẹ về tham số, ngược hẳn với các mô hình ngôn ngữ lớn; nhờ vậy chúng cũng dễ đạt thông lượng (throughput) đỉnh trên GPU ([[Arithmetic Intensity and the Roofline Model]]).
 
-## Kích thước đầu ra: stride và padding {#output-size-stride-and-padding}
+## Stride, padding và kích thước đầu ra {#stride-padding-and-output-size}
 Có hai thiết lập quyết định kích thước đầu ra.
 
 - **Padding** $$p$$ thêm $$p$$ hàng và cột số 0 quanh viền, để cửa sổ có thể đặt tâm ở các điểm ảnh sát biên.

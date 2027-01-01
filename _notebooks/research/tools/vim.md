@@ -1,6 +1,6 @@
 ---
 title: Vim
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [tools, vim]
 aliases: [Vi, Neovim, Vim Motions]
@@ -23,7 +23,7 @@ On a fresh Ubuntu server, `vi` may be a stripped-down build called vim-tiny (no 
 
 The second reason to learn Vim is speed. Most editors are built around typing. Vim is built around *changing* text that already exists, which is most of what programmers do. Instead of selecting text with the mouse, you describe the change in a few keystrokes: `ci"` means "change inside the quotes", `dap` means "delete a paragraph". That idea, a small language for edits, is what makes Vim worth the learning curve, and it is the main subject of this note.
 
-## Surviving: open, edit, save, quit
+## Opening, editing, saving and quitting
 
 Start with the five things that get you out of trouble. Open a file:
 
@@ -49,7 +49,7 @@ Three traps that have nothing to do with Vim's modes:
 - **The swap-file warning.** Vim keeps unsaved changes in a hidden swap file (`.train.py.swp`). If you open a file and see `E325: ATTENTION Found a swap file`, either the file is already open in another Vim (maybe in a forgotten tmux window, see [[tmux and Long-Running Jobs]]) or an earlier session crashed. Press `q` to quit and find the other Vim, or `r` to recover the unsaved changes. Vim only offers `d` to delete the swap file when the process that made it is gone. Do not just choose "Edit anyway" on a shared project: two editors on one file means one person's save silently overwrites the other's.
 - **Arrow keys that type letters.** In vim-tiny started as `vi`, an arrow key pressed in Insert mode opens a new line with a stray letter (`A` to `D`) instead of moving the cursor, because the editor imitates the original `vi`. Press `Esc` and type `:set nocompatible` to turn that off, or move only in Normal mode, where the arrows work.
 
-## Modes: why Vim has them
+## Why Vim has modes
 
 A normal editor has one mode: every key types a character, and commands need modifier keys (`Ctrl-Shift-K`) or the mouse. Vim gives the whole keyboard to commands in Normal mode, so the most frequent actions are single unshifted keys: `w` moves a word, `x` deletes a character, `.` repeats the last change. You type text in short bursts, then return to Normal mode to move and change it. Figure 1 shows the four modes you will use.
 
@@ -104,7 +104,7 @@ o    open a new line below             O    open a new line above
 
 `A` and `o` are worth learning at once: "add something at the end of this line" and "add a line after this one" are among the most common edits in code.
 
-## Moving around: motions
+## Moving around
 
 In Normal mode the cursor moves with *motions*. The ones to learn first:
 
@@ -140,7 +140,7 @@ How much do motions save? Figure 2 counts it on a real file: the fewest keystrok
 <figcaption>Try it: click the text (or Tab to it) and type Vim keys; the box only reads keys while it has focus. Move with w, b, e, 0 and $, then try 3w, dw, d2w, cw (type a word, then Esc), x, dd, u to undo, Ctrl-r to redo, and . to repeat the last change. The line below names each command as Vim reads it. The buttons send the same keys on a phone.</figcaption>
 </figure>
 
-## The grammar: operator + count + motion
+## Combining operators and motions
 
 Here is the idea that makes Vim different. Editing commands are built like short sentences:
 
@@ -172,9 +172,9 @@ y3j    copy this line and the three below
 
 An operator typed twice acts on whole lines: `dd` deletes the line, `yy` copies it, `cc` changes it, `>>` indents it, and `3dd` deletes three lines. `x` deletes the character under the cursor, and `p` puts (pastes) what you last deleted or yanked after the cursor (`P` before it). So `ddp` swaps two lines, and `xp` swaps two characters.
 
-The payoff is that learning one new motion gives you a new command for *every* operator. Learn `}` (jump to the next blank line) and you get `d}`, `y}`, `c}` and `>}` for free. That is why Vim users say they "speak" Vim instead of memorizing shortcuts.
+The payoff is that learning one new motion gives you a new command for *every* operator. Learn `}` (jump to the next blank line) and you get `d}`, `y}`, `c}` and `>}` too. That is why Vim users say they "speak" Vim instead of memorizing shortcuts.
 
-### Text objects: edit the thing, not the distance
+### Text objects
 
 Motions measure from the cursor. **Text objects** select a whole thing around the cursor, wherever the cursor is inside it. They only work after an operator (or in Visual mode). `i` means "inner" (the contents), `a` means "a" (contents plus the surrounding quotes, brackets or space):
 
@@ -380,7 +380,7 @@ Either the file is already open in another Vim, perhaps in a forgotten tmux wind
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does learning the single motion `}` (jump to the next blank line) give you several new editing commands at once?</summary>
 
-Commands are built as operator + count + motion, and any operator combines with any motion. So `}` immediately gives `d}`, `y}`, `c}` and `>}`, and counts such as `d2}` (see [The grammar](#the-grammar-operator--count--motion)).
+Commands are built as operator + count + motion, and any operator combines with any motion. So `}` immediately gives `d}`, `y}`, `c}` and `>}`, and counts such as `d2}` (see [The grammar](#combining-operators-and-motions)).
 
 </details>
 

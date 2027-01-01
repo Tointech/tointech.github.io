@@ -1,10 +1,10 @@
 ---
 title: Backpropagation
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [deep-learning, optimization]
 ---
-> **Why it matters.** [[Gradient Descent]] needs the derivative of the loss with respect to *every* weight, and a modern network has millions to billions of them. Backpropagation computes all of these derivatives in one backward sweep that costs only about twice a forward pass. It is nothing more than the [[Chain Rule]] applied in a clever order, and it is what every deep learning framework does when you call `loss.backward()`.
+> **Why it matters.** [[Gradient Descent]] needs the derivative of the loss with respect to *every* weight, and a modern network has millions to billions of them. Backpropagation computes all of these derivatives in one backward sweep that costs only about twice a forward pass. It applies the [[Chain Rule]] from the loss back to the input, and every deep learning framework runs it when you call `loss.backward()`.
 
 **Builds on:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]] · [[PyTorch Essentials]]
 {: .nb-path}
@@ -79,9 +79,9 @@ $$
 
 and backprop evaluates this product from the right. Every step is then a matrix times a *vector*; going from the left would multiply Jacobian *matrices* together, which is far more expensive.
 
-The key practical point: **the Jacobian is never built.** Each operation only needs a function that maps the upstream gradient to the VJP. For a ReLU on a 4,096-dimensional vector, $$J$$ would be a 4,096 × 4,096 diagonal matrix (16.8 million entries, at most 4,096 of them nonzero); its VJP is just "multiply elementwise by $$\mathbb{1}[z > 0]$$". For a linear map $$y = W x$$, $$J = W$$ and the VJP is $$W^\top \delta$$. Every framework operation ships exactly such a backward function; the local rules in the [first section](#gradients-flow-backwards-through-a-graph) (add, multiply, ReLU) are VJPs of tiny nodes.
+In practice, **the Jacobian is never built.** Each operation only needs a function that maps the upstream gradient to the VJP. For a ReLU on a 4,096-dimensional vector, $$J$$ would be a 4,096 × 4,096 diagonal matrix (16.8 million entries, at most 4,096 of them nonzero); its VJP is just "multiply elementwise by $$\mathbb{1}[z > 0]$$". For a linear map $$y = W x$$, $$J = W$$ and the VJP is $$W^\top \delta$$. Every framework operation ships exactly such a backward function; the local rules in the [first section](#gradients-flow-backwards-through-a-graph) (add, multiply, ReLU) are VJPs of tiny nodes.
 
-## A dense layer: shape bookkeeping
+## Shapes in a dense layer
 For $$z = W h + b$$ with $$W \in \mathbb{R}^{m \times n}$$ and upstream gradient $$\delta = \partial L / \partial z \in \mathbb{R}^{m}$$, write one coordinate: $$z_i = \sum_j W_{ij} h_j + b_i$$. The weight $$W_{ij}$$ appears only in $$z_i$$, with slope $$h_j$$; the input $$h_j$$ appears in every $$z_i$$, with slope $$W_{ij}$$. Hence
 
 $$

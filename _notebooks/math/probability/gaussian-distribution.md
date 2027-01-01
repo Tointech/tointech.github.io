@@ -1,12 +1,12 @@
 ---
 title: Gaussian Distribution
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
 ---
 
-> **Why it matters.** The bell curve is the default model of noise: measurement error, the spread of features, the initial weights of a network, the noise added in diffusion models. Assuming Gaussian noise is also the hidden reason the squared-error loss is everywhere.
+> **Why it matters.** The bell curve is the default model of noise: measurement error, the spread of features, the initial weights of a network, the noise added in diffusion models. Assuming Gaussian noise is also what leads to the squared-error loss.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]] · [[Gaussian Processes]]
 {: .nb-path}
@@ -64,12 +64,12 @@ Adult heights in some population: $$\mu = 170$$ cm, $$\sigma = 10$$ cm.
 
 1. $$P(160 \le X \le 180)$$: that is $$\mu \pm 1\sigma$$, so about **68.3%**.
 2. Someone 190 cm tall has z-score $$(190 - 170)/10 = 2$$. $$P(X > 190) = (1 - 0.954)/2 \approx$$ **2.3%** (exactly 2.28%).
-3. Peak density: $$p(170) = 1/(10\sqrt{2\pi}) \approx 0.0399$$ per cm — about 4% of people are within ±0.5 cm of 170.
+3. Peak density: $$p(170) = 1/(10\sqrt{2\pi}) \approx 0.0399$$ per cm, so about 4% of people are within ±0.5 cm of 170.
 4. The average height of 25 random people is $$\mathcal{N}(170, 10^2/25)$$, i.e. $$\sigma = 2$$ cm: a 25-person average is almost always (95%) between 166 and 174 cm.
 
 ## What the normalizing constant does
 
-The shape is all in the exponential. The factor in front has one job: make the total area exactly 1. The area under the basic bell happens to be $$\sqrt{2\pi}$$, so we divide by it.
+The shape is all in the exponential. The factor in front makes the total area exactly 1. The area under the basic bell happens to be $$\sqrt{2\pi}$$, so we divide by it.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Where √(2π) comes from</summary>
@@ -182,7 +182,7 @@ In ML, this is why a mini-batch gradient (an average of many per-example gradien
 
 Not everything is Gaussian, though. Heavy-tailed data (incomes, gradient norms, activation outliers in LLMs) produce far more extreme values than the 99.7% rule suggests, and a squared loss is then very sensitive to those outliers.
 
-## Maximum entropy: the least committal choice
+## The Gaussian has maximum entropy
 
 The second reason is about assumptions. Suppose you know only the centre and the spread of a quantity. Which distribution adds the least that you do not know? The most uncertain one with that centre and spread, and that is the Gaussian.
 

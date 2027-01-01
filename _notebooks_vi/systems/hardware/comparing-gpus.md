@@ -1,12 +1,12 @@
 ---
 title: Comparing GPUs
 subtitle: "So sánh các GPU"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [hardware, gpu]
 aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory]
 ---
-> **Vì sao quan trọng?** Cùng một script huấn luyện có thể chạy nhanh gấp năm lần trên GPU này so với GPU khác, hoặc không chạy nổi vì mô hình không vừa bộ nhớ. Gần như mọi thứ được quyết định bởi ba con số trên bảng thông số: card có bao nhiêu bộ nhớ (VRAM), bộ nhớ đó nhanh tới đâu (băng thông), và card làm được bao nhiêu FLOP nhân ma trận ở độ chính xác (precision) bạn dùng. Biết đọc ba con số đó, bạn có thể đoán trước, trước khi thuê bất cứ thứ gì, xem một job có vừa không, chạy mất bao lâu, và card nào đáng đồng tiền. Tên sản phẩm thay đổi hằng năm; những nguyên tắc này thì không.
+> **Vì sao quan trọng?** Cùng một script huấn luyện có thể chạy nhanh gấp năm lần trên GPU này so với GPU khác, hoặc không chạy nổi vì mô hình không vừa bộ nhớ. Gần như mọi thứ được quyết định bởi ba con số trên bảng thông số: card có bao nhiêu bộ nhớ (VRAM), bộ nhớ đó nhanh tới đâu (băng thông), và card làm được bao nhiêu FLOP nhân ma trận ở độ chính xác (precision) bạn dùng. Biết đọc ba con số đó, bạn có thể đoán trước, trước khi thuê bất cứ thứ gì, xem một job có vừa không, chạy mất bao lâu, và card nào đáng đồng tiền. Năm nào cũng có sản phẩm mới, nhưng bạn vẫn so sánh chúng theo cùng một cách.
 
 **Cần biết trước:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[Floating-Point Numbers]] · [[Mixed-Precision Training]]<br>**Đọc tiếp:** [[NVLink, PCIe and Interconnects]] · [[FLOPs and Memory of a Transformer]] · [[Fine-Tuning and LoRA]] · [[Inference Serving]] · [[Monitoring GPUs]]
 {: .nb-path}
@@ -14,7 +14,7 @@ aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory
 ## Cùng một script, tốc độ khác nhau {#same-script-different-speeds}
 Giả sử bạn fine-tune một mô hình trên một chiếc RTX A5000 ở lab, rồi trên một chiếc A100 trong cluster, rồi trên một chiếc H100 thuê trên cloud. Mỗi lần đổi card, thời gian một epoch lại giảm, và giảm rất nhiều. Vì sao?
 
-Một GPU không chỉ có một tốc độ. Một bước huấn luyện trộn lẫn các phép nhân ma trận lớn, vốn bị giới hạn bởi khả năng tính toán, với các phép toán theo từng phần tử (elementwise) và các việc có batch nhỏ, vốn bị giới hạn bởi tốc độ lấy byte ra khỏi bộ nhớ ([[Arithmetic Intensity and the Roofline Model|mô hình roofline]]). Thêm vào đó, job hoặc là vừa với bộ nhớ của card, hoặc là không. Vì vậy, so sánh nào rốt cuộc cũng quy về vài câu hỏi:
+Một GPU không chỉ có một tốc độ. Một bước huấn luyện trộn lẫn các phép nhân ma trận lớn, vốn bị giới hạn bởi khả năng tính toán, với các phép toán theo từng phần tử (elementwise) và các việc có batch nhỏ, vốn bị giới hạn bởi tốc độ lấy byte ra khỏi bộ nhớ ([[Arithmetic Intensity and the Roofline Model|mô hình roofline]]). Thêm vào đó, job hoặc là vừa với bộ nhớ của card, hoặc là không. Vì vậy, để so sánh các card, hãy hỏi vài câu:
 
 1. **Có vừa không?** Dung lượng bộ nhớ, tức VRAM.
 2. **Phép nhân ma trận (matmul) nhanh tới đâu?** Thông lượng của Tensor Core ở độ chính xác bạn dùng (bf16, fp8, ...).
@@ -75,7 +75,7 @@ Lỗi này nghĩa là có một lần cấp phát bộ nhớ không đáp ứng 
 
 Cũng hãy kiểm tra xem có tiến trình nào khác đang giữ card không (`nvidia-smi` liệt kê chúng), và bạn có lỡ giữ tham chiếu tới tensor qua các bước không, ví dụ cộng dồn `loss` thay vì `loss.item()` để ghi log, khiến đồ thị tính toán của mọi bước đều bị giữ lại trong bộ nhớ.
 
-## Tính toán: Tensor Core và độ chính xác {#compute-tensor-cores-and-precision}
+## Tensor Core và độ chính xác {#tensor-cores-and-precision}
 Gần như toàn bộ FLOP trên một GPU hiện đại đến từ [[How a GPU Works#Tensor Cores|Tensor Core]], đơn vị nhân các khối ma trận nhỏ chỉ trong một lệnh. Tốc độ của chúng phụ thuộc vào độ chính xác của đầu vào, và mỗi thế hệ lại bổ sung một định dạng hẹp hơn, nhanh hơn:
 
 - **fp32 không dùng Tensor Core** là mức nền chậm: một A100 đạt khoảng 19.5 TFLOP/s trên các core thông thường, so với 312 khi dùng bf16.
@@ -112,7 +112,7 @@ Ba điều cần lưu ý khi đọc bất kỳ bảng thông số nào:
 
 Các con số fp32 không dùng Tensor Core lại không theo cùng quy luật: ở đó một RTX A6000 đạt khoảng 38.7 TFLOP/s fp32, gấp đôi con số 19.5 của A100. Code không dùng được Tensor Core có thể chạy nhanh hơn trên card máy trạm.
 
-## Băng thông: vì sao decode chỉ quan tâm tới tốc độ bộ nhớ {#bandwidth-why-decoding-cares-only-about-memory-speed}
+## Vì sao decode phụ thuộc vào băng thông bộ nhớ {#why-decoding-depends-on-memory-bandwidth}
 Băng thông là số byte mỗi giây di chuyển giữa VRAM và con chip. Nó quan trọng mỗi khi một kernel chỉ làm ít phép tính trên mỗi byte: các phép elementwise, chuẩn hóa, các phép nhân ma trận với vector cỡ nhỏ. Trường hợp rõ nhất là decode của LLM với batch size 1, khi mỗi trọng số được đọc một lần cho mỗi token sinh ra và chỉ dùng cho khoảng một phép nhân-cộng ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|Một mô hình 7B "nói" nhanh tới đâu?]]). Khi đó
 
 $$
@@ -137,7 +137,7 @@ NVIDIA bán mỗi thế hệ ở ba phân khúc.
 
 Card datacenter có hai dạng. Module **SXM** gắn trên một bo mạch nền (bo HGX của NVIDIA chứa 8 module) nối mọi GPU vào một mạng chuyển mạch NVLink, và được cấp công suất cao hơn: khoảng 400 W với A100 SXM và tới 700 W với H100 SXM. Card **PCIe** cắm vào khe server thông thường, chạy ở công suất và xung nhịp thấp hơn, và chủ yếu trao đổi dữ liệu qua PCIe; H100 PCIe có khoảng 2 TB/s thay vì 3.35 TB/s. Chỉ nói "A100" hay "H100" thì chưa biết bạn đang có loại nào; `nvidia-smi` in ra tên đầy đủ, ví dụ "NVIDIA H100 80GB HBM3" cho bản SXM.
 
-## Các thế hệ: Ampere, Hopper, Blackwell, Rubin {#generations-ampere-hopper-blackwell-rubin}
+## Các thế hệ GPU {#gpu-generations}
 Mỗi thế hệ datacenter của NVIDIA, khoảng hai năm một lần, lại mang tới một hai tính năng mới làm thay đổi cách huấn luyện mô hình.
 
 - **Ampere (2020)**: A100 cùng dòng RTX 30 / RTX A. bf16 và TF32 trên Tensor Core (nhờ đó mixed precision không còn cần loss scaling), độ thưa có cấu trúc 2:4, MIG, NVLink 3 (tổng 600 GB/s mỗi A100).
@@ -251,7 +251,7 @@ Trọng số nặng $$13 \times 10^9 \times 2 = 26$$ GB và được đọc mộ
 <details class="nb-check" markdown="1">
 <summary markdown="span">RTX A6000 có khả năng tính toán bf16 cao hơn RTX A5000 40%. Vậy tại sao khi decode một mô hình 7B với batch size 1, nó lại không nhanh hơn?</summary>
 
-Với batch size 1, mỗi trọng số được đọc một lần cho mỗi token và chỉ dùng cho khoảng một phép nhân-cộng, nên decode bị giới hạn bởi bộ nhớ: tốc độ bằng băng thông chia cho số byte trọng số. Hai card có cùng bộ nhớ GDDR6 0.77 TB/s, nên cả hai đều dừng ở khoảng 55 token/s; số Tensor Core dư ra chỉ ngồi chờ (xem [Băng thông](#bandwidth-why-decoding-cares-only-about-memory-speed)).
+Với batch size 1, mỗi trọng số được đọc một lần cho mỗi token và chỉ dùng cho khoảng một phép nhân-cộng, nên decode bị giới hạn bởi bộ nhớ: tốc độ bằng băng thông chia cho số byte trọng số. Hai card có cùng bộ nhớ GDDR6 0.77 TB/s, nên cả hai đều dừng ở khoảng 55 token/s; số Tensor Core dư ra chỉ ngồi chờ (xem [Băng thông](#why-decoding-depends-on-memory-bandwidth)).
 
 </details>
 

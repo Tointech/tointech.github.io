@@ -1,6 +1,6 @@
 ---
 title: Gaussian Processes
-updated: 2026-12-28
+updated: 2027-01-01
 order: 7
 tags: [supervised, regression, bayesian]
 aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
@@ -38,7 +38,7 @@ with two hyperparameters.
 
 This is the same Gaussian kernel used by [[Support Vector Machines]], with $$\gamma = 1/(2\ell^2)$$, and the same rule decides which functions are valid kernels: every matrix $$[k(x_i, x_j)]_{ij}$$ must be symmetric positive semidefinite, since it is a covariance matrix. Other kernels encode other beliefs: the Matérn family gives rougher functions, a periodic kernel gives repeating ones, the linear kernel $$k(x, x') = x^\top x'$$ gives straight lines (and turns GP regression into Bayesian linear regression). Sums and products of kernels are kernels, so beliefs combine: "a smooth trend plus a yearly cycle" is an RBF kernel plus a periodic kernel.
 
-## The prior: functions before seeing data
+## The prior over functions
 
 To see what a GP believes before any data, draw from it. Choose a grid of inputs $$x_1, \dots, x_m$$, build the $$m \times m$$ matrix $$K$$, factor $$K = L L^\top$$ with a Cholesky decomposition, draw $$z \sim \mathcal{N}(0, I)$$ and set $$f = L z$$ (adding a tiny "jitter" such as $$10^{-8} I$$ to $$K$$ first, for numerical stability). Joined up, the $$m$$ values look like a curve. Figure 1a shows five such draws with $$\ell = 1$$ and $$\sigma_f = 1$$: smooth curves that change direction roughly every couple of units and mostly stay within $$\pm 2$$. Every one of them is a function the model considers plausible before seeing data.
 
@@ -48,7 +48,7 @@ To see what a GP believes before any data, draw from it. Choose a grid of inputs
 <span class="nb-credit">Data: seeded simulation. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-## Conditioning on data: the posterior
+## The posterior after seeing data
 
 Now observe the function at training inputs $$X = (x_1, \dots, x_n)$$, first without noise, $$y_i = f(x_i)$$. To predict at test inputs $$X_*$$, write down the joint distribution of the training values and the test values. By the definition of a GP it is Gaussian:
 

@@ -1,6 +1,6 @@
 ---
 title: Object Detection
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [vision, detection]
 aliases: [Detection, Faster R-CNN, YOLO, DETR, Non-Maximum Suppression, NMS, mAP, Intersection over Union, IoU]
@@ -75,7 +75,7 @@ The obvious detector is a classifier run on many windows: move a box of several 
 
 Both start from a CNN (or [[Vision Transformer]]) **backbone** pre-trained on image classification, or more recently without labels ([[Self-Supervised Learning]]), and fine-tuned for detection; detection datasets are small compared to classification ones, so [[Transfer Learning]] is the default.
 
-## Two-stage detectors: the R-CNN family
+## Two-stage detectors
 The R-CNN line shows the design converging in three steps.
 
 1. **R-CNN** (2014) took about 2,000 region proposals from a classical algorithm (selective search), warped each crop to a fixed size, ran a CNN on every crop separately, and classified the features. Accurate for its time, but with one CNN pass per proposal it took tens of seconds per image.
@@ -111,7 +111,7 @@ with [[Cross-Entropy and KL Divergence|cross-entropy]] for $$\mathcal{L}_{\text{
 
 Objects of very different sizes are handled by a **feature pyramid network** (FPN): the backbone's coarse, semantic deep maps are upsampled and added to finer, earlier maps, and each object is detected at the level whose resolution suits it.
 
-## One-stage detectors: YOLO, SSD and RetinaNet
+## One-stage detectors
 A one-stage detector drops the proposal step and makes the RPN's dense prediction the final answer: at every feature-map position and anchor, predict $$K$$ class scores and four offsets.
 
 - **YOLO** (2016, "You Only Look Once") divided the image into a 7×7 grid; each cell predicted 2 boxes with confidences and one distribution over the 20 PASCAL classes, a $$7 \times 7 \times 30$$ output tensor. It ran at 45 frames per second, far faster than Faster R-CNN, but localized less precisely and missed small objects in groups, since each cell held only a couple of boxes. Later versions added anchors, multi-scale features and many training tricks.
@@ -146,7 +146,7 @@ Dense detectors fire many times on the same object: neighbouring anchors all ove
 
 NMS is a hand-written rule, not learned, and its threshold is a trade-off. In a crowd, two real people who overlap with IoU 0.6 are merged into one detection at threshold 0.5; raise the threshold and duplicates survive on isolated objects. **Soft-NMS** lowers the scores of overlapping boxes instead of deleting them, which helps in crowded scenes.
 
-## DETR: detection as set prediction
+## DETR
 **DETR** (DEtection TRansformer, 2020) removes both anchors and NMS by treating detection as predicting a *set*. A CNN backbone produces a feature map; it is flattened into a sequence, given positional encodings, and passed through a [[Transformer]] encoder. A decoder then takes $$N = 100$$ learned vectors called **object queries**; through [[Attention]] to the image features and to each other, each query turns into one prediction: a class (including a special "no object" class $$\varnothing$$) and a box. Because the queries attend to each other, they learn to divide the objects among themselves, so two queries rarely predict the same object and no NMS is needed.
 
 <figure class="nb-fig">
@@ -167,7 +167,7 @@ A greedy match takes the cheapest cell first, prediction 1 → object 1 (0.1), t
 
 With a ResNet-50 backbone DETR matched a well-tuned Faster R-CNN on COCO (about 42 AP), with a much simpler pipeline, but it needed around 500 training epochs and was weaker on small objects. Successors such as Deformable DETR, which attends only to a few sampled points around each query, converge much faster, and DETR-style detectors are now among the most accurate. One-to-one matching has also moved into dense detectors: YOLOv10 (2024) and YOLO26 (2026) train a head that matches each object to a single prediction next to the usual head that matches it to many, so they can run without NMS, for slightly lower accuracy.
 
-## Evaluation: mean average precision
+## Mean average precision
 A detection counts as a **true positive** if its IoU with a ground-truth box of the same class reaches a threshold and that box has not already been claimed by a higher-scoring detection; otherwise it is a **false positive** (a duplicate of an already-found object is a false positive). Ground-truth boxes never matched are **false negatives**. There are no true negatives to count, so accuracy and ROC curves make no sense here; detection uses precision and recall ([[Evaluation Metrics]]).
 
 For one class, sort all detections over the test set by score and walk down the list. After each detection compute precision (the fraction of detections so far that are correct) and recall (the fraction of ground-truth objects found so far). Plotting precision against recall gives the precision–recall curve. Before taking its area, each precision is replaced by the highest precision at any equal or higher recall, which makes the curve non-increasing. The area under this interpolated curve is the class's **average precision** (AP); averaging over classes gives **mAP**.

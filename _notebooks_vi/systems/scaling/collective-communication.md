@@ -1,7 +1,7 @@
 ---
 title: Collective Communication
 subtitle: "Giao tiếp tập thể giữa các GPU"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 4
 tags: [scaling, distributed]
 aliases: [All-Reduce, NCCL]
@@ -44,7 +44,7 @@ $$
 \text{all-reduce} = \text{reduce-scatter} + \text{all-gather} .
 $$
 
-Sau reduce-scatter, rank $$k$$ sở hữu tổng hoàn chỉnh của mảnh $$k$$; all-gather trao mọi mảnh đã hoàn chỉnh cho tất cả. Cách phân rã này chính là cách all-reduce nhanh hoạt động, và cũng là lý do ZeRO có thể thay all-reduce của DDP bằng một reduce-scatter và một all-gather mà không tốn thêm gì ([[Data Parallelism#ZeRO: shard what is redundant|ZeRO]]).
+Sau reduce-scatter, rank $$k$$ sở hữu tổng hoàn chỉnh của mảnh $$k$$; all-gather trao mọi mảnh đã hoàn chỉnh cho tất cả. Cách phân rã này chính là cách all-reduce nhanh hoạt động, và cũng là lý do ZeRO có thể thay all-reduce của DDP bằng một reduce-scatter và một all-gather mà không tốn thêm gì ([[Data Parallelism#ZeRO|ZeRO]]).
 
 ## Ring all-reduce {#the-ring-all-reduce}
 Xếp $$p$$ GPU thành một vòng, $$0 \to 1 \to \dots \to p-1 \to 0$$, mỗi GPU chỉ gửi cho GPU kề bên phải.
@@ -184,7 +184,7 @@ $$2\frac{p-1}{p}N$$ chỉ là một thuật toán tốt, hay là tối ưu? Hãy
 
 Phép đếm này giả định rằng chỉ GPU mới cộng được. Từ thế hệ H100, NVSwitch cũng cộng được (NVIDIA gọi là SHARP): mỗi GPU gửi buffer của mình một lần, switch cộng lại, rồi mỗi GPU nhận kết quả một lần, khoảng $$N$$ byte thay vì $$2N$$. Trong thực tế mức lợi nhỏ hơn, băng thông chỉ tăng khoảng 30% trên một server 8×H100 (cùng nguồn với Hình 3).
 
-## Mô hình chi phí: độ trễ cộng băng thông {#a-cost-model-latency-plus-bandwidth}
+## Mô hình chi phí với độ trễ và băng thông {#a-cost-model-with-latency-and-bandwidth}
 Thời gian của một thông điệp thật không chỉ là số byte chia băng thông. Mỗi lần gửi còn phải trả một chi phí khởi động cố định: chi phí phần mềm, đồng bộ hóa, thời gian để byte đầu tiên đi qua đường truyền. **Mô hình alpha-beta** tiêu chuẩn tính chi phí cho một thông điệp $$n$$ byte là
 
 $$
@@ -266,7 +266,7 @@ Mỗi GPU gửi $$2\tfrac{p-1}{p}N$$ byte, con số này luôn ở ngay dưới 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Phần băng thông của ring không phụ thuộc vào $$p$$, vậy mở rộng một job DDP từ 8 lên 512 GPU có miễn phí về mặt truyền thông không?</summary>
 
-Không. Số hạng độ trễ $$2(p-1)\alpha$$ tăng tuyến tính: với giả định $$\alpha = 5\ \mu\text{s}$$, một vòng phẳng qua 512 GPU tốn khoảng 5 ms cho mỗi lần all-reduce, nên khoảng 230 bucket của một mô hình 7B sẽ mất hơn một giây mỗi bước chỉ riêng cho độ trễ. Vòng ring còn phải đi qua các đường mạng chậm. Vì thế các thư viện chuyển sang thuật toán dạng cây và phân cấp khi quy mô lớn ([Mô hình chi phí](#a-cost-model-latency-plus-bandwidth)).
+Không. Số hạng độ trễ $$2(p-1)\alpha$$ tăng tuyến tính: với giả định $$\alpha = 5\ \mu\text{s}$$, một vòng phẳng qua 512 GPU tốn khoảng 5 ms cho mỗi lần all-reduce, nên khoảng 230 bucket của một mô hình 7B sẽ mất hơn một giây mỗi bước chỉ riêng cho độ trễ. Vòng ring còn phải đi qua các đường mạng chậm. Vì thế các thư viện chuyển sang thuật toán dạng cây và phân cấp khi quy mô lớn ([Mô hình chi phí](#a-cost-model-with-latency-and-bandwidth)).
 
 </details>
 

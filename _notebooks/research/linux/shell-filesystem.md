@@ -1,12 +1,12 @@
 ---
 title: The Shell and the Filesystem
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [linux, shell]
 aliases: [Shell, Bash, Terminal, Filesystem]
 ---
 
-> **Why it matters.** Every GPU server you will train on is reached through a text prompt. If you learned the commands one Stack Overflow answer at a time, the shell feels like a list of spells: some work, some fail for reasons you cannot see. It is not. A small number of ideas (a shell is a program that starts other programs, a path is an address in one big tree, the shell rewrites your line before running it, PATH decides which program runs) explain almost every surprise, from "command not found" to a file you cannot delete because its name has a space.
+> **Why it matters.** Every GPU server you will train on is reached through a text prompt. If you learned the commands one Stack Overflow answer at a time, the shell can feel random: some commands work and some fail for reasons you cannot see. A small number of ideas (a shell is a program that starts other programs, a path is an address in one big tree, the shell rewrites your line before running it, PATH decides which program runs) explain almost every surprise, from "command not found" to a file you cannot delete because its name has a space.
 
 **Builds on:** nothing, this is the start of [[Practice]]<br>**Leads to:** [[Pipes and Text Processing]] · [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[SSH and Remote Servers]] · [[Vim]]
 {: .nb-path}
@@ -113,7 +113,7 @@ tldr tar          # optional extra: community examples for common tasks
 
 `type` matters more than it looks. `cd` cannot be a separate program, because a child process cannot change the working directory of its parent, so it is built into the shell, and `man cd` finds nothing useful on many systems; `help cd` does. Manual pages have numbered sections: section 1 is commands, 5 is file formats, and `man 5 crontab` gives the file format rather than the command. `tldr` is not installed by default; it is a quick way to get the three examples you actually need.
 
-## One tree: the Linux directory layout
+## The Linux directory layout
 
 Linux has no drive letters. Every file on every disk, and many things that are not files on disk at all, live in one tree that starts at `/` (the *root* directory). The top level has a standard layout, worth knowing because error messages and install instructions assume you do. The most useful directories are listed here.
 
@@ -138,7 +138,7 @@ grep -c processor /proc/cpuinfo   # number of logical CPU cores
 ls /proc/self/            # information about the process reading it (here: ls itself)
 ```
 
-### Mounts: one tree, many disks
+### Mounts
 
 A disk joins the tree by being *mounted* on a directory. On a GPU server the tree usually combines a small system disk, a fast local NVMe drive for scratch data, and a network file system (NFS or similar) for home directories that every server in the lab shares.
 
@@ -159,7 +159,7 @@ Even on a local disk, the cost of a file is paid per file, not per byte. Figure 
 <span class="nb-credit">Data: the CPython source tree (github.com/python/cpython, PSF licence), commit c76d734c1d of 5 December 2026. Figure drawn for this notebook (file sizes computed; panel c measured on a server CPU).</span></figcaption>
 </figure>
 
-## Paths: where you are and how to name a file
+## Paths
 
 Every process has a *current working directory*. A path that starts with `/` is **absolute** and means the same file wherever you are. Any other path is **relative** to the current directory.
 
@@ -174,7 +174,7 @@ ls ~/projects/mil/configs   # ~ expands to /home/alice before ls runs
 
 Scripts that use relative paths depend on where they are started from. `python train.py --data data/train` works in the project root and fails from anywhere else; use absolute paths in configs and job scripts, or build paths from the script's own location.
 
-## Looking around: ls and what it prints
+## Listing files with ls
 
 ```bash
 ls -la ~/projects/mil
@@ -287,7 +287,7 @@ echo "it\"s"   # backslash escapes one character
 
 The rule of thumb: **put double quotes around every variable** (`"$f"`, `"$@"`), and use single quotes for patterns and programs that contain `$` or `*` meant for another tool (`awk '{print $3}'`, `find -name '*.py'`). The best fix is upstream: never create names with spaces, parentheses or other shell characters. Use `seed0_lr3e-4.log`, not `seed 0 (lr=3e-4).log`.
 
-## PATH: how the shell finds a program
+## How the shell finds a program
 
 When you type `python`, the shell looks for a builtin, an alias or a function with that name, and if there is none, searches the directories listed in the environment variable `PATH`, in order, and runs the first executable file called `python` it finds.
 
@@ -298,7 +298,7 @@ type -a python      # every python on PATH, in search order, plus aliases
 command -v nvcc     # prints the path if nvcc exists, nothing if not (good in scripts)
 ```
 
-Order is the whole story. Activating a conda environment or a virtual environment works by putting that environment's `bin` directory at the *front* of `PATH`, so its `python` and `pip` win ([[CUDA, Drivers and Python Environments]]). When `pip install` puts a package somewhere and `python` cannot import it, `which python` and `which pip` usually point to two different places. To add your own tools:
+The order matters. Activating a conda environment or a virtual environment works by putting that environment's `bin` directory at the *front* of `PATH`, so its `python` and `pip` win ([[CUDA, Drivers and Python Environments]]). When `pip install` puts a package somewhere and `python` cannot import it, `which python` and `which pip` usually point to two different places. To add your own tools:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -307,7 +307,7 @@ export PATH="$HOME/.local/bin:$PATH"   # prepend; put this line in ~/.bashrc to 
 
 The current directory is not on `PATH` (on purpose: a malicious file named `ls` in a shared directory would otherwise run as you). That is why you start a script in the current directory with `./run.sh`. After installing a new program into a directory already searched, bash may still remember the old location; `hash -r` clears that memory.
 
-## Startup files: .bashrc and .bash_profile
+## Startup files
 
 Files whose names start with a dot (dotfiles) in your home directory configure your tools. Bash reads two kinds of startup files, and which one runs depends on the kind of shell:
 
@@ -411,7 +411,7 @@ Two files, `my` and `run.log`: after expanding `$f`, bash splits the result into
 <details class="nb-check" markdown="1">
 <summary markdown="span">`pip install` reports success, but `python -c 'import foo'` then fails with "No module named foo". What do you check first?</summary>
 
-Whether `pip` and `python` are from the same place: `which python` and `which pip` (or `type -a python`). They usually point to two different environments, because a different `bin` directory comes first on `PATH` for each (see [PATH](#path-how-the-shell-finds-a-program)). `python -m pip install foo` installs for exactly the `python` you run.
+Whether `pip` and `python` are from the same place: `which python` and `which pip` (or `type -a python`). They usually point to two different environments, because a different `bin` directory comes first on `PATH` for each (see [PATH](#how-the-shell-finds-a-program)). `python -m pip install foo` installs for exactly the `python` you run.
 
 </details>
 

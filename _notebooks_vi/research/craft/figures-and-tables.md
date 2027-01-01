@@ -1,7 +1,7 @@
 ---
 title: Figures and Tables
 subtitle: "Vẽ hình và lập bảng cho bài báo khoa học"
-updated: 2026-12-26
+updated: 2027-01-01
 order: 5
 tags: [research-craft, visualization, writing]
 aliases: [Scientific Figures, Data Visualization, Plotting Results]
@@ -213,7 +213,7 @@ Ta rất dễ nói "hai thanh chồng lên nhau, vậy là không khác gì". Đ
 
 Cách tốt hơn là vẽ thẳng hiệu số. Trong Hình 2, khoảng của A và của "ours" chồng lên nhau. Nhưng hai phương pháp dùng chung năm seed, và các hiệu là 0.9, 1.3, 0.4, 0.5 và 0.9, trung bình 0.8, khoảng tin cậy 95% từ 0.35 đến 1.25. Khoảng này không chứa số 0. [[Experiments and Statistics]] giải thích vì sao ghép cặp có ích, và nên làm gì khi có nhiều tác vụ hoặc ít lần chạy.
 
-## Đường cong huấn luyện: đừng làm mượt mất câu chuyện {#learning-curves-do-not-smooth-the-story-away}
+## Làm mượt đường cong huấn luyện {#smoothing-learning-curves}
 
 Đường cong huấn luyện thô rất nhiễu, nên các công cụ thường vẽ **trung bình trượt hàm mũ** (exponential moving average, EMA). Chẳng hạn, TensorBoard giữ một giá trị chạy
 
@@ -441,7 +441,7 @@ Không. Khi có nhiều lần chạy, hai khoảng vừa chạm nhau đã ứng 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn làm mượt một đường loss với $$\beta = 0.99$$. Nó chạy sau một xu hướng đều bao xa, và vì sao đường cong mượt không chứng minh phương pháp ổn định?</summary>
 
-$$0.99 / 0.01 = 99$$ bước. Làm mượt khử nhiễu bên trong một lần chạy, nên lần chạy nào trông cũng êm. Ổn định nghĩa là các seed khác nhau cho đường cong giống nhau, và chỉ chạy thêm mới cho thấy điều đó ([Đường cong huấn luyện](#learning-curves-do-not-smooth-the-story-away)).
+$$0.99 / 0.01 = 99$$ bước. Làm mượt khử nhiễu bên trong một lần chạy, nên lần chạy nào trông cũng êm. Ổn định nghĩa là các seed khác nhau cho đường cong giống nhau, và chỉ chạy thêm mới cho thấy điều đó ([Đường cong huấn luyện](#smoothing-learning-curves)).
 
 </details>
 

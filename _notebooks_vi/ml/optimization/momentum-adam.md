@@ -1,6 +1,6 @@
 ---
 title: Momentum and Adam
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
@@ -11,7 +11,7 @@ aliases: [Adam, Momentum]
 **Cần biết trước:** [[Gradient Descent]] · [[Stochastic Gradient Descent]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Neural Networks]] · [[Transformer]]
 {: .nb-path}
 
-## Vấn đề: một kích thước bước cho một thung lũng hẹp {#the-problem-one-step-size-for-a-narrow-valley}
+## Một kích thước bước trong thung lũng hẹp {#one-step-size-in-a-narrow-valley}
 
 Nhớ lại cái bát thuôn dài trong [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, có độ cong 1 theo $$x$$ và 10 theo $$y$$. Gradient descent nhân sai số theo mỗi hướng với $$1 - \eta\lambda$$ sau mỗi bước, trong đó $$\lambda$$ là độ cong theo hướng đó. Để ổn định theo hướng dốc, ta buộc phải có $$\eta < 2/10$$; với $$\eta$$ như vậy, sai số theo hướng thoải chỉ co lại nhiều nhất theo hệ số $$1 - 0.2 = 0.8$$ mỗi bước, và trong thực tế, để tránh zig-zag, còn chậm hơn nhiều. Khoảng chênh giữa các độ cong, tức số điều kiện $$\kappa = \lambda_{\max}/\lambda_{\min}$$, quyết định chi phí: cần khoảng $$\kappa$$ bước để sai số giảm đi $$e$$ lần ([[Convexity]]).
 
@@ -20,7 +20,7 @@ Hàm loss thực tế còn tệ hơn nhiều: $$\kappa$$ lên tới hàng nghìn
 - Dùng **lịch sử** của gradient: hướng nào mà gradient cứ chỉ về cùng một phía thì đáng được bước dài hơn, hướng nào mà gradient liên tục đổi dấu thì nên bước ngắn hơn. Đó là momentum.
 - Dùng **thang đo riêng cho từng tọa độ**: chia bước của mỗi tham số cho độ lớn điển hình của chính gradient của nó. Đó là RMSProp.
 
-## Momentum: một hòn bi nặng {#momentum-a-heavy-ball}
+## Momentum {#momentum}
 
 Giữ một vận tốc $$v$$, là tổng tích lũy của các gradient trong quá khứ, và bước theo nó:
 
@@ -50,7 +50,7 @@ Trong thung lũng hẹp, đây đúng là điều ta cần: hướng $$x$$ tho�
 <figcaption>Thử xem: cái bát thuôn dài L = ½(x² + 10y²) trong [[Gradient Descent]], với η = 0.03 và 40 bước. Với momentum β = 0.7, loss kết thúc ở gần 5·10⁻⁶; đặt β về 0 thì gradient descent thông thường vẫn còn ở 0.7, đang bò dọc hướng x thoải. Đẩy β lên 0.9 thì đường đi vọt quá và xoắn ốc, kết thúc ở 0.3: momentum quá nhiều. Momentum cũng chịu được bước lớn hơn: heavy-ball momentum ổn định tới η = 2(1 + β)/10, tức 0.34 với β = 0.7, so với 0.2 của gradient descent thông thường.</figcaption>
 </figure>
 
-### Momentum mang lại bao nhiêu: căn bậc hai của κ {#how-much-momentum-buys-the-square-root-of-κ}
+### Momentum giúp được bao nhiêu {#how-much-momentum-helps}
 
 Trên hàm bậc hai, ta có thể phân tích chính xác (heavy-ball method của Polyak, tức phương pháp "hòn bi nặng"). Dọc theo một hướng riêng có độ cong $$\lambda$$, cặp (sai số hiện tại, sai số bước trước) biến đổi theo một ma trận $$2 \times 2$$ cố định, và phương pháp hội tụ khi các trị riêng của ma trận này nằm trong đường tròn đơn vị. Từ đó ra được khoảng ổn định đã nêu trong chú thích widget, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum chịu được bước lớn hơn. Với lựa chọn tốt nhất,
 
@@ -72,7 +72,7 @@ Nếu momentum sắp đưa bước lặp vượt qua đáy thung lũng, gradient
 
 **Lưu ý về quy ước.** Nhiều bài báo viết momentum dưới dạng trung bình, $$m_t = \beta m_{t-1} + (1 - \beta) g_t$$. Đó vẫn là cùng một phương pháp, chỉ là vận tốc được nhân với $$1 - \beta$$, nên learning rate phải lớn hơn $$1/(1 - \beta)$$ lần (gấp 10 lần với $$\beta = 0.9$$) để cho kết quả như nhau. SGD của PyTorch dùng dạng tổng ở trên.
 
-## RMSProp: mỗi tọa độ một kích thước bước {#rmsprop-a-step-size-per-coordinate}
+## RMSProp {#rmsprop}
 
 Momentum vẫn dùng một learning rate cho mọi tham số. Nhưng trên cái bát, gradient theo $$y$$ là $$10y$$ còn theo $$x$$ là $$x$$: gradient của mỗi tọa độ mang theo độ cong của chính nó như một hệ số tỷ lệ. Hãy chia bớt hệ số đó đi. Giữ một trung bình trượt của **bình phương** gradient cho từng tọa độ, và chia cho căn bậc hai của nó:
 
@@ -86,7 +86,7 @@ Tác dụng của nó: tọa độ nào có gradient luôn lớn sẽ bị thu n
 
 Hạn chế của cách co giãn này: chia cho một độ lớn riêng theo từng tọa độ chỉ là xấp xỉ đường chéo thô của việc chia cho độ cong ([[Taylor Series]]). Nó xử lý được các tọa độ có thang đo khác nhau, nhưng không xử lý được một thung lũng hẹp theo hướng chéo, tức hướng trộn lẫn các tọa độ.
 
-## Adam: momentum cộng RMSProp {#adam-momentum-plus-rmsprop}
+## Adam {#adam}
 
 Adam giữ cả hai trung bình trượt, của gradient (moment bậc một) và của bình phương gradient (moment bậc hai), cho mọi tham số:
 
@@ -183,7 +183,7 @@ Bước đầu tiên đúng bằng $$\eta$$ nhân với dấu của gradient: $$
 
 Giờ làm lại với $$L(w) = 100(w - 3)^2$$: mọi gradient lớn hơn 100 lần ($$g_1 = -600$$), $$m$$ tăng 100 lần và $$\sqrt{v}$$ cũng vậy, và các bước lặp giống hệt trước, $$0.1$$ rồi $$0.1999$$. Ngược lại, gradient descent với $$\eta = 0.1$$ sẽ nhảy tới $$w_1 = 0.6$$ với loss thứ nhất và tới $$w_1 = 60$$ với loss thứ hai. Adam không nhạy với thang đo của gradient; cái giá là nó chỉ dịch chuyển khoảng $$\eta$$ mỗi bước kể cả khi còn ở xa điểm cực tiểu (ở đây nó cần khoảng 40 bước để lần đầu chạm tới $$w = 3$$, rồi vọt quá).
 
-## AdamW: weight decay đúng cách {#adamw-weight-decay-done-right}
+## AdamW {#adamw}
 
 [[Regularization|Chính quy hóa L2]] cộng $$\tfrac{\lambda}{2}\lVert\theta\rVert^2$$ vào loss, tức là cộng $$\lambda\theta$$ vào gradient. Với SGD thông thường, điều này giống hệt **weight decay** (suy giảm trọng số), tức là thu nhỏ trọng số theo một hệ số cố định sau mỗi bước:
 
@@ -199,11 +199,11 @@ $$
 \theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) ,
 $$
 
-với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây mọi trọng số đều co lại theo cùng một hệ số $$1 - \eta\lambda$$ mỗi bước. Trên thực nghiệm, cách này tổng quát hóa tốt hơn và giúp tinh chỉnh learning rate và weight decay riêng rẽ dễ hơn; nó là optimizer tiêu chuẩn cho Transformer và cho phần lớn các lần huấn luyện quy mô lớn, dù một số mô hình ngôn ngữ lớn nhất gần đây dùng [Muon](#muon-rescaling-a-whole-matrix) cho các ma trận trọng số.
+với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây mọi trọng số đều co lại theo cùng một hệ số $$1 - \eta\lambda$$ mỗi bước. Trên thực nghiệm, cách này tổng quát hóa tốt hơn và giúp tinh chỉnh learning rate và weight decay riêng rẽ dễ hơn; nó là optimizer tiêu chuẩn cho Transformer và cho phần lớn các lần huấn luyện quy mô lớn, dù một số mô hình ngôn ngữ lớn nhất gần đây dùng [Muon](#muon) cho các ma trận trọng số.
 
-## Muon: co giãn cả ma trận {#muon-rescaling-a-whole-matrix}
+## Muon {#muon}
 
-Adam coi một ma trận trọng số là một danh sách các số riêng rẽ, nên nó không xử lý được một thung lũng hẹp theo hướng chéo (xem [RMSProp](#rmsprop-a-step-size-per-coordinate)). Các optimizer tiền điều kiện bằng ma trận (matrix-preconditioned optimizer) co giãn cả ma trận cùng một lúc. Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)) và SOAP ([Vyas và cộng sự, 2024](https://arxiv.org/abs/2409.11321)) tích lũy $$GG^\top$$ và $$G^\top G$$ qua các bước, với $$G$$ là ma trận gradient: một phiên bản ma trận của $$v$$ trong Adam. **Muon** ([Jordan và cộng sự, 2024](https://kellerjordan.github.io/posts/muon/)) chỉ giữ momentum, dưới dạng một ma trận $$M$$. Nó lấy SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, bỏ $$\Sigma$$ đi, rồi bước
+Adam coi một ma trận trọng số là một danh sách các số riêng rẽ, nên nó không xử lý được một thung lũng hẹp theo hướng chéo (xem [RMSProp](#rmsprop)). Các optimizer tiền điều kiện bằng ma trận (matrix-preconditioned optimizer) co giãn cả ma trận cùng một lúc. Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)) và SOAP ([Vyas và cộng sự, 2024](https://arxiv.org/abs/2409.11321)) tích lũy $$GG^\top$$ và $$G^\top G$$ qua các bước, với $$G$$ là ma trận gradient: một phiên bản ma trận của $$v$$ trong Adam. **Muon** ([Jordan và cộng sự, 2024](https://kellerjordan.github.io/posts/muon/)) chỉ giữ momentum, dưới dạng một ma trận $$M$$. Nó lấy SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, bỏ $$\Sigma$$ đi, rồi bước
 
 $$
 W_t = W_{t-1} - \eta\, U V^\top .

@@ -1,7 +1,7 @@
 ---
 title: Retrieval-Augmented Generation
 subtitle: "Sinh văn bản có truy xuất tài liệu"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 10
 tags: [llms, retrieval]
 aliases: [RAG]
@@ -109,7 +109,7 @@ Câu hỏi được embedding thành $$q = (0.8, 0.0, 0.6)$$, có chuẩn bằng
 
 Với $$k = 2$$, ta truy xuất được c₁ và c₃. Câu trả lời nằm trong c₁ (tháp hoàn thành năm 1889); c₃ là một kết quả "suýt trúng": cùng chủ đề về Eiffel nhưng vô dụng với câu hỏi "khi nào". Đây là chuyện thường gặp: dense retrieval tìm ra những đoạn văn *nói về cùng một chủ đề*, chứ không nhất thiết là những đoạn *chứa câu trả lời*. Vì thế $$k$$ thường lớn hơn 1, và việc xếp hạng lại có ích.
 
-## Retriever: sparse và dense {#retrievers-sparse-and-dense}
+## Retriever sparse và dense {#sparse-and-dense-retrievers}
 **Sparse retrieval** (truy xuất thưa) biểu diễn văn bản dưới dạng vector túi từ (bag-of-words) trên toàn bộ từ vựng, hầu hết các phần tử bằng 0. Hàm tính điểm tiêu chuẩn, **BM25**, lấy tổng trên các từ $$t$$ của truy vấn:
 
 $$
@@ -205,7 +205,7 @@ Nếu ba token của câu hỏi có điểm khớp tốt nhất là 0.9, 0.8 và
 <figcaption>Hình 2. Ba cách chấm điểm một đoạn văn so với câu hỏi (sơ đồ). Bi-encoder so sánh hai vector đơn. Late interaction giữ một vector cho mỗi token và ghép mỗi token của câu hỏi với token gần nhất trong đoạn văn. Cross-encoder đọc cả hai văn bản cùng lúc. Từ trái sang phải, điểm số chính xác hơn, nhưng phần việc làm trước được cũng ít đi.</figcaption>
 </figure>
 
-**Mỗi bước đem lại bao nhiêu.** Anthropic (2024) thêm từng bước một và đếm xem bao nhiêu phần chunk liên quan bị sót khỏi top 20, lấy trung bình trên nhiều loại tài liệu. Chỉ dùng embedding thì sót 5.7%. Thêm một câu ngữ cảnh vào mỗi chunk (xem [các "núm vặn" trong thực tế](#the-practical-knobs)) còn 3.7%, thêm BM25 còn 2.9%, và xếp hạng lại top 150 thì còn 1.9%. Lợi ích của các bước cộng dồn được vì mỗi bước sửa một loại lỗi khác nhau: mất ngữ cảnh, bỏ sót chuỗi cần khớp chính xác, và chấm điểm quá thô.
+**Mỗi bước giúp được bao nhiêu.** Anthropic (2024) thêm từng bước một và đếm xem bao nhiêu phần chunk liên quan bị sót khỏi top 20, lấy trung bình trên nhiều loại tài liệu. Chỉ dùng embedding thì sót 5.7%. Thêm một câu ngữ cảnh vào mỗi chunk (xem [các "núm vặn" trong thực tế](#the-practical-knobs)) còn 3.7%, thêm BM25 còn 2.9%, và xếp hạng lại top 150 thì còn 1.9%. Lợi ích của các bước cộng dồn được vì mỗi bước sửa một loại lỗi khác nhau: mất ngữ cảnh, bỏ sót chuỗi cần khớp chính xác, và chấm điểm quá thô.
 
 ## Mô hình RAG ban đầu {#the-original-rag-model}
 Lewis và cộng sự (2020) đặt tên cho RAG và cho nó một dạng xác suất. Hãy xem đoạn văn được truy xuất $$z$$ là một biến ẩn: có một retriever (bộ truy xuất) $$p_\eta(z \mid x)$$ (một bi-encoder dày đặc, với điểm số được biến thành xác suất bằng một [[Softmax]] trên top-$$k$$) và một generator (bộ sinh) $$p_\theta(y \mid x, z)$$ (một mô hình sequence-to-sequence). Xác suất của câu trả lời được lấy biên (marginalize) trên các đoạn văn, xấp xỉ bằng top $$k$$:
@@ -276,7 +276,7 @@ Xem đoạn văn chứa câu trả lời có được truy xuất hay không: đ
 <details class="nb-check" markdown="1">
 <summary markdown="span">Người dùng tìm trong kho tài liệu hỗ trợ theo đúng mã lỗi như "E-4012", nhưng retriever dense cứ trả về các đoạn nói về lỗi khác. Bạn sẽ thay đổi gì?</summary>
 
-Thêm truy xuất sparse bằng BM25 và trộn hai bảng xếp hạng (hybrid retrieval). Embedding dense nắm được đoạn văn nói về chủ đề gì nhưng có thể làm nhòe các chuỗi hiếm cần khớp chính xác, còn khớp từ khóa thì rất giỏi với tên riêng, mã lỗi và mã sản phẩm (xem [Retriever: sparse và dense](#retrievers-sparse-and-dense)).
+Thêm truy xuất sparse bằng BM25 và trộn hai bảng xếp hạng (hybrid retrieval). Embedding dense nắm được đoạn văn nói về chủ đề gì nhưng có thể làm nhòe các chuỗi hiếm cần khớp chính xác, còn khớp từ khóa thì rất giỏi với tên riêng, mã lỗi và mã sản phẩm (xem [Retriever sparse và dense](#sparse-and-dense-retrievers)).
 
 </details>
 

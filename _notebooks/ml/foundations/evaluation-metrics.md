@@ -1,6 +1,6 @@
 ---
 title: Evaluation Metrics
-updated: 2026-12-27
+updated: 2027-01-01
 order: 6
 tags: [foundations, evaluation]
 aliases: [Precision and Recall, ROC, AUC]
@@ -94,7 +94,7 @@ $$
 
 The accuracy is known to about one point, the recall only to within a factor of two. Testing 1,000 more negatives would not help the recall; only more positives narrow it. So plan a test set by counting positives: it takes about 100 of them to know a recall near 0.8 to within 8 points.
 
-These formulas hold for a fraction of independent cases. F1, AUC and AP are not of that form, so use the bootstrap for them ([[Experiments and Statistics#The bootstrap: error bars for any metric|Experiments and Statistics]]). And if the test set has several samples per source, such as many frames from one video, the cases are not independent and all of these intervals are too narrow: resample whole sources instead.
+These formulas hold for a fraction of independent cases. F1, AUC and AP are not of that form, so use the bootstrap for them ([[Experiments and Statistics#The bootstrap|Experiments and Statistics]]). And if the test set has several samples per source, such as many frames from one video, the cases are not independent and all of these intervals are too narrow: resample whole sources instead.
 
 ## F1 and the threshold
 
@@ -191,7 +191,7 @@ $$
 
 So AUC measures **ranking** quality only. Any strictly increasing transformation of the scores leaves it unchanged, so it says nothing about whether the probabilities are right, and nothing about which threshold to use. A random scorer gets 0.5; a perfect ranker gets 1; below 0.5 means the scores are upside down.
 
-### When positives are rare: the precision-recall curve
+### The precision-recall curve for rare positives
 
 ROC curves are insensitive to class balance, because TPR and FPR are each computed within one class. That is a strength for comparing models across datasets, but the plot can hide how many alarms are false when positives are rare. With 990 negatives, an FPR of 0.022 looks small on the ROC plot, yet those 22 false alarms outnumber the 8 true hits almost three to one. The **precision-recall curve** (precision against recall as $$t$$ sweeps) shows this directly, because precision feels the prevalence. Its area, **average precision** (AP), is the standard summary in retrieval and object detection. A random scorer has AP equal to the prevalence $$\pi$$, not 0.5, so AP values must be read against that baseline.
 

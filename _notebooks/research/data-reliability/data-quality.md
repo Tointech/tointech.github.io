@@ -1,6 +1,6 @@
 ---
 title: Data Quality
-updated: 2026-12-25
+updated: 2027-01-01
 order: 1
 tags: [data-reliability, data]
 aliases: [Data Cleaning, Label Noise, Deduplication, Class Imbalance]
@@ -33,11 +33,11 @@ Duplicates do two kinds of harm. Inside the training set they waste compute and 
 <span class="nb-credit">Source: Lee et al. (2021), <a href="https://arxiv.org/abs/2107.06499">Deduplicating Training Data Makes Language Models Better</a>, Fig. 3.</span></figcaption>
 </figure>
 
-### Exact duplicates: hash after normalizing
+### Exact duplicates
 
 For exact duplicates, normalize each item (lower-case, collapse whitespace, strip markup; for images, decode and resize), compute a cryptographic hash such as SHA-256 of the bytes, and keep one item per hash. With a hash table this is linear in the dataset size. The normalization step decides what "the same" means: two copies of a PNG with different metadata have different file hashes but identical pixels.
 
-### Near-duplicates: Jaccard similarity and MinHash
+### Near-duplicates
 
 Most duplicates are not exact: the same news story with a different footer, the same document scanned twice, a crop of a photo. For text, represent a document as its set $$A$$ of **shingles** (all word $$n$$-grams, say $$n = 5$$) and measure overlap by the **Jaccard similarity**
 

@@ -1,10 +1,10 @@
 ---
 title: Linear Regression
-updated: 2026-12-25
+updated: 2027-01-01
 order: 1
 tags: [supervised, regression]
 ---
-> **Why it matters.** Linear regression is the "hello world" of ML and still a workhorse: it has a closed-form solution, a clean probabilistic story (squared loss = Gaussian noise), and it is literally the last layer of most neural networks. Every idea you meet later (loss, gradient, regularization, generalization) is easiest to see here first.
+> **Why it matters.** Linear regression is one of the simplest ML models and is still widely used. It has a closed-form solution, a clean probabilistic story (squared loss = Gaussian noise), and it is the last layer of most neural networks. Every idea you meet later (loss, gradient, regularization, generalization) is easiest to see here first.
 
 **Builds on:** [[Matrices]] · [[Partial Derivatives and Gradients]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Loss Functions]]<br>**Leads to:** [[Logistic Regression]] · [[Gradient Descent]] · [[Regularization]] · [[Neural Networks]]
 {: .nb-path}
@@ -64,7 +64,7 @@ $$
 
 **Why this is a minimum, and when it is unique.** The [[Hessian]] of $$J$$ is $$\frac{2}{n} X^\top X$$. For any direction $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, so the bowl never curves down: $$J$$ is [[Convexity|convex]] and every flat point is a global minimum. The minimum is unique exactly when $$Xv \ne 0$$ for every $$v \ne 0$$, that is, when the columns of $$X$$ are linearly independent ([[Span, Basis and Rank|full column rank]]). This fails if two features are copies of each other, or if there are fewer examples than parameters ($$n < d + 1$$). Then infinitely many $$\theta$$ fit equally well; the pseudo-inverse (via the [[Singular Value Decomposition|SVD]]) picks the one with the smallest norm, and [[Regularization]] picks a unique one too.
 
-## The geometric view: projection onto the column space
+## The geometric view
 
 Look at the problem in $$\mathbb{R}^n$$, one axis per training example. The targets $$y$$ are one point there. The predictions $$X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots$$ are combinations of the columns $$x^{(j)}$$ of $$X$$, so whatever $$\theta$$ we pick, $$X\theta$$ lies in the **column space** of $$X$$: a flat subspace of dimension $$d + 1$$ inside $$\mathbb{R}^n$$. Usually $$y$$ is not in it (the data are noisy), so no $$\theta$$ fits exactly.
 
@@ -182,7 +182,7 @@ With $$\bar x = 1$$ and $$\bar y = 3$$, the slope is $$\frac{(-1)(-2) + 0 + (1)(
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why must the least-squares residual be orthogonal to every feature column?</summary>
 
-The predictions $$X\theta$$ range over the column space of $$X$$, and the closest point of a subspace to $$y$$ is the foot of the perpendicular. If the residual still correlated with some feature, moving $$\theta$$ along that feature would shrink it. Writing this condition down, $$X^\top(y - X\hat\theta) = 0$$, gives the normal equations (see [The geometric view](#the-geometric-view-projection-onto-the-column-space)).
+The predictions $$X\theta$$ range over the column space of $$X$$, and the closest point of a subspace to $$y$$ is the foot of the perpendicular. If the residual still correlated with some feature, moving $$\theta$$ along that feature would shrink it. Writing this condition down, $$X^\top(y - X\hat\theta) = 0$$, gives the normal equations (see [The geometric view](#the-geometric-view)).
 
 </details>
 

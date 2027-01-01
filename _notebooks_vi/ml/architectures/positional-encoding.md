@@ -1,7 +1,7 @@
 ---
 title: Positional Encoding
 subtitle: "Mã hóa vị trí"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [deep-learning, nlp]
 ---
@@ -95,7 +95,7 @@ $$
 
 Nội dung và vị trí tuyệt đối bị trộn lẫn trong bốn số hạng, và ngay cả số hạng cuối cũng chỉ phụ thuộc riêng vào khoảng cách $$n - m$$ khi $$M$$ có dạng đặc biệt. Mạng có thể học cách rút ra thứ tự tương đối, nhưng không có gì buộc nó phải làm vậy, và tín hiệu vị trí, vốn chỉ được cộng một lần ở lớp dưới cùng, phải được giữ lại qua mọi lớp của luồng residual.
 
-## Phép xoay mã hóa vị trí tương đối: RoPE {#rotations-encode-relative-position-rope}
+## Mã hóa vị trí bằng phép xoay (RoPE) {#rotary-position-embedding-rope}
 
 Phần lớn các LLM hiện đại (họ Llama và hầu hết các mô hình mở về sau) dùng **RoPE** (rotary position embedding). Nó không cộng thêm gì vào đầu vào. Thay vào đó, bên trong *mỗi* lớp attention, nó xoay mỗi query và key một góc tỉ lệ với vị trí của chính nó, dùng đúng các tần số $$\omega_i$$ như các hàm sin.
 

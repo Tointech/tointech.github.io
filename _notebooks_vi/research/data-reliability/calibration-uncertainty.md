@@ -1,7 +1,7 @@
 ---
 title: Calibration and Uncertainty
 subtitle: "Hiệu chuẩn và độ bất định"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
@@ -24,7 +24,7 @@ Nói bằng lời: trong tất cả các trường hợp nó nói 80%, có 80% l
 
 Một khái niệm thứ hai, hiệu chuẩn **theo từng lớp (classwise)**, đòi hỏi điều tương tự cho mọi xác suất lớp $$\hat p_k$$, không chỉ xác suất cao nhất. Có được cái này không có nghĩa là có cái kia: Kull và cộng sự (2019) đưa ra một mạng trên CIFAR-10 mà sau temperature scaling (xem bên dưới) gần như được hiệu chuẩn theo nhãn cao nhất, nhưng xác suất của từng lớp riêng lẻ vẫn lệch một cách có hệ thống. Hiệu chuẩn theo từng lớp quan trọng khi ta dùng cả vector, chẳng hạn để tính chi phí kỳ vọng của một quyết định hoặc để kết hợp nhiều mô hình.
 
-## Đo hiệu chuẩn: biểu đồ độ tin cậy và ECE {#measuring-it-reliability-diagrams-and-ece}
+## Biểu đồ độ tin cậy và ECE {#reliability-diagrams-and-ece}
 
 Hiệu chuẩn là một phát biểu về xác suất có điều kiện, nên muốn đo nó ta phải gom nhóm. Xếp $$N$$ dự đoán trên tập test vào $$B$$ nhóm (bin) theo độ tự tin (thường là 10 hoặc 15 bin có độ rộng bằng nhau). Trong bin $$b$$ có $$n_b$$ dự đoán, tính độ tự tin trung bình $$\mathrm{conf}_b$$ và accuracy $$\mathrm{acc}_b$$. **Biểu đồ độ tin cậy (reliability diagram)** vẽ accuracy theo độ tự tin; một mô hình được hiệu chuẩn sẽ nằm trên đường chéo. **Sai số hiệu chuẩn kỳ vọng (expected calibration error, ECE)** là trung bình có trọng số của các khoảng chênh,
 
@@ -205,7 +205,7 @@ Số hạng thứ nhất là mức bất định trung bình của từng thành
 
 **Hai đầu vào, ba thành viên.** Với đầu vào A, cả ba thành viên ensemble đều dự đoán $$0.5$$ cho lớp dương. Entropy tổng là $$\ln 2 = 0.693$$ nats; entropy của mỗi thành viên cũng là $$0.693$$; thông tin tương hỗ bằng $$0$$. Toàn bộ độ bất định là aleatoric. Với đầu vào B, các thành viên dự đoán $$0.99$$, $$0.01$$ và $$0.5$$. Trung bình vẫn là $$0.5$$, nên entropy tổng vẫn là $$0.693$$, và một mô hình đơn lẻ chỉ báo xác suất trung bình sẽ không phân biệt được A với B. Nhưng entropy của các thành viên là $$0.056$$, $$0.056$$ và $$0.693$$, trung bình $$0.268$$, nên số hạng epistemic là $$0.693 - 0.268 = 0.425$$: phần lớn độ bất định đến từ sự bất đồng.
 
-### Có nhiều mô hình: ensemble và MC dropout {#getting-several-models-ensembles-and-mc-dropout}
+### Ensemble và MC dropout {#ensembles-and-mc-dropout}
 
 **Deep ensemble** (Lakshminarayanan và cộng sự, 2017) huấn luyện $$M$$ bản sao của mạng từ các khởi tạo ngẫu nhiên khác nhau (và thứ tự dữ liệu khác nhau), rồi lấy trung bình đầu ra softmax của chúng. Các seed khác nhau rơi vào các cực tiểu khác nhau, đồng ý với nhau trên dữ liệu huấn luyện nhưng bất đồng ở xa dữ liệu đó. Năm thành viên là lựa chọn phổ biến; ensemble luôn cải thiện accuracy, NLL và hiệu chuẩn, và trong benchmark về dịch chuyển của Ovadia và cộng sự, đây là phương pháp bền vững nhất. Cái giá là lượng tính toán khi huấn luyện và suy luận tăng gấp $$M$$ lần.
 
@@ -221,7 +221,7 @@ Hình 3 cho thấy sự bất đồng giữa các thành viên trông ra sao tro
 <span class="nb-credit">Nguồn: Gal and Ghahramani (2016), <a href="https://arxiv.org/abs/1506.02142">Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning</a>, Fig. 2 (panels a and c, stacked).</span></figcaption>
 </figure>
 
-## Conformal prediction: tập dự đoán có bảo đảm {#conformal-prediction-sets-with-a-guarantee}
+## Conformal prediction {#conformal-prediction}
 
 Hiệu chuẩn là một tính chất trung bình, còn điểm độ bất định thì không có bảo đảm gì. **Conformal prediction** biến điểm số của bất kỳ mô hình nào thành một *tập* nhãn chứa nhãn đúng với xác suất do bạn chọn, chỉ với giả định rằng các mẫu hiệu chuẩn và mẫu test là khả hoán (exchangeable).
 
@@ -266,7 +266,7 @@ Các điểm trùng nhau chỉ làm sự kiện này dễ xảy ra hơn, nên c�
 
 Đây là bảo đảm **biên (marginal)**: tính trung bình trên các đầu vào ngẫu nhiên và trên cách rút tập hiệu chuẩn. Nó không hứa độ phủ 90% cho từng nhóm con, từng cơ sở hay từng đầu vào khó; độ phủ có thể là 99% trên các ca dễ và 60% trên một phân lớp hiếm. Hiệu chuẩn riêng trong từng nhóm (một $$\hat q$$ cho mỗi lớp hoặc mỗi cơ sở) khôi phục độ phủ trong từng nhóm, đổi lại cần nhiều dữ liệu hiệu chuẩn hơn. Cách chọn điểm số cũng quan trọng: điểm số đơn giản ở trên có xu hướng cho tập nhỏ với đầu vào dễ và phủ thiếu với đầu vào khó; **adaptive prediction sets** dùng tổng xác suất tích lũy của các lớp đã sắp xếp và cho ra những tập thích ứng tốt hơn với độ khó của đầu vào. Quan trọng nhất, tính khả hoán bị phá vỡ dưới [[Distribution Shift]]: một $$\hat q$$ được hiệu chuẩn ở một cơ sở không mang bảo đảm nào ở cơ sở khác. Hiệu chuẩn lại với một lượng nhỏ mẫu có nhãn từ cơ sở mới là đủ để khôi phục bảo đảm, và đã có các phiên bản có trọng số cho trường hợp covariate shift đã biết.
 
-## Dự đoán có chọn lọc: biết khi nào nên từ chối trả lời {#selective-prediction-knowing-when-to-abstain}
+## Dự đoán có chọn lọc {#selective-prediction}
 
 Trong các ứng dụng có rủi ro cao (sàng lọc y khoa, kiểm duyệt nội dung, quyết định cho vay), dạng độ bất định thiết thực nhất là một quy tắc quyết định: trả lời khi tự tin, nếu không thì **chuyển cho** con người. Cho một điểm tự tin $$g(x)$$ (softmax lớn nhất, mức đồng thuận của ensemble, kích thước tập conformal) và một ngưỡng $$\tau$$, mô hình dự đoán khi $$g(x) \ge \tau$$ và từ chối trả lời trong trường hợp ngược lại. Hai con số mô tả kết quả:
 

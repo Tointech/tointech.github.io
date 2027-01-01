@@ -1,21 +1,21 @@
 ---
 title: Vectors
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [linear-algebra]
 ---
 
-> **Vì sao quan trọng?** Mọi đầu vào mà mô hình nhìn thấy, mọi tham số nó học và mọi trạng thái ẩn nó tính ra đều được lưu dưới dạng một dãy số — một vector. Một bức ảnh, một câu văn, một hồ sơ người dùng: trước khi việc học bắt đầu, tất cả đều được biến thành vector, và "những thứ giống nhau" trở thành "những vector nằm gần nhau".
+> **Vì sao quan trọng?** Mọi đầu vào mà mô hình nhìn thấy, mọi tham số nó học và mọi trạng thái ẩn nó tính ra đều được lưu dưới dạng vector, tức là một dãy số. Ảnh, câu văn hay hồ sơ người dùng đều được biến thành vector trước khi việc học bắt đầu. Những thứ giống nhau thường trở thành những vector nằm gần nhau.
 
 **Cần biết trước:** không cần gì — bắt đầu từ đây<br>**Đọc tiếp:** [[Dot Product and Norms]] · [[Matrices]] · [[Embeddings]]
 {: .nb-path}
 
-## Hai cách hình dung: mũi tên và danh sách đặc trưng {#two-pictures-an-arrow-and-a-list-of-features}
+## Vector là gì? {#what-is-a-vector}
 
-Có hai cách hình dung một vector, và học máy dùng cả hai liên tục.
+Bạn có thể xem vector là một mũi tên hoặc một dãy số. Cả hai cách nhìn đều thường gặp trong học máy.
 
 - **Một mũi tên.** Vector trong mặt phẳng là một mũi tên đi từ gốc tọa độ đến một điểm. Nó có hướng và có độ dài. Cộng hai vector nghĩa là đi theo mũi tên thứ nhất rồi đi tiếp theo mũi tên thứ hai.
-- **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector có 3 thành phần. Không ai vẽ một mũi tên 768 chiều, nhưng các phép tính thì giống hệt như trong 2 chiều.
+- **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector có 3 thành phần. Ta không thể vẽ một mũi tên 768 chiều, nhưng các phép tính vẫn giống như trong 2 chiều.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/vectors.svg" alt="" width="120" height="84">
@@ -37,7 +37,7 @@ Bạn thấy gì?
 - **Các con số chỉ việc cộng lại.** 3 + 1 = 4 bước về phía đông, 1 + 2 = 3 bước về phía bắc.
 - **Đi vòng không bao giờ ngắn hơn.** ‖a + b‖ không bao giờ vượt quá ‖a‖ + ‖b‖. Hai giá trị chỉ bằng nhau khi hai mũi tên cùng hướng.
 
-Điều kỳ diệu của đại số tuyến tính là trực giác xây dựng từ mũi tên 2 chiều vẫn dùng được trong 768 chiều: độ dài, góc và phép chiếu vẫn theo đúng các công thức đó. Điều thay đổi là những gì được coi là điển hình. Hai hướng ngẫu nhiên trong 768 chiều gần như vuông góc với nhau ([[Dot Product and Norms]]), và các điểm ngẫu nhiên cách nhau những khoảng gần như bằng nhau ([[Euclidean Distance]]).
+Phần lớn những gì bạn học được từ mũi tên 2 chiều vẫn đúng trong 768 chiều, vì độ dài, góc và phép chiếu vẫn dùng cùng các công thức. Nhưng không gian nhiều chiều cũng có những điểm khác. Chẳng hạn, hai hướng ngẫu nhiên trong 768 chiều gần như vuông góc với nhau ([[Dot Product and Norms]]), và các điểm ngẫu nhiên cách nhau những khoảng gần như bằng nhau ([[Euclidean Distance]]).
 
 ## Cách viết một vector {#writing-a-vector-down}
 
@@ -53,7 +53,7 @@ $$n$$ là **số chiều**, $$x_i$$ là **thành phần** thứ $$i$$. Trong cod
 
 ## Cộng và nhân với số {#adding-and-scaling}
 
-Chỉ hai phép toán là đủ để định nghĩa mọi thứ:
+Trong học máy, hai phép toán cơ bản trên vector được dùng nhiều nhất là:
 
 - **Phép cộng**, theo từng thành phần: $$\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n)$$. Về hình học: đặt gốc của mũi tên thứ hai vào đầu mũi tên thứ nhất.
 - **Nhân với số vô hướng (scalar)**: $$c\,\mathbf{a} = (c a_1, \dots, c a_n)$$. Phép này kéo giãn mũi tên $$c$$ lần (và lật ngược nó nếu $$c < 0$$).
@@ -62,11 +62,11 @@ Với $$\mathbf{a} = (3, 1)$$ và $$\mathbf{b} = (1, 2)$$ như trong widget: $$\
 
 **Điểm và hướng.** Cùng một bộ số có thể chỉ một vị trí (một điểm dữ liệu) hoặc một độ dịch chuyển (một bước gradient). Cộng hai vị trí với nhau hiếm khi có nghĩa; cộng một bước dịch chuyển vào một vị trí thì có.
 
-## Tổ hợp tuyến tính: điều một nơ-ron tính {#linear-combinations-what-a-neuron-computes}
+## Tổ hợp tuyến tính {#linear-combinations}
 
-Kết hợp cả hai phép toán, ta được một **tổ hợp tuyến tính** (linear combination) $$c_1 \mathbf{a} + c_2 \mathbf{b}$$ — phép toán phổ biến nhất trong học máy (một nơ-ron tính một tổ hợp tuyến tính, một trung bình có trọng số là một tổ hợp tuyến tính, một bước gradient cũng vậy).
+Nhân các vector với số rồi cộng lại, ta được một **tổ hợp tuyến tính** (linear combination), ví dụ $$c_1 \mathbf{a} + c_2 \mathbf{b}$$. Tổ hợp tuyến tính xuất hiện khắp nơi trong học máy, chẳng hạn trung bình có trọng số hay một bước gradient.
 
-Một "mô hình" tí hon: với trọng số $$\mathbf{w} = (0.5, -1)$$, tổ hợp tuyến tính $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ chính là giá trị mà một nơ-ron sẽ tính trên đầu vào $$\mathbf{a}$$ (trước khi qua hàm kích hoạt).
+Một nơ-ron cũng tính một tổ hợp tuyến tính, trong đó mỗi thành phần đầu vào được nhân với một trọng số. Với trọng số $$\mathbf{w} = (0.5, -1)$$, tổ hợp tuyến tính $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ chính là giá trị mà một nơ-ron sẽ tính trên đầu vào $$\mathbf{a}$$ (trước khi qua hàm kích hoạt).
 
 Các phép toán này vẫn dùng y nguyên cho những vector dài đến mức không thể vẽ. Hình 1 coi những ảnh nhỏ chụp chữ số viết tay là các vector, mỗi vector có 64 thành phần.
 
@@ -84,11 +84,11 @@ $$
 \lVert \mathbf{x} \rVert = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2}.
 $$
 
-Các độ dài: $$\lVert \mathbf{a} \rVert = \sqrt{9 + 1} = \sqrt{10} \approx 3.16$$ và $$\lVert \mathbf{a} + \mathbf{b} \rVert = \sqrt{16 + 9} = 5$$, nhỏ hơn $$\lVert \mathbf{a} \rVert + \lVert \mathbf{b} \rVert = 3.16 + 2.24 = 5.40$$: đó là **bất đẳng thức tam giác** — đi đường vòng không bao giờ ngắn hơn đi thẳng.
+Các độ dài: $$\lVert \mathbf{a} \rVert = \sqrt{9 + 1} = \sqrt{10} \approx 3.16$$ và $$\lVert \mathbf{a} + \mathbf{b} \rVert = \sqrt{16 + 9} = 5$$, nhỏ hơn $$\lVert \mathbf{a} \rVert + \lVert \mathbf{b} \rVert = 3.16 + 2.24 = 5.40$$. Đây là **bất đẳng thức tam giác**: đi đường vòng không bao giờ ngắn hơn đi thẳng.
 
 ## Vector trong phần còn lại của notebook {#vectors-in-the-rest-of-the-book}
 
-- [[Embeddings]] biến từ, token và các mục dữ liệu thành vector, để ý nghĩa trở thành hình học.
+- [[Embeddings]] biến từ, token và các mục dữ liệu thành vector, sao cho những mục có nghĩa giống nhau nằm gần nhau.
 - [[Dot Product and Norms]] đo mức độ cùng hướng của hai vector và độ dài của chúng; [[Euclidean Distance]] và [[Cosine Similarity]] được xây dựng trên đó.
 - [[Linear Regression]] lưu các đặc trưng đầu vào và các trọng số dưới dạng vector, rồi dự đoán bằng một tổ hợp tuyến tính.
 - [[Gradient Descent]] cập nhật vector tham số bằng cách cộng thêm một vector đã nhân với số: $$\boldsymbol{\theta} - \eta\, \nabla L$$.
@@ -105,7 +105,7 @@ $$3\mathbf{a} = (6, -3, 6)$$ và $$2\mathbf{b} = (2, 0, 6)$$, nên $$3\mathbf{a}
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một nơ-ron có trọng số $$\mathbf{w} = (2, -1, 0.5)$$ và nhận đầu vào $$\mathbf{x} = (1, 4, 6)$$. Trước hàm kích hoạt, nó tính tổ hợp tuyến tính nào?</summary>
 
-$$2 \cdot 1 + (-1) \cdot 4 + 0.5 \cdot 6 = 2 - 4 + 3 = 1$$: mỗi thành phần đầu vào được nhân với trọng số của nó rồi cộng tất cả lại (xem [Tổ hợp tuyến tính: điều một nơ-ron tính](#linear-combinations-what-a-neuron-computes)).
+$$2 \cdot 1 + (-1) \cdot 4 + 0.5 \cdot 6 = 2 - 4 + 3 = 1$$: mỗi thành phần đầu vào được nhân với trọng số của nó rồi cộng tất cả lại (xem [Tổ hợp tuyến tính](#linear-combinations)).
 
 </details>
 

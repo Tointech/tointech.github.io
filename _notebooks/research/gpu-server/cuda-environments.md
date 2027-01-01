@@ -1,6 +1,6 @@
 ---
 title: CUDA, Drivers and Python Environments
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [gpu-server, environments]
 aliases: [CUDA Version, conda, venv, uv, Driver]
@@ -11,7 +11,7 @@ aliases: [CUDA Version, conda, venv, uv, Driver]
 **Builds on:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Leads to:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]] · [[Containers and Docker]] · [[PyTorch Essentials]]
 {: .nb-path}
 
-## The stack: who owns which layer
+## The layers of the CUDA stack
 
 When `model.cuda()` runs, your request passes down through several pieces of software before it reaches the GPU. Each piece has a version, and each comes from a different place:
 
@@ -127,7 +127,7 @@ Why not install everything into one place? Because projects disagree. Project A 
 
 There are three common tools. They all solve isolation; they differ in speed and in what they can install.
 
-### venv: built into Python
+### venv
 
 ```bash
 python3 -m venv .venv                 # create an environment in the folder .venv (Ubuntu: needs the python3-venv package)
@@ -155,7 +155,7 @@ conda env remove -n proj              # delete one
 
 Two habits avoid most conda trouble. Never install into the `base` environment; keep it for conda itself. And install PyTorch with pip inside the conda environment, as the PyTorch Get Started page recommends: PyTorch stopped publishing its own conda packages after version 2.5. Mixing conda and pip is fine if you install the conda packages first and pip packages after.
 
-### uv: fast and lock-file based
+### uv
 
 **uv** is a newer tool (written in Rust) that replaces pip, venv and the version-pinning tools at once, and is usually much faster than pip. It can also download Python versions itself.
 

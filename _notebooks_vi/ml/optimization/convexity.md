@@ -1,7 +1,7 @@
 ---
 title: Convexity
 subtitle: "Tính lồi"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [optimization]
 aliases: [Convex]
@@ -57,7 +57,7 @@ Vế trái là giá trị của hàm tại một điểm nằm giữa $$x$$ và 
 
 Kiểm tra trực tiếp từng dây cung khá bất tiện. Với hàm khả vi, có hai cách kiểm tra dễ hơn.
 
-### Bậc nhất: tiếp tuyến nằm bên dưới {#first-order-tangents-lie-below}
+### Điều kiện bậc nhất {#the-first-order-condition}
 
 Một hàm khả vi $$f$$ là lồi khi và chỉ khi mọi mặt phẳng tiếp xúc đều nằm dưới đồ thị:
 
@@ -75,7 +75,7 @@ Khi $$t \to 0$$, vế trái trở thành đạo hàm theo hướng $$\nabla f(x)
 
 Đây là dạng hữu ích nhất. Nó nói rằng xấp xỉ tuyến tính cục bộ ([[Taylor Series]]) là một **cận dưới toàn cục**: những gì gradient nhìn thấy tại một điểm cho ta một cận dưới được bảo đảm ở mọi nơi.
 
-### Bậc hai: độ cong không bao giờ âm {#second-order-curvature-is-never-negative}
+### Điều kiện bậc hai {#the-second-order-condition}
 
 Một hàm khả vi hai lần $$f$$ là lồi khi và chỉ khi [[Hessian]] của nó nửa xác định dương ở mọi nơi:
 

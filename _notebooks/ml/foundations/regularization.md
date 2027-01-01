@@ -1,6 +1,6 @@
 ---
 title: Regularization
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
@@ -28,7 +28,7 @@ The two standard penalties use the [[Dot Product and Norms|norms]] of the weight
 
 The bias $$b$$ is usually not penalized: shifting all predictions by a constant does not make the function more wiggly. In neural networks, biases and normalization gains are typically excluded from weight decay for the same reason.
 
-In terms of [[Overfitting and Generalization|bias and variance]], a penalty buys a large drop in variance for a small rise in bias: the fitted model no longer chases every noisy point, at the cost of being pulled slightly toward zero.
+In terms of [[Overfitting and Generalization|bias and variance]], a penalty lowers the variance a lot and raises the bias a little: the fitted model no longer chases every noisy point, at the cost of being pulled slightly toward zero.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="regression" data-config='{"degree":9,"test":true,"ridge":true,"lambda":0}'></div>
@@ -91,7 +91,7 @@ The eigenvectors are $$u_1 = (1, 1)/\sqrt 2$$ with $$s_1 = 1.99$$ (the shared di
 
 As $$\lambda$$ grows, ridge first kills the unstable difference direction, then slowly shrinks the shared one. Two near-copies of a feature end up sharing the credit, which is usually the sensible answer.
 
-## The Bayesian view: penalties are priors
+## The Bayesian view of penalties
 
 [[MAP Estimation]] gives the penalty a meaning. Take a Gaussian likelihood $$y_i \sim \mathcal{N}(w^\top x_i, \sigma^2)$$ and a prior on the weights. MAP maximizes $$\log p(y \mid X, w) + \log p(w)$$, or equivalently minimizes the negative.
 

@@ -1,6 +1,6 @@
 ---
 title: Policy Gradients
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -177,7 +177,7 @@ trong đó $$\odot$$ là phép nhân từng phần tử. Lúc đầu $$\bar r = 
 <figcaption>Hình 1. Một policy softmax trên ba hành động có phần thưởng 1, 2 và 4, bắt đầu với xác suất bằng nhau và đi theo policy gradient chính xác với bước 0.5. Xác suất dồn dần về hành động tốt nhất. Hành động ở giữa mất xác suất ngay từ bước đầu dù phần thưởng của nó dương, vì nó thấp hơn return trung bình hiện tại là 2.33. Mỗi bước cập nhật là một bước nhỏ trong không gian logit, nên các đường cong trơn.</figcaption>
 </figure>
 
-## Baseline: cùng trung bình, ít phương sai hơn {#baselines-same-mean-less-variance}
+## Baseline {#baselines}
 
 Ví dụ bandit cho thấy điểm yếu cốt lõi của REINFORCE: gradient tính từ một mẫu có hướng rất nhiễu, và nhiễu tăng theo độ lớn của phần thưởng. Cách khắc phục: trừ đi một **baseline** (mức tham chiếu) $$b(s)$$ có thể phụ thuộc vào trạng thái nhưng không phụ thuộc vào hành động,
 
@@ -269,7 +269,7 @@ $$
 \hat A_i = \frac{r_i - \operatorname{mean}(r_1, \dots, r_G)}{\operatorname{std}(r_1, \dots, r_G)} ,
 $$
 
-chính là baseline trung bình theo nhóm ở trên, cộng thêm một phép chia tỉ lệ. Kết hợp với tỉ số bị clip kiểu PPO và một số hạng KL, đây là phương pháp chủ lực để huấn luyện [[Reasoning and Chain-of-Thought|mô hình suy luận]] với phần thưởng kiểm chứng được: phần thưởng bằng 1 nếu đáp án cuối cùng đúng hoặc các test chạy qua, và bằng 0 trong trường hợp còn lại.
+chính là baseline trung bình theo nhóm ở trên, cộng thêm một phép chia tỉ lệ. Kết hợp với tỉ số bị clip kiểu PPO và một số hạng KL, đây là phương pháp phổ biến để huấn luyện [[Reasoning and Chain-of-Thought|mô hình suy luận]] với phần thưởng kiểm chứng được: phần thưởng bằng 1 nếu đáp án cuối cùng đúng hoặc các test chạy qua, và bằng 0 trong trường hợp còn lại.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/policy-gradients-grpo.png" alt="Hai sơ đồ pipeline ngăn cách bởi một đường nét đứt. Trên, PPO: một câu hỏi q đi vào Policy Model, cho ra đầu ra o, đầu ra này đi vào Reference Model, Reward Model và Value Model; KL so với mô hình tham chiếu và phần thưởng gộp lại thành r, value model cho ra v, và GAE biến r và v thành advantage A quay lại policy. Dưới, GRPO: Policy Model sinh ra một nhóm đầu ra o1 đến oG, đi vào Reference Model và Reward Model, cho các phần thưởng r1 đến rG; một khối Group Computation biến chúng thành các advantage A1 đến AG quay lại policy, với một mũi tên KL từ mô hình tham chiếu. Chú thích: ô vàng là mô hình được huấn luyện, ô xanh là mô hình bị đóng băng." loading="lazy">
@@ -324,7 +324,7 @@ Mẹo đạo hàm log biến $$\nabla_\theta J$$ thành kỳ vọng của $$\nab
 <details class="nb-check" markdown="1">
 <summary markdown="span">Để giảm phương sai thêm nữa, ai đó dùng một baseline $$b(s, a)$$ phụ thuộc cả vào hành động lẫn trạng thái. Điều gì sẽ sai?</summary>
 
-Gradient trở nên bị chệch. Chứng minh rằng baseline không tốn gì đã đưa $$b(s)$$ ra ngoài tổng theo hành động và dùng $$\sum_a \nabla_\theta \pi_\theta(a \mid s) = 0$$; khi $$b(s, a)$$ nằm trong tổng, số hạng thêm vào $$\sum_a \nabla_\theta \pi_\theta(a \mid s)\, b(s, a)$$ nói chung khác 0 (xem [Baseline: cùng trung bình, ít phương sai hơn](#baselines-same-mean-less-variance)).
+Gradient trở nên bị chệch. Chứng minh rằng baseline không tốn gì đã đưa $$b(s)$$ ra ngoài tổng theo hành động và dùng $$\sum_a \nabla_\theta \pi_\theta(a \mid s) = 0$$; khi $$b(s, a)$$ nằm trong tổng, số hạng thêm vào $$\sum_a \nabla_\theta \pi_\theta(a \mid s)\, b(s, a)$$ nói chung khác 0 (xem [Baseline](#baselines)).
 
 </details>
 

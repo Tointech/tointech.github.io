@@ -1,6 +1,6 @@
 ---
 title: World Models
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [reinforcement-learning, generative-models, planning]
 aliases: [World Model, Model-Based Reinforcement Learning, Dreamer, MuZero]
@@ -41,7 +41,7 @@ The main attraction is saving data. PETS, a planning method, matched two model-f
 
 *By hand.* An agent at position 0 wants to reach 3. In truth, the action $$+1$$ moves it by 1. Its model wrongly believes 0.9. In the model, three steps of $$+1$$ end at 2.7, closer to 3 than any other plan, so it takes one step and really arrives at 1. It looks, plans again, and reaches 3. The model was never exact, but it **ranked the actions correctly**, and looking again after every step threw the error away.
 
-## The central problem: errors grow, and planners find them
+## How model errors grow
 **Small errors grow.** Each prediction starts from the previous one. If every step adds an error of at most $$\epsilon$$, and the world stretches an existing error by at most a factor $$L$$, the error after $$H$$ steps is at most
 
 $$
@@ -96,7 +96,7 @@ Three remedies appear almost everywhere:
 - **Ask several models.** Networks trained separately disagree where data are scarce. Their disagreement is a warning, and plans that trigger it can be penalized ([[Calibration and Uncertainty]]).
 - **Keep collecting real data** with the current policy, so that the model is accurate where the agent now goes.
 
-## Dreamer: practise inside a compact state
+## Dreamer
 Predicting every pixel far ahead is slow, and mostly wasted on leaves and clouds. The Dreamer family (Hafner et al., 2020, 2023) compresses each image into a small **latent state** and predicts there. The state has two parts, each with its own reason.
 
 - **A memory without chance**, $$h_t$$. A fact such as "I picked up the key 50 steps ago" must survive for a long time. Copying it 50 times with random noise would destroy it.
@@ -149,7 +149,7 @@ The most visible route starts from video generation and adds actions. An ordinar
 
 **Language models give a mixed answer.** A transformer trained only on lists of moves in the board game Othello turned out to hold the state of the board inside, and to use it: editing that inner board changed its moves accordingly (Li et al., 2023). But a model trained on New York taxi routes, with almost every turn legal, broke when forced off its usual path. With random detours at just 1% of the steps, valid routes fell from 99% to 69% (Vafa et al., 2024). A model can hold *some* true state and patch the rest with shortcuts. So ask which questions it answers correctly, and under which changes.
 
-**Beautiful is not physical.** Physics-IQ (Motamed et al., 2025) filmed real experiments and asked video models to continue the clips. Two real takes of the same event define 100%. The best of eight models reached 29.5%, and visual realism did not predict the score. Newer models may do better, but the lesson stays.
+**Beautiful is not physical.** Physics-IQ (Motamed et al., 2025) filmed real experiments and asked video models to continue the clips. Two real takes of the same event define 100%. The best of eight models reached 29.5%, and visual realism did not predict the score. Newer models may do better, but a realistic video is still no proof of correct physics.
 
 If you meet a new world model, four tests tell you most:
 

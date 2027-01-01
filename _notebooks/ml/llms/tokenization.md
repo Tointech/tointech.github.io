@@ -1,6 +1,6 @@
 ---
 title: Tokenization
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -25,7 +25,7 @@ Figure 1 shows the difference on translation. Every system handles frequent word
 
 The same idea reaches beyond text: a [[Vision Transformer]] tokenizes an image into fixed-size patches, which play the role of subwords.
 
-## Byte-pair encoding: learning the merges
+## Byte-pair encoding
 **Training BPE** (Sennrich et al., 2016):
 
 1. Split the training text into words (pre-tokenization) and each word into base symbols. Count word frequencies.
@@ -62,14 +62,14 @@ On this corpus the merges happen to find a stem, "low", and a suffix, "est". But
 <figcaption>Try it: BPE trained on the text in the box. Slide the number of merges up and watch frequent pieces such as "low" and "est" become single tokens while the token count drops. Edit the text to train on your own.</figcaption>
 </figure>
 
-### Two relatives: WordPiece and Unigram
+### WordPiece and Unigram
 BPE is the most common subword method, but not the only one.
 
 **WordPiece** (BERT) also merges pairs, but scores a pair by its count divided by the counts of its two parts. On the toy corpus, (e, s) scores $$9 / (17 \cdot 9) \approx 0.06$$, because e is common everywhere, while (i, d) scores $$3 / (3 \cdot 3) \approx 0.33$$: rarer, but its parts never appear apart. WordPiece asks "do these belong together?" where BPE asks "is this frequent?". To encode a word it takes the longest vocabulary piece that fits, then continues from there.
 
 **Unigram** (T5, through the SentencePiece library) works in the opposite direction. It starts with far too many candidate pieces, gives each a probability, and repeatedly deletes the ones whose loss hurts the likelihood of the corpus least. To encode, it picks the most probable way to split the word, so it weighs whole splits instead of replaying greedy merges. In one comparison that trained otherwise identical models, Unigram matched or beat BPE and its pieces followed word structure more closely (Bostrom and Durrett, 2020).
 
-## Bytes, not characters
+## Working with bytes
 Unicode has more than 170,000 characters, too many for a base vocabulary. Byte-level BPE (GPT-2 onwards) runs BPE on the UTF-8 bytes of the text, so the base vocabulary is exactly 256 symbols and nothing is ever out of vocabulary. ASCII letters are one byte each; "é" is 2 bytes, "ệ" and "猫" are 3, an emoji such as 🙂 is 4. GPT-2's vocabulary is $$256 + 50{,}000 \text{ merges} + 1$$ special end-of-text token $$= 50{,}257$$. Other tokenizers (SentencePiece, used by Llama 2) work on characters and fall back to bytes only for rare ones.
 
 ## Pre-tokenization rules

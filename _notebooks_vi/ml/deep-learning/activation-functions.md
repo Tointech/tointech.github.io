@@ -1,13 +1,13 @@
 ---
 title: Activation Functions
 subtitle: "Hàm kích hoạt"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
 ---
 
-> **Vì sao quan trọng?** Nhờ có phần phi tuyến giữa các lớp, một [[Neural Networks|mạng nơ-ron]] mới không chỉ là một ánh xạ tuyến tính lớn. Hình dạng của nó còn quyết định gradient truyền qua nhiều lớp chồng lên nhau tốt đến đâu khi chạy [[Backpropagation]]. Có thể kể lại lịch sử deep learning chỉ qua lựa chọn này: sigmoid làm mạng sâu khó huấn luyện, ReLU khiến việc đó trở nên dễ dàng, còn các biến thể ReLU trơn hoặc có cổng (GELU, SwiGLU) là thứ mà các [[Transformer|Transformer]] ngày nay đang dùng.
+> **Vì sao quan trọng?** Nhờ có phần phi tuyến giữa các lớp, một [[Neural Networks|mạng nơ-ron]] mới không chỉ là một ánh xạ tuyến tính lớn. Hình dạng của nó còn quyết định gradient truyền qua nhiều lớp chồng lên nhau tốt đến đâu khi chạy [[Backpropagation]]. Sigmoid làm mạng sâu khó huấn luyện, còn ReLU khiến việc đó dễ hơn nhiều. Các biến thể ReLU trơn hoặc có cổng (GELU, SwiGLU) là thứ mà các [[Transformer|Transformer]] ngày nay đang dùng.
 
 **Cần biết trước:** [[Neural Networks]] · [[Sigmoid]] · [[Derivatives]]<br>**Đọc tiếp:** [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
@@ -26,7 +26,7 @@ Chồng một trăm lớp tuyến tính thì bạn vẫn chỉ có một ma tr�
 
 **Nhiệm vụ 2: cho gradient đi qua.** Trong backward pass (lượt ngược), mỗi lớp nhân gradient với ma trận Jacobian cục bộ của nó, $$\mathrm{diag}\big(\phi'(z)\big) W$$ ([[Backpropagation]]). Độ dốc $$\phi'(z)$$ xuất hiện một lần ở mỗi lớp, nên qua $$L$$ lớp nó xuất hiện $$L$$ lần trong một tích. Nếu các độ dốc này thường nhỏ hơn 1, gradient co lại theo cấp số nhân; nếu có độ dốc bằng đúng 0, đường truyền bị cắt đứt. Chính nhiệm vụ thứ hai này phân biệt hàm kích hoạt tốt với hàm kích hoạt tồi, và phần còn lại của bài nói về nó.
 
-## Sigmoid và tanh: trơn, bị chặn, dễ bão hòa {#sigmoid-and-tanh-smooth-bounded-saturating}
+## Sigmoid và tanh {#sigmoid-and-tanh}
 
 Những mạng nơ-ron đầu tiên dùng [[Sigmoid|hàm sigmoid logistic]], mượn từ [[Logistic Regression]] và từ hình ảnh một nơ-ron chỉ có hai trạng thái "tắt" hoặc "phát xung":
 
@@ -89,7 +89,7 @@ $$
 
 Gradient đến nơi nguyên vẹn. Trong một mạng thật, trọng số cũng góp mặt trong tích này, và giữ phần đóng góp của *chúng* ở quanh 1 là việc của một cách khởi tạo tốt ([[Initialization and Normalization]]); nhưng bản thân hàm kích hoạt không còn làm gradient co lại nữa.
 
-## ReLU: độ dốc bằng một hoặc bằng không {#relu-slope-one-or-zero}
+## ReLU {#relu}
 
 **Rectified linear unit** (ReLU, đơn vị tuyến tính chỉnh lưu) là
 
@@ -124,7 +124,7 @@ Cách khắc phục là cho phía âm một độ dốc nhỏ, để gradient kh
 
 Trong thực tế, ReLU thường, với cách khởi tạo và learning rate hợp lý, đã chạy tốt; các biến thể leaky chỉ cải thiện chút ít, nếu có.
 
-## ReLU trơn: GELU và SiLU {#smooth-relus-gelu-and-silu}
+## GELU và SiLU {#gelu-and-silu}
 
 Transformer chủ yếu dùng các hàm trơn, trông giống ReLU khi $$\lvert z \rvert$$ lớn nhưng cong mềm quanh 0.
 
@@ -146,7 +146,7 @@ Vì $$\Phi(z) \approx \sigma(1.702\, z)$$, GELU và SiLU là họ hàng gần: $
 
 Cả hai đều **không đơn điệu**: chúng trũng xuống dưới 0 trước khi đi lên. Cực tiểu của GELU khoảng $$-0.170$$ tại $$z \approx -0.75$$; của SiLU khoảng $$-0.278$$ tại $$z \approx -1.28$$. Độ dốc của chúng khác 0 với các đầu vào hơi âm, nên nơ-ron không chết, và chúng trơn ở mọi nơi, điều được cho là giúp việc tối ưu dễ hơn. Mức cải thiện so với ReLU chỉ thấy qua thực nghiệm và thường nhỏ. Trong bài báo về GELU (Hendrycks and Gimpel, 2016), sai số kiểm tra trên CIFAR-100 là 20.74% với GELU và 21.77% với ReLU, còn trên CIFAR-10 là 7.89% so với 8.16%. Trong phép so sánh trên Transformer ở dưới, khi huấn luyện xong, cả GELU lẫn SiLU đều không hơn ReLU.
 
-## Gated linear unit: SwiGLU {#gated-linear-units-swiglu}
+## Gated linear unit và SwiGLU {#gated-linear-units-and-swiglu}
 
 Khối MLP trong Transformer hiện đại tiến thêm một bước: để mạng tự *học* cái cổng của mình. Một **gated linear unit** (GLU, đơn vị tuyến tính có cổng) tính hai ánh xạ tuyến tính của đầu vào rồi nhân chúng với nhau theo từng phần tử:
 

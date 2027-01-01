@@ -1,12 +1,12 @@
 ---
 title: Distance Measures
 subtitle: "Các thước đo khoảng cách"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [foundations, geometry]
 ---
 
-> **Vì sao quan trọng?** Tìm kiếm láng giềng gần nhất (nearest-neighbour search), phân cụm (clustering), truy xuất (retrieval) bằng embedding và contrastive learning đều dựa trên một câu hỏi: những điểm nào là "gần nhau"? Khoảng cách bạn chọn sẽ *quyết định* câu trả lời, nên với những thước đo khác nhau, cùng một dữ liệu có thể cho ra láng giềng gần nhất, cụm và kết quả tìm kiếm khác nhau.
+> **Vì sao quan trọng?** Tìm kiếm láng giềng gần nhất (nearest-neighbour search), phân cụm (clustering), truy xuất (retrieval) bằng embedding và contrastive learning đều cần xác định những điểm nào là "gần nhau". Câu trả lời phụ thuộc vào khoảng cách bạn chọn, nên với những thước đo khác nhau, cùng một dữ liệu có thể cho ra láng giềng gần nhất, cụm và kết quả tìm kiếm khác nhau.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Gaussian Distribution]]<br>**Đọc tiếp:** [[Cosine Similarity]] · [[Euclidean Distance]] · [[k-Nearest Neighbors]] · [[k-Means Clustering]]
 {: .nb-path}
@@ -39,7 +39,7 @@ Bạn thấy gì?
 
 ## Điều kiện để một khoảng cách là metric {#what-makes-a-distance-a-metric}
 
-Không phải điểm số nào cũng xứng đáng được gọi là "khoảng cách". Nó phải cư xử như một khoảng cách: chỉ bằng 0 giữa một điểm và chính nó, hai chiều như nhau, và đi vòng không bao giờ ngắn hơn.
+Không phải điểm số nào cũng là khoảng cách. Một khoảng cách phải chỉ bằng 0 giữa một điểm và chính nó, hai chiều như nhau, và đi vòng không bao giờ ngắn hơn.
 
 Một **khoảng cách** (metric) $$d(x, y)$$ phải thỏa mãn, với mọi $$x, y, z$$:
 
@@ -151,7 +151,7 @@ nên chuẩn hóa các embedding rồi dùng L2 sẽ cho cùng thứ hạng lán
 <figcaption>Hình 2. Cùng dữ liệu, cùng điểm truy vấn, ba câu trả lời. Với k = 3, các láng giềng theo Euclid (bên trong đường tròn nét đứt) bỏ phiếu cho màu cam, 2 chọi 1; chuyển khoảng cách sang Manhattan thì vùng láng giềng trở thành hình thoi, các láng giềng thay đổi và kết quả nghiêng về màu xanh lá; chuyển sang cosine thì chỉ hướng tính từ gốc tọa độ là quan trọng, nên ba điểm gần nhất là các điểm xanh dương có hướng gần nhất với hướng của điểm truy vấn, dù chúng nằm xa đến đâu. Hãy kéo điểm truy vấn đi khắp nơi, và bật hiển thị vùng quyết định (decision region) để thấy mỗi thước đo chia mặt phẳng theo một cách khác.</figcaption>
 </figure>
 
-## Hai lưu ý: thang đo và số chiều {#two-cautions-scale-and-dimension}
+## Ảnh hưởng của thang đo và số chiều {#the-effect-of-scale-and-dimension}
 
 Có hai lưu ý áp dụng cho gần như mọi thước đo. Các đặc trưng phải có thang đo tương đương nhau thì chuẩn của hiệu mới có ý nghĩa (hãy chuẩn hóa trước; xem [[Euclidean Distance]]). Khoảng cách Mahalanobis là ngoại lệ: $$\Sigma^{-1}$$ trong công thức đã lo việc chỉnh thang đo. Và trong không gian rất nhiều chiều, mọi khoảng cách giữa các điểm ngẫu nhiên đều trở nên na ná nhau, nên khái niệm "gần nhất" mang ít thông tin hơn; dữ liệu thật ít bị ảnh hưởng hơn khi chúng thật sự chỉ biến thiên theo vài hướng.
 
@@ -204,7 +204,7 @@ Chebyshev ($$L_\infty$$): nó chỉ giữ lại chênh lệch lớn nhất giữ
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trên dữ liệu rượu vang, đổi từ L2 sang khoảng cách cosine trên đặc trưng gốc làm accuracy của 5-NN tăng từ 70% lên 84%, nhưng chuẩn hóa đặc trưng thì đưa cả bốn khoảng cách lên trên 90%. Bài học là gì?</summary>
 
-Thang đo của các đặc trưng quan trọng hơn việc chọn giữa các khoảng cách này: với đơn vị gốc, một đặc trưng có giá trị lớn (proline) lấn át mọi chuẩn của hiệu. Hãy chuẩn hóa trước, rồi mới chọn thước đo (xem [Hai lưu ý: thang đo và số chiều](#two-cautions-scale-and-dimension)).
+Thang đo của các đặc trưng quan trọng hơn việc chọn giữa các khoảng cách này: với đơn vị gốc, một đặc trưng có giá trị lớn (proline) lấn át mọi chuẩn của hiệu. Hãy chuẩn hóa trước, rồi mới chọn thước đo (xem [Ảnh hưởng của thang đo và số chiều](#the-effect-of-scale-and-dimension)).
 
 </details>
 

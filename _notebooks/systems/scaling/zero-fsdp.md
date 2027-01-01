@@ -1,6 +1,6 @@
 ---
 title: ZeRO and FSDP
-updated: 2026-12-25
+updated: 2027-01-01
 order: 6
 tags: [scaling, distributed]
 aliases: [ZeRO, FSDP, Fully Sharded Data Parallel]
@@ -179,7 +179,7 @@ Done naively, each all-gather stalls the GPU. FSDP instead **prefetches**: while
 </figure>
 
 ### When does prefetching hide the gathers?
-Take one unit with $$n_u$$ parameters and let each GPU process $$b$$ tokens per micro-batch. The forward pass of the unit costs about $$2 n_u b$$ FLOPs ([[FLOPs and Memory of a Transformer#Forward pass: 2 FLOPs per parameter per token|2 FLOPs per parameter per token]]); at peak $$\pi$$ and utilization $$u$$ that takes
+Take one unit with $$n_u$$ parameters and let each GPU process $$b$$ tokens per micro-batch. The forward pass of the unit costs about $$2 n_u b$$ FLOPs ([[FLOPs and Memory of a Transformer#FLOPs of the forward pass|2 FLOPs per parameter per token]]); at peak $$\pi$$ and utilization $$u$$ that takes
 
 $$
 t_{\text{comp}} = \frac{2 n_u b}{u \pi} .

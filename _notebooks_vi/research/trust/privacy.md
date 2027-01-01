@@ -1,7 +1,7 @@
 ---
 title: Privacy in Machine Learning
 subtitle: "Quyền riêng tư trong học máy"
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: trust
 order: 3
 tags: [data-reliability, privacy, ethics]
@@ -81,7 +81,7 @@ Tại sao mô hình lại ghi nhớ, khi mục tiêu là tổng quát hóa? Feld
 
 Cách phòng vệ rẻ nhất là xóa các bản trùng lặp: trong nghiên cứu của Lee và cộng sự (2022), mô hình huấn luyện trên văn bản đã lọc trùng viết ra đoạn ghi nhớ ít hơn mười lần, với accuracy bằng hoặc tốt hơn. Đó không phải là bảo đảm, nhưng giúp được nhiều.
 
-## Differential privacy: lời hứa về một người {#differential-privacy-a-promise-about-one-person}
+## Differential privacy {#differential-privacy}
 
 ### Ý tưởng {#the-idea}
 
@@ -190,7 +190,7 @@ Bạn *không thể* xếp hạng chúng theo $$\varepsilon$$, vì cột cuối 
 
 Các hướng dẫn về giá trị nào là tốt cũng khác nhau. NIST (2025) coi giá trị dưới 1 là hợp lý và cảnh báo rằng giá trị lớn có thể không bảo vệ được trong thực tế. Hướng dẫn cho ML của Google chấp nhận tới 10 cho nhiều ứng dụng (Ponomareva và cộng sự, 2023). Lý lẽ bênh vực giá trị lớn là $$\varepsilon$$ mô tả trường hợp xấu nhất, còn kẻ tấn công ngoài đời thường đạt được ít hơn. Vì vậy hãy báo cáo cả hai: giới hạn đã chứng minh và kết quả của một cuộc tấn công mạnh.
 
-## Federated learning: chuyển mô hình, không chuyển dữ liệu {#federated-learning-move-the-model-not-the-data}
+## Federated learning {#federated-learning}
 
 Điện thoại hay bệnh viện thường không thể gửi dữ liệu đi đâu. Trong **federated averaging** (McMahan và cộng sự, 2017), máy chủ gửi mô hình đi, mỗi bên tham gia (client) huấn luyện vài bước trên dữ liệu của mình, rồi máy chủ lấy trung bình các trọng số gửi về. Không có bản sao tập trung nào để đánh cắp, nhưng đây chưa phải là bảo đảm về quyền riêng tư, vì một bản cập nhật có thể chứa chính đầu vào. Lấy một lớp tuyến tính $$z = Wx + b$$, một mẫu huấn luyện, và tín hiệu lỗi $$g = \partial L/\partial z$$. [[Chain Rule|Quy tắc chuỗi]] cho
 

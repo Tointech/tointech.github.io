@@ -1,6 +1,6 @@
 ---
 title: Vim
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [tools, vim]
 aliases: [Vi, Neovim, Vim Motions]
@@ -23,7 +23,7 @@ Trên một server Ubuntu mới cài, `vi` có thể là một bản rút gọn 
 
 Lý do thứ hai để học Vim là tốc độ. Phần lớn trình soạn thảo được thiết kế xoay quanh việc gõ chữ. Vim được thiết kế xoay quanh việc *sửa* văn bản đã có sẵn, mà đó lại là phần lớn công việc của lập trình viên. Thay vì bôi đen văn bản bằng chuột, bạn mô tả thay đổi bằng vài phím: `ci"` nghĩa là "sửa phần bên trong dấu ngoặc kép", `dap` nghĩa là "xóa một đoạn". Ý tưởng đó, một ngôn ngữ nhỏ để mô tả các thao tác sửa, là thứ khiến Vim đáng để bỏ công học, và cũng là chủ đề chính của bài này.
 
-## Sống sót: mở, sửa, lưu, thoát {#surviving-open-edit-save-quit}
+## Mở, sửa, lưu và thoát {#opening-editing-saving-and-quitting}
 
 Hãy bắt đầu với năm điều giúp bạn thoát khỏi rắc rối. Mở một file:
 
@@ -49,7 +49,7 @@ Ba cái bẫy chẳng liên quan gì đến các chế độ của Vim:
 - **Cảnh báo swap file.** Vim giữ các thay đổi chưa lưu trong một swap file ẩn (`.train.py.swp`). Nếu bạn mở một file và thấy `E325: ATTENTION Found a swap file`, thì hoặc file đó đang được mở trong một Vim khác (có thể trong một cửa sổ tmux bị bỏ quên, xem [[tmux and Long-Running Jobs]]), hoặc một phiên làm việc trước đã bị sập. Nhấn `q` để thoát rồi đi tìm cái Vim kia, hoặc `r` để khôi phục các thay đổi chưa lưu. Vim chỉ đưa ra lựa chọn `d` để xóa swap file khi tiến trình đã tạo ra nó không còn nữa. Đừng chọn bừa "Edit anyway" trong một dự án dùng chung: hai trình soạn thảo trên một file nghĩa là lần lưu của người này sẽ lặng lẽ ghi đè lên lần lưu của người kia.
 - **Phím mũi tên lại gõ ra chữ.** Trong vim-tiny được mở bằng lệnh `vi`, nhấn một phím mũi tên ở chế độ Insert sẽ mở ra một dòng mới có một chữ cái lạ (`A` tới `D`) thay vì di chuyển con trỏ, vì trình soạn thảo này đang bắt chước `vi` nguyên bản. Nhấn `Esc` rồi gõ `:set nocompatible` để tắt kiểu đó đi, hoặc chỉ di chuyển trong chế độ Normal, nơi phím mũi tên vẫn dùng được.
 
-## Các chế độ: vì sao Vim có chúng {#modes-why-vim-has-them}
+## Vì sao Vim có các chế độ {#why-vim-has-modes}
 
 Một trình soạn thảo thông thường chỉ có một chế độ: phím nào cũng gõ ra một ký tự, còn các lệnh thì cần phím bổ trợ (`Ctrl-Shift-K`) hoặc chuột. Vim dành cả bàn phím cho các lệnh trong chế độ Normal, nên những thao tác hay dùng nhất chỉ là một phím đơn, không cần Shift: `w` nhảy một từ, `x` xóa một ký tự, `.` lặp lại thay đổi vừa rồi. Bạn gõ chữ trong những đợt ngắn, rồi quay về chế độ Normal để di chuyển và sửa. Hình 1 cho thấy bốn chế độ bạn sẽ dùng.
 
@@ -104,7 +104,7 @@ o    open a new line below             O    open a new line above
 
 `i` chèn trước con trỏ, `a` chèn sau con trỏ; `I` chèn ở ký tự đầu tiên không phải khoảng trắng của dòng, `A` chèn ở cuối dòng; `o` mở một dòng mới bên dưới, `O` mở một dòng mới bên trên. Nên học ngay `A` và `o`: "thêm gì đó vào cuối dòng này" và "thêm một dòng sau dòng này" là những thao tác sửa hay gặp nhất khi viết code.
 
-## Di chuyển: các motion {#moving-around-motions}
+## Di chuyển {#moving-around}
 
 Trong chế độ Normal, con trỏ di chuyển bằng các *motion*. Những motion nên học trước tiên:
 
@@ -142,7 +142,7 @@ Motion tiết kiệm được bao nhiêu? Hình 2 đếm thử trên một file 
 <figcaption>Thử xem: bấm vào đoạn văn bản (hoặc dùng Tab để tới đó) rồi gõ phím Vim; ô này chỉ nhận phím khi đang được chọn. Di chuyển bằng w, b, e, 0 và $, rồi thử 3w, dw, d2w, cw (gõ một từ, rồi Esc), x, dd, u để undo, Ctrl-r để redo, và . để lặp lại thay đổi vừa rồi. Dòng bên dưới ghi tên từng lệnh theo cách Vim hiểu nó. Trên điện thoại, các nút bấm gửi đúng những phím đó.</figcaption>
 </figure>
 
-## Ngữ pháp: operator + số đếm + motion {#the-grammar-operator--count--motion}
+## Kết hợp operator và motion {#combining-operators-and-motions}
 
 Đây là ý tưởng làm nên sự khác biệt của Vim. Các lệnh sửa được ghép lại giống như những câu ngắn:
 
@@ -180,7 +180,7 @@ Một operator gõ hai lần sẽ tác động lên cả dòng: `dd` xóa dòng,
 
 Cái lợi là mỗi khi học thêm một motion mới, bạn có ngay một lệnh mới cho *mọi* operator. Học `}` (nhảy tới dòng trống kế tiếp) là bạn có luôn `d}`, `y}`, `c}` và `>}` mà không tốn thêm công. Đó là lý do người dùng Vim nói rằng họ "nói" Vim, chứ không phải học thuộc phím tắt.
 
-### Text object: sửa cả một thứ, không phải một khoảng cách {#text-objects-edit-the-thing-not-the-distance}
+### Text object {#text-objects}
 
 Motion đo từ vị trí con trỏ. **Text object** chọn cả một "thứ" bao quanh con trỏ, dù con trỏ đang nằm ở đâu bên trong nó. Chúng chỉ dùng được sau một operator (hoặc trong chế độ Visual). `i` nghĩa là "inner" (phần nội dung bên trong), `a` nghĩa là "a" (nội dung cộng với dấu ngoặc kép, ngoặc đơn hoặc khoảng trắng bao quanh):
 
@@ -396,7 +396,7 @@ Hoặc file đang được mở trong một Vim khác, có thể trong một c�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao chỉ cần học thêm một motion `}` (nhảy tới dòng trống kế tiếp) là bạn có ngay nhiều lệnh soạn thảo mới?</summary>
 
-Các lệnh được ghép theo dạng operator + số đếm + motion, và operator nào cũng đi được với motion nào. Vậy là `}` cho bạn ngay `d}`, `y}`, `c}` và `>}`, cùng các dạng có số đếm như `d2}` (xem [Ngữ pháp](#the-grammar-operator--count--motion)).
+Các lệnh được ghép theo dạng operator + số đếm + motion, và operator nào cũng đi được với motion nào. Vậy là `}` cho bạn ngay `d}`, `y}`, `c}` và `>}`, cùng các dạng có số đếm như `d2}` (xem [Ngữ pháp](#combining-operators-and-motions)).
 
 </details>
 

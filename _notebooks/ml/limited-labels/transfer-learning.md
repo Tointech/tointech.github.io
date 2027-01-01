@@ -1,6 +1,6 @@
 ---
 title: Transfer Learning
-updated: 2026-12-25
+updated: 2027-01-01
 order: 1
 tags: [limited-labels, transfer]
 aliases: [Fine-Tuning Pretrained Models, Linear Probing, Feature Extraction, Domain Adaptation Basics, Pretrained Models]
@@ -38,7 +38,7 @@ The picture to keep: early layers are broadly reusable, later ones increasingly 
 ### What makes a backbone good to transfer
 Features transfer well when the source data covers the variation the target task needs. Models pretrained on more and more diverse data transfer better, and larger models usually do too. Kornblith, Shlens and Le (2019) compared 16 ImageNet classifiers on 12 target datasets and found that ImageNet accuracy predicts transfer accuracy closely, both with frozen features (correlation 0.99) and after fine-tuning (0.96). With frozen features the relation depends on the training recipe, though: many common regularizers raise ImageNet accuracy a little but make the features transfer much worse. Self-supervised and image–text pretraining ([[CLIP]]) avoid committing the features to a fixed label set, which often makes them better starting points when the target classes are far from the source classes.
 
-## The options: what to freeze, what to train
+## What to freeze and what to train
 Figure 2 shows the common choices for a network with an embedding layer, a stack of blocks and a head.
 
 <figure class="nb-fig">
@@ -123,7 +123,7 @@ Initialize $$\phi = \phi_0$$, initialize $$W$$ randomly (or at zero), and train 
 ### Partial fine-tuning
 Freeze the first $$k$$ blocks and train the rest. This follows the general-to-specific picture: keep the general layers, adapt the specific ones. It saves memory (no gradients or optimizer state for the frozen part, and no stored activations below the lowest trained layer) and reduces overfitting. With very little data, freeze more; with more data or a distant target domain, freeze less. A softer version of the same idea is layer-wise learning-rate decay, described in the recipe below.
 
-### LP-FT: why a random head distorts the features
+### LP-FT
 Fine-tuning everything from a random head has a subtle cost. Kumar, Raghunathan, Jones, Ma and Liang (2022) observed that full fine-tuning tends to beat linear probing on the target distribution but can do *worse* than linear probing on shifted test distributions, and explained why with a simple model.
 
 Take a linear backbone $$g_B(x) = Bx$$ with $$B \in \mathbb{R}^{k \times d}$$ and a scalar head $$v \in \mathbb{R}^{k}$$, so the prediction is $$f(x) = v^\top B x$$, trained with squared loss $$L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2$$. The gradient with respect to $$B$$ is
@@ -170,7 +170,7 @@ At this scale both options are cheap; the comparison matters when the backbone i
 
 ## A recipe for fine-tuning
 
-### Learning rates: small for the backbone, smaller for early layers
+### Learning rates for the backbone
 The pretrained weights are already good; a learning rate that suits training from scratch would wreck them in the first few hundred steps. Typical fine-tuning learning rates are 10 to 100 times smaller than pretraining ones, and the new head often gets a larger rate than the backbone, since it starts from nothing.
 
 **Layer-wise learning-rate decay** (LLRD) makes this graded. With $$L$$ blocks numbered from the input, block $$l$$ gets
@@ -253,14 +253,14 @@ Very large pretrained models, often called **foundation models**, push transfer 
 <details class="nb-check" markdown="1">
 <summary markdown="span">With layer-wise learning-rate decay $$\gamma = 0.7$$ and top-block learning rate $$\eta$$, what rates do the blocks one, two and four below the top get?</summary>
 
-Block $$l$$ gets $$\eta\,\gamma^{L-l}$$, so one below the top gets $$0.7\,\eta$$, two below $$0.7^2 \eta = 0.49\,\eta$$, and four below $$0.7^4 \eta \approx 0.24\,\eta$$. Early, general layers move little; late, specific ones move more (see [Learning rates](#learning-rates-small-for-the-backbone-smaller-for-early-layers)).
+Block $$l$$ gets $$\eta\,\gamma^{L-l}$$, so one below the top gets $$0.7\,\eta$$, two below $$0.7^2 \eta = 0.49\,\eta$$, and four below $$0.7^4 \eta \approx 0.24\,\eta$$. Early, general layers move little; late, specific ones move more (see [Learning rates](#learning-rates-for-the-backbone)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can full fine-tuning from a randomly initialized head end up less robust to distribution shift than a linear probe, and what does LP-FT change?</summary>
 
-A random head makes the early residuals large, so the backbone moves a lot, but only along the directions spanned by the training inputs. Features outside that span keep their pretrained values while the head is fitted to the changed ones, so shifted inputs meet inconsistent features. LP-FT trains the head first on frozen features, so fine-tuning starts with small residuals and distorts the features less (see [LP-FT](#lp-ft-why-a-random-head-distorts-the-features)).
+A random head makes the early residuals large, so the backbone moves a lot, but only along the directions spanned by the training inputs. Features outside that span keep their pretrained values while the head is fitted to the changed ones, so shifted inputs meet inconsistent features. LP-FT trains the head first on frozen features, so fine-tuning starts with small residuals and distorts the features less (see [LP-FT](#lp-ft)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Diffusion Models
 subtitle: "Mô hình khuếch tán"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [generative-models, deep-learning]
 ---
@@ -17,7 +17,7 @@ Phá hỏng một bức ảnh thì rất dễ: thêm một chút nhiễu Gauss, 
 
 Ý tưởng này chia một bài toán khó (biến nhiễu thành ảnh chỉ trong một lần, như generator của GAN phải làm) thành nhiều bài toán dễ (gỡ bớt một ít nhiễu), mỗi bài toán được huấn luyện bằng hồi quy thông thường. Nó là hậu duệ trực tiếp của denoising autoencoder ([[Autoencoders and VAEs]]): mạng nơ-ron là một bộ khử nhiễu, được huấn luyện cùng lúc trên mọi mức nhiễu.
 
-## Quá trình thuận: thêm nhiễu {#the-forward-process-adding-noise}
+## Quá trình thuận {#the-forward-process}
 
 Chọn trước số bước $$T$$ (DDPM, mô hình năm 2020 của Ho, Jain và Abbeel đã đưa cách tiếp cận này vào thực tế, dùng $$T = 1000$$) và một **lịch nhiễu (noise schedule)** $$\beta_1, \dots, \beta_T$$ gồm các phương sai nhỏ. Bắt đầu từ một điểm dữ liệu $$x_0$$, mỗi bước là
 
@@ -71,7 +71,7 @@ Như vậy $$x_t$$ là một tổ hợp có trọng số của dữ liệu sạc
 
 **Lịch cosine** (Nichol và Dhariwal, 2021) định nghĩa trực tiếp $$\bar{\alpha}_t$$ là bình phương của cosine theo $$t/T$$ (cộng thêm một độ lệch nhỏ), nên nó giảm chậm ở cả hai đầu. Lịch tuyến tính lãng phí nhiều bước cuối cho những ảnh vốn đã là nhiễu thuần túy; lịch cosine dùng các bước đó hữu ích hơn, điều này quan trọng nhất với ảnh kích thước nhỏ.
 
-## Quá trình ngược: học cách khử nhiễu {#the-reverse-process-learning-to-denoise}
+## Quá trình ngược {#the-reverse-process}
 
 Để sinh dữ liệu, ta cần các bước ngược $$q(x_{t-1} \mid x_t)$$. Các bước này phụ thuộc vào toàn bộ phân phối dữ liệu (những ảnh nào có thể đã tạo ra ảnh nhiễu này?) và không tính được. Có hai điều giúp ta vẫn học được chúng.
 
@@ -159,7 +159,7 @@ $$
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-### DDIM: ít bước hơn, tất định {#ddim-fewer-deterministic-steps}
+### Lấy mẫu nhanh hơn với DDIM {#faster-sampling-with-ddim}
 
 DDIM (Song, Meng và Ermon, 2020) nhận xét rằng loss huấn luyện chỉ liên quan đến các phân phối biên $$q(x_t \mid x_0)$$, chứ không liên quan đến chuỗi từng bước, nên những quá trình ngược khác có cùng phân phối biên vẫn dùng được cùng một mạng đã huấn luyện. Phiên bản tất định của nó, tại mỗi bước:
 

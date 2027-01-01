@@ -1,7 +1,7 @@
 ---
 title: Gaussian Processes
 subtitle: "Quá trình Gauss"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 7
 tags: [supervised, regression, bayesian]
 aliases: [GP, Gaussian Process, Gaussian Process Regression, Kriging]
@@ -39,7 +39,7 @@ với hai siêu tham số.
 
 Đây chính là kernel Gauss mà [[Support Vector Machines]] dùng, với $$\gamma = 1/(2\ell^2)$$, và cùng một quy tắc quyết định hàm nào là kernel hợp lệ: mọi ma trận $$[k(x_i, x_j)]_{ij}$$ phải đối xứng nửa xác định dương, vì nó là một ma trận hiệp phương sai. Các kernel khác mã hóa các niềm tin khác: họ Matérn cho các hàm gồ ghề hơn, kernel tuần hoàn cho các hàm lặp lại, kernel tuyến tính $$k(x, x') = x^\top x'$$ cho các đường thẳng (và biến hồi quy GP thành hồi quy tuyến tính Bayes). Tổng và tích của các kernel cũng là kernel, nên các niềm tin kết hợp được với nhau: "một xu hướng trơn cộng một chu kỳ hằng năm" là một kernel RBF cộng một kernel tuần hoàn.
 
-## Prior: các hàm trước khi thấy dữ liệu {#the-prior-functions-before-seeing-data}
+## Prior trên các hàm {#the-prior-over-functions}
 
 Để thấy một GP tin vào điều gì trước khi có dữ liệu, hãy rút mẫu từ nó. Chọn một lưới đầu vào $$x_1, \dots, x_m$$, dựng ma trận $$K$$ cỡ $$m \times m$$, phân tích $$K = L L^\top$$ bằng phân tích Cholesky, rút $$z \sim \mathcal{N}(0, I)$$ và đặt $$f = L z$$ (trước đó cộng thêm một lượng "jitter" rất nhỏ như $$10^{-8} I$$ vào $$K$$ để ổn định số học). Nối $$m$$ giá trị lại, ta được một đường cong. Hình 1a cho thấy năm lần rút như vậy với $$\ell = 1$$ và $$\sigma_f = 1$$: các đường cong trơn, cứ khoảng vài đơn vị lại đổi hướng và phần lớn nằm trong khoảng $$\pm 2$$. Mỗi đường là một hàm mà mô hình xem là hợp lý trước khi thấy dữ liệu.
 
@@ -49,7 +49,7 @@ với hai siêu tham số.
 <span class="nb-credit">Dữ liệu: mô phỏng có seed. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Điều kiện hóa theo dữ liệu: posterior {#conditioning-on-data-the-posterior}
+## Posterior sau khi thấy dữ liệu {#the-posterior-after-seeing-data}
 
 Bây giờ hãy quan sát hàm tại các đầu vào huấn luyện $$X = (x_1, \dots, x_n)$$, trước hết là không có nhiễu, $$y_i = f(x_i)$$. Để dự đoán tại các đầu vào test $$X_*$$, hãy viết ra phân phối đồng thời của các giá trị huấn luyện và các giá trị test. Theo định nghĩa của GP, nó là phân phối Gauss:
 

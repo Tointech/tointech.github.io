@@ -1,6 +1,6 @@
 ---
 title: What Is Machine Learning
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -43,7 +43,7 @@ $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-This recipe is **empirical risk minimization (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also quietly assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it. In one benchmark, a model that recognizes animals in camera-trap photos scored a macro F1 of 47.0 at the cameras it was trained on and 31.0 at new ones (Koh et al., 2021). [[Distribution Shift]] covers what to do about it.
+This recipe is **empirical risk minimization (ERM)**. Training = solving $$\min_\theta \hat{R}(\theta)$$, usually with [[Gradient Descent]]; the gap between $$\hat{R}$$ and $$R$$ is the subject of [[Overfitting and Generalization]]. ERM also assumes that training and test data come from the same $$p(x, y)$$: if the world shifts (new users, a new camera), the guarantees go with it. In one benchmark, a model that recognizes animals in camera-trap photos scored a macro F1 of 47.0 at the cameras it was trained on and 31.0 at new ones (Koh et al., 2021). [[Distribution Shift]] covers what to do about it.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Supervised learning pipeline: data, model, loss, update loop, then inference">

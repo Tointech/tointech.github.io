@@ -1,6 +1,6 @@
 ---
 title: Train, Validation and Test Sets
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [foundations, evaluation]
 aliases: [Cross-Validation]
@@ -46,7 +46,7 @@ The same formula sizes the test set. A classifier with true accuracy 0.9 measure
 - $$n = 1{,}000$$: standard error $$0.0095$$, so a 95% interval of about $$\pm 1.9$$ points;
 - $$n = 10{,}000$$: standard error $$0.003$$, about $$\pm 0.6$$ points.
 
-So if two models are measured on different samples of a thousand examples, a one-point difference between them is well inside the noise. On the *same* test set the comparison is sharper: the examples that both models get right, or both get wrong, cancel out, and only the disagreements count (see [[Experiments and Statistics#Pairing over test examples: McNemars test|McNemar's test]]). Even then, the half-point gains that papers claim on small benchmarks are often inside the noise.
+So if two models are measured on different samples of a thousand examples, a one-point difference between them is well inside the noise. On the *same* test set the comparison is sharper: the examples that both models get right, or both get wrong, cancel out, and only the disagreements count (see [[Experiments and Statistics#McNemars test|McNemar's test]]). Even then, the half-point gains that papers claim on small benchmarks are often inside the noise.
 
 ## Typical splits
 
@@ -152,7 +152,7 @@ Read it column by column:
 
 The fitted degree-9 polynomial has a training MSE of 0.033, about a third lower than that of degree 3, and a true test MSE of 2.16, thirty times worse. Almost all of that error comes from the left edge: the smallest training input is 0.08, and below it the polynomial shoots up to 11.8 at $$x = 0$$. CV sees little of this (0.194), because no held-out point lies in that gap.
 
-## Leakage: when the held-out data is not really held out
+## Data leakage
 
 The guarantees above rest on one assumption: validation and test examples are **new**, drawn the way future inputs will be, and nothing about them influenced training. **Leakage** is any violation of that, and it produces scores that are too good and collapse in deployment. Five common forms:
 
@@ -164,7 +164,7 @@ The guarantees above rest on one assumption: validation and test examples are **
 
 **Time.** If the data has a time order (prices, user behaviour, sensor logs), a random split lets the model train on the future and predict the past. Split by time instead: train on everything before a cut-off, validate on the period after. Cross-validation becomes a **rolling origin**: train on months 1 to 6, validate on 7; train on 1 to 7, validate on 8; and so on.
 
-**Groups.** Many datasets have several samples per source: many reviews by one user, many utterances by one speaker, many frames from one video, several scans per patient. A random split puts samples from the same source on both sides, and the model can score well by recognizing the source (a user's writing style, a speaker's voice and microphone, a patient's anatomy) instead of learning the task. Split by **group**: every patient, user or source goes entirely into one set. If the model will be deployed at new sites or on new devices, hold out whole sites or devices. Groups change the error bars too: 5,000 utterances from 50 speakers are not 5,000 independent test examples, so the formula in [How big the test set must be](#how-big-the-test-set-must-be) gives an interval that is too narrow. Resample whole speakers instead ([[Experiments and Statistics#Resample what is independent: groups, not items|cluster bootstrap]]).
+**Groups.** Many datasets have several samples per source: many reviews by one user, many utterances by one speaker, many frames from one video, several scans per patient. A random split puts samples from the same source on both sides, and the model can score well by recognizing the source (a user's writing style, a speaker's voice and microphone, a patient's anatomy) instead of learning the task. Split by **group**: every patient, user or source goes entirely into one set. If the model will be deployed at new sites or on new devices, hold out whole sites or devices. Groups change the error bars too: 5,000 utterances from 50 speakers are not 5,000 independent test examples, so the formula in [How big the test set must be](#how-big-the-test-set-must-be) gives an interval that is too narrow. Resample whole speakers instead ([[Experiments and Statistics#Resampling groups|cluster bootstrap]]).
 
 The common question to ask: *at deployment, what will be genuinely new?* New time periods, new users, new sites. The split should make exactly those things new.
 
@@ -187,7 +187,7 @@ In deep learning, CV is rarely used because a single training run can take days.
 <details class="nb-check" markdown="1">
 <summary markdown="span">A classifier scores 0.80 accuracy on 400 test examples. What is the standard error, and is a second model at 0.82 on the same test set convincingly better?</summary>
 
-$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, so a 95% interval is about $$\pm 0.04$$, or 4 points. A 2-point gap is well inside that noise, so the two accuracies alone do not settle it. But both models saw the same 400 examples, so look at the ones where only one of them is right: the second model is ahead by 8. If it won 24 of 40 such examples, that is still noise, $$(24 - 16)/\sqrt{40} = 1.26$$ standard deviations. If it won 8 of 8, that is convincing, $$p = 2 \times 0.5^8 = 0.008$$ ([[Experiments and Statistics#Pairing over test examples: McNemars test|McNemar's test]]).
+$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, so a 95% interval is about $$\pm 0.04$$, or 4 points. A 2-point gap is well inside that noise, so the two accuracies alone do not settle it. But both models saw the same 400 examples, so look at the ones where only one of them is right: the second model is ahead by 8. If it won 24 of 40 such examples, that is still noise, $$(24 - 16)/\sqrt{40} = 1.26$$ standard deviations. If it won 8 of 8, that is convincing, $$p = 2 \times 0.5^8 = 0.008$$ ([[Experiments and Statistics#McNemars test|McNemar's test]]).
 
 </details>
 

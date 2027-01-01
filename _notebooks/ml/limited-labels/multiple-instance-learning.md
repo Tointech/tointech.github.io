@@ -1,6 +1,6 @@
 ---
 title: Multiple Instance Learning
-updated: 2026-12-25
+updated: 2027-01-01
 order: 6
 tags: [weak-supervision, vision]
 aliases: [MIL, Whole-Slide Images]
@@ -107,7 +107,7 @@ ABMIL scores each instance on its own: it cannot represent relations such as "a 
 - **CLAM** (Lu et al., 2021) keeps attention pooling, uses one attention branch per class, and adds an instance-level clustering loss that pushes the most- and least-attended instances toward pseudo-labels, giving the instance features more direct supervision.
 - **Transformer aggregators** such as TransMIL run [[Transformer]] layers over the instance embeddings, so instances can attend to each other before pooling. With tens of thousands of instances, full self-attention is expensive (quadratic in $$K$$), so these models use efficient attention approximations, region-level grouping, or hierarchies (patches to regions to the whole image).
 
-## Application: whole-slide images
+## Application to whole-slide images
 The best-known modern use of MIL is classifying whole-slide images (WSIs) in computational pathology. It shows every part of the method at full scale, so it is worth walking through.
 
 ### One label for a gigapixel image

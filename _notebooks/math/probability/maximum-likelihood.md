@@ -1,12 +1,12 @@
 ---
 title: Maximum Likelihood and MAP Estimation
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [probability, statistics]
 aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
 ---
 
-> **Why it matters.** Where do loss functions come from? Most of them are not arbitrary: squared error, cross-entropy and the language-modelling loss are all "negative log-likelihood" — the answer to the question "which parameters make the data I saw most probable?". Add a prior belief about the parameters and you get MAP estimation, whose extra term is exactly a regularizer such as weight decay.
+> **Why it matters.** Many common loss functions come from maximum likelihood, which picks the parameters that make the observed data most probable. Squared error, cross-entropy and the language-modelling loss are all negative log-likelihoods. Add a prior belief about the parameters and you get MAP estimation, whose extra term is exactly a regularizer such as weight decay.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Derivatives]] · [[Gaussian Distribution]] · [[Bayes' Theorem]]<br>**Leads to:** [[Loss Functions]] · [[Regularization]] · [[Logistic Regression]] · [[Linear Regression]] · [[Cross-Entropy and KL Divergence]]
 {: .nb-path}
@@ -54,15 +54,15 @@ Set the [[Derivatives|derivative]] to zero when a closed form exists; otherwise 
 
 Always work with log-likelihoods in code: $$0.5^{10\,000}$$ underflows to 0 in floating point, while $$10\,000 \log 0.5$$ is just $$-6931.5$$.
 
-The likelihood is **not** a probability distribution over $$\theta$$ (it need not integrate to 1): "the likelihood of $$\theta = 0.7$$" is not "the probability that $$\theta = 0.7$$". Turning it into one requires a prior — the MAP section below.
+The likelihood is **not** a probability distribution over $$\theta$$ (it need not integrate to 1): "the likelihood of $$\theta = 0.7$$" is not "the probability that $$\theta = 0.7$$". Turning it into one requires a prior (see the MAP section below).
 
 Switch on “log-likelihood” in the figure above to see the shape of this loss.
 
-## A coin: the MLE is the empirical frequency
+## The MLE for a coin
 
 Data: 7 heads, 3 tails. Model: Bernoulli with parameter $$\theta$$.
 
-1. Likelihood: $$L(\theta) = \theta^7 (1 - \theta)^3$$ (the order of flips is fixed, so no binomial coefficient is needed — it would not move the maximum anyway).
+1. Likelihood: $$L(\theta) = \theta^7 (1 - \theta)^3$$ (the order of flips is fixed, so no binomial coefficient is needed; it would not move the maximum anyway).
 2. Compare: $$L(0.5) = 0.5^{10} \approx 0.000977$$ and $$L(0.7) = 0.7^7 \cdot 0.3^3 \approx 0.0824 \cdot 0.027 \approx 0.00222$$.
 3. Log-likelihood: $$\ell(\theta) = 7 \log \theta + 3 \log(1 - \theta)$$. So $$\ell(0.7) \approx -6.11$$ and $$\ell(0.5) \approx -6.93$$ (natural logs).
 4. Derivative: $$\ell'(\theta) = \frac{7}{\theta} - \frac{3}{1 - \theta} = 0 \;\Rightarrow\; 7(1 - \theta) = 3\theta \;\Rightarrow\; \hat\theta = 0.7$$.
@@ -89,7 +89,7 @@ At $$\hat\theta = k/n$$ this simplifies to $$-n / \big(\hat\theta (1 - \hat\thet
 
 With 7 heads in 10 flips this is $$\sqrt{0.21/10} \approx 0.145$$: the data are consistent with anything from about 0.4 to 0.9. (Two standard errors above 0.7 would reach 0.99, but with 10 flips the parabola is only a rough guide: a coin that lands heads 99% of the time would almost never show 3 tails.) With 700 heads in 1000 flips it is $$0.0145$$. Ten times more certainty costs a hundred times more data, the same $$1/\sqrt{n}$$ law as in [[Expectation and Variance]]. (The expected curvature per example is called the **Fisher information**.)
 
-## A Gaussian: the mean, the variance and squared error
+## The MLE for a Gaussian
 
 Data $$\{2, 4, 6\}$$, model $$\mathcal{N}(\mu, \sigma^2)$$ with both parameters unknown. Write $$v = \sigma^2$$ to keep the algebra short. From the density in [[Gaussian Distribution]], one point has $$-\log p(x_i) = \frac{(x_i - \mu)^2}{2v} + \frac12 \log(2\pi v)$$, so the NLL of $$n$$ points is
 
@@ -144,7 +144,7 @@ Choosing the loss is choosing the noise model $$p(y \mid \mathbf{x})$$:
 
 Why is maximizing likelihood a sensible goal at all? Averaged over the data, the NLL is the cross-entropy between the data distribution and the model, so MLE drives the model's distribution toward the data's in the sense of the KL divergence. The derivation is in [[Cross-Entropy and KL Divergence]].
 
-## MAP: adding a prior
+## Adding a prior with MAP
 
 MLE trusts the data completely, which goes wrong on small data: three heads in three flips gives $$\hat\theta = 1$$, a model that calls tails impossible. **Maximum a posteriori (MAP)** estimation adds a prior $$p(\theta)$$ and maximizes the posterior from [[Bayes' Theorem]]:
 
@@ -158,9 +158,9 @@ $$
 \hat\theta_{\text{MAP}} = \arg\min_\theta \; \Big[ -\sum_{i=1}^{n} \log p(x_i \mid \theta) \; - \; \log p(\theta) \Big].
 $$
 
-The negative log-prior is a penalty on parameters the prior finds unlikely — a regularizer.
+The negative log-prior is a penalty on parameters the prior finds unlikely, so it acts as a regularizer.
 
-### A Beta prior on the coin: add-one smoothing
+### A Beta prior on the coin
 
 The prior $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ has the same form as the likelihood, as if you had already seen $$\alpha - 1$$ heads and $$\beta - 1$$ tails. (In [[Bayes' Theorem]] the same prior counts for $$\alpha + \beta$$ observations: that is the count for the posterior's mean, this one for its peak.) Multiplying by $$\theta^k (1 - \theta)^{n - k}$$ gives the posterior $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, whose peak is
 
@@ -175,7 +175,7 @@ With $$\text{Beta}(2, 2)$$ and 3 heads in 3 flips: $$\hat\theta_{\text{MAP}} = (
 <figcaption>Try it: 3 heads in 3 flips. The likelihood (blue) peaks at θ = 1; the Beta(2, 2) prior (green) pulls the posterior Beta(5, 2) (orange) back to a MAP estimate of 4/5. Raise n and k together and the MAP slides onto the MLE; raise α and β and the prior holds it near 0.5 longer.</figcaption>
 </figure>
 
-MAP is still a **point estimate**: it keeps the peak of the posterior and throws away its width. A fully Bayesian answer keeps the whole posterior — for the coin above, $$\text{Beta}(5, 2)$$, whose mean $$5/7 \approx 0.71$$ and spread say how sure we are.
+MAP is still a **point estimate**: it keeps the peak of the posterior and throws away its width. A fully Bayesian answer keeps the whole posterior. For the coin above this is $$\text{Beta}(5, 2)$$, whose mean $$5/7 \approx 0.71$$ and spread say how sure we are.
 
 A prior is a modelling choice. With little data the MAP estimate is mostly the prior; report it as such rather than as something the data showed.
 
@@ -217,7 +217,7 @@ $$\hat\mu = (1 + 3 + 8)/3 = 4$$. The squared deviations are 9, 1 and 16, so $$\h
 <details class="nb-check" markdown="1">
 <summary markdown="span">A coin lands tails in all of 4 flips. What are the MLE and the MAP estimate of $$P(\text{heads})$$ with a $$\text{Beta}(2, 2)$$ prior?</summary>
 
-The MLE is $$0/4 = 0$$: a model that calls heads impossible, and its NLL would be infinite if heads ever came up. The MAP estimate is $$(0 + 1)/(4 + 2) = 1/6$$: one pseudo-head and one pseudo-tail keep it away from 0 (see [MAP: adding a prior](#map-adding-a-prior)).
+The MLE is $$0/4 = 0$$: a model that calls heads impossible, and its NLL would be infinite if heads ever came up. The MAP estimate is $$(0 + 1)/(4 + 2) = 1/6$$: one pseudo-head and one pseudo-tail keep it away from 0 (see [Adding a prior with MAP](#adding-a-prior-with-map)).
 
 </details>
 

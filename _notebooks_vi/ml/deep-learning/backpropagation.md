@@ -1,11 +1,11 @@
 ---
 title: Backpropagation
 subtitle: "Lan truyền ngược"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [deep-learning, optimization]
 ---
-> **Vì sao quan trọng?** [[Gradient Descent]] cần đạo hàm của loss theo *từng* trọng số, mà một mạng hiện đại có từ hàng triệu đến hàng tỉ trọng số. Backpropagation (lan truyền ngược) tính tất cả các đạo hàm này trong một lượt đi ngược, với chi phí chỉ khoảng gấp đôi một lượt xuôi. Về bản chất nó chỉ là [[Chain Rule]] áp dụng theo một thứ tự khéo léo, và đó chính là việc mọi framework deep learning làm khi bạn gọi `loss.backward()`.
+> **Vì sao quan trọng?** [[Gradient Descent]] cần đạo hàm của loss theo *từng* trọng số, mà một mạng hiện đại có từ hàng triệu đến hàng tỉ trọng số. Backpropagation (lan truyền ngược) tính tất cả các đạo hàm này trong một lượt đi ngược, với chi phí chỉ khoảng gấp đôi một lượt xuôi. Nó áp dụng [[Chain Rule]] từ loss ngược về đầu vào, và mọi framework deep learning đều chạy nó khi bạn gọi `loss.backward()`.
 
 **Cần biết trước:** [[Chain Rule]] · [[Gradients]] · [[Jacobian]] · [[Neural Networks]] · [[Stochastic Gradient Descent]]<br>**Đọc tiếp:** [[Initialization and Normalization]] · [[Residual Connections]] · [[RNN]] · [[Transformer]] · [[PyTorch Essentials]]
 {: .nb-path}
@@ -80,9 +80,9 @@ $$
 
 và backprop tính tích này từ bên phải. Khi đó mỗi bước là một ma trận nhân với một *vector*; nếu tính từ bên trái, ta sẽ phải nhân các *ma trận* Jacobian với nhau, tốn kém hơn rất nhiều.
 
-Điểm mấu chốt trong thực tế: **Jacobian không bao giờ được tạo ra thật sự.** Mỗi phép toán chỉ cần một hàm nhận gradient thượng nguồn và trả về VJP. Với ReLU trên một vector 4,096 chiều, $$J$$ sẽ là một ma trận đường chéo 4,096 × 4,096 (16.8 triệu phần tử, nhiều nhất 4,096 phần tử khác 0); trong khi VJP của nó chỉ là "nhân từng phần tử với $$\mathbb{1}[z > 0]$$". Với ánh xạ tuyến tính $$y = W x$$, $$J = W$$ và VJP là $$W^\top \delta$$. Mọi phép toán trong framework đều đi kèm đúng một hàm backward như vậy; các quy tắc cục bộ ở [mục đầu tiên](#gradients-flow-backwards-through-a-graph) (cộng, nhân, ReLU) chính là VJP của những nút nhỏ.
+Trong thực tế, **Jacobian không bao giờ được tạo ra thật sự.** Mỗi phép toán chỉ cần một hàm nhận gradient thượng nguồn và trả về VJP. Với ReLU trên một vector 4,096 chiều, $$J$$ sẽ là một ma trận đường chéo 4,096 × 4,096 (16.8 triệu phần tử, nhiều nhất 4,096 phần tử khác 0); trong khi VJP của nó chỉ là "nhân từng phần tử với $$\mathbb{1}[z > 0]$$". Với ánh xạ tuyến tính $$y = W x$$, $$J = W$$ và VJP là $$W^\top \delta$$. Mọi phép toán trong framework đều đi kèm đúng một hàm backward như vậy; các quy tắc cục bộ ở [mục đầu tiên](#gradients-flow-backwards-through-a-graph) (cộng, nhân, ReLU) chính là VJP của những nút nhỏ.
 
-## Một lớp dense: theo dõi kích thước {#a-dense-layer-shape-bookkeeping}
+## Kích thước trong một lớp dense {#shapes-in-a-dense-layer}
 Với $$z = W h + b$$, trong đó $$W \in \mathbb{R}^{m \times n}$$ và gradient thượng nguồn $$\delta = \partial L / \partial z \in \mathbb{R}^{m}$$, hãy viết ra một tọa độ: $$z_i = \sum_j W_{ij} h_j + b_i$$. Trọng số $$W_{ij}$$ chỉ xuất hiện trong $$z_i$$, với độ dốc $$h_j$$; đầu vào $$h_j$$ xuất hiện trong mọi $$z_i$$, với độ dốc $$W_{ij}$$. Do đó
 
 $$

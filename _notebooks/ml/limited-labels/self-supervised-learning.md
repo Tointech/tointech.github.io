@@ -1,6 +1,6 @@
 ---
 title: Self-Supervised Learning
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [limited-labels, representation-learning]
 aliases: [SSL, Self-Supervision, Pretext Tasks, Masked Autoencoders, MAE, DINO, BYOL]
@@ -23,7 +23,7 @@ Formally, SSL defines a transformation that turns an unlabelled example $$x$$ in
 
 The methods differ in what $$T$$ is. The rest of this note goes through the four families in rough historical order: hand-made pretext tasks, contrastive learning, self-distillation and redundancy reduction, and masked or next-token prediction.
 
-## Pretext tasks: the early, hand-made recipes
+## Early pretext tasks
 
 The first deep SSL methods for images (2015 to 2018) invented a puzzle and trained a classifier to solve it:
 
@@ -70,13 +70,13 @@ Every joint-embedding method is therefore an invariance term plus some mechanism
 2. **Architectural asymmetry**: a predictor and a stop-gradient, often with a slowly moving teacher, keep training away from collapse, even though collapse would still minimize the loss (BYOL, SimSiam). DINO has the stop-gradient and the teacher but no predictor; instead it centres and sharpens the teacher's output.
 3. **Regularizing the embedding distribution**: penalize low variance and correlated dimensions directly (Barlow Twins, VICReg).
 
-### Contrastive learning: negatives
+### Contrastive learning
 
 [[Contrastive Learning]] covers this family in depth: the InfoNCE loss is softmax cross-entropy over similarities, where the other image's view is the correct class and the rest of the batch provides negatives. Complete collapse is ruled out, because a constant encoder makes all similarities equal, and then the loss is stuck at its chance value $$\log(K+1)$$ for $$K$$ negatives; a milder form, [dimensional collapse](#complete-and-dimensional-collapse), can still happen. The cost is the need for many negatives (SimCLR used batches of thousands; MoCo keeps a queue) and the problem of false negatives, two different photos of the same kind of thing pushed apart. The next two families avoid negatives entirely.
 
-## Self-distillation without negatives: BYOL, SimSiam and DINO
+## Self-distillation without negatives
 
-### BYOL: a predictor and a moving-average teacher
+### BYOL
 
 BYOL (Bootstrap Your Own Latent, Grill et al. 2020) uses two networks with the same architecture, as in Figure 2. The **online** or student network has weights $$\theta$$: an encoder, a projector, and an extra small MLP called the **predictor** $$q_\theta$$. The **target** or teacher network has weights $$\xi$$ and no predictor. For views $$x_1, x_2$$ the student produces $$p = q_\theta(z_\theta(x_1))$$, the teacher produces $$z' = z_\xi(x_2)$$, and after L2-normalizing both ($$\hat p = p / \lVert p \rVert$$, $$\hat z' = z' / \lVert z' \rVert$$) the loss is
 
@@ -161,7 +161,7 @@ Minimizing over $$\eta$$ with $$\theta$$ fixed gives the average embedding over 
 <span class="nb-credit">Source: Chen and He (2020), <a href="https://arxiv.org/abs/2011.10566">Exploring Simple Siamese Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### DINO: centering and sharpening
+### DINO
 
 DINO (self-DIstillation with NO labels, Caron et al. 2021) keeps the EMA teacher but changes the output. Both networks end in a head that produces $$K$$ logits (65,536 in the paper), turned into a distribution over $$K$$ learned "prototypes" with a softmax. The student is trained to match the teacher's distribution with cross-entropy:
 
@@ -190,7 +190,7 @@ Figure 5 is DINO's own sketch, drawn for one pair of views.
 <span class="nb-credit">Source: Caron et al. (2021), <a href="https://arxiv.org/abs/2104.14294">Emerging Properties in Self-Supervised Vision Transformers</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 
-## Redundancy reduction: Barlow Twins and VICReg
+## Redundancy reduction
 
 The third mechanism attacks collapse head-on: if collapse means the embedding has no variance, or all its dimensions carry the same information, penalize exactly that. These methods need neither negatives nor a teacher; both branches share weights and gradients flow through both.
 
@@ -214,7 +214,7 @@ The first term asks each dimension to be perfectly correlated across the two vie
 <span class="nb-credit">Source: Zbontar et al. (2021), <a href="https://arxiv.org/abs/2103.03230">Barlow Twins: Self-Supervised Learning via Redundancy Reduction</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### VICReg: variance, invariance, covariance
+### VICReg
 
 VICReg (Bardes, Ponce and LeCun, 2022) splits the same idea into three explicit terms. For a batch of embeddings $$Z = [z_1, \dots, z_n]$$ from the first views and $$Z'$$ from the second, each $$z_i \in \mathbb{R}^d$$, with $$z^j$$ the vector of the $$j$$-th coordinate over the batch:
 
@@ -279,7 +279,7 @@ The variance gradient vanishes as $$\sigma \to 0$$, exactly when it is needed mo
 
 Barlow Twins and VICReg link SSL to classical statistics: the covariance penalty is the decorrelation that [[Principal Component Analysis|PCA]] performs, and the variance term is a whitening constraint. Both work best with a wide projector (8,192 dimensions in the papers), which is discarded after pretraining like SimCLR's.
 
-## Masked modelling: predict what was hidden
+## Masked modelling
 
 The fourth family goes back to the oldest idea, reconstruction, but with a twist: hide a large part of the input and predict it from the rest. No augmentation design and no collapse problem: the target is real data, so a constant output gives a large loss.
 
@@ -293,7 +293,7 @@ BERT (Devlin et al. 2018) selects 15% of the tokens in a sentence; of those, 80%
 <span class="nb-credit">Source: Devlin, Chang, Lee and Toutanova (2018), <a href="https://arxiv.org/abs/1810.04805">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### MAE: mask 75% of an image
+### Masked autoencoders (MAE)
 
 For images, the same recipe failed for years, and masked autoencoders (MAE, He et al. 2021) explained why. Text is dense in meaning: a missing word is hard to guess. Images are highly **redundant**: neighbouring pixels and patches are strongly correlated, so a missing patch can be filled by interpolating its neighbours without understanding anything. With 15% masking the task is solved by low-level texture continuation. MAE masks **75%** of the patches at random, leaving so little that interpolation fails; to reconstruct a dog's head from a few scattered patches, the model has to know what dogs look like.
 
@@ -312,7 +312,7 @@ The design follows from the high ratio:
 
 After pretraining the decoder is thrown away. MAE features are weaker than DINO's under a linear probe (the pixel-level target keeps a lot of low-level detail) but excellent after fine-tuning, and the method scales to very large ViTs. The same idea transfers across data types with a ratio that matches each one's redundancy: video is even more redundant than images, and VideoMAE masks around 90% of space-time patches; for speech, HuBERT masks spans of audio frames and predicts discrete cluster targets.
 
-### Predicting features instead of pixels: iBOT and DINOv2
+### Predicting features instead of pixels
 
 Pixels are a noisy target. **iBOT** combines the two ideas of this note: the student sees a masked image and must predict, at the masked patches, the teacher's DINO-style prototype distribution computed from the unmasked image. The teacher acts as an online tokenizer that improves with training. **DINOv2** (Oquab et al. 2023) scales this recipe: a DINO loss on the class token, an iBOT loss on patch tokens, a regularizer that spreads the features within a batch, and above all a large automatically curated image collection. Its frozen features work well across classification, segmentation and depth estimation with only a linear head, which made it a common general-purpose vision backbone. **DINOv3** (Siméoni et al. 2025) scales the recipe again, to a ViT with 7 billion parameters and 1.7 billion images, and reports a catch: over such long training the patch features get worse even while the image-level features keep improving. Its fix, *Gram anchoring*, keeps the similarities between patch features close to those of an earlier checkpoint of the teacher. Predicting features of the hidden part, rather than its pixels, is also the idea of I-JEPA and data2vec.
 
@@ -386,7 +386,7 @@ Two summaries are common. The **effective rank** turns the normalized singular v
 <details class="nb-check" markdown="1">
 <summary markdown="span">MAE splits a 256 by 256 image into 16 by 16 patches and masks 75% of them. How many patches does the encoder see, and how much smaller are its attention matrices than with all patches?</summary>
 
-The image has $$16 \times 16 = 256$$ patches, and the encoder sees 25% of them, 64. An attention matrix has one entry per pair of tokens, so it shrinks from $$256^2$$ to $$64^2$$ entries, 16 times fewer; the per-token layers are 4 times cheaper (see [MAE: mask 75% of an image](#mae-mask-75-of-an-image)).
+The image has $$16 \times 16 = 256$$ patches, and the encoder sees 25% of them, 64. An attention matrix has one entry per pair of tokens, so it shrinks from $$256^2$$ to $$64^2$$ entries, 16 times fewer; the per-token layers are 4 times cheaper (see [Masked autoencoders (MAE)](#masked-autoencoders-mae)).
 
 </details>
 

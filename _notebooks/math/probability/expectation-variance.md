@@ -1,6 +1,6 @@
 ---
 title: Expectation and Variance
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -16,7 +16,7 @@ aliases: [Expectation, Variance]
 Two numbers say most of what you want to know about a random quantity: where its centre is, and how far it usually strays from there.
 
 - The **expectation** (mean) is the balance point of the distribution: if the PMF were weights on a ruler, it is where the ruler balances. It is also the long-run average of many independent draws.
-- The **variance** measures spread: the average squared distance from the mean. Its square root, the **standard deviation** $$\sigma$$, is in the same units as the data — "a typical distance from the mean".
+- The **variance** measures spread: the average squared distance from the mean. Its square root, the **standard deviation** $$\sigma$$, is in the same units as the data. You can read it as a typical distance from the mean.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/expectation-variance.svg" alt="" width="120" height="84">
@@ -132,7 +132,7 @@ $$
 
 **Fair die.** $$p(x) = 1/6$$ for $$x = 1, \dots, 6$$.
 
-1. Mean: $$\mathbb{E}[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5$$ — a value the die can never show.
+1. Mean: $$\mathbb{E}[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5$$, a value the die can never show.
 2. Second moment: $$\mathbb{E}[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 \approx 15.17$$.
 3. Variance: $$91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92$$, so $$\sigma \approx 1.71$$.
 
@@ -174,7 +174,7 @@ $$
 = \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .
 $$
 
-The simplest use: the expected sum of two dice is $$3.5 + 3.5 = 7$$ — no need to list the 36 outcomes.
+The simplest use: the expected sum of two dice is $$3.5 + 3.5 = 7$$, without listing the 36 outcomes.
 
 Constants come out of the sum the same way. Independence was never used, and that is what makes linearity so powerful.
 
@@ -216,7 +216,7 @@ The converse is false: zero covariance does not imply independence. Take $$X$$ u
 
 For many variables, the same expansion gives $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ variances on the diagonal and $$n(n - 1)$$ covariances off it, all of which vanish under independence.
 
-## Conditional expectation: averaging in two stages
+## Conditional expectation
 
 $$\mathbb{E}[X \mid Y = y]$$ is the ordinary mean of $$X$$ inside the group where $$Y = y$$. Before you know the group it is itself random, because it depends on $$Y$$; written $$\mathbb{E}[X \mid Y]$$, it is the best guess of $$X$$ from $$Y$$ in squared error, and so it is what a regression model tries to learn.
 

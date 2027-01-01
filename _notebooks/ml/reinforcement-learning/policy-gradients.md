@@ -1,6 +1,6 @@
 ---
 title: Policy Gradients
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [reinforcement-learning, optimization]
 ---
@@ -177,7 +177,7 @@ where $$\odot$$ is the elementwise product. At the start $$\bar r = 7/3 = 2.33$$
 <figcaption>Figure 1. A softmax policy over three actions with rewards 1, 2 and 4, starting from equal probabilities and following the exact policy gradient with step size 0.5. Probability flows to the best action. The middle action loses probability from the first step even though its reward is positive, because it is below the current average return of 2.33. Each update is a small step in logit space, so the curves are smooth.</figcaption>
 </figure>
 
-## Baselines: same mean, less variance
+## Baselines
 
 The bandit shows the core weakness of REINFORCE: single-sample gradients point in noisy directions, and the noise grows with the scale of the rewards. Fix: subtract a **baseline** $$b(s)$$ that may depend on the state but not on the action,
 
@@ -193,7 +193,7 @@ $$
 \mathbb{E}_{a \sim \pi_\theta}\big[ \nabla_\theta \log \pi_\theta(a \mid s)\, b(s) \big] = b(s) \sum_a \pi_\theta(a \mid s)\, \frac{\nabla_\theta \pi_\theta(a \mid s)}{\pi_\theta(a \mid s)} = b(s)\, \nabla_\theta \sum_a \pi_\theta(a \mid s) = b(s)\, \nabla_\theta 1 = 0 .
 $$
 
-But it can change the variance a lot. In the bandit at $$\pi = (1/3, 1/3, 1/3)$$, the single-sample estimate $$(r_a - b)(e_a - \pi)$$ has total variance (summed over the three coordinates) of 4.15 with $$b = 0$$ and 0.52 with $$b = \bar r = 2.33$$: eight times less noise for free. With a bad baseline such as $$b = 10$$ it rises to 39.7. Now sampling $$a_1$$ gives weight $$1 - 2.33 < 0$$ and correctly pushes $$a_1$$ down.
+But it can change the variance a lot. In the bandit at $$\pi = (1/3, 1/3, 1/3)$$, the single-sample estimate $$(r_a - b)(e_a - \pi)$$ has total variance (summed over the three coordinates) of 4.15 with $$b = 0$$ and 0.52 with $$b = \bar r = 2.33$$: eight times less noise at no extra cost. With a bad baseline such as $$b = 10$$ it rises to 39.7. Now sampling $$a_1$$ gives weight $$1 - 2.33 < 0$$ and correctly pushes $$a_1$$ down.
 
 A good choice is the expected return from the state, $$b(s) \approx V^\pi(s)$$, which gives the weight a clear meaning, as the next section shows. For language models, a common cheap baseline is the average reward of several responses sampled for the same prompt.
 
@@ -227,7 +227,7 @@ which needs one step instead of a whole episode. It has low variance but is bias
 
 Supervised learning tolerates an occasional bad step: the data stay the same, and the next gradient repairs it. In RL the policy *generates* its own data. Take the bandit, a single sample of $$a_1$$ (reward 1, no baseline) and a large step size $$\eta = 10$$. The logits become $$(6.67, -3.33, -3.33)$$ and $$\pi(a_1) = 0.9999$$. From now on the agent almost never tries $$a_3$$, so it almost never gets the evidence that would undo the step. One unlucky step has collapsed the policy.
 
-The deeper issue is that distance in parameter space is a poor measure of how much the behaviour changed. **Trust-region** methods limit the change in the *distribution* instead, measured by the [[KL Divergence]] between the old and new policy. TRPO does this with a hard KL constraint and second-order machinery; PPO gets most of the benefit with a first-order trick.
+The underlying problem is that distance in parameter space is a poor measure of how much the behaviour changed. **Trust-region** methods limit the change in the *distribution* instead, measured by the [[KL Divergence]] between the old and new policy. TRPO does this with a hard KL constraint and second-order machinery; PPO gets most of the benefit with a first-order trick.
 
 ### PPO's clipped objective
 
@@ -269,7 +269,7 @@ $$
 \hat A_i = \frac{r_i - \operatorname{mean}(r_1, \dots, r_G)}{\operatorname{std}(r_1, \dots, r_G)} ,
 $$
 
-which is the group-average baseline from above, plus a rescaling. With a PPO-style clipped ratio and a KL term on top, this is the workhorse for training [[Reasoning and Chain-of-Thought|reasoning models]] on verifiable rewards: the reward is 1 if the final answer is correct or the tests pass, and 0 otherwise.
+which is the group-average baseline from above, plus a rescaling. With a PPO-style clipped ratio and a KL term on top, this is a common method for training [[Reasoning and Chain-of-Thought|reasoning models]] on verifiable rewards: the reward is 1 if the final answer is correct or the tests pass, and 0 otherwise.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/policy-gradients-grpo.png" alt="Two pipeline diagrams separated by a dashed line. Top, PPO: a question q goes to the Policy Model, giving an output o, which goes to a Reference Model, a Reward Model and a Value Model; the KL to the reference and the reward combine into r, the value model gives v, and GAE turns r and v into an advantage A that returns to the policy. Bottom, GRPO: the Policy Model produces a group of outputs o1 to oG, which go to the Reference Model and Reward Model, giving rewards r1 to rG; a Group Computation turns them into advantages A1 to AG that return to the policy, with a KL arrow from the reference model. Legend: yellow boxes are trained models, blue boxes are frozen models." loading="lazy">
@@ -324,7 +324,7 @@ The log-derivative trick turns $$\nabla_\theta J$$ into an expectation of $$\nab
 <details class="nb-check" markdown="1">
 <summary markdown="span">To cut variance further, someone uses a baseline $$b(s, a)$$ that depends on the action as well as the state. What goes wrong?</summary>
 
-The gradient becomes biased. The proof that a baseline costs nothing pulls $$b(s)$$ out of the sum over actions and uses $$\sum_a \nabla_\theta \pi_\theta(a \mid s) = 0$$; with $$b(s, a)$$ inside the sum the extra term $$\sum_a \nabla_\theta \pi_\theta(a \mid s)\, b(s, a)$$ is in general not zero (see [Baselines: same mean, less variance](#baselines-same-mean-less-variance)).
+The gradient becomes biased. The proof that a baseline costs nothing pulls $$b(s)$$ out of the sum over actions and uses $$\sum_a \nabla_\theta \pi_\theta(a \mid s) = 0$$; with $$b(s, a)$$ inside the sum the extra term $$\sum_a \nabla_\theta \pi_\theta(a \mid s)\, b(s, a)$$ is in general not zero (see [Baselines](#baselines)).
 
 </details>
 

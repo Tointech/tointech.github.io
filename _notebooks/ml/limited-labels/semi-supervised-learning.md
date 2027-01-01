@@ -1,6 +1,6 @@
 ---
 title: Semi-Supervised Learning
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [limited-labels, semi-supervised]
 aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regularization, FixMatch]
@@ -263,7 +263,7 @@ with $$\alpha$$ between 0.99 and 0.999. Unrolling the recursion shows the teache
 <span class="nb-credit">Source: Tarvainen &amp; Valpola (2017), <a href="https://arxiv.org/abs/1703.01780">Mean teachers are better role models: Weight-averaged consistency targets improve semi-supervised deep learning results</a>, Fig. 2.</span></figcaption>
 </figure>
 
-## FixMatch: pseudo-labels from weak views, consistency on strong views
+## FixMatch
 FixMatch (Sohn et al. 2020) combines the two previous ideas into a method that is simple and, at the time, best on standard benchmarks. For each unlabelled image it makes two views:
 
 - a **weak** augmentation $$\alpha(u)$$: random horizontal flip and a small translation; the prediction on it is reliable;
@@ -325,7 +325,7 @@ $$
 
 Notice u2: a 0.90 prediction is probably right, but it is skipped. That is the price of a high threshold: fewer wrong pseudo-labels, but the hard examples, the ones near the boundary where the model needs help, are used late or never. Later variants adapt the threshold for this reason: FlexMatch (Zhang et al. 2021) lowers it for the classes the model has learned least, and FreeMatch (Wang et al. 2023) starts it low and raises it as the model becomes more confident. Over training, as the model improves, more unlabelled images pass and the unsupervised term grows by itself.
 
-### MixMatch: sharpen and mix
+### MixMatch
 MixMatch (Berthelot et al. 2019), the method FixMatch simplified, builds soft pseudo-labels instead. It averages the predictions over $$K$$ augmentations of each unlabelled image and **sharpens** the average with a temperature $$T$$:
 
 $$
@@ -385,10 +385,10 @@ $$I - P_{uu}$$ is invertible when every unlabelled node is connected to some lab
 
 Graph methods are only as good as the graph. On raw pixels, nearest neighbours reflect colour and background more than class; on features from a good pretrained encoder, they work well, and propagation on such features is a cheap and strong baseline.
 
-## Modern practice: pretrain first, then use the labels
+## Pretraining first
 Since about 2020 the strongest way to use a large unlabelled set is often not a classic semi-supervised loss but **self-supervised pretraining followed by fine-tuning** on the few labels ([[Self-Supervised Learning]], [[Transfer Learning]]). The unlabelled data shape the representation; the labels then only have to draw a boundary in a space where the classes are already clustered, which is the cluster assumption made true by construction. SimCLRv2 (Chen et al. 2020) showed the three-stage version: pretrain a large network self-supervised, fine-tune it on 1% or 10% of ImageNet's labels, then distil it into a student on the unlabelled data using the fine-tuned model's soft predictions ([[Knowledge Distillation]]), which is a form of self-training. Bigger pretrained models were more label-efficient. In language the same holds: a pretrained language model fine-tuned on a few hundred examples, or prompted with a few in context, usually beats any semi-supervised method trained from scratch. The two can be combined, with FixMatch-style consistency on top of a pretrained backbone when there are many unlabelled examples from the target task, but measure the gain: Zhang et al. (2025) found that parameter-efficient fine-tuning of a vision foundation model on the labels alone often matches semi-supervised methods.
 
-### Self-training at scale: Noisy Student
+### Noisy Student
 Noisy Student (Xie et al. 2020) showed that plain self-training works at very large scale if the student is **noised**. Train a teacher on labelled ImageNet; use it to pseudo-label a much larger set of unlabelled web images (about 300 million); train a student that is equal or larger than the teacher on labelled plus pseudo-labelled data, with strong noise: RandAugment on the inputs, dropout and stochastic depth in the model; then make the student the new teacher and repeat. The teacher predicts on clean images, the student learns on noised ones, the FixMatch asymmetry again. The result improved ImageNet accuracy and especially robustness benchmarks over the same architecture trained on labels alone. Speech recognition uses the same loop, with a strong model transcribing unlabelled audio for the next one.
 
 ## Evaluating semi-supervised methods fairly
@@ -417,7 +417,7 @@ $$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does FixMatch take the pseudo-label from the weak view and train on the strong view, rather than the other way round?</summary>
 
-The weak view is close to the training distribution, so its prediction is the most trustworthy label the model can produce. Matching that label on a heavily distorted view forces invariance to large changes, which is the consistency part. Predicting on the same easy view would let the model just confirm its own guess (see [FixMatch](#fixmatch-pseudo-labels-from-weak-views-consistency-on-strong-views)).
+The weak view is close to the training distribution, so its prediction is the most trustworthy label the model can produce. Matching that label on a heavily distorted view forces invariance to large changes, which is the consistency part. Predicting on the same easy view would let the model just confirm its own guess (see [FixMatch](#fixmatch)).
 
 </details>
 
@@ -438,7 +438,7 @@ Each unlabelled score is the average of its neighbours, so the labels interpolat
 <details class="nb-check" markdown="1">
 <summary markdown="span">You have 100 labelled and a million unlabelled product photos, plus a good pretrained image encoder. What should you try first, and what baseline must any semi-supervised method beat?</summary>
 
-Start from the pretrained encoder: a linear probe or fine-tuning on the 100 labels, or label propagation on its features. That transfer baseline, tuned as carefully as the method, is what a semi-supervised loss must beat; FixMatch-style consistency on top of the pretrained backbone can still add accuracy when the unlabelled photos come from the same task (see [Modern practice](#modern-practice-pretrain-first-then-use-the-labels)).
+Start from the pretrained encoder: a linear probe or fine-tuning on the 100 labels, or label propagation on its features. That transfer baseline, tuned as carefully as the method, is what a semi-supervised loss must beat; FixMatch-style consistency on top of the pretrained backbone can still add accuracy when the unlabelled photos come from the same task (see [Modern practice](#pretraining-first)).
 
 </details>
 

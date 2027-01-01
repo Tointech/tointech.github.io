@@ -1,6 +1,6 @@
 ---
 title: Positional Encoding
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [deep-learning, nlp]
 ---
@@ -94,7 +94,7 @@ $$
 
 Content and absolute position are mixed in four terms, and even the last one depends on the distance $$n - m$$ alone only for special $$M$$. The network can learn to extract relative order, but nothing forces it to, and the position signal, added once at the bottom, must survive through every layer of the residual stream.
 
-## Rotations encode relative position: RoPE
+## Rotary position embedding (RoPE)
 
 Most modern LLMs (the Llama family and most open models since) use **RoPE**. It adds nothing to the input. Instead, inside *every* attention layer, it rotates each query and key by an angle proportional to its own position, using the same frequencies $$\omega_i$$ as the sinusoids.
 

@@ -1,6 +1,6 @@
 ---
 title: Figures and Tables
-updated: 2026-12-26
+updated: 2027-01-01
 order: 5
 tags: [research-craft, visualization, writing]
 aliases: [Scientific Figures, Data Visualization, Plotting Results]
@@ -212,7 +212,7 @@ It is tempting to say "the bars overlap, so there is no difference". That is wro
 
 The better fix is to plot the difference itself. In Figure 2 the intervals of A and "ours" overlap. But both methods used the same five seeds, and the differences are 0.9, 1.3, 0.4, 0.5 and 0.9, with mean 0.8 and 95% interval 0.35 to 1.25. That excludes zero. [[Experiments and Statistics]] explains why pairing helps, and what to do with many tasks or few runs.
 
-## Learning curves: do not smooth the story away
+## Smoothing learning curves
 
 Raw training curves are noisy, so tools draw an **exponential moving average** (EMA). TensorBoard, for example, keeps a running value
 
@@ -440,7 +440,7 @@ No. With many runs, intervals that just touch already mean $$p \approx 0.006$$, 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You smooth a loss curve with $$\beta = 0.99$$. How far does it run behind a steady trend, and why is a smooth curve not evidence of a stable method?</summary>
 
-$$0.99 / 0.01 = 99$$ steps. Smoothing removes the noise within one run, so any run looks calm. Stability means that different seeds give similar curves, and only more runs can show that ([Learning curves](#learning-curves-do-not-smooth-the-story-away)).
+$$0.99 / 0.01 = 99$$ steps. Smoothing removes the noise within one run, so any run looks calm. Stability means that different seeds give similar curves, and only more runs can show that ([Learning curves](#smoothing-learning-curves)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Annotation and Human Evaluation
 subtitle: "Gán nhãn dữ liệu và đánh giá bằng con người"
-updated: 2026-12-26
+updated: 2027-01-01
 order: 2
 tags: [data-reliability, data, evaluation]
 aliases: [Annotation, Human Evaluation, Inter-Annotator Agreement, Krippendorff's Alpha, Crowdsourcing]
@@ -11,7 +11,7 @@ aliases: [Annotation, Human Evaluation, Inter-Annotator Agreement, Krippendorff'
 **Cần biết trước:** [[Data Quality]] · [[Evaluation Metrics]] · [[Expectation and Variance]] · [[Experiments and Statistics]]<br>**Đọc tiếp:** [[Evaluating LLMs]] · [[Weak Supervision]] · [[RLHF and DPO]] · [[Evaluating Prediction Models in Practice]]
 {: .nb-path}
 
-## Quyết định trước: một chuẩn chung hay nhiều ý kiến {#decide-first-one-standard-or-many-opinions}
+## Một chuẩn chung hay nhiều ý kiến {#one-standard-or-many-opinions}
 
 Trước khi viết bất kỳ hướng dẫn nào, hãy xác định bạn đang hỏi câu nào trong hai câu sau ([Röttger et al., 2022](https://arxiv.org/abs/2112.07475)):
 
@@ -52,7 +52,7 @@ Hãy để ít nhất hai người gán nhãn độc lập cho một mẫu ngẫ
 
 Nếu 95% bình luận là vô hại, hai người luôn bấm "vô hại" sẽ đồng ý với nhau 100% mà chẳng cho bạn biết điều gì. Các chỉ số **hiệu chỉnh theo ngẫu nhiên** so mức đồng thuận quan sát được với mức mà ta sẽ thấy nếu mọi người gán nhãn bừa với cùng tần suất nhãn:
 
-- **Hệ số kappa của Cohen** dành cho hai người. Bài [[Evaluating LLMs#Checking the judge: Cohen's kappa|Evaluating LLMs]] có một ví dụ tính tay.
+- **Hệ số kappa của Cohen** dành cho hai người. Bài [[Evaluating LLMs#Checking the judge with Cohens kappa|Evaluating LLMs]] có một ví dụ tính tay.
 - **Kappa của Fleiss** mở rộng ý tưởng này cho nhiều người hơn, với số nhãn như nhau ở mọi mục.
 - **Alpha của Krippendorff** cho phép số người tùy ý, nhãn bị thiếu và thang đo có thứ tự. Đây là lựa chọn mặc định tốt.
 
@@ -90,7 +90,7 @@ Cách tính này coi 0 so với 2 không tệ hơn 0 so với 1. Nếu thang đo
 
 ### Bao nhiêu là tốt {#what-counts-as-good}
 
-Một quy tắc phổ biến đòi $$\alpha \ge 0.8$$, với 0.67 là mức sàn cho các kết luận tạm thời. Chính Krippendorff về sau gọi 0.8 là "một chuẩn khá thấp" (trích trong Artstein and Poesio, 2008). Không có ngưỡng nào hợp với mọi mục đích, nên hãy báo cáo ba thứ: con số, một khoảng tin cậy tính bằng [[Experiments and Statistics#The bootstrap: error bars for any metric|bootstrap]] trên các mục, và mọi người bất đồng về chuyện gì. Khoảng tin cậy rất quan trọng: chỉ với tám bình luận, khoảng của ta kéo dài từ khoảng 0.3 đến 1.
+Một quy tắc phổ biến đòi $$\alpha \ge 0.8$$, với 0.67 là mức sàn cho các kết luận tạm thời. Chính Krippendorff về sau gọi 0.8 là "một chuẩn khá thấp" (trích trong Artstein and Poesio, 2008). Không có ngưỡng nào hợp với mọi mục đích, nên hãy báo cáo ba thứ: con số, một khoảng tin cậy tính bằng [[Experiments and Statistics#The bootstrap|bootstrap]] trên các mục, và mọi người bất đồng về chuyện gì. Khoảng tin cậy rất quan trọng: chỉ với tám bình luận, khoảng của ta kéo dài từ khoảng 0.3 đến 1.
 
 ### Nghịch lý kappa {#the-kappa-paradox}
 
@@ -232,7 +232,7 @@ Khi so sánh hai hệ thống, số phiếu độc lập cần có phụ thuộc
 
 Khoảng cách giảm một nửa thì cần số phiếu gấp khoảng bốn lần. Nhiều đánh giá đã công bố quá nhỏ để phát hiện được những khác biệt mà chúng đi tìm (Card et al., 2020).
 
-Mấu chốt nằm ở chữ "độc lập". Giả sử vẫn vài người đó chấm cả hai hệ thống trên mọi mục. Mỗi người có một gu riêng, và có thể thích phong cách của hệ thống B hơn những người khác. Thêm mục sẽ làm trung hòa các mục cá biệt và nhiễu, nhưng không trung hòa được gu của vài người ấy. Bảng dưới cho thấy độ bất định của khoảng cách đo được, trên thang từ 0 đến 1, tính với các mức biến thiên mà Card và cộng sự dùng cho một nhiệm vụ nhiều nhiễu:
+Các lượt chấm phải độc lập, và thường thì không phải vậy. Giả sử vẫn vài người đó chấm cả hai hệ thống trên mọi mục. Mỗi người có một gu riêng, và có thể thích phong cách của hệ thống B hơn những người khác. Thêm mục sẽ làm trung hòa các mục cá biệt và nhiễu, nhưng không trung hòa được gu của vài người ấy. Bảng dưới cho thấy độ bất định của khoảng cách đo được, trên thang từ 0 đến 1, tính với các mức biến thiên mà Card và cộng sự dùng cho một nhiệm vụ nhiều nhiễu:
 
 | số người | số mục | lượt chấm mỗi hệ thống | sai số chuẩn |
 |---|---|---|---|
@@ -254,7 +254,7 @@ $$
 \hat\theta = 0.78 - (0.77 - 0.70) = 0.71 .
 $$
 
-Đây là **prediction-powered inference** (Angelopoulos et al., 2023). Phần hiệu chỉnh làm cho ước lượng đúng về trung bình ngay cả khi giám khảo bị chệch, miễn là 200 câu đó là một mẫu ngẫu nhiên. Cái mà một giám khảo tốt mang lại là độ chính xác của ước lượng. Nếu giám khảo và con người khác nhau ở 30 trong 200 câu, khoảng tin cậy 95% là $$\pm 5.4$$ điểm, so với $$\pm 6.4$$ nếu chỉ dùng 200 nhãn của con người: như thể bạn đã gán nhãn khoảng 276 câu. Còn nếu báo cáo 78% với một khoảng tin cậy tí hon, vì có tới 5,000 câu trả lời, thì đó là một con số rất chụm mà sai.
+Đây là **prediction-powered inference** (Angelopoulos et al., 2023). Phần hiệu chỉnh làm cho ước lượng đúng về trung bình ngay cả khi giám khảo bị chệch, miễn là 200 câu đó là một mẫu ngẫu nhiên. Một giám khảo tốt làm cho ước lượng chính xác hơn. Nếu giám khảo và con người khác nhau ở 30 trong 200 câu, khoảng tin cậy 95% là $$\pm 5.4$$ điểm, so với $$\pm 6.4$$ nếu chỉ dùng 200 nhãn của con người: như thể bạn đã gán nhãn khoảng 276 câu. Còn nếu báo cáo 78% với một khoảng tin cậy tí hon, vì có tới 5,000 câu trả lời, thì đó là một con số rất chụm mà sai.
 
 **Đừng cho người chấm xem câu trả lời của mô hình trước.** Trong một thí nghiệm với 410 người trên các nhiệm vụ chủ quan, việc hiện gợi ý của LLM không giúp mọi người làm nhanh hơn. Nó kéo nhãn của họ về phía mô hình, và sau đó mô hình lại được điểm cao hơn khi đem so với chính các nhãn ấy ([Schroeder et al., 2025](https://arxiv.org/abs/2507.15821)). Những nhãn dùng để kiểm tra thì hãy thu thập mà không có gợi ý.
 

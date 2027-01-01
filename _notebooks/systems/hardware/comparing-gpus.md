@@ -1,11 +1,11 @@
 ---
 title: Comparing GPUs
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [hardware, gpu]
 aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory]
 ---
-> **Why it matters.** The same training script can run five times faster on one GPU than on another, or not start at all because the model does not fit. Three numbers on a spec sheet decide almost all of it: how much memory the card has (VRAM), how fast that memory is (bandwidth), and how many matrix FLOPs it can do in the precision you use. Learn to read them and you can predict, before renting anything, whether a job fits, how long it will take, and which card is worth its price. The product names change every year; these principles do not.
+> **Why it matters.** The same training script can run five times faster on one GPU than on another, or not start at all because the model does not fit. Three numbers on a spec sheet decide almost all of it: how much memory the card has (VRAM), how fast that memory is (bandwidth), and how many matrix FLOPs it can do in the precision you use. Learn to read them and you can predict, before renting anything, whether a job fits, how long it will take, and which card is worth its price. New products come out every year, but you can compare them in the same way.
 
 **Builds on:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[Floating-Point Numbers]] · [[Mixed-Precision Training]]<br>**Leads to:** [[NVLink, PCIe and Interconnects]] · [[FLOPs and Memory of a Transformer]] · [[Fine-Tuning and LoRA]] · [[Inference Serving]] · [[Monitoring GPUs]]
 {: .nb-path}
@@ -13,7 +13,7 @@ aliases: [GPU Generations, A100, H100, A6000, A5000, Which GPU, VRAM, GPU Memory
 ## Same script, different speeds
 Suppose you fine-tune a model on an RTX A5000 at your lab, then on an A100 in the cluster, then on an H100 in the cloud. The epoch time drops each time, by a lot. Why?
 
-A GPU is not one speed. A training step mixes large matrix multiplications, which are limited by arithmetic, with elementwise operations and small-batch work, which are limited by how fast bytes come out of memory ([[Arithmetic Intensity and the Roofline Model|the roofline]]). On top of that, the job either fits in the card's memory or it does not. So any comparison comes down to a few questions:
+A GPU is not one speed. A training step mixes large matrix multiplications, which are limited by arithmetic, with elementwise operations and small-batch work, which are limited by how fast bytes come out of memory ([[Arithmetic Intensity and the Roofline Model|the roofline]]). On top of that, the job either fits in the card's memory or it does not. So to compare cards, ask a few questions:
 
 1. **Does it fit?** Memory capacity, the VRAM.
 2. **How fast are the matmuls?** Tensor Core throughput in your precision (bf16, fp8, ...).
@@ -74,7 +74,7 @@ The error means one allocation could not be satisfied: the sum of everything abo
 
 Also check that no other process holds the card (`nvidia-smi` lists them) and that you did not keep references to tensors across steps, such as accumulating `loss` instead of `loss.item()` for logging, which keeps every step's graph alive.
 
-## Compute: Tensor Cores and precision
+## Tensor Cores and precision
 Almost all the FLOPs on a modern GPU come from [[How a GPU Works#Tensor Cores|Tensor Cores]], which multiply small matrix tiles in one instruction. Their speed depends on the input precision, and each generation added a faster, narrower format:
 
 - **fp32 without Tensor Cores** is the slow baseline: an A100 does about 19.5 TFLOP/s on its ordinary cores, against 312 in bf16.
@@ -111,7 +111,7 @@ Three caveats when reading any datasheet:
 
 The fp32 numbers without Tensor Cores do not follow the same pattern: an RTX A6000 does about 38.7 TFLOP/s fp32 there, twice an A100's 19.5. Code that cannot use Tensor Cores can run faster on a workstation card.
 
-## Bandwidth: why decoding cares only about memory speed
+## Why decoding depends on memory bandwidth
 Bandwidth is how many bytes per second move between VRAM and the chip. It matters whenever a kernel does little arithmetic per byte: elementwise ops, normalization, small matrix-vector products. The clearest case is LLM decoding at batch size 1, where every weight is read once per generated token and used for about one multiply-add ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|How fast can a 7B model talk?]]). Then
 
 $$
@@ -136,7 +136,7 @@ NVIDIA sells the same generation in three tiers.
 
 Datacenter cards come in two form factors. **SXM** modules sit on a baseboard (NVIDIA's HGX board holds 8) that wires every GPU into an NVLink switch fabric, and they get a higher power budget: about 400 W for the A100 SXM and up to 700 W for the H100 SXM. **PCIe** cards plug into ordinary server slots, run at lower power and clocks, and talk mostly over PCIe; the H100 PCIe has about 2 TB/s instead of 3.35 TB/s. "A100" or "H100" alone does not say which one you have; `nvidia-smi` prints the full name, for example "NVIDIA H100 80GB HBM3" for the SXM part.
 
-## Generations: Ampere, Hopper, Blackwell, Rubin
+## GPU generations
 Each NVIDIA datacenter generation, roughly every two years, brought one or two new features that changed how models are trained.
 
 - **Ampere (2020)**: A100 and the RTX 30 / RTX A-series. bf16 and TF32 on Tensor Cores (so mixed precision no longer needed loss scaling), 2:4 structured sparsity, MIG, NVLink 3 (600 GB/s total per A100).
@@ -250,7 +250,7 @@ The weights are $$13 \times 10^9 \times 2 = 26$$ GB, read once per token. The A1
 <details class="nb-check" markdown="1">
 <summary markdown="span">The RTX A6000 has 40% more bf16 compute than the RTX A5000. Why does it decode a 7B model at batch size 1 no faster?</summary>
 
-At batch size 1 each weight is read once per token and used for about one multiply-add, so decoding is memory-bound and its speed is bandwidth divided by the bytes of weights. Both cards have the same 0.77 TB/s of GDDR6, so both top out near 55 tokens/s; the extra Tensor Cores sit idle (see [Bandwidth](#bandwidth-why-decoding-cares-only-about-memory-speed)).
+At batch size 1 each weight is read once per token and used for about one multiply-add, so decoding is memory-bound and its speed is bandwidth divided by the bytes of weights. Both cards have the same 0.77 TB/s of GDDR6, so both top out near 55 tokens/s; the extra Tensor Cores sit idle (see [Bandwidth](#why-decoding-depends-on-memory-bandwidth)).
 
 </details>
 

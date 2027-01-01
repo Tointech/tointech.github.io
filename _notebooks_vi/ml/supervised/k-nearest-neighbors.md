@@ -1,7 +1,7 @@
 ---
 title: k-Nearest Neighbors
 subtitle: "k láng giềng gần nhất"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 4
 tags: [supervised, geometry]
 aliases: [kNN]
@@ -69,7 +69,7 @@ Phương sai giảm theo $$1/k$$. Độ chệch tăng theo $$k$$ vì láng giề
 
 ### Nó có thể tốt đến đâu? {#how-good-can-it-get}
 
-kNN gần như không đặt giả định nào, và khi có đủ dữ liệu thì điều này được đền đáp. Khi tập huấn luyện lớn dần, láng giềng gần nhất của $$x$$ tiến sát tùy ý tới $$x$$, nên nhãn của nó trở thành một mẫu lấy từ (gần như) cùng phân phối có điều kiện $$p(y \mid x)$$. Từ đó có một kết quả kinh điển của Cover và Hart (1967): về mặt tiệm cận, tỉ lệ lỗi của 1-NN không quá **hai lần** lỗi Bayes, tức lỗi của bộ phân loại tốt nhất có thể. Và nếu $$k$$ tăng theo $$n$$ trong khi $$k/n \to 0$$, vùng lân cận vừa thu nhỏ lại (độ chệch tiến về 0) vừa chứa nhiều điểm hơn (phương sai tiến về 0), nên kNN hội tụ về bộ phân loại tối ưu Bayes. Đây là những đảm bảo tiệm cận; chúng phát huy tác dụng nhanh hay chậm còn tùy vào số chiều, và đó chính là chỗ vướng.
+kNN gần như không đặt giả định nào, và khi có đủ dữ liệu thì điều này được đền đáp. Khi tập huấn luyện lớn dần, láng giềng gần nhất của $$x$$ tiến sát tùy ý tới $$x$$, nên nhãn của nó trở thành một mẫu lấy từ (gần như) cùng phân phối có điều kiện $$p(y \mid x)$$. Từ đó có một kết quả kinh điển của Cover và Hart (1967): về mặt tiệm cận, tỉ lệ lỗi của 1-NN không quá **hai lần** lỗi Bayes, tức lỗi của bộ phân loại tốt nhất có thể. Và nếu $$k$$ tăng theo $$n$$ trong khi $$k/n \to 0$$, vùng lân cận vừa thu nhỏ lại (độ chệch tiến về 0) vừa chứa nhiều điểm hơn (phương sai tiến về 0), nên kNN hội tụ về bộ phân loại tối ưu Bayes. Đây là những đảm bảo tiệm cận; cần bao nhiêu dữ liệu còn tùy vào số chiều, và đây là vấn đề khi số chiều cao.
 
 ## Khoảng cách chính là mô hình {#the-distance-is-the-model}
 

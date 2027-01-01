@@ -1,7 +1,7 @@
 ---
 title: "Bayes' Theorem"
 subtitle: "Định lý Bayes"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [probability]
 aliases: [Bayes]
@@ -75,9 +75,9 @@ $$
 P(D \mid +, +) = \frac{0.99 \cdot \tfrac16}{0.99 \cdot \tfrac16 + 0.05 \cdot \tfrac56} = \frac{0.165}{0.165 + 0.0417} \approx 0.80 .
 $$
 
-Hai lần dương tính đưa bạn từ 1% lên khoảng 80%. Bằng chứng tích lũy bằng các phép nhân nối tiếp — đó là lý do ta làm việc với log-xác suất: khi lấy log, phép nhân trở thành phép cộng.
+Hai lần dương tính đưa bạn từ 1% lên khoảng 80%. Mỗi bằng chứng mới nhân thêm vào tỉ lệ cược. Trong thực tế ta thường dùng log-xác suất để biến các phép nhân này thành phép cộng.
 
-## Dạng tỉ lệ cược: cập nhật bao nhiêu là đủ {#the-odds-form-how-much-to-update}
+## Dạng tỉ lệ cược của định lý Bayes {#the-odds-form-of-bayes-theorem}
 
 Mục đầu tiên đã nói rằng cập nhật nhiều hay ít tùy vào việc bằng chứng dễ xảy ra khi giả thuyết này đúng *hơn bao nhiêu lần* so với khi giả thuyết kia đúng. Dạng tỉ lệ cược (odds) của định lý Bayes nói điều đó một cách chính xác. Viết định lý Bayes cho $$A$$ và cho $$\neg A$$ rồi chia cho nhau; đại lượng bằng chứng $$P(B)$$ khó tính sẽ triệt tiêu:
 
@@ -110,7 +110,7 @@ Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đ
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Niềm tin về một con số: mô hình Beta-Bernoulli {#a-belief-about-a-number-the-beta-bernoulli-model}
+## Mô hình Beta-Bernoulli {#the-beta-bernoulli-model}
 
 Đến giờ giả thuyết chỉ là có hoặc không. Nhiều khi nó là một con số: tỉ lệ $$\theta$$ khách hàng hài lòng của một cửa hàng là bao nhiêu? Lúc này tiên nghiệm là một hàm mật độ theo $$\theta$$, và hậu nghiệm cũng vậy. Lựa chọn quen thuộc là $$\text{Beta}(a, b)$$, có mật độ tỉ lệ với $$\theta^{a-1}(1-\theta)^{b-1}$$ và trung bình $$a/(a+b)$$. $$\text{Beta}(1, 1)$$ là phẳng; $$a + b$$ càng lớn thì niềm tin càng chắc.
 
@@ -199,7 +199,7 @@ $$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, nê
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vẫn email đó. Một từ thứ hai, độc lập với từ thứ nhất khi đã biết lớp, có khả năng xuất hiện trong thư rác cao gấp 3 lần so với email bình thường. Hãy cập nhật bằng dạng tỉ lệ cược.</summary>
 
-Tỉ lệ cược tiên nghiệm là $$1 : 4$$; từ "prize" có tỉ số hợp lý $$0.4/0.02 = 20$$, cho $$5 : 1$$ (xác suất 5/6, như trên). Từ thứ hai nhân thêm 3: $$15 : 1$$, tức $$P = 15/16 \approx 0.94$$. Tính theo log của tỉ lệ cược, mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó (xem [Dạng tỉ lệ cược: cập nhật bao nhiêu là đủ](#the-odds-form-how-much-to-update)).
+Tỉ lệ cược tiên nghiệm là $$1 : 4$$; từ "prize" có tỉ số hợp lý $$0.4/0.02 = 20$$, cho $$5 : 1$$ (xác suất 5/6, như trên). Từ thứ hai nhân thêm 3: $$15 : 1$$, tức $$P = 15/16 \approx 0.94$$. Tính theo log của tỉ lệ cược, mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó (xem [Dạng tỉ lệ cược của định lý Bayes](#the-odds-form-of-bayes-theorem)).
 
 </details>
 

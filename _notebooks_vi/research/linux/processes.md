@@ -1,13 +1,13 @@
 ---
 title: Processes and Resources
 subtitle: "Tiến trình và tài nguyên"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [linux, processes]
 aliases: [Processes, Signals, kill, htop]
 ---
 
-> **Vì sao quan trọng?** Job huấn luyện của bạn là một tiến trình, các worker của data loader cũng là tiến trình, và mọi thứ khác đang tranh nhau CPU, RAM, ổ đĩa và GPU của server cũng vậy. Phần lớn những lỗi khó hiểu trên một GPU server thực chất là chuyện về tiến trình: job chết khi laptop của bạn chuyển sang chế độ ngủ (một tín hiệu hang-up), lần chạy biến mất mà không để lại traceback (OOM killer, mã thoát 137), bộ nhớ GPU vẫn bị chiếm sau khi bạn đã bấm Ctrl-C (một worker mồ côi). Khi đã hiểu tiến trình là gì và kernel giao tiếp với nó ra sao, những bí ẩn này trở thành một lần chẩn đoán mất hai phút.
+> **Vì sao quan trọng?** Job huấn luyện của bạn là một tiến trình, các worker của data loader cũng là tiến trình, và mọi thứ khác đang tranh nhau CPU, RAM, ổ đĩa và GPU của server cũng vậy. Nhiều lỗi khó hiểu trên một GPU server đến từ các tiến trình: job chết khi laptop của bạn chuyển sang chế độ ngủ (một tín hiệu hang-up), lần chạy biến mất mà không để lại traceback (OOM killer, mã thoát 137), bộ nhớ GPU vẫn bị chiếm sau khi bạn đã bấm Ctrl-C (một worker mồ côi). Khi đã hiểu tiến trình là gì và kernel giao tiếp với nó ra sao, bạn có thể nhanh chóng tìm ra nguyên nhân của những lỗi này.
 
 **Cần biết trước:** [[The Shell and the Filesystem]] · [[Pipes and Text Processing]]<br>**Đọc tiếp:** [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Monitoring GPUs]] · [[Job Schedulers and Slurm]]
 {: .nb-path}
@@ -84,7 +84,7 @@ pstree -p alice           # các tiến trình của bạn dạng cây, kèm PID
 ps -ef --forest           # mọi tiến trình, thụt lề theo tiến trình cha
 ```
 
-## Xem các tiến trình: ps, pgrep, top và htop {#seeing-processes-ps-pgrep-top-and-htop}
+## Xem các tiến trình {#seeing-processes}
 
 `ps` chụp một ảnh tức thời. Hai cách dùng kinh điển:
 
@@ -125,7 +125,7 @@ wait                                      # chờ đến khi mọi job hậu c�
 
 Hãy chuyển hướng output của các job hậu cảnh, nếu không những gì chúng in ra sẽ chen vào giữa dòng bạn đang gõ. Job thuộc về shell đã khởi động nó: lệnh `jobs` ở một terminal khác không thấy chúng, và chúng gắn chặt với phiên của shell đó, điều dẫn thẳng tới chủ đề tín hiệu.
 
-## Tín hiệu: cách bảo tiến trình dừng lại {#signals-how-processes-are-told-to-stop}
+## Dừng tiến trình bằng tín hiệu {#stopping-processes-with-signals}
 
 **Tín hiệu** (signal) là một thông báo ngắn mà kernel gửi tới một tiến trình: một con số kèm một cái tên. Với phần lớn tín hiệu, tiến trình có thể bắt lấy và chạy một hàm xử lý (handler), bỏ qua, hoặc để hành động mặc định xảy ra (thường là: kết thúc). Những tín hiệu bạn sẽ gặp (số hiệu theo Linux trên x86 và ARM):
 
@@ -211,7 +211,7 @@ python train.py && python eval.py       # chỉ đánh giá nếu huấn luyện
 ```
  Trong một pipeline, `$?` chỉ là trạng thái của lệnh cuối cùng; [[Users, Permissions and Scripts]] giới thiệu `set -o pipefail` để khắc phục điều đó trong script.
 
-## Bộ nhớ: RAM, page cache và OOM killer {#memory-ram-the-page-cache-and-the-oom-killer}
+## RAM, page cache và OOM killer {#ram-the-page-cache-and-the-oom-killer}
 
 ```bash
 free -h
@@ -245,7 +245,7 @@ List đó bị sao chép theo cách nào thì tùy phiên bản Python. Từ Pyt
 
 Một lỗi có liên quan nằm ở vùng bộ nhớ dùng chung `/dev/shm`, nơi PyTorch đặt các tensor mà nhiều tiến trình cùng dùng, chẳng hạn các batch mà worker chuyển cho tiến trình chính: bên trong Docker, vùng này mặc định chỉ có 64 MB, khiến data loader báo "bus error" hoặc lỗi bộ nhớ dùng chung cho đến khi bạn khởi động container với `--shm-size` lớn hơn ([[CUDA, Drivers and Python Environments]]).
 
-## CPU: lõi, tải và cư xử nhã nhặn {#cpu-cores-load-and-being-nice}
+## Lõi CPU, tải và nice {#cpu-cores-load-and-nice}
 
 ```bash
 nproc                     # số lõi CPU logic bạn được dùng, ví dụ 64
@@ -277,7 +277,7 @@ Cả hai hiệu ứng đều dễ đo bằng vài tiến trình ngắn được 
 <span class="nb-credit">Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
-## Ổ đĩa: dung lượng, inode và ai đang dùng {#disk-space-inodes-and-who-is-using-it}
+## Dung lượng ổ đĩa và inode {#disk-space-and-inodes}
 
 ```bash
 df -h                     # dung lượng trống của từng hệ thống file
@@ -346,7 +346,7 @@ Các lệnh trong bài, để tra cứu nhanh.
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một lần huấn luyện biến mất qua đêm, không có traceback Python nào, và shell báo trạng thái thoát 137. Nhiều khả năng chuyện gì đã xảy ra, và bạn chạy lệnh gì để kiểm chứng?</summary>
 
-137 là 128 + 9, nên tiến trình đã bị kill bằng SIGKILL, tín hiệu không handler nào bắt được; nếu bạn không gửi nó thì nhiều khả năng OOM killer đã làm. Hãy tìm dấu vết trong log của kernel bằng `dmesg -T | grep -i -E 'out of memory|killed process'` (xem [Bộ nhớ](#memory-ram-the-page-cache-and-the-oom-killer)).
+137 là 128 + 9, nên tiến trình đã bị kill bằng SIGKILL, tín hiệu không handler nào bắt được; nếu bạn không gửi nó thì nhiều khả năng OOM killer đã làm. Hãy tìm dấu vết trong log của kernel bằng `dmesg -T | grep -i -E 'out of memory|killed process'` (xem [Bộ nhớ](#ram-the-page-cache-and-the-oom-killer)).
 
 </details>
 

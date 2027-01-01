@@ -1,7 +1,7 @@
 ---
 title: Experiments and Statistics
 subtitle: "Thí nghiệm và thống kê"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [experiments, statistics]
 aliases: [Statistical Significance, Ablations, Random Seeds]
@@ -69,7 +69,7 @@ với $$t_{2,\,0.975} = 4.303$$ (3 seed), $$t_{4,\,0.975} = 2.776$$ (5 seed) và
 
 Hãy để ý sự khác nhau giữa các con số. Độ lệch chuẩn, 0.36, mô tả *một lần chạy* dao động bao nhiêu: nó cho người đọc biết điều gì sẽ xảy ra khi họ chạy lại code của bạn. Sai số chuẩn, 0.16, mô tả *giá trị trung bình* được biết chính xác đến đâu. Một bảng ghi "85.28 ± 0.36" phải nói rõ dấu ± là đại lượng nào, và tính trên bao nhiêu seed.
 
-## So sánh hai phương pháp: ghép cặp bất cứ khi nào có thể {#comparing-two-methods-pair-whenever-you-can}
+## So sánh ghép cặp hai phương pháp {#paired-comparisons-of-two-methods}
 
 Phương pháp B, chạy với cùng năm seed, cho 85.4, 85.7, 85.6, 86.2, 85.5: trung bình 85.68, độ lệch chuẩn 0.31. B có tốt hơn không?
 
@@ -163,7 +163,7 @@ Khi seed ảnh hưởng đến hai phương pháp theo cùng một cách, hiệp
 
 Ghép cặp chỉ có lợi khi các cặp cùng chia sẻ một thứ thực sự tác động lên cả hai điểm số: cùng cách chia dữ liệu, cùng các mẫu kiểm tra, cùng thứ tự batch và, khi kiến trúc cho phép, cùng trọng số khởi tạo. Dùng chung một con số seed không bảo đảm được điều nào trong số đó. Hai mạng dùng trong Hình 2 (bên dưới) có độ rộng khác nhau, nên cùng một seed cho chúng trọng số khởi tạo khác nhau, và cả thứ tự batch cũng khác nhau, vì scikit-learn lấy cả trọng số lẫn phép xáo trộn từ cùng một bộ sinh số ngẫu nhiên. Qua 200 seed dùng chung, tương quan giữa accuracy của hai mạng là $$-0.08$$, với khoảng tin cậy 95% là $$[-0.21, 0.06]$$. Ghép cặp những lần chạy như vậy vẫn hợp lệ, nhưng nó không loại bớt chút nhiễu nào mà còn tốn bậc tự do: với 5 seed rút từ những lần chạy này, kiểm định ghép cặp nhận ra mạng tốt hơn ở một nửa số lần, còn kiểm định không ghép cặp thì ở gần hai phần ba số lần. Hãy ước lượng tương quan từ những lần chạy trước đó rồi mới trông cậy vào nó.
 
-### Ghép cặp trên từng mẫu kiểm tra: kiểm định McNemar {#pairing-over-test-examples-mcnemars-test}
+### Kiểm định McNemar {#mcnemars-test}
 
 Ý tưởng tương tự cũng áp dụng được trên tập test, cho hai mô hình cố định. Cả hai mô hình được chấm trên cùng 1,000 ca. Những ca mà cả hai cùng đúng hoặc cùng sai không nói lên mô hình nào tốt hơn. Chỉ những ca **bất đồng** (discordant) mới có ý nghĩa: giả sử A đúng còn B sai ở $$n_{10} = 22$$ ca, B đúng còn A sai ở $$n_{01} = 40$$ ca. Accuracy của B cao hơn $$(40 - 22)/1000 = 1.8$$ điểm.
 
@@ -175,7 +175,7 @@ $$
 
 độ lệch chuẩn (cũng chính là $$(40 - 31)/3.94$$), ứng với p hai phía khoảng 0.02 (kiểm định nhị thức chính xác cho 0.03). Một phép so sánh không ghép cặp giữa hai accuracy quanh 0.85, mỗi cái trên 1,000 ca, có sai số chuẩn của hiệu là $$\sqrt{2 \times 0.85 \times 0.15 / 1000} = 0.016$$, nên $$z = 0.018/0.016 = 1.13$$ và p = 0.26. Cùng một dữ liệu, kết luận rất khác nhau, vì kiểm định không ghép cặp coi như hai mô hình được chấm trên những ca khác nhau.
 
-## Bootstrap: thanh sai số cho mọi thước đo {#the-bootstrap-error-bars-for-any-metric}
+## Bootstrap {#the-bootstrap}
 
 Accuracy có công thức sai số chuẩn đơn giản. AUC, F1, [[Evaluation Metrics|sai số hiệu chuẩn kỳ vọng]] (expected calibration error) hay thời gian sống còn trung vị thì không có. **Bootstrap** tìm thanh sai số cho bất kỳ thước đo nào trong số đó bằng mô phỏng. Ý tưởng như sau: ta muốn biết thước đo sẽ dao động thế nào qua nhiều tập test rút từ tổng thể; ta chỉ có một tập test; vậy ta dùng nó thay cho tổng thể và rút các tập test mới từ chính nó.
 
@@ -188,7 +188,7 @@ Mỗi ca bị bỏ ra khỏi một mẫu rút lại với xác suất $$(1 - 1/n
 
 Để so sánh hai mô hình, hãy dùng **bootstrap ghép cặp** (paired bootstrap): rút các chỉ số mẫu một lần, chấm *cả hai* mô hình trên cùng mẫu rút lại đó, rồi lấy phân vị của hiệu. Cách này giữ được tính ghép cặp, thứ đã làm cho kiểm định McNemar mạnh.
 
-### Rút lại những gì độc lập: theo nhóm, không theo từng mẫu {#resample-what-is-independent-groups-not-items}
+### Lấy mẫu lại theo nhóm {#resampling-groups}
 
 Bootstrap giả định rằng các đơn vị được rút lại là độc lập. Nhưng thường thì không phải vậy: 50 bức ảnh do một người dùng tải lên có chung máy ảnh, ánh sáng và chủ đề yêu thích của người đó; 50 câu nói của một người nói có chung giọng và micro; 50 mảnh ảnh cắt từ ảnh chụp của một bệnh nhân có chung bệnh nhân đó. Hãy gọi nguồn chung đó là một **nhóm**. Giả sử mỗi nhóm đóng góp $$m$$ mẫu, mỗi mẫu có phương sai $$\sigma^2$$, và hai mẫu trong cùng một nhóm có hệ số tương quan $$\rho$$. Tổng trên một nhóm có phương sai $$m\sigma^2 + m(m-1)\rho\sigma^2$$, nên với $$k$$ nhóm độc lập, trung bình trên tất cả $$km$$ mẫu có phương sai
 
@@ -301,14 +301,14 @@ Trung bình $$\bar x = 360.8 / 4 = 90.2$$. Các độ lệch là $$-0.1, 0.3, -0
 <details class="nb-check" markdown="1">
 <summary markdown="span">Hai mô hình cố định được chấm trên cùng 1,000 ca test: A đúng còn B sai ở 10 ca, B đúng còn A sai ở 26 ca. Bạn dùng kiểm định nào, và nó cho kết quả gì?</summary>
 
-Kiểm định McNemar, chỉ dùng 36 ca bất đồng: $$z = (26 - 10)/\sqrt{26 + 10} = 16/6 = 2.67$$, p hai phía khoảng 0.008. Những ca mà hai mô hình cùng đúng hoặc cùng sai không nói gì về việc mô hình nào tốt hơn ([Ghép cặp trên từng mẫu kiểm tra: kiểm định McNemar](#pairing-over-test-examples-mcnemars-test)).
+Kiểm định McNemar, chỉ dùng 36 ca bất đồng: $$z = (26 - 10)/\sqrt{26 + 10} = 16/6 = 2.67$$, p hai phía khoảng 0.008. Những ca mà hai mô hình cùng đúng hoặc cùng sai không nói gì về việc mô hình nào tốt hơn ([Kiểm định McNemar](#mcnemars-test)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tập test của bạn có 5,000 ảnh từ 100 người dùng, và bootstrap theo từng ảnh cho một khoảng tin cậy hẹp đến đáng ngờ cho accuracy. Sai ở đâu, và sửa thế nào?</summary>
 
-Các ảnh của cùng một người dùng tương quan với nhau, nên chúng không phải những đơn vị độc lập, và rút lại từng ảnh riêng lẻ sẽ đánh giá thấp phương sai đúng bằng hệ số thiết kế $$1 + (m - 1)\rho$$. Hãy dùng cluster bootstrap: rút người dùng có hoàn lại và giữ toàn bộ ảnh của mỗi người ([Rút lại những gì độc lập: theo nhóm, không theo từng mẫu](#resample-what-is-independent-groups-not-items)).
+Các ảnh của cùng một người dùng tương quan với nhau, nên chúng không phải những đơn vị độc lập, và rút lại từng ảnh riêng lẻ sẽ đánh giá thấp phương sai đúng bằng hệ số thiết kế $$1 + (m - 1)\rho$$. Hãy dùng cluster bootstrap: rút người dùng có hoàn lại và giữ toàn bộ ảnh của mỗi người ([Lấy mẫu lại theo nhóm](#resampling-groups)).
 
 </details>
 

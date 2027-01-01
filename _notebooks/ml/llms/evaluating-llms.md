@@ -1,6 +1,6 @@
 ---
 title: Evaluating LLMs
-updated: 2026-12-28
+updated: 2027-01-01
 order: 14
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
@@ -173,7 +173,7 @@ pass@1 with greedy decoding measures what a user gets from one try; pass@k for l
 <span class="nb-credit">Source: Chen et al. (2021), <a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a>, Fig. 5.</span></figcaption>
 </figure>
 
-### Succeeding every time: pass^k
+### Succeeding every time (pass^k)
 
 pass@k is generous: one good try is enough. An agent that does the same kind of job every day has to succeed every time. **pass^k** (Yao et al., 2024) is the probability that all $$k$$ independent tries succeed, $$p^k$$. The counting argument above also gives its unbiased estimate, the share of $$k$$-subsets in which every sample passes:
 
@@ -350,7 +350,7 @@ $$
 
 Averaging over $$n$$ independent questions divides both terms by $$n$$. More samples per question shrink only the second term; the first, from which questions happen to be in the benchmark, stays. Drawing several samples per question is cheap insurance against decoding noise, but it cannot make a 164-question benchmark as precise as a 14,000-question one.
 
-### Comparing two models: pair the questions
+### Comparing two models on the same questions
 
 Both models answer the same questions, and questions vary a lot in difficulty, so their errors are correlated. A comparison should use the per-question differences $$D_i = X_i^{B} - X_i^{A} \in \{-1, 0, 1\}$$ rather than two separate intervals. The variance of a difference is $$\mathrm{Var}(X^B) + \mathrm{Var}(X^A) - 2\,\mathrm{Cov}(X^A, X^B)$$, and the positive covariance between the models makes it smaller than the unpaired sum.
 
@@ -417,7 +417,7 @@ $$
 
 The score is $$3/10 = 0.3$$, although two of the three good criteria are met. Write the criteria before reading any answers, and so that two people would decide them the same way ("gives the sample size", not "is rigorous").
 
-### Checking the judge: Cohen's kappa
+### Checking the judge with Cohen's kappa
 
 Raw agreement flatters a judge when one verdict is common. Suppose a person and the judge decide the same 100 criteria:
 
@@ -484,7 +484,7 @@ The naive estimates are $$1 - 0.4^2 = 0.84$$, lower, and $$0.6^2 = 0.36$$, highe
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why is comparing two models question by question more precise than comparing their two accuracies with separate confidence intervals?</summary>
 
-Both models answer the same questions, and easy and hard questions make their errors correlated. The variance of the per-question difference subtracts twice that positive covariance, so it is smaller than the sum of the two separate variances. Only the questions where the models disagree carry information about which is better (see [Comparing two models: pair the questions](#comparing-two-models-pair-the-questions)).
+Both models answer the same questions, and easy and hard questions make their errors correlated. The variance of the per-question difference subtracts twice that positive covariance, so it is smaller than the sum of the two separate variances. Only the questions where the models disagree carry information about which is better (see [Comparing two models on the same questions](#comparing-two-models-on-the-same-questions)).
 
 </details>
 
@@ -498,7 +498,7 @@ Runs of one task are not new tasks. More runs only shrink the decoding-noise ter
 <details class="nb-check" markdown="1">
 <summary markdown="span">You plan to use a strong LLM to judge which of two chatbot versions answers your users' prompts better. What should you do before trusting its verdicts?</summary>
 
-Run every comparison twice with the answer order swapped and count only consistent wins, to cancel position bias; give the judge a rubric or reference answer; and watch for verbosity and self-enhancement bias. Above all, have people label a sample of your own prompts and measure the judge's agreement with them, with kappa and not only the raw rate (see [Checking the judge](#checking-the-judge-cohens-kappa)). Then read the disagreements.
+Run every comparison twice with the answer order swapped and count only consistent wins, to cancel position bias; give the judge a rubric or reference answer; and watch for verbosity and self-enhancement bias. Above all, have people label a sample of your own prompts and measure the judge's agreement with them, with kappa and not only the raw rate (see [Checking the judge](#checking-the-judge-with-cohens-kappa)). Then read the disagreements.
 
 </details>
 

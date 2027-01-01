@@ -1,6 +1,6 @@
 ---
 title: Transformer
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [deep-learning, nlp]
 ---
@@ -109,7 +109,7 @@ $$
 
 It is slightly cheaper and works as well in practice; Llama and most recent LLMs use it. Its output is rescaled, but not centred.
 
-## The MLP: width 4d, GELU and SwiGLU
+## The MLP
 The attention sublayer mixes tokens; the MLP is where each token's features are actually transformed, and it holds most of the parameters. A useful picture: in $$W_2\,\phi(W_1 z)$$, each of the $$d_{ff}$$ rows of $$W_1$$ is a pattern detector ("key") applied to the token, and when detector $$j$$ fires, column $$j$$ of $$W_2$$ (a "value") is added to the residual stream. The original width $$d_{ff} = 4d$$ (2,048 for $$d = 512$$) is a convention that works well, not a law. GPT-2 and BERT use GELU, a smooth version of ReLU.
 
 Most current LLMs (Llama, PaLM and many others) use a **gated** MLP, SwiGLU:
@@ -143,7 +143,7 @@ Figure 2 is the original encoder–decoder as drawn in the 2017 paper.
 <span class="nb-credit">Source: Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 1.</span></figcaption>
 </figure>
 
-Training is plain cross-entropy with [[Adam|AdamW]] (several of the largest recent models use [[Adam#Muon: rescaling a whole matrix|Muon]] instead) and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack. At scale it relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
+Training is plain cross-entropy with [[Adam|AdamW]] (several of the largest recent models use [[Adam#Muon|Muon]] instead) and a warm-up then decaying learning rate; gradients come from [[Backpropagation]] through the whole stack. At scale it relies on [[Mixed-Precision Training]] and [[Data Parallelism]] over many [[How a GPU Works|GPUs]].
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-decoder-model.png" alt="Diagram of a decoder-only Transformer during training. Left, the tokens start, It, takes, great, courage, to, let are mapped to word embeddings. Middle, a grey block with masked self-attention and an MLP, each with a residual addition, repeated K times. Right, each position goes through a linear and softmax layer to a probability vector over the vocabulary (a, aardvark, abacus, ..., zero, zeta), whose target is the next word: It, takes, great, courage, to, let, yourself." width="680" loading="lazy">
@@ -151,7 +151,7 @@ Training is plain cross-entropy with [[Adam|AdamW]] (several of the largest rece
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 12.12. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-## Counting parameters: 12d² per layer
+## Counting parameters
 Ignore biases and norms (they are $$O(d)$$). Attention has four $$d \times d$$ projections, $$4d^2$$; the MLP has two $$d \times 4d$$ matrices, $$8d^2$$. So one block has about $$12 d^2$$ parameters, and a model with $$N$$ blocks and vocabulary $$V$$ has about
 
 $$

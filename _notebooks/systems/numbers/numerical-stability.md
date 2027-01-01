@@ -1,12 +1,12 @@
 ---
 title: Numerical Stability
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
 ---
 
-> **Why it matters.** Two formulas that are equal on paper can behave completely differently in floating point: one returns the right probabilities, the other returns `NaN` three hours into a training run. Numerically stable rewrites — above all the log-sum-exp trick — are why every framework computes softmax, cross-entropy and log-likelihoods from logits, and why attention kernels track a running maximum.
+> **Why it matters.** Two formulas that are equal on paper can behave completely differently in floating point: one returns the right probabilities, the other returns `NaN` three hours into a training run. Numerically stable rewrites, above all the log-sum-exp trick, are why every framework computes softmax, cross-entropy and log-likelihoods from logits, and why attention kernels track a running maximum.
 
 **Builds on:** [[Floating-Point Numbers]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Logistic Regression]]<br>**Leads to:** [[Mixed-Precision Training]] · [[Quantization]] · [[FlashAttention]]
 {: .nb-path}
@@ -21,7 +21,7 @@ A floating-point computation can go wrong in three ways:
 
 The cure is almost never "use more bits". It is to **rewrite the formula so intermediate values stay moderate**, using an identity that is exact in real arithmetic. The star example: softmax does not change if you subtract the same constant from every logit, so subtract the largest one.
 
-## Softmax without overflow: the max-shift
+## Softmax without overflow
 
 Start with a concrete failure. Logits such as $$z = (1000, 1001, 1002)$$ turn up when a model is badly scaled or diverging, and the textbook formula for their softmax returns `NaN`:
 
@@ -131,7 +131,7 @@ $$
 The large part, $$m$$, is added outside the exponential; only moderate numbers are exponentiated. Everything in classification follows from it:
 
 - log-softmax: $$\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)$$,
-- [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$ — never form $$p$$ and then take its log,
+- [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$. Never form $$p$$ and then take its log,
 - binary case ([[Logistic Regression|Sigmoid]]): $$\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)$$, computed as $$-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)$$.
 
 **The loss comes for free.** For $$z = (1000, 1001, 1002)$$ with the first class true, $$\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076$$ and $$-\log p_1 = 1002.4076 - 1000 = 2.4076$$ (check: $$-\log 0.0900 = 2.408$$), without ever forming $$p_1$$. This is why PyTorch's `cross_entropy` takes logits and applies log-softmax internally, and why clamping, as in `log(p + 1e-8)`, is the wrong fix: it hides the problem and biases the loss.
@@ -194,11 +194,11 @@ The upper bound is reached when all logits tie; when one logit dominates, LSE is
 
 ## Stay in log space
 
-A [[Language Models|Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable — always work with log-probabilities.
+A [[Language Models|Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable, so always work with log-probabilities.
 
 The same habit appears all over ML: KL divergences are computed from log-probabilities, and [[VAE|VAEs]] predict $$\log \sigma^2$$ rather than $$\sigma^2$$, so the variance is always positive and exponentiated only when needed.
 
-## Online softmax: the shift in streaming form
+## Online softmax
 
 Sometimes the logits arrive in chunks and you cannot see the global max in advance: [[FlashAttention]] processes each row of [[Attention|attention]] scores block by block. Keep two running numbers, the max so far $$m$$ and the shifted sum so far $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. When a new block arrives with its own max $$m_B$$:
 

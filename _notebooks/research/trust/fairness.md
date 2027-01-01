@@ -1,6 +1,6 @@
 ---
 title: Fairness in Machine Learning
-updated: 2026-12-27
+updated: 2027-01-01
 subcategory: trust
 order: 2
 tags: [data-reliability, fairness, ethics]
@@ -40,7 +40,7 @@ Let $$A$$ be the group a person belongs to, $$Y$$ the true outcome (1 or 0) and 
 
 Each one speaks for a different person. Equalized odds speaks for the person being judged: "I would have repaid; was my chance of approval the same as anyone's?" Predictive parity speaks for the person who uses the decision: "when the model says yes, can I trust it equally for everyone?" Demographic parity looks only at who gets the good, and does not use $$Y$$ at all. That is useful when you do not trust the label, and a weakness when you do: selecting the right 30% of one group and a random 30% of another satisfies it.
 
-### A real dispute: COMPAS
+### The COMPAS dispute
 
 COMPAS is a score used in some US courts to estimate whether a defendant will commit a new offence. In 2016 the news organization ProPublica compared scores in one Florida county with new arrests over the next two years, and published the counts. Here "flagged" means a medium or high score:
 

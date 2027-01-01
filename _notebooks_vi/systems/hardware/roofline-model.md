@@ -1,12 +1,12 @@
 ---
 title: Arithmetic Intensity and the Roofline Model
 subtitle: "Cường độ số học và mô hình Roofline"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 3
 tags: [hardware, performance]
 aliases: [Roofline Model, Arithmetic Intensity]
 ---
-> **Vì sao quan trọng?** Mọi kernel trên GPU đều bị giới hạn bởi một trong hai thứ: tốc độ chip làm phép tính, hoặc tốc độ chip lấy dữ liệu từ bộ nhớ. Chỉ một con số, số FLOP trên mỗi byte di chuyển, gọi là *cường độ số học* (arithmetic intensity), cho bạn biết kernel thuộc loại nào ngay cả trước khi chạy. Nó giải thích vì sao các phép nhân ma trận lớn đạt 70–80% hiệu năng đỉnh, trong khi LayerNorm hay bước decode của LLM với batch 1 chỉ đạt khoảng 1%. Nó cũng chỉ ra cần đổi gì để chạy nhanh hơn: gom batch lớn hơn, gộp kernel (fuse), hay lượng tử hóa.
+> **Vì sao quan trọng?** Mọi kernel trên GPU đều bị giới hạn bởi một trong hai thứ: tốc độ chip làm phép tính, hoặc tốc độ chip lấy dữ liệu từ bộ nhớ. Một con số, số FLOP trên mỗi byte di chuyển, gọi là *cường độ số học* (arithmetic intensity), cho bạn biết kernel thuộc loại nào ngay cả trước khi chạy. Nó giải thích vì sao các phép nhân ma trận lớn đạt 70–80% hiệu năng đỉnh, trong khi LayerNorm hay bước decode của LLM với batch 1 chỉ đạt khoảng 1%. Nó cũng chỉ ra cần đổi gì để chạy nhanh hơn: gom batch lớn hơn, gộp kernel (fuse), hay lượng tử hóa.
 
 **Cần biết trước:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Đọc tiếp:** [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]] · [[Comparing GPUs]]
 {: .nb-path}
@@ -23,7 +23,7 @@ $$
 
 **Đếm đúng loại byte.** Cường độ số học chỉ tính lưu lượng tới tầng bộ nhớ đang là nút thắt (thường là HBM). Dữ liệu được dùng lại từ cache hay shared memory thì không tính. Đó chính là cách tiling làm tăng cường độ.
 
-## Roofline: min(tính toán, băng thông × cường độ) {#the-roofline-mincompute-bandwidth--intensity}
+## Công thức roofline {#the-roofline-formula}
 Một bộ xử lý có năng lực tính toán đỉnh $$\pi$$ (FLOP/s) và băng thông bộ nhớ $$\beta$$ (byte/s) cần ít nhất $$F/\pi$$ giây cho phần tính và $$B/\beta$$ giây cho phần dữ liệu. Hai việc này chạy chồng lên nhau, nên thời gian xấp xỉ bằng việc lâu hơn:
 
 $$

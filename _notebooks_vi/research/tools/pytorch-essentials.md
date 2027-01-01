@@ -1,7 +1,7 @@
 ---
 title: PyTorch Essentials
 subtitle: "Những kiến thức PyTorch cốt lõi"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [tools, pytorch, training]
 aliases: [PyTorch, Autograd, Training Loop, DataLoader]
@@ -53,7 +53,7 @@ c = a.clone()                         # an independent copy
 
 `view` không bao giờ sao chép và sẽ báo lỗi khi không thể tránh việc sao chép; `reshape` trả về view khi được, nếu không thì trả về bản sao; `contiguous()` tạo một bản sao xếp theo từng hàng liên tiếp; `clone()` luôn sao chép. Các hàm có tên kết thúc bằng dấu gạch dưới làm việc **tại chỗ** (in place: `x.add_(1)`, `x.zero_()`): chúng thay đổi chính tensor đó thay vì trả về tensor mới. Phép toán tại chỗ tiết kiệm bộ nhớ nhưng có thể làm hỏng autograd khi ghi đè lên một giá trị mà bước backward còn cần; khi đó PyTorch báo lỗi về một biến "modified by an inplace operation". Hãy tránh chúng trong code mô hình, trừ khi bạn biết rõ vì sao mình cần.
 
-## Autograd: gradient miễn phí {#autograd-gradients-for-free}
+## Autograd {#autograd}
 
 Huấn luyện cần gradient của loss theo từng tham số. [[Backpropagation]] tính tất cả chúng trong một lượt quét ngược qua đồ thị tính toán, và PyTorch tự dựng đồ thị đó trong lúc code của bạn chạy. Đánh dấu một tensor bằng `requires_grad=True`, thế là mọi phép toán dùng đến nó đều tự ghi lại: kết quả có một `grad_fn`, tức một nút biết cách truyền gradient ngược về các đầu vào của nó. Gọi `.backward()` trên một số vô hướng (scalar) sẽ đi qua đồ thị này từ cuối về đầu, áp dụng [[Chain Rule]] tại mỗi nút, và cộng gradient của mỗi lá vào trường `.grad` của nó.
 

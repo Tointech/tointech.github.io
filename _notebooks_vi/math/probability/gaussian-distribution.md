@@ -1,13 +1,13 @@
 ---
 title: Gaussian Distribution
 subtitle: "Phân phối Gauss"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [probability]
 aliases: [Gaussian, Normal Distribution]
 ---
 
-> **Vì sao quan trọng?** Đường cong hình chuông là mô hình mặc định cho nhiễu: sai số đo đạc, độ phân tán của các đặc trưng, trọng số khởi tạo của một mạng nơ-ron, nhiễu được thêm vào trong các diffusion model. Giả định nhiễu Gauss cũng là lý do ngầm khiến loss sai số bình phương có mặt ở khắp nơi.
+> **Vì sao quan trọng?** Đường cong hình chuông là mô hình mặc định cho nhiễu: sai số đo đạc, độ phân tán của các đặc trưng, trọng số khởi tạo của một mạng nơ-ron, nhiễu được thêm vào trong các diffusion model. Giả định nhiễu Gauss cũng là cơ sở dẫn tới loss sai số bình phương.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Maximum Likelihood and MAP Estimation]] · [[Linear Regression]] · [[Gaussian Mixture Models and EM]] · [[Diffusion Models]] · [[Gaussian Processes]]
 {: .nb-path}
@@ -65,12 +65,12 @@ Chiều cao người trưởng thành trong một quần thể nào đó: $$\mu 
 
 1. $$P(160 \le X \le 180)$$: đây là $$\mu \pm 1\sigma$$, nên khoảng **68.3%**.
 2. Một người cao 190 cm có điểm z là $$(190 - 170)/10 = 2$$. $$P(X > 190) = (1 - 0.954)/2 \approx$$ **2.3%** (chính xác là 2.28%).
-3. Mật độ ở đỉnh: $$p(170) = 1/(10\sqrt{2\pi}) \approx 0.0399$$ trên mỗi cm — khoảng 4% số người có chiều cao trong phạm vi ±0.5 cm quanh 170.
+3. Mật độ ở đỉnh: $$p(170) = 1/(10\sqrt{2\pi}) \approx 0.0399$$ trên mỗi cm, tức khoảng 4% số người có chiều cao trong phạm vi ±0.5 cm quanh 170.
 4. Chiều cao trung bình của 25 người chọn ngẫu nhiên có phân phối $$\mathcal{N}(170, 10^2/25)$$, tức $$\sigma = 2$$ cm: trung bình của 25 người gần như luôn luôn (95%) nằm giữa 166 và 174 cm.
 
 ## Hằng số chuẩn hóa làm gì {#what-the-normalizing-constant-does}
 
-Hình dạng nằm hết trong hàm mũ. Thừa số phía trước chỉ có một việc: làm cho tổng diện tích bằng đúng 1. Diện tích dưới cái chuông cơ bản là $$\sqrt{2\pi}$$, nên ta chia cho số đó.
+Hình dạng nằm hết trong hàm mũ. Thừa số phía trước làm cho tổng diện tích bằng đúng 1. Diện tích dưới cái chuông cơ bản là $$\sqrt{2\pi}$$, nên ta chia cho số đó.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">√(2π) từ đâu ra</summary>
@@ -183,7 +183,7 @@ Trong học máy, đây là lý do gradient của một mini-batch (trung bình 
 
 Tuy vậy, không phải cái gì cũng có phân phối Gauss. Dữ liệu đuôi nặng (thu nhập, chuẩn của gradient, các giá trị activation ngoại lai trong LLM) sinh ra nhiều giá trị cực đoan hơn hẳn so với quy tắc 99.7%, và khi đó một hàm loss bình phương sẽ rất nhạy với các điểm ngoại lai này.
 
-## Entropy cực đại: lựa chọn ít áp đặt nhất {#maximum-entropy-the-least-committal-choice}
+## Phân phối Gauss có entropy cực đại {#the-gaussian-has-maximum-entropy}
 
 Lý do thứ hai liên quan tới giả định. Giả sử bạn chỉ biết tâm và độ phân tán của một đại lượng. Phân phối nào thêm vào ít điều bạn không biết nhất? Đó là phân phối bất định nhất có tâm và độ phân tán như vậy, và đó chính là phân phối Gauss.
 

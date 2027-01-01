@@ -1,20 +1,20 @@
 ---
 title: Cross-Entropy and KL Divergence
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [information-theory]
 aliases: [Cross-Entropy, KL Divergence]
 parents: [Loss Functions]
 ---
 
-> **Vì sao quan trọng?** Cross-entropy là hàm mất mát *chủ đạo* cho bài toán phân loại và mô hình ngôn ngữ: nó chấm điểm mức độ khớp giữa phân phối dự đoán và phân phối thật. KL divergence là "khoảng cách" giữa các phân phối ẩn bên trong nó, và nó xuất hiện lại trong VAE, knowledge distillation, số hạng phạt của RLHF và variational inference (suy luận biến phân).
+> **Vì sao quan trọng?** Cross-entropy là hàm mất mát tiêu chuẩn cho bài toán phân loại và mô hình ngôn ngữ. Nó chấm điểm mức độ khớp giữa phân phối dự đoán và phân phối thật. KL divergence là phần đo hai phân phối cách nhau bao xa, và nó cũng được dùng trong VAE, knowledge distillation, số hạng phạt của RLHF và variational inference (suy luận biến phân).
 
 **Cần biết trước:** [[Entropy]] · [[Maximum Likelihood and MAP Estimation]]<br>**Đọc tiếp:** [[Mutual Information]] · [[Logistic Regression]] · [[Softmax]] · [[Language Models]] · [[Autoencoders and VAEs]] · [[Loss Functions]] · [[Knowledge Distillation]]
 {: .nb-path}
 
 ## Độ bất ngờ khi tin sai {#surprise-under-the-wrong-belief}
 
-Giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc bộ mã của mình) theo $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$ — tin sai luôn khiến bạn phải chịu thêm bất ngờ.
+Giả sử các kết quả thật ra đến từ một phân phối $$p$$, nhưng bạn lại *tin* rằng chúng đến từ $$q$$ và thiết kế kỳ vọng của mình (hoặc bộ mã của mình) theo $$q$$. Khi đó độ bất ngờ trung bình của bạn là **cross-entropy** $$H(p, q)$$. Nó không bao giờ thấp hơn entropy thật $$H(p)$$, vì niềm tin sai làm tăng độ bất ngờ trung bình.
 
 Phần chi phí thêm đó là **KL divergence**: $$\mathrm{KL}(p \,\Vert\, q) = H(p, q) - H(p)$$. Nó chỉ bằng 0 khi $$q = p$$.
 
@@ -77,7 +77,7 @@ Từng số hạng có thể âm (kết quả C ở trên), nhưng tổng thì k
 
 ### Vì sao KL không bao giờ âm {#why-kl-is-never-negative}
 
-Đường cong logarit luôn nằm dưới tiếp tuyến của nó. Chỉ một hình ảnh đó là đủ: phần lợi từ những kết quả bạn đánh giá quá cao không bao giờ bù được phần thiệt từ những kết quả bạn đánh giá quá thấp.
+Đường cong logarit luôn nằm dưới tiếp tuyến của nó. Đây là lý do KL không bao giờ âm: phần lợi từ những kết quả bạn đánh giá quá cao không bao giờ bù được phần thiệt từ những kết quả bạn đánh giá quá thấp.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Chứng minh</summary>
@@ -99,7 +99,7 @@ Vậy $$\mathrm{KL}(p \,\Vert\, q) \ge 0$$. Dấu bằng cần $$t = 1$$ ở m�
 
 ## Cross-entropy làm hàm mất mát khi huấn luyện {#cross-entropy-as-a-training-loss}
 
-### Nhãn one-hot: hàm mất mát cho phân loại {#one-hot-labels-the-classification-loss}
+### Phân loại với nhãn one-hot {#classification-with-one-hot-labels}
 
 Với một nhãn one-hot ($$p = 1$$ ở lớp đúng $$y$$, bằng 0 ở mọi chỗ khác), tổng rút gọn còn một số hạng:
 
@@ -107,7 +107,7 @@ $$
 H(p, q) = -\log q(y),
 $$
 
-tức là âm log của xác suất mà mô hình gán cho đáp án đúng — chính là NLL (negative log-likelihood) trong [[Maximum Likelihood Estimation]]. Với hai lớp và dự đoán $$\hat y = q(1)$$, đây là **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$. Vì một $$p$$ one-hot có $$H(p) = 0$$, ở đây cross-entropy và KL là cùng một con số.
+tức là âm log của xác suất mà mô hình gán cho đáp án đúng, chính là NLL (negative log-likelihood) trong [[Maximum Likelihood Estimation]]. Với hai lớp và dự đoán $$\hat y = q(1)$$, đây là **binary cross-entropy** $$-\big[y \log \hat y + (1 - y)\log(1 - \hat y)\big]$$. Vì một $$p$$ one-hot có $$H(p) = 0$$, ở đây cross-entropy và KL là cùng một con số.
 
 Tính bằng nat, khi lớp đúng là "mèo":
 
@@ -115,7 +115,7 @@ Tính bằng nat, khi lớp đúng là "mèo":
 - Mô hình cho xác suất mèo 0.1: loss $$= -\ln 0.1 \approx 2.303$$.
 - Mô hình cho xác suất mèo 0.001: loss $$\approx 6.91$$. Sai mà còn tự tin thì bị phạt rất nặng.
 
-Đoán đều trên 10 lớp cho loss $$\ln 10 \approx 2.30$$ — một phép kiểm tra hữu ích cho loss lúc khởi tạo.
+Đoán đều trên 10 lớp cho loss $$\ln 10 \approx 2.30$$, một phép kiểm tra hữu ích cho loss lúc khởi tạo.
 
 Loss không phải là accuracy. Nó tiếp tục thưởng cho việc tự tin hơn vào những câu trả lời vốn đã đúng, nên loss có thể tiếp tục giảm trong khi accuracy đứng yên, và ngược lại.
 
@@ -150,7 +150,7 @@ $$
 
 </details>
 
-### Nhãn mềm: label smoothing và distillation {#soft-targets-label-smoothing-and-distillation}
+### Nhãn mềm trong label smoothing và distillation {#soft-targets-in-label-smoothing-and-distillation}
 
 Không có gì bắt buộc nhãn đích $$p$$ phải là one-hot.
 

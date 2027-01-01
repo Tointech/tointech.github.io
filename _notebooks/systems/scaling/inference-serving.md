@@ -1,12 +1,12 @@
 ---
 title: Inference Serving
-updated: 2026-12-27
+updated: 2027-01-01
 order: 11
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
 ---
 
-> **Why it matters.** A trained model is only useful if it answers quickly and cheaply. LLM serving is a juggling act between latency for each user and throughput for the GPU: decoding is memory-bound, requests arrive at random and have very different lengths, and the [[KV Cache]] fills memory. Batching, continuous scheduling, paged caches and speculative decoding are the tricks that turn a GPU generating 140 tokens per second into one generating thousands, and make chat models affordable.
+> **Why it matters.** A trained model is only useful if it answers quickly and cheaply. LLM serving has to balance latency for each user against throughput for the GPU: decoding is memory-bound, requests arrive at random and have very different lengths, and the [[KV Cache]] fills memory. Batching, continuous scheduling, paged caches and speculative decoding can raise a GPU from 140 tokens per second to thousands, which makes chat models affordable.
 
 **Builds on:** [[Decoding and Sampling]] · [[Quantization]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[KV Cache]]<br>**Leads to:** [[Collective Communication]]
 {: .nb-path}
@@ -57,7 +57,7 @@ Take the 7B model on an A100 (about 312 TFLOP/s, 2.0 TB/s), with full multi-head
 Read the table in three ways:
 
 - **Batch 32 gives 20× the throughput of batch 1**, while each user's TPOT rises only from 7 to 11 ms.
-- **The cache term catches up.** Weights are shared across the batch, the cache is not. By batch 64 the cache is as large as the weights, and throughput grows sub-linearly. With longer contexts this happens sooner; this is where [[Attention#Sharing keys and values: MQA and GQA|GQA]] and fp8 caches pay off.
+- **The cache term catches up.** Weights are shared across the batch, the cache is not. By batch 64 the cache is as large as the weights, and throughput grows sub-linearly. With longer contexts this happens sooner; this is where [[Attention#Sharing keys and values with MQA and GQA|GQA]] and fp8 caches pay off.
 - **Compute never catches up.** With weights alone, the step would become compute-bound near $$B \approx 156$$, the A100's ridge point. With the cache it never does: each extra sequence adds 0.13 ms of cache reads but only 0.045 ms of compute. What ends the growth is memory capacity. The 66 GB beside the weights hold about 245 sequences of 512 tokens, but only 30 of 4096 tokens.
 
 Figure 2 shows the weights-only case measured on TPUs, for a test layer of just two matmuls (about 600M parameters; no attention, so no cache to read): throughput grows almost linearly with the batch, then flattens once the step becomes compute-bound. The knee sits near batch 240, the ridge point of that chip; on an A100 the corresponding point is near 156.

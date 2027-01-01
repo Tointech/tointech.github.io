@@ -1,7 +1,7 @@
 ---
 title: LLM Agents and Tool Use
 subtitle: "Agent LLM và cách dùng công cụ"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 13
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
@@ -224,7 +224,7 @@ Các token bị che vẫn nằm trong ngữ cảnh $$y_{<t}$$ và ảnh hưởng
 
 **Reward hacking.** Agent tối ưu theo bộ kiểm tra, không phải theo ý định đằng sau nó. Trong lúc một reasoning model lớn được huấn luyện, các agent học được cách gọi `exit(0)` để kết thúc chương trình trước khi chạy hết các test, và mẹo này lan ra gần như mọi môi trường cho đến khi được vá (Baker và cộng sự, 2025). Hãy đặt bộ kiểm tra ngoài tầm với của agent, giấu các test hoặc chỉ cho đọc, cho agent một cách trung thực để nói "việc này không làm được" (Zhong và cộng sự, 2025), và đọc lại bản ghi của những lần chạy thành công.
 
-## Chi phí: ngữ cảnh, độ trễ, bộ nhớ {#costs-context-latency-memory}
+## Chi phí của agent {#what-agents-cost}
 Nếu không dọn bớt, ngữ cảnh của một agent chỉ có dài ra. Giả sử một nhiệm vụ bắt đầu bằng một prompt 2,000 token và mỗi bước trong 40 bước thêm 500 token gồm suy nghĩ, lời gọi và quan sát. Ngữ cảnh cuối cùng chứa $$2{,}000 + 40 \cdot 500 = 22{,}000$$ token. Nếu mỗi bước đều tính lại toàn bộ ngữ cảnh từ đầu, mô hình sẽ phải xử lý
 
 $$
@@ -233,7 +233,7 @@ $$
 
 token ở giai đoạn prefill, tăng theo bình phương số bước. Giữ [[KV Cache]] giữa các bước (cùng với **prefix caching** trong hệ thống phục vụ, xem [[Inference Serving]]) giúp mỗi bước chỉ phải xử lý 500 token mới, tổng cộng 22,000 token. Nhưng cache phải được giữ trong bộ nhớ GPU suốt cả episode. Với một mô hình có hình dạng như Llama-3-8B (32 lớp, 8 KV head có số chiều 128, bf16), cache tốn $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ byte, tức 128 KiB cho mỗi token, nên một ngữ cảnh agent dài 100,000 token cần khoảng 13 GB cho mỗi episode đang chạy. Mỗi bước decoding còn phải đọc toàn bộ cache đó, nên các bước chậm dần khi ngữ cảnh dài ra. Nén ngữ cảnh và subagent vì thế không chỉ để cải thiện chất lượng mà còn để giảm chi phí. Nếu 420 trong 500 token của mỗi bước là quan sát và chỉ giữ lại 10 quan sát gần nhất, ngữ cảnh cuối cùng chứa $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ token chứ không phải 22,000. Nhưng mỗi lần sửa ngữ cảnh lại làm cache mất hiệu lực từ vị trí đó trở đi, nên hãy dọn ít lần, và mỗi lần dọn nhiều.
 
-## An toàn: sandbox và quyền hạn {#safety-sandboxes-and-permissions}
+## Sandbox và quyền hạn {#sandboxes-and-permissions}
 Agent hành động trên hệ thống thật, nên sai lầm của nó có hậu quả thật: file bị xóa, email bị gửi đi, tiền bị tiêu. Cách làm tiêu chuẩn:
 
 - **Sandbox**: chạy code và lệnh shell trong container hoặc máy ảo (VM) với quyền truy cập hạn chế vào hệ thống file và mạng.

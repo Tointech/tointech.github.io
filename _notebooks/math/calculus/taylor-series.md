@@ -1,6 +1,6 @@
 ---
 title: Taylor Series
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [calculus]
 aliases: [Taylor Expansion]
@@ -38,7 +38,7 @@ What to notice:
 - **Order 4** repairs the parabola where it falls too fast, and stays close out to $$x = \pm 2$$ (−0.333 against $$\cos 2 = -0.416$$).
 - **Each new term leaves the match at 0 untouched** and makes the good region wider.
 
-Matching a function at one point, first its height, then its slope, then its bend, and so on, is the whole idea. The rest is finding the right coefficients.
+The idea is to match the function at one point: first its height, then its slope, then its bend, and so on. What remains is to find the right coefficients.
 
 How would you compute $$e^{0.1}$$ with only multiplication and addition? You know everything about $$e^x$$ at $$x = 0$$: its value is 1, and so is every derivative. So look for a polynomial $$p(h) = c_0 + c_1 h + c_2 h^2 + \dots$$ that agrees with the function at $$0$$ in value, slope, curvature, and so on.
 
@@ -119,7 +119,7 @@ Figure 1 computes both effects: the partial sums of $$\ln(1 + x)$$ on either sid
 <span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
-## Many variables: gradient and Hessian
+## Taylor series in many variables
 
 A loss depends on millions of parameters, but the picture stays the same. Stand at $$\mathbf{x}$$, pick a direction $$\mathbf{h}$$ and walk in a straight line. Along that walk the height is an ordinary curve, with a slope and a bend:
 
@@ -191,7 +191,7 @@ Figure 1c shows the parabola on a real logistic-regression loss: it tracks the t
 
 On a quadratic loss the expansion is exact, and the last point is the familiar rule $$\eta < 2/\lambda_{\max}$$. For $$L(w) = (w - 3)^2$$ the curvature is $$2$$, so any $$\eta$$ below $$1$$ converges and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note. The ratio $$\lambda_{\max} / \lambda_{\min}$$, the condition number, then decides how slowly the flat directions converge; [[Momentum and Adam]] are attempts to fix that.
 
-## Newton's method: jump to the bottom of the parabola
+## Newton's method
 
 Gradient descent uses only the linear term and then guesses a step size. If you trust the quadratic term too, you can do better: minimize the quadratic model directly. In one variable, the model $$f(x) + f'(x) h + \tfrac12 f''(x) h^2$$ has its minimum where its derivative in $$h$$ is zero:
 
@@ -221,7 +221,7 @@ Near the answer the error roughly **squares** each step (quadratic convergence):
 
 ### Why Newton's method is not used to train networks
 
-In short: the curvature matrix of a large network is far too big to compute, too noisy to trust, and its "bottom of the parabola" is sometimes a hilltop.
+For a large network, the curvature matrix is too big to compute and its estimates are noisy. The point Newton's method jumps to can also be a maximum instead of a minimum.
 
 On an exactly quadratic loss Newton lands on the minimum in one step, whatever the condition number, because it rescales every eigen-direction of $$H$$ by its own curvature. Three things stand in the way for deep learning:
 
@@ -238,7 +238,7 @@ The same "keep two terms" move shows up all over ML.
 - **Propagating uncertainty (the delta method).** If $$X$$ has mean $$\mu$$ and small spread, $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$, so $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). For $$X$$ with mean 10 and standard deviation 1, $$\ln X$$ has standard deviation about $$1/10 = 0.1$$.
 - **KL divergence is locally quadratic.** Expanding $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ to second order in $$\delta$$ gives $$\tfrac12\, \delta^\top F \delta$$, where $$F$$ is the Fisher information matrix (the zeroth- and first-order terms vanish because KL is 0 and minimal at $$\delta = 0$$). For a coin with $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, so moving to $$p = 0.6$$ costs about $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nats; the exact value is $$0.0204$$. This is the basis of natural-gradient methods and of trust regions in [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
 - **Linearizing a network.** A network $$f(x; \theta)$$ expanded to first order in its weights around $$\theta_0$$ is linear in $$\theta - \theta_0$$. When very wide networks barely move their weights during training, this linear model describes training well (the neural tangent kernel view); real networks usually move far enough that it breaks down.
-- **Where it fails.** ReLU networks are only piecewise smooth, so the expansion holds within one linear region, and the loss of a deep network can change curvature within a single step. Learning-rate warmup and gradient clipping are practical admissions that the quadratic model is trustworthy only in a small neighbourhood.
+- **Where it fails.** ReLU networks are only piecewise smooth, so the expansion holds within one linear region, and the loss of a deep network can change curvature within a single step. Learning-rate warmup and gradient clipping are used partly because the quadratic model is reliable only close to the current point.
 
 ## Check yourself
 

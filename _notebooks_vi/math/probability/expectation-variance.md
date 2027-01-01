@@ -1,7 +1,7 @@
 ---
 title: Expectation and Variance
 subtitle: "Kỳ vọng và phương sai"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [probability]
 aliases: [Expectation, Variance]
@@ -17,7 +17,7 @@ aliases: [Expectation, Variance]
 Hai con số cho biết gần hết những gì bạn muốn biết về một đại lượng ngẫu nhiên: tâm của nó ở đâu, và nó thường lệch khỏi đó bao xa.
 
 - **Kỳ vọng** (expectation, hay giá trị trung bình) là điểm cân bằng của phân phối: nếu coi PMF là các quả cân đặt trên một cây thước, kỳ vọng là điểm mà thước giữ thăng bằng. Nó cũng là giá trị trung bình khi ta lấy mẫu độc lập rất nhiều lần.
-- **Phương sai** (variance) đo độ phân tán: khoảng cách bình phương trung bình tới giá trị trung bình. Căn bậc hai của nó, **độ lệch chuẩn** (standard deviation) $$\sigma$$, có cùng đơn vị với dữ liệu — "khoảng cách điển hình tới giá trị trung bình".
+- **Phương sai** (variance) đo độ phân tán: khoảng cách bình phương trung bình tới giá trị trung bình. Căn bậc hai của nó, **độ lệch chuẩn** (standard deviation) $$\sigma$$, có cùng đơn vị với dữ liệu. Bạn có thể hiểu nó là khoảng cách điển hình tới giá trị trung bình.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/expectation-variance.svg" alt="" width="120" height="84">
@@ -133,7 +133,7 @@ $$
 
 **Xúc xắc cân đối.** $$p(x) = 1/6$$ với $$x = 1, \dots, 6$$.
 
-1. Giá trị trung bình: $$\mathbb{E}[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5$$ — một giá trị mà viên xúc xắc không bao giờ gieo ra được.
+1. Giá trị trung bình: $$\mathbb{E}[X] = (1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5$$, một giá trị mà viên xúc xắc không bao giờ gieo ra được.
 2. Mô-men bậc hai: $$\mathbb{E}[X^2] = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6 \approx 15.17$$.
 3. Phương sai: $$91/6 - 3.5^2 = 91/6 - 49/4 = 35/12 \approx 2.92$$, nên $$\sigma \approx 1.71$$.
 
@@ -175,7 +175,7 @@ $$
 = \sum_x x\, p(x) \; + \; \sum_y y\, p(y) = \mathbb{E}[X] + \mathbb{E}[Y] .
 $$
 
-Ứng dụng đơn giản nhất: kỳ vọng của tổng hai viên xúc xắc là $$3.5 + 3.5 = 7$$ — không cần liệt kê 36 kết cục.
+Ứng dụng đơn giản nhất: kỳ vọng của tổng hai viên xúc xắc là $$3.5 + 3.5 = 7$$, không cần liệt kê 36 kết cục.
 
 Các hằng số cũng được đưa ra ngoài tổng theo cách tương tự. Chứng minh không hề cần đến tính độc lập, và chính điều đó làm cho tính tuyến tính mạnh đến vậy.
 
@@ -217,7 +217,7 @@ Chiều ngược lại thì sai: hiệp phương sai bằng 0 không suy ra đư
 
 Với nhiều biến, khai triển tương tự cho $$\operatorname{Var}\big(\sum_i X_i\big) = \sum_i \sum_j \operatorname{Cov}(X_i, X_j)$$: $$n$$ phương sai nằm trên đường chéo và $$n(n - 1)$$ hiệp phương sai nằm ngoài đường chéo, và tất cả các hiệp phương sai này đều bằng 0 khi các biến độc lập.
 
-## Kỳ vọng có điều kiện: lấy trung bình hai bước {#conditional-expectation-averaging-in-two-stages}
+## Kỳ vọng có điều kiện {#conditional-expectation}
 
 $$\mathbb{E}[X \mid Y = y]$$ chỉ là trung bình thông thường của $$X$$ trong nhóm có $$Y = y$$. Khi chưa biết nhóm, bản thân nó cũng ngẫu nhiên vì phụ thuộc vào $$Y$$; viết là $$\mathbb{E}[X \mid Y]$$, nó là dự đoán tốt nhất về $$X$$ dựa trên $$Y$$ theo sai số bình phương, nên cũng là thứ mà một mô hình hồi quy cố học.
 

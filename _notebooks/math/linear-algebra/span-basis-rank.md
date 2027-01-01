@@ -1,6 +1,6 @@
 ---
 title: Span, Basis and Rank
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [linear-algebra]
 aliases: [Rank, Basis, Linear Independence]
@@ -80,7 +80,7 @@ Now take $$\mathbf{c} = (1, \tfrac12, 1)$$ and $$\mathbf{d} = 2\mathbf{c}$$. Two
 
 The span is always a **subspace**: it contains $$\mathbf{0}$$ (take all coefficients zero), and sums and multiples of reachable points are reachable. Lines and planes through the origin are subspaces; a plane that misses the origin is not.
 
-## Linear independence: no passengers
+## Linear independence
 
 The difference between the two pictures is whether one vector is redundant. Vectors $$\mathbf{v}_1, \dots, \mathbf{v}_k$$ are **linearly independent** if the only combination that gives zero is the trivial one:
 
@@ -88,7 +88,7 @@ $$
 c_1 \mathbf{v}_1 + \dots + c_k \mathbf{v}_k = \mathbf{0} \quad \Rightarrow \quad c_1 = \dots = c_k = 0 .
 $$
 
-Otherwise they are **dependent**: some nonzero $$c_i$$ lets you solve for $$\mathbf{v}_i$$ in terms of the others, so $$\mathbf{v}_i$$ is a passenger that adds nothing to the span.
+Otherwise they are **dependent**: some nonzero $$c_i$$ lets you solve for $$\mathbf{v}_i$$ in terms of the others, so $$\mathbf{v}_i$$ is redundant and adds nothing to the span.
 
 **Example.** $$(1, 0)$$, $$(0, 1)$$ and $$(1, 1)$$ are dependent, because
 
@@ -102,7 +102,7 @@ Why independence matters: it makes coordinates **unique**. If $$\mathbf{x} = \su
 
 ## Basis, dimension and coordinates
 
-A **basis** of a subspace is a set of vectors that spans it and is independent. Equivalently, it is a spanning set with no passengers, or an independent set that cannot be enlarged. Every basis of a subspace has the same number of vectors; that number is its **dimension**. The plane in Figure 1 has dimension 2 (basis $$\mathbf{a}, \mathbf{b}$$), the line dimension 1 (basis $$\mathbf{c}$$).
+A **basis** of a subspace is a set of vectors that spans it and is independent. Equivalently, it is a spanning set with no redundant vectors, or an independent set that cannot be enlarged. Every basis of a subspace has the same number of vectors; that number is its **dimension**. The plane in Figure 1 has dimension 2 (basis $$\mathbf{a}, \mathbf{b}$$), the line dimension 1 (basis $$\mathbf{c}$$).
 
 The standard basis $$\mathbf{e}_1 = (1, 0), \mathbf{e}_2 = (0, 1)$$ is only one choice. Take instead $$\mathbf{b}_1 = (1, 1)$$ and $$\mathbf{b}_2 = (1, -1)$$. The point $$\mathbf{x} = (3, 1)$$ has standard coordinates $$(3, 1)$$, but in the new basis we need $$c_1, c_2$$ with $$c_1 \mathbf{b}_1 + c_2 \mathbf{b}_2 = \mathbf{x}$$:
 
@@ -117,7 +117,7 @@ Two special cases come back all the time.
 - **Orthonormal bases.** If the basis vectors are unit length and mutually perpendicular, $$B^{-1} = B^\top$$ and each coordinate is just a [[Dot Product|dot product]], $$c_i = \mathbf{b}_i^\top \mathbf{x}$$. Our $$\mathbf{b}_1, \mathbf{b}_2$$ become orthonormal after dividing by $$\sqrt2$$.
 - **Eigenbases.** In a basis of [[Eigenvectors|eigenvectors]] of a matrix $$A$$, applying $$A$$ just scales each coordinate. Choosing the right basis is how [[Eigenvalues and Eigenvectors]], the [[Singular Value Decomposition|SVD]] and [[PCA]] make hard problems simple.
 
-## Rank: how many independent directions a matrix has
+## The rank of a matrix
 
 A matrix $$A$$ of size $$m \times n$$ maps $$\mathbf{x} \in \mathbb{R}^n$$ to $$A\mathbf{x} \in \mathbb{R}^m$$, and $$A\mathbf{x}$$ is a combination of the columns of $$A$$ with coefficients $$x_1, \dots, x_n$$ ([[Matrices]]). So the set of all outputs is the span of the columns, the **column space**. Its dimension is the **rank** of $$A$$:
 

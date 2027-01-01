@@ -1,12 +1,12 @@
 ---
 title: Language Models
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [llms, nlp]
 aliases: [Language Model, Next-Token Prediction, Perplexity]
 ---
 
-> **Why it matters.** A language model assigns a probability to every possible piece of text, and it does so by answering one question over and over: *what comes next?* Trained with nothing but next-token cross-entropy on enough text, that single objective gives you autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.
+> **Why it matters.** A language model assigns a probability to every possible piece of text, and it does so by repeatedly predicting the next token. Trained this way on enough text, it can be used for autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
 {: .nb-path}
@@ -15,7 +15,7 @@ aliases: [Language Model, Next-Token Prediction, Perplexity]
 
 Cover the end of a sentence and guess the next word: "the cat sat on the ...". You would not name one word with certainty; you would spread your belief over *mat*, *floor*, *sofa*, ... A language model does exactly that, for every position in every document it reads, and it is graded on how much probability it gave to the word that actually came next.
 
-The trick that makes this enough: the probability of a whole text factors into a product of these next-word guesses. So a model that is good at the guessing game is automatically a model of text, and it can *write* text by playing the game against itself, one token at a time.
+This is enough because the probability of a whole text factors into a product of these next-word guesses. So a model that is good at the guessing game is automatically a model of text, and it can *write* text by playing the game against itself, one token at a time.
 
 ## Text as a chain of next-token predictions
 
@@ -48,7 +48,7 @@ $$
 
 The true token's logit is pushed up by $$1 - p$$, and every other logit is pushed down by exactly the probability it received. In the widget's starting state the probabilities are 0.578 (mat), 0.235 (floor), 0.158 (sofa) and 0.029 (roof); if "mat" is correct, its logit gets a push of 0.422 upward, "floor" 0.235 downward, and so on. A confident correct prediction ($$p \to 1$$) produces almost no gradient; a confident wrong one produces the largest.
 
-## The loss: next-token cross-entropy
+## The next-token loss
 
 Training maximizes the log-likelihood of the data ([[Maximum Likelihood Estimation]]), i.e. minimizes the average negative log-probability of each true next token:
 
@@ -70,7 +70,7 @@ $$
 
 The first term, the entropy of the text itself, does not depend on $$\theta$$. The second, the [[KL Divergence]], is at least 0 and equals 0 only when $$p_\theta = p^*$$. So minimizing the loss (maximum likelihood) is the same as minimizing the KL divergence from the true distribution, and the best possible loss is the entropy of language, not zero: "the cat sat on the ..." genuinely has several good continuations. This is also why a raw loss value says little on its own: you see entropy plus gap, and cannot tell how much of it is gap. For a sense of scale, Shannon (1951) used a guessing game in which a person predicts a text letter by letter. Given the previous 100 letters, the guesses put the entropy of printed English between 0.6 and 1.3 bits per letter. The best counting model in Figure 2 needs 2.41 bits per character, on a larger alphabet.
 
-## Teacher forcing: every position in one pass
+## Teacher forcing
 
 In **teacher forcing**, inputs are the sequence shifted right by one (with a start token), targets are the sequence itself (Figure 1). Because the causal mask stops position $$t$$ from seeing tokens after $$t$$, all $$T$$ predictions are computed in *one* parallel forward pass, always conditioning on the true prefix rather than on the model's own guesses.
 
@@ -121,7 +121,7 @@ In **teacher forcing**, inputs are the sequence shifted right by one (with a sta
 
 Two things follow from this set-up. First, the shift must be right: the logits computed at an input token are scored against the *next* token, and forgetting the shift trains a model to copy its input and reach a near-zero loss. Second, a low training loss does not guarantee good generation: the model is only ever trained on true prefixes, but at generation time it conditions on its *own* earlier choices, so errors can compound (this mismatch is called *exposure bias*), and the most likely sequence is often bland and repetitive.
 
-## Perplexity: the loss as a number of choices
+## Perplexity
 
 The **perplexity** is the exponential of the loss. Why that particular transformation? Follow the algebra, writing $$p_t = p_\theta(x_t \mid x_{<t})$$:
 

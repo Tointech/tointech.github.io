@@ -1,7 +1,7 @@
 ---
 title: How a GPU Works
 subtitle: "GPU hoạt động như thế nào?"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [hardware, gpu]
 aliases: [GPU, CUDA, Tensor Cores]
@@ -14,9 +14,9 @@ aliases: [GPU, CUDA, Tensor Cores]
 ## Một sân vận động đầy máy tính bỏ túi {#a-stadium-full-of-calculators}
 CPU giống một nhóm nhỏ những người thợ rất giỏi: mỗi core chạy một luồng lệnh nhanh hết mức có thể, có cache lớn và bộ dự đoán rẽ nhánh để gần như không bao giờ phải chờ. GPU giống một sân vận động đầy người cầm máy tính bỏ túi: từng người thì chậm và chỉ làm được việc đơn giản, nhưng tất cả cùng làm *một* phép tính trên *những* con số khác nhau, vào cùng một lúc.
 
-Điều đó rất hợp với mạng nơ-ron. Một lớp như $$y = Wx$$ là hàng triệu phép nhân-cộng độc lập, còn một hàm kích hoạt như [[Activation Functions|ReLU]] là cùng một hàm nhỏ áp lên từng phần tử. Việc của GPU là giữ cho tất cả những chiếc máy tính đó luôn bận. Và hóa ra phần khó không nằm ở phép tính, mà ở chỗ **đưa các con số tới chúng đủ nhanh**.
+Điều đó rất hợp với mạng nơ-ron. Một lớp như $$y = Wx$$ là hàng triệu phép nhân-cộng độc lập, còn một hàm kích hoạt như [[Activation Functions|ReLU]] là cùng một hàm nhỏ áp lên từng phần tử. Việc của GPU là giữ cho tất cả những chiếc máy tính đó luôn bận. Phép tính thì dễ; phần khó là **đưa các con số tới chúng đủ nhanh**.
 
-## Bên trong chip: SM, cache và HBM {#inside-the-chip-sms-caches-and-hbm}
+## Bên trong chip {#inside-the-chip}
 Một chip GPU là một lưới các **streaming multiprocessor (SM)**, dùng chung một cache L2 và một **bộ nhớ băng thông cao (high-bandwidth memory, HBM)** nằm ngoài chip. Số liệu xấp xỉ cho NVIDIA A100 80GB (SXM):
 
 - 108 SM; mỗi SM có 64 core FP32, 4 Tensor Core (xem bên dưới), một tệp register 256 KB và tới 192 KB cho cache L1 cùng shared memory gộp chung.
@@ -109,7 +109,7 @@ Một chip GPU là một lưới các **streaming multiprocessor (SM)**, dùng c
 <figcaption>Hình 1. Một GPU gồm nhiều SM (màu xanh dương; hình vẽ 24 trong số 108 SM của A100) dùng chung một cache L2 (màu cam) và HBM nằm ngoài chip (màu xanh lá; thiết kế chip đầy đủ có sáu chồng HBM, A100 dùng năm chồng trong số đó). Mỗi SM có core riêng, Tensor Core riêng, register riêng và shared memory nhanh riêng; mọi dữ liệu mà SM tính toán đều phải đi vào từ HBM trước.</figcaption>
 </figure>
 
-## Lập trình GPU: kernel, warp và block {#programming-it-kernels-warps-and-blocks}
+## Kernel, warp và block {#kernels-warps-and-blocks}
 Bạn viết một **kernel**: một hàm mà mỗi thread chạy trên phần dữ liệu riêng của nó. Các thread được tổ chức theo thứ bậc:
 
 - một **warp** = 32 thread cùng thực thi một lệnh, bước đều nhau (SIMT: single instruction, multiple threads, tức một lệnh cho nhiều thread);
@@ -235,7 +235,7 @@ Các lớp theo phần tử ([[Activation Functions]], phép cộng của kết 
 
 Kernel rất nhỏ còn gặp giới hạn thứ ba ngoài bộ nhớ và tính toán: chi phí phụ (overhead). Mỗi lần khởi chạy kernel tốn vài micro giây thời gian của CPU và driver; nhiều phép toán nhỏ trên tensor nhỏ sẽ khiến GPU phải ngồi chờ. Batch lớn hơn, gộp kernel và CUDA graph giúp giảm vấn đề này.
 
-### Tiling: phép nhân ma trận dùng lại dữ liệu như thế nào {#tiling-how-a-matmul-reuses-data}
+### Phép nhân ma trận dùng lại dữ liệu thế nào {#how-a-matmul-reuses-data}
 Xét $$C = AB$$ ở bf16 với chiều trong là $$k$$.
 
 **Kernel đơn giản (naive).** Mỗi thread lo một đầu ra $$C_{ij}$$, đọc hàng $$i$$ của $$A$$ và cột $$j$$ của $$B$$ từ HBM, rồi làm $$k$$ phép nhân-cộng. Tức là nạp $$2k$$ số để làm $$2k$$ FLOP: 1 FLOP cho mỗi số, hay 0.5 FLOP cho mỗi byte. Nếu cache không giúp được gì, kernel này sẽ chạy thấp hơn khoảng 300 lần so với mức 156 FLOP/byte mà chip cần, dù các phần tử giống hệt nhau của $$A$$ và $$B$$ vẫn bị các thread lân cận nạp đi nạp lại.
@@ -290,7 +290,7 @@ Kernel đọc 1 GB và ghi 1 GB, nên phần bộ nhớ mất $$2 \times 10^9 / 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Phép cộng theo phần tử và phép nhân ma trận đều đọc đầu vào từ cùng một HBM. Vì sao phép nhân ma trận chạy được gần hiệu năng đỉnh của Tensor Core, còn phép cộng thì không bao giờ?</summary>
 
-Vì dùng lại dữ liệu. Trong phép cộng, mỗi đầu vào chỉ dùng một lần, nên mỗi số nạp vào chỉ được tối đa một FLOP, thấp xa so với 156 FLOP mỗi byte mà A100 cần. Trong phép nhân ma trận, mỗi phần tử của $$A$$ được cả một hàng đầu ra cần đến, và kernel tiling giữ các lát trong shared memory và register để mỗi số nạp từ HBM được dùng $$T$$ lần ([Tiling](#tiling-how-a-matmul-reuses-data)).
+Vì dùng lại dữ liệu. Trong phép cộng, mỗi đầu vào chỉ dùng một lần, nên mỗi số nạp vào chỉ được tối đa một FLOP, thấp xa so với 156 FLOP mỗi byte mà A100 cần. Trong phép nhân ma trận, mỗi phần tử của $$A$$ được cả một hàng đầu ra cần đến, và kernel tiling giữ các lát trong shared memory và register để mỗi số nạp từ HBM được dùng $$T$$ lần ([Tiling](#how-a-matmul-reuses-data)).
 
 </details>
 

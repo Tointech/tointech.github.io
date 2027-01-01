@@ -1,13 +1,13 @@
 ---
 title: Random Variables and Distributions
 subtitle: "Biến ngẫu nhiên và phân phối"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
 ---
 
-> **Vì sao quan trọng?** Dữ liệu có nhiễu, nhãn không chắc chắn, và nhiều mô hình (bộ phân loại, mô hình ngôn ngữ, mô hình sinh – generative model) không đưa ra một đáp án duy nhất — chúng đưa ra một phân phối xác suất trên các đáp án. Biến ngẫu nhiên và phân phối là ngôn ngữ để nói về tất cả những điều đó.
+> **Vì sao quan trọng?** Dữ liệu có nhiễu, nhãn không chắc chắn, và nhiều mô hình (bộ phân loại, mô hình ngôn ngữ, mô hình sinh – generative model) đưa ra một phân phối xác suất trên các đáp án thay vì một đáp án duy nhất. Biến ngẫu nhiên và phân phối giúp ta mô tả chính xác những điều này.
 
 **Cần biết trước:** [[Derivatives]] (mật độ là đạo hàm của CDF) · [[Vectors]] (vector ngẫu nhiên)<br>**Đọc tiếp:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
@@ -41,7 +41,7 @@ Bạn thấy gì?
 - **Cả chồng thì đoán trước được.** Sau hàng nghìn lần tung, các cột nằm đúng trên các vạch cam.
 - **7 thắng, 2 và 12 thì hiếm.** Có sáu cách để ra 7 nhưng chỉ có một cách để ra 2 hoặc 12.
 
-## Biến rời rạc: khối lượng xác suất {#discrete-variables-probability-mass}
+## Biến rời rạc {#discrete-variables}
 
 Hàm khối lượng xác suất (probability mass function, PMF) $$p(x) = P(X = x)$$ thỏa mãn
 
@@ -96,10 +96,10 @@ $$
 
 **Hai viên xúc xắc.** Gọi $$S$$ là tổng của hai viên xúc xắc cân đối. Có $$36$$ kết cục đồng khả năng.
 
-1. $$P(S = 7)$$: các cặp (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — $$6/36 = 1/6$$.
+1. $$P(S = 7)$$: các cặp (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), nên xác suất là $$6/36 = 1/6$$.
 2. Xác suất tích lũy: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
 
-## Biến liên tục: mật độ xác suất {#continuous-variables-probability-density}
+## Biến liên tục {#continuous-variables}
 
 Hàm mật độ xác suất (probability density function, PDF) $$p(x) \ge 0$$ thỏa mãn $$\int p(x)\,dx = 1$$, và
 
@@ -125,9 +125,9 @@ $$
 
 Và $$p(0) = 1$$ trong khi $$P(X = 0) = 0$$: mật độ không phải là xác suất. (Một phân phối Gauss với $$\sigma = 0.1$$ thậm chí có mật độ đỉnh khoảng 4; điều đó hoàn toàn bình thường.)
 
-**CDF.** Với cả hai loại biến, hàm phân phối tích lũy $$F(x) = P(X \le x)$$ tăng dần từ 0 lên 1. Với biến liên tục, $$p(x) = F'(x)$$ — mật độ là độ dốc của CDF.
+**CDF.** Với cả hai loại biến, hàm phân phối tích lũy $$F(x) = P(X \le x)$$ tăng dần từ 0 lên 1. Với biến liên tục, $$p(x) = F'(x)$$, nên mật độ là độ dốc của CDF.
 
-## Nhiều biến: phân phối đồng thời, biên, có điều kiện {#several-variables-joint-marginal-conditional}
+## Phân phối đồng thời, biên và có điều kiện {#joint-marginal-and-conditional-distributions}
 
 **Phân phối đồng thời** (joint distribution) $$p(x, y)$$ cho biết xác suất của từng *tổ hợp* giá trị. Một bảng nhỏ sẽ giúp mọi thứ cụ thể hơn. Gọi $$W$$ là thời tiết và $$U$$ là việc một người có mang ô hay không:
 
@@ -150,7 +150,7 @@ Lưu ý rằng $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ không phả
 
 Xét điều kiện và tính độc lập giữa tổng $$S$$ của hai viên xúc xắc và viên thứ nhất $$D_1$$:
 
-1. Có điều kiện: biết viên thứ nhất ra 3, muốn $$S = 7$$ thì viên thứ hai phải ra 4, nên $$P(S = 7 \mid D_1 = 3) = 1/6$$ — bằng đúng $$P(S = 7)$$. Biết một viên không làm thay đổi khả năng ra tổng 7.
+1. Có điều kiện: biết viên thứ nhất ra 3, muốn $$S = 7$$ thì viên thứ hai phải ra 4, nên $$P(S = 7 \mid D_1 = 3) = 1/6$$, bằng đúng $$P(S = 7)$$. Biết một viên không làm thay đổi khả năng ra tổng 7.
 2. Nhưng $$P(S = 12 \mid D_1 = 3) = 0$$, trong khi $$P(S = 12) = 1/36$$: $$S$$ và $$D_1$$ **không** độc lập.
 
 </details>
@@ -185,7 +185,7 @@ $$
 
 Công thức này chính xác tuyệt đối: không cần giả định độc lập nào. Nó là bản thiết kế của mọi [[Language Models|mô hình ngôn ngữ]] tự hồi quy (autoregressive). Một bảng phân phối đồng thời cho chỉ 3 token, với bộ từ vựng 50,000 từ, sẽ cần $$50{,}000^3 \approx 1.25 \times 10^{14}$$ ô. Thay vào đó, một mạng nơ-ron dự đoán "token tiếp theo khi biết các token trước", và quy tắc chuỗi nhân các dự đoán đó lại thành xác suất của cả đoạn văn. Giả định độc lập là thứ bạn thêm vào khi muốn đơn giản hóa: nếu các token độc lập với nhau, mọi thừa số sẽ rút gọn thành $$p(x_t)$$ và mô hình sẽ bỏ qua ngữ cảnh hoàn toàn.
 
-## Đổi biến: vì sao hàm mật độ cần Jacobian {#changing-variables-why-a-density-needs-a-jacobian}
+## Đổi biến trong hàm mật độ {#changing-variables-in-a-density}
 
 Khi cho một biến ngẫu nhiên đi qua một hàm, mật độ của nó thay đổi, dù hàm đó chỉ đặt lại tên cho các giá trị. Lấy $$X$$ phân phối đều trên $$[0, 1]$$ và $$Y = X^2$$. Xác suất đi theo các giá trị của nó: phần xác suất 0.2 nằm trong $$0 \le x \le 0.2$$ giờ nằm trong $$0 \le y \le 0.04$$. Cùng một khối lượng dồn vào bề rộng chỉ bằng một phần năm thì mật độ tăng gấp năm. Ở đầu kia, $$0.8 \le x \le 1$$ bị kéo giãn thành $$0.64 \le y \le 1$$, nên mật độ ở đó giảm xuống (Hình 3).
 

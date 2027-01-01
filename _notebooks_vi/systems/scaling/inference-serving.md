@@ -1,13 +1,13 @@
 ---
 title: Inference Serving
 subtitle: "Phục vụ mô hình khi suy luận"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 11
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
 ---
 
-> **Vì sao quan trọng?** Một mô hình đã huấn luyện chỉ có ích khi nó trả lời nhanh và rẻ. Phục vụ (serving) một LLM là bài toán cân bằng giữa độ trễ (latency) cho từng người dùng và thông lượng (throughput) của GPU: bước decode bị giới hạn bởi bộ nhớ, request đến ngẫu nhiên với độ dài rất khác nhau, còn [[KV Cache]] thì chiếm đầy bộ nhớ. Batching, continuous batching (lập lịch liên tục), paged cache (cache phân trang) và speculative decoding là những mẹo biến một GPU sinh 140 token mỗi giây thành một GPU sinh hàng nghìn token mỗi giây, và nhờ đó các mô hình chat mới có giá chấp nhận được.
+> **Vì sao quan trọng?** Một mô hình đã huấn luyện chỉ có ích khi nó trả lời nhanh và rẻ. Phục vụ (serving) một LLM là bài toán cân bằng giữa độ trễ (latency) cho từng người dùng và thông lượng (throughput) của GPU: bước decode bị giới hạn bởi bộ nhớ, request đến ngẫu nhiên với độ dài rất khác nhau, còn [[KV Cache]] thì chiếm đầy bộ nhớ. Batching, continuous batching (lập lịch liên tục), paged cache (cache phân trang) và speculative decoding có thể đưa một GPU từ 140 token mỗi giây lên hàng nghìn token mỗi giây, nhờ đó các mô hình chat có giá chấp nhận được.
 
 **Cần biết trước:** [[Decoding and Sampling]] · [[Quantization]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[KV Cache]]<br>**Đọc tiếp:** [[Collective Communication]]
 {: .nb-path}
@@ -58,7 +58,7 @@ Lấy mô hình 7B trên A100 (khoảng 312 TFLOP/s, 2.0 TB/s), dùng multi-head
 Có ba điều nên đọc ra từ bảng này:
 
 - **Batch 32 cho thông lượng gấp 20 lần batch 1**, trong khi TPOT của mỗi người dùng chỉ tăng từ 7 lên 11 ms.
-- **Phần cache dần đuổi kịp.** Trọng số được dùng chung cho cả batch, còn cache thì không. Đến batch 64, cache đã lớn bằng trọng số và thông lượng tăng chậm hơn tuyến tính. Với ngữ cảnh dài hơn, điều này xảy ra sớm hơn; đây chính là lúc [[Attention#Sharing keys and values: MQA and GQA|GQA]] và cache fp8 phát huy tác dụng.
+- **Phần cache dần đuổi kịp.** Trọng số được dùng chung cho cả batch, còn cache thì không. Đến batch 64, cache đã lớn bằng trọng số và thông lượng tăng chậm hơn tuyến tính. Với ngữ cảnh dài hơn, điều này xảy ra sớm hơn; đây chính là lúc [[Attention#Sharing keys and values with MQA and GQA|GQA]] và cache fp8 phát huy tác dụng.
 - **Phần tính toán không bao giờ đuổi kịp.** Nếu chỉ có trọng số, mỗi bước sẽ chuyển sang bị giới hạn bởi tính toán ở gần $$B \approx 156$$, chính là ridge point của A100. Khi có cache thì điều đó không bao giờ xảy ra: mỗi chuỗi thêm vào tốn thêm 0.13 ms đọc cache nhưng chỉ 0.045 ms tính toán. Thứ chặn đà tăng là dung lượng bộ nhớ. 66 GB còn lại bên cạnh trọng số chứa được khoảng 245 chuỗi 512 token, nhưng chỉ 30 chuỗi 4096 token.
 
 Hình 2 cho thấy trường hợp chỉ có trọng số, đo trên TPU với một lớp thử nghiệm chỉ gồm hai phép nhân ma trận (khoảng 600 triệu tham số; không có attention nên không phải đọc cache): thông lượng tăng gần như tuyến tính theo batch, rồi đi ngang khi bước tính trở nên bị giới hạn bởi tính toán. Điểm gãy nằm gần batch 240, là ridge point của chip đó; trên A100, điểm tương ứng nằm gần 156.

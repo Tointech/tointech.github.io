@@ -1,13 +1,13 @@
 ---
 title: Derivatives
 subtitle: "Đạo hàm"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [calculus]
 aliases: [Derivative]
 ---
 
-> **Vì sao quan trọng?** Huấn luyện một mô hình nghĩa là nhích dần các tham số sao cho loss giảm xuống. Đạo hàm cho bạn biết: với một cú nhích rất nhỏ, loss thay đổi bao nhiêu và theo chiều nào — tức là nó chỉ cho bạn nên đi về phía nào. Mọi optimizer trong học sâu đều được xây dựng trên chính con số này (và trên phiên bản nhiều biến của nó, gradient).
+> **Vì sao quan trọng?** Huấn luyện một mô hình nghĩa là nhích dần các tham số sao cho loss giảm xuống. Đạo hàm cho bạn biết: với một cú nhích rất nhỏ, loss thay đổi bao nhiêu và theo chiều nào, nhờ đó bạn biết nên đi về phía nào. Các optimizer trong học sâu đều dùng đạo hàm, hoặc phiên bản nhiều biến của nó là gradient.
 
 **Cần biết trước:** chỉ cần đại số phổ thông — chương giải tích bắt đầu từ đây<br>**Đọc tiếp:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Taylor Series]] · [[Gradient Descent]]
 {: .nb-path}
@@ -16,9 +16,9 @@ aliases: [Derivative]
 
 Phóng to đủ gần vào một đường cong trơn, bạn sẽ thấy nó trông như một đường thẳng. **Đạo hàm** tại một điểm là độ dốc của đường thẳng đó: "nếu dịch $$x$$ sang phải một lượng rất nhỏ, đầu ra sẽ thay đổi một lượng bằng (độ dốc) × (lượng đó)".
 
-- Độ dốc dương: hàm đang đi lên — muốn giảm nó thì dịch sang trái.
-- Độ dốc âm: hàm đang đi xuống — dịch sang phải.
-- Độ dốc bằng 0: một chỗ bằng phẳng — có thể là cực tiểu, cực đại hoặc một vùng phẳng (plateau). Không nhất thiết là cực tiểu: $$f(x) = x^3$$ có $$f'(0) = 0$$ tại một điểm uốn có tiếp tuyến nằm ngang.
+- Độ dốc dương: hàm đang đi lên. Muốn giảm nó thì dịch sang trái.
+- Độ dốc âm: hàm đang đi xuống. Muốn giảm nó thì dịch sang phải.
+- Độ dốc bằng 0: một chỗ bằng phẳng. Đó có thể là cực tiểu, cực đại hoặc một vùng phẳng (plateau), chứ không nhất thiết là cực tiểu: $$f(x) = x^3$$ có $$f'(0) = 0$$ tại một điểm uốn có tiếp tuyến nằm ngang.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/derivatives.svg" alt="" width="120" height="84">
@@ -112,7 +112,7 @@ Lấy một loss có một tham số, $$L(w) = (w - 3)^2$$, đạt cực tiểu 
 
 - Tại $$w = 1$$: $$L(1) = 4$$ và $$L'(1) = -4$$. Độ dốc âm, nên tăng $$w$$ sẽ làm loss giảm.
 - Đi một bước ngược chiều độ dốc với learning rate $$\eta = 0.1$$: $$w \leftarrow 1 - 0.1 \cdot (-4) = 1.4$$.
-- Loss mới: $$L(1.4) = (1.4 - 3)^2 = 2.56$$, giảm từ $$4$$. Xấp xỉ tuyến tính dự đoán $$4 + (-4)(0.4) = 2.4$$ — khá gần, vì bước đi nhỏ. Khoảng chênh $$2.56 - 2.4 = 0.16$$ đúng bằng số hạng sai số $$\tfrac12 L''\, h^2 = \tfrac12 \cdot 2 \cdot 0.4^2$$: một bước lớn gấp 5 lần ($$h = 2$$, $$\eta = 0.5$$) sẽ để lại sai số bằng 4, lớn ngang chính giá trị loss.
+- Loss mới: $$L(1.4) = (1.4 - 3)^2 = 2.56$$, giảm từ $$4$$. Xấp xỉ tuyến tính dự đoán $$4 + (-4)(0.4) = 2.4$$, khá gần vì bước đi nhỏ. Khoảng chênh $$2.56 - 2.4 = 0.16$$ đúng bằng số hạng sai số $$\tfrac12 L''\, h^2 = \tfrac12 \cdot 2 \cdot 0.4^2$$: một bước lớn gấp 5 lần ($$h = 2$$, $$\eta = 0.5$$) sẽ để lại sai số bằng 4, lớn ngang chính giá trị loss.
 
 [[Gradient Descent]] chính là bước này trong nhiều chiều: đi ngược chiều đạo hàm, rồi lặp lại.
 
@@ -123,7 +123,7 @@ Những quy tắc bạn cần:
 - **Lũy thừa:** $$\frac{d}{dx} x^n = n x^{n-1}$$. **Hàm mũ:** $$\frac{d}{dx} e^x = e^x$$. **Logarit:** $$\frac{d}{dx} \ln x = 1/x$$.
 - **Tổng và hằng số:** $$(a f + b g)' = a f' + b g'$$.
 - **Tích:** $$(f g)' = f' g + f g'$$.
-- **Hàm hợp:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ — đây là [[Chain Rule|quy tắc chuỗi]], đủ quan trọng để có một bài riêng.
+- **Hàm hợp:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ (đây là [[Chain Rule|quy tắc chuỗi]], được trình bày trong một bài riêng).
 
 Hãy hình dung quy tắc tích như một hình chữ nhật có hai cạnh $$f$$ và $$g$$. Kéo dài cả hai cạnh thêm một chút. Diện tích tăng thêm hai dải mỏng, cộng một góc nhỏ xíu không đáng kể. Hai dải đó chính là hai số hạng của quy tắc.
 
@@ -148,7 +148,7 @@ Hàm mũ và logarit cần thêm một điều nữa: $$e^h \approx 1 + h$$ khi 
 
 ### Đạo hàm của hàm sigmoid {#the-sigmoids-derivative}
 
-Hàm sigmoid ép mọi số vào khoảng từ 0 tới 1. Độ dốc của nó có công thức ngắn đến bất ngờ, $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. Nó dốc nhất ở giữa, với độ dốc 0.25 tại $$z = 0$$, và gần như phẳng khi đi xa về hai phía. Ở những đoạn phẳng đó, việc học chậm lại.
+Hàm sigmoid ép mọi số vào khoảng từ 0 tới 1. Độ dốc của nó có công thức ngắn gọn, $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. Nó dốc nhất ở giữa, với độ dốc 0.25 tại $$z = 0$$, và gần như phẳng khi đi xa về hai phía. Ở những đoạn phẳng đó, việc học chậm lại.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Thử làm: bạn có suy ra được công thức này từ các quy tắc ở trên không?</summary>
@@ -165,7 +165,7 @@ $$
 \sigma'(z) = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,\big(1 - \sigma(z)\big),
 $$
 
-vì $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. Đạo hàm được viết theo chính đầu ra, nên backpropagation có thể dùng lại giá trị đã tính trong forward pass. Tại $$z = 0$$: $$\sigma = 0.5$$, nên $$\sigma'(0) = 0.25$$ — độ dốc lớn nhất mà hàm này đạt được, vì $$s(1 - s)$$ lớn nhất tại $$s = 0.5$$. Khi $$\lvert z \rvert$$ lớn, $$\sigma$$ gần 0 hoặc 1 và $$\sigma'$$ gần 0: đó là hiện tượng "bão hòa" (saturation) làm chậm việc học, và là một lý do khiến các [[Activation Functions|hàm kích hoạt]] như ReLU thay thế sigmoid ở các lớp ẩn.
+vì $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. Đạo hàm được viết theo chính đầu ra, nên backpropagation có thể dùng lại giá trị đã tính trong forward pass. Tại $$z = 0$$: $$\sigma = 0.5$$, nên $$\sigma'(0) = 0.25$$. Đây là độ dốc lớn nhất của hàm này, vì $$s(1 - s)$$ lớn nhất tại $$s = 0.5$$. Khi $$\lvert z \rvert$$ lớn, $$\sigma$$ gần 0 hoặc 1 và $$\sigma'$$ gần 0: đó là hiện tượng "bão hòa" (saturation) làm chậm việc học, và là một lý do khiến các [[Activation Functions|hàm kích hoạt]] như ReLU thay thế sigmoid ở các lớp ẩn.
 
 </details>
 

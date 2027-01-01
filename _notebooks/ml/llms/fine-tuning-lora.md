@@ -1,6 +1,6 @@
 ---
 title: Fine-Tuning and LoRA
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
@@ -26,7 +26,7 @@ The same step adapts models to new inputs: [[Vision-Language Models]] like LLaVA
 ## The memory bill of full fine-tuning
 Every weight gets a gradient and [[Adam]] state. With [[Mixed Precision]] the usual budget is about 16 bytes per parameter (bf16 weights and gradients, plus fp32 master weights and two fp32 Adam moments), so a 6.7B model needs about 108 GB before counting activations, and every task produces a new 13 GB checkpoint.
 
-## LoRA: learn a low-rank update
+## LoRA
 Pretraining already taught the model grammar, facts and reasoning patterns. Fine-tuning only needs to *steer* that knowledge: answer in a dialogue format, prefer a style, specialize to a domain. The hypothesis behind LoRA is that such a steering change is simple, so the weight update $$\Delta W$$ has low **[[Rank]]**: it moves the layer's outputs along only a few directions. A rank-8 matrix of size 4096 × 4096 is fully described by two thin matrices with 8 columns, so we can learn those directly and never touch the big one.
 
 **LoRA (Hu et al., 2021)** does exactly that. Freeze the pretrained matrix $$W_0 \in \mathbb{R}^{d \times k}$$ and learn a low-rank update:
@@ -144,7 +144,7 @@ After training, compute $$W = W_0 + \frac{\alpha}{r} BA$$ once and store it as o
 
 The alternative is to keep the adapters separate: one base model in memory and a small $$(A, B)$$ pair per task or per user, swapped in per request. [[Inference Serving|Serving systems]] can even batch requests that use different adapters, paying the small side-path cost instead of holding many full models.
 
-## QLoRA: fine-tuning on a 4-bit base
+## QLoRA
 **QLoRA** goes one step further: store the frozen $$W_0$$ in 4-bit [[Quantization|quantized]] form (about 0.5 bytes per parameter) and train bf16 LoRA adapters on top, so fine-tuning a 7B model fits on a single consumer GPU. Its ingredients:
 
 - **4-bit NormalFloat (NF4).** Pretrained weights are roughly bell-shaped, so the 16 quantization levels are placed at quantiles of a normal distribution instead of evenly spaced: more levels where most weights are.

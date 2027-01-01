@@ -1,7 +1,7 @@
 ---
 title: Cosine Similarity
 subtitle: "Độ tương đồng cosine"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [foundations, geometry]
 parents: [Distance Measures]
@@ -12,7 +12,7 @@ parents: [Distance Measures]
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Đọc tiếp:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]] · [[Contrastive Learning]] · [[Retrieval-Augmented Generation]]
 {: .nb-path}
 
-## Hướng, không phải độ dài {#direction-not-length}
+## So sánh hướng {#comparing-directions}
 
 Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau" nếu chúng chỉ cùng một hướng, bất kể dài bao nhiêu. Một bài viết một trang về mèo và một bài viết mười trang về mèo có vector đếm từ với độ dài rất khác nhau nhưng gần như cùng hướng; theo cosine hai bài gần như giống hệt nhau, còn theo khoảng cách Euclid chúng lại cách xa nhau.
 
@@ -119,7 +119,7 @@ Kiểm tra mối liên hệ trên ví dụ: $$2 - 2(0.5) = 1$$, và đúng là $
 
 Từ công thức có thể rút ra hai lưu ý thực tế. Cosine không xác định với vector không; trong code hãy cộng một $$\epsilon$$ nhỏ vào mẫu số. Và nếu độ lớn mang thông tin (điểm đánh giá, cường độ), cosine sẽ làm mất thông tin đó; khi ấy hãy cân nhắc dùng thẳng tích vô hướng hoặc khoảng cách Euclid.
 
-## Cosine được dùng ở đâu: truy xuất, attention, contrastive learning {#where-cosine-is-used-retrieval-attention-contrastive-learning}
+## Độ tương đồng cosine được dùng ở đâu {#where-cosine-similarity-is-used}
 
 Hễ một vector đại diện cho ý nghĩa, cosine thường là lựa chọn đầu tiên: tìm kiếm, gợi ý, attention, ghép ảnh với chữ.
 

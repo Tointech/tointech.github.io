@@ -1,7 +1,7 @@
 ---
 title: Span, Basis and Rank
 subtitle: "Không gian sinh, cơ sở và hạng"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [linear-algebra]
 aliases: [Rank, Basis, Linear Independence]
@@ -81,7 +81,7 @@ Bây giờ lấy $$\mathbf{c} = (1, \tfrac12, 1)$$ và $$\mathbf{d} = 2\mathbf{c
 
 Không gian sinh luôn là một **không gian con** (subspace): nó chứa $$\mathbf{0}$$ (lấy mọi hệ số bằng 0), và tổng hay bội của các điểm đến được thì cũng đến được. Các đường thẳng và mặt phẳng đi qua gốc tọa độ là không gian con; một mặt phẳng không đi qua gốc thì không phải.
 
-## Độc lập tuyến tính: không có vector "đi nhờ" {#linear-independence-no-passengers}
+## Độc lập tuyến tính {#linear-independence}
 
 Sự khác nhau giữa hai hình là có một vector bị thừa hay không. Các vector $$\mathbf{v}_1, \dots, \mathbf{v}_k$$ là **độc lập tuyến tính** (linearly independent) nếu tổ hợp duy nhất cho ra vector không là tổ hợp tầm thường (mọi hệ số bằng 0):
 
@@ -89,7 +89,7 @@ $$
 c_1 \mathbf{v}_1 + \dots + c_k \mathbf{v}_k = \mathbf{0} \quad \Rightarrow \quad c_1 = \dots = c_k = 0 .
 $$
 
-Nếu không, chúng là **phụ thuộc tuyến tính**: có một hệ số $$c_i$$ khác 0 cho phép bạn biểu diễn $$\mathbf{v}_i$$ theo các vector còn lại, nên $$\mathbf{v}_i$$ chỉ là kẻ "đi nhờ", không đóng góp gì thêm cho không gian sinh.
+Nếu không, chúng là **phụ thuộc tuyến tính**: có một hệ số $$c_i$$ khác 0 cho phép bạn biểu diễn $$\mathbf{v}_i$$ theo các vector còn lại, nên $$\mathbf{v}_i$$ là vector thừa, không đóng góp gì thêm cho không gian sinh.
 
 **Ví dụ.** $$(1, 0)$$, $$(0, 1)$$ và $$(1, 1)$$ phụ thuộc tuyến tính, vì
 
@@ -103,7 +103,7 @@ Vì sao tính độc lập quan trọng: nó làm cho tọa độ là **duy nh�
 
 ## Cơ sở, số chiều và tọa độ {#basis-dimension-and-coordinates}
 
-Một **cơ sở** (basis) của một không gian con là một tập vector vừa sinh ra không gian đó vừa độc lập tuyến tính. Nói cách khác, đó là một tập sinh không có vector "đi nhờ", hay một tập độc lập không thể thêm vector nào mà vẫn độc lập. Mọi cơ sở của cùng một không gian con đều có cùng số vector; con số đó là **số chiều** (dimension) của nó. Mặt phẳng trong Hình 1 có số chiều 2 (cơ sở $$\mathbf{a}, \mathbf{b}$$), đường thẳng có số chiều 1 (cơ sở $$\mathbf{c}$$).
+Một **cơ sở** (basis) của một không gian con là một tập vector vừa sinh ra không gian đó vừa độc lập tuyến tính. Nói cách khác, đó là một tập sinh không có vector thừa, hay một tập độc lập không thể thêm vector nào mà vẫn độc lập. Mọi cơ sở của cùng một không gian con đều có cùng số vector; con số đó là **số chiều** (dimension) của nó. Mặt phẳng trong Hình 1 có số chiều 2 (cơ sở $$\mathbf{a}, \mathbf{b}$$), đường thẳng có số chiều 1 (cơ sở $$\mathbf{c}$$).
 
 Cơ sở chính tắc $$\mathbf{e}_1 = (1, 0), \mathbf{e}_2 = (0, 1)$$ chỉ là một lựa chọn. Thay vào đó, hãy lấy $$\mathbf{b}_1 = (1, 1)$$ và $$\mathbf{b}_2 = (1, -1)$$. Điểm $$\mathbf{x} = (3, 1)$$ có tọa độ chính tắc $$(3, 1)$$, nhưng trong cơ sở mới ta cần tìm $$c_1, c_2$$ sao cho $$c_1 \mathbf{b}_1 + c_2 \mathbf{b}_2 = \mathbf{x}$$:
 
@@ -118,7 +118,7 @@ Có hai trường hợp đặc biệt rất hay gặp.
 - **Cơ sở trực chuẩn.** Nếu các vector cơ sở có độ dài đơn vị và đôi một vuông góc, thì $$B^{-1} = B^\top$$ và mỗi tọa độ chỉ là một [[Dot Product|tích vô hướng]], $$c_i = \mathbf{b}_i^\top \mathbf{x}$$. Hai vector $$\mathbf{b}_1, \mathbf{b}_2$$ của ta trở thành trực chuẩn sau khi chia cho $$\sqrt2$$.
 - **Cơ sở riêng.** Trong một cơ sở gồm các [[Eigenvectors|vector riêng]] của ma trận $$A$$, áp $$A$$ chỉ đơn giản là co giãn từng tọa độ. Chọn đúng cơ sở là cách mà [[Eigenvalues and Eigenvectors]], [[Singular Value Decomposition|SVD]] và [[PCA]] biến những bài toán khó thành đơn giản.
 
-## Hạng: một ma trận có bao nhiêu hướng độc lập {#rank-how-many-independent-directions-a-matrix-has}
+## Hạng của ma trận {#the-rank-of-a-matrix}
 
 Một ma trận $$A$$ kích thước $$m \times n$$ biến $$\mathbf{x} \in \mathbb{R}^n$$ thành $$A\mathbf{x} \in \mathbb{R}^m$$, và $$A\mathbf{x}$$ là một tổ hợp các cột của $$A$$ với hệ số $$x_1, \dots, x_n$$ ([[Matrices]]). Vậy tập hợp mọi đầu ra là không gian sinh bởi các cột, gọi là **không gian cột** (column space). Số chiều của nó là **hạng** của $$A$$:
 

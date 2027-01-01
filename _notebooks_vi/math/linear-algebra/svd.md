@@ -1,13 +1,13 @@
 ---
 title: Singular Value Decomposition
 subtitle: "Phân tích giá trị kỳ dị"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 7
 tags: [linear-algebra]
 aliases: [SVD]
 ---
 
-> **Vì sao quan trọng?** Mọi ma trận, kể cả ma trận chữ nhật, đều là một phép xoay, một phép kéo giãn dọc theo các trục vuông góc, rồi thêm một phép xoay nữa. SVD tìm ra các trục đó và các hệ số kéo giãn đó. Chỉ riêng điều này đã cho ta: một cách đo hạng đáng tin cậy về mặt số học, xấp xỉ hạng thấp tốt nhất (nén dữ liệu, các phép phân tích kiểu LoRA), ma trận giả nghịch đảo dùng trong bình phương tối thiểu, và PCA.
+> **Vì sao quan trọng?** Mọi ma trận, kể cả ma trận chữ nhật, đều là một phép xoay, một phép kéo giãn dọc theo các trục vuông góc, rồi thêm một phép xoay nữa. SVD tìm ra các trục đó và các hệ số kéo giãn đó. Từ đó ta có một cách đo hạng đáng tin cậy về mặt số học, xấp xỉ hạng thấp tốt nhất (nén dữ liệu, các phép phân tích kiểu LoRA), ma trận giả nghịch đảo dùng trong bình phương tối thiểu, và PCA.
 
 **Cần biết trước:** [[Eigenvalues and Eigenvectors]] · [[Span, Basis and Rank]]<br>**Đọc tiếp:** [[PCA]] · [[Linear Regression]] · [[Embeddings]]
 {: .nb-path}
@@ -50,7 +50,7 @@ $$
 A\mathbf{v}_1 = \sigma_1 \mathbf{u}_1, \qquad A\mathbf{v}_2 = \sigma_2 \mathbf{u}_2 .
 $$
 
-SVD chỉ nói đúng điều đó, và điều đó đúng với **mọi** ma trận.
+Đây là nội dung của SVD, và nó đúng với **mọi** ma trận.
 
 [[Eigenvalues and Eigenvectors|Vector riêng]] đòi hỏi hướng không đổi ($$A\mathbf{v} = \lambda \mathbf{v}$$): các hướng đó không nhất thiết vuông góc, không nhất thiết là số thực, và chỉ có ở ma trận vuông. Ở đây ta cho phép hướng đầu ra $$\mathbf{u}$$ khác hướng đầu vào $$\mathbf{v}$$, và đổi lại ta luôn có các trục vuông góc, với mọi ma trận.
 
@@ -86,9 +86,9 @@ trong đó $$r$$ là số giá trị kỳ dị khác 0.
 
 Ở đây chỉ $$r$$ cột đầu của $$U$$ và $$V$$ là có ý nghĩa; chỉ giữ lại các cột đó, ta được **SVD thu gọn** (compact SVD), với $$U_r$$ cỡ $$m \times r$$, $$\Sigma_r$$ cỡ $$r \times r$$, và $$V_r$$ cỡ $$n \times r$$. (Bản **thin SVD** mà các thư viện trả về, ví dụ `np.linalg.svd(A, full_matrices=False)`, giữ $$\min(m, n)$$ cột đầu, kể cả những cột ứng với giá trị kỳ dị bằng 0.)
 
-## SVD từ đâu mà có: các vector riêng của AᵀA {#where-the-svd-comes-from-the-eigenvectors-of-aᵀa}
+## SVD từ đâu mà có {#where-the-svd-comes-from}
 
-Vì sao một cặp vuông góc như vậy luôn tồn tại, và tìm nó bằng cách nào? Mẹo là nhìn vào độ dài. Bình phương độ dài của $$A\mathbf{x}$$ là $$\mathbf{x}^\top (A^\top A)\, \mathbf{x}$$, và $$A^\top A$$ là một ma trận **đối xứng**. Ma trận đối xứng luôn có các vector riêng vuông góc ([[Eigenvalues and Eigenvectors]]), và đó chính là các $$\mathbf{v}_i$$.
+Vì sao một cặp vuông góc như vậy luôn tồn tại, và tìm nó bằng cách nào? Để thấy điều đó, hãy nhìn vào độ dài. Bình phương độ dài của $$A\mathbf{x}$$ là $$\mathbf{x}^\top (A^\top A)\, \mathbf{x}$$, và $$A^\top A$$ là một ma trận **đối xứng**. Ma trận đối xứng luôn có các vector riêng vuông góc ([[Eigenvalues and Eigenvectors]]), và đó chính là các $$\mathbf{v}_i$$.
 
 Cách làm: các $$\mathbf{v}_i$$ là các vector riêng của $$A^\top A$$, và mỗi $$\sigma_i$$ là căn bậc hai của trị riêng tương ứng.
 
@@ -193,7 +193,7 @@ Tổng bình phương các phần tử của phần sai số là $$4 \cdot 0.25 
 
 </details>
 
-### Lưu trữ: vì sao nén được {#storage-why-compression-works}
+### Tiết kiệm được bao nhiêu bộ nhớ {#how-much-storage-this-saves}
 
 Một xấp xỉ hạng $$k$$ của ma trận $$m \times n$$ chỉ cần lưu $$k$$ cột của $$U$$, $$k$$ cột của $$V$$ và $$k$$ giá trị kỳ dị: tổng cộng $$k(m + n + 1)$$ số thay vì $$mn$$ số. Với một ảnh xám $$512 \times 512$$:
 

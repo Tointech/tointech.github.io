@@ -1,6 +1,6 @@
 ---
 title: Activation Checkpointing
-updated: 2026-12-25
+updated: 2027-01-01
 order: 8
 tags: [scaling, memory]
 aliases: [Gradient Checkpointing, Rematerialization]
@@ -63,8 +63,8 @@ An 11× reduction. For the 7B model at 4k context: 1.07 GB of checkpoints plus 0
 <figcaption>Try it: a 7B model under ZeRO-3 on 8 GPUs, one 4096-token sequence per GPU (the widget assumes FlashAttention, so no s² term). Toggle checkpointing off and the orange activations grow from under 2 GB to about 19 GB; switch the strategy to DDP and see that the 112 GB of state, not the activations, is then the problem.</figcaption>
 </figure>
 
-### What it costs: one more forward pass
-During the backward pass every layer's forward runs a second time. Per token, the forward pass costs about $$2N$$ FLOPs and the backward about $$4N$$ ([[FLOPs and Memory of a Transformer#Backward pass: why training is 6N|why training is 6N]]). With full recomputation:
+### What recomputation costs
+During the backward pass every layer's forward runs a second time. Per token, the forward pass costs about $$2N$$ FLOPs and the backward about $$4N$$ ([[FLOPs and Memory of a Transformer#Why training costs 6N|why training is 6N]]). With full recomputation:
 
 $$
 \frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,
@@ -140,7 +140,7 @@ The optimum is at about one layer per segment. Checking the integers: $$M(1) = (
 
 Applying the idea recursively (checkpoint within segments, and within those) brings memory down to $$O(\log L)$$ at the cost of $$O(L \log L)$$ compute, which Chen et al. also describe. In practice the per-layer scheme is already so cheap in memory that the recursion is rarely worth its extra forward passes.
 
-## Selective recomputation: store what is expensive to recompute
+## Selective recomputation
 Full recomputation treats every activation alike. But activations differ in two costs, the memory to store them and the FLOPs to recompute them, and the ratio varies enormously.
 
 ### The attention scores
@@ -243,7 +243,7 @@ ZeRO and FSDP shard the weights, gradients and optimizer state, but each GPU sti
 <details class="nb-check" markdown="1">
 <summary markdown="span">Run A reports 50% FLOPs utilization with full activation checkpointing; run B reports 42% without it. Which one trains faster per token?</summary>
 
-Run B, if the 50% of A counts the recomputed forward pass (hardware FLOPs utilization). Full recomputation does $$8N$$ FLOPs per token for the $$6N$$ the step needs, so A's model FLOPs utilization is $$50\% \times 6/8 = 37.5\%$$, below B's 42%. Compare runs by MFU ([What it costs](#what-it-costs-one-more-forward-pass)).
+Run B, if the 50% of A counts the recomputed forward pass (hardware FLOPs utilization). Full recomputation does $$8N$$ FLOPs per token for the $$6N$$ the step needs, so A's model FLOPs utilization is $$50\% \times 6/8 = 37.5\%$$, below B's 42%. Compare runs by MFU ([What it costs](#what-recomputation-costs)).
 
 </details>
 

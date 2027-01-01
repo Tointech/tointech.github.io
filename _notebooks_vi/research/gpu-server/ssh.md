@@ -1,7 +1,7 @@
 ---
 title: SSH and Remote Servers
 subtitle: "SSH và máy chủ từ xa"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]
@@ -56,7 +56,7 @@ Nếu máy không có `ssh-copy-id` (Windows, macOS đời cũ), hãy làm bằn
 
 Thói quen thường gặp là mỗi laptop một key. Nếu mất một laptop, bạn chỉ cần xóa đúng dòng đó trong `authorized_keys` trên từng server, còn các máy khác vẫn dùng bình thường.
 
-### Agent: chỉ gõ passphrase một lần {#the-agent-type-the-passphrase-once}
+### SSH agent {#the-ssh-agent}
 
 Nếu lần kết nối nào cũng phải gõ passphrase thì rất phiền. **ssh-agent** là một chương trình nhỏ chạy nền, giữ key đã giải mã trong bộ nhớ suốt phiên làm việc và thay bạn tạo các chữ ký đó.
 
@@ -83,7 +83,7 @@ chmod 644 ~/.ssh/id_ed25519.pub     # public key thì cho đọc cũng được
 
 Bản thân thư mục home của bạn cũng không được để nhóm hay người khác ghi vào (`chmod go-w ~`). Ý nghĩa của các con số này được giải thích trong bài [[Users, Permissions and Scripts]].
 
-## File config: tên ngắn và bước nhảy {#the-config-file-short-names-and-jumps}
+## File config {#the-config-file}
 
 Lần nào cũng gõ `ssh -p 2222 -i ~/.ssh/id_ed25519 alice@10.0.0.5` thì rất dễ sai. File `~/.ssh/config` trên laptop cho mỗi server một tên ngắn và ghi nhớ các tùy chọn. Mọi công cụ dựa trên SSH (scp, rsync, VS Code, git) đều đọc file này.
 
@@ -216,7 +216,7 @@ Ngoài ra còn có **chuyển tiếp ngược** (remote forwarding, `-R`), là h
 <figcaption>Thử xem: một laptop và một server GPU mô phỏng, phía sau không có mạng thật. Hãy tạo key, cài key, đăng nhập, đặt tên ngắn cho server trong ~/.ssh/config và chuyển tiếp một cổng. Gõ help để xem các lệnh; scp và rsync cũng dùng được.</figcaption>
 </figure>
 
-## Chép file: scp, rsync, sshfs {#copying-files-scp-rsync-sshfs}
+## Chép file {#copying-files}
 
 ### scp cho những lần chép lẻ {#scp-for-one-off-copies}
 
@@ -247,7 +247,7 @@ rsync -avP gpu01:~/project/runs/ ./runs/      # kéo kết quả về
 
 **`--delete` có thể xóa mất dữ liệu.** Nó xóa những file ở đích mà nguồn không có, biến đích thành bản sao y hệt nguồn. Lỡ đảo ngược nguồn và đích thì nó sẽ xóa kết quả của bạn. Luôn chạy nó với `--dry-run` một lần và đọc kỹ danh sách.
 
-### sshfs: mount một thư mục ở máy xa {#sshfs-mount-a-remote-directory}
+### Mount thư mục ở máy xa bằng sshfs {#mounting-a-remote-directory-with-sshfs}
 
 `sshfs` (cần cài trước; trên macOS cần thêm macFUSE) làm cho một thư mục ở máy xa hiện ra như một thư mục trên máy mình, nhờ đó trình soạn thảo hay trình xem ảnh cục bộ có thể mở file ở máy xa:
 

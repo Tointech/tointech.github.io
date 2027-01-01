@@ -1,11 +1,11 @@
 ---
 title: Reviewing a Paper
-updated: 2026-12-26
+updated: 2027-01-01
 order: 2
 tags: [research-craft, reviewing, critical-thinking]
 aliases: [Peer Review, Critical Reading, Becoming a Good Reviewer]
 ---
-> **Why it matters.** Reviewing is the closest thing research has to a gym for judgement. You must decide what a paper really claims, whether the evidence carries it, and which doubts matter, then defend your answer in writing. The habits are the same ones that find the hole in your own project before somebody else does.
+> **Why it matters.** Reviewing is a good way to train your judgement. You must decide what a paper really claims, whether the evidence carries it, and which doubts matter, then defend your answer in writing. The same habits help you find the weak points in your own project before somebody else does.
 
 **Builds on:** [[Reading Papers]] · [[Experiments and Statistics]]<br>**Leads to:** [[Reimplementing a Paper]] · [[Writing a Paper]] · [[Evaluating LLMs]]
 {: .nb-path}

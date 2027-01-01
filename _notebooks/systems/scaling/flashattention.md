@@ -1,6 +1,6 @@
 ---
 title: FlashAttention
-updated: 2026-12-28
+updated: 2027-01-01
 order: 9
 tags: [scaling, attention]
 ---
@@ -59,16 +59,16 @@ Different $$Q$$ blocks are independent, so the 108 SMs of an A100 work on differ
 <figcaption>Try it: one attention head with N = 1024 and d = 64, computed tile by tile. Press Step to load one K/V block and fill one tile of scores for the current Q block; the N × N matrix is never written to HBM. Change the block size: bigger blocks cut the K/V re-reads, until the tiles no longer fit in the SM’s fast memory.</figcaption>
 </figure>
 
-## Online softmax: normalizing a row you have not seen yet
+## Online softmax
 For one query row with scores $$s_1, \dots, s_n$$ and value vectors $$v_1, \dots, v_n$$, attention wants
 
 $$
 o = \frac{\sum_j e^{s_j - m} v_j}{\sum_j e^{s_j - m}}, \qquad m = \max_j s_j ,
 $$
 
-where subtracting the max is the usual guard against overflow ([[Numerical Stability#Softmax without overflow: the max-shift|the max-shift]]) and changes nothing, because it cancels between numerator and denominator. The trouble is that $$m$$ depends on all $$n$$ scores, and the tiles arrive one block at a time.
+where subtracting the max is the usual guard against overflow ([[Numerical Stability#Softmax without overflow|the max-shift]]) and changes nothing, because it cancels between numerator and denominator. The trouble is that $$m$$ depends on all $$n$$ scores, and the tiles arrive one block at a time.
 
-The trick ([[Numerical Stability#Online softmax: the shift in streaming form|online softmax]]) is to keep three running quantities per row and fix them up when the max changes:
+The solution ([[Numerical Stability#Online softmax|online softmax]]) is to keep three running quantities per row and fix them up when the max changes:
 
 - $$m$$: the max of the scores seen so far;
 - $$\ell = \sum_{\text{seen}} e^{s_j - m}$$: the shifted denominator so far;
@@ -137,7 +137,7 @@ Figure 2 shows both effects measured on an A100. FlashAttention does slightly mo
 <span class="nb-credit">Source: Dao et al. (2022), <a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>, Fig. 2 (left and middle panels).</span></figcaption>
 </figure>
 
-## The backward pass: recompute instead of store
+## Recomputing in the backward pass
 Training needs gradients with respect to $$Q$$, $$K$$, $$V$$ given $$dO = \partial L / \partial O$$. Row by row, with $$P$$ the attention weights:
 
 $$
@@ -194,7 +194,7 @@ $$8n^2 + 8nd \approx 2.15 + 0.02 \approx 2.16$$ GB, about 1.1 ms at 2.0 TB/s, ag
 <details class="nb-check" markdown="1">
 <summary markdown="span">The backward pass needs the full $$n \times n$$ matrix $$P$$ that the forward pass never stored. What does FlashAttention keep instead, and why is it enough?</summary>
 
-One number per row, the log-sum-exp $$L_i = m_i + \log \ell_i$$. With it each weight is recomputed tile by tile as $$P_{ij} = e^{s_{ij} - L_i}$$ from $$Q$$ and $$K$$, which are in HBM anyway, and the row term of the softmax gradient is $$D_i = dO_i \cdot o_i$$, a dot product of stored vectors ([The backward pass](#the-backward-pass-recompute-instead-of-store)).
+One number per row, the log-sum-exp $$L_i = m_i + \log \ell_i$$. With it each weight is recomputed tile by tile as $$P_{ij} = e^{s_{ij} - L_i}$$ from $$Q$$ and $$K$$, which are in HBM anyway, and the row term of the softmax gradient is $$D_i = dO_i \cdot o_i$$, a dot product of stored vectors ([The backward pass](#recomputing-in-the-backward-pass)).
 
 </details>
 

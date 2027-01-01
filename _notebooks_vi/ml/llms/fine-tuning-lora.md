@@ -1,6 +1,6 @@
 ---
 title: Fine-Tuning and LoRA
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [llms, training]
 aliases: [LoRA, Fine-Tuning, Instruction Tuning]
@@ -26,7 +26,7 @@ Cũng chính bước này giúp mô hình thích nghi với loại đầu vào m
 ## Chi phí bộ nhớ của fine-tuning toàn phần {#the-memory-bill-of-full-fine-tuning}
 Mỗi trọng số đều cần một gradient và trạng thái của [[Adam]]. Với [[Mixed Precision]], mức thông thường là khoảng 16 byte cho mỗi tham số (trọng số và gradient ở bf16, cộng thêm bản sao trọng số chính (master weights) ở fp32 và hai moment của Adam ở fp32). Vì vậy một mô hình 6.7B cần khoảng 108 GB, chưa kể activation, và mỗi tác vụ lại sinh ra một checkpoint mới nặng 13 GB.
 
-## LoRA: học một bản cập nhật hạng thấp {#lora-learn-a-low-rank-update}
+## LoRA {#lora}
 Pretraining đã dạy mô hình ngữ pháp, kiến thức và các kiểu suy luận. Fine-tuning chỉ cần *lái* những hiểu biết đó: trả lời theo dạng hội thoại, ưu tiên một văn phong, chuyên sâu vào một lĩnh vực. Giả thuyết đằng sau LoRA là thay đổi kiểu "lái" như vậy rất đơn giản, nên bản cập nhật trọng số $$\Delta W$$ có **[[Rank|hạng]]** thấp: nó chỉ dịch chuyển đầu ra của lớp theo một vài hướng. Một ma trận hạng 8 kích thước 4096 × 4096 được mô tả trọn vẹn bằng hai ma trận hẹp, mỗi ma trận có 8 cột. Do đó ta có thể học trực tiếp hai ma trận hẹp đó mà không bao giờ phải động đến ma trận lớn.
 
 **LoRA (Hu và cộng sự, 2021)** làm đúng như vậy. Đóng băng ma trận đã pretrain $$W_0 \in \mathbb{R}^{d \times k}$$ và học một bản cập nhật hạng thấp:
@@ -144,7 +144,7 @@ Sau khi huấn luyện, chỉ cần tính $$W = W_0 + \frac{\alpha}{r} BA$$ mộ
 
 Cách còn lại là giữ các adapter tách riêng: một mô hình gốc nằm trong bộ nhớ, cùng một cặp $$(A, B)$$ nhỏ cho mỗi tác vụ hoặc mỗi người dùng, được hoán đổi theo từng yêu cầu. Các [[Inference Serving|hệ thống phục vụ mô hình]] thậm chí có thể gom vào cùng một batch những yêu cầu dùng các adapter khác nhau, chỉ trả thêm chi phí nhỏ của nhánh phụ thay vì phải giữ nhiều mô hình đầy đủ.
 
-## QLoRA: fine-tuning trên mô hình gốc 4-bit {#qlora-fine-tuning-on-a-4-bit-base}
+## QLoRA {#qlora}
 **QLoRA** tiến thêm một bước: lưu $$W_0$$ đã đóng băng ở dạng [[Quantization|lượng tử hóa]] 4-bit (khoảng 0.5 byte mỗi tham số) và huấn luyện các adapter LoRA bf16 bên trên. Nhờ vậy, fine-tuning một mô hình 7B vừa trên một GPU dân dụng duy nhất. Các thành phần của nó:
 
 - **4-bit NormalFloat (NF4).** Trọng số đã pretrain có phân phối gần hình chuông, nên 16 mức lượng tử được đặt tại các phân vị của phân phối chuẩn thay vì cách đều nhau: chỗ nào có nhiều trọng số thì có nhiều mức hơn.

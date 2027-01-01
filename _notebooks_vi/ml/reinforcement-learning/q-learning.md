@@ -1,6 +1,6 @@
 ---
 title: Q-Learning
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [reinforcement-learning]
 ---
@@ -226,13 +226,13 @@ Có hai điều đáng chú ý. Phần thưởng lan **ngược lại, mỗi epi
 <figcaption>Hình 1. Bảng Q tối ưu của một gridworld 3×4 vẽ dưới dạng bản đồ nhiệt (heatmap): mỗi ô được chia thành bốn tam giác, mỗi tam giác ứng với một hành động, tô màu theo Q*(s, a) (xanh dương là dương, cam là âm). Các bước đi là tất định, đi vào ô +1 hoặc −1 thì kết thúc episode, đụng tường thì đứng yên tại chỗ. Các mũi tên xanh lá, tức policy tham lam, đi vòng tránh ô −1. Q-learning hội tụ về bảng này chỉ từ kinh nghiệm.</figcaption>
 </figure>
 
-## Khám phá: ε-greedy {#exploration-ε-greedy}
+## Khám phá với ε-greedy {#exploration-with-ε-greedy}
 
 Nếu agent luôn chọn hành động tốt nhất hiện tại, nó sẽ không bao giờ thử những hành động mà nó đang đánh giá thấp, và điều kiện hội tụ "mọi cặp được cập nhật vô hạn lần" sẽ không thỏa. Trong ví dụ hành lang, một agent chỉ từng đi sang trái từ S2 sẽ không có bằng chứng nào cho thấy sang phải tốt hơn.
 
 Cách khắc phục chuẩn là hành vi **ε-greedy**: với xác suất $$\varepsilon$$, chọn một hành động ngẫu nhiên đều, còn lại thì chọn $$\arg\max_a Q(s, a)$$. Thông thường $$\varepsilon$$ bắt đầu gần 1 và giảm dần về một giá trị nhỏ như 0.05 hoặc 0.01 khi các ước lượng tốt dần lên. Mọi hành động luôn giữ một xác suất khác 0, nên mọi cặp vẫn tiếp tục được ghé thăm. Một mẹo rẻ khác là **khởi tạo lạc quan (optimistic initialization)**: khởi tạo $$Q$$ cao hơn mọi giá trị có thể đạt được, để các hành động chưa thử trông hấp dẫn cho đến khi được thử và gây thất vọng.
 
-## Học off-policy: Q-learning và SARSA {#off-policy-learning-q-learning-versus-sarsa}
+## Q-learning và SARSA {#q-learning-and-sarsa}
 
 Q-learning hành động theo một policy (ε-greedy) nhưng lại học giá trị của một policy khác (tham lam). Vì vậy nó là **off-policy**: phép $$\max_{a'}$$ trong target đánh giá hành động tham lam ở $$s'$$, bất kể agent thực sự làm gì ở đó. Thêm một lợi ích: nó có thể học từ các bước chuyển do bất kỳ ai tạo ra, kể cả các phiên bản cũ của chính nó hay một người làm mẫu.
 
@@ -305,7 +305,7 @@ TD target là $$1 + 0.9 \cdot \max(3, 5) = 5.5$$, nên TD error là $$5.5 - 2 = 
 <details class="nb-check" markdown="1">
 <summary markdown="span">DQN huấn luyện trên các bước chuyển do những phiên bản cũ hơn của policy thu thập. Vì sao điều này hợp lệ với Q-learning nhưng không hợp lệ với SARSA?</summary>
 
-Target của Q-learning $$r + \gamma \max_{a'} Q(s', a')$$ chỉ dùng $$(s, a, r, s')$$ và đánh giá hành động tham lam ở $$s'$$, bất kể policy nào đã tạo ra bước chuyển, nên dữ liệu cũ vẫn là mẫu đúng của phương trình Bellman tối ưu. Target của SARSA dùng hành động tiếp theo $$a'$$ mà policy đang hành động thực sự đã chọn, nên một bước chuyển từ policy cũ mô tả giá trị của chính policy cũ đó (xem [Học off-policy: Q-learning và SARSA](#off-policy-learning-q-learning-versus-sarsa)).
+Target của Q-learning $$r + \gamma \max_{a'} Q(s', a')$$ chỉ dùng $$(s, a, r, s')$$ và đánh giá hành động tham lam ở $$s'$$, bất kể policy nào đã tạo ra bước chuyển, nên dữ liệu cũ vẫn là mẫu đúng của phương trình Bellman tối ưu. Target của SARSA dùng hành động tiếp theo $$a'$$ mà policy đang hành động thực sự đã chọn, nên một bước chuyển từ policy cũ mô tả giá trị của chính policy cũ đó (xem [Q-learning và SARSA](#q-learning-and-sarsa)).
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: Decision Trees and Ensembles
-updated: 2026-12-27
+updated: 2027-01-01
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
@@ -87,7 +87,7 @@ where $$[x \in R_m]$$ is 1 if $$x$$ falls in region $$R_m$$ and 0 otherwise, and
 
 Because a split only asks "is $$x_j$$ below $$s$$?", trees need no feature scaling: any monotone transformation of a feature (log, standardization, ranks) gives the same tree. They mix numerical and categorical features naturally, and a small tree can be read and checked by a person. The price of axis-aligned cuts: a diagonal boundary such as $$x_1 = x_2$$ must be approximated by a staircase of many small rectangles.
 
-## Choosing a split: impurity
+## Choosing a split
 
 Finding the best tree of a given size is computationally intractable (the problem is NP-hard), so trees are grown **greedily**: at each node, try every feature $$j$$ and every threshold $$s$$, and keep the split that makes the two children as **pure** as possible. For a numerical feature only the midpoints between consecutive sorted values matter, so after sorting, all $$n - 1$$ candidate thresholds can be scored in one pass.
 
@@ -157,7 +157,7 @@ where $$\lvert T \rvert$$ is the number of leaves and $$n_m$$ the number of exam
 
 Growing deep and then pruning works better than stopping early, because a split that looks useless on its own can enable a very useful split below it (an XOR pattern is the classic case: neither feature alone separates the classes, both together do).
 
-## Bagging and random forests: averaging away variance
+## Bagging and random forests
 
 Since a single deep tree has low bias and high variance, average many of them. If we had $$B$$ independent training sets, averaging $$B$$ trees would keep the bias and divide the variance by $$B$$. We have only one training set, so **bagging** (bootstrap aggregating) fakes the others: draw $$B$$ **bootstrap samples**, each $$n$$ examples drawn with replacement from the $$n$$ training examples; grow a deep, unpruned tree on each; predict by averaging (regression) or voting (classification).
 
@@ -193,7 +193,7 @@ Figure 2 puts a shallow tree, a fully grown tree and a forest side by side on re
 
 A bootstrap sample misses each given example with probability $$(1 - 1/n)^n \approx e^{-1} \approx 0.368$$. So every example is left out of about a third of the trees, and those trees can predict it as if it were validation data. Averaging these **out-of-bag** predictions over all examples gives an estimate of test error at no extra cost, without a separate validation set.
 
-## Boosting: trees added up, one correction at a time
+## Boosting
 
 Bagging grows big independent trees in parallel and averages them to cut variance. **Boosting** grows small trees *in sequence*, each one correcting the errors of the ensemble so far, to cut bias.
 

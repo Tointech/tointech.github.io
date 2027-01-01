@@ -1,6 +1,6 @@
 ---
 title: Mixture of Experts
-updated: 2026-12-28
+updated: 2027-01-01
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]
@@ -220,7 +220,7 @@ Chữ "expert" (chuyên gia) gợi ý các chủ đề. Ở Mixtral, sự chuyê
 <span class="nb-credit">Nguồn: phỏng theo Jiang et al. (2024), <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a>, Fig. 8 (chỉ lấy cột lớp 31). CC BY 4.0.</span></figcaption>
 </figure>
 
-### Chất lượng tính trên FLOP, không phải trên tham số {#quality-per-flop-not-per-parameter}
+### Chất lượng tính trên mỗi FLOP {#quality-per-flop}
 Với cùng lượng tính toán khi huấn luyện, mô hình MoE đạt loss thấp hơn mô hình dense, và thêm expert vẫn có ích dù lợi ích giảm dần; đó là lý do phần lớn các mô hình rất lớn đều thưa ([[Pretraining and Scaling Laws]]). Còn khi so ở cùng *tổng* số tham số, mô hình dense thường tốt hơn, vì mọi tham số đều thấy mọi token. Cách so sánh công bằng tùy thuộc vào tài nguyên nào đang khan hiếm: nếu thiếu FLOP thì MoE có lợi, nếu thiếu bộ nhớ thì dense có lợi.
 
 ## Song song expert {#expert-parallelism}

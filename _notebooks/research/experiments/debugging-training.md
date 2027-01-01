@@ -1,6 +1,6 @@
 ---
 title: Debugging Training
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]
@@ -186,7 +186,7 @@ where $$\operatorname{rms}(\theta)$$ is the root mean square of the entries. Wit
 
 **Evaluation mode.** A model that does well in training mode and badly in evaluation mode usually has a [[Batch Normalization]] problem: its running statistics differ from the batch statistics. This happens when each batch holds samples from a single source, for example all frames of one video or all crops of one large image. The batch statistics then describe that source's lighting and colour, so the model learns to rely on them, and the running averages used at evaluation describe no source at all. Mix sources within a batch or use a normalization that does not depend on the batch (layer or group normalization).
 
-## Learning rate: too low, too high, diverging
+## Spotting a bad learning rate
 
 The learning rate causes more failed runs than any other setting. On a quadratic with curvature $$a$$, [[Gradient Descent]] multiplies the error by $$1 - \eta a$$ each step, so it diverges when $$\eta > 2/a$$. A network has many curvatures, and the largest one, $$\lambda_{\max}$$ of the [[Hessian]], sets the limit $$\eta < 2/\lambda_{\max}$$. The symptoms in practice:
 

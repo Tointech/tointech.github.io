@@ -1,12 +1,12 @@
 ---
 title: Gradient Descent
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [optimization]
 aliases: [GD]
 ---
 
-> **Why it matters.** Training a model means finding parameters that make a loss small, and for almost every interesting model there is no formula for the answer. Gradient descent is the universal fallback: start somewhere, compute which way is downhill, take a small step, repeat. Every neural network you will meet is trained by some version of it.
+> **Why it matters.** Training a model means finding parameters that make a loss small, and for almost every interesting model there is no formula for the answer. Gradient descent works in all these cases: start somewhere, compute which way is downhill, take a small step, repeat. Every neural network you will meet is trained by some version of it.
 
 **Builds on:** [[Derivatives]] · [[Gradients]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Momentum and Adam]] · [[Convexity]] · [[Backpropagation]]
 {: .nb-path}
@@ -86,7 +86,7 @@ Each step removes the same fraction of the remaining error: $$3 - w_t = 3 \cdot 
 
 **η = 1.1** gives factor $$1 - 2.2 = -1.2$$: $$w$$ goes $$0 \to 6.6 \to -1.32 \to 8.184 \to -3.22$$, and the loss goes $$9 \to 12.96 \to 18.66 \to 26.87 \to 38.70$$. Too large a step makes things worse every time.
 
-## Narrow valleys: one eigen-direction at a time
+## Narrow valleys
 
 Near a minimum $$\theta^\ast$$ where every Hessian eigenvalue is positive, a smooth loss looks like a quadratic bowl (second-order [[Taylor Expansion]]), so the quadratic case tells us how GD behaves there. (Along a direction with eigenvalue 0 the higher-order terms decide, and GD can be much slower.) Take
 
@@ -146,7 +146,7 @@ Figure 2 measures this on a real least-squares problem, where the loss is exactl
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-## Beyond quadratics: smoothness and the descent lemma
+## Smoothness and the descent lemma
 
 Real losses are not quadratic, but the same bound holds if the curvature never exceeds some $$\beta$$ (often written $$L$$ in the literature): the loss is **$$\beta$$-smooth** when its gradient changes at most $$\beta$$ times as fast as $$\theta$$, $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Then the loss lies under a quadratic around any point:
 
@@ -193,7 +193,7 @@ The gradient is $$4(w - 1)$$. Step 1: $$w_1 = 3 - 0.1 \times 8 = 2.2$$; step 2: 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A quadratic loss has Hessian eigenvalues 0.5 and 50. What is the largest stable learning rate, the best fixed learning rate, and the error factor per step at that best rate?</summary>
 
-Stability needs $$\eta < 2/50 = 0.04$$. The best rate is $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, giving $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ with $$\kappa = 100$$: about 345 steps to shrink the error 1000-fold (see [Narrow valleys](#narrow-valleys-one-eigen-direction-at-a-time)).
+Stability needs $$\eta < 2/50 = 0.04$$. The best rate is $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, giving $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ with $$\kappa = 100$$: about 345 steps to shrink the error 1000-fold (see [Narrow valleys](#narrow-valleys)).
 
 </details>
 

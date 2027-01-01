@@ -1,7 +1,7 @@
 ---
 title: Weak Supervision
 subtitle: "Giám sát yếu"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [limited-labels, weak-supervision]
 aliases: [Weakly Supervised Learning, Weak Labels, Programmatic Labeling, Snorkel, Noisy Labels, Positive-Unlabeled Learning]
@@ -20,10 +20,10 @@ Zhou (2018) chia weak supervision thành ba loại, dựa trên việc các nhã
 
 Tập dữ liệu thật pha trộn cả ba kiểu, và mỗi kiểu có bộ công cụ riêng. Nhãn không đầy đủ chủ yếu thuộc về [[Semi-Supervised Learning]] và active learning; bài này chỉ điểm qua nó, và dành phần lớn thời lượng cho nhãn thô và nhãn sai, cho việc gán nhãn bằng chương trình (cố ý tạo ra nhãn sai lệch ở quy mô lớn), và cho trường hợp đặc biệt khi chỉ các ví dụ dương được gán nhãn.
 
-## Nhãn không đầy đủ: tận dụng dữ liệu chưa gán nhãn, hoặc chọn cái cần gán {#incomplete-labels-use-the-unlabelled-data-or-choose-what-to-label}
+## Nhãn không đầy đủ {#incomplete-labels}
 Khi phần lớn ví dụ chưa có nhãn, có hai chiến lược. Dùng trực tiếp các ví dụ chưa gán nhãn, thông qua pretraining self-supervised, consistency regularization hoặc pseudo-labelling ([[Self-Supervised Learning]], [[Semi-Supervised Learning]]). Hoặc tiêu ngân sách gán nhãn khôn ngoan hơn: **active learning** (học chủ động) để mô hình tự chọn ví dụ nào gửi cho người gán nhãn tiếp theo, thường là những ví dụ nó kém chắc chắn nhất, chẳng hạn những ví dụ mà xác suất lớp dự đoán có entropy cao nhất, để mỗi nhãn mới dịch chuyển ranh giới quyết định nhiều nhất có thể. Active learning có những cạm bẫy riêng (ví dụ không chắc chắn thường là ngoại lai hoặc mơ hồ, và một batch gồm toàn những ví dụ như vậy thì trùng lặp thông tin), được trình bày trong [[Active Learning]].
 
-## Nhãn thô: học bài toán chi tiết từ nhãn thô {#inexact-labels-learn-the-fine-task-from-coarse-labels}
+## Nhãn thô {#inexact-labels}
 Bài toán nhãn thô điển hình là **định vị từ tag** (localization from tags): ta có nhãn ở mức ảnh ("ảnh này có một chiếc xe đạp") và muốn có khung bao (box) hoặc mặt nạ theo pixel. Cùng một khuôn mẫu xuất hiện ở video (nhãn ở mức đoạn clip, cần dự đoán ở mức khung hình), âm thanh (một bản ghi được gắn tag "chó sủa", cần mốc thời gian của tiếng sủa) và văn bản (nhãn ở mức tài liệu, cần tìm câu gây ra nhãn đó). Coi ví dụ thô là một **túi** (bag) gồm nhiều phần với một nhãn chung chính là khung lý thuyết [[Multiple Instance Learning]], bài đó trình bày chi tiết các phép pooling và giả định "có ít nhất một thể hiện (instance) dương".
 
 ### Class activation map {#class-activation-maps}
@@ -91,7 +91,7 @@ Các LF phổ biến khác là biểu thức chính quy, tra cứu trong một c
 <figcaption>Hình 1. Pipeline gán nhãn bằng chương trình. Các hàm gán nhãn bỏ phiếu cho từng ví dụ chưa gán nhãn (hoặc bỏ qua), tạo thành ma trận nhãn Λ. Một mô hình nhãn (label model) ước lượng độ chính xác của từng LF dựa trên những chỗ chúng đồng ý và bất đồng với nhau, không cần nhãn thật, rồi trả về một nhãn xác suất cho mỗi ví dụ. Sau đó một mô hình cuối (end model) dạng phân biệt được huấn luyện trên những nhãn mềm đó.</figcaption>
 </figure>
 
-### Mô hình nhãn: đánh trọng số LF theo độ chính xác {#the-label-model-weighting-lfs-by-their-accuracy}
+### Mô hình nhãn {#the-label-model}
 Cách gộp đơn giản nhất là **bỏ phiếu theo đa số** (majority vote) trên các LF không bỏ qua. Cách này coi mọi LF đáng tin như nhau, điều hiếm khi đúng. Snorkel thay vào đó khớp một mô hình sinh (generative model) mô tả cách các phiếu được tạo ra. Phiên bản đơn giản nhất giả định:
 
 - có một xác suất tiên nghiệm của lớp $$\pi = P(y = +1)$$, với $$y \in \{-1, +1\}$$;
@@ -164,7 +164,7 @@ $$
 ### Distant supervision {#distant-supervision}
 **Distant supervision** (giám sát từ xa) gán nhãn cho dữ liệu bằng cách đối chiếu nó với một nguồn tài nguyên có sẵn. Trường hợp kinh điển là trích xuất quan hệ (Mintz và cộng sự 2009): một cơ sở tri thức ghi rằng (Paris, thủ đô của, Pháp). Mọi câu nhắc tới cả Paris lẫn Pháp đều được gán nhãn là biểu đạt quan hệ "thủ đô của". Nhiều câu không hề như vậy ("cô ấy bay từ Paris đến Lyon, Pháp"), nên các nhãn bị nhiễu, và cách sửa lại một lần nữa là multiple instance learning: coi tất cả các câu nhắc tới cặp thực thể đó là một túi và chỉ giả định rằng **ít nhất một** câu biểu đạt quan hệ đó. Cùng ý tưởng này được dùng để gán nhãn ảnh từ hashtag hoặc alt text, và gán nhãn âm thanh từ tiêu đề của video chứa nó. Ở quy mô web, những tín hiệu yếu này đủ để pretrain các mô hình mạnh: Mahajan và cộng sự (2018) pretrain trên hàng tỷ ảnh công khai với hashtag làm nhãn, còn [[CLIP]] coi alt text của 400 triệu ảnh trên web là tín hiệu giám sát yếu cho một contrastive loss giữa ảnh và văn bản.
 
-## Nhãn sai: học khi nhãn có nhiễu {#inaccurate-labels-learning-with-label-noise}
+## Nhãn sai {#inaccurate-labels}
 [[Data Quality]] trình bày nhiễu nhãn đến từ đâu, các loại nhiễu (đối xứng, phụ thuộc lớp, phụ thuộc từng mẫu), nhiễu đối xứng tác động thế nào đến các xác suất học được và đến các phép đo trên tập test, cùng các bước thực tế đầu tiên (tìm các nhãn đáng ngờ bằng dự đoán out-of-fold, gán nhãn lại). Phần này trình bày các phương pháp huấn luyện xuyên qua nhiễu thay vì làm sạch nó trước.
 
 ### Ma trận chuyển nhiễu {#the-noise-transition-matrix}
@@ -281,7 +281,7 @@ $$
 
 Giờ mọi số hạng đều ước lượng được: số hạng đầu và cuối từ các ví dụ dương có nhãn, số hạng giữa từ dữ liệu chưa gán nhãn. Đây là **rủi ro PU không chệch** (du Plessis, Niu và Sugiyama). Số hạng cuối là phần hiệu chỉnh: nó trừ đi đóng góp của các ví dụ dương ẩn trong tập chưa gán nhãn, những ví dụ mà số hạng giữa đã coi nhầm là âm. Nó đòi hỏi các ví dụ dương có nhãn phải là một mẫu ngẫu nhiên của mọi ví dụ dương, gọi là giả định **SCAR** (selected completely at random, được chọn hoàn toàn ngẫu nhiên); nếu chỉ những ví dụ dương dễ nhất mới được gán nhãn thì phần hiệu chỉnh sẽ sai.
 
-### nnPU: giữ phần âm không âm {#nnpu-keep-the-negative-part-non-negative}
+### Bộ ước lượng nnPU {#the-nnpu-estimator}
 Với một mô hình linh hoạt, bộ ước lượng không chệch bị overfitting theo một kiểu dễ nhận ra. Tổ hợp $$\mathbb{E}_U[\ell(f, -1)] - \pi\, \mathbb{E}_P[\ell(f, -1)]$$ ước lượng $$(1 - \pi)\, \mathbb{E}_N[\ell(f, -1)]$$, một đại lượng không bao giờ âm. Trên một mẫu hữu hạn, mạng có thể làm nó âm bằng cách gán điểm dương rất cao cho các ví dụ dương trong tập huấn luyện: loss của chúng ứng với nhãn $$-1$$ tăng lên, số hạng bị trừ tăng nhanh hơn số hạng chưa gán nhãn, và rủi ro ước lượng tụt xuống dưới 0 trong khi bộ phân loại thì tệ đi. **nnPU** (Kiryo và cộng sự 2017) chặn nó lại:
 
 $$

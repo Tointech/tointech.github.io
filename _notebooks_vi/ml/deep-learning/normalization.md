@@ -1,7 +1,7 @@
 ---
 title: Initialization and Normalization
 subtitle: "Khởi tạo và chuẩn hóa"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [deep-learning]
 aliases: [Layer Normalization, Batch Normalization]
@@ -173,7 +173,7 @@ $$
 
 Với $$x = (1, 2, 3, 6)$$: bình phương trung bình $$(1 + 4 + 9 + 36)/4 = 12.5$$, RMS $$3.536$$, đầu ra $$(0.283, 0.566, 0.849, 1.697)$$. Nó giữ nguyên trung bình (ở đây là dương) và chỉ cố định thang đo. Hóa ra bước trừ trung bình không giúp được bao nhiêu, và bỏ nó đi tiết kiệm được một phép tính tổng (reduction) trên $$d$$ chiều mỗi lần gọi. Llama và phần lớn các LLM hiện nay dùng RMSNorm.
 
-### Chuẩn hóa theo trục nào: tóm tắt {#which-axes-a-summary}
+### Mỗi phương pháp chuẩn hóa theo trục nào {#which-axes-each-method-uses}
 Các biến thể chỉ khác nhau ở chỗ trung bình và phương sai được lấy trên những trục nào. Với activation có kích thước (batch $$B$$, kênh $$C$$, chiều cao, chiều rộng), hoặc (batch, token, đặc trưng) với dữ liệu chuỗi:
 
 | phương pháp | thống kê lấy trên | phụ thuộc batch | dùng điển hình |
@@ -222,7 +222,7 @@ Fan-in là $$k^2 C_{\text{in}} = 9 \cdot 64 = 576$$, nên $$\sigma_w^2 = 2/576 =
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn huấn luyện một mạng phân đoạn ảnh trên ảnh lớn, và mỗi bước chỉ vừa 2 ảnh trong bộ nhớ GPU. Bạn sẽ chọn cách chuẩn hóa nào, và vì sao không dùng BatchNorm?</summary>
 
-GroupNorm (hoặc LayerNorm), vì chúng tính thống kê bên trong từng ví dụ. Với hai ví dụ mỗi batch, trung bình và phương sai của BatchNorm là những ước lượng rất nhiễu, và độ chính xác giảm (xem [Chuẩn hóa theo trục nào: tóm tắt](#which-axes-a-summary)).
+GroupNorm (hoặc LayerNorm), vì chúng tính thống kê bên trong từng ví dụ. Với hai ví dụ mỗi batch, trung bình và phương sai của BatchNorm là những ước lượng rất nhiễu, và độ chính xác giảm (xem [Mỗi phương pháp chuẩn hóa theo trục nào](#which-axes-each-method-uses)).
 
 </details>
 

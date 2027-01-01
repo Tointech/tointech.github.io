@@ -1,6 +1,6 @@
 ---
 title: Users, Permissions and Scripts
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]
@@ -117,7 +117,7 @@ chmod -R g+rwX,o-rwx project/   # group may read and write everything and enter 
 
 The right fix for "Permission denied" is almost always to find out which bit is missing (`ls -ld` on the file and each parent directory, `id` for your groups) and fix that bit, or ask the owner.
 
-### umask: default permissions of new files
+### Default permissions of new files
 
 New files do not get the permissions from nowhere. Programs ask for 666 (read and write for all) on files and 777 on directories, and the kernel removes the bits set in your **umask**:
 
@@ -213,7 +213,7 @@ EXP=${2:?need an experiment name}   # stop with this message if $2 is missing or
 
 To pass all arguments on to another program unchanged, write `"$@"` with the quotes: `python train.py "$@"` keeps an argument like `--name "my run"` as one argument.
 
-### set -euo pipefail: fail loudly
+### Stopping on errors with set -euo pipefail
 
 By default bash keeps going after a command fails. A script that fails to create the output directory then trains for a day and crashes when it saves, or worse, a failed `cd` leaves you in the wrong directory and the next `rm` deletes the wrong files. Start every script with:
 
@@ -313,7 +313,7 @@ Run it inside tmux, so it survives logout ([[tmux and Long-Running Jobs]]): `NGP
 
 The script assumes GPUs 0 to `NGPU`-1 are free. On a shared server, check first, or use a list of free GPUs instead of `i % NGPU`. Beyond a single machine, or when many people share the GPUs, a scheduler does this bookkeeping for you with job arrays ([[Job Schedulers and Slurm]]).
 
-## cron: periodic jobs
+## Periodic jobs with cron
 
 `cron` runs commands on a schedule: every 30 minutes, every night at 3:00. Each user has a crontab, edited with:
 

@@ -1,6 +1,6 @@
 ---
 title: Transformer
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [deep-learning, nlp]
 ---
@@ -109,7 +109,7 @@ $$
 
 Nó rẻ hơn một chút và trong thực tế chạy tốt không kém; Llama và phần lớn các LLM gần đây dùng nó. Đầu ra của nó được chuẩn hóa thang đo nhưng không bị trừ trung bình.
 
-## MLP: độ rộng 4d, GELU và SwiGLU {#the-mlp-width-4d-gelu-and-swiglu}
+## MLP {#the-mlp}
 Lớp con attention trộn các token với nhau; MLP mới là nơi đặc trưng của từng token thực sự được biến đổi, và nó chứa phần lớn tham số. Một hình ảnh hữu ích: trong $$W_2\,\phi(W_1 z)$$, mỗi hàng trong $$d_{ff}$$ hàng của $$W_1$$ là một bộ dò mẫu ("key") áp lên token, và khi bộ dò $$j$$ bật, cột $$j$$ của $$W_2$$ (một "value") được cộng vào luồng residual. Độ rộng gốc $$d_{ff} = 4d$$ (2,048 khi $$d = 512$$) là một quy ước chạy tốt, không phải một định luật. GPT-2 và BERT dùng GELU, một phiên bản trơn của ReLU.
 
 Phần lớn các LLM hiện nay (Llama, PaLM và nhiều mô hình khác) dùng một MLP **có cổng**, SwiGLU:
@@ -143,7 +143,7 @@ Hình 2 là mô hình encoder–decoder gốc như được vẽ trong bài báo
 <span class="nb-credit">Nguồn: Vaswani và cộng sự (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, Fig. 1.</span></figcaption>
 </figure>
 
-Việc huấn luyện chỉ đơn giản là tối thiểu hóa cross-entropy bằng [[Adam|AdamW]] (vài mô hình thuộc loại lớn nhất gần đây dùng [[Adam#Muon: rescaling a whole matrix|Muon]] thay cho nó), với learning rate tăng dần lúc đầu (warm-up) rồi giảm dần; gradient đến từ [[Backpropagation]] qua toàn bộ chồng khối. Ở quy mô lớn, nó dựa vào [[Mixed-Precision Training]] và [[Data Parallelism]] trên nhiều [[How a GPU Works|GPU]].
+Việc huấn luyện chỉ đơn giản là tối thiểu hóa cross-entropy bằng [[Adam|AdamW]] (vài mô hình thuộc loại lớn nhất gần đây dùng [[Adam#Muon|Muon]] thay cho nó), với learning rate tăng dần lúc đầu (warm-up) rồi giảm dần; gradient đến từ [[Backpropagation]] qua toàn bộ chồng khối. Ở quy mô lớn, nó dựa vào [[Mixed-Precision Training]] và [[Data Parallelism]] trên nhiều [[How a GPU Works|GPU]].
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/transformer-decoder-model.png" alt="Sơ đồ một Transformer decoder-only trong lúc huấn luyện. Trái, các token start, It, takes, great, courage, to, let được ánh xạ thành word embedding. Giữa, một khối xám gồm masked self-attention và một MLP, mỗi phần có một phép cộng residual, lặp lại K lần. Phải, mỗi vị trí đi qua một lớp linear và softmax để ra một vector xác suất trên từ vựng (a, aardvark, abacus, ..., zero, zeta), với mục tiêu là từ tiếp theo: It, takes, great, courage, to, let, yourself." width="680" loading="lazy">
@@ -151,7 +151,7 @@ Việc huấn luyện chỉ đơn giản là tối thiểu hóa cross-entropy b�
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 12.12. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-## Đếm tham số: 12d² mỗi lớp {#counting-parameters-12d-per-layer}
+## Đếm tham số {#counting-parameters}
 Bỏ qua bias và các lớp chuẩn hóa (chúng chỉ cỡ $$O(d)$$). Attention có bốn phép chiếu $$d \times d$$, tức $$4d^2$$; MLP có hai ma trận $$d \times 4d$$, tức $$8d^2$$. Vậy một khối có khoảng $$12 d^2$$ tham số, và một mô hình có $$N$$ khối với từ vựng kích thước $$V$$ có khoảng
 
 $$

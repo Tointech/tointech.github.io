@@ -1,7 +1,7 @@
 ---
 title: Mixed-Precision Training
 subtitle: "Huấn luyện với độ chính xác hỗn hợp"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 3
 tags: [numerics, training]
 aliases: [Mixed Precision]
@@ -82,7 +82,7 @@ Việc mất cập nhật xảy ra thật khi huấn luyện. Ở Hình 2, một
 
 **Các trạng thái của optimizer cũng ở fp32.** $$v$$ của Adam chứa bình phương gradient (thường $$< 10^{-8}$$), và $$\epsilon = 10^{-8}$$ của nó bị làm tròn về 0 trong fp16. bf16 thì đủ khoảng giá trị nhưng không đủ độ chính xác. Với $$\beta_2 = 0.999$$, mỗi bước làm $$v$$ thay đổi một lượng $$0.001\,(g^2 - v)$$, trong khi nửa khoảng cách giữa hai số bf16 liền nhau bằng 0.2 đến 0.4% của $$v$$. Thay đổi đó bị làm tròn mất trừ khi $$g^2$$ lớn ít nhất gấp 3 đến 5 lần $$v$$, nên một $$v$$ lưu ở bf16 có thể tăng nhưng không bao giờ giảm lại được. Với $$\beta_2$$ nhỏ hơn, mỗi thay đổi đủ lớn để không bị mất: DeepSeek-V3 huấn luyện với $$\beta_2 = 0.95$$ và lưu $$m$$ và $$v$$ ở bf16 mà không thấy thiệt hại gì, nhưng trọng số chính vẫn ở fp32 ([báo cáo](https://arxiv.org/abs/2412.19437), mục 3.3).
 
-## Loss scaling: cứu các gradient fp16 nhỏ {#loss-scaling-rescuing-small-fp16-gradients}
+## Loss scaling {#loss-scaling}
 Một gradient bằng $$10^{-8}$$ nhỏ hơn số subnormal nhỏ nhất của fp16 ($$2^{-24} \approx 6.0 \times 10^{-8}$$), nên nó trở thành 0.
 
 - Với $$S = 1024$$: $$1.024 \times 10^{-5}$$ là một số subnormal trong fp16, được lưu thành $$1.0252 \times 10^{-5}$$; chia lại trong fp32 ta được $$1.0012 \times 10^{-8}$$ (sai số 0.1%).
@@ -104,7 +104,7 @@ Hình 3 cho thấy vì sao điều này quan trọng trong một mạng thật: 
 
 **bf16 không chính xác hơn fp16.** bf16 có độ chính xác thấp hơn (8 so với 11 bit có nghĩa); nó thắng nhờ khoảng giá trị rộng và ổn định, chứ không phải nhờ độ chính xác của từng giá trị.
 
-## Bộ nhớ: vẫn 16 byte mỗi tham số {#memory-still-16-bytes-per-parameter}
+## Bộ nhớ cho mỗi tham số {#memory-per-parameter}
 Số byte cho mỗi tham số khi huấn luyện với [[Momentum and Adam|Adam]]:
 
 | | trọng số | gradient | bản chính | Adam $$m, v$$ | tổng |
@@ -119,7 +119,7 @@ Cộng hàng nghìn số bf16 bằng bf16 sẽ mất gần hết các chữ số
 
 Nemotron 3 Ultra của NVIDIA (550B tham số, 2026) cho thấy điều gì xảy ra nếu làm khác đi. Để giảm lượng dữ liệu phải truyền, nhóm phát triển chuyển việc cộng dồn gradient của lớp đầu ra từ fp32 sang bf16. Lớp này còn nhận gradient từ hai loss phụ, mỗi loss có trọng số 0.05, và ở bf16 các số hạng nhỏ này bị làm tròn mất khi cộng với số hạng chính. Loss phân kỳ sau khoảng 8 nghìn tỉ token; quay về một checkpoint trước đó và dùng lại fp32 thì quá trình huấn luyện ổn định trở lại ([báo cáo](https://arxiv.org/abs/2606.15007), mục 2.7).
 
-## Trong PyTorch: autocast và GradScaler {#in-pytorch-autocast-and-gradscaler}
+## autocast và GradScaler trong PyTorch {#autocast-and-gradscaler-in-pytorch}
 PyTorch chia công thức này cho hai công cụ. `autocast` chọn độ chính xác cho từng phép toán: matmul và tích chập chạy bằng 16 bit; softmax, LayerNorm và loss chạy bằng fp32. `GradScaler` lo phần dynamic loss scaling. Các chú thích trong code nhắc tới [các bước ở trên](#one-mixed-precision-training-step).
 
 ```python
@@ -143,11 +143,11 @@ Với bf16, viết `dtype=torch.bfloat16` và bỏ scaler: `loss.backward()`, cl
 
 Đừng gọi `model.half()` hay `model.bfloat16()` ở đây. Làm vậy là ép kiểu chính các tham số; gradient và trạng thái Adam cũng đổi theo, và khi không còn bản fp32 nào thì bạn quay về huấn luyện hoàn toàn bằng 16 bit, tức đường xanh lá ở Hình 2.
 
-## Xa hơn bf16: sharding, lượng tử hóa và fp8 {#beyond-bf16-sharding-quantization-and-fp8}
+## Xuống dưới bf16 {#going-below-bf16}
 - [[Data Parallelism|Song song dữ liệu]] dùng all-reduce để tổng hợp gradient giữa các GPU, thường bằng bf16 để giảm một nửa lượng dữ liệu phải truyền; ZeRO/FSDP chia nhỏ (shard) trọng số chính fp32 và trạng thái Adam, tức 12 trong 16 byte mỗi tham số ở trên.
 - [[Quantization|Lượng tử hóa]] đẩy cùng ý tưởng này đi xa hơn cho suy luận: không cần bản chính, nên trọng số có thể giảm xuống int8 hoặc int4.
 - Huấn luyện fp8 trên các GPU cỡ H100 dùng cùng công thức, với hệ số scale riêng cho từng tensor hoặc từng khối nhỏ của tensor; về bản chất đó là loss scaling áp dụng cho mọi tensor. DeepSeek-V3 (671B tham số) được huấn luyện theo cách này, với matmul fp8 và trọng số chính fp32. Các GPU mà họ dùng chỉ giữ khoảng 14 bit khi cộng các tích fp8, nên cứ 128 số hạng thì tổng riêng phần lại được chuyển sang fp32.
-- Matmul 4 bit là bước mới nhất: Nemotron 3 Ultra được pretrain trên 20 nghìn tỉ token bằng [[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|NVFP4]], còn embedding, các phép chiếu của attention và 16 lớp cuối trong tổng số 108 lớp thì ở độ chính xác cao hơn.
+- Matmul 4 bit là bước mới nhất: Nemotron 3 Ultra được pretrain trên 20 nghìn tỉ token bằng [[Quantization#MXFP4 and NVFP4|NVFP4]], còn embedding, các phép chiếu của attention và 16 lớp cuối trong tổng số 108 lớp thì ở độ chính xác cao hơn.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -168,7 +168,7 @@ Vì các bước cập nhật được cộng dồn ở đó. Một bước cậ
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một đồng nghiệp chuyển từ fp32 sang Adam mixed precision để nhét vừa một mô hình đang hết bộ nhớ vì tham số và trạng thái optimizer. Cách đó có giúp được không?</summary>
 
-Không. Mixed precision vẫn cần 16 byte mỗi tham số, bằng với huấn luyện fp32: trọng số và gradient 16 bit tiết kiệm được 4 byte, rồi bản chính fp32 lại cộng thêm đúng 4 byte đó. Nó giảm một nửa activation và cho phép nhân ma trận chạy trên Tensor Core, còn bộ nhớ cho tham số thì cần chia nhỏ ([[ZeRO and FSDP]]) hoặc giảm số tham số cần huấn luyện ([Bộ nhớ](#memory-still-16-bytes-per-parameter)).
+Không. Mixed precision vẫn cần 16 byte mỗi tham số, bằng với huấn luyện fp32: trọng số và gradient 16 bit tiết kiệm được 4 byte, rồi bản chính fp32 lại cộng thêm đúng 4 byte đó. Nó giảm một nửa activation và cho phép nhân ma trận chạy trên Tensor Core, còn bộ nhớ cho tham số thì cần chia nhỏ ([[ZeRO and FSDP]]) hoặc giảm số tham số cần huấn luyện ([Bộ nhớ](#memory-per-parameter)).
 
 </details>
 

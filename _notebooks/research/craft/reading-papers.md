@@ -1,6 +1,6 @@
 ---
 title: Reading Papers
-updated: 2026-12-27
+updated: 2027-01-01
 subcategory: craft
 order: 1
 tags: [experiments, papers]
@@ -101,7 +101,7 @@ After the second pass you should be able to summarize the paper's argument, with
 
 ### Third pass: rebuild it
 
-The third pass is for the papers you will build on, reimplement or review. Keshav describes it as virtually re-implementing the paper: start from the same assumptions, and rebuild the method and the main arguments yourself, then compare your version with theirs. Work through every equation (checking dimensions, see [Reading the math](#reading-the-math-one-symbol-at-a-time)), check each experimental choice, and ask what was not shown. Keshav's 2007 text estimates four to five hours for a beginner and about an hour for an experienced reader. His 2016 revision is less optimistic: many hours for a beginner, and more than an hour or two even for an experienced reader. For an ML paper with code, the third pass often continues into running that code.
+The third pass is for the papers you will build on, reimplement or review. Keshav describes it as virtually re-implementing the paper: start from the same assumptions, and rebuild the method and the main arguments yourself, then compare your version with theirs. Work through every equation (checking dimensions, see [Reading the math](#reading-the-math)), check each experimental choice, and ask what was not shown. Keshav's 2007 text estimates four to five hours for a beginner and about an hour for an experienced reader. His 2016 revision is less optimistic: many hours for a beginner, and more than an hour or two even for an experienced reader. For an ML paper with code, the third pass often continues into running that code.
 
 ## Reading figures and tables
 
@@ -167,7 +167,7 @@ None of these proves a paper wrong, but each lowers how much a claim should move
 - **Gains from unstated sources.** A new architecture also brings a longer schedule, more augmentation or more data. Lipton and Steinhardt (2018) call this a failure to identify the sources of empirical gains; good ablations are the defence.
 - **Claims wider than the evidence.** "Robust", "general", "understands" backed by one dataset, or one model size.
 
-## Reading the math: one symbol at a time
+## Reading the math
 
 Equations look dense because every symbol carries several facts at once: its type, its shape, what it depends on. Read them slowly, one symbol at a time, and write the facts down:
 
@@ -259,7 +259,7 @@ How large the seed-to-seed spread is (and how many seeds were run), whether the 
 <details class="nb-check" markdown="1">
 <summary markdown="span">In $$\operatorname{softmax}(Q K^\top / \sqrt{d_k})\, V$$ with 10 tokens, $$d_k = 64$$ and $$d_v = 32$$, what are the shapes of the score matrix and the output?</summary>
 
-$$Q, K \in \mathbb{R}^{10 \times 64}$$ give scores $$Q K^\top \in \mathbb{R}^{10 \times 10}$$; with $$V \in \mathbb{R}^{10 \times 32}$$ the output is $$10 \times 32$$ (see [Reading the math](#reading-the-math-one-symbol-at-a-time)).
+$$Q, K \in \mathbb{R}^{10 \times 64}$$ give scores $$Q K^\top \in \mathbb{R}^{10 \times 10}$$; with $$V \in \mathbb{R}^{10 \times 32}$$ the output is $$10 \times 32$$ (see [Reading the math](#reading-the-math)).
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: In-Context Learning and Prompting
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [llms, prompting]
 aliases: [In-Context Learning, Prompting, Few-Shot]
@@ -74,7 +74,7 @@ Larger studies agree, and add some detail:
 ## Why it works
 Web pages are full of repeated patterns: glossaries, tables, questions with answers, sentences with translations. To guess the next entry, it pays to work out what the earlier entries have in common. A few-shot prompt is one more page of this kind.
 
-### Locating a task: a Bayesian view
+### A Bayesian view of locating a task
 The model has already met many tasks. The examples tell it *which one* this page is about, as evidence does in [[Bayes' Theorem]].
 
 **By hand (invented numbers).** Say the model is considering three rules: *square* (belief 0.5), *triple* (0.3) and *add six* (0.2). The right rule produces the shown answer with probability 0.9, a wrong rule with 0.01.
@@ -89,7 +89,7 @@ The model has already met many tasks. The examples tell it *which one* this page
 
 The model did not learn to add six here. It *found* a rule it already knew. For a task that no page ever contained, this picture is weaker.
 
-### Induction heads: the circuit
+### Induction heads
 Part of the machinery has been found inside the network. An **induction head** is a pair of [[Attention|attention]] heads with a simple rule: find the last time this word appeared, and copy what came next.
 
 <figure class="nb-fig">
@@ -115,7 +115,7 @@ Part of the machinery has been found inside the network. An **induction head** i
 <figcaption>Figure 3. An induction head completing a repeated name. The model never needs to have seen “Ada Kern” in training: the rule “find the last time, copy what came next” works for any token, which is what makes it a form of learning from the context (schematic, after Olsson et al., 2022).</figcaption>
 </figure>
 
-These heads form early in training, just when models begin to profit from a long context (Olsson et al., 2022). Copying is not the whole story, though. In larger models, some heads squeeze the examples into one vector that says which task this is. Put that vector into a prompt with *no* examples, and the model keeps 80–90% of its few-shot accuracy, against 10–20% without it (Hendel et al., 2023). [[Mechanistic Interpretability]] shows how such parts are found.
+These heads form early in training, just when models begin to profit from a long context (Olsson et al., 2022). Copying does not explain everything, though. In larger models, some heads squeeze the examples into one vector that says which task this is. Put that vector into a prompt with *no* examples, and the model keeps 80–90% of its few-shot accuracy, against 10–20% without it (Hendel et al., 2023). [[Mechanistic Interpretability]] shows how such parts are found.
 
 ### Is it gradient descent in disguise?
 Attention can also *run* a learning algorithm. Say the hidden rule is $$y = wx$$. Start from $$w = 0$$ and take one [[Gradient Descent|gradient step]] of size $$\eta$$ on the squared error $$\frac{1}{2N}\sum_i (w x_i - y_i)^2$$ of the $$N$$ examples. The new weight is $$w = \frac{\eta}{N}\sum_i y_i x_i$$, so the answer for a query $$x$$ is
@@ -150,7 +150,7 @@ They also combine: fine-tune for format and skill, retrieve for facts, prompt fo
 <details class="nb-check" markdown="1">
 <summary markdown="span">You want a model to learn the rule "double the number". Your first example is 2 → 4. Is it a good one?</summary>
 
-Not on its own. "Add two" and "square" also give 4, so the example leaves all three rules standing. Something like 5 → 10 separates them: adding two gives 7 and squaring gives 25 (see [Locating a task](#locating-a-task-a-bayesian-view)).
+Not on its own. "Add two" and "square" also give 4, so the example leaves all three rules standing. Something like 5 → 10 separates them: adding two gives 7 and squaring gives 25 (see [Locating a task](#a-bayesian-view-of-locating-a-task)).
 
 </details>
 

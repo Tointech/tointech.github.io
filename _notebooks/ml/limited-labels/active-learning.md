@@ -1,6 +1,6 @@
 ---
 title: Active Learning
-updated: 2026-12-25
+updated: 2027-01-01
 order: 4
 tags: [limited-labels, data]
 aliases: [Uncertainty Sampling, Query Strategies, Pool-Based Active Learning]
@@ -103,7 +103,7 @@ Uncertainty sampling inherits every weakness of the model's probabilities.
 - **Noise versus ignorance.** An example can have a near-uniform prediction because it is genuinely ambiguous (a blurry photo, a ticket that fits two categories, a label annotators disagree on) or because the model has seen nothing like it. Labelling the first kind teaches little and can be repeated forever: there are always more ambiguous examples. A single softmax cannot separate the two; the next section can.
 - **Outliers.** Junk inputs (corrupted files, off-topic text) are often uncertain and unrepresentative, so labelling them is wasted budget.
 
-## Disagreement: committees and BALD
+## Disagreement between models
 
 ### Query by committee
 Train a committee of $$M$$ models on $$\mathcal{L}$$ (different seeds, bootstrap resamples of $$\mathcal{L}$$, or MC-dropout samples) and query where they disagree. With $$V(c)$$ the number of members that vote for class $$c$$, the **vote entropy** is
@@ -114,7 +114,7 @@ $$
 
 With $$M = 5$$ and three classes, votes (5, 0, 0) give 0 bits, (3, 2, 0) give 0.971 bits and (2, 2, 1) give 1.522 bits. Disagreement measures how much the plausible models differ, which is what more labels can resolve.
 
-### BALD: information about the parameters
+### BALD
 Bayesian active learning by disagreement (BALD; Houlsby et al., 2011) makes this precise. Treat the parameters $$\theta$$ as uncertain, with posterior $$p(\theta \mid \mathcal{L})$$. A useful label is one that tells us a lot about $$\theta$$. The expected reduction in uncertainty about $$\theta$$ from observing the label $$y$$ of $$x$$ is the [[Mutual Information]] between $$y$$ and $$\theta$$:
 
 $$
@@ -168,7 +168,7 @@ Scores are computed one example at a time, but labels are bought in batches of h
 
 Representativeness matters too. An example in a dense region of the pool stands for many others; an isolated outlier stands for itself.
 
-### Core-set selection: k-center greedy
+### Core-set selection
 Sener and Savarese (2018) cast batch selection as covering the pool. Embed every example with the current model's penultimate layer, $$z = g(x)$$, and choose a batch $$\mathcal{B}$$ so that every pool point is close to some labelled point:
 
 $$
@@ -185,7 +185,7 @@ This is the $$k$$-center problem, NP-hard, but the greedy algorithm is a 2-appro
 
 A one-dimensional example: the pool is $$\{1, 2, 10, 11, 20\}$$ and $$\mathcal{L} = \{0\}$$, with $$b = 3$$. Distances to the nearest chosen point are 1, 2, 10, 11, 20, so pick 20. Now the distances are 1, 2, 10, 9: pick 10. Now 1, 2, 1: pick 2. The batch $$\{20, 10, 2\}$$ covers the line, while an uncertainty score that happened to peak around 10 and 11 would have spent two labels on one region. Core-set uses no uncertainty at all; it works best with good embeddings and moderate dimension, and the pairwise distances get expensive for very large pools.
 
-### BADGE: uncertainty and diversity in one embedding
+### BADGE
 BADGE (Ash et al., 2020) combines both through the gradient of the last layer. For a linear head $$W$$ on features $$z$$ with cross-entropy loss, the gradient for label $$c$$ is
 
 $$
@@ -208,7 +208,7 @@ Random sampling is unbiased, automatically diverse, matches the test distributio
 - **Repeated seeds.** The seed set and the training randomness both vary the result, and differences between strategies are often a point or two. Run several seeds per strategy and report mean and standard error, ideally paired by seed set ([[Experiments and Statistics]]).
 - **An honest test set.** Evaluate on a fixed, randomly sampled, labelled test set that never enters the loop, and do not tune hyperparameters on labels the method would not have had in a real deployment.
 
-### Sampling bias: the labelled set is not i.i.d.
+### Sampling bias
 After a few rounds, $$\mathcal{L}$$ is drawn from a distribution chosen by the model: heavy on boundary cases, light on easy ones, with skewed class proportions. Consequences:
 
 - Accuracy, calibration and class priors estimated on $$\mathcal{L}$$ are biased. Use a separate random validation set for model selection and [[Calibration and Uncertainty|calibration]].
@@ -261,7 +261,7 @@ Select the batch jointly instead of taking the top 500 scores one by one: combin
 <details class="nb-check" markdown="1">
 <summary markdown="span">After active learning has spent the budget, a colleague estimates the final accuracy by cross-validation on the labelled set. What is wrong with that?</summary>
 
-The labelled set was chosen by the model and is not i.i.d.: it is heavy on hard boundary cases and has skewed class proportions, so accuracy measured on it does not estimate accuracy on real data. Use a fixed, randomly drawn test set that never entered the loop (see [Sampling bias: the labelled set is not i.i.d.](#sampling-bias-the-labelled-set-is-not-iid)).
+The labelled set was chosen by the model and is not i.i.d.: it is heavy on hard boundary cases and has skewed class proportions, so accuracy measured on it does not estimate accuracy on real data. Use a fixed, randomly drawn test set that never entered the loop (see [Sampling bias](#sampling-bias)).
 
 </details>
 

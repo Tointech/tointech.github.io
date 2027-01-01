@@ -1,7 +1,7 @@
 ---
 title: Users, Permissions and Scripts
 subtitle: "Người dùng, quyền truy cập và script"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [linux, scripting]
 aliases: [Permissions, chmod, Bash Scripts, Environment Variables]
@@ -118,7 +118,7 @@ chmod -R g+rwX,o-rwx project/   # nhóm được đọc, ghi mọi thứ và đi
 
 Cách sửa đúng cho "Permission denied" gần như luôn là tìm ra bit nào đang thiếu (`ls -ld` trên file và từng thư mục cha, `id` để xem các nhóm của bạn) rồi sửa đúng bit đó, hoặc nhờ chủ sở hữu sửa.
 
-### umask: quyền mặc định của file mới {#umask-default-permissions-of-new-files}
+### Quyền mặc định của file mới {#default-permissions-of-new-files}
 
 File mới không tự nhiên mà có quyền. Các chương trình xin quyền 666 (đọc và ghi cho tất cả) cho file và 777 cho thư mục, rồi kernel bỏ đi những bit được bật trong **umask** của bạn:
 
@@ -214,7 +214,7 @@ EXP=${2:?need an experiment name}   # dừng với thông báo này nếu $2 thi
 
 Muốn chuyển nguyên vẹn tất cả tham số sang một chương trình khác, hãy viết `"$@"` có dấu ngoặc kép: `python train.py "$@"` giữ một tham số như `--name "my run"` thành đúng một tham số.
 
-### set -euo pipefail: hỏng thì báo to {#set--euo-pipefail-fail-loudly}
+### Dừng khi có lỗi với set -euo pipefail {#stopping-on-errors-with-set--euo-pipefail}
 
 Mặc định bash vẫn chạy tiếp sau khi một lệnh bị lỗi. Một script không tạo được thư mục output sẽ vẫn huấn luyện suốt một ngày rồi mới sập lúc lưu kết quả; tệ hơn, một lệnh `cd` thất bại sẽ để bạn ở nhầm thư mục và lệnh `rm` tiếp theo xóa nhầm file. Hãy mở đầu mọi script bằng:
 
@@ -314,7 +314,7 @@ Hãy chạy nó bên trong tmux để nó không bị dừng khi bạn đăng xu
 
 Script này giả định GPU 0 tới `NGPU`-1 đang rảnh. Trên server dùng chung, hãy kiểm tra trước, hoặc dùng một danh sách GPU rảnh thay cho `i % NGPU`. Khi vượt ra ngoài một máy, hoặc khi nhiều người dùng chung GPU, một bộ lập lịch (scheduler) sẽ làm phần quản lý này cho bạn bằng job array ([[Job Schedulers and Slurm]]).
 
-## cron: các job định kỳ {#cron-periodic-jobs}
+## Job định kỳ với cron {#periodic-jobs-with-cron}
 
 `cron` chạy lệnh theo lịch: cứ 30 phút một lần, mỗi đêm lúc 3:00. Mỗi người dùng có một crontab, chỉnh sửa bằng:
 

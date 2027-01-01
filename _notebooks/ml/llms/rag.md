@@ -1,6 +1,6 @@
 ---
 title: Retrieval-Augmented Generation
-updated: 2026-12-28
+updated: 2027-01-01
 order: 10
 tags: [llms, retrieval]
 aliases: [RAG]
@@ -108,7 +108,7 @@ The question embeds to $$q = (0.8, 0.0, 0.6)$$, which has norm 1. Cosine similar
 
 With $$k = 2$$ we retrieve c₁ and c₃. The answer is in c₁; c₃ is a near miss, topically about Eiffel but useless for "when". This is typical: dense retrieval finds passages *about the same thing*, not necessarily passages that *contain the answer*, which is why $$k$$ is usually larger than 1 and why re-ranking helps.
 
-## Retrievers: sparse and dense
+## Sparse and dense retrievers
 **Sparse retrieval** represents texts as bag-of-words vectors over the vocabulary, mostly zeros. The standard scoring function, **BM25**, sums over the query terms $$t$$:
 
 $$
@@ -204,7 +204,7 @@ If the three tokens of a question find best matches of 0.9, 0.8 and 0.3, the pas
 <figcaption>Figure 2. Three ways to score a passage against a question (schematic). A bi-encoder compares two single vectors. Late interaction keeps one vector per token and matches each question token with its closest passage token. A cross-encoder reads both texts together. From left to right the score gets more precise and less of the work can be done in advance.</figcaption>
 </figure>
 
-**What each step buys.** Anthropic (2024) added these steps one at a time and counted how often a relevant chunk was missing from the top 20, averaged over several kinds of documents. Embeddings alone missed 5.7%. Adding a sentence of context to each chunk (see [the practical knobs](#the-practical-knobs)) gave 3.7%, adding BM25 on top gave 2.9%, and re-ranking the top 150 gave 1.9%. The steps add up because they repair different errors: lost context, exact strings, and coarse scoring.
+**How much each step helps.** Anthropic (2024) added these steps one at a time and counted how often a relevant chunk was missing from the top 20, averaged over several kinds of documents. Embeddings alone missed 5.7%. Adding a sentence of context to each chunk (see [the practical knobs](#the-practical-knobs)) gave 3.7%, adding BM25 on top gave 2.9%, and re-ranking the top 150 gave 1.9%. The steps add up because they repair different errors: lost context, exact strings, and coarse scoring.
 
 ## The original RAG model
 Lewis et al. (2020) gave RAG its name and a probabilistic form. Treat the retrieved passage $$z$$ as a latent variable: a retriever $$p_\eta(z \mid x)$$ (a dense bi-encoder, with scores turned into probabilities by a [[Softmax]] over the top-$$k$$) and a generator $$p_\theta(y \mid x, z)$$ (a sequence-to-sequence model). The answer probability marginalizes over passages, approximated by the top $$k$$:
@@ -275,7 +275,7 @@ Whether the passage with the answer was retrieved at all: measure recall@k on qu
 <details class="nb-check" markdown="1">
 <summary markdown="span">Users search a support knowledge base for exact error codes such as "E-4012", and the dense retriever keeps returning passages about other errors. What would you change?</summary>
 
-Add sparse retrieval with BM25 and merge the two rankings (hybrid retrieval). A dense embedding captures what a passage is about and may blur rare exact strings, while keyword matching is excellent at names, codes and product numbers (see [Retrievers: sparse and dense](#retrievers-sparse-and-dense)).
+Add sparse retrieval with BM25 and merge the two rankings (hybrid retrieval). A dense embedding captures what a passage is about and may blur rare exact strings, while keyword matching is excellent at names, codes and product numbers (see [Sparse and dense retrievers](#sparse-and-dense-retrievers)).
 
 </details>
 

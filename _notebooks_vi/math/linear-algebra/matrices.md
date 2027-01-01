@@ -1,22 +1,22 @@
 ---
 title: Matrices
 subtitle: "Ma trận"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [linear-algebra]
 aliases: [Matrix, Matrix Multiplication]
 ---
 
-> **Vì sao quan trọng?** Một lớp (layer) của mạng nơ-ron, một mô hình hồi quy tuyến tính, một phép xoay ảnh, một batch embedding — tất cả đều là ma trận. Phần lớn khối lượng tính toán trong deep learning là phép nhân ma trận, và đó là lý do GPU được thiết kế xoay quanh nó. Khi hiểu ma trận là "một cỗ máy biến đổi vector", bạn sẽ thấy tất cả những thứ trên chỉ là một ý tưởng.
+> **Vì sao quan trọng?** Lớp (layer) của mạng nơ-ron, hồi quy tuyến tính, phép xoay ảnh và batch embedding đều được viết dưới dạng ma trận. Phần lớn khối lượng tính toán trong deep learning là phép nhân ma trận, và đó là lý do GPU được thiết kế xoay quanh nó. Bạn nên xem ma trận như một hàm biến đổi vector, vì cách nhìn đó dùng được cho mọi trường hợp trên.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]]<br>**Đọc tiếp:** [[Span, Basis and Rank]] · [[Eigenvalues and Eigenvectors]] · [[Linear Regression]] · [[Neural Networks]] · [[How a GPU Works]]
 {: .nb-path}
 
 ## Ma trận là một hàm biến đổi không gian {#a-matrix-is-a-function-that-moves-space}
 
-Ma trận là một bảng số hình chữ nhật, nhưng hình ảnh hữu ích hơn là xem nó như một **hàm**: đưa vào một vector, nhận ra một vector. Ma trận chính là những hàm giữ cho các đường lưới luôn thẳng, song song và cách đều nhau, đồng thời giữ gốc tọa độ đứng yên — chúng kéo giãn, xoay, làm trượt và lật không gian, nhưng không bao giờ uốn cong nó.
+Ma trận là một bảng số hình chữ nhật, nhưng hình ảnh hữu ích hơn là xem nó như một **hàm**: đưa vào một vector, nhận ra một vector. Ma trận chính là những hàm giữ cho các đường lưới luôn thẳng, song song và cách đều nhau, đồng thời giữ gốc tọa độ đứng yên. Chúng có thể kéo giãn, xoay, làm trượt và lật không gian, nhưng không bao giờ uốn cong nó.
 
-Phép biến đổi được xác định hoàn toàn bởi vị trí mà các vector cơ sở được đưa tới. Trong 2 chiều: $$\mathbf{e}_1 = (1, 0)$$ rơi vào đâu thì đó là **cột thứ nhất**, $$\mathbf{e}_2 = (0, 1)$$ rơi vào đâu thì đó là **cột thứ hai**. Mọi thứ còn lại suy ra nhờ tính tuyến tính.
+Để biết toàn bộ phép biến đổi, bạn chỉ cần biết các vector cơ sở được đưa tới đâu. Trong 2 chiều, $$\mathbf{e}_1 = (1, 0)$$ rơi vào đâu thì đó là **cột thứ nhất**, $$\mathbf{e}_2 = (0, 1)$$ rơi vào đâu thì đó là **cột thứ hai**. Mọi thứ còn lại suy ra nhờ tính tuyến tính.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/matrices.svg" alt="" width="120" height="84">
@@ -38,7 +38,7 @@ Bạn thấy gì?
 - **Bốn con số chính là hai điểm đến.** Cột thứ nhất là nơi mũi tên (1, 0) rơi vào, cột thứ hai là nơi (0, 1) rơi vào.
 - **Mọi thứ còn lại tự suy ra.** Điểm (2, 1) là 2 bước theo mũi tên thứ nhất và 1 bước theo mũi tên thứ hai, cả trước lẫn sau.
 
-## Tính Ax: theo hàng hay theo cột {#computing-ax-rows-or-columns}
+## Tính Ax theo hàng hoặc theo cột {#computing-ax-by-rows-or-by-columns}
 
 Một ma trận $$A \in \mathbb{R}^{m \times n}$$ có $$m$$ hàng và $$n$$ cột, và biến $$\mathbf{x} \in \mathbb{R}^n$$ thành $$A\mathbf{x} \in \mathbb{R}^m$$. Có hai cách tương đương để tính $$A\mathbf{x}$$:
 
@@ -60,7 +60,7 @@ $$
 
 ## Định thức và ma trận nghịch đảo {#determinant-and-inverse}
 
-**Định thức** (determinant) $$\det A$$ là hệ số mà $$A$$ nhân vào diện tích (thể tích trong 3 chiều trở lên), kèm dấu trừ nếu nó lật hướng. Với ma trận $$2 \times 2$$ $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$$, hình vuông đơn vị biến thành hình bình hành dựng trên hai cột $$(a, c)$$ và $$(b, d)$$, có diện tích có dấu là $$ad - bc$$. Với $$A$$ của ta: $$\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$$ — hình bình hành tô màu trong widget có diện tích 3.
+**Định thức** (determinant) $$\det A$$ là hệ số mà $$A$$ nhân vào diện tích (thể tích trong 3 chiều trở lên), kèm dấu trừ nếu nó lật hướng. Với ma trận $$2 \times 2$$ $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$$, hình vuông đơn vị biến thành hình bình hành dựng trên hai cột $$(a, c)$$ và $$(b, d)$$, có diện tích có dấu là $$ad - bc$$. Với $$A$$ của ta: $$\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$$, đúng bằng diện tích hình bình hành tô màu trong widget.
 
 **Ma trận đơn vị** (identity) $$I$$ giữ nguyên mọi vector; **ma trận nghịch đảo** (inverse) $$A^{-1}$$ (nếu tồn tại) hoàn tác $$A$$: $$A^{-1}A = I$$. $$\det A = 0$$ nghĩa là không gian bị ép xuống một tập có số chiều thấp hơn. Khi đó hai đầu vào khác nhau rơi vào cùng một đầu ra, thông tin phân biệt chúng đã mất, và không ma trận nào có thể hoàn tác $$A$$: không có nghịch đảo. Trong code, đừng tính ma trận nghịch đảo để giải hệ: với $$A\mathbf{x} = \mathbf{b}$$ hãy dùng hàm giải (`np.linalg.solve`), đừng dùng `inv(A) @ b` — cách này nhanh hơn và chính xác hơn.
 
@@ -99,7 +99,7 @@ $$
 
 </details>
 
-Vậy quy tắc này không phải một quy ước do ai đó tùy ý đặt ra; nó là hệ quả tất yếu khi hợp hai ánh xạ tuyến tính.
+Vậy quy tắc này là hệ quả của việc hợp hai ánh xạ tuyến tính.
 
 ### Vì sao kích thước phải khớp {#why-the-shapes-must-match}
 

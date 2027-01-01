@@ -1,7 +1,7 @@
 ---
 title: Writing a Paper
 subtitle: "Viết bài báo khoa học"
-updated: 2026-12-26
+updated: 2027-01-01
 order: 6
 tags: [research-craft, writing, papers]
 aliases: [Paper Writing, Scientific Writing, Rebuttal]
@@ -99,7 +99,7 @@ Luận điểm có nhiều mức mạnh yếu, và mỗi mức cần một loạ
 
 Mức cuối cùng dễ bị vi phạm nhất. Lipton và Steinhardt (2018) xếp việc trình bày phỏng đoán như lời giải thích vào các lỗi phổ biến của bài báo học máy. Sửa lỗi này không tốn gì: cứ giữ phỏng đoán, nhưng gọi đúng tên nó. "Chúng tôi ngờ rằng..." là trung thực; "Đó là vì..." cần một thí nghiệm.
 
-## Kể một câu chuyện, đừng kể nhật ký {#tell-a-story-not-a-history}
+## Sắp xếp bài báo quanh khẳng định chính {#organize-the-paper-around-its-main-claim}
 
 Câu chuyện của bài báo không phải là nhật ký của dự án. Mensh và Kording (2017) mô tả hình dạng của nó là **bối cảnh, nội dung, kết luận** (context, content, conclusion), và áp dụng ở mọi cấp (Hình 2). Phần mở đầu là bối cảnh, phần kết quả là nội dung, phần thảo luận là kết luận. Trong một đoạn văn, câu đầu nói đoạn này về chuyện gì, phần giữa đưa ra điều mới, câu cuối nói điều cần nhớ. Thiếu bối cảnh, người đọc sẽ hỏi "sao lại kể tôi nghe chuyện này?"; thiếu kết luận, họ sẽ hỏi "rồi sao?".
 

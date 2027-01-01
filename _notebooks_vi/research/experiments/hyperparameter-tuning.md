@@ -1,7 +1,7 @@
 ---
 title: Hyperparameter Tuning
 subtitle: "Tinh chỉnh siêu tham số"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
@@ -197,7 +197,7 @@ Với $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. Vậy 60 lần thử ngẫu nhiên 
 
 Có hai cải tiến thường gặp. Các dãy **giả ngẫu nhiên** (quasi-random, chẳng hạn dãy Sobol) rải điểm đều hơn so với các lần rút độc lập mà vẫn giữ được tính chất có nhiều giá trị phân biệt; Tuning Playbook khuyên dùng chúng cho giai đoạn khám phá. **Bayesian optimization** (tối ưu Bayes) khớp một mô hình của điểm số theo siêu tham số (một Gaussian process, hoặc một bộ ước lượng mật độ có cấu trúc cây) với các lần thử đã có, rồi đề xuất lần thử tiếp theo ở nơi có vẻ dễ cải thiện. Nó hữu ích nhất khi mỗi lần thử tốn kém và không gian tìm kiếm nhỏ; còn để khám phá lần đầu một bài toán lạ, tìm kiếm giả ngẫu nhiên đơn giản hơn và dễ phân tích hơn.
 
-## Dừng sớm các lần thử tồi: successive halving {#stop-bad-trials-early-successive-halving}
+## Successive halving {#successive-halving}
 
 Phần lớn các lần thử trong một cuộc tìm kiếm đã lộ rõ là tồi chỉ sau một phần nhỏ quá trình huấn luyện. **Successive halving** (loại dần từng vòng) tận dụng điều đó. Với một hệ số giảm $$\rho$$ (thường là 3) và một ngân sách tối thiểu $$r$$ (số epoch, số bước hoặc số token):
 
@@ -254,7 +254,7 @@ Khi batch size nhỏ hơn nhiều so với $$B_{\text{noise}}$$, gấp đôi $$b
 
 **Weight decay cũng gắn với learning rate.** Trong AdamW, bước suy giảm là $$\theta \leftarrow \theta - \eta \lambda \theta$$, nên mỗi bước một trọng số bị co lại theo hệ số $$(1 - \eta\lambda)$$ và quên đi quá khứ của nó sau khoảng $$1/(\eta\lambda)$$ bước. Thay đổi $$\eta$$ khi giữ nguyên $$\lambda$$ cũng làm thay đổi mức chính quy hóa thực tế; hãy để ý đến $$\eta\lambda$$ khi bạn thay đổi một trong hai.
 
-## Chuyển siêu tham số qua các độ rộng: μP {#transferring-hyperparameters-across-width-μp}
+## Chuyển siêu tham số qua các độ rộng {#transferring-hyperparameters-across-width}
 
 Tinh chỉnh trực tiếp một mô hình 7 tỷ tham số là quá đắt. Hy vọng là tinh chỉnh một mô hình đại diện (proxy) nhỏ rồi dùng lại các thiết lập của nó. Với cách tham số hóa tiêu chuẩn (khởi tạo thông thường, một learning rate chung), cách này không hiệu quả: learning rate tốt nhất dịch chuyển khi mô hình rộng ra, nên giá trị tối ưu của mô hình nhỏ lại sai với mô hình lớn.
 

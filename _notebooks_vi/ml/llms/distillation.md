@@ -1,7 +1,7 @@
 ---
 title: Knowledge Distillation
 subtitle: "Chưng cất tri thức"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 10
 tags: [llms, training]
 aliases: [Distillation, Teacher-Student]
@@ -176,11 +176,11 @@ Như vậy mọi phương pháp distillation cho LLM đều phải trả lời h
 
 ### Logit distillation trên văn bản cố định {#logit-distillation-on-fixed-text}
 
-Đây là cách chuyển thẳng công thức của Hinton sang mô hình ngôn ngữ: lấy văn bản thông thường (dữ liệu pretraining hoặc fine-tuning), chạy cả hai mô hình trên đó bằng [[Language Models#Teacher forcing: every position in one pass|teacher forcing]], và ở mọi vị trí cực tiểu $$\mathrm{KL}(p \,\Vert\, q)$$ giữa hai phân phối token tiếp theo. Chi phí mỗi token thấp (một lượt forward của teacher) và student nhận được cả một phân phối ở mọi vị trí. Có hai giới hạn thực tế. Teacher và student phải dùng chung [[Tokenization|tokenizer]], nếu không hai phân phối sẽ nằm trên hai bộ từ vựng khác nhau. Và việc lưu đầu ra của teacher rất tốn kém: một phân phối đầy đủ trên bộ từ vựng 256,000 token ở 16 bit chiếm 512 KB mỗi token, tức khoảng 512 PB cho một nghìn tỷ token. Vì vậy người ta hoặc chạy teacher trực tiếp trong lúc huấn luyện, hoặc chỉ lưu top-$$k$$ xác suất cao nhất.
+Đây là cách chuyển thẳng công thức của Hinton sang mô hình ngôn ngữ: lấy văn bản thông thường (dữ liệu pretraining hoặc fine-tuning), chạy cả hai mô hình trên đó bằng [[Language Models#Teacher forcing|teacher forcing]], và ở mọi vị trí cực tiểu $$\mathrm{KL}(p \,\Vert\, q)$$ giữa hai phân phối token tiếp theo. Chi phí mỗi token thấp (một lượt forward của teacher) và student nhận được cả một phân phối ở mọi vị trí. Có hai giới hạn thực tế. Teacher và student phải dùng chung [[Tokenization|tokenizer]], nếu không hai phân phối sẽ nằm trên hai bộ từ vựng khác nhau. Và việc lưu đầu ra của teacher rất tốn kém: một phân phối đầy đủ trên bộ từ vựng 256,000 token ở 16 bit chiếm 512 KB mỗi token, tức khoảng 512 PB cho một nghìn tỷ token. Vì vậy người ta hoặc chạy teacher trực tiếp trong lúc huấn luyện, hoặc chỉ lưu top-$$k$$ xác suất cao nhất.
 
 Ở đây tiền tố đến từ dữ liệu, chứ không từ mô hình nào trong hai mô hình. Nó không đúng hẳn là KL nào trong hai KL ở trên, và để lại một khoảng trống mà hai phương pháp tiếp theo sẽ lấp.
 
-### Sequence-level distillation: học trên văn bản teacher viết {#sequence-level-distillation-train-on-what-the-teacher-writes}
+### Sequence-level distillation {#sequence-level-distillation}
 
 Kim và Rush (2016) đặt mục tiêu là chính KL thuận ở mức chuỗi. Bỏ qua một hằng số (entropy của teacher), cực tiểu nó nghĩa là cực tiểu
 
@@ -204,7 +204,7 @@ tức là [[Fine-Tuning and LoRA|supervised fine-tuning]] thông thường trên
 
 Ưu điểm của cách này nằm ở mặt thực tế. Nó chỉ cần văn bản của teacher, nên teacher có thể nằm sau một API và hai bên có thể dùng tokenizer khác nhau. Đầu ra của teacher có thể được lọc (chỉ giữ những câu trả lời vượt qua unit test hoặc khớp với một kết quả đã biết), nhờ đó student tốt hơn một bản bắt chước teacher đơn thuần. Nhược điểm: mỗi prompt chỉ có một mẫu, mang ít thông tin hơn nhiều so với một phân phối cho mỗi token; student thừa hưởng cả lỗi lẫn văn phong của teacher; và điều khoản sử dụng của một số mô hình thương mại cấm dùng đầu ra của chúng để huấn luyện mô hình cạnh tranh.
 
-### On-policy distillation: chấm điểm chính văn bản của student {#on-policy-distillation-grade-the-students-own-text}
+### On-policy distillation {#on-policy-distillation}
 
 Cả hai phương pháp trên đều huấn luyện student trên những tiền tố mà nó không tự viết ra. Khi suy luận, nó lại sinh tiếp dựa trên chính đầu ra của mình, và kể từ lần đầu tiên nó đi chệch khỏi bất cứ thứ gì teacher có thể viết, nó bước vào vùng chưa từng được huấn luyện. Khi đó lỗi tích lũy dần, giống hệt vấn đề exposure bias trong [[LLM Agents and Tool Use#Why errors compound|các trajectory dài của agent]].
 

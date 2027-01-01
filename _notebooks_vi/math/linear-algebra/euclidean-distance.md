@@ -1,13 +1,13 @@
 ---
 title: Euclidean Distance
 subtitle: "Khoảng cách Euclid"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
 
-> **Vì sao quan trọng?** Khoảng cách Euclid (Euclidean distance) là khoảng cách "đo bằng thước kẻ", và nó ẩn mình trong rất nhiều phần của học máy: phương pháp bình phương tối thiểu cực tiểu hóa nó, k-means và k-nearest neighbours (kNN) được xây dựng trên nó, còn hàm mật độ Gauss và kernel RBF đều là hàm của nó. Nắm được hai điểm yếu của nó — thang đo của đặc trưng và số chiều cao — sẽ giúp bạn đỡ tốn rất nhiều công debug.
+> **Vì sao quan trọng?** Khoảng cách Euclid (Euclidean distance) là khoảng cách bạn đo được bằng thước kẻ, và nhiều phương pháp học máy dùng nó. Phương pháp bình phương tối thiểu cực tiểu hóa nó, k-means và k-nearest neighbours (kNN) được xây dựng trên nó, còn hàm mật độ Gauss và kernel RBF đều là hàm của nó. Nắm được hai điểm yếu của nó (thang đo của đặc trưng và số chiều cao) sẽ giúp bạn đỡ tốn rất nhiều công debug.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Đọc tiếp:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
@@ -122,9 +122,9 @@ $$
 
 Ví dụ, $$x = (1, 2)$$ và $$y = (4, 6)$$ chênh nhau $$3$$ và $$4$$, nên $$d = \sqrt{9 + 16} = 5$$.
 
-## Hai đẳng thức: tích vô hướng và cosine {#two-identities-dot-products-and-cosine}
+## Liên hệ với tích vô hướng và cosine {#links-to-the-dot-product-and-cosine}
 
-Có hai đẳng thức được dùng rất thường xuyên. Đẳng thức thứ nhất khai triển bình phương:
+Có hai đẳng thức hữu ích ở đây. Đẳng thức thứ nhất khai triển bình phương:
 
 $$
 \lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
@@ -138,7 +138,7 @@ Kiểm tra đẳng thức thứ nhất trên ví dụ ở trên: $$\lVert x \rVe
 
 Đại lượng thường được cực tiểu hóa là khoảng cách **bình phương** (nó trơn và gradient của nó đơn giản là $$2(x - y)$$); lấy căn bậc hai không làm thay đổi điểm nào là gần nhất. Dù vậy, hãy phân biệt rõ hai đại lượng: k-means cực tiểu hóa khoảng cách bình phương, và $$d^2$$ không phải là metric (nó vi phạm bất đẳng thức tam giác).
 
-## Điểm yếu 1: đơn vị quyết định láng giềng {#weak-spot-1-units-decide-the-neighbour}
+## Các đặc trưng có đơn vị khác nhau {#features-with-different-units}
 
 **Mét hay xentimét.** Chỉ cần ghi chiều cao bằng mét thay vì xentimét, bạn có thể làm thay đổi người "gần" mình nhất không?
 
@@ -151,7 +151,7 @@ Ba người được mô tả bằng (chiều cao, thu nhập tính bằng nghì
 
 Bản thân ba người không hề thay đổi, chỉ có đơn vị đo thay đổi. Chuẩn hóa sẽ loại bỏ sự tùy tiện này.
 
-## Điểm yếu 2: số chiều cao {#weak-spot-2-high-dimensions}
+## Khoảng cách trong không gian nhiều chiều {#distances-in-high-dimensions}
 
 Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải), nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
 

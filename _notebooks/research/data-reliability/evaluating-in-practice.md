@@ -1,11 +1,11 @@
 ---
 title: Evaluating Prediction Models in Practice
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [evaluation, data-reliability]
 aliases: [External Validation, Decision Curve Analysis, Net Benefit]
 ---
-> **Why it matters.** A model can rank cases well on a test set and still be useless, or harmful, when people act on it. Between a good AUC and a better outcome stand a threshold, a place the model has never seen, a person who may ignore it or trust it too much, and a world that changes because of it. This note follows a model along that road and shows how to check each step.
+> **Why it matters.** A model can rank cases well on a test set and still be useless, or harmful, when people act on it. The outcome also depends on the decision threshold, on whether the model works in a new place, on whether people ignore it or trust it too much, and on how its use changes the data. This note shows how to check each of these.
 
 **Builds on:** [[Evaluation Metrics]] · [[Train, Validation and Test Sets]] · [[Distribution Shift]] · [[Calibration and Uncertainty]]<br>**Leads to:** [[Fairness in Machine Learning]] · [[Causal Inference]]
 {: .nb-path}

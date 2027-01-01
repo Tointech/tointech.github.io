@@ -1,6 +1,6 @@
 ---
 title: PyTorch Essentials
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [tools, pytorch, training]
 aliases: [PyTorch, Autograd, Training Loop, DataLoader]
@@ -52,7 +52,7 @@ c = a.clone()                         # an independent copy
 
 `view` never copies and fails when it cannot avoid copying; `reshape` returns a view when possible and a copy otherwise; `contiguous()` makes a copy laid out row by row; `clone()` always copies. Functions whose name ends in an underscore work **in place** (`x.add_(1)`, `x.zero_()`): they change the tensor itself instead of returning a new one. In-place operations save memory but can break autograd when they overwrite a value the backward pass still needs; PyTorch then raises an error about a variable "modified by an inplace operation". Avoid them in model code unless you know why you need them.
 
-## Autograd: gradients for free
+## Autograd
 
 Training needs the gradient of the loss with respect to every parameter. [[Backpropagation]] computes all of them in one backward sweep through the computation graph, and PyTorch builds that graph for you as your code runs. Mark a tensor with `requires_grad=True`, and every operation that uses it records itself: the result gets a `grad_fn`, a node that knows how to pass gradients back to its inputs. Calling `.backward()` on a scalar walks this graph from the end to the start, applying the [[Chain Rule]] at each node, and adds each leaf's gradient into its `.grad` field.
 

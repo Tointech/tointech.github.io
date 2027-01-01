@@ -1,7 +1,7 @@
 ---
 title: Containers and Docker
 subtitle: "Container và Docker"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [gpu-server, containers]
 aliases: [Container, Docker, Docker Image, Dockerfile, Apptainer, Singularity]
@@ -87,7 +87,7 @@ Hai từ này rất dễ bị lẫn:
 - Một **image** là một khuôn mẫu chỉ đọc: một chồng các **layer** của hệ thống file cộng thêm một ít metadata (biến môi trường, thư mục làm việc, lệnh mặc định). Nó có tên và một **tag**, ví dụ `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime`, và được lưu trong một **registry** (Docker Hub, NGC của NVIDIA tại `nvcr.io`, `ghcr.io` của GitHub, hoặc registry riêng của cơ quan bạn).
 - Một **container** là một phiên bản đang chạy (hoặc đã dừng) của một image: các layer của image, một **layer ghi được** (writable layer) mỏng ở trên cùng, và một tiến trình. Mười container có thể chạy cùng lúc từ một image; mỗi container có layer ghi được riêng.
 
-Phép so sánh từ lập trình rất hợp: image là một class, container là một object. Mọi thứ container ghi ra ngoài các thư mục được mount đều nằm trong layer ghi được của nó và biến mất khi container bị xóa. Đây là một tính năng: mỗi lần chạy đều bắt đầu từ cùng một trạng thái sạch. Nó cũng là cách kinh điển để mất một checkpoint, và vì thế [dữ liệu và checkpoint](#data-and-checkpoints-bind-mounts-and-volumes) phải nằm trên mount.
+Phép so sánh từ lập trình rất hợp: image là một class, container là một object. Mọi thứ container ghi ra ngoài các thư mục được mount đều nằm trong layer ghi được của nó và biến mất khi container bị xóa. Đây là một tính năng: mỗi lần chạy đều bắt đầu từ cùng một trạng thái sạch. Nó cũng là cách kinh điển để mất một checkpoint, và vì thế [dữ liệu và checkpoint](#bind-mounts-and-volumes) phải nằm trên mount.
 
 ### Layer và build cache {#layers-and-the-build-cache}
 
@@ -235,7 +235,7 @@ docker rm exp42                  # xóa container đã dừng cùng layer ghi đ
 
 Một container đã dừng mà không được khởi động với `--rm` vẫn giữ layer ghi được cho tới khi bạn `docker rm`, nên một file nó ghi ra ngoài mount vẫn cứu được bằng `docker cp exp42:/workspace/out.pt .`.
 
-## Dữ liệu và checkpoint: bind mount và volume {#data-and-checkpoints-bind-mounts-and-volumes}
+## Bind mount và volume {#bind-mounts-and-volumes}
 
 Tập dữ liệu không nên nằm trong image (chúng lớn, thay đổi theo lịch riêng và có thể có giấy phép riêng), còn output thì phải tồn tại lâu hơn container. Cả hai đều đi qua mount:
 
@@ -244,7 +244,7 @@ Tập dữ liệu không nên nằm trong image (chúng lớn, thay đổi theo 
 
 Một cách chia điển hình: tập dữ liệu là bind mount chỉ đọc, output của các lần chạy (checkpoint, log, metric) là bind mount ghi được vào thư mục dự án của bạn, còn cache là một named volume hoặc một bind mount trên một ổ đĩa lớn.
 
-### File thuộc về ai: user ID {#who-owns-the-files-user-ids}
+### User ID và quyền sở hữu file {#user-ids-and-file-ownership}
 
 Linux kiểm tra quyền theo con số, không theo tên ([[Users, Permissions and Scripts]]). Trừ khi image quy định khác, tiến trình trong một container Docker chạy với quyền **root, UID 0**. Vì thế các file nó ghi vào một bind mount thuộc về root trên host, và bạn không thể xóa chính checkpoint của mình nếu không có `sudo`.
 

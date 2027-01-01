@@ -1,6 +1,6 @@
 ---
 title: Cosine Similarity
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [foundations, geometry]
 parents: [Distance Measures]
@@ -11,7 +11,7 @@ parents: [Distance Measures]
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Leads to:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]] · [[Contrastive Learning]] · [[Retrieval-Augmented Generation]]
 {: .nb-path}
 
-## Direction, not length
+## Comparing directions
 
 Two arrows from the origin are "similar" if they point the same way, however long they are. A one-page article about cats and a ten-page article about cats have word-count vectors of very different lengths but nearly the same direction; cosine calls them near-identical, while Euclidean distance calls them far apart.
 
@@ -118,7 +118,7 @@ Check the link on the example: $$2 - 2(0.5) = 1$$, and indeed $$\hat{A} - \hat{C
 
 Two practical cautions follow from the formula. Cosine is undefined for a zero vector; add a small $$\epsilon$$ to the denominator in code. And if magnitude carries information (ratings, intensities), cosine throws it away; consider the raw dot product or Euclidean distance.
 
-## Where cosine is used: retrieval, attention, contrastive learning
+## Where cosine similarity is used
 
 Whenever a vector stands for a meaning, cosine is the usual first choice: search, recommendation, attention, matching images to text.
 

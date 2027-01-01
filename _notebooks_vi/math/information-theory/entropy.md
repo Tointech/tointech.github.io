@@ -1,16 +1,16 @@
 ---
 title: Entropy
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [information-theory]
 ---
 
-> **Vì sao quan trọng?** Entropy đo mức độ bất định của một phân phối, tức là trung bình bạn sẽ bất ngờ đến đâu khi thấy kết quả. Nó là thước đo đứng sau hàm mất mát cross-entropy dùng để huấn luyện các bộ phân loại và mô hình ngôn ngữ, đứng sau độ lợi thông tin (information gain) dùng để dựng decision tree (cây quyết định), và đứng sau phần thưởng entropy (entropy bonus) giúp các policy trong reinforcement learning (học tăng cường) tiếp tục khám phá.
+> **Vì sao quan trọng?** Entropy đo mức độ bất định của một phân phối, tức là trung bình bạn sẽ bất ngờ đến đâu khi thấy kết quả. Nó được dùng trong hàm mất mát cross-entropy để huấn luyện các bộ phân loại và mô hình ngôn ngữ, trong độ lợi thông tin (information gain) để dựng decision tree (cây quyết định), và trong phần thưởng entropy (entropy bonus) giúp các policy trong reinforcement learning (học tăng cường) tiếp tục khám phá.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Decision Trees and Ensembles]] · [[Language Models]]
 {: .nb-path}
 
-## Độ bất ngờ, đo bằng bit {#surprise-measured-in-bits}
+## Đo độ bất ngờ bằng bit {#measuring-surprise-in-bits}
 
 **Độ bất ngờ** (surprise) có thể đo được. Nếu một sự kiện chắc chắn xảy ra thì việc thấy nó chẳng cho bạn biết gì (độ bất ngờ bằng 0). Nếu nó có xác suất 1/2 thì thấy nó giống như biết được câu trả lời cho một câu hỏi có/không, tức là **1 bit**. Xác suất 1/4 giống như hai câu hỏi có/không, tức 2 bit. Tổng quát, một kết quả có xác suất $$p$$ mang độ bất ngờ $$-\log_2 p$$ bit.
 
@@ -49,7 +49,7 @@ Vì sao lại là $$-\log p$$ mà không phải, chẳng hạn, $$1/p$$ hay $$1 
 
 Quy tắc 3 biến tích thành tổng, và đó chính là việc logarit làm. Thực ra, các hàm liên tục duy nhất có cả ba tính chất là $$s(p) = -c \log p$$ với một $$c > 0$$ nào đó, và chọn $$c$$ cũng chính là chọn cơ số của log, tức là chọn đơn vị. Với cơ số 2, đơn vị là **bit**, và cách hiểu "câu hỏi có/không" trở nên chính xác: nếu có 8 kết quả đồng khả năng thì mỗi kết quả có $$p = 1/8$$ và độ bất ngờ $$\log_2 8 = 3$$ bit, và đúng là 3 câu hỏi có/không (có nằm ở nửa đầu không? rồi ở phần tư nào? rồi là cái nào?) đủ để xác định câu trả lời.
 
-## Entropy: độ bất ngờ trung bình {#entropy-the-average-surprise}
+## Entropy là độ bất ngờ trung bình {#entropy-is-the-average-surprise}
 
 Với một biến ngẫu nhiên rời rạc có phân phối $$p$$, entropy là kỳ vọng của độ bất ngờ:
 
@@ -67,7 +67,7 @@ Entropy chỉ nhìn vào các xác suất, không quan tâm kết quả là gì:
 
 Với biến liên tục, đại lượng tương tự là entropy *vi phân* (differential entropy) $$h(p) = -\int p \log p\, dx$$. Nó không còn là số bit theo nghĩa ở trên: nó có thể âm, và thay đổi khi bạn đổi thang đo của $$x$$. Dù vậy nó vẫn hữu ích để so sánh, ví dụ [[Gaussian Distribution]] có entropy vi phân lớn nhất trong số mọi hàm mật độ cùng phương sai.
 
-### Đồng xu: entropy nhị phân {#a-coin-binary-entropy}
+### Entropy của một lần tung đồng xu {#the-entropy-of-a-coin-flip}
 
 Với một đồng xu có $$P(\text{heads}) = p$$, **entropy nhị phân** (binary entropy) là
 
@@ -104,7 +104,7 @@ Vậy entropy của bất kỳ phân phối nào cũng thấp hơn $$\log K$$ đ
 
 **Ba chữ cái, hai ký hiệu.** Bạn phải gửi một danh sách dài gồm các chữ A, B, C mà chỉ dùng số 0 và 1. A chiếm một nửa, B và C mỗi chữ một phần tư. Ba chữ có nên dùng từ mã dài bằng nhau không?
 
-Không: hãy dành từ mã ngắn cho chữ hay gặp. Với xác suất $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bit. Một mã đạt được mức này: A → `0`, B → `10`, C → `11`. Độ dài trung bình $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bit — tính trung bình, không mã nào làm tốt hơn được.
+Không: hãy dành từ mã ngắn cho chữ hay gặp. Với xác suất $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bit. Một mã đạt được mức này: A → `0`, B → `10`, C → `11`. Độ dài trung bình $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bit, và tính trung bình thì không mã nào làm tốt hơn được.
 
 Mỗi từ mã dài đúng bằng độ bất ngờ của chữ đó. **Độ bất ngờ và độ dài mã là cùng một con số**, và entropy là độ dài trung bình của bộ mã tốt nhất có thể.
 

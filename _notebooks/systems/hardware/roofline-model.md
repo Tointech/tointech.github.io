@@ -1,17 +1,17 @@
 ---
 title: Arithmetic Intensity and the Roofline Model
-updated: 2026-12-25
+updated: 2027-01-01
 order: 3
 tags: [hardware, performance]
 aliases: [Roofline Model, Arithmetic Intensity]
 ---
-> **Why it matters.** Every GPU kernel is limited either by how fast the chip can do math or by how fast it can move data from memory. One number — FLOPs per byte moved, the *arithmetic intensity* — tells you which, before you run anything. It explains why big matmuls hit 70–80% of peak while LayerNorm or batch-1 LLM decoding hit about 1%, and what to change (batch more, fuse, quantize) to go faster.
+> **Why it matters.** Every GPU kernel is limited either by how fast the chip can do math or by how fast it can move data from memory. One number, the FLOPs per byte moved (the *arithmetic intensity*), tells you which, before you run anything. It explains why big matmuls hit 70–80% of peak while LayerNorm or batch-1 LLM decoding hit about 1%, and what to change (batch more, fuse, quantize) to go faster.
 
 **Builds on:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Matrix Multiplication]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[KV Cache]] · [[Comparing GPUs]]
 {: .nb-path}
 
 ## The chef and the waiter
-Think of a kitchen. The chef (compute) can chop 300 vegetables a minute, but a single waiter (memory bandwidth) brings in only 2 crates a minute. If each crate needs little chopping, the chef stands idle waiting for crates: you are **memory-bound**. If each crate needs a lot of work, the waiter keeps up and the chef is the bottleneck: you are **compute-bound**. What decides it is *work per crate* — arithmetic intensity.
+Think of a kitchen. The chef (compute) can chop 300 vegetables a minute, but a single waiter (memory bandwidth) brings in only 2 crates a minute. If each crate needs little chopping, the chef stands idle waiting for crates: you are **memory-bound**. If each crate needs a lot of work, the waiter keeps up and the chef is the bottleneck: you are **compute-bound**. What decides it is *work per crate*, which corresponds to arithmetic intensity.
 
 ## Arithmetic intensity
 For a kernel that does $$F$$ floating-point operations and moves $$B$$ bytes between HBM and the chip:
@@ -20,9 +20,9 @@ $$
 I = \frac{F}{B} \quad \text{(FLOPs per byte)}.
 $$
 
-**Count the right bytes.** Intensity is about traffic to the memory level that is the bottleneck (usually HBM). Data reused from cache or shared memory does not count — which is exactly how tiling raises intensity.
+**Count the right bytes.** Intensity is about traffic to the memory level that is the bottleneck (usually HBM). Data reused from cache or shared memory does not count. This is how tiling raises intensity.
 
-## The roofline: min(compute, bandwidth × intensity)
+## The roofline formula
 A processor with peak compute $$\pi$$ (FLOP/s) and memory bandwidth $$\beta$$ (bytes/s) needs at least $$F/\pi$$ seconds for the math and $$B/\beta$$ for the data. Since the two overlap, the time is roughly the larger one:
 
 $$
@@ -59,7 +59,7 @@ $$
 I = \frac{2n^3}{3 \cdot 2n^2} = \frac{n}{3},
 $$
 
-which grows with $$n$$ — big matmuls are compute-bound. Elementwise ops do $$O(1)$$ FLOPs per element no matter the size, so their intensity does not grow: it is $$1/6$$ for an add and only a few FLOPs per byte for costlier functions.
+which grows with $$n$$, so big matmuls are compute-bound. Elementwise ops do $$O(1)$$ FLOPs per element no matter the size, so their intensity does not grow: it is $$1/6$$ for an add and only a few FLOPs per byte for costlier functions.
 
 ### Only as intense as the smallest dimension
 For general shapes, cancel the 2s and divide the numerator and the denominator by $$mkn$$:

@@ -1,7 +1,7 @@
 ---
 title: Data Parallelism
 subtitle: "Song song dữ liệu"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 5
 tags: [scaling, distributed]
 aliases: [DDP]
@@ -11,7 +11,7 @@ aliases: [DDP]
 **Cần biết trước:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Đọc tiếp:** [[ZeRO and FSDP]] · [[Activation Checkpointing]] · [[Model Parallelism]] · [[Collective Communication]] · [[Job Schedulers and Slurm]]
 {: .nb-path}
 
-## Chia batch, không chia mô hình {#splitting-the-batch-not-the-model}
+## Chia batch {#splitting-the-batch}
 Huấn luyện một mô hình 7B trên $$2 \times 10^{12}$$ token tốn khoảng $$8.4 \times 10^{22}$$ FLOP ([[FLOPs and Memory of a Transformer#A 7B model by hand|tính tay cho một mô hình 7B]]): khoảng 7,800 ngày trên một A100 với hiệu suất sử dụng thực tế 40%. Cách duy nhất để xong trong một tuần là dùng khoảng một nghìn GPU cùng lúc. Câu hỏi là chia việc thế nào.
 
 Thứ dễ chia nhất là dữ liệu. Gradient của một [[Stochastic Gradient Descent|mini-batch]] là trung bình trên các mẫu, và phép lấy trung bình thì chia ra rất gọn. Vậy: đặt một bản sao đầy đủ của mô hình trên mỗi GPU trong $$p$$ GPU, đưa cho mỗi GPU $$B/p$$ mẫu khác nhau của batch, để mỗi GPU tính gradient trên các mẫu của mình, lấy trung bình $$p$$ gradient, và cho mọi GPU áp dụng cùng một bước cập nhật. Đó là **song song dữ liệu**, và trong PyTorch nó là `DistributedDataParallel` (DDP).
@@ -98,7 +98,7 @@ $$
 
 Với $$N = 7 \times 10^9$$, đó là 112 GB, nhiều hơn một GPU 80 GB, khi còn chưa tính đến một activation nào. Thêm GPU cũng không giúp được: mỗi bản sao trong 8 hay 1,000 bản sao vẫn cần 112 GB. Hơn nữa, cách này lãng phí. Cả $$p$$ GPU đều giữ những bản sao giống hệt nhau của trạng thái optimizer, và bản $$m$$, $$v$$ của mỗi GPU cho một tham số chỉ được dùng cho một phép cập nhật từng phần tử nhỏ mỗi bước.
 
-## ZeRO: chia nhỏ những gì dư thừa {#zero-shard-what-is-redundant}
+## ZeRO {#zero}
 Ý tưởng của ZeRO (Zero Redundancy Optimizer) là giữ nguyên phần tính toán song song dữ liệu, nhưng mỗi phần của trạng thái huấn luyện chỉ được lưu trên một GPU, và được lấy về khi cần. ZeRO có ba stage, mỗi stage chia nhỏ thêm một loại trạng thái cho $$p$$ GPU.
 
 <figure class="nb-fig">

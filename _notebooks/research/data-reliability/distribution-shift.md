@@ -1,6 +1,6 @@
 ---
 title: Distribution Shift
-updated: 2026-12-25
+updated: 2027-01-01
 order: 3
 tags: [data-reliability, robustness]
 aliases: [Domain Shift, Covariate Shift, Domain Generalization]
@@ -153,7 +153,7 @@ Detectable shift is not always harmful: a classifier that separates camera model
 
 The tools differ by what you have from the target domain.
 
-### Domain adaptation: unlabelled target data at training time
+### Domain adaptation
 
 If unlabelled target inputs are available during training, you can push the model to use features that look the same in both domains. **Domain-adversarial training** (DANN, Ganin and Lempitsky) adds a domain classifier on top of the feature extractor and a *gradient reversal* layer between them: the domain head learns to tell domains apart, while the reversed gradient trains the features to make that impossible. The task head is trained on labelled source data as usual. Feature alignment helps when the shift is purely in appearance; it can hurt under label shift, because forcing the feature distributions to match also forces the class proportions to match.
 
@@ -163,7 +163,7 @@ If unlabelled target inputs are available during training, you can push the mode
 <span class="nb-credit">Source: Ganin and Lempitsky (2015), <a href="https://arxiv.org/abs/1409.7495">Unsupervised Domain Adaptation by Backpropagation</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### Domain generalization: no target data
+### Domain generalization
 
 Often you must ship a model to sites, devices or users you have never seen. **Domain generalization** methods train on several source domains and hope to cover the next one. Many specialized algorithms have been proposed, but a careful benchmark (Gulrajani and Lopez-Paz, "In Search of Lost Domain Generalization") found that plain empirical risk minimization on the pooled sources, with strong augmentation and fair model selection, matched most of them. The reliable levers are boring ones: more diverse training sites, augmentation that simulates the expected variation, and pretrained features that have already seen that variation.
 
@@ -179,7 +179,7 @@ Why minimizing entropy should help at all is an empirical observation, shown in 
 <span class="nb-credit">Source: Wang, Shelhamer, Liu, Olshausen and Darrell (2021), <a href="https://arxiv.org/abs/2006.10726">Tent: Fully Test-Time Adaptation by Entropy Minimization</a>, Fig. 1.</span></figcaption>
 </figure>
 
-## Input-style shift: normalize or augment
+## Shifts in input style
 
 A common special case of covariate shift changes the *style* of the input but not its content. Photos from another camera have a different white balance, noise level and sharpness; speech recorded with another microphone in another room has a different frequency response and reverberation; scanned documents differ in resolution, contrast and compression. A model trained on one style often reacts to these differences even though the label does not depend on them. There are two complementary responses.
 

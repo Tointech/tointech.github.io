@@ -1,6 +1,6 @@
 ---
 title: Annotation and Human Evaluation
-updated: 2026-12-26
+updated: 2027-01-01
 order: 2
 tags: [data-reliability, data, evaluation]
 aliases: [Annotation, Human Evaluation, Inter-Annotator Agreement, Krippendorff's Alpha, Crowdsourcing]
@@ -10,7 +10,7 @@ aliases: [Annotation, Human Evaluation, Inter-Annotator Agreement, Krippendorff'
 **Builds on:** [[Data Quality]] · [[Evaluation Metrics]] · [[Expectation and Variance]] · [[Experiments and Statistics]]<br>**Leads to:** [[Evaluating LLMs]] · [[Weak Supervision]] · [[RLHF and DPO]] · [[Evaluating Prediction Models in Practice]]
 {: .nb-path}
 
-## Decide first: one standard or many opinions
+## One standard or many opinions
 
 Before writing any instructions, decide which of two questions you are asking ([Röttger et al., 2022](https://arxiv.org/abs/2112.07475)):
 
@@ -51,7 +51,7 @@ Have at least two people label a random sample independently. If they disagree o
 
 If 95% of comments are harmless, two annotators who always click "harmless" agree 100% of the time and have told you nothing. **Chance-corrected** scores compare the agreement you saw with the agreement you would expect from careless labelling with the same label frequencies:
 
-- **Cohen's kappa** is for two annotators. [[Evaluating LLMs#Checking the judge: Cohen's kappa|Evaluating LLMs]] works one out by hand.
+- **Cohen's kappa** is for two annotators. [[Evaluating LLMs#Checking the judge with Cohens kappa|Evaluating LLMs]] works one out by hand.
 - **Fleiss' kappa** extends the idea to more annotators, with the same number of labels for every item.
 - **Krippendorff's alpha** allows any number of annotators, missing labels and ordered scales. It is a good default.
 
@@ -89,7 +89,7 @@ This treats 0 against 2 as no worse than 0 against 1. If the scale is ordered, w
 
 ### What counts as good
 
-A common rule asks for $$\alpha \ge 0.8$$, with 0.67 as the floor for tentative conclusions. Krippendorff himself later called 0.8 "a pretty low standard" (quoted in Artstein and Poesio, 2008). No threshold fits every purpose, so report three things: the number, a confidence interval from a [[Experiments and Statistics#The bootstrap: error bars for any metric|bootstrap]] over items, and what people disagreed about. The interval matters: with only eight comments, ours runs from about 0.3 to 1.
+A common rule asks for $$\alpha \ge 0.8$$, with 0.67 as the floor for tentative conclusions. Krippendorff himself later called 0.8 "a pretty low standard" (quoted in Artstein and Poesio, 2008). No threshold fits every purpose, so report three things: the number, a confidence interval from a [[Experiments and Statistics#The bootstrap|bootstrap]] over items, and what people disagreed about. The interval matters: with only eight comments, ours runs from about 0.3 to 1.
 
 ### The kappa paradox
 
@@ -231,7 +231,7 @@ For a comparison between two systems, the number of independent votes you need d
 
 Halving the gap needs about four times the votes. Many published evaluations are too small to detect the differences they look for (Card et al., 2020).
 
-"Independent" is the catch. Suppose the same few people rate both systems on every item. Each person has a taste, and may like system B's style more than others do. More items average out the odd items and the noise, but not the taste of those few people. The table shows how uncertain the measured difference is, on a 0 to 1 scale, computed with the amounts of variation that Card et al. use for a noisy task:
+The ratings must be independent, and often they are not. Suppose the same few people rate both systems on every item. Each person has a taste, and may like system B's style more than others do. More items average out the odd items and the noise, but not the taste of those few people. The table shows how uncertain the measured difference is, on a 0 to 1 scale, computed with the amounts of variation that Card et al. use for a noisy task:
 
 | people | items | ratings per system | standard error |
 |---|---|---|---|
@@ -239,7 +239,7 @@ Halving the gap needs about four times the votes. Many published evaluations are
 | 3 | 500 | 1,500 | 0.065 |
 | 10 | 100 | 1,000 | 0.039 |
 
-Five times more items from the same three people buys almost nothing; more people do. In the analysis, do not treat 1,500 ratings from three people as 1,500 independent facts: resample people as well as items in the bootstrap, or use a mixed-effects model, which gives each person their own offset.
+Five times more items from the same three people add almost nothing; more people help. In the analysis, do not treat 1,500 ratings from three people as 1,500 independent facts: resample people as well as items in the bootstrap, or use a mixed-effects model, which gives each person their own offset.
 
 ## Language models as annotators
 
@@ -253,7 +253,7 @@ $$
 \hat\theta = 0.78 - (0.77 - 0.70) = 0.71 .
 $$
 
-This is **prediction-powered inference** (Angelopoulos et al., 2023). The correction makes the estimate right on average even when the judge is biased, provided that the 200 items are a random sample. What a good judge buys you is precision. If the judge and the people differ on 30 of the 200 answers, the 95% interval is $$\pm 5.4$$ points, against $$\pm 6.4$$ from the 200 human labels alone: as if you had labelled about 276. Quoting 78% with a tiny interval, because there were 5,000 answers, would be precise and wrong.
+This is **prediction-powered inference** (Angelopoulos et al., 2023). The correction makes the estimate right on average even when the judge is biased, provided that the 200 items are a random sample. A good judge makes the estimate more precise. If the judge and the people differ on 30 of the 200 answers, the 95% interval is $$\pm 5.4$$ points, against $$\pm 6.4$$ from the 200 human labels alone: as if you had labelled about 276. Quoting 78% with a tiny interval, because there were 5,000 answers, would be precise and wrong.
 
 **Do not show people the model's answer first.** In an experiment with 410 annotators on subjective tasks, showing LLM suggestions did not make people faster. It pulled their labels toward the model, and the model then scored better when judged against those labels ([Schroeder et al., 2025](https://arxiv.org/abs/2507.15821)). Collect the labels that you use for testing without suggestions.
 

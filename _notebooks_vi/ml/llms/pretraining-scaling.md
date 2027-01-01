@@ -1,6 +1,6 @@
 ---
 title: Pretraining and Scaling Laws
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [llms, scaling]
 aliases: [Scaling Laws, Pretraining, Chinchilla]
@@ -17,9 +17,9 @@ aliases: [Scaling Laws, Pretraining, Chinchilla]
 
 **Chuẩn bị kho văn bản.** Văn bản web thô không được dùng nguyên trạng. Người ta tách lấy phần chữ của từng trang, bỏ các trang gần trùng nhau ([[Data Quality]]), lọc trang kém chất lượng bằng quy tắc hoặc bằng một bộ phân loại nhỏ, rồi trộn các nguồn theo tỷ lệ đã chọn. Với cùng một ngân sách, khâu này làm kết quả thay đổi rất nhiều. Trong một thí nghiệm có đối chứng, cùng một mô hình 7B được huấn luyện hai lần trên 138B token với cùng thiết lập. Việc chỉ giữ lại 10% số trang web được một bộ phân loại nhỏ chấm điểm cao nhất đã nâng accuracy trên MMLU, một bộ câu hỏi thi bốn lựa chọn, từ 25.5% (đoán bừa được 25%) lên 38.3% (DCLM, Li và cộng sự, 2024). Với learning rate thấp hơn, cũng bộ lọc đó giúp được ít hơn, chỉ lên 29.2%. Các scaling law bên dưới đúng với một kho văn bản cố định.
 
-Với một ngân sách tính toán cố định, bạn phải đánh đổi: mô hình lớn hơn học được nhiều hơn trên mỗi token nhưng được thấy ít token hơn; mô hình nhỏ hơn thấy nhiều token hơn nhưng sớm bão hòa. Quá lớn thì bạn phải dừng khi mô hình vẫn còn được huấn luyện chưa đủ; quá nhỏ thì thêm dữ liệu cũng chẳng giúp được gì. Scaling law cho bạn biết điểm cân bằng nằm ở đâu, và điều bất ngờ là các đường cong *đều đặn* đến mức nào: chúng là những đường thẳng trên đồ thị log-log, trải dài qua nhiều bậc độ lớn.
+Với một ngân sách tính toán cố định, bạn phải đánh đổi: mô hình lớn hơn học được nhiều hơn trên mỗi token nhưng được thấy ít token hơn; mô hình nhỏ hơn thấy nhiều token hơn nhưng sớm bão hòa. Quá lớn thì bạn phải dừng khi mô hình vẫn còn được huấn luyện chưa đủ; quá nhỏ thì thêm dữ liệu cũng chẳng giúp được gì. Scaling law cho bạn biết kích thước nào phù hợp nhất với ngân sách của bạn. Các đường cong rất *đều đặn*: chúng là những đường thẳng trên đồ thị log-log, trải dài qua nhiều bậc độ lớn.
 
-## Đếm lượng tính toán: C ≈ 6ND từ đâu ra {#counting-compute-where-c--6nd-comes-from}
+## C ≈ 6ND từ đâu ra {#where-c--6nd-comes-from}
 
 Huấn luyện một dense Transformer (mọi tham số đều được dùng cho mỗi token) có $$N$$ tham số trên $$D$$ token tốn khoảng
 

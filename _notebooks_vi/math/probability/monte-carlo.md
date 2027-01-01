@@ -1,13 +1,13 @@
 ---
 title: Sampling and Monte Carlo
 subtitle: "Lấy mẫu và phương pháp Monte Carlo"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
 ---
 
-> **Vì sao quan trọng?** Hầu hết các kỳ vọng trong học máy (loss kỳ vọng, phần thưởng kỳ vọng, likelihood biên) không thể tính chính xác, nhưng có thể *ước lượng* bằng cách lấy mẫu rồi tính trung bình. Monte Carlo là ý tưởng đứng sau gradient của mini-batch, loss dùng reparameterization trick của VAE, REINFORCE, và mỗi lần một mô hình ngôn ngữ lấy mẫu token tiếp theo. Quy luật duy nhất của nó, sai số $$\propto 1/\sqrt{n}$$, cho bạn biết thêm mẫu thì được lợi gì và không được lợi gì.
+> **Vì sao quan trọng?** Hầu hết các kỳ vọng trong học máy (loss kỳ vọng, phần thưởng kỳ vọng, likelihood biên) không thể tính chính xác, nhưng có thể *ước lượng* bằng cách lấy mẫu rồi tính trung bình. Monte Carlo là ý tưởng đứng sau gradient của mini-batch, loss dùng reparameterization trick của VAE, REINFORCE, và mỗi lần một mô hình ngôn ngữ lấy mẫu token tiếp theo. Sai số giảm theo $$1/\sqrt{n}$$, nên bạn có thể ước tính việc thêm mẫu giúp được bao nhiêu.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]<br>**Đọc tiếp:** [[Stochastic Gradient Descent]] · [[Autoencoders and VAEs]] · [[Policy Gradients]] · [[Decoding and Sampling]]
 {: .nb-path}
@@ -116,16 +116,16 @@ $$
 
 **Sai số chuẩn** (standard error) là căn bậc hai của nó, $$\sigma/\sqrt{n}$$. Theo định lý giới hạn trung tâm, $$\hat\mu_n$$ có phân phối xấp xỉ Gauss khi $$n$$ lớn, nên $$\hat\mu_n \pm 2\sigma/\sqrt{n}$$ xấp xỉ một khoảng 95%. Trong thực tế, $$\sigma$$ chưa biết và bạn thay vào đó độ lệch chuẩn mẫu của các $$f(x_i)$$.
 
-Hai hệ quả định hình toàn bộ Monte Carlo:
+Điều này có hai hệ quả:
 
-- **Lợi ích chỉ tăng theo căn bậc hai.** Nhiều mẫu hơn 100 lần chỉ làm sai số nhỏ đi 10 lần. Muốn giảm sai số đi một nửa phải tính toán gấp 4 lần. Vì vậy đòn bẩy chính không phải là $$n$$ mà là $$\sigma$$: các phương pháp giảm phương sai trên mỗi mẫu (baseline, control variate, importance sampling, reparameterization trick) quan trọng hơn việc chỉ tăng số mẫu.
+- **Sai số giảm chậm.** Nhiều mẫu hơn 100 lần chỉ làm sai số nhỏ đi 10 lần, và muốn giảm sai số đi một nửa phải tính toán gấp 4 lần. Vì vậy giảm $$\sigma$$ thường có ích hơn tăng $$n$$: các phương pháp giảm phương sai trên mỗi mẫu (baseline, control variate, importance sampling, reparameterization trick) có thể quan trọng hơn số mẫu.
 - **Tốc độ hội tụ không bị curse of dimensionality (lời nguyền số chiều).** Sai số $$\sigma/\sqrt{n}$$ không nhắc gì đến số chiều của $$X$$. Một lưới với 10 điểm trên mỗi trục cần $$10^{100}$$ lần tính trong 100 chiều; Monte Carlo chỉ cần số mẫu mà $$\sigma$$ đòi hỏi. Số chiều vẫn có thể gây hại thông qua chính $$\sigma$$, nhưng phương pháp này không mặc nhiên thất bại. Đó là lý do học máy, nơi $$X$$ là một bức ảnh hay một chuỗi, dựa rất nhiều vào việc lấy mẫu.
 
 **Gradient của một mini-batch là một ước lượng Monte Carlo.** Loss huấn luyện là trung bình trên toàn tập dữ liệu, $$\nabla L = \mathbb{E}_{i \sim \text{uniform}}[\nabla \ell_i]$$. Một mini-batch gồm $$B$$ mẫu ngẫu nhiên là một ước lượng Monte Carlo của nó: không chệch, với phương sai $$\sigma^2/B$$. Mọi điều trong [[Stochastic Gradient Descent]] về nhiễu và batch size chính là mục này áp dụng cho gradient.
 
 ## Cách lấy mẫu {#how-to-draw-samples}
 
-Bộ ước lượng cần các mẫu từ $$p$$. Máy tính cho bạn các số ngẫu nhiên phân phối đều $$U \sim \mathrm{Uniform}(0, 1)$$; mọi thứ khác đều được xây dựng từ đó.
+Bộ ước lượng cần các mẫu từ $$p$$. Máy tính cho bạn các số ngẫu nhiên phân phối đều $$U \sim \mathrm{Uniform}(0, 1)$$, và mẫu của các phân phối khác được tạo ra từ đó.
 
 ### Lấy mẫu bằng hàm ngược của CDF {#inverse-cdf-sampling}
 
@@ -216,7 +216,7 @@ Thuật toán **Metropolis–Hastings**, xuất phát từ điểm hiện tại 
 
 3. Với xác suất $$a$$, di chuyển tới $$x'$$; nếu không thì ở lại $$x$$ (và ghi $$x$$ vào tập mẫu thêm một lần nữa).
 
-$$Z$$ bị triệt tiêu trong tỉ số, và đó chính là mấu chốt. Với một phân phối đề xuất đối xứng, các số hạng $$q$$ cũng triệt tiêu: luôn chấp nhận các bước đi lên dốc theo $$\tilde p$$, và chấp nhận các bước đi xuống dốc với xác suất bằng tỉ số mật độ. Quy tắc chấp nhận này làm cho chuỗi thỏa mãn **cân bằng chi tiết** (detailed balance), $$p(x) T(x \to x') = p(x') T(x' \to x)$$, nên dòng chảy giữa hai điểm bất kỳ bằng nhau theo cả hai chiều và $$p$$ không bị thay đổi sau mỗi bước.
+$$Z$$ bị triệt tiêu trong tỉ số, nên bạn không cần biết nó. Với một phân phối đề xuất đối xứng, các số hạng $$q$$ cũng triệt tiêu: luôn chấp nhận các bước đi lên dốc theo $$\tilde p$$, và chấp nhận các bước đi xuống dốc với xác suất bằng tỉ số mật độ. Quy tắc chấp nhận này làm cho chuỗi thỏa mãn **cân bằng chi tiết** (detailed balance), $$p(x) T(x \to x') = p(x') T(x' \to x)$$, nên dòng chảy giữa hai điểm bất kỳ bằng nhau theo cả hai chiều và $$p$$ không bị thay đổi sau mỗi bước.
 
 Cái giá phải trả: các mẫu liên tiếp tương quan với nhau, chuỗi cần một giai đoạn **burn-in** để quên đi điểm xuất phát, và $$n$$ mẫu tương quan chỉ có giá trị bằng ít mẫu độc lập hơn, nên quy luật $$\sigma/\sqrt{n}$$ chỉ đúng với một $$n$$ hiệu dụng nhỏ hơn. Các phân phối đề xuất kiểu random walk hoạt động kém khi số chiều tăng; các bộ lấy mẫu dựa trên gradient (Hamiltonian Monte Carlo, Langevin dynamics — bước theo $$\nabla \log \tilde p$$ cộng thêm nhiễu) làm tốt hơn nhiều, và Langevin sampling chính là tiền thân của vòng lặp lấy mẫu trong [[Diffusion Models]].
 

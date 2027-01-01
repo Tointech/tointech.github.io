@@ -1,12 +1,12 @@
 ---
 title: Neural Networks
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
 ---
 
-> **Why it matters.** Linear models such as [[Logistic Regression]] can only draw straight decision boundaries on the features you hand them. A neural network stacks linear maps with simple nonlinearities in between, so it *learns its own features* from data. This one idea, trained with [[Gradient Descent]], underlies image models, speech models and large language models.
+> **Why it matters.** Linear models such as [[Logistic Regression]] can only draw straight decision boundaries on the features you hand them. A neural network stacks linear maps with simple nonlinearities in between, so it *learns its own features* from data. Networks of this kind, trained with [[Gradient Descent]], are used in image models, speech models and large language models.
 
 **Builds on:** [[Matrices]] · [[Logistic Regression]] · [[Softmax]] · [[Loss Functions]] · [[Stochastic Gradient Descent]]<br>**Leads to:** [[Activation Functions]] · [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
@@ -32,7 +32,7 @@ $$
 
 Deeper networks repeat the pattern $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)})$$. The last layer is chosen to fit the task: raw outputs for regression with squared loss, a sigmoid for binary classification, a [[Softmax]] with cross-entropy for $$k$$ classes. In code, a batch of inputs is stacked into a matrix $$X$$ (one row per example) and a layer is one matrix product, $$H = \phi(X W^{(1)\top} + b^{(1)})$$, which is why GPUs are so good at this.
 
-## XOR: what one hidden layer buys
+## Solving XOR with one hidden layer
 
 **XOR cannot be done by a linear model.** Suppose a linear score $$s = w_1 x_1 + w_2 x_2 + b$$ separated XOR at threshold $$\tfrac12$$: we need $$s(1,0) > \tfrac12$$ and $$s(0,1) > \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b > 1$$; and $$s(0,0) < \tfrac12$$ and $$s(1,1) < \tfrac12$$, whose sum gives $$w_1 + w_2 + 2b < 1$$. Contradiction.
 
@@ -79,7 +79,7 @@ $$
 W^{(2)}\big(W^{(1)} x + b^{(1)}\big) + b^{(2)} = \underbrace{W^{(2)} W^{(1)}}_{W} \, x + \underbrace{W^{(2)} b^{(1)} + b^{(2)}}_{b} ,
 $$
 
-which is one linear layer with weights $$W$$ and bias $$b$$. By induction, any number of stacked linear layers is still one linear map. Depth without nonlinearity buys nothing, and it can even cost something: $$W = W^{(2)} W^{(1)}$$ has rank at most the narrowest hidden width, so a thin middle layer only *restricts* the map.
+which is one linear layer with weights $$W$$ and bias $$b$$. By induction, any number of stacked linear layers is still one linear map. Without nonlinearity, extra depth does not help, and it can even hurt: $$W = W^{(2)} W^{(1)}$$ has rank at most the narrowest hidden width, so a thin middle layer only *restricts* the map.
 
 With ReLU, each hidden unit splits the input space with a hyperplane ($$w_j^\top x + b_j = 0$$) and is linear on each side. The whole network is therefore **piecewise linear**: the hyperplanes cut the input space into regions, and inside each region the network is an ordinary linear function. Learning means placing the cuts and choosing the slopes.
 
@@ -116,7 +116,7 @@ Depth matters because composition *multiplies* pieces while width only *adds* th
 <figcaption>Figure 3. Depth multiplies, width adds. The tent map g(x) = 2·ReLU(x) − 4·ReLU(x − ½) folds [0, 1] onto itself. Composing it k times costs only 2k ReLU units but gives 2ᵏ linear pieces; a single hidden layer needs at least 2ᵏ − 1 units for the same function, because each unit adds at most one kink.</figcaption>
 </figure>
 
-So $$k$$ layers of 2 units each make $$2^k$$ pieces, while one hidden layer needs at least $$2^k - 1$$ units for the same function. With $$k = 20$$ that is 40 units against about a million. Real data are not sawtooth functions, but the lesson carries over: deeper networks build complex functions by reusing intermediate features (edges → textures → parts → objects in an image model), and in practice they reach the same accuracy with far fewer parameters than wide shallow ones.
+So $$k$$ layers of 2 units each make $$2^k$$ pieces, while one hidden layer needs at least $$2^k - 1$$ units for the same function. With $$k = 20$$ that is 40 units against about a million. Real data are not sawtooth functions, but the same idea applies: deeper networks build complex functions by reusing intermediate features (edges → textures → parts → objects in an image model), and in practice they reach the same accuracy with far fewer parameters than wide shallow ones.
 
 The counting argument extends to general networks. Figure 4 plots how many linear regions a network can reach against its number of parameters, for depths K = 1 to 5. With one input the curves are the exact maximum: at 1,000 parameters it climbs from about 330 regions at K = 1 to about a million at K = 5. With 10 inputs they show what a known construction reaches; beyond one hidden layer the true maximum can be higher ([Serra et al., 2018](https://arxiv.org/abs/1711.02114)). At 20,000 parameters the construction climbs from about $$10^{26}$$ to about $$10^{47}$$: its second hidden layer adds little, and each one after it adds about seven orders of magnitude.
 
@@ -126,7 +126,7 @@ The counting argument extends to general networks. Figure 4 plots how many linea
 <span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7 (corrected printing). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-## Initialization: why the scale of the weights matters
+## Weight initialization
 
 Before training, the weights are random. Their scale decides whether a signal survives the trip through many layers. With $$n$$ inputs per unit, random weights of variance $$\sigma^2$$ and ReLU, each layer multiplies the variance of its signal $$z^{(\ell)}$$ by a fixed factor (derived in [[Initialization and Normalization]]):
 
@@ -170,7 +170,7 @@ First layer: $$20 \cdot 64 + 64 = 1{,}344$$ (weights plus biases). Second layer:
 <details class="nb-check" markdown="1">
 <summary markdown="span">A ReLU network has width $$n = 256$$ in every layer. What weight variance keeps the activations at a constant scale, and what happens over 50 layers if you use $$\sigma^2 = 1/n$$ instead?</summary>
 
-He initialization, $$\sigma^2 = 2/n = 1/128$$, makes the per-layer factor $$n\sigma^2/2$$ exactly 1. With $$\sigma^2 = 1/n$$ the factor is $$1/2$$, so after 50 layers the variance has shrunk by $$2^{-50} \approx 10^{-15}$$ (see [Initialization](#initialization-why-the-scale-of-the-weights-matters)).
+He initialization, $$\sigma^2 = 2/n = 1/128$$, makes the per-layer factor $$n\sigma^2/2$$ exactly 1. With $$\sigma^2 = 1/n$$ the factor is $$1/2$$, so after 50 layers the variance has shrunk by $$2^{-50} \approx 10^{-15}$$ (see [Initialization](#weight-initialization)).
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: "Bayes' Theorem"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [probability]
 aliases: [Bayes]
@@ -74,9 +74,9 @@ $$
 P(D \mid +, +) = \frac{0.99 \cdot \tfrac16}{0.99 \cdot \tfrac16 + 0.05 \cdot \tfrac56} = \frac{0.165}{0.165 + 0.0417} \approx 0.80 .
 $$
 
-Two positives take you from 1% to about 80%. Evidence accumulates by repeated multiplication — which is why we work with log-probabilities, where it becomes addition.
+Two positives take you from 1% to about 80%. Each new piece of evidence multiplies the odds. In practice we often use log-probabilities, which turn these products into sums.
 
-## The odds form: how much to update
+## The odds form of Bayes' theorem
 
 The first section said that the size of the update depends on *how much more likely* the evidence is under one hypothesis than under the other. The odds form of Bayes' theorem makes that exact. Write Bayes' theorem for $$A$$ and for $$\neg A$$ and divide; the awkward evidence $$P(B)$$ cancels:
 
@@ -109,7 +109,7 @@ The same steps work on real measurements. Figure 1 asks whether an Adelie pengui
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-## A belief about a number: the Beta-Bernoulli model
+## The Beta-Bernoulli model
 
 So far the hypothesis was yes or no. Often it is a number: what fraction $$\theta$$ of a shop's customers are satisfied? Now the prior is a density over $$\theta$$, and so is the posterior. The usual choice is $$\text{Beta}(a, b)$$, with density proportional to $$\theta^{a-1}(1-\theta)^{b-1}$$ and mean $$a/(a+b)$$. $$\text{Beta}(1, 1)$$ is flat; larger $$a + b$$ means a firmer belief.
 
@@ -198,7 +198,7 @@ $$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, so 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Same email. A second word, independent of the first given the class, is 3 times more likely in spam than in normal email. Use the odds form to update.</summary>
 
-Prior odds $$1 : 4$$; "prize" has likelihood ratio $$0.4/0.02 = 20$$, giving $$5 : 1$$ (probability 5/6, as before). The second word multiplies by 3: $$15 : 1$$, i.e. $$P = 15/16 \approx 0.94$$. In log-odds, each piece of evidence adds its own log-likelihood ratio (see [The odds form: how much to update](#the-odds-form-how-much-to-update)).
+Prior odds $$1 : 4$$; "prize" has likelihood ratio $$0.4/0.02 = 20$$, giving $$5 : 1$$ (probability 5/6, as before). The second word multiplies by 3: $$15 : 1$$, i.e. $$P = 15/16 \approx 0.94$$. In log-odds, each piece of evidence adds its own log-likelihood ratio (see [The odds form of Bayes' theorem](#the-odds-form-of-bayes-theorem)).
 
 </details>
 

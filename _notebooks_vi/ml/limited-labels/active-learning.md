@@ -1,7 +1,7 @@
 ---
 title: Active Learning
 subtitle: "Học chủ động"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 4
 tags: [limited-labels, data]
 aliases: [Uncertainty Sampling, Query Strategies, Pool-Based Active Learning]
@@ -104,7 +104,7 @@ Uncertainty sampling thừa hưởng mọi điểm yếu trong xác suất của
 - **Nhiễu hay thiếu hiểu biết.** Một mẫu có thể có dự đoán gần đều vì nó thực sự mơ hồ (một bức ảnh mờ, một phiếu hỗ trợ khớp với hai danh mục, một nhãn mà người gán nhãn không thống nhất) hoặc vì mô hình chưa từng thấy thứ gì giống nó. Gán nhãn cho loại thứ nhất dạy được rất ít và có thể lặp lại mãi: lúc nào cũng còn thêm những mẫu mơ hồ. Một đầu ra softmax duy nhất không tách được hai trường hợp này; phần tiếp theo thì làm được.
 - **Điểm ngoại lai.** Những đầu vào rác (file hỏng, văn bản lạc đề) thường vừa bất định vừa không đại diện, nên gán nhãn cho chúng là phí ngân sách.
 
-## Sự bất đồng: hội đồng và BALD {#disagreement-committees-and-bald}
+## Sự bất đồng giữa các mô hình {#disagreement-between-models}
 
 ### Query by committee {#query-by-committee}
 **Query by committee** (truy vấn theo hội đồng) huấn luyện một hội đồng gồm $$M$$ mô hình trên $$\mathcal{L}$$ (khác seed ngẫu nhiên, lấy mẫu lại bootstrap từ $$\mathcal{L}$$, hoặc các mẫu MC-dropout) và truy vấn ở những chỗ chúng bất đồng. Với $$V(c)$$ là số thành viên bỏ phiếu cho lớp $$c$$, **entropy phiếu bầu (vote entropy)** là
@@ -115,7 +115,7 @@ $$
 
 Với $$M = 5$$ và ba lớp, phiếu (5, 0, 0) cho 0 bit, (3, 2, 0) cho 0.971 bit và (2, 2, 1) cho 1.522 bit. Sự bất đồng đo mức độ khác nhau giữa các mô hình hợp lý, và đó chính là điều mà thêm nhãn có thể giải quyết.
 
-### BALD: thông tin về tham số {#bald-information-about-the-parameters}
+### BALD {#bald}
 Bayesian active learning by disagreement (BALD; Houlsby và cộng sự, 2011) làm cho ý tưởng này chặt chẽ. Xem tham số $$\theta$$ là chưa chắc chắn, với phân phối hậu nghiệm $$p(\theta \mid \mathcal{L})$$. Một nhãn hữu ích là nhãn cho ta biết nhiều về $$\theta$$. Mức giảm kỳ vọng của độ bất định về $$\theta$$ khi quan sát được nhãn $$y$$ của $$x$$ chính là thông tin tương hỗ ([[Mutual Information]]) giữa $$y$$ và $$\theta$$:
 
 $$
@@ -169,7 +169,7 @@ Nó ưu tiên những mẫu sẽ làm tham số dịch chuyển nhiều nhất. 
 
 Tính đại diện cũng quan trọng. Một mẫu ở vùng dày đặc của pool đại diện cho nhiều mẫu khác; một điểm ngoại lai cô lập chỉ đại diện cho chính nó.
 
-### Chọn core-set: k-center greedy {#core-set-selection-k-center-greedy}
+### Chọn core-set {#core-set-selection}
 Sener và Savarese (2018) xem việc chọn batch là bài toán phủ pool. Nhúng mọi mẫu bằng lớp áp chót của mô hình hiện tại, $$z = g(x)$$, rồi chọn một batch $$\mathcal{B}$$ sao cho mọi điểm trong pool đều gần một điểm có nhãn nào đó:
 
 $$
@@ -186,7 +186,7 @@ $$
 
 Một ví dụ một chiều: pool là $$\{1, 2, 10, 11, 20\}$$ và $$\mathcal{L} = \{0\}$$, với $$b = 3$$. Khoảng cách tới điểm đã chọn gần nhất là 1, 2, 10, 11, 20, nên chọn 20. Giờ các khoảng cách là 1, 2, 10, 9: chọn 10. Rồi 1, 2, 1: chọn 2. Batch $$\{20, 10, 2\}$$ phủ được cả đường thẳng, trong khi một điểm số bất định tình cờ đạt đỉnh quanh 10 và 11 sẽ tiêu hai nhãn vào cùng một vùng. Core-set hoàn toàn không dùng độ bất định; nó hoạt động tốt nhất khi embedding tốt và số chiều vừa phải, và việc tính khoảng cách giữa mọi cặp điểm trở nên đắt đỏ với pool rất lớn.
 
-### BADGE: bất định và đa dạng trong cùng một embedding {#badge-uncertainty-and-diversity-in-one-embedding}
+### BADGE {#badge}
 BADGE (Ash và cộng sự, 2020) kết hợp cả hai thông qua gradient của lớp cuối. Với một lớp tuyến tính $$W$$ ở đầu ra, đặt trên đặc trưng $$z$$ và loss cross-entropy, gradient ứng với nhãn $$c$$ là
 
 $$
@@ -209,7 +209,7 @@ Lấy mẫu ngẫu nhiên không bị chệch, tự động đa dạng, khớp v
 - **Lặp lại với nhiều seed.** Cả tập khởi đầu lẫn tính ngẫu nhiên khi huấn luyện đều làm kết quả dao động, và chênh lệch giữa các chiến lược thường chỉ một hai điểm phần trăm. Chạy nhiều seed cho mỗi chiến lược và báo cáo trung bình kèm sai số chuẩn, tốt nhất là ghép cặp theo tập khởi đầu ([[Experiments and Statistics]]).
 - **Một tập test trung thực.** Đánh giá trên một tập test có nhãn, cố định, lấy mẫu ngẫu nhiên và không bao giờ đi vào vòng lặp, và đừng tinh chỉnh siêu tham số bằng những nhãn mà phương pháp sẽ không có khi triển khai thật.
 
-### Độ chệch lấy mẫu: tập có nhãn không còn i.i.d. {#sampling-bias-the-labelled-set-is-not-iid}
+### Độ chệch lấy mẫu {#sampling-bias}
 Sau vài vòng, $$\mathcal{L}$$ được rút từ một phân phối do mô hình chọn: nhiều trường hợp sát biên, ít trường hợp dễ, tỉ lệ các lớp bị lệch. Hệ quả:
 
 - Accuracy, calibration và xác suất tiên nghiệm của các lớp ước lượng trên $$\mathcal{L}$$ đều bị chệch. Hãy dùng một tập validation ngẫu nhiên riêng để chọn mô hình và để [[Calibration and Uncertainty|calibration]].
@@ -262,7 +262,7 @@ Hãy chọn cả batch cùng lúc thay vì lấy 500 điểm cao nhất một c�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Sau khi active learning đã dùng hết ngân sách, một đồng nghiệp ước lượng accuracy cuối cùng bằng cross-validation trên tập có nhãn. Cách làm này sai ở đâu?</summary>
 
-Tập có nhãn do mô hình chọn ra nên không còn i.i.d.: nó nặng về các trường hợp khó gần biên quyết định và có tỉ lệ lớp bị lệch, nên accuracy đo trên đó không ước lượng được accuracy trên dữ liệu thật. Hãy dùng một tập test cố định, lấy ngẫu nhiên và không bao giờ đi vào vòng lặp (xem [Độ chệch lấy mẫu: tập có nhãn không còn i.i.d.](#sampling-bias-the-labelled-set-is-not-iid)).
+Tập có nhãn do mô hình chọn ra nên không còn i.i.d.: nó nặng về các trường hợp khó gần biên quyết định và có tỉ lệ lớp bị lệch, nên accuracy đo trên đó không ước lượng được accuracy trên dữ liệu thật. Hãy dùng một tập test cố định, lấy ngẫu nhiên và không bao giờ đi vào vòng lặp (xem [Độ chệch lấy mẫu](#sampling-bias)).
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: Softmax
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [supervised, classification]
 aliases: [Softmax Regression]
@@ -167,7 +167,7 @@ and the same derivation gives $$\partial \ell / \partial z = p - q$$. The optimu
 
 In the cat, dog, bird example with $$\varepsilon = 0.1$$, the target becomes $$q = (0.933, 0.033, 0.033)$$ and the gradient $$p - q = (-0.274, 0.209, 0.065)$$: a smaller push on *cat* than $$-0.341$$, because 0.933 is now enough.
 
-## Computing it safely: the log-sum-exp trick
+## The log-sum-exp trick
 
 $$e^{z}$$ overflows quickly in [[Floating-Point Numbers|floating point]]: in float64 for $$z > 709.8$$, in float32 for $$z > 88.7$$. Take logits $$z = (1000, 1001, 1002)$$. The naive formula computes $$e^{1000} = \infty$$ for every term and returns $$\infty / \infty$$ = NaN.
 
@@ -202,7 +202,7 @@ The exponentials are $$(2, 1, 1)$$ with sum 4, so $$p = (0.5, 0.25, 0.25)$$. The
 <details class="nb-check" markdown="1">
 <summary markdown="span">In float32, how do you compute the softmax of the logits $$(1000, 998)$$ without getting NaN, and what is the answer?</summary>
 
-Subtract the maximum first; softmax is unchanged by a shift. The logits become $$(0, -2)$$, the exponentials $$(1, 0.135)$$, so $$p = (0.881, 0.119)$$. Computed naively, $$e^{1000}$$ overflows to $$\infty$$ and the ratio is $$\infty/\infty$$ (see [the log-sum-exp trick](#computing-it-safely-the-log-sum-exp-trick)).
+Subtract the maximum first; softmax is unchanged by a shift. The logits become $$(0, -2)$$, the exponentials $$(1, 0.135)$$, so $$p = (0.881, 0.119)$$. Computed naively, $$e^{1000}$$ overflows to $$\infty$$ and the ratio is $$\infty/\infty$$ (see [the log-sum-exp trick](#the-log-sum-exp-trick)).
 
 </details>
 

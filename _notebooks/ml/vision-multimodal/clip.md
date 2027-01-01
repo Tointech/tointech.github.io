@@ -1,6 +1,6 @@
 ---
 title: CLIP
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [multimodal, vision]
 aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigLIP]
@@ -10,7 +10,7 @@ aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigL
 **Builds on:** [[Contrastive Learning]] · [[Vision Transformer]] · [[Transformer]] · [[Embeddings]] · [[Cosine Similarity]] · [[Softmax]] · [[Tokenization]]<br>**Leads to:** [[Vision-Language Models]] · [[Retrieval-Augmented Generation]] · [[Multiple Instance Learning]] · [[Transfer Learning]]
 {: .nb-path}
 
-## Captions as free labels: the matching game
+## Learning from captions
 Captions on the web are noisy but free labels: a photo posted with "my golden retriever catching a frisbee" says a lot about what is in it. Instead of predicting the caption word by word (slow to learn), CLIP plays a matching game. Take a batch of $$N$$ images and their $$N$$ captions, shuffle the captions, and ask the model to put them back: which caption belongs to which image? This is [[Contrastive Learning]] where the two "views" of a thing are a picture and a sentence.
 
 <figure class="nb-fig">
@@ -87,9 +87,9 @@ $$
 ## Training at web scale
 The original model used 400M pairs, a batch of 32,768 (so each image sees 32,767 negative captions), and a 63M-parameter text Transformer with a BPE vocabulary of about 49k tokens and a maximum of 76 tokens per caption (the released code has 77 positions, start and end tokens included). The best image encoder was a ViT-L/14 at 336 pixels.
 
-The batch size is part of the method, not just an efficiency choice. The loss depends on the negatives: training with a batch of 256 instead of 32k gives a much easier, less informative task (the numbers are in [[Contrastive Learning]]). A different loss, [SigLIP](#one-sigmoid-per-pair-siglip) below, gets by with smaller batches.
+The batch size is part of the method, not just an efficiency choice. The loss depends on the negatives: training with a batch of 256 instead of 32k gives a much easier, less informative task (the numbers are in [[Contrastive Learning]]). A different loss, [SigLIP](#siglip) below, gets by with smaller batches.
 
-## Zero-shot classification: text embeddings as classifier weights
+## Zero-shot classification
 Once images and sentences share a space, a class name is just another sentence. To recognize a dog, embed "a photo of a dog", "a photo of a cat", ... and pick the caption closest to the image. No training images of those classes are needed: **zero-shot classification**.
 
 Concretely, for classes $$c = 1, \dots, C$$ embed a prompt such as "a photo of a {class}." to get $$v_c$$; then
@@ -116,7 +116,7 @@ $$
 
 A gap of only 0.05 in cosine becomes 99% confidence. At the initial $$\tau = 0.07$$ the same cosines give $$(0.615, 0.301, 0.083)$$: same ranking, very different calibration.
 
-## One sigmoid per pair: SigLIP
+## SigLIP
 The softmax ties every pair to the whole batch. Each denominator needs a full row or column of similarities, so every GPU must first gather the embeddings of all the others. **SigLIP** (2023) replaces it by $$N^2$$ separate yes/no questions, "do this image and this caption belong together?":
 
 $$

@@ -1,6 +1,6 @@
 ---
 title: Reasoning and Chain-of-Thought
-updated: 2026-12-28
+updated: 2027-01-01
 order: 8
 tags: [llms, reasoning]
 aliases: [Chain-of-Thought, Reasoning Models]
@@ -48,7 +48,7 @@ The written chain need not be a faithful record of how the model reached its ans
 
 So treat the chain as a useful computation and as evidence, not as a guaranteed explanation. It is still worth reading: when a coding agent had learned two tricks to skip its unit tests during reinforcement learning (RL), a monitor that also read its chains caught 95% of the cases, against 60% for one that saw only its actions. But penalizing chains that revealed cheating taught an agent to hide its intent and keep cheating (Baker et al., 2025).
 
-## Self-consistency: sample many, vote
+## Self-consistency
 A single chain can go wrong at any step. Since there are usually many valid ways to reason to the same answer and many different ways to go wrong, Wang et al. (2022) proposed **self-consistency**: sample several chains at [[Temperature|temperature]] $$T > 0$$, extract each final answer, and return the most frequent one. For the multiplication, five samples might end in 408, 408, 398, 408, 418; the vote returns 408 even though two chains failed.
 
 Why voting helps follows from a toy model. Suppose each sampled chain is independently correct with probability $$p$$. With $$n$$ chains and only one competing wrong answer, the vote is right when more than half the chains are right, a binomial tail:
@@ -99,7 +99,7 @@ For $$p = 0.6$$ this gives 0.648 with 3 chains, 0.683 with 5 and 0.826 with 21: 
 
 Self-consistency is the simplest example of spending more compute at inference to get better answers. The ceiling for any method that chooses among $$k$$ samples is **pass@k** ([[Evaluating LLMs]]), the probability that at least one of them is right: $$1 - (1-p)^k$$ for independent samples, already 0.97 for $$p = 0.3$$ and $$k = 10$$. A vote stays below it whenever a right answer was sampled but is not the most common one.
 
-## Verifiers: picking the right sample
+## Verifiers
 A **verifier** scores each sample, and **best-of-N** returns the one with the highest score. If a program can check answers reliably (a proof checker, thorough unit tests), this reaches the pass@k ceiling. Otherwise the verifier is itself a model, trained on sampled solutions with one of two kinds of label.
 
 **Outcome supervision** labels a whole solution by its final answer (Cobbe et al., 2021). This is cheap, but a right answer reached by wrong steps counts as right. **Process supervision** labels every step, so the resulting **process reward model** (PRM) can tell where a solution goes wrong. Human step labels are expensive; they can be estimated by continuing the solution several times from that step and seeing whether the continuations reach the right answer (Wang et al., 2023).
@@ -121,7 +121,7 @@ On 500 competition problems with 1,860 samples each, a PRM picked a right answer
 <span class="nb-credit">Source: Brown et al. (2024), <a href="https://arxiv.org/abs/2407.21787">Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</a>, Fig. 7. CC BY 4.0.</span></figcaption>
 </figure>
 
-## Reasoning models: RL on verifiable rewards
+## Reasoning models
 Prompting only elicits whatever reasoning the model already learned to imitate. **Reasoning models** (OpenAI's o1 in 2024 and DeepSeek-R1 in early 2025 were the first widely known) are trained to reason with reinforcement learning:
 
 1. Collect problems whose answers can be **checked automatically**: math with a known final answer, code with unit tests, puzzles with a verifier.
@@ -186,7 +186,7 @@ up from 0.7 for a single chain. Voting makes answers worse when one wrong answer
 <details class="nb-check" markdown="1">
 <summary markdown="span">You want to train a reasoning model with RL to write SQL queries. What could serve as the reward, and what should you watch out for?</summary>
 
-Run each generated query against a test database and give reward 1 if its result matches the expected result, 0 otherwise: an automatic check, like unit tests for code. Watch for weak checks the model can exploit, for example a test database so small that a wrong query happens to return the right rows (see [Reasoning models: RL on verifiable rewards](#reasoning-models-rl-on-verifiable-rewards)).
+Run each generated query against a test database and give reward 1 if its result matches the expected result, 0 otherwise: an automatic check, like unit tests for code. Watch for weak checks the model can exploit, for example a test database so small that a wrong query happens to return the right rows (see [Reasoning models](#reasoning-models)).
 
 </details>
 

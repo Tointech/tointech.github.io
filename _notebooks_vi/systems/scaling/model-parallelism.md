@@ -1,7 +1,7 @@
 ---
 title: Tensor and Pipeline Parallelism
 subtitle: "Song song tensor và pipeline"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 7
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
@@ -44,7 +44,7 @@ Hai cách cắt này khớp nhau. Chia theo cột để lại output bị chia t
 ## Tensor parallelism trong một khối Transformer {#tensor-parallelism-in-a-transformer-block}
 Công thức của Megatron-LM áp dụng cặp cắt này cho cả hai nửa của một khối [[Transformer]], trên $$t$$ GPU.
 
-### MLP: cột trước, hàng sau {#the-mlp-column-first-then-row}
+### Chia MLP {#splitting-the-mlp}
 MLP tính $$Z = \mathrm{GELU}(XA)\,B$$ với $$A \in \mathbb{R}^{d \times 4d}$$ và $$B \in \mathbb{R}^{4d \times d}$$. Chia $$A$$ theo cột và $$B$$ theo hàng:
 
 $$
@@ -99,7 +99,7 @@ nên các GPU sẽ phải all-reduce *trước* hàm phi tuyến, rồi lại al
 <figcaption>Hình 1. Một MLP dùng tensor parallelism trên hai GPU. Mỗi GPU giữ một nửa số cột của A và nửa số hàng tương ứng của B, tính phần lớp ẩn của mình và một output riêng phần có kích thước đầy đủ; chỉ một phép all-reduce cộng Z₁ + Z₂. Mỗi GPU lưu và tính một nửa trong 8d² trọng số của MLP.</figcaption>
 </figure>
 
-### Attention: chia theo head {#attention-split-by-heads}
+### Chia attention theo head {#splitting-attention-by-heads}
 [[Attention#Multi-head attention|Multi-head attention]] vốn đã được chia sẵn: mỗi head có phép chiếu query, key và value riêng và tính softmax độc lập. Vậy hãy giao cho mỗi GPU $$h/t$$ head. Các phép chiếu $$W_Q, W_K, W_V$$ được chia theo cột (các cột của cùng một head luôn đi cùng nhau), mỗi GPU chạy attention cho các head của mình mà không cần giao tiếp, còn phép chiếu output $$W_O$$ được chia theo hàng, theo sau là một phép all-reduce. Đây đúng là mẫu của MLP, chỉ khác là "attention trên các head của tôi" đóng vai trò của hàm phi tuyến từng phần tử.
 
 <figure class="nb-fig">
@@ -108,7 +108,7 @@ nên các GPU sẽ phải all-reduce *trước* hàm phi tuyến, rồi lại al
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tensor Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
-Điều này đặt ra một ràng buộc cho $$t$$: số head phải chia hết cho nó. Với [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]], con số quyết định là số KV head. Llama 2 70B có 64 query head nhưng chỉ 8 KV head, nên tensor parallelism với bậc tối đa 8 chia chúng gọn gàng; vượt quá 8, các KV head phải được nhân bản trên nhiều GPU.
+Điều này đặt ra một ràng buộc cho $$t$$: số head phải chia hết cho nó. Với [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]], con số quyết định là số KV head. Llama 2 70B có 64 query head nhưng chỉ 8 KV head, nên tensor parallelism với bậc tối đa 8 chia chúng gọn gàng; vượt quá 8, các KV head phải được nhân bản trên nhiều GPU.
 
 Hình 3 là hình vẽ gốc của Megatron-LM cho cả hai nửa.
 
@@ -157,7 +157,7 @@ Giờ hãy so nó với tỉ số của phần cứng, tức FLOP/s đỉnh chia
 - **NVLink trong một server A100** (khoảng 300 GB/s mỗi chiều cho mỗi GPU): $$312 \times 10^{12} / 300 \times 10^9 \approx 1{,}040$$ FLOPs mỗi byte. Con số 3500 của lớp cao hơn khá nhiều, nên giao tiếp chỉ mất khoảng 30% thời gian tính toán: đáng kể nhưng chấp nhận được, và có thể chồng lấp (overlap) một phần.
 - **Một đường InfiniBand giữa các server** (200 Gb/s, khoảng 25 GB/s), khi mỗi GPU của nhóm nằm ở một server khác nhau: $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs mỗi byte. Lúc này giao tiếp mất thời gian gấp khoảng 3.6 lần tính toán. Một nhóm chiếm trọn hai server ($$t = 16$$) đỡ hơn, vì tám đường mạng của mỗi server cùng chia nhau lưu lượng: 200 GB/s, tức 1,560 FLOPs mỗi byte. Nhưng khi đó $$3d/(t-1)$$ chỉ còn khoảng 1,640, nên giao tiếp vẫn mất gần bằng thời gian tính toán, trong khi ở $$t = 8$$ chỉ mất 30%.
 
-Từ đó có quy tắc: tensor parallelism với bậc tối đa 8, trong một server. Cũng lưu ý rằng $$F/C$$ giảm khi $$t$$ tăng: chia càng nhỏ thì phần tính toán của mỗi GPU càng ít, nhưng phần giao tiếp thì không. Vì vậy một miền NVLink (NVLink domain) lớn hơn chỉ nới giới hạn này ra một chút. Một [[NVLink, PCIe and Interconnects#NVLink: a direct GPU-to-GPU link|rack GB200 NVL72]] nối 72 GPU với nhau, nhưng mỗi GPU có đỉnh khoảng 2,800 FLOPs cho mỗi byte NVLink ($$2.5 \times 10^{15} / 900 \times 10^9$$). Với $$d = 8192$$, $$3d/(t-1)$$ giảm xuống mức đó ngay ở $$t \approx 10$$, khi giao tiếp mất đúng bằng thời gian tính toán.
+Từ đó có quy tắc: tensor parallelism với bậc tối đa 8, trong một server. Cũng lưu ý rằng $$F/C$$ giảm khi $$t$$ tăng: chia càng nhỏ thì phần tính toán của mỗi GPU càng ít, nhưng phần giao tiếp thì không. Vì vậy một miền NVLink (NVLink domain) lớn hơn chỉ nới giới hạn này ra một chút. Một [[NVLink, PCIe and Interconnects#NVLink|rack GB200 NVL72]] nối 72 GPU với nhau, nhưng mỗi GPU có đỉnh khoảng 2,800 FLOPs cho mỗi byte NVLink ($$2.5 \times 10^{15} / 900 \times 10^9$$). Với $$d = 8192$$, $$3d/(t-1)$$ giảm xuống mức đó ngay ở $$t \approx 10$$, khi giao tiếp mất đúng bằng thời gian tính toán.
 
 Hình 4 cho thấy quy tắc này qua một phép đo trên các server 8 GPU.
 
@@ -238,7 +238,7 @@ $$
 
 Với $$p = 4$$: $$m = 4$$ cho $$3/7 \approx 43\%$$ thời gian rảnh, $$m = 8$$ cho $$3/11 \approx 27\%$$, $$m = 32$$ cho $$3/35 \approx 8.6\%$$. Cần nhiều micro-batch cho mỗi stage thì bubble mới nhỏ, nên pipeline parallelism gắn liền với một batch toàn cục (global batch) lớn.
 
-<h3 id="1f1b-the-same-bubble-less-memory">1F1B: bubble như cũ, bớt bộ nhớ</h3>
+### Lịch 1F1B {#the-1f1b-schedule}
 GPipe có vấn đề về bộ nhớ: mỗi stage phải giữ activation của cả $$m$$ micro-batch cho đến khi chạy backward pass của chúng, mà $$m$$ được chọn lớn có chủ đích. Lịch **1F1B** (một forward, một backward) bắt đầu backward pass của mỗi micro-batch sớm nhất có thể. Sau giai đoạn khởi động gồm tối đa $$p$$ forward, mỗi stage xen kẽ một forward và một backward. Bubble vẫn là $$(p-1)/(m+p-1)$$, nhưng mỗi stage không bao giờ giữ quá khoảng $$p$$ micro-batch activation, thay vì $$m$$. Các lịch **đan xen (interleaved)** còn đi xa hơn: mỗi GPU giữ $$v$$ cụm lớp nhỏ hơn, không liên tiếp nhau, giúp chia bubble cho khoảng $$v$$, đổi lại số thông điệp point-to-point tăng gấp $$v$$ lần.
 
 Các lịch **zero-bubble** (Qi et al., [arXiv 2401.10241](https://arxiv.org/abs/2401.10241)) thì lấp luôn những ô rảnh. Chúng tách mỗi backward pass làm hai phần: gradient theo input của stage, thứ mà stage trước đang chờ, và gradient theo trọng số của stage, thứ chưa ai cần trước bước optimizer. Phần thứ hai có thể chạy vào một ô đáng lẽ bị bỏ trống. Với cùng bộ nhớ như 1F1B, cách này giảm bubble còn khoảng một phần ba; với bộ nhớ gấp khoảng hai lần, bubble gần như biến mất. Lịch DualPipe của DeepSeek-V3 cũng dùng cách tách này.
@@ -251,7 +251,7 @@ Các lịch **zero-bubble** (Qi et al., [arXiv 2401.10241](https://arxiv.org/abs
 
 Pipeline còn cần các stage cân bằng. Lớp embedding và lớp output (mỗi lớp là một ma trận $$V \times d$$, cộng thêm softmax trên cả bộ từ vựng) khiến stage đầu và stage cuối nặng hơn, mà stage chậm nhất sẽ quyết định nhịp độ cho tất cả.
 
-## Ghép tất cả lại: 3D parallelism {#putting-it-together-3d-parallelism}
+## Song song 3D {#3d-parallelism}
 Các lần chạy lớn kết hợp cả ba cách, mỗi cách đặt trên loại đường truyền mà nó chịu được:
 
 - **Tensor parallelism** (bậc $$t$$, thường tối đa 8) bên trong một server, qua NVLink, vì nó giao tiếp ở mọi lớp.
@@ -286,7 +286,7 @@ Tỉ lệ bubble là $$(p - 1)/(m + p - 1)$$: $$7/23 \approx 30\%$$ với 16 mic
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong một MLP dùng tensor parallelism, vì sao ma trận thứ nhất được chia theo cột và ma trận thứ hai theo hàng, chứ không phải ngược lại?</summary>
 
-Chia $$A$$ theo cột cho mỗi GPU những cột trọn vẹn của $$XA$$, mà GELU tác động theo từng phần tử, nên mỗi GPU áp dụng nó lên phần của mình mà không cần giao tiếp; đầu ra bị chia theo cột đó lại đúng là đầu vào mà phép chia $$B$$ theo hàng cần, nên chỉ cần một all-reduce ở cuối. Chia $$A$$ theo hàng sẽ để lại các tổng từng phần, mà $$\mathrm{GELU}$$ của một tổng không bằng tổng các GELU, nên sẽ cần thêm một all-reduce trước hàm phi tuyến ([MLP](#the-mlp-column-first-then-row)).
+Chia $$A$$ theo cột cho mỗi GPU những cột trọn vẹn của $$XA$$, mà GELU tác động theo từng phần tử, nên mỗi GPU áp dụng nó lên phần của mình mà không cần giao tiếp; đầu ra bị chia theo cột đó lại đúng là đầu vào mà phép chia $$B$$ theo hàng cần, nên chỉ cần một all-reduce ở cuối. Chia $$A$$ theo hàng sẽ để lại các tổng từng phần, mà $$\mathrm{GELU}$$ của một tổng không bằng tổng các GELU, nên sẽ cần thêm một all-reduce trước hàm phi tuyến ([MLP](#splitting-the-mlp)).
 
 </details>
 

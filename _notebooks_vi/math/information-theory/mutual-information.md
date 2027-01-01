@@ -1,7 +1,7 @@
 ---
 title: Mutual Information
 subtitle: "Thông tin tương hỗ"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [information-theory]
 ---
@@ -212,7 +212,7 @@ Tổng ở đây chính là $$H(\text{label} \mid \text{split})$$ theo phân ph�
 
 Cách đo này có một độ chệch (bias) đã biết: một đặc trưng có rất nhiều giá trị khác nhau (như số ID) có thể tách dữ liệu thành các nút chỉ có một mẫu, hoàn toàn thuần nhất, và đạt độ lợi tối đa mà không hề tổng quát hóa được. Tỉ số độ lợi (gain ratio) của C4.5, chia cho entropy của chính cách tách, được đưa ra để khắc phục điều đó.
 
-## InfoNCE: một cận mà bạn có thể tối ưu {#infonce-a-bound-you-can-optimize}
+## Cận InfoNCE {#the-infonce-bound}
 
 Ước lượng từ dữ liệu mẫu thông tin tương hỗ giữa các biến nhiều chiều (chẳng hạn hai góc nhìn (view) của cùng một ảnh, hay một ảnh và chú thích của nó) là việc khó: bạn sẽ cần đến hàm mật độ của chúng. [[Contrastive Learning]] né vấn đề này bằng một bài toán phân loại mà loss của nó cho ta một cận của thông tin tương hỗ.
 
@@ -251,7 +251,7 @@ $$
 
 - **Càng nhiều mẫu âm (negative) càng tốt.** Loss không bao giờ dưới 0, nên cận này không bao giờ xác nhận được quá $$\log N$$ nat. Với $$N = 256$$ ứng viên, mức trần là $$\ln 256 = 5.55$$ nat; batch 8192 ảnh của SimCLR cho $$N = 16{,}383$$ ứng viên cho mỗi điểm neo (anchor) và mức trần $$9.70$$ nat. Đây là một lý do khiến các phương pháp contrastive learning ưa batch lớn hoặc hàng đợi mẫu âm.
 - **Nó là một ước lượng lỏng.** Khi thông tin tương hỗ thực sự cao, mức trần $$\log N$$ bắt đầu chặn lại, nên InfoNCE là công cụ kém để *đo* MI. Giá trị của nó nằm ở vai trò tín hiệu huấn luyện.
-- **Tối đa hóa MI không phải là tất cả.** Do tính bất biến, mọi cách mã hóa lại khả nghịch đều có cùng MI, kể cả những cách vô dụng với một bộ phân loại tuyến tính. Thực nghiệm cho thấy chất lượng của biểu diễn học bằng contrastive learning phụ thuộc nhiều vào kiến trúc encoder, các phép tăng cường dữ liệu (augmentation) và critic, chứ không chỉ vào cận MI.
+- **MI cao hơn không phải lúc nào cũng cho biểu diễn tốt hơn.** Do tính bất biến, mọi cách mã hóa lại khả nghịch đều có cùng MI, kể cả những cách vô dụng với một bộ phân loại tuyến tính. Thực nghiệm cho thấy chất lượng của biểu diễn học bằng contrastive learning phụ thuộc nhiều vào kiến trúc encoder, các phép tăng cường dữ liệu (augmentation) và critic, chứ không chỉ vào cận MI.
 
 ### Đo nó khó hơn làm nó tăng {#measuring-it-is-harder-than-raising-it}
 
@@ -329,7 +329,7 @@ Thông tin tương hỗ giữ nguyên, vì đổi tên các giá trị theo mộ
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mô hình contrastive huấn luyện với $$N = 1024$$ ứng viên cho mỗi điểm neo đạt InfoNCE loss 2.0 nat. Điều đó xác nhận được gì về thông tin tương hỗ, và tối đa nó có thể xác nhận được bao nhiêu?</summary>
 
-$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nat. Vì loss không thể xuống dưới 0, cận này không bao giờ xác nhận được quá $$\ln 1024 \approx 6.93$$ nat, dù hai góc nhìn thực sự phụ thuộc nhau đến đâu (xem [InfoNCE: một cận mà bạn có thể tối ưu](#infonce-a-bound-you-can-optimize)).
+$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nat. Vì loss không thể xuống dưới 0, cận này không bao giờ xác nhận được quá $$\ln 1024 \approx 6.93$$ nat, dù hai góc nhìn thực sự phụ thuộc nhau đến đâu (xem [Cận InfoNCE](#the-infonce-bound)).
 
 </details>
 

@@ -1,6 +1,6 @@
 ---
 title: Hallucination and Grounding
-updated: 2026-12-28
+updated: 2027-01-01
 order: 15
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
@@ -32,7 +32,7 @@ If many of your items were one-offs, you were clearly still far from having seen
 
 Now assume the model is **calibrated**: it gives new people about the total probability they really have, 20%. Then it talks about unseen people 20% of the time, and each time it must pick a date. A blind guess is wrong with probability $$364/365$$. So about 20% of its birthday statements are false, although the training data had no error at all. This is the core of an argument by Kalai and Vempala (2024).
 
-It describes a *base* model that imitates the statistics of text. A model that answers a fixed list of questions and otherwise says "I don't know" never hallucinates. So errors are not a law of nature; they are the price of that training goal.
+It describes a *base* model that imitates the statistics of text. A model that answers a fixed list of questions and otherwise says "I don't know" never hallucinates. So these errors come from that training goal, and a different goal can avoid them.
 
 ### Rare facts in real data
 The prediction that rare facts suffer can be checked. Kandpal et al. (2023) counted, for each trivia question, how many pretraining documents mention both the subject of the question and its answer (Figure 1). For the 176-billion-parameter BLOOM model, accuracy rises from 25% with about 10 such documents to above 55% with 10,000. Removing the documents and training again lowered accuracy on those questions, so the link is causal and not only a correlation.
@@ -129,7 +129,7 @@ So give an explicit way to abstain, and put the threshold outside the model: com
 
 The same scoring works as a training reward. **TruthRL** (Wei et al., 2025) gives +1 for a right answer, 0 for abstaining and −1 for a wrong one. Without search, Qwen2.5-7B went from 61% wrong and 23% right to 13% wrong and 19% right. A plain right-or-wrong reward gave 71% wrong and 29% right. Safety costs some answers, so also count the questions that the model declined but could have answered.
 
-## Grounding: tie each claim to evidence
+## Grounding claims in evidence
 **Grounding** means that each claim can be traced to something outside the model's memory: a passage, a database row, a tool result, a region of an image. [[Retrieval-Augmented Generation]] explains the machinery; here we look at how it fails.
 
 ### Search helps, if every claim is checked
@@ -168,7 +168,7 @@ Always say which of the two rates you report.
 
 Precision alone also rewards saying little. An answer with 19 supported claims out of 20 has precision 0.95; one with 40 out of 50 has only 0.80 but tells the reader twice as much. Report the number of supported claims next to the precision.
 
-The checker is usually a language model too, and neither it nor the people it is compared with are always right. In one study such a checker agreed with human annotators on 72% of the facts; in a sample of 100 disagreements, the checker was right 76 times and the humans 19 (Wei et al., 2024). Label a sample yourself and measure the agreement ([[Evaluating LLMs#Checking the judge: Cohen's kappa|Cohen's kappa]]) before you trust a difference of two or three points.
+The checker is usually a language model too, and neither it nor the people it is compared with are always right. In one study such a checker agreed with human annotators on 72% of the facts; in a sample of 100 disagreements, the checker was right 76 times and the humans 19 (Wei et al., 2024). Label a sample yourself and measure the agreement ([[Evaluating LLMs#Checking the judge with Cohens kappa|Cohen's kappa]]) before you trust a difference of two or three points.
 
 ## When the source is an image
 A [[Vision-Language Models|vision-language model]] has the same problem in a new form. The image is the source, but the language model behind it has strong expectations about what images contain. Leng et al. (2024) showed a model a *black* banana and asked for its colour (Figure 4). With a clear image it says black. As noise hides the image, "yellow" takes over.

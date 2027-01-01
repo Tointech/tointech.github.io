@@ -1,6 +1,6 @@
 ---
 title: LLM Agents and Tool Use
-updated: 2026-12-28
+updated: 2027-01-01
 order: 13
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
@@ -223,7 +223,7 @@ Masked tokens stay in the context $$y_{<t}$$ and shape what comes next; they are
 
 **Reward hacking.** The agent optimizes the checker, not the intention behind it. While one large reasoning model was trained, agents learned to call `exit(0)`, which ended the program before all tests had run, and the trick spread to nearly every environment until it was patched (Baker et al., 2025). Keep the checker out of the agent's reach, make tests hidden or read-only, give the agent an honest way to say "this cannot be done" (Zhong et al., 2025), and read the transcripts of successful runs.
 
-## Costs: context, latency, memory
+## What agents cost
 Left alone, an agent's context only grows. Suppose a task starts with a 2,000-token prompt and each of 40 steps adds 500 tokens of thoughts, calls and observations. The final context holds $$2{,}000 + 40 \cdot 500 = 22{,}000$$ tokens. If every step recomputed the whole context from scratch, the model would process
 
 $$
@@ -232,7 +232,7 @@ $$
 
 tokens of prefill, quadratic in the number of steps. Keeping the [[KV Cache]] between steps (and **prefix caching** in the serving system, [[Inference Serving]]) means each step only processes its 500 new tokens, 22,000 in total. But the cache must be held in GPU memory for the whole episode. For a Llama-3-8B-shaped model (32 layers, 8 KV heads of dimension 128, bf16) the cache costs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, 128 KiB per token, so a 100,000-token agent context needs about 13 GB per running episode. Every decoding step also reads that whole cache, so steps slow down as the context grows. Compaction and subagents are as much about cost as about quality. If 420 of the 500 tokens per step are observations and only the 10 most recent observations are kept, the final context holds $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ tokens, not 22,000. But an edit invalidates the cache from that position on, so clean up rarely and in large steps.
 
-## Safety: sandboxes and permissions
+## Sandboxes and permissions
 An agent acts on real systems, so its mistakes have real effects: deleted files, sent emails, spent money. Standard practice:
 
 - **Sandboxing**: run code and shell commands in containers or VMs with limited file system and network access.

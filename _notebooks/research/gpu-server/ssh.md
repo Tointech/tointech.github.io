@@ -1,6 +1,6 @@
 ---
 title: SSH and Remote Servers
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [gpu-server, ssh]
 aliases: [SSH, Port Forwarding, rsync, scp]
@@ -55,7 +55,7 @@ If `ssh-copy-id` is missing (Windows, older macOS), do the same by hand: copy th
 
 One key per laptop is the usual habit. If a laptop is lost, you delete that one line from `authorized_keys` on each server and the other machines keep working.
 
-### The agent: type the passphrase once
+### The SSH agent
 
 A passphrase would be annoying if you typed it at every connection. The **ssh-agent** is a small background program that holds your decrypted key in memory for the session and makes these signatures on your behalf.
 
@@ -82,7 +82,7 @@ chmod 644 ~/.ssh/id_ed25519.pub     # public key may be readable
 
 Your home directory itself must not be writable by group or others either (`chmod go-w ~`). These numbers are explained in [[Users, Permissions and Scripts]].
 
-## The config file: short names and jumps
+## The config file
 
 Typing `ssh -p 2222 -i ~/.ssh/id_ed25519 alice@10.0.0.5` every time is error-prone. `~/.ssh/config` on your laptop gives each server a short name and remembers the options. Every SSH-based tool (scp, rsync, VS Code, git) reads it.
 
@@ -215,7 +215,7 @@ There is also **remote forwarding** (`-R`), the mirror image: a port on the serv
 <figcaption>Try it: a simulated laptop and GPU server, with no network behind them. Make a key, install it, log in, give the server a short name in ~/.ssh/config and forward a port. Type help for the commands; scp and rsync work too.</figcaption>
 </figure>
 
-## Copying files: scp, rsync, sshfs
+## Copying files
 
 ### scp for one-off copies
 
@@ -246,7 +246,7 @@ The flags: `-a` (archive) recurses and keeps permissions, timestamps and symboli
 
 **`--delete` is destructive.** It removes files in the destination that are not in the source, which makes it a mirror. Swap source and destination by mistake and it deletes your results. Always run it with `--dry-run` once and read the list.
 
-### sshfs: mount a remote directory
+### Mounting a remote directory with sshfs
 
 `sshfs` (install it first; on macOS it needs macFUSE) makes a remote directory appear as a local folder, so a local editor or image viewer can open remote files:
 

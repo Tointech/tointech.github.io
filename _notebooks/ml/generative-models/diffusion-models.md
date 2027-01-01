@@ -1,6 +1,6 @@
 ---
 title: Diffusion Models
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [generative-models, deep-learning]
 ---
@@ -16,7 +16,7 @@ Destroying an image is easy: add a little Gaussian noise, then a little more, an
 
 The idea splits the hard problem (map noise to an image in one shot, as a GAN generator must) into many easy ones (remove a bit of noise), each trained by plain regression. It is a direct descendant of the denoising autoencoder ([[Autoencoders and VAEs]]): the network is a denoiser, trained at every noise level at once.
 
-## The forward process: adding noise
+## The forward process
 
 Fix a number of steps $$T$$ (DDPM, the 2020 model by Ho, Jain and Abbeel that made the approach practical, uses $$T = 1000$$) and a **noise schedule** $$\beta_1, \dots, \beta_T$$ of small variances. Starting from a data point $$x_0$$, each step is
 
@@ -70,7 +70,7 @@ So $$x_t$$ is a weighted mix of the clean data and one fresh noise vector, with 
 
 The **cosine schedule** (Nichol and Dhariwal, 2021) defines $$\bar{\alpha}_t$$ directly as a squared cosine of $$t/T$$ (with a small offset), which falls slowly at both ends. The linear schedule wastes many of its last steps on images that are already pure noise; the cosine one spends them more usefully, which matters most for small images.
 
-## The reverse process: learning to denoise
+## The reverse process
 
 To generate, we need the reverse steps $$q(x_{t-1} \mid x_t)$$. These depend on the whole data distribution (which images could have produced this noisy one?) and are intractable. Two facts make learning them feasible.
 
@@ -136,7 +136,7 @@ $$
 L_{\text{simple}} = \mathbb{E}_{x_0, \, t, \, \epsilon} \Big[ \big\lVert \epsilon - \epsilon_\theta\big( \sqrt{\bar{\alpha}_t} \, x_0 + \sqrt{1 - \bar{\alpha}_t} \, \epsilon, \; t \big) \big\rVert^2 \Big] .
 $$
 
-**One training step:** take a data point $$x_0$$; draw $$t$$ uniformly from $$\{1, \dots, T\}$$ and $$\epsilon \sim \mathcal{N}(0, I)$$; form $$x_t$$ in one line; ask the network to predict $$\epsilon$$ from $$(x_t, t)$$; take a gradient step on the squared error. No adversary, no sampling chain at training time, no posterior to approximate. That simplicity, and the resulting stability, is a large part of why diffusion won.
+**One training step:** take a data point $$x_0$$; draw $$t$$ uniformly from $$\{1, \dots, T\}$$ and $$\epsilon \sim \mathcal{N}(0, I)$$; form $$x_t$$ in one line; ask the network to predict $$\epsilon$$ from $$(x_t, t)$$; take a gradient step on the squared error. Training needs no adversary, no sampling chain and no approximate posterior. That simplicity, and the resulting stability, is a large part of why diffusion won.
 
 Predicting $$\epsilon$$ is one of several equivalent targets: predicting $$x_0$$ or the "velocity" $$v = \sqrt{\bar{\alpha}_t} \, \epsilon - \sqrt{1 - \bar{\alpha}_t} \, x_0$$ carries the same information (given $$x_t$$, any one determines the others), but the choice changes how errors are weighted across noise levels, and different models use different ones.
 
@@ -158,7 +158,7 @@ $$
 <span class="nb-credit">Source: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 18.7. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-### DDIM: fewer, deterministic steps
+### Faster sampling with DDIM
 
 DDIM (Song, Meng and Ermon, 2020) observes that the training loss only involves the marginals $$q(x_t \mid x_0)$$, not the step-by-step chain, so other reverse processes with the same marginals can use the same trained network. Its deterministic version does, at each step:
 

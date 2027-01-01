@@ -1,6 +1,6 @@
 ---
 title: KV Cache
-updated: 2026-12-25
+updated: 2027-01-01
 order: 10
 tags: [scaling, inference]
 ---
@@ -117,7 +117,7 @@ $$
 
 Một ngữ cảnh 4096 token cần $$4096 \times 0.5$$ MiB $$= 2$$ GiB, và một batch 16 chuỗi như vậy cần 32 GiB: hơn gấp đôi 14 GB trọng số.
 
-**Llama 2 70B** dùng [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] với 8 KV head trên 80 lớp:
+**Llama 2 70B** dùng [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]] với 8 KV head trên 80 lớp:
 
 $$
 2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KiB per token},
@@ -152,7 +152,7 @@ $$
 
 Với multi-head attention ($$h = n_{\text{kv}}$$), con số này là 1 FLOP mỗi byte, bất kể batch hay độ dài ngữ cảnh. Grouped-query attention nâng nó lên bằng kích thước nhóm ($$h / n_{\text{kv}} = 8$$ với Llama 2 70B), vẫn còn rất xa ridge point. Attention khi decode bị giới hạn bởi bộ nhớ ngay từ bản chất, và với ngữ cảnh dài, batch lớn, **chính cache chứ không phải trọng số chiếm phần lớn số byte của mỗi bước**.
 
-## Phục vụ được bao nhiêu người dùng: mô hình 7B trên một A100 {#how-many-users-fit-a-7b-model-on-one-a100}
+## Một A100 phục vụ được bao nhiêu người dùng {#how-many-users-fit-on-one-a100}
 Phục vụ một mô hình 7B ở bf16 trên A100 80GB, với các request 4096 token. Trọng số chiếm 14 GB, còn lại khoảng 66 GB cho cache (bỏ qua activation và phần overhead của framework, vốn chiếm vài GB trong thực tế).
 
 **Multi-head attention đầy đủ** (32 KV head): 2 GiB $$\approx 2.15$$ GB mỗi request, nên
@@ -170,7 +170,7 @@ Khi đó một bước decode đọc $$14 + 30 \cdot 2.15 \approx 78$$ GB, mất
 ## Làm cache nhỏ lại {#making-the-cache-smaller}
 Thừa số nào trong công thức kích thước cũng đã có người tìm cách giảm.
 
-- **Ít KV head hơn ($$n_{\text{kv}}$$).** Multi-query attention chỉ giữ một KV head, grouped-query attention giữ vài head ([[Attention#Sharing keys and values: MQA and GQA|MQA và GQA]]). Giảm từ 32 xuống 8 KV head làm cache nhỏ đi 4 lần mà chất lượng giảm rất ít, nên GQA giờ đã thành tiêu chuẩn. Multi-head latent attention (dùng trong DeepSeek-V2 đến V3.2) còn đi xa hơn: với mỗi token ở mỗi lớp, nó chỉ lưu hai thứ: một vector ẩn (latent) đã nén, từ đó dựng lại được key và value, và một key ngắn dùng chung cho mọi head để mang thông tin vị trí. Với DeepSeek-V3, đó là 61 lớp × (512 + 64) con số, khoảng 69 KiB mỗi token ở bf16, chưa tới một phần tư của Llama 2 70B.
+- **Ít KV head hơn ($$n_{\text{kv}}$$).** Multi-query attention chỉ giữ một KV head, grouped-query attention giữ vài head ([[Attention#Sharing keys and values with MQA and GQA|MQA và GQA]]). Giảm từ 32 xuống 8 KV head làm cache nhỏ đi 4 lần mà chất lượng giảm rất ít, nên GQA giờ đã thành tiêu chuẩn. Multi-head latent attention (dùng trong DeepSeek-V2 đến V3.2) còn đi xa hơn: với mỗi token ở mỗi lớp, nó chỉ lưu hai thứ: một vector ẩn (latent) đã nén, từ đó dựng lại được key và value, và một key ngắn dùng chung cho mọi head để mang thông tin vị trí. Với DeepSeek-V3, đó là 61 lớp × (512 + 64) con số, khoảng 69 KiB mỗi token ở bf16, chưa tới một phần tư của Llama 2 70B.
 - **Ít byte hơn ($$b$$).** [[Quantization|Lượng tử hóa]] cache xuống int8 hoặc fp8 làm nó nhỏ đi một nửa, int4 còn một phần tư. Key thường có những kênh chứa giá trị ngoại lai (outlier), nên ở đây, cũng như với trọng số, dùng hệ số tỉ lệ (scale) riêng cho từng kênh hay từng nhóm là rất quan trọng.
 - **Ít token hơn ($$t$$).** Sliding-window attention cho mỗi token chỉ nhìn vào $$W$$ token gần nhất, nên cache ngừng lớn lên khi đạt $$W$$ mỗi lớp; một số mô hình xen kẽ lớp dùng cửa sổ với lớp dùng attention đầy đủ. Các chính sách eviction (loại token khỏi cache) bỏ đi những token được xem là không quan trọng, chấp nhận chút rủi ro về chất lượng.
 - **Ít lớp có cache riêng hơn.** Một số kiến trúc cho các lớp liền kề dùng chung key và value của một lớp. [[State-Space Models#Hybrids|Mô hình lai (hybrid)]] còn đi xa hơn: chúng thay phần lớn các lớp attention bằng lớp hồi quy, có trạng thái giữ nguyên kích thước dù ngữ cảnh dài đến đâu.

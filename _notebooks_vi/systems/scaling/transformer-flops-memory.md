@@ -1,7 +1,7 @@
 ---
 title: FLOPs and Memory of a Transformer
 subtitle: "Số FLOPs và bộ nhớ của một Transformer"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [scaling, transformer]
 aliases: [Counting FLOPs]
@@ -16,7 +16,7 @@ Transformer gần như chỉ gồm toàn [[Matrix Multiplication|phép nhân ma 
 
 Bộ nhớ cũng chỉ là việc kiểm kê: đếm **số byte cho mỗi tham số** của mọi thứ phải giữ (trọng số, gradient, trạng thái optimizer), rồi cộng thêm activation và cache, vốn tăng theo batch size và độ dài chuỗi.
 
-## Đếm tham số: 12Ld² {#counting-parameters-12ld}
+## Đếm tham số {#counting-parameters}
 Với độ rộng mô hình $$d$$, $$L$$ lớp, MLP rộng $$4d$$ và bộ từ vựng $$V$$, mỗi lớp có bốn phép chiếu attention kích thước $$d \times d$$ và hai ma trận MLP kích thước $$d \times 4d$$ (Hình 1):
 
 $$
@@ -57,12 +57,12 @@ bỏ qua bias và các lớp chuẩn hóa (chúng chỉ cỡ $$O(d)$$, không đ
 <figcaption>Hình 1. Một lớp Transformer tính theo đơn vị d × d: bốn phép chiếu attention (xanh dương) và một MLP có phép chiếu lên (up) và chiếu xuống (down), mỗi phép bằng bốn ô vuông (cam). Tổng cộng mười hai ô vuông, nên mỗi lớp có khoảng 12d² tham số.</figcaption>
 </figure>
 
-## Tính toán: FLOPs cho mỗi token {#compute-flops-per-token}
+## FLOPs cho mỗi token {#flops-per-token}
 
-### Forward pass: 2 FLOPs cho mỗi tham số, với mỗi token {#forward-pass-2-flops-per-parameter-per-token}
+### FLOPs của forward pass {#flops-of-the-forward-pass}
 Đưa $$t$$ token, xếp thành các hàng của $$X \in \mathbb{R}^{t \times d_{\text{in}}}$$, qua một lớp tuyến tính $$W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$$. Tích $$Y = XW$$ có $$t \cdot d_{\text{out}}$$ phần tử, mỗi phần tử là một tích vô hướng độ dài $$d_{\text{in}}$$: tổng cộng $$t\, d_{\text{in}} d_{\text{out}}$$ phép nhân-cộng, tức $$2\, t\, d_{\text{in}} d_{\text{out}}$$ FLOPs. Lớp này có $$d_{\text{in}} d_{\text{out}}$$ tham số, nên đó là 2 FLOPs cho mỗi tham số, với mỗi token. Cộng trên mọi ma trận, forward pass tốn khoảng $$2N$$ FLOPs cho mỗi token.
 
-### Backward pass: vì sao huấn luyện tốn 6N {#backward-pass-why-training-is-6n}
+### Vì sao huấn luyện tốn 6N {#why-training-costs-6n}
 [[Backpropagation|Backpropagation]] nhận vào $$G = \partial L / \partial Y$$ (cùng kích thước với $$Y$$) và phải tính ra hai thứ:
 
 $$
@@ -95,7 +95,7 @@ Vậy attention chỉ là phần thêm nhỏ khi ngữ cảnh còn ngắn hơn �
 ### Mức tận dụng (MFU) {#utilization-mfu}
 Mức tận dụng FLOPs của mô hình (model FLOPs utilization, MFU) bằng $$6N \times$$ (số token mỗi giây) đạt được, chia cho FLOP/s đỉnh của GPU. Các lần chạy lớn được tinh chỉnh tốt thường đạt khoảng 30–50%.
 
-## Bộ nhớ: những gì phải lưu {#memory-what-must-be-stored}
+## Những gì phải lưu trong bộ nhớ {#what-must-be-stored-in-memory}
 ### Số byte cho mỗi tham số {#bytes-per-parameter}
 - *Suy luận ở bf16:* 2 byte cho mỗi tham số (chỉ trọng số), cộng thêm [[KV Cache]].
 - *Huấn luyện với [[Mixed-Precision Training|mixed precision]] và [[Momentum and Adam|Adam]]:* trọng số bf16 (2) + gradient bf16 (2) + trọng số chính (master weights) fp32 (4) + moment bậc một của Adam $$m$$ (4) + moment bậc hai $$v$$ (4) $$= 16$$ byte cho mỗi tham số.
@@ -191,10 +191,10 @@ Lấy một mô hình cỡ 7B với $$d = 4096$$, $$L = 32$$, $$32$$ head kích 
 
 1. **Tham số.** $$12 \cdot 4096^2 \cdot 32 = 6{,}442{,}450{,}944 \approx 6.4$$B trong các lớp, cộng $$32{,}000 \cdot 4096 \approx 0.13$$B cho embedding đầu vào (thêm 0.13B nữa nếu lớp output tách riêng): khoảng 6.6–6.7B. Dưới đây ta làm tròn thành $$N = 7 \times 10^9$$.
 2. **Trọng số.** Ở bf16: $$7 \times 10^9 \times 2 \text{ B} = 14$$ GB. Trạng thái huấn luyện: $$7 \times 10^9 \times 16 \text{ B} = 112$$ GB, đã vượt quá một A100 80GB, nên phải chia nhỏ trạng thái optimizer ([[ZeRO and FSDP|ZeRO]]) hoặc chia mô hình ([[Tensor and Pipeline Parallelism|song song mô hình]]).
-3. **Lượng tính toán khi huấn luyện** trên $$D = 2 \times 10^{12}$$ token: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. A100 đạt đỉnh khoảng 312 TFLOP/s với bf16 dày (dense); ở 40% MFU, con số đó là khoảng $$1.25 \times 10^{14}$$ FLOP/s, nên lần chạy cần khoảng $$6.7 \times 10^8$$ GPU-giây $$\approx 7{,}800$$ GPU-ngày — tức khoảng 7.6 ngày trên 1024 GPU A100.
+3. **Lượng tính toán khi huấn luyện** trên $$D = 2 \times 10^{12}$$ token: $$6 \cdot 7 \times 10^9 \cdot 2 \times 10^{12} = 8.4 \times 10^{22}$$ FLOPs. A100 đạt đỉnh khoảng 312 TFLOP/s với bf16 dày (dense); ở 40% MFU, con số đó là khoảng $$1.25 \times 10^{14}$$ FLOP/s, nên lần chạy cần khoảng $$6.7 \times 10^8$$ GPU-giây $$\approx 7{,}800$$ GPU-ngày, tức khoảng 7.6 ngày trên 1024 GPU A100.
 4. **Phần attention thêm vào** ở $$n_{\text{ctx}} = 4096$$: $$4 \cdot 32 \cdot 4096 \cdot 4096 \approx 2.1 \times 10^9$$ FLOPs thêm cho mỗi token, so với $$2N \approx 1.4 \times 10^{10}$$: nhiều hơn khoảng 15%.
 5. **Activation** cho một chuỗi 4096 token ($$b = 1$$): $$34 \cdot 4096 \cdot 4096 \cdot 32 \approx 18$$ GB, cộng $$5 \cdot 32 \cdot 4096^2 \cdot 32 \approx 86$$ GB nếu mọi lớp đều lưu điểm attention và có dropout (khoảng 34 GB nếu không có). Con số thứ hai này là lý do [[FlashAttention]] không bao giờ tạo ra ma trận điểm đầy đủ trong bộ nhớ.
-6. **Sinh văn bản.** KV cache tốn $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ byte $$= 0.5$$ MiB cho mỗi token, nên cần 2 GiB cho ngữ cảnh 4096 token (32 GiB cho batch 16). Mỗi bước decode với batch size 1 còn phải đọc toàn bộ 14 GB trọng số; với băng thông HBM khoảng 2 TB/s (A100 80GB), riêng việc đó đã mất khoảng 7 ms, tức nhiều nhất ~140 token/s — dù GPU có bao nhiêu FLOP/s đi nữa. Theo ngôn ngữ của [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], decode chỉ làm khoảng 2 FLOPs cho mỗi trọng số 2 byte được đọc ($$I \approx 1$$), thấp hơn ridge point rất nhiều, trong khi các phép nhân ma trận khi huấn luyện dùng lại mỗi trọng số cho hàng nghìn token và nằm trên phần trần tính toán (compute roof).
+6. **Sinh văn bản.** KV cache tốn $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ byte $$= 0.5$$ MiB cho mỗi token, nên cần 2 GiB cho ngữ cảnh 4096 token (32 GiB cho batch 16). Mỗi bước decode với batch size 1 còn phải đọc toàn bộ 14 GB trọng số; với băng thông HBM khoảng 2 TB/s (A100 80GB), riêng việc đó đã mất khoảng 7 ms, tức nhiều nhất ~140 token/s, dù GPU có bao nhiêu FLOP/s đi nữa. Theo ngôn ngữ của [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], decode chỉ làm khoảng 2 FLOPs cho mỗi trọng số 2 byte được đọc ($$I \approx 1$$), thấp hơn ridge point rất nhiều, trong khi các phép nhân ma trận khi huấn luyện dùng lại mỗi trọng số cho hàng nghìn token và nằm trên phần trần tính toán (compute roof).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kv-cache" data-config='{"layers":32,"kv_heads":32,"head_dim":128,"context":4096,"batch":16,"bytes":2,"gpu_gb":80}'></div>
@@ -213,7 +213,7 @@ Các lớp chứa $$12 \cdot 8192^2 \cdot 80 \approx 6.4 \times 10^{10}$$ tham s
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao huấn luyện tốn khoảng $$6N$$ FLOPs cho mỗi token, trong khi forward pass chỉ tốn $$2N$$?</summary>
 
-Với mỗi lớp tuyến tính, backward pass làm hai phép nhân ma trận cùng kích thước với phép ở forward: $$G W^\top$$, gradient truyền ngược về các lớp trước, và $$X^\top G$$, gradient của trọng số mà optimizer cần. Tức là thêm $$4N$$ mỗi token bên cạnh $$2N$$ của forward ([Backward pass: vì sao huấn luyện tốn 6N](#backward-pass-why-training-is-6n)).
+Với mỗi lớp tuyến tính, backward pass làm hai phép nhân ma trận cùng kích thước với phép ở forward: $$G W^\top$$, gradient truyền ngược về các lớp trước, và $$X^\top G$$, gradient của trọng số mà optimizer cần. Tức là thêm $$4N$$ mỗi token bên cạnh $$2N$$ của forward ([Vì sao huấn luyện tốn 6N](#why-training-costs-6n)).
 
 </details>
 

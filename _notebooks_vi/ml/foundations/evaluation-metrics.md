@@ -1,7 +1,7 @@
 ---
 title: Evaluation Metrics
 subtitle: "Các thước đo đánh giá"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 6
 tags: [foundations, evaluation]
 aliases: [Precision and Recall, ROC, AUC]
@@ -95,7 +95,7 @@ $$
 
 Accuracy được biết chính xác đến khoảng một điểm phần trăm, còn với recall, đầu trên của khoảng gần gấp đôi đầu dưới. Kiểm tra thêm 1,000 ca âm cũng không giúp gì cho recall; chỉ có thêm ca dương mới làm khoảng này hẹp lại. Vì vậy, khi lên kế hoạch cho một tập test, hãy đếm số ca dương: cần khoảng 100 ca dương để biết một recall quanh 0.8 với sai số trong vòng 8 điểm.
 
-Các công thức này chỉ đúng cho một tỉ lệ tính trên các ca độc lập. F1, AUC và AP không có dạng đó, nên hãy dùng bootstrap cho chúng ([[Experiments and Statistics#The bootstrap: error bars for any metric|Experiments and Statistics]]). Và nếu tập test có nhiều mẫu từ cùng một nguồn, chẳng hạn nhiều khung hình từ một video, thì các ca không còn độc lập và mọi khoảng ở trên đều quá hẹp: khi đó hãy lấy mẫu lại (resample) trọn từng nguồn, thay vì từng ca.
+Các công thức này chỉ đúng cho một tỉ lệ tính trên các ca độc lập. F1, AUC và AP không có dạng đó, nên hãy dùng bootstrap cho chúng ([[Experiments and Statistics#The bootstrap|Experiments and Statistics]]). Và nếu tập test có nhiều mẫu từ cùng một nguồn, chẳng hạn nhiều khung hình từ một video, thì các ca không còn độc lập và mọi khoảng ở trên đều quá hẹp: khi đó hãy lấy mẫu lại (resample) trọn từng nguồn, thay vì từng ca.
 
 ## F1 và ngưỡng {#f1-and-the-threshold}
 
@@ -192,7 +192,7 @@ $$
 
 Vậy AUC chỉ đo chất lượng **xếp hạng**. Mọi phép biến đổi tăng ngặt của điểm số đều giữ nguyên AUC, nên nó không nói gì về việc các xác suất có đúng hay không, cũng không nói nên dùng ngưỡng nào. Một bộ chấm điểm ngẫu nhiên đạt 0.5; một bộ xếp hạng hoàn hảo đạt 1; dưới 0.5 nghĩa là điểm số bị đảo ngược.
 
-### Khi lớp dương hiếm: đường cong precision-recall {#when-positives-are-rare-the-precision-recall-curve}
+### Đường cong precision-recall khi lớp dương hiếm {#the-precision-recall-curve-for-rare-positives}
 
 Đường cong ROC không nhạy với sự cân bằng giữa các lớp, vì TPR và FPR đều được tính riêng trong từng lớp. Đó là một điểm mạnh khi so sánh mô hình giữa các tập dữ liệu, nhưng khi lớp dương hiếm, biểu đồ có thể che mất việc có bao nhiêu báo động là giả. Với 990 ca âm, FPR bằng 0.022 trông có vẻ nhỏ trên biểu đồ ROC, vậy mà 22 báo động giả đó nhiều gần gấp ba lần 8 ca bắt đúng. **Đường cong precision-recall** (precision theo recall khi quét $$t$$) cho thấy điều này trực tiếp, vì precision phụ thuộc vào tỉ lệ mẫu dương. Diện tích dưới đường cong này, **average precision** (AP), là con số tóm tắt chuẩn trong truy xuất thông tin (information retrieval) và object detection. Một bộ chấm điểm ngẫu nhiên có AP bằng tỉ lệ mẫu dương $$\pi$$, không phải 0.5, nên phải đọc giá trị AP so với mức nền đó.
 

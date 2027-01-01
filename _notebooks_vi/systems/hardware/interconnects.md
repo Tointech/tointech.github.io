@@ -1,7 +1,7 @@
 ---
 title: NVLink, PCIe and Interconnects
 subtitle: "Các kết nối giữa GPU"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 6
 tags: [hardware, distributed]
 aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
@@ -44,7 +44,7 @@ Dưới đây là các đường kết nối, từ nhanh nhất đến chậm nh
 
 Tốc độ mạng được ghi bằng gigabit (Gb) mỗi giây; chia cho 8 để ra gigabyte. Và đây là các giá trị đỉnh: trong thực tế, một phép collective trên một đường kết nối tốt đạt khoảng 70–90% mức đó.
 
-## PCIe: đường bus GPU nào cũng có {#pcie-the-bus-every-gpu-has}
+## PCIe {#pcie}
 **PCIe** (PCI Express) là đường bus đa dụng nối CPU với GPU, card mạng và ổ NVMe. Một đường PCIe gồm nhiều **lane**, mỗi lane là một cặp dây nối tiếp cho mỗi chiều; khe cắm GPU có 16 lane, ký hiệu **x16**. Mỗi thế hệ tăng gấp đôi tốc độ mỗi lane: khoảng 1 GB/s mỗi lane mỗi chiều với PCIe 3.0, 2 GB/s với 4.0, 4 GB/s với 5.0, 8 GB/s với 6.0. Từ đó có quy tắc nhẩm nhanh: x16 thế hệ 4 cho khoảng 32 GB/s mỗi chiều.
 
 Lane được cấp từ CPU (từ *root complex* của nó) và số lượng có hạn. CPU máy bàn có khoảng 20–24 lane, nên một máy bàn có hai GPU thường chạy mỗi GPU ở x8, tức một nửa tốc độ. CPU máy trạm và máy chủ có 64–128 lane, đủ cho vài GPU ở x16 cộng thêm card mạng. Server có nhiều GPU còn dùng **PCIe switch**, những con chip chia một đường x16 phía trên ra cho nhiều thiết bị. Các GPU nằm dưới cùng một switch có thể trao đổi dữ liệu trực tiếp mà không cần đi qua CPU, nhưng phải dùng chung đường lên của switch để tới mọi thứ khác.
@@ -80,7 +80,7 @@ import torch
 print(torch.cuda.can_device_access_peer(0, 1))   # True if GPU 0 can read/write GPU 1 directly
 ```
 
-## NVLink: đường nối thẳng giữa các GPU {#nvlink-a-direct-gpu-to-gpu-link}
+## NVLink {#nvlink}
 **NVLink** là đường kết nối điểm-điểm của NVIDIA giữa các GPU, tách biệt với PCIe. Mỗi GPU có một số cổng NVLink, mỗi cổng chở 25 GB/s mỗi chiều ở NVLink 3 và 4; tổng của chúng là băng thông NVLink của GPU: 12 link (300 GB/s mỗi chiều) trên A100, 18 link (450 GB/s mỗi chiều) trên H100. NVLink 5 của Blackwell tăng gấp đôi mức đó, lên khoảng 1.8 TB/s tổng cộng mỗi GPU, còn NVLink 6 của Rubin đạt 3 TB/s.
 
 Cách đi dây quyết định GPU nào trao đổi nhanh được với GPU nào:
@@ -152,7 +152,7 @@ Cách đi dây quyết định GPU nào trao đổi nhanh được với GPU nà
 
 Hình bên phải giải thích vì sao card máy trạm có cầu nối giúp ít hơn ta mong đợi với các job 4 GPU. Một phép collective trên cả bốn GPU chỉ nhanh bằng chặng chậm nhất của nó, mà có hai chặng là PCIe. Cầu nối chỉ thực sự có lợi cho job 2 GPU, hoặc khi bạn gán phần lưu lượng trao đổi nhiều nhất (một cặp tensor parallelism) vào đúng cặp có cầu nối.
 
-## Giữa các server: InfiniBand, RoCE và GPUDirect {#between-servers-infiniband-roce-and-gpudirect}
+## Kết nối giữa các server {#links-between-servers}
 Khi một job trải ra nhiều server, các GPU giao tiếp qua **card mạng** (network interface card, NIC). Các cụm huấn luyện lớn dùng **InfiniBand** (phổ biến là 200 Gb/s HDR hoặc 400 Gb/s NDR mỗi cổng, mới nhất là 800 Gb/s XDR) hoặc **RoCE** (RDMA over Converged Ethernet). Cả hai đều hỗ trợ **RDMA**, truy cập bộ nhớ trực tiếp từ xa: NIC ghi thẳng vào bộ nhớ của máy kia mà CPU hay hệ điều hành bên đó không phải động vào dữ liệu, nhờ vậy độ trễ chỉ tính bằng micro giây và CPU gần như không phải làm gì.
 
 Có hai cải tiến giúp mạng dùng được cho GPU:
@@ -170,7 +170,7 @@ Hình 2 cho thấy các thành phần này ghép thành một cụm như thế n
 
 Một server trong phòng lab chỉ có một cổng Ethernet 10 hoặc 25 Gb thì ở một đẳng cấp khác hẳn: huấn luyện nhiều node qua đó vẫn chạy được, nhưng chỉ hợp với các job ít khi phải trao đổi dữ liệu.
 
-## Đọc topology: nvidia-smi topo -m {#reading-the-topology-nvidia-smi-topo--m}
+## Đọc topology bằng nvidia-smi {#reading-the-topology-with-nvidia-smi}
 Để xem các GPU trong một máy được nối với nhau ra sao, hãy chạy
 
 ```bash
@@ -203,8 +203,8 @@ Cách đọc: GPU 0–1 và 2–3 là các cặp có cầu nối; mọi cặp kh
 
 Có hai hệ quả thực tế. Nếu bạn dùng hai GPU trên một máy như thế, hãy chọn một cặp có cầu nối (`CUDA_VISIBLE_DEVICES=0,1`, chứ không phải `0,2`). Còn với NIC, hãy tìm các cặp GPU-NIC được đánh dấu PIX hoặc PXB: đó là những cặp mà GPUDirect RDMA chạy tốt.
 
-## NCCL: ai chọn đường đi {#nccl-who-picks-the-path}
-`torch.distributed` của PyTorch gửi các phép collective qua **NCCL** (NVIDIA Collective Communications Library). Khi khởi động, NCCL đọc topology giống như `nvidia-smi topo -m`, rồi dựng các **ring** (vòng) và **tree** (cây) trên những đường nhanh nhất nó tìm được: NVLink nếu có, rồi đến PCIe P2P, bộ nhớ host dùng chung, và cuối cùng là mạng (InfiniBand với GPUDirect RDMA nếu có, nếu không thì TCP socket). Với mỗi lời gọi, NCCL chọn thuật toán và giao thức dựa trên kích thước thông điệp: ring cho thông điệp lớn (tối ưu về băng thông), tree cho thông điệp nhỏ hoặc khi có nhiều node (ít bước tuần tự hơn); sự đánh đổi này được suy ra trong [[Collective Communication#A cost model: latency plus bandwidth|Collective Communication]].
+## NCCL chọn đường đi thế nào {#how-nccl-picks-the-path}
+`torch.distributed` của PyTorch gửi các phép collective qua **NCCL** (NVIDIA Collective Communications Library). Khi khởi động, NCCL đọc topology giống như `nvidia-smi topo -m`, rồi dựng các **ring** (vòng) và **tree** (cây) trên những đường nhanh nhất nó tìm được: NVLink nếu có, rồi đến PCIe P2P, bộ nhớ host dùng chung, và cuối cùng là mạng (InfiniBand với GPUDirect RDMA nếu có, nếu không thì TCP socket). Với mỗi lời gọi, NCCL chọn thuật toán và giao thức dựa trên kích thước thông điệp: ring cho thông điệp lớn (tối ưu về băng thông), tree cho thông điệp nhỏ hoặc khi có nhiều node (ít bước tuần tự hơn); sự đánh đổi này được suy ra trong [[Collective Communication#A cost model with latency and bandwidth|Collective Communication]].
 
 Để xem NCCL đã chọn gì, hãy đặt một biến môi trường trước khi chạy:
 
@@ -291,14 +291,14 @@ Tốc độ mạng tính bằng gigabit, nên 400 Gb/s là 50 GB/s. Còn 900 GB/
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trên một máy trạm 4 GPU, `nvidia-smi topo -m` hiện NV4 giữa GPU 0 và 1, giữa GPU 2 và 3, còn lại là NODE. Một job 2 GPU nên dùng những GPU nào, và all-reduce trên cả 4 GPU chạy nhanh cỡ nào?</summary>
 
-Hãy dùng một cặp có cầu nối, `CUDA_VISIBLE_DEVICES=0,1`, để hai GPU nói chuyện với nhau ở khoảng 56 GB/s mỗi chiều thay vì qua PCIe. Một vòng ring qua cả bốn GPU buộc phải đi qua PCIe giữa hai cặp, mà một collective chỉ nhanh bằng chặng chậm nhất của nó, nên nó chạy ở tốc độ PCIe, khoảng 32 GB/s hoặc thấp hơn ([Đọc topology](#reading-the-topology-nvidia-smi-topo--m)).
+Hãy dùng một cặp có cầu nối, `CUDA_VISIBLE_DEVICES=0,1`, để hai GPU nói chuyện với nhau ở khoảng 56 GB/s mỗi chiều thay vì qua PCIe. Một vòng ring qua cả bốn GPU buộc phải đi qua PCIe giữa hai cặp, mà một collective chỉ nhanh bằng chặng chậm nhất của nó, nên nó chạy ở tốc độ PCIe, khoảng 32 GB/s hoặc thấp hơn ([Đọc topology](#reading-the-topology-with-nvidia-smi)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một job chạy nhanh trên một server 8 GPU lại chậm đi khoảng mười lần trên hai server như thế nối bằng InfiniBand. Bạn sẽ kiểm tra gì đầu tiên?</summary>
 
-Chạy với `NCCL_DEBUG=INFO` và xem các dòng về transport. Nếu thấy `NET/Socket` thay vì `NET/IB`, NCCL đã lùi về TCP thông thường qua Ethernet thay vì InfiniBand với RDMA, nguyên nhân kinh điển của kiểu chậm này ([NCCL: ai chọn đường đi](#nccl-who-picks-the-path)).
+Chạy với `NCCL_DEBUG=INFO` và xem các dòng về transport. Nếu thấy `NET/Socket` thay vì `NET/IB`, NCCL đã lùi về TCP thông thường qua Ethernet thay vì InfiniBand với RDMA, nguyên nhân kinh điển của kiểu chậm này ([NCCL chọn đường đi thế nào](#how-nccl-picks-the-path)).
 
 </details>
 

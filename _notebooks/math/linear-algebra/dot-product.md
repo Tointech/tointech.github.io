@@ -1,12 +1,12 @@
 ---
 title: Dot Product and Norms
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [linear-algebra]
 aliases: [Dot Product, Norm, Norms]
 ---
 
-> **Why it matters.** The dot product is how a model asks "how much do these two vectors agree?" It is the score inside every neuron, every similarity search and every attention head. Norms answer the companion question "how big is this vector?" — needed for distances, regularization and gradient clipping.
+> **Why it matters.** The dot product measures how much two vectors point the same way. Neurons, similarity search and attention heads all use it as a score. Norms measure how long a vector is, which you need for distances, regularization and gradient clipping.
 
 **Builds on:** [[Vectors]]<br>**Leads to:** [[Matrices]] · [[Cosine Similarity]] · [[Euclidean Distance]] · [[Attention]]
 {: .nb-path}
@@ -15,7 +15,7 @@ aliases: [Dot Product, Norm, Norms]
 
 Multiply two vectors entry by entry and add up the results. If the two vectors point the same way, the big entries line up and the sum is large and positive. If they are perpendicular, the products cancel to zero. If they point in opposite directions, the sum is negative.
 
-So the dot product is an **alignment score** that also grows with the lengths of the vectors. Divide the lengths out and you get the pure angle — that is [[Cosine Similarity]].
+So the dot product is an **alignment score** that also grows with the lengths of the vectors. Divide the lengths out and only the angle is left. This is [[Cosine Similarity]].
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/dot-product.svg" alt="" width="120" height="84">
@@ -85,11 +85,11 @@ $$
 \mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert\, \lVert \mathbf{b} \rVert \cos\theta .
 $$
 
-So the cheap coordinate formula secretly computes lengths times the cosine of the angle. Check with $$\mathbf{a} = (3, 1)$$, $$\mathbf{b} = (1, 2)$$: $$\mathbf{a} - \mathbf{b} = (2, -1)$$ has squared length 5, and $$10 + 5 - 2\sqrt{10}\sqrt{5}\cos 45° = 15 - 10 = 5$$. ✓
+So the coordinate formula also computes lengths times the cosine of the angle. Check with $$\mathbf{a} = (3, 1)$$, $$\mathbf{b} = (1, 2)$$: $$\mathbf{a} - \mathbf{b} = (2, -1)$$ has squared length 5, and $$10 + 5 - 2\sqrt{10}\sqrt{5}\cos 45° = 15 - 10 = 5$$. ✓
 
 </details>
 
-### Angles in 768 dimensions: Cauchy–Schwarz
+### Angles in 768 dimensions
 
 In 2-D and 3-D the angle exists before the formula. In $$\mathbb{R}^{768}$$ nobody can draw it, so we turn the formula around and *define* the angle by $$\cos\theta = \mathbf{a} \cdot \mathbf{b} / (\lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert)$$. That only makes sense if the ratio always lies in $$[-1, 1]$$, which is the **Cauchy–Schwarz inequality**:
 
@@ -102,7 +102,7 @@ You saw this in the figure: however you turn b, the dot product never passes ‖
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof, and when the two sides are equal</summary>
 
-The proof is one observation. For any number $$t$$, a squared length cannot be negative:
+The proof is short. For any number $$t$$, a squared length cannot be negative:
 
 $$
 0 \le \lVert \mathbf{a} - t\,\mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2t\, (\mathbf{a} \cdot \mathbf{b}) + t^2 \lVert \mathbf{b} \rVert^2 .
@@ -123,9 +123,9 @@ $$
 
 The vector form is the length times the unit vector $$\mathbf{a} / \lVert \mathbf{a} \rVert$$. For our pair: length $$5/\sqrt{10} \approx 1.58$$; as a vector, $$(5/10)\,\mathbf{a} = (1.5, 0.5)$$.
 
-What is left over, $$\mathbf{b} - \mathbf{p}$$, is perpendicular to $$\mathbf{a}$$: $$\mathbf{a} \cdot (\mathbf{b} - \mathbf{p}) = \mathbf{a} \cdot \mathbf{b} - \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert^2} \lVert \mathbf{a} \rVert^2 = 0$$. Here $$\mathbf{b} - \mathbf{p} = (-0.5, 1.5)$$, a multiple of the perpendicular $$(-1, 3)$$ found above (the dashed drop line in the widget). So every vector splits into "the part along $$\mathbf{a}$$" plus "the part orthogonal to $$\mathbf{a}$$" — the move behind least squares ([[Linear Regression]] projects the targets onto the span of the features) and [[PCA]] (project the data onto a few directions).
+What is left over, $$\mathbf{b} - \mathbf{p}$$, is perpendicular to $$\mathbf{a}$$: $$\mathbf{a} \cdot (\mathbf{b} - \mathbf{p}) = \mathbf{a} \cdot \mathbf{b} - \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert^2} \lVert \mathbf{a} \rVert^2 = 0$$. Here $$\mathbf{b} - \mathbf{p} = (-0.5, 1.5)$$, a multiple of the perpendicular $$(-1, 3)$$ found above (the dashed drop line in the widget). So every vector splits into "the part along $$\mathbf{a}$$" plus "the part orthogonal to $$\mathbf{a}$$". The same idea is used in least squares ([[Linear Regression]] projects the targets onto the span of the features) and [[PCA]] (project the data onto a few directions).
 
-## Norms: three ways to measure size
+## Three common norms
 
 A **norm** $$\lVert \mathbf{x} \rVert$$ measures size. The three you meet in ML are
 
@@ -159,7 +159,7 @@ Plain $$\lVert \mathbf{x} \rVert$$ means L2. For $$\mathbf{a} = (3, 1)$$: $$\lVe
 <text class="ts" x="250" y="170">Each curve is a “unit circle”</text>
 <text class="ts" x="250" y="186">for a different way to measure length.</text>
 </svg>
-<figcaption>Figure 1. All points with norm 1 under three norms. L1 has corners on the axes — that is why an L1 penalty pushes weights to exactly zero (sparsity).</figcaption>
+<figcaption>Figure 1. All points with norm 1 under three norms. L1 has corners on the axes, which is why an L1 penalty pushes weights to exactly zero (sparsity).</figcaption>
 </figure>
 
 ### Why L1 gives sparse weights

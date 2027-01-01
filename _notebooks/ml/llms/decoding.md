@@ -1,6 +1,6 @@
 ---
 title: Decoding and Sampling
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [llms, inference]
 aliases: [Temperature, Top-p, Top-k, Beam Search]
@@ -92,7 +92,7 @@ Sampling breaks the loop because even a 90% repetition is escaped 10% of the tim
 
 **Repetition penalties.** A blunter fix for loops: before the softmax, lower the logits of tokens that already appear in the output (once, or more for each occurrence). APIs expose these as presence and frequency penalties. They fight loops directly but also punish legitimate repeats, such as a variable name in code.
 
-## Temperature: rescaling the logits
+## Temperature
 Divide the logits by $$T > 0$$ before the softmax:
 
 $$
@@ -111,7 +111,7 @@ Back to the cat: $$T = 0.5$$ doubles the logits: "mat" rises to 0.663 and the en
 
 Note that $$T = 0$$ is not a real temperature (it would divide by zero). APIs that accept it treat it as greedy, and even then a server can return different texts for the same prompt. The main cause is batching. Floating-point sums depend slightly on the order of the additions ([[Reproducibility]]), that order depends on how many requests are processed together, and the number changes with the load. One flipped near-tie is enough, because every later token is conditioned on it. In one test, 1,000 greedy completions of a single prompt came out in 80 different versions; with GPU kernels whose result does not depend on the batch size, all 1,000 were identical (He and Thinking Machines Lab, 2025).
 
-## Cutting the tail: top-k, top-p and min-p
+## Top-k, top-p and min-p
 Why cut the tail at all? A vocabulary has tens of thousands of tokens, and most of them are individually unlikely but together hold real mass. If the junk tail holds just 1% per step, the chance of sampling at least one junk token in 300 steps is $$1 - 0.99^{300} = 0.95$$. One bad token is enough to derail the rest, because the model then conditions on it. Truncation sets the tail to zero and keeps randomness only among plausible tokens.
 
 **Top-k sampling.** Keep only the $$k$$ most probable tokens, set the rest to zero, renormalize, sample. Problem: a fixed $$k$$ is too many when the model is confident (it keeps junk) and too few when many continuations are fine.
@@ -163,14 +163,14 @@ The cumulative sums are 0.5 and 0.8. The first token alone does not reach 0.75, 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two tokens' logits differ by 1. What are their odds at $$T = 1$$ and at $$T = 0.5$$, and can lowering the temperature change which token is most likely?</summary>
 
-The odds are $$e^{1} \approx 2.72$$ at $$T = 1$$ and $$e^{2} \approx 7.39$$ at $$T = 0.5$$, because dividing by $$T$$ doubles the gap. Temperature only stretches or shrinks the gaps, so the ranking never changes; it changes how much mass the top tokens get (see [Temperature: rescaling the logits](#temperature-rescaling-the-logits)).
+The odds are $$e^{1} \approx 2.72$$ at $$T = 1$$ and $$e^{2} \approx 7.39$$ at $$T = 0.5$$, because dividing by $$T$$ doubles the gap. Temperature only stretches or shrinks the gaps, so the ranking never changes; it changes how much mass the top tokens get (see [Temperature](#temperature)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You need one system to translate sentences and another to brainstorm product names. Which decoding would you use for each?</summary>
 
-Translation has essentially one right answer, so search fits: beam search with length normalization, or greedy. Brainstorming needs diversity, so sample, for example with $$T$$ between 0.7 and 1 and top-p between 0.9 and 0.95, which keeps variety among plausible tokens and cuts the junk tail (see [Cutting the tail: top-k, top-p and min-p](#cutting-the-tail-top-k-top-p-and-min-p)).
+Translation has essentially one right answer, so search fits: beam search with length normalization, or greedy. Brainstorming needs diversity, so sample, for example with $$T$$ between 0.7 and 1 and top-p between 0.9 and 0.95, which keeps variety among plausible tokens and cuts the junk tail (see [Top-k, top-p and min-p](#top-k-top-p-and-min-p)).
 
 </details>
 

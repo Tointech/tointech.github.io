@@ -1,6 +1,6 @@
 ---
 title: Pretraining and Scaling Laws
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [llms, scaling]
 aliases: [Scaling Laws, Pretraining, Chinchilla]
@@ -17,9 +17,9 @@ aliases: [Scaling Laws, Pretraining, Chinchilla]
 
 **Making the corpus.** Raw web text is not used as it comes. Pages are stripped down to their text, near-duplicates are removed ([[Data Quality]]), poor pages are filtered out by rules or by a small classifier, and the sources are mixed in chosen proportions. At a fixed budget this changes the result a lot. In one controlled test, the same 7B model was trained twice on 138B tokens with the same settings. Keeping only the 10% of web pages that a small classifier scored best raised its accuracy on MMLU, a set of four-option exam questions, from 25.5% (chance is 25%) to 38.3% (DCLM, Li et al., 2024). At a lower learning rate the same filter gained less, reaching 29.2%. The scaling laws below hold for one fixed corpus.
 
-With a fixed compute budget you face a trade-off: a bigger model learns more per token but sees fewer tokens; a smaller model sees more tokens but saturates sooner. Too big and you stop while it is still badly undertrained; too small and extra data stops helping. Scaling laws tell you where the sweet spot is, and the surprising part is how *regular* the curves are: straight lines on log-log plots over many orders of magnitude.
+With a fixed compute budget you face a trade-off: a bigger model learns more per token but sees fewer tokens; a smaller model sees more tokens but saturates sooner. Too big and you stop while it is still badly undertrained; too small and extra data stops helping. Scaling laws tell you which size is best for your budget. The curves are very *regular*: straight lines on log-log plots over many orders of magnitude.
 
-## Counting compute: where C ≈ 6ND comes from
+## Where C ≈ 6ND comes from
 
 Training a dense Transformer with $$N$$ parameters on $$D$$ tokens costs about
 

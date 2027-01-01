@@ -1,7 +1,7 @@
 ---
 title: Eigenvalues and Eigenvectors
 subtitle: "Trị riêng và vector riêng"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [linear-algebra]
 aliases: [Eigenvalues, Eigenvectors]
@@ -14,7 +14,7 @@ aliases: [Eigenvalues, Eigenvectors]
 
 ## Những hướng chỉ bị kéo giãn {#directions-that-only-get-stretched}
 
-Hãy áp một ma trận lên mọi vector trong mặt phẳng. Phần lớn các vector bị đẩy lệch khỏi đường thẳng chứa chúng. Nhưng có vài vector đặc biệt vẫn nằm trên đường thẳng của mình — ma trận chỉ kéo giãn chúng (hoặc co lại, hoặc lật ngược). Đó là các **vector riêng** (eigenvector), và hệ số kéo giãn là **trị riêng** (eigenvalue).
+Hãy áp một ma trận lên mọi vector trong mặt phẳng. Phần lớn các vector bị đẩy lệch khỏi đường thẳng chứa chúng. Nhưng có vài vector đặc biệt vẫn nằm trên đường thẳng của mình. Ma trận chỉ kéo giãn, co lại hoặc lật ngược chúng. Đó là các **vector riêng** (eigenvector), và hệ số kéo giãn là **trị riêng** (eigenvalue).
 
 Nếu bạn mô tả không gian bằng cách lấy các vector riêng làm trục, một ma trận phức tạp sẽ trở nên đơn giản: "kéo giãn 3 lần theo trục này, 1 lần theo trục kia".
 
@@ -73,7 +73,7 @@ Bạn thấy gì?
 <figcaption>Hình 1. Ma trận đối xứng A = [2 1; 1 2] biến đường tròn đơn vị thành một elip. Các vector riêng của nó (xanh lá) vẫn nằm trên đường nét đứt của mình: v₁ theo hướng (1, 1) bị kéo giãn ×3, v₂ theo hướng (1, −1) được giữ nguyên ×1. Các trục của elip chính là các hướng riêng. Một vector bình thường như e₁ (cam) thì bị đổi hướng.</figcaption>
 </figure>
 
-## Cách tìm: phương trình đặc trưng {#finding-them-the-characteristic-equation}
+## Phương trình đặc trưng {#the-characteristic-equation}
 
 Một vector khác không $$\mathbf{v}$$ là vector riêng của ma trận vuông $$A$$ ứng với trị riêng $$\lambda$$ nếu
 
@@ -89,7 +89,7 @@ $$
 
 Đây là **phương trình đặc trưng** (characteristic equation). Giải ra $$\lambda$$, rồi với mỗi $$\lambda$$ giải ra $$\mathbf{v}$$. Hai cách kiểm tra hữu ích: tổng các trị riêng bằng **vết** (trace, tổng các phần tử trên đường chéo), và tích của chúng bằng **định thức**.
 
-### Ví dụ: tính tay ma trận của Hình 1 {#example-the-matrix-of-figure-1-by-hand}
+### Tính tay ma trận của Hình 1 {#the-matrix-of-figure-1-by-hand}
 
 Cho $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
@@ -109,7 +109,7 @@ Cho $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 - **Không phải ma trận nào cũng có vector riêng thực.** Một phép quay 90° làm đổi mọi hướng, nên trị riêng của nó là số phức ($$\pm i$$); một phép trượt $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ có trị riêng 1 lặp lại nhưng chỉ có một hướng riêng (hãy thử cả hai trong widget).
 - **Vector riêng chỉ được xác định sai khác một hệ số.** $$(1, 1)$$, $$(2, 2)$$ và $$(-1, -1)$$ là cùng một hướng riêng; các thư viện trả về vector có độ dài đơn vị với dấu tùy ý.
 
-## Tọa độ riêng: vì sao lũy thừa trở nên dễ {#eigen-coordinates-why-powers-become-easy}
+## Lũy thừa của ma trận {#powers-of-a-matrix}
 
 Giả sử một ma trận $$n \times n$$ $$A$$ có $$n$$ vector riêng độc lập tuyến tính $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. Khi đó chúng tạo thành một cơ sở, và mọi vector đều viết được theo cơ sở này: $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$. Lúc này áp $$A$$ trở nên rất đơn giản, vì $$A$$ tác động lên từng phần chỉ bằng cách nhân với một con số:
 
@@ -129,11 +129,11 @@ $$
 
 Đây chính là lý do trị riêng quan trọng với mạng sâu và RNN: sau nhiều bước, mỗi thành phần bị nhân với $$\lambda_i^t$$. Các thành phần có $$\lvert \lambda_i \rvert > 1$$ bùng nổ, các thành phần có $$\lvert \lambda_i \rvert < 1$$ tắt dần, và thành phần có $$\lvert \lambda \rvert$$ lớn nhất sẽ áp đảo.
 
-Với ma trận ví dụ: viết $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Khi đó $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: sau nhiều lần nhân, hướng của trị riêng lớn nhất chiếm ưu thế. Đây là ý tưởng đằng sau **power iteration** (phương pháp lũy thừa), và cũng là điều xảy ra trong [[Recurrent Neural Networks]]: nhân cùng một ma trận trọng số ở mọi bước khiến gradient co giãn theo $$\lambda^t$$ — bùng nổ nếu $$\lvert\lambda\rvert > 1$$, biến mất nếu $$\lvert\lambda\rvert < 1$$.
+Với ma trận ví dụ: viết $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Khi đó $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: sau nhiều lần nhân, hướng của trị riêng lớn nhất chiếm ưu thế. Đây là ý tưởng đằng sau **power iteration** (phương pháp lũy thừa), và cũng là điều xảy ra trong [[Recurrent Neural Networks]]: nhân cùng một ma trận trọng số ở mọi bước khiến gradient co giãn theo $$\lambda^t$$, bùng nổ nếu $$\lvert\lambda\rvert > 1$$, biến mất nếu $$\lvert\lambda\rvert < 1$$.
 
-## Ma trận đối xứng: trị riêng thực, vector riêng trực giao {#symmetric-matrices-real-eigenvalues-orthogonal-eigenvectors}
+## Ma trận đối xứng {#symmetric-matrices}
 
-Với một ma trận **đối xứng** ($$A = A^\top$$, ví dụ ma trận hiệp phương sai hay ma trận Hessian), mọi thứ đều đẹp nhất có thể: các trị riêng là số thực và có thể chọn các vector riêng trực chuẩn. Khi đó $$V$$ là một ma trận trực giao $$Q$$, nghịch đảo của nó chỉ đơn giản là $$Q^\top$$, và
+Với một ma trận **đối xứng** ($$A = A^\top$$, ví dụ ma trận hiệp phương sai hay ma trận Hessian), mọi thứ đơn giản hơn: các trị riêng là số thực và có thể chọn các vector riêng trực chuẩn. Khi đó $$V$$ là một ma trận trực giao $$Q$$, nghịch đảo của nó chỉ đơn giản là $$Q^\top$$, và
 
 $$
 A = Q \Lambda Q^\top ,
@@ -164,7 +164,7 @@ $$
 \bar{\mathbf{v}}^\top A \mathbf{v} = \lambda\, \bar{\mathbf{v}}^\top \mathbf{v} = \lambda \lVert \mathbf{v} \rVert^2 .
 $$
 
-Với $$A$$ thực và đối xứng, vế trái bằng chính liên hợp phức của nó (lấy liên hợp ta được $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, một con số, và nó bằng chuyển vị của chính nó $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), nên nó là số thực. Và $$\lVert \mathbf{v} \rVert^2 > 0$$ cũng là số thực. Do đó $$\lambda$$ là số thực. Phép quay, vốn không đối xứng, là ví dụ kinh điển không thỏa mãn điều này (xem [phần tìm trị riêng](#finding-them-the-characteristic-equation) ở trên).
+Với $$A$$ thực và đối xứng, vế trái bằng chính liên hợp phức của nó (lấy liên hợp ta được $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, một con số, và nó bằng chuyển vị của chính nó $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), nên nó là số thực. Và $$\lVert \mathbf{v} \rVert^2 > 0$$ cũng là số thực. Do đó $$\lambda$$ là số thực. Phép quay, vốn không đối xứng, là ví dụ kinh điển không thỏa mãn điều này (xem [phần tìm trị riêng](#the-characteristic-equation) ở trên).
 
 </details>
 
@@ -211,7 +211,7 @@ $$\det(A - \lambda I) = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mạng hồi quy nhân với cùng một ma trận ở mỗi bước, và ma trận đó có trị riêng 1.1 và 0.9. Sau 50 bước, hai thành phần theo các vector riêng đại khái ra sao?</summary>
 
-Chúng bị nhân với $$1.1^{50} \approx 117$$ và $$0.9^{50} \approx 0.005$$. Thành phần thứ nhất bùng nổ, thành phần thứ hai biến mất, và hướng của trị riêng lớn nhất chiếm ưu thế: trị riêng chỉ lệch khỏi 1 một chút cũng đủ gây ra gradient bùng nổ và biến mất (xem [Tọa độ riêng: vì sao lũy thừa trở nên dễ](#eigen-coordinates-why-powers-become-easy)).
+Chúng bị nhân với $$1.1^{50} \approx 117$$ và $$0.9^{50} \approx 0.005$$. Thành phần thứ nhất bùng nổ, thành phần thứ hai biến mất, và hướng của trị riêng lớn nhất chiếm ưu thế: trị riêng chỉ lệch khỏi 1 một chút cũng đủ gây ra gradient bùng nổ và biến mất (xem [Lũy thừa của ma trận](#powers-of-a-matrix)).
 
 </details>
 

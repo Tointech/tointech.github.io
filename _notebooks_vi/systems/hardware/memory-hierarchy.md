@@ -1,13 +1,13 @@
 ---
 title: Memory Hierarchy and Bandwidth
 subtitle: "Phân cấp bộ nhớ và băng thông"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [hardware, memory]
 aliases: [HBM, SRAM, Memory Bandwidth]
 ---
 
-> **Vì sao quan trọng?** Trên GPU hiện đại, việc di chuyển một con số thường tốn thời gian hơn nhiều so với việc tính toán với nó. Bộ nhớ được chia thành nhiều tầng, từ rất nhỏ mà rất nhanh (register, SRAM trên chip) đến rất lớn mà chậm (HBM, rồi bộ nhớ của CPU). Viết code ML chạy nhanh phần lớn là nghệ thuật giữ dữ liệu ở các tầng nhanh. Chỉ một ý đó thôi đã giải thích được tiling, gộp kernel (kernel fusion), [[FlashAttention]], vì sao tốc độ decode của LLM do băng thông HBM quyết định, và vì sao dung lượng dành cho [[KV Cache]] chi phối việc phục vụ (serving) LLM.
+> **Vì sao quan trọng?** Trên GPU hiện đại, việc di chuyển một con số thường tốn thời gian hơn nhiều so với việc tính toán với nó. Bộ nhớ được chia thành nhiều tầng, từ rất nhỏ mà rất nhanh (register, SRAM trên chip) đến rất lớn mà chậm (HBM, rồi bộ nhớ của CPU). Code ML chạy nhanh giữ dữ liệu ở các tầng nhanh nhiều nhất có thể. Điều này giải thích tiling, gộp kernel (kernel fusion), [[FlashAttention]], vì sao tốc độ decode của LLM do băng thông HBM quyết định, và vì sao việc phục vụ (serving) LLM bị giới hạn bởi kích thước [[KV Cache]].
 
 **Cần biết trước:** [[How a GPU Works]] · [[Floating-Point Numbers]]<br>**Đọc tiếp:** [[Arithmetic Intensity and the Roofline Model]] · [[Kernels and Compilers]] · [[FlashAttention]] · [[KV Cache]]
 {: .nb-path}
@@ -117,11 +117,11 @@ Cả hai giới hạn đều dễ đo trên bất kỳ máy tính nào. Hình 2 
 <span class="nb-credit">Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
-## Dùng lại dữ liệu: cốt lõi của mọi thứ {#reuse-the-whole-game}
+## Dùng lại dữ liệu {#reusing-data}
 
 So sánh hai con số chính của A100: khoảng $$312 \times 10^{12}$$ FLOP/s và $$2.0 \times 10^{12}$$ B/s băng thông HBM. Trong khoảng thời gian một byte đi từ HBM tới, Tensor Core có thể làm khoảng 156 FLOP. Kernel nào làm ít việc hơn mức đó trên mỗi byte HBM sẽ để các core ngồi không. [[Arithmetic Intensity and the Roofline Model|Mô hình Roofline]] biến tỉ lệ này thành một quy tắc; ở đây ta xem ba kỹ thuật giúp nâng tỉ lệ ấy lên.
 
-### Tiling: nạp một lần, dùng nhiều lần {#tiling-load-once-use-many-times}
+### Tiling {#tiling}
 
 Trong phép nhân ma trận, mỗi phần tử của $$A$$ được cả một hàng đầu ra cần đến. Một kernel lấy phần tử đó từ HBM riêng cho từng đầu ra chỉ làm được 1 phép nhân-cộng cho mỗi số được nạp. Một kernel **chia tile** (tiling) nạp một lát $$T \times k_t$$ của $$A$$ và một lát $$k_t \times T$$ của $$B$$ vào shared memory, rồi cho cả $$T^2$$ đầu ra trong tile của nó dùng chung. Khi đó mỗi số được nạp sẽ được dùng $$T$$ lần:
 
@@ -129,9 +129,9 @@ $$
 \frac{\text{FLOPs}}{\text{numbers loaded}} = \frac{2 T^2 k_t}{2 T k_t} = T .
 $$
 
-Tile càng lớn thì càng dùng lại được nhiều, nhưng tile phải vừa shared memory và các biến tích lũy của nó phải vừa register. Vì vậy dung lượng SRAM đặt ra trần cho mức dùng lại. [[How a GPU Works#Tiling: how a matmul reuses data|How a GPU Works]] tính chi tiết trường hợp $$T = 128$$. Cũng cách làm đó, với kích thước chọn cho vừa lượng SRAM ấy, là phần cốt lõi của [[FlashAttention]]: ở đó "tile" là một khối query, còn dữ liệu được dùng lại là một khối key và value.
+Tile càng lớn thì càng dùng lại được nhiều, nhưng tile phải vừa shared memory và các biến tích lũy của nó phải vừa register. Vì vậy dung lượng SRAM đặt ra trần cho mức dùng lại. [[How a GPU Works#How a matmul reuses data|How a GPU Works]] tính chi tiết trường hợp $$T = 128$$. Cũng cách làm đó, với kích thước chọn cho vừa lượng SRAM ấy, là phần cốt lõi của [[FlashAttention]]: ở đó "tile" là một khối query, còn dữ liệu được dùng lại là một khối key và value.
 
-### Gộp kernel: đừng ghi ra thứ mình sắp đọc lại ngay {#fusion-dont-write-what-you-will-read-right-back}
+### Gộp kernel {#fusion}
 
 Các phép toán theo phần tử không dùng lại được dữ liệu: mỗi phần tử đầu vào chỉ được dùng một lần. Cái chúng tránh được là các *chuyến đi về* (ghi ra HBM rồi lại đọc vào). Lấy ví dụ cộng bias, nhân hệ số và GELU áp lên một tensor activation gồm $$M$$ phần tử ở bf16. Nếu chạy thành ba kernel riêng, mỗi kernel đọc $$2M$$ byte và ghi $$2M$$ byte:
 
@@ -145,7 +145,7 @@ Kernel đã gộp giữ các giá trị trung gian trong register, làm đúng s
 
 Đôi khi cách rẻ nhất để có lại một con số là tính lại nó. Nếu một giá trị chỉ tốn vài FLOP trên mỗi byte để tính lại, nhưng lại tốn một chuyến đi về qua HBM để lưu rồi nạp lại, thì tính lại sẽ có lợi hơn mỗi khi kernel đang memory-bound. Lượt backward của FlashAttention tính lại các điểm attention thay vì lưu chúng, còn activation checkpointing ([[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]) tính lại cả lượt forward của một lớp để tiết kiệm dung lượng bộ nhớ.
 
-## Kiểu truy cập: coalescing {#access-patterns-coalescing}
+## Kiểu truy cập và coalescing {#access-patterns-and-coalescing}
 
 HBM trả dữ liệu theo từng khúc. Trên GPU NVIDIA, mỗi lần truy cập bộ nhớ toàn cục (global memory) được phục vụ theo các *sector* 32 byte, và hệ thống bộ nhớ gộp yêu cầu của 32 thread trong một warp vào càng ít sector càng tốt. Vì vậy, điều quan trọng không chỉ là warp dùng bao nhiêu byte, mà còn là nó đọc *những* địa chỉ nào.
 
@@ -155,7 +155,7 @@ HBM trả dữ liệu theo từng khúc. Trên GPU NVIDIA, mỗi lần truy cậ
 
 Đó là lý do bố cục (layout) của tensor quan trọng trong thực tế. Lệnh `.transpose()` hay `.permute()` của PyTorch chỉ đổi stride; kernel tiếp theo khi đó có thể đọc bộ nhớ theo kiểu cách quãng. Gọi `.contiguous()` tốn một lần sao chép để xếp các phần tử về lại thứ tự theo hàng, nhờ đó các kernel sau đọc được liền. Những kernel buộc phải đọc ma trận "theo chiều ngược", như phép chuyển vị, sẽ trung chuyển các tile qua shared memory: đọc từng hàng một cách liền từ HBM, rồi đọc theo cột từ SRAM, nơi truy cập cách quãng tốn rất ít (miễn là tránh được *bank conflict*, tức khi các thread trong một warp cùng đụng vào một trong 32 bank của shared memory).
 
-## Dung lượng: cái gì phải vừa ở đâu {#capacity-what-has-to-fit-where}
+## Dung lượng bộ nhớ {#memory-capacity}
 
 Băng thông quyết định một bước chạy nhanh đến đâu; dung lượng quyết định nó có chạy được hay không. Ở tầng nào câu hỏi cũng như nhau: tập dữ liệu đang làm việc (working set) có vừa không?
 
@@ -198,7 +198,7 @@ Chỉ A. Nó có quá ít byte "đang trên đường" để che độ trễ, n�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Thread $$i$$ của một warp đọc phần tử fp32 thứ $$32i$$ thay vì phần tử thứ $$i$$. Warp vẫn chỉ dùng 128 byte, vậy tốc độ có như cũ không?</summary>
 
-Không. Bộ nhớ trả dữ liệu theo từng sector 32 byte, và 4 byte của mỗi thread giờ rơi vào một sector khác nhau, nên warp phải lấy $$32 \times 32 = 1024$$ byte để dùng 128: băng thông hiệu dụng giảm 8 lần. Đọc liền nhau, hoặc gọi `.contiguous()` để sao chép lại sau một phép chuyển vị, sẽ khôi phục truy cập coalesced ([Kiểu truy cập](#access-patterns-coalescing)).
+Không. Bộ nhớ trả dữ liệu theo từng sector 32 byte, và 4 byte của mỗi thread giờ rơi vào một sector khác nhau, nên warp phải lấy $$32 \times 32 = 1024$$ byte để dùng 128: băng thông hiệu dụng giảm 8 lần. Đọc liền nhau, hoặc gọi `.contiguous()` để sao chép lại sau một phép chuyển vị, sẽ khôi phục truy cập coalesced ([Kiểu truy cập](#access-patterns-and-coalescing)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Graph Neural Networks
 subtitle: "Mạng nơ-ron đồ thị"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
@@ -152,7 +152,7 @@ Kipf và Welling dùng GCN cho bài toán **phân loại nút bán giám sát** 
 
 Ngay cả khi chưa huấn luyện, riêng việc lan truyền đã mang rất nhiều thông tin. Hình 3 áp dụng một GCN ba lớp với trọng số *ngẫu nhiên* lên câu lạc bộ karate của Zachary, một mạng xã hội kinh điển gồm 34 thành viên được ghi lại ngay trước khi câu lạc bộ tách làm hai, với các vector one-hot làm đặc trưng đầu vào (mỗi nút chỉ biết danh tính của chính nó). Hai đầu ra đã đặt hai phe tương lai về hai phía đối diện; thứ duy nhất mô hình dùng là đồ thị tình bạn.
 
-## GraphSAGE: lấy mẫu và nút mới {#graphsage-sampling-and-new-nodes}
+## GraphSAGE {#graphsage}
 
 GCN, như cách dùng ban đầu, huấn luyện trên một đồ thị cố định với đầy đủ các nút, và phép nhân đầy đủ với $$\hat A$$ chạm đến mọi nút ở mọi bước. Có hai nhu cầu đòi hỏi vượt ra ngoài điều này: đồ thị quá lớn để nằm trong bộ nhớ, và các nút xuất hiện sau khi huấn luyện (một người dùng mới, một bài báo mới). **GraphSAGE** (Hamilton, Ying và Leskovec, 2017) giải quyết cả hai:
 
@@ -166,7 +166,7 @@ $$
 
 Vì thứ được học là một hàm của đặc trưng và vùng lân cận, chứ không phải một vector cho mỗi nút, mô hình đã huấn luyện có thể tạo embedding cho các nút, hoặc cả đồ thị, mà nó chưa từng thấy. Cách học này gọi là **quy nạp** (inductive), đối lập với bối cảnh **truyền dẫn** (transductive), trong đó mọi nút test đều có mặt lúc huấn luyện.
 
-## GAT: attention trên các láng giềng {#gat-attention-over-neighbours}
+## Graph attention network {#graph-attention-networks}
 
 Trong GCN, trọng số của một láng giềng bị cố định bởi bậc. **Graph attention network** (GAT, Veličković và cộng sự, 2018) thay vào đó học trọng số này từ đặc trưng, bằng cơ chế [[Attention]]:
 

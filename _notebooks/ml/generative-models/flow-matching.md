@@ -1,6 +1,6 @@
 ---
 title: Flow Matching
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [generative-models, flows]
 aliases: [Rectified Flow, Continuous Normalizing Flows]
@@ -55,7 +55,7 @@ $$
 L_{\text{FM}}(\theta) = \mathbb{E}_{t \sim U[0,1]} \; \mathbb{E}_{x \sim p_t} \Big[ \big\lVert v_\theta(x, t) - u_t(x) \big\rVert^2 \Big] .
 $$
 
-But we do not: $$u_t$$ depends on the whole unknown data distribution. The trick is to build the path out of pieces that are each simple.
+But we do not: $$u_t$$ depends on the whole unknown data distribution. The solution is to build the path from simple pieces.
 
 ### Conditional paths
 
@@ -163,7 +163,7 @@ For the linear path the CFM target along the path is simply $$x_1 - x_0$$. One t
 2. form $$x_t = (1 - t) \, x_0 + t \, x_1$$;
 3. take a gradient step on $$\big\lVert v_\theta(x_t, t) - (x_1 - x_0) \big\rVert^2$$.
 
-That is the whole algorithm: no noise schedule to derive, no ELBO, no simulation. The network architecture is whatever a diffusion model would use (a U-Net or a Transformer over latent patches), and conditioning and classifier-free guidance work the same way, applied to velocities instead of noise predictions. Stable Diffusion 3 (Esser et al., 2024) trains this rectified-flow objective, sampling $$t$$ from a distribution that puts more weight on intermediate times, where the prediction is hardest, rather than uniformly.
+The algorithm ends here. It needs no noise schedule, no ELBO and no simulation. The network architecture is whatever a diffusion model would use (a U-Net or a Transformer over latent patches), and conditioning and classifier-free guidance work the same way, applied to velocities instead of noise predictions. Stable Diffusion 3 (Esser et al., 2024) trains this rectified-flow objective, sampling $$t$$ from a distribution that puts more weight on intermediate times, where the prediction is hardest, rather than uniformly.
 
 ## A one-dimensional example
 

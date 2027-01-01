@@ -1,7 +1,7 @@
 ---
 title: Fairness in Machine Learning
 subtitle: "Công bằng trong học máy"
-updated: 2026-12-27
+updated: 2027-01-01
 subcategory: trust
 order: 2
 tags: [data-reliability, fairness, ethics]
@@ -41,7 +41,7 @@ Gọi $$A$$ là nhóm của một người, $$Y$$ là kết cục thật (1 ho�
 
 Mỗi tiêu chí nói thay cho một người khác nhau. Equalized odds nói thay người bị đánh giá: "Tôi sẽ trả được nợ; vậy cơ hội được duyệt của tôi có bằng người khác không?" Predictive parity nói thay người dùng quyết định đó: "khi mô hình bảo có, tôi có thể tin nó như nhau với mọi người không?" Demographic parity chỉ nhìn xem ai được nhận, và hoàn toàn không dùng đến $$Y$$. Điều này có ích khi bạn không tin nhãn, nhưng là điểm yếu khi bạn tin nhãn: chọn đúng 30% người giỏi nhất của nhóm này và 30% ngẫu nhiên của nhóm kia vẫn thỏa mãn nó.
 
-### Một tranh cãi có thật: COMPAS {#a-real-dispute-compas}
+### Tranh cãi về COMPAS {#the-compas-dispute}
 
 COMPAS là một điểm số được dùng ở một số tòa án Mỹ để ước lượng khả năng bị cáo phạm tội mới. Năm 2016, tòa soạn ProPublica so sánh điểm số ở một quận của bang Florida với các lần bị bắt mới trong hai năm sau đó, và công bố số liệu đếm được. Ở đây "bị gắn cờ" nghĩa là có điểm trung bình hoặc cao:
 

@@ -1,7 +1,7 @@
 ---
 title: Monitoring GPUs
 subtitle: "Theo dõi GPU"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [gpu-server, monitoring]
 aliases: [nvidia-smi, nvtop, CUDA_VISIBLE_DEVICES, GPU Utilization]
@@ -231,7 +231,7 @@ fuser -v /dev/nvidia*          # mọi tiến trình đang mở một file thi�
 
 Mọi chương trình CUDA đều mở các file thiết bị `/dev/nvidia0`, `/dev/nvidia1`, ... và `/dev/nvidiactl`. `fuser -v` liệt kê ai đang giữ chúng, nhờ vậy bắt được cả những tiến trình mà nvidia-smi không hiện (ví dụ từ một container). Nếu không có quyền root, cách này chỉ cho bạn thấy tiến trình của chính mình, vì các file đang mở của người dùng khác là riêng tư.
 
-## CUDA_VISIBLE_DEVICES: chọn GPU {#cuda_visible_devices-choosing-gpus}
+## Chọn GPU bằng CUDA_VISIBLE_DEVICES {#choosing-gpus-with-cuda_visible_devices}
 
 Mặc định, một chương trình CUDA thấy mọi GPU trên máy, và PyTorch đặt tensor của bạn lên GPU 0 nếu không được bảo khác. Trên server dùng chung, GPU 0 thường là của người khác. Biến môi trường `CUDA_VISIBLE_DEVICES` giới hạn những GPU mà CUDA runtime cho tiến trình của bạn nhìn thấy:
 
@@ -312,7 +312,7 @@ Một server GPU dùng chung vận hành dựa trên lòng tin. Vài thói quen 
 - **Để ý cả CPU và ổ đĩa.** Bốn job, mỗi job một data loader 32 worker, sẽ làm CPU của mọi người bị đói; dùng `nice` cho các bước tiền xử lý nặng CPU; đừng để tập dữ liệu trong `/tmp` hay trên ổ home dùng chung, trừ khi đó là chỗ mọi người đã thống nhất.
 - **Theo quy định của nơi bạn làm việc**: một bảng đăng ký, một kênh chat, hoặc một bộ lập lịch. Nếu cluster dùng Slurm, đừng bao giờ chạy job trên các node mà không thông qua nó.
 
-## Utilization thấp: thời gian đi đâu {#low-utilization-where-the-time-goes}
+## Tìm nguyên nhân utilization thấp {#finding-the-cause-of-low-utilization}
 
 GPU-Util thấp, hoặc nhảy qua lại giữa 0% và 100%? GPU đang phải chờ. Có ba nghi phạm thường gặp, và một thí nghiệm có thể tách chúng ra: đo riêng thời gian cho **dữ liệu** và cho **tính toán** ở mỗi bước.
 
@@ -429,7 +429,7 @@ Lấy PID bằng `nvidia-smi --query-compute-apps=pid,used_memory --format=csv,n
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn chạy với `CUDA_VISIBLE_DEVICES=2,3` và code gọi `.to("cuda:2")`. Chương trình báo lỗi "invalid device ordinal". Vì sao?</summary>
 
-Các GPU được nhìn thấy sẽ được đánh số lại từ 0, nên tiến trình của bạn chỉ thấy `cuda:0` (GPU vật lý 2) và `cuda:1` (GPU vật lý 3). Hãy viết `cuda` hoặc `cuda:0` trong code và chọn GPU từ bên ngoài (xem [CUDA_VISIBLE_DEVICES: chọn GPU](#cuda_visible_devices-choosing-gpus)).
+Các GPU được nhìn thấy sẽ được đánh số lại từ 0, nên tiến trình của bạn chỉ thấy `cuda:0` (GPU vật lý 2) và `cuda:1` (GPU vật lý 3). Hãy viết `cuda` hoặc `cuda:0` trong code và chọn GPU từ bên ngoài (xem [Chọn GPU bằng CUDA_VISIBLE_DEVICES](#choosing-gpus-with-cuda_visible_devices)).
 
 </details>
 
@@ -443,7 +443,7 @@ Khoảng 6 FLOP cho mỗi tham số trên mỗi token: $$6 \times 7 \times 10^{9
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong lúc huấn luyện, GPU-Util cứ nhảy qua lại giữa 0% và 100%. Bạn đo gì trước tiên?</summary>
 
-Đo riêng thời gian chờ dữ liệu và thời gian tính toán của mỗi bước, có `torch.cuda.synchronize()` trước khi đọc đồng hồ. Nếu thời gian chờ xấp xỉ thời gian tính, pipeline đầu vào là nút thắt; khi đó `htop` cho biết bạn bị giới hạn bởi CPU (các worker chạy 100%) hay bởi I/O (CPU rảnh, tiến trình ở trạng thái `D`). Xem [Utilization thấp](#low-utilization-where-the-time-goes).
+Đo riêng thời gian chờ dữ liệu và thời gian tính toán của mỗi bước, có `torch.cuda.synchronize()` trước khi đọc đồng hồ. Nếu thời gian chờ xấp xỉ thời gian tính, pipeline đầu vào là nút thắt; khi đó `htop` cho biết bạn bị giới hạn bởi CPU (các worker chạy 100%) hay bởi I/O (CPU rảnh, tiến trình ở trạng thái `D`). Xem [Utilization thấp](#finding-the-cause-of-low-utilization).
 
 </details>
 

@@ -1,11 +1,11 @@
 ---
 title: Distance Measures
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [foundations, geometry]
 ---
 
-> **Why it matters.** Nearest-neighbour search, clustering, retrieval with embeddings and contrastive learning all rest on one question: which points are "close"? The distance you pick *defines* the answer, so the same data can have different nearest neighbours, clusters and search results under different measures.
+> **Why it matters.** Nearest-neighbour search, clustering, retrieval with embeddings and contrastive learning all need to decide which points are "close". The answer depends on the distance you pick, so the same data can have different nearest neighbours, clusters and search results under different measures.
 
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Gaussian Distribution]]<br>**Leads to:** [[Cosine Similarity]] · [[Euclidean Distance]] · [[k-Nearest Neighbors]] · [[k-Means Clustering]]
 {: .nb-path}
@@ -38,7 +38,7 @@ What to notice:
 
 ## What makes a distance a metric
 
-Not every score deserves the name "distance". It has to behave like one: zero only between a point and itself, the same in both directions, and never shorter by a detour.
+Not every score is a distance. A distance must be zero only between a point and itself, the same in both directions, and never shorter by a detour.
 
 A **distance** (metric) $$d(x, y)$$ must satisfy, for all $$x, y, z$$:
 
@@ -150,7 +150,7 @@ so normalizing embeddings and then using L2 gives the same neighbour ranking as 
 <figcaption>Figure 2. The same data, the same query, three answers. With k = 3 the Euclidean neighbours (inside the dashed circle) vote orange, 2 to 1; switch the distance to Manhattan and the ball becomes a diamond, the neighbours change and the vote goes green; switch to cosine and only the direction from the origin counts, so the three nearest are the blue points whose directions are closest to the query's, however far out they lie. Drag the query around, and turn on the decision regions to see each measure carve up the plane differently.</figcaption>
 </figure>
 
-## Two cautions: scale and dimension
+## The effect of scale and dimension
 
 Two cautions apply to nearly all of them. Features must be on comparable scales before any norm of the difference means something (standardize first; see [[Euclidean Distance]]). Mahalanobis distance is the exception: its $$\Sigma^{-1}$$ does the rescaling. And in very high dimensions all distances between random points become similar, so "nearest" carries less information; real data suffer less when they really vary in only a few directions.
 
@@ -203,7 +203,7 @@ Chebyshev ($$L_\infty$$): it keeps only the largest coordinate difference, so "n
 <details class="nb-check" markdown="1">
 <summary markdown="span">On the wine data, switching from L2 to cosine distance on raw features raised 5-NN accuracy from 70% to 84%, but standardizing raised all four distances above 90%. What is the lesson?</summary>
 
-The scale of the features matters more than the choice among these distances: in raw units one large-valued feature (proline) dominates every norm of the difference. Standardize first, then choose the measure (see [Two cautions: scale and dimension](#two-cautions-scale-and-dimension)).
+The scale of the features matters more than the choice among these distances: in raw units one large-valued feature (proline) dominates every norm of the difference. Standardize first, then choose the measure (see [The effect of scale and dimension](#the-effect-of-scale-and-dimension)).
 
 </details>
 

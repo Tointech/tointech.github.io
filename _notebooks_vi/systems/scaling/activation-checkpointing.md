@@ -1,6 +1,6 @@
 ---
 title: Activation Checkpointing
-updated: 2026-12-25
+updated: 2027-01-01
 order: 8
 tags: [scaling, memory]
 aliases: [Gradient Checkpointing, Rematerialization]
@@ -63,8 +63,8 @@ Giảm 11 lần. Với mô hình 7B ở context 4k: 1.07 GB checkpoint cộng 0.
 <figcaption>Thử xem: một mô hình 7B dùng ZeRO-3 trên 8 GPU, mỗi GPU một chuỗi 4096 token (widget giả định có FlashAttention, nên không có số hạng s²). Tắt checkpointing và phần activation màu cam tăng từ dưới 2 GB lên khoảng 19 GB; chuyển chiến lược sang DDP và bạn sẽ thấy khi đó vấn đề là 112 GB trạng thái huấn luyện, chứ không phải activation.</figcaption>
 </figure>
 
-### Cái giá: thêm một forward pass {#what-it-costs-one-more-forward-pass}
-Trong backward pass, forward pass của mỗi lớp chạy lần thứ hai. Tính cho mỗi token, forward pass tốn khoảng $$2N$$ FLOP và backward pass khoảng $$4N$$ ([[FLOPs and Memory of a Transformer#Backward pass: why training is 6N|vì sao huấn luyện là 6N]]). Khi tính lại toàn bộ:
+### Chi phí của việc tính lại {#what-recomputation-costs}
+Trong backward pass, forward pass của mỗi lớp chạy lần thứ hai. Tính cho mỗi token, forward pass tốn khoảng $$2N$$ FLOP và backward pass khoảng $$4N$$ ([[FLOPs and Memory of a Transformer#Why training costs 6N|vì sao huấn luyện là 6N]]). Khi tính lại toàn bộ:
 
 $$
 \frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,
@@ -140,7 +140,7 @@ $$
 
 Áp dụng ý tưởng này một cách đệ quy (checkpoint bên trong các đoạn, rồi bên trong các đoạn con) sẽ đưa bộ nhớ xuống $$O(\log L)$$ với chi phí tính toán $$O(L \log L)$$, điều mà Chen et al. cũng mô tả. Trong thực tế, cách checkpoint theo từng lớp đã tiết kiệm bộ nhớ đến mức đệ quy hiếm khi đáng với những forward pass chạy thêm.
 
-## Tính lại có chọn lọc: lưu những gì đắt để tính lại {#selective-recomputation-store-what-is-expensive-to-recompute}
+## Tính lại có chọn lọc {#selective-recomputation}
 Tính lại toàn bộ đối xử với mọi activation như nhau. Nhưng activation khác nhau ở hai loại chi phí, bộ nhớ để lưu chúng và FLOP để tính lại chúng, và tỉ lệ giữa hai loại này chênh lệch rất lớn.
 
 ### Điểm attention {#the-attention-scores}
@@ -243,7 +243,7 @@ ZeRO và FSDP chia nhỏ trọng số, gradient và trạng thái optimizer, nh�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Lượt chạy A báo mức sử dụng FLOP 50% khi checkpoint toàn bộ; lượt chạy B báo 42% khi không checkpoint. Lượt nào huấn luyện nhanh hơn trên mỗi token?</summary>
 
-Lượt B, nếu con số 50% của A có tính cả lượt forward chạy lại (hardware FLOPs utilization). Tính lại toàn bộ tốn $$8N$$ FLOP mỗi token cho $$6N$$ FLOP mà bước huấn luyện thực sự cần, nên model FLOPs utilization của A là $$50\% \times 6/8 = 37.5\%$$, thấp hơn 42% của B. Hãy so các lượt chạy bằng MFU ([Cái giá](#what-it-costs-one-more-forward-pass)).
+Lượt B, nếu con số 50% của A có tính cả lượt forward chạy lại (hardware FLOPs utilization). Tính lại toàn bộ tốn $$8N$$ FLOP mỗi token cho $$6N$$ FLOP mà bước huấn luyện thực sự cần, nên model FLOPs utilization của A là $$50\% \times 6/8 = 37.5\%$$, thấp hơn 42% của B. Hãy so các lượt chạy bằng MFU ([Cái giá](#what-recomputation-costs)).
 
 </details>
 

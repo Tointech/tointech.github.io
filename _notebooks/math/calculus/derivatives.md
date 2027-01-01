@@ -1,12 +1,12 @@
 ---
 title: Derivatives
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [calculus]
 aliases: [Derivative]
 ---
 
-> **Why it matters.** Training a model means nudging its parameters so the loss goes down. The derivative tells you, for a tiny nudge, how much the loss changes and in which direction — so it tells you which way to move. Every optimizer in deep learning is built on this one number (and its many-variable version, the gradient).
+> **Why it matters.** Training a model means nudging its parameters so the loss goes down. The derivative tells you, for a tiny nudge, how much the loss changes and in which direction, so you know which way to move. Optimizers in deep learning use the derivative, or its many-variable version, the gradient.
 
 **Builds on:** school algebra only — the calculus chapter starts here<br>**Leads to:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Taylor Series]] · [[Gradient Descent]]
 {: .nb-path}
@@ -15,9 +15,9 @@ aliases: [Derivative]
 
 Zoom in far enough on a smooth curve and it looks like a straight line. The **derivative** at a point is the slope of that line: "if I move $$x$$ right by a tiny amount, the output moves by (slope) × (that amount)".
 
-- Positive slope: the function is going up — to decrease it, move left.
-- Negative slope: going down — move right.
-- Zero slope: a flat spot — maybe a minimum, maximum or plateau. Not necessarily a minimum: $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
+- Positive slope: the function is going up. To decrease it, move left.
+- Negative slope: the function is going down. To decrease it, move right.
+- Zero slope: a flat spot. It may be a minimum, a maximum or a plateau. It is not always a minimum: $$f(x) = x^3$$ has $$f'(0) = 0$$ at a flat inflection point.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/derivatives.svg" alt="" width="120" height="84">
@@ -111,7 +111,7 @@ Take a one-parameter loss $$L(w) = (w - 3)^2$$, minimized at $$w = 3$$. Then $$L
 
 - At $$w = 1$$: $$L(1) = 4$$ and $$L'(1) = -4$$. Negative slope, so increasing $$w$$ lowers the loss.
 - Step against the slope with learning rate $$\eta = 0.1$$: $$w \leftarrow 1 - 0.1 \cdot (-4) = 1.4$$.
-- New loss: $$L(1.4) = (1.4 - 3)^2 = 2.56$$, down from $$4$$. The linear approximation predicted $$4 + (-4)(0.4) = 2.4$$ — close, because the step was small. The gap $$2.56 - 2.4 = 0.16$$ is exactly the error term $$\tfrac12 L''\, h^2 = \tfrac12 \cdot 2 \cdot 0.4^2$$: a step 5 times larger ($$h = 2$$, $$\eta = 0.5$$) would leave an error of 4, as large as the loss itself.
+- New loss: $$L(1.4) = (1.4 - 3)^2 = 2.56$$, down from $$4$$. The linear approximation predicted $$4 + (-4)(0.4) = 2.4$$, which is close because the step was small. The gap $$2.56 - 2.4 = 0.16$$ is exactly the error term $$\tfrac12 L''\, h^2 = \tfrac12 \cdot 2 \cdot 0.4^2$$: a step 5 times larger ($$h = 2$$, $$\eta = 0.5$$) would leave an error of 4, as large as the loss itself.
 
 [[Gradient Descent]] is this step in many dimensions: step against the derivative, repeat.
 
@@ -122,7 +122,7 @@ The rules you need:
 - **Power:** $$\frac{d}{dx} x^n = n x^{n-1}$$. **Exponential:** $$\frac{d}{dx} e^x = e^x$$. **Log:** $$\frac{d}{dx} \ln x = 1/x$$.
 - **Sum and constant:** $$(a f + b g)' = a f' + b g'$$.
 - **Product:** $$(f g)' = f' g + f g'$$.
-- **Composition:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ — the [[Chain Rule]], important enough for its own note.
+- **Composition:** $$(f(g(x)))' = f'(g(x))\, g'(x)$$ (the [[Chain Rule]], which has its own note).
 
 Picture the product rule as a rectangle with sides $$f$$ and $$g$$. Make both sides a little longer. The area grows by two thin strips, plus a tiny corner so small that it does not matter. The two strips are the two terms of the rule.
 
@@ -147,7 +147,7 @@ The exponential and the log need one more fact: $$e^h \approx 1 + h$$ for small 
 
 ### The sigmoid's derivative
 
-The sigmoid squashes any number into the range from 0 to 1. Its slope has a surprisingly short formula, $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. It is steepest in the middle, with slope 0.25 at $$z = 0$$, and almost flat far away on both sides. On those flat parts learning slows down.
+The sigmoid squashes any number into the range from 0 to 1. Its slope has a short formula, $$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$$. It is steepest in the middle, with slope 0.25 at $$z = 0$$, and almost flat far away on both sides. On those flat parts learning slows down.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Try it: can you derive this formula from the rules above?</summary>
@@ -164,7 +164,7 @@ $$
 \sigma'(z) = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,\big(1 - \sigma(z)\big),
 $$
 
-because $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. The derivative is written in terms of the output, so backpropagation can reuse the value it already computed in the forward pass. At $$z = 0$$: $$\sigma = 0.5$$, so $$\sigma'(0) = 0.25$$ — the steepest it ever gets, since $$s(1 - s)$$ is largest at $$s = 0.5$$. For $$\lvert z \rvert$$ large, $$\sigma$$ is near 0 or 1 and $$\sigma'$$ is near 0: the "saturation" that slows learning, and one reason [[Activation Functions]] like ReLU replaced the sigmoid in hidden layers.
+because $$1 - \sigma(z) = \frac{(1 + e^{-z}) - 1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}$$. The derivative is written in terms of the output, so backpropagation can reuse the value it already computed in the forward pass. At $$z = 0$$: $$\sigma = 0.5$$, so $$\sigma'(0) = 0.25$$. This is the steepest slope it has, since $$s(1 - s)$$ is largest at $$s = 0.5$$. For $$\lvert z \rvert$$ large, $$\sigma$$ is near 0 or 1 and $$\sigma'$$ is near 0: the "saturation" that slows learning, and one reason [[Activation Functions]] like ReLU replaced the sigmoid in hidden layers.
 
 </details>
 

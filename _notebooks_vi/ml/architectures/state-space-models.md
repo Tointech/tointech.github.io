@@ -1,7 +1,7 @@
 ---
 title: State-Space Models
 subtitle: "Mô hình không gian trạng thái"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]
@@ -103,7 +103,7 @@ Cùng những con số đó, tính từng bước một hoặc tính tất cả 
 </svg>
 <figcaption>Hình 1. Kernel tích chập của một SSM vô hướng với a = −1, cho ba bước nhảy khác nhau. Cùng một hệ liên tục quên đi trên thang thời gian 1/Δ bước: Δ nhỏ lấy trung bình trên một cửa sổ dài, Δ lớn gần như chỉ giữ lại đầu vào mới nhất. Mamba cho Δ phụ thuộc vào đầu vào, nên mô hình tự chọn cho từng token xem nên ở chế độ nào.</figcaption>
 </figure>
-## S4: làm cho bộ nhớ dài hoạt động {#s4-making-long-memory-work}
+## S4 và bộ nhớ dài {#s4-and-long-memory}
 Một SSM khởi tạo ngẫu nhiên nhớ xa rất kém: kernel của nó hoặc tắt dần chỉ sau vài bước, hoặc (khi trị riêng gần đường tròn đơn vị) dao động lộn xộn. Tính $$K$$ theo cách trực tiếp cũng tốn $$O(N^2 L)$$. Mô hình S4 (Gu, Goel và Ré, 2021) đã giải quyết cả hai vấn đề.
 
 **Một $$A$$ có cơ sở lý thuyết.** Lý thuyết HiPPO đặt câu hỏi: $$A$$ nào làm cho trạng thái $$h(t)$$ trở thành một bản tóm tắt nén tối ưu của toàn bộ lịch sử đầu vào? Với một cách chọn độ đo (measure) tự nhiên, câu trả lời là một ma trận cụ thể, mà với nó $$h(t)$$ chứa các hệ số của phép xấp xỉ tốt nhất đầu vào trong quá khứ bằng các đa thức Legendre. Khởi tạo $$A$$ theo cách này cho một bộ nhớ suy giảm từ từ trên những khoảng rất dài, thay vì rơi theo hàm mũ với một tốc độ cố định.
@@ -124,7 +124,7 @@ S4 là mô hình đầu tiên làm tốt hơn đoán ngẫu nhiên trên Path-X,
 <span class="nb-credit">Nguồn: Gu, Goel và Ré (2021), <a href="https://arxiv.org/abs/2111.00396">Efficiently Modeling Long Sequences with Structured State Spaces</a>, Fig. 1.</span></figcaption>
 </figure>
 
-## Tính chọn lọc: Mamba {#selectivity-mamba}
+## Mamba và tính chọn lọc {#mamba-and-selectivity}
 Các mô hình LTI có một điểm mù. Kernel $$K$$ là cố định, nên mô hình đối xử với mọi đầu vào như nhau bất kể nội dung của nó. Nó không thể quyết định "token này chỉ là phần đệm, bỏ qua đi" hay "một tài liệu mới bắt đầu ở đây, hãy quên hết mọi thứ". Các nhiệm vụ tổng hợp cho thấy rõ khoảng cách này: **sao chép có chọn lọc** (selective copying: chép lại vài token được đánh dấu từ một chuỗi dài đầy nhiễu) và **induction head** (sau khi thấy "A B ... A", dự đoán "B") cần một bộ nhớ phụ thuộc vào nội dung, thứ mà attention có sẵn từ cách xây dựng còn SSM LTI thì không.
 
 <figure class="nb-fig">
@@ -179,7 +179,7 @@ Phép hợp hàm có tính kết hợp, nên $$\bullet$$ có tính kết hợp, 
 
 **Lại ví dụ trên.** Với $$e_t = (0.5, x_t)$$ và $$x = (1, 0, 0, 2)$$: tầng thứ nhất cho $$e_1 \bullet e_2 = (0.25,\ 0.5 \cdot 1 + 0) = (0.25, 0.5)$$ và $$e_3 \bullet e_4 = (0.25,\ 0.5 \cdot 0 + 2) = (0.25, 2)$$; tầng thứ hai cho $$(0.25, 0.5) \bullet (0.25, 2) = (0.0625,\ 0.25 \cdot 0.5 + 2) = (0.0625, 2.125)$$. Hai tầng thay vì bốn bước, và vẫn ra $$h_4 = 2.125$$.
 
-### Tính đến phần cứng: giữ trạng thái trong SRAM {#hardware-aware-keep-the-state-in-sram}
+### Giữ trạng thái trong SRAM {#keeping-the-state-in-sram}
 Trạng thái sau khi mở rộng rất lớn. Với $$L = 2048$$ token, $$D = 4096$$ kênh và $$N = 16$$ chiều trạng thái mỗi kênh, các trạng thái $$h_t$$ ở mọi vị trí chứa $$2048 \cdot 4096 \cdot 16 \approx 1.3 \times 10^8$$ số, khoảng 537 MB ở fp32, cho mỗi lớp và mỗi chuỗi. Ghi chúng ra HBM rồi đọc lại sẽ khiến lớp này bị giới hạn bởi bộ nhớ (memory-bound) ([[Memory Hierarchy and Bandwidth]]). Kernel của Mamba nạp $$\Delta$$, $$A$$, $$B$$, $$C$$ và $$x$$ vào SRAM trên chip, rời rạc hóa và quét ngay tại đó, rồi chỉ ghi ra các đầu ra $$y$$ (kích thước $$L \times D$$); backward pass tính lại các trạng thái thay vì lưu chúng. Đây cũng là ý tưởng của [[FlashAttention]]: kết quả trung gian lớn không bao giờ chạm tới bộ nhớ chính ([[Kernels and Compilers]]).
 
 ## Khối Mamba {#the-mamba-block}

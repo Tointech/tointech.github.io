@@ -1,6 +1,6 @@
 ---
 title: Quantization
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [numerics, inference]
 aliases: [int8, int4]
@@ -46,7 +46,7 @@ Take four weights $$x = (0.513,\ -1.309,\ 0.047,\ 2.54)$$:
 <figcaption>Try it: a bell-shaped weight vector quantized with symmetric absmax scaling. Lower the bits from 8 to 2 and watch the levels thin out and the mean squared error grow: each bit removed roughly halves the number of levels. Then switch on the outlier: the scale stretches to fit it and the ordinary weights collapse onto a few levels around 0.</figcaption>
 </figure>
 
-### Asymmetric quantization: when the range is lopsided
+### Asymmetric quantization
 Symmetric scaling wastes levels when the values are not centred. Suppose a tensor ranges over $$[-0.3,\ 1.0]$$, as mostly-positive activations after a nonlinearity might. Absmax int8 gives $$s = 1.0/127 = 0.00787$$, and the values only use the levels from $$-38$$ to $$127$$: about 35% of the ruler is never used.
 
 Asymmetric quantization fits the ruler to $$[x_{\min}, x_{\max}]$$ instead. With unsigned levels $$0 \dots 2^b - 1$$:
@@ -70,9 +70,9 @@ $$
 
 Each extra bit doubles the number of levels, halves $$s$$ and divides the mean squared error by 4. Going from int8 to int4 makes the step $$127/7 \approx 18$$ times larger, about 330 times the mean squared error. Values outside the range are clipped instead, and their error can be much larger. Choosing the range is a trade between rounding error (wide range) and clipping error (narrow range); calibration methods pick it from sample data.
 
-Integer grids are evenly spaced. fp8 (E4M3) and [4-bit floats](#block-scaled-4-bit-floats-mxfp4-and-nvfp4) are the alternative: their levels are spaced roughly logarithmically, like all [[Floating-Point Numbers|floats]], dense near 0 where most weights are and sparse in the tails.
+Integer grids are evenly spaced. fp8 (E4M3) and [4-bit floats](#mxfp4-and-nvfp4) are the alternative: their levels are spaced roughly logarithmically, like all [[Floating-Point Numbers|floats]], dense near 0 where most weights are and sparse in the tails.
 
-## Granularity: per-tensor, per-channel, per-group
+## Granularity
 The step $$s$$ is set by the largest value that shares it, so the fewer values share a scale, the smaller the step. But more scales cost memory and arithmetic. The options for a weight matrix $$W$$ with $$y_j = \sum_i W_{ji} x_i$$:
 
 **Per-tensor:** one scale for the whole matrix. Cheapest, least accurate.
@@ -87,7 +87,7 @@ That is one multiplication per output, after the dot product. A scale per *input
 
 **Per-group:** one scale per block of e.g. 128 consecutive weights along a row. The scale changes inside the sum, so the kernel multiplies each group's partial sum by its scale (or dequantizes the weights to bf16 first). This is the standard for 4-bit, where per-channel scales lose too much. An fp16 scale per 128 weights costs $$16/128 = 0.125$$ extra bits per weight.
 
-### Block-scaled 4-bit floats: MXFP4 and NVFP4
+### MXFP4 and NVFP4
 Small groups also make 4-bit *floats* usable. With 1 sign, 2 exponent and 1 mantissa bit, they hold only the magnitudes 0, 0.5, 1, 1.5, 2, 3, 4 and 6, so every small block of values gets its own scale. Two versions are in use, the open standard [MXFP4](https://arxiv.org/abs/2310.10537) and NVIDIA's [NVFP4](https://arxiv.org/abs/2509.25149):
 
 | format | values per scale | scale | bits per value |
@@ -166,7 +166,7 @@ Take the four weights from above as one block (Figure 1). NVFP4 maps the largest
 <figcaption>Figure 1. The four weights from above, by magnitude (dashed lines), rounded on three 4-bit rulers. Dots mark the chosen levels, coloured bars the errors. Every ruler has eight levels from 0 to its maximum. int4 spaces them evenly; the 4-bit floats put half of them in the lowest quarter. MXFP4's power-of-two scale overshoots the largest weight (3 instead of 2.54); NVFP4 has a finer choice of scales and lands on it.</figcaption>
 </figure>
 
-NVIDIA's Blackwell GPUs multiply both formats directly, at 4 to 6 times the bf16 rate, so weights *and* activations can be 4-bit, in serving and [[Mixed-Precision Training#Beyond bf16: sharding, quantization and fp8|even in training]].
+NVIDIA's Blackwell GPUs multiply both formats directly, at 4 to 6 times the bf16 rate, so weights *and* activations can be 4-bit, in serving and [[Mixed-Precision Training#Going below bf16|even in training]].
 
 ## Weight-only versus weights and activations
 **Weight-only** (e.g. W4A16: int4 weights, bf16 activations). The weights are dequantized to bf16 on the chip, right before the matmul, which runs in bf16. Nothing is gained in FLOPs, but the bytes read from HBM shrink 4×. That is exactly what helps memory-bound decoding at small batch ([[Arithmetic Intensity and the Roofline Model|Roofline Model]]); at large batch the dequantization is extra work and the gain fades.
@@ -217,7 +217,7 @@ Weight memory of a 7B-parameter model:
 | int4, group 128, fp16 scales | 4.125 | 3.6 GB |
 | NVFP4 | 4.5 | 3.9 GB |
 
-At batch size 1, generating each token reads every weight once. On an A100 80GB with roughly 2.0 TB/s of memory bandwidth, that is at least $$14 \text{ GB} / 2.0 \text{ TB/s} = 7$$ ms per token in bf16, but about $$1.8$$ ms in 4-bit — up to ~4× faster, before counting the [[KV Cache]].
+At batch size 1, generating each token reads every weight once. On an A100 80GB with roughly 2.0 TB/s of memory bandwidth, that is at least $$14 \text{ GB} / 2.0 \text{ TB/s} = 7$$ ms per token in bf16, but about $$1.8$$ ms in 4-bit, up to ~4× faster, before counting the [[KV Cache]].
 
 [[KV Cache]] quantization (int8 or fp8 keys and values) shrinks the other big memory consumer in long-context serving.
 
@@ -245,7 +245,7 @@ At 4.125 bits per weight, $$13 \times 10^9 \times 4.125 / 8 \approx 6.7$$ GB. Re
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why is one scale per output channel (row of $$W$$) almost free in a matmul, while one scale per input channel is not?</summary>
 
-In $$y_j = \sum_i W_{ji} x_i$$ every term of the sum for output $$j$$ shares the row scale $$s_j$$, so it factors out: one multiplication after the integer dot product. A per-input-channel scale differs from term to term inside the sum, so it cannot be pulled out and every product would need its own rescaling ([Granularity](#granularity-per-tensor-per-channel-per-group)).
+In $$y_j = \sum_i W_{ji} x_i$$ every term of the sum for output $$j$$ shares the row scale $$s_j$$, so it factors out: one multiplication after the integer dot product. A per-input-channel scale differs from term to term inside the sum, so it cannot be pulled out and every product would need its own rescaling ([Granularity](#granularity)).
 
 </details>
 

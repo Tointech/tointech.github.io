@@ -1,6 +1,6 @@
 ---
 title: Vision Transformer
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [vision, transformers]
 aliases: [ViT]
@@ -13,7 +13,7 @@ aliases: [ViT]
 ## Bức ảnh như một câu văn ghép từ các patch {#an-image-as-a-sentence-of-patches}
 Transformer nhận vào một chuỗi vector. Với một câu văn thì dễ: mỗi token một vector. Còn một bức ảnh là một lưới pixel, và nếu mỗi pixel là một token thì quá nhiều: ảnh 224×224 có 50,176 pixel, mà chi phí attention lại tăng theo bình phương độ dài chuỗi.
 
-Mẹo của ViT là **chia** bức ảnh thành các ô như tranh ghép mosaic. Cắt ảnh thành các ô vuông 16×16, duỗi mỗi ô thành một vector dài, rồi ánh xạ tuyến tính vector đó sang độ rộng của mô hình. Một ảnh 224×224 trở thành một "câu" gồm (224/16)² = 196 "từ hình ảnh". Cộng vào mỗi từ một vector vị trí học được để mô hình biết patch đó đến từ đâu, đặt thêm ở đầu một token học được ([CLS]) mà trạng thái cuối cùng của nó tóm tắt cả bức ảnh, rồi chạy một Transformer encoder tiêu chuẩn. Toàn bộ mô hình chỉ có vậy.
+Mẹo của ViT là **chia** bức ảnh thành các ô như tranh ghép mosaic. Cắt ảnh thành các ô vuông 16×16, duỗi mỗi ô thành một vector dài, rồi ánh xạ tuyến tính vector đó sang độ rộng của mô hình. Một ảnh 224×224 trở thành một "câu" gồm (224/16)² = 196 "từ hình ảnh". Cộng vào mỗi từ một vector vị trí học được để mô hình biết patch đó đến từ đâu, đặt thêm ở đầu một token học được ([CLS]) mà trạng thái cuối cùng của nó tóm tắt cả bức ảnh, rồi chạy một Transformer encoder tiêu chuẩn. Đó là tất cả các phần của mô hình.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 230" width="620" role="img" aria-label="Pipeline của ViT: ảnh được cắt thành 9 patch, mỗi patch được chiếu thành một token, token CLS được đặt ở đầu, cộng thêm position embedding, đi qua Transformer encoder, head đặt trên đầu ra CLS">
@@ -109,7 +109,7 @@ Cụ thể, với ViT-B/16 ở độ phân giải 224×224:
 4. Điểm attention cho mỗi head ở mỗi lớp: $$197^2 \approx 38{,}800$$ phần tử.
 5. Nếu dùng patch kích thước 8: $$28^2 = 784$$ token, chi phí attention gấp $$(784/196)^2 = 16$$ lần. Patch kích thước 32: 49 token, chỉ còn 1/16 chi phí.
 
-## Chi phí: kích thước patch quyết định lượng tính toán {#cost-patch-size-is-the-compute-knob}
+## Kích thước patch quyết định chi phí {#how-patch-size-sets-the-cost}
 Self-attention trên $$N$$ token tốn $$O(N^2 D)$$ cho mỗi lớp, và $$N$$ tỉ lệ với $$1/P^2$$, nên **giảm kích thước patch đi một nửa thì chi phí attention tăng 16 lần**. Các MLP và phép chiếu tốn $$O(N D^2)$$, nên chỉ tăng 4 lần. Đó là lý do kích thước patch, chứ không phải số tham số, mới là yếu tố chính quyết định lượng tính toán của một ViT.
 
 Vậy kích thước patch không phải chi tiết nhỏ: ViT-B/16 và ViT-B/8 có số tham số gần như bằng nhau, nhưng chi phí attention chênh nhau 16 lần.
@@ -136,7 +136,7 @@ Tiền xử lý cũng cần cẩn thận như vậy: mỗi checkpoint cần đú
 
 Nhiều ViT mới không cần đổi kích thước position embedding như vậy, vì chúng bỏ hẳn bảng embedding học được và dùng rotary embedding (RoPE, xem [[Positional Encoding]]) theo hai chiều. Ở mỗi lớp attention, một nửa số cặp tọa độ của mỗi query và key được xoay một góc do hàng của patch quyết định, nửa còn lại một góc do cột quyết định. Các góc này được tính ra chứ không tra bảng, nên lưới kích thước nào cũng dùng được. DINOv3 (2025) được xây dựng theo cách này.
 
-## Inductive bias: vì sao ViT cần nhiều dữ liệu hơn {#inductive-bias-why-vits-need-more-data}
+## Vì sao ViT cần nhiều dữ liệu hơn {#why-vits-need-more-data}
 Ngược lại, một CNN cài sẵn hai giả định mạnh (gọi là *thiên kiến quy nạp*, inductive bias): **tính cục bộ (locality)**, tức một bộ lọc chỉ nhìn một vùng lân cận nhỏ, và **tính đẳng biến với phép tịnh tiến (translation equivariance)**, tức cùng một bộ lọc được dùng ở mọi nơi. ViT gần như không có giả định nào: ngay từ lớp 1, mọi patch đều có thể attend vào mọi patch khác, và bố cục 2 chiều chỉ được gợi ý qua các position embedding học được. Chính sự linh hoạt này khiến ViT cần nhiều dữ liệu hơn.
 
 Hãy coi inductive bias là kiến thức mà kiến trúc có được miễn phí. Một bộ lọc CNN học được cách phát hiện một cạnh ở góc trên bên trái thì cũng phát hiện được cạnh đó ở mọi nơi, vì cùng một bộ trọng số trượt khắp bức ảnh; một ví dụ dạy được cho mọi vị trí. Còn ViT phải tự khám phá từ các ví dụ rằng các pixel gần nhau quan trọng hơn các pixel xa nhau, và rằng một con mèo ở góc ảnh vẫn là con mèo. Tập giả thuyết (hypothesis class) của nó lớn hơn, nên (như trong [[Bias-Variance Tradeoff]]) nó có độ chệch thấp hơn nhưng phương sai cao hơn, và cần nhiều dữ liệu hơn để xác định đúng hàm cần học. Bài báo cho thấy với đủ dữ liệu, ViT thật sự tự học được các giả định này: position embedding học được cuối cùng mã hóa hàng và cột (các patch gần nhau có embedding giống nhau), và ở các lớp đầu, một số head chỉ attend cục bộ, giống như phép tích chập, trong khi các head khác đã attend khắp cả bức ảnh.
@@ -170,7 +170,7 @@ $$N = (32/8)^2 = 16$$ patch, thêm [CLS] là 17 token. Mỗi patch có $$8 \cdot
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao một ViT huấn luyện từ đầu chỉ trên ImageNet lại thua một ResNet tương đương, nhưng vượt lên sau khi được pretrain trên hàng trăm triệu ảnh?</summary>
 
-CNN có sẵn tính cục bộ và tính đẳng biến với phép tịnh tiến, nên một ví dụ về cạnh dạy được cho mọi vị trí. ViT gần như không có inductive bias nào như vậy: nó phải học từ dữ liệu rằng các patch gần nhau quan trọng hơn, và vị trí không làm thay đổi bản chất của vật thể. Lớp giả thuyết rộng hơn của nó có độ chệch thấp hơn nhưng phương sai cao hơn, và chỉ phát huy khi có đủ dữ liệu (xem [Inductive bias: vì sao ViT cần nhiều dữ liệu hơn](#inductive-bias-why-vits-need-more-data)).
+CNN có sẵn tính cục bộ và tính đẳng biến với phép tịnh tiến, nên một ví dụ về cạnh dạy được cho mọi vị trí. ViT gần như không có inductive bias nào như vậy: nó phải học từ dữ liệu rằng các patch gần nhau quan trọng hơn, và vị trí không làm thay đổi bản chất của vật thể. Lớp giả thuyết rộng hơn của nó có độ chệch thấp hơn nhưng phương sai cao hơn, và chỉ phát huy khi có đủ dữ liệu (xem [Vì sao ViT cần nhiều dữ liệu hơn](#why-vits-need-more-data)).
 
 </details>
 

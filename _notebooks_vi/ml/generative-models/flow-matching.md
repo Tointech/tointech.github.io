@@ -1,6 +1,6 @@
 ---
 title: Flow Matching
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [generative-models, flows]
 aliases: [Rectified Flow, Continuous Normalizing Flows]
@@ -55,7 +55,7 @@ $$
 L_{\text{FM}}(\theta) = \mathbb{E}_{t \sim U[0,1]} \; \mathbb{E}_{x \sim p_t} \Big[ \big\lVert v_\theta(x, t) - u_t(x) \big\rVert^2 \Big] .
 $$
 
-Nhưng ta không biết: $$u_t$$ phụ thuộc vào toàn bộ phân phối dữ liệu chưa biết. Mẹo là ghép đường xác suất từ nhiều mảnh, mảnh nào cũng đơn giản.
+Nhưng ta không biết: $$u_t$$ phụ thuộc vào toàn bộ phân phối dữ liệu chưa biết. Cách giải quyết là ghép đường xác suất từ nhiều mảnh đơn giản.
 
 ### Đường có điều kiện {#conditional-paths}
 
@@ -163,7 +163,7 @@ Với đường thẳng, mục tiêu CFM dọc theo đường đơn giản là $
 2. tạo $$x_t = (1 - t) \, x_0 + t \, x_1$$;
 3. cập nhật một bước gradient trên $$\big\lVert v_\theta(x_t, t) - (x_1 - x_0) \big\rVert^2$$.
 
-Đó là toàn bộ thuật toán: không phải suy ra lịch nhiễu, không có ELBO, không có mô phỏng. Kiến trúc mạng giống hệt những gì một diffusion model dùng (một U-Net hoặc một Transformer trên các patch latent), và cách đưa điều kiện (conditioning) lẫn classifier-free guidance vẫn dùng y như cũ, chỉ là áp lên vận tốc thay vì lên nhiễu dự đoán. Stable Diffusion 3 (Esser và cộng sự, 2024) huấn luyện với mục tiêu rectified flow này, và lấy mẫu $$t$$ từ một phân phối dồn nhiều trọng số hơn vào các thời điểm ở giữa, nơi việc dự đoán khó nhất, thay vì lấy mẫu đều.
+Thuật toán kết thúc ở đây. Nó không cần lịch nhiễu, không cần ELBO và không cần mô phỏng. Kiến trúc mạng giống hệt những gì một diffusion model dùng (một U-Net hoặc một Transformer trên các patch latent), và cách đưa điều kiện (conditioning) lẫn classifier-free guidance vẫn dùng y như cũ, chỉ là áp lên vận tốc thay vì lên nhiễu dự đoán. Stable Diffusion 3 (Esser và cộng sự, 2024) huấn luyện với mục tiêu rectified flow này, và lấy mẫu $$t$$ từ một phân phối dồn nhiều trọng số hơn vào các thời điểm ở giữa, nơi việc dự đoán khó nhất, thay vì lấy mẫu đều.
 
 ## Một ví dụ một chiều {#a-one-dimensional-example}
 

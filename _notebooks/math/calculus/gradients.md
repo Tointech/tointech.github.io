@@ -1,12 +1,12 @@
 ---
 title: Partial Derivatives and Gradients
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
 ---
 
-> **Why it matters.** A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Training is, almost always, "take a step against the gradient".
+> **Why it matters.** A real model has millions of parameters, not one. The gradient packs the slope with respect to every parameter into a single vector that points in the direction of steepest increase of the loss. Most training methods repeatedly take a small step against the gradient.
 
 **Builds on:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Chain Rule]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
@@ -17,7 +17,7 @@ Picture the loss as a hilly landscape over the parameter plane, drawn as a conto
 
 - A **partial derivative** is the slope you feel walking due east (only $$x$$ changes) or due north (only $$y$$ changes).
 - The **gradient** combines them into an arrow. It points straight uphill, perpendicular to the contour line you stand on, and its length is how steep the hill is.
-- Walking **against** the gradient is the fastest way down — that is gradient descent.
+- Walking **against** the gradient is the fastest way down. This is what gradient descent does.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/gradients.svg" alt="" width="120" height="84">
@@ -142,7 +142,7 @@ One gradient-descent step with learning rate $$\eta = 0.1$$ from $$(1, 1)$$: $$(
 <figcaption>Try it: the same f(x, y) = x² + 3y², written as ½(2x² + 6y²). From (1, 1) each step is −η∇f, so every segment leaves its contour at a right angle; the first one lands on (0.8, 0.4) as computed above. Click farther out to start elsewhere, and push η up to 0.3, just below the limit 1/3 found in the next paragraph: y now overshoots and changes sign at every step (each step multiplies it by 1 − 6η = −0.8). Past 1/3 it diverges.</figcaption>
 </figure>
 
-The gradient is a local direction, not a destination. At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$ — overshooting. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink. Elongated contours like these are why plain gradient descent zig-zags; the Hessian's eigenvalues in [[Jacobian, Hessian and Matrix Calculus]] make this exact.
+The gradient only describes the slope at the current point, so it does not have to point at the minimum. At $$(1, 1)$$ the direction $$-\nabla f = (-2, -6)$$ does not point at the minimum $$(0, 0)$$ (that would be $$(-1, -1)$$); it is mostly "go down in $$y$$". With $$\eta = 0.4$$ the step lands at $$(0.2, -1.4)$$ and $$f$$ rises to $$5.92$$, because the step is too long. In the steep $$y$$ direction any $$\eta > 2/6 = 1/3$$ makes the iterates grow instead of shrink. Elongated contours like these are why plain gradient descent zig-zags; the Hessian's eigenvalues in [[Jacobian, Hessian and Matrix Calculus]] make this exact.
 
 Units and scales matter for the same reason. If one feature is in metres and another in millimetres, the gradient is dominated by one coordinate and the contours are long thin ellipses. Normalizing inputs makes contours rounder.
 

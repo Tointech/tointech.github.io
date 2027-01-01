@@ -1,6 +1,6 @@
 ---
 title: NVLink, PCIe and Interconnects
-updated: 2026-12-25
+updated: 2027-01-01
 order: 6
 tags: [hardware, distributed]
 aliases: [NVLink, NVSwitch, PCIe, InfiniBand, GPU Interconnect]
@@ -43,7 +43,7 @@ The links from fastest to slowest, as approximate peak numbers per GPU and per d
 
 Network speeds are quoted in gigabits (Gb) per second; divide by 8 for gigabytes. And these are peaks: in practice a collective reaches perhaps 70–90% of them on a good link.
 
-## PCIe: the bus every GPU has
+## PCIe
 **PCIe** (PCI Express) is the general-purpose bus that connects the CPU to GPUs, network cards and NVMe drives. A link is made of **lanes**, each a pair of serial wires in each direction; a GPU slot has 16 lanes, written **x16**. Each generation doubles the speed per lane: about 1 GB/s per lane per direction for PCIe 3.0, 2 GB/s for 4.0, 4 GB/s for 5.0, 8 GB/s for 6.0. Hence the rule of thumb: x16 at Gen 4 is about 32 GB/s each way.
 
 Lanes come from the CPU (its *root complex*) and are a limited budget. Desktop CPUs provide around 20–24 lanes, so a desktop with two GPUs typically runs each at x8, half speed. Workstation and server CPUs provide 64–128 lanes, enough for several GPUs at x16 plus network cards. Servers with many GPUs also use **PCIe switches**, chips that fan one upstream x16 link out to several devices; GPUs under the same switch can talk to each other without going through the CPU, but share the switch's upstream link to everything else.
@@ -79,7 +79,7 @@ import torch
 print(torch.cuda.can_device_access_peer(0, 1))   # True if GPU 0 can read/write GPU 1 directly
 ```
 
-## NVLink: a direct GPU-to-GPU link
+## NVLink
 **NVLink** is NVIDIA's point-to-point link between GPUs, separate from PCIe. Each GPU has a number of NVLink ports, each carrying 25 GB/s each way in NVLink 3 and 4; their sum is the GPU's NVLink bandwidth: 12 links (300 GB/s each way) on an A100, 18 links (450 GB/s each way) on an H100. Blackwell's NVLink 5 doubles that, to about 1.8 TB/s total per GPU, and Rubin's NVLink 6 reaches 3 TB/s.
 
 How the links are wired decides who can talk fast to whom:
@@ -151,7 +151,7 @@ How the links are wired decides who can talk fast to whom:
 
 The right-hand picture is why bridged workstation cards help less than one might hope for 4-GPU jobs. A collective over all four GPUs is only as fast as its slowest hop, and two of the hops are PCIe. Bridges pay off for 2-GPU jobs, or when you pin the most chatty traffic (a tensor-parallel pair) to a bridged pair.
 
-## Between servers: InfiniBand, RoCE and GPUDirect
+## Links between servers
 Once a job spans servers, the GPUs talk through **network interface cards** (NICs). Large training clusters use **InfiniBand** (200 Gb/s HDR or 400 Gb/s NDR per port is common, 800 Gb/s XDR on the newest) or **RoCE** (RDMA over Converged Ethernet). Both offer **RDMA**, remote direct memory access: the NIC writes into the other machine's memory without its CPU or operating system touching the data, which keeps latency in the microseconds and CPU load near zero.
 
 Two refinements make the network usable for GPUs:
@@ -169,7 +169,7 @@ Figure 2 shows how these pieces form a cluster: NVLink domains of 8 GPUs, joined
 
 A lab server with one 10 or 25 Gb Ethernet port is in a different world: multi-node training over it works, but only for jobs that communicate rarely.
 
-## Reading the topology: nvidia-smi topo -m
+## Reading the topology with nvidia-smi
 To see how the GPUs in a machine are connected, run
 
 ```bash
@@ -202,8 +202,8 @@ Read it as: GPUs 0–1 and 2–3 are bridged pairs; any other pair goes through 
 
 Two practical consequences. If you use two GPUs from such a box, pick a bridged pair (`CUDA_VISIBLE_DEVICES=0,1`, not `0,2`). And for NICs, look for GPU-NIC pairs marked PIX or PXB: those are the ones GPUDirect RDMA works well for.
 
-## NCCL: who picks the path
-PyTorch's `torch.distributed` sends collectives through **NCCL** (NVIDIA Collective Communications Library). At start-up NCCL reads the topology, as `nvidia-smi topo -m` does, and builds **rings** and **trees** over the fastest paths it finds: NVLink where present, then PCIe P2P, shared host memory, and finally the network (InfiniBand with GPUDirect RDMA if available, TCP sockets otherwise). Per call it chooses an algorithm and protocol from the message size: rings for large messages (bandwidth-optimal), trees for small ones or many nodes (fewer sequential steps), the trade-off derived in [[Collective Communication#A cost model: latency plus bandwidth|Collective Communication]].
+## How NCCL picks the path
+PyTorch's `torch.distributed` sends collectives through **NCCL** (NVIDIA Collective Communications Library). At start-up NCCL reads the topology, as `nvidia-smi topo -m` does, and builds **rings** and **trees** over the fastest paths it finds: NVLink where present, then PCIe P2P, shared host memory, and finally the network (InfiniBand with GPUDirect RDMA if available, TCP sockets otherwise). Per call it chooses an algorithm and protocol from the message size: rings for large messages (bandwidth-optimal), trees for small ones or many nodes (fewer sequential steps), the trade-off derived in [[Collective Communication#A cost model with latency and bandwidth|Collective Communication]].
 
 To see what it chose, set an environment variable before launching:
 
@@ -290,14 +290,14 @@ Network speeds are in gigabits, so 400 Gb/s is 50 GB/s. And 900 GB/s is the tota
 <details class="nb-check" markdown="1">
 <summary markdown="span">On a 4-GPU workstation, `nvidia-smi topo -m` shows NV4 between GPUs 0 and 1 and between GPUs 2 and 3, and NODE elsewhere. Which GPUs should a 2-GPU job use, and how fast is a 4-GPU all-reduce?</summary>
 
-Use a bridged pair, `CUDA_VISIBLE_DEVICES=0,1`, so the two GPUs talk at about 56 GB/s each way instead of over PCIe. A ring over all four GPUs must cross PCIe between the pairs, and a collective is only as fast as its slowest hop, so it runs at PCIe speed, about 32 GB/s or less ([Reading the topology](#reading-the-topology-nvidia-smi-topo--m)).
+Use a bridged pair, `CUDA_VISIBLE_DEVICES=0,1`, so the two GPUs talk at about 56 GB/s each way instead of over PCIe. A ring over all four GPUs must cross PCIe between the pairs, and a collective is only as fast as its slowest hop, so it runs at PCIe speed, about 32 GB/s or less ([Reading the topology](#reading-the-topology-with-nvidia-smi)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A job that was fast on one 8-GPU server is about ten times slower on two such servers with InfiniBand. What would you check first?</summary>
 
-Run with `NCCL_DEBUG=INFO` and look at the transport lines. `NET/Socket` instead of `NET/IB` means NCCL fell back to plain TCP over Ethernet rather than InfiniBand with RDMA, the classic cause of this slowdown ([NCCL: who picks the path](#nccl-who-picks-the-path)).
+Run with `NCCL_DEBUG=INFO` and look at the transport lines. `NET/Socket` instead of `NET/IB` means NCCL fell back to plain TCP over Ethernet rather than InfiniBand with RDMA, the classic cause of this slowdown ([How NCCL picks the path](#how-nccl-picks-the-path)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Decision Trees and Ensembles
 subtitle: "Cây quyết định và mô hình tổ hợp"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 6
 tags: [supervised]
 aliases: [Decision Trees, Random Forests]
@@ -88,7 +88,7 @@ trong đó $$[x \in R_m]$$ bằng 1 nếu $$x$$ rơi vào vùng $$R_m$$ và bằ
 
 Vì mỗi phép tách chỉ hỏi "$$x_j$$ có nhỏ hơn $$s$$ không?", cây không cần chuẩn hóa thang đo đặc trưng: mọi phép biến đổi đơn điệu của một đặc trưng (lấy log, chuẩn hóa, đổi sang thứ hạng) đều cho ra cùng một cây. Cây kết hợp tự nhiên các đặc trưng số và đặc trưng phân loại, và một cây nhỏ thì con người có thể đọc và kiểm tra được. Cái giá của những nhát cắt song song với trục: một đường biên chéo như $$x_1 = x_2$$ phải được xấp xỉ bằng một hình bậc thang gồm nhiều hình chữ nhật nhỏ.
 
-## Chọn phép tách: độ hỗn tạp {#choosing-a-split-impurity}
+## Chọn phép tách {#choosing-a-split}
 
 Tìm cây tốt nhất với một kích thước cho trước là bài toán không khả thi về mặt tính toán (nó là NP-khó), nên cây được xây dựng theo kiểu **tham lam (greedy)**: tại mỗi nút, thử mọi đặc trưng $$j$$ và mọi ngưỡng $$s$$, rồi giữ lại phép tách (split) khiến hai nút con **thuần nhất** nhất có thể. Với một đặc trưng số, chỉ các điểm giữa của những giá trị liên tiếp sau khi sắp xếp là đáng xét, nên sau khi sắp xếp, cả $$n - 1$$ ngưỡng ứng viên có thể được chấm điểm trong một lượt duyệt.
 
@@ -158,7 +158,7 @@ trong đó $$\lvert T \rvert$$ là số lá và $$n_m$$ là số mẫu trong lá
 
 Xây cây thật sâu rồi mới cắt tỉa hiệu quả hơn là dừng sớm, vì một phép tách trông vô dụng khi đứng riêng lại có thể mở đường cho một phép tách rất hữu ích bên dưới nó (mẫu XOR là ví dụ kinh điển: riêng từng đặc trưng không tách được các lớp, nhưng cả hai cùng nhau thì được).
 
-## Bagging và random forest: lấy trung bình để triệt tiêu phương sai {#bagging-and-random-forests-averaging-away-variance}
+## Bagging và random forest {#bagging-and-random-forests}
 
 Vì một cây sâu đơn lẻ có độ chệch thấp và phương sai cao, hãy lấy trung bình nhiều cây. Nếu có $$B$$ tập huấn luyện độc lập, lấy trung bình $$B$$ cây sẽ giữ nguyên độ chệch và chia phương sai cho $$B$$. Ta chỉ có một tập huấn luyện, nên **bagging** (bootstrap aggregating) giả lập các tập còn lại: rút $$B$$ **mẫu bootstrap** (bootstrap sample), mỗi mẫu bootstrap gồm $$n$$ điểm được rút có hoàn lại từ $$n$$ mẫu huấn luyện; xây một cây sâu, không cắt tỉa, trên mỗi mẫu; dự đoán bằng cách lấy trung bình (hồi quy) hoặc bỏ phiếu (phân loại).
 
@@ -194,7 +194,7 @@ Hình 2 đặt một cây nông, một cây phát triển hết cỡ và một r
 
 Mỗi mẫu bootstrap bỏ sót một mẫu huấn luyện cụ thể với xác suất $$(1 - 1/n)^n \approx e^{-1} \approx 0.368$$. Vì vậy mỗi mẫu bị loại khỏi khoảng một phần ba số cây, và những cây đó có thể dự đoán nó như thể nó là dữ liệu validation. Lấy trung bình các dự đoán **out-of-bag** này trên mọi mẫu cho ta một ước lượng lỗi trên tập test mà không tốn thêm chi phí, cũng không cần một tập validation riêng.
 
-## Boosting: cộng dồn các cây, mỗi lần sửa một chút {#boosting-trees-added-up-one-correction-at-a-time}
+## Boosting {#boosting}
 
 Bagging xây song song nhiều cây lớn độc lập rồi lấy trung bình để giảm phương sai. **Boosting** xây các cây nhỏ *nối tiếp nhau*, mỗi cây sửa lỗi của tổ hợp hiện có, để giảm độ chệch.
 

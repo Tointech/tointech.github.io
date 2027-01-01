@@ -1,23 +1,23 @@
 ---
 title: Git on the Command Line
 subtitle: "Dùng Git trên dòng lệnh"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [tools, git]
 aliases: [Git, Branches, Commits]
 ---
-> **Vì sao quan trọng?** Một kết quả không tái lập được thì chưa phải là kết quả. Git ghi lại chính xác code nào đã tạo ra mỗi lần chạy, cho bạn thử một ý tưởng trên một branch mà không làm hỏng phiên bản đang chạy tốt, và lấy lại code của thứ Ba tuần trước khi thay đổi hôm nay làm accuracy tụt xuống. Phần lớn mọi người chỉ dùng năm lệnh Git và ngại những lệnh còn lại. Những lệnh còn lại sẽ hết đáng sợ khi bạn thấy mô hình đơn giản bên dưới: các ảnh chụp (snapshot), các con trỏ tới snapshot, và một vùng đệm (staging area) ở giữa.
+> **Vì sao quan trọng?** Muốn tin một kết quả, bạn cần tái lập được nó. Git ghi lại chính xác code nào đã tạo ra mỗi lần chạy, cho bạn thử một ý tưởng trên một branch mà không làm hỏng phiên bản đang chạy tốt, và lấy lại code của thứ Ba tuần trước khi thay đổi hôm nay làm accuracy tụt xuống. Nhiều người chỉ biết vài lệnh Git. Những lệnh còn lại sẽ dễ học hơn khi bạn biết ba thứ mà Git làm việc với: các ảnh chụp (snapshot), các con trỏ tới snapshot, và một vùng đệm (staging area) ở giữa.
 
 **Cần biết trước:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]] · [[Vim]] · [[Experiments and Statistics]]<br>**Đọc tiếp:** [[Job Schedulers and Slurm]] · [[CUDA, Drivers and Python Environments]] · [[PyTorch Essentials]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
-## Mô hình: snapshot, không phải diff {#the-model-snapshots-not-diffs}
+## Git lưu lịch sử thế nào {#how-git-stores-history}
 
 Git dễ gây rối nếu bạn nghĩ nó là một danh sách các thay đổi. Thực ra nó đơn giản hơn thế. Một repository (kho chứa) Git là một cơ sở dữ liệu nhỏ nằm trong thư mục ẩn `.git` của dự án, và nó lưu ba loại đối tượng:
 
 - Một **commit** là ảnh chụp (snapshot) của mọi file được theo dõi trong dự án tại một thời điểm, kèm một ít thông tin mô tả: tác giả, thời gian, một lời nhắn, và ID của commit **cha** (parent), tức snapshot mà nó được tạo ra từ đó. Git chỉ lưu mỗi file không đổi đúng một lần, nên snapshot của một dự án lớn vẫn rẻ.
 - Mỗi commit được đặt tên bằng một **hash**: một ID hệ thập lục phân dài 40 ký tự, ví dụ `3f9a1c2…` (64 ký tự trong những repository dùng định dạng SHA-256 mới hơn, dự kiến là mặc định từ Git 3.0), được tính từ nội dung của commit và hash của commit cha. Nếu bất cứ thứ gì trong lịch sử thay đổi, mọi hash phía sau cũng thay đổi theo. Vì thế hash là một dấu vân tay đáng tin cậy cho "đúng đoạn code này", và đó chính là tính chất ta sẽ dùng để làm cho thí nghiệm tái lập được. Thường thì 7 ký tự đầu là đủ để gọi tên một commit.
-- Một **branch** chỉ là một cái tên trỏ tới một commit. `main` không phải là cái hộp chứa các commit; nó là một mẩu giấy nhớ dán lên commit mới nhất của nhánh công việc đó. Khi bạn commit trên một branch, commit mới nhận đầu nhánh cũ làm cha, và mẩu giấy nhớ được dời lên commit mới.
+- Một **branch** chỉ là một cái tên trỏ tới một commit. `main` không chứa các commit. Nó chỉ đánh dấu commit mới nhất của nhánh công việc đó, như một mẩu giấy nhớ. Khi bạn commit trên một branch, commit mới nhận đầu nhánh cũ làm cha, và mẩu giấy nhớ được dời lên commit mới.
 
 Hình 1 so sánh hai cách mà một hệ thống quản lý phiên bản có thể lưu lịch sử.
 
@@ -231,7 +231,7 @@ lr = 1e-3
 
 Khi merge, phần phía trên `=======` là của branch hiện tại, phần phía dưới là của branch đang được đưa vào. Khi rebase thì hai phía đổi chỗ cho nhau: `HEAD` là branch mà bạn đang rebase lên, còn phần phía dưới là commit của chính bạn, vì Git đang áp lại lần lượt từng commit của bạn lên trên branch đó. Hãy sửa file thành phiên bản bạn muốn, xóa ba dòng đánh dấu, rồi `git add` file đó và chạy `git commit` (nếu đang merge) hoặc `git rebase --continue` (nếu đang rebase). Nếu bị rối, `git merge --abort` hoặc `git rebase --abort` sẽ đưa bạn về commit gần nhất. Hãy commit hoặc stash những sửa đổi của mình trước khi bắt đầu: một sửa đổi hay một file mới mà bạn đã `git add` trong lúc xử lý xung đột sẽ bị lệnh abort xóa mất.
 
-## Remote: fetch, pull, push {#remotes-fetch-pull-push}
+## Làm việc với remote {#working-with-remotes}
 
 Một **remote** là một bản sao khác của repository, thường nằm trên GitHub hoặc GitLab, mặc định có tên `origin`. Git giữ các *remote-tracking branch* chỉ-đọc như `origin/main`, ghi lại vị trí các branch của remote vào lần cuối bạn liên lạc với nó.
 
@@ -273,7 +273,7 @@ Git hoàn tác được gần như mọi thứ đã được commit. Nó không 
 
 `git clean -fd` xóa các file và thư mục chưa được theo dõi (những thứ Git chưa từng thấy, như các script mới mà bạn chưa add). Việc này cũng không khôi phục được. Hãy chạy `git clean -nd` trước: lệnh này chỉ liệt kê những gì sẽ bị xóa. Đừng bỏ chữ `d`: nếu chỉ gõ `git clean -n`, danh sách sẽ thiếu các thư mục chưa được theo dõi mà `-fd` sẽ xóa.
 
-### Reflog: tấm lưới an toàn {#the-reflog-the-safety-net}
+### Reflog {#the-reflog}
 
 Giả sử bạn đã chạy `git reset --hard HEAD~3` rồi mới nhận ra ba commit đó vẫn cần. Chúng chưa mất đâu. Git giữ một nhật ký mọi vị trí mà HEAD từng đứng, gọi là **reflog**:
 
@@ -285,7 +285,7 @@ git reset --hard a1b2c3d         # hoặc dời branch hiện tại về đó
 
 Các commit không có branch nào trỏ tới vẫn nằm trong cơ sở dữ liệu và trong reflog một thời gian (mặc định khoảng 30 ngày với commit không còn truy cập được, 90 ngày với phần còn lại) trước khi bộ dọn rác (garbage collection) xóa chúng. Vì vậy quy tắc thực tế là: **commit thường xuyên, kể cả phần việc còn dang dở và lộn xộn**. Một trạng thái đã commit gần như luôn tìm lại được; trạng thái chưa commit thì không.
 
-### Stash: tạm cất thay đổi sang một bên {#stash-put-changes-aside-for-a-moment}
+### Tạm cất thay đổi bằng stash {#stashing-changes}
 
 ```bash
 git stash                 # cất các thay đổi chưa commit trên file được theo dõi và dọn sạch working tree
@@ -296,7 +296,7 @@ git stash pop             # áp lại stash mới nhất rồi bỏ nó đi (n�
 
 Cách dùng điển hình: bạn đang sửa dở một thay đổi và cần chạy bản `main` sạch để kiểm tra một con số. Stash, chuyển branch, chạy, chuyển về, pop. Stash rất dễ bị quên; với việc gì kéo dài hơn một giờ, một commit trên một branch sẽ rõ ràng hơn.
 
-## Những gì không nên commit: .gitignore cho dự án ML {#what-not-to-commit-gitignore-for-ml-projects}
+## .gitignore cho dự án ML {#a-gitignore-for-ml-projects}
 
 Git được thiết kế cho các file văn bản thay đổi bằng những diff nhỏ. Dữ liệu và trọng số mô hình phá vỡ điều đó theo hai cách. Chúng lớn, và mọi phiên bản đều được lưu *vĩnh viễn*: xóa một checkpoint 2 GB ở commit tiếp theo không làm repository nhỏ lại, vì commit cũ vẫn chứa nó, và ai clone dự án cũng phải tải nó về. Các dịch vụ lưu trữ cũng có giới hạn; GitHub từ chối các file lớn hơn 100 MB.
 
@@ -435,7 +435,7 @@ Nó đang ở staging area. `git diff` không kèm gì so sánh working tree v�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn đã chạy `git reset --hard HEAD~3` rồi mới nhận ra vẫn cần ba commit đó. Làm sao lấy lại chúng?</summary>
 
-Chạy `git reflog`, tìm dòng mà HEAD đứng ở commit mới nhất trong ba commit đó, rồi tạo một branch tại đó bằng `git switch -c rescue <hash>` (hoặc `git reset --hard <hash>` để dời branch hiện tại về đó). Phần việc đã commit còn nằm trong reflog nhiều tuần (xem [Reflog](#the-reflog-the-safety-net)); chỉ những chỉnh sửa chưa commit bị `--hard` ghi đè mới mất hẳn.
+Chạy `git reflog`, tìm dòng mà HEAD đứng ở commit mới nhất trong ba commit đó, rồi tạo một branch tại đó bằng `git switch -c rescue <hash>` (hoặc `git reset --hard <hash>` để dời branch hiện tại về đó). Phần việc đã commit còn nằm trong reflog nhiều tuần (xem [Reflog](#the-reflog)); chỉ những chỉnh sửa chưa commit bị `--hard` ghi đè mới mất hẳn.
 
 </details>
 

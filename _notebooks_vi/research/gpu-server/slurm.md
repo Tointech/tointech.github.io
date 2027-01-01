@@ -1,7 +1,7 @@
 ---
 title: Job Schedulers and Slurm
 subtitle: "Bộ lập lịch job và Slurm"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [gpu-server, slurm]
 aliases: [Slurm, sbatch, srun, Cluster]
@@ -73,7 +73,7 @@ Các thuật ngữ:
 - **GRES** (generic resource, tài nguyên tổng quát): cách Slurm đếm GPU. `--gres=gpu:2` xin hai GPU trên mỗi node; `--gres=gpu:a100:2` xin hai GPU thuộc một loại cụ thể (tên loại do cluster của bạn đặt).
 - **Account và QOS**: ai bị tính phí cho phần sử dụng (thường là phòng lab của bạn), và một lớp chất lượng dịch vụ (quality of service) có giới hạn riêng. Tài liệu của cluster sẽ cho bạn biết phải khai báo những gì.
 
-## Nhìn quanh: sinfo, squeue, sacct {#looking-around-sinfo-squeue-sacct}
+## Xem cluster bằng sinfo, squeue và sacct {#checking-the-cluster-with-sinfo-squeue-and-sacct}
 
 Trước khi gửi bất cứ thứ gì, hãy xem tình hình cluster:
 
@@ -259,7 +259,7 @@ Cách thay thế là để Slurm khởi chạy mọi tiến trình: `--ntasks-pe
 
 Khi một job nhiều node bị treo lúc khởi động, nguyên nhân gần như luôn là mạng giữa các node chứ không phải mô hình của bạn: hãy đặt `NCCL_DEBUG=INFO` rồi đọc xem NCCL đã chọn card mạng nào (xem [[NVLink, PCIe and Interconnects]]), và kiểm tra xem các node khác có phân giải được tên của node đầu tiên không.
 
-## Giới hạn thời gian: checkpoint và requeue {#time-limits-checkpoint-and-requeue}
+## Giới hạn thời gian và requeue {#time-limits-and-requeueing}
 
 Partition cho phép 24 giờ; lần chạy của bạn cần 70 giờ. Cách giải không bao giờ là xin ngoại lệ, mà là làm cho việc huấn luyện **tiếp tục được** (resumable) và để nó chạy thành một chuỗi job:
 

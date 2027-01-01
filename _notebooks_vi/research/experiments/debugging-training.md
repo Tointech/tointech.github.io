@@ -1,7 +1,7 @@
 ---
 title: Debugging Training
 subtitle: "Tìm lỗi khi huấn luyện"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [experiments, debugging]
 aliases: [Training Instability, Loss Spikes]
@@ -187,7 +187,7 @@ trong đó $$\operatorname{rms}(\theta)$$ là căn bậc hai của trung bình b
 
 **Chế độ đánh giá.** Một mô hình làm tốt ở chế độ huấn luyện nhưng kém ở chế độ đánh giá thường gặp vấn đề với [[Batch Normalization]]: thống kê trượt (running statistics) của nó khác với thống kê của batch. Điều này xảy ra khi mỗi batch chỉ chứa mẫu từ một nguồn duy nhất, chẳng hạn mọi khung hình của một video, hay mọi mảnh cắt của một ảnh lớn. Khi đó thống kê của batch mô tả ánh sáng và màu sắc của nguồn đó, nên mô hình học cách dựa vào chúng, còn các trung bình trượt dùng lúc đánh giá thì không mô tả nguồn nào cả. Hãy trộn nhiều nguồn trong một batch, hoặc dùng một phép chuẩn hóa không phụ thuộc vào batch (layer normalization hoặc group normalization).
 
-## Learning rate: quá thấp, quá cao, phân kỳ {#learning-rate-too-low-too-high-diverging}
+## Nhận ra learning rate không phù hợp {#spotting-a-bad-learning-rate}
 
 Learning rate gây ra nhiều lần chạy thất bại hơn bất kỳ thiết lập nào khác. Trên một hàm bậc hai có độ cong $$a$$, [[Gradient Descent]] nhân sai số với $$1 - \eta a$$ sau mỗi bước, nên nó phân kỳ khi $$\eta > 2/a$$. Một mạng nơ-ron có nhiều độ cong, và độ cong lớn nhất, $$\lambda_{\max}$$ của [[Hessian]], đặt ra giới hạn $$\eta < 2/\lambda_{\max}$$. Triệu chứng trong thực tế:
 

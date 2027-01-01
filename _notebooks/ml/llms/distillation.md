@@ -1,6 +1,6 @@
 ---
 title: Knowledge Distillation
-updated: 2026-12-28
+updated: 2027-01-01
 order: 10
 tags: [llms, training]
 aliases: [Distillation, Teacher-Student]
@@ -175,11 +175,11 @@ So every LLM distillation method answers two questions: where do the prefixes co
 
 ### Logit distillation on fixed text
 
-The direct translation of Hinton's recipe: take ordinary text (pretraining or fine-tuning data), run both models over it with [[Language Models#Teacher forcing: every position in one pass|teacher forcing]], and at every position minimize $$\mathrm{KL}(p \,\Vert\, q)$$ between the two next-token distributions. It is cheap per token (one teacher forward pass) and gives the student a full distribution at every position. Two practical limits. Teacher and student must share a [[Tokenization|tokenizer]], or the distributions live on different vocabularies. And storing teacher outputs is expensive: a full distribution over a 256,000-token vocabulary in 16 bits is 512 KB per token, about 512 PB for a trillion tokens, so teachers are either run online during training or only their top-$$k$$ probabilities are stored.
+The direct translation of Hinton's recipe: take ordinary text (pretraining or fine-tuning data), run both models over it with [[Language Models#Teacher forcing|teacher forcing]], and at every position minimize $$\mathrm{KL}(p \,\Vert\, q)$$ between the two next-token distributions. It is cheap per token (one teacher forward pass) and gives the student a full distribution at every position. Two practical limits. Teacher and student must share a [[Tokenization|tokenizer]], or the distributions live on different vocabularies. And storing teacher outputs is expensive: a full distribution over a 256,000-token vocabulary in 16 bits is 512 KB per token, about 512 PB for a trillion tokens, so teachers are either run online during training or only their top-$$k$$ probabilities are stored.
 
 The prefixes here come from the data, not from either model. That is neither of the two KLs above exactly, and it leaves a gap that the next two methods address.
 
-### Sequence-level distillation: train on what the teacher writes
+### Sequence-level distillation
 
 Kim and Rush (2016) asked for the sequence-level forward KL itself. Up to a constant (the teacher's entropy), minimizing it means minimizing
 
@@ -203,7 +203,7 @@ This is what is now usually called **synthetic-data distillation**, and it power
 
 Its advantages are practical. It needs only the teacher's text, so the teacher can be behind an API and tokenizers can differ. The teacher's outputs can be filtered (keep only answers that pass unit tests or match a known result), which makes the student better than a plain imitation of the teacher. Its weaknesses: one sample per prompt carries far less information than a distribution per token, the student inherits the teacher's errors and style, and the terms of use of some commercial models forbid training competing models on their outputs.
 
-### On-policy distillation: grade the student's own text
+### On-policy distillation
 
 Both methods so far train the student on prefixes it did not write. At inference it conditions on its own outputs, and after its first deviation from anything the teacher would write, it is in territory it was never trained on. Errors then compound, the same exposure problem as in [[LLM Agents and Tool Use#Why errors compound|long agent trajectories]].
 

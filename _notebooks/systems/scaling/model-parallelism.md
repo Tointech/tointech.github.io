@@ -1,6 +1,6 @@
 ---
 title: Tensor and Pipeline Parallelism
-updated: 2026-12-25
+updated: 2027-01-01
 order: 7
 tags: [scaling, distributed]
 aliases: [Model Parallelism]
@@ -43,7 +43,7 @@ The two cuts fit together. A column split leaves the output split by columns; th
 ## Tensor parallelism in a Transformer block
 The Megatron-LM recipe applies this pairing to both halves of a [[Transformer]] block, over $$t$$ GPUs.
 
-### The MLP: column first, then row
+### Splitting the MLP
 The MLP computes $$Z = \mathrm{GELU}(XA)\,B$$ with $$A \in \mathbb{R}^{d \times 4d}$$ and $$B \in \mathbb{R}^{4d \times d}$$. Split $$A$$ by columns and $$B$$ by rows:
 
 $$
@@ -98,7 +98,7 @@ so the GPUs would have to all-reduce *before* the nonlinearity, then again after
 <figcaption>Figure 1. A tensor-parallel MLP on two GPUs. Each GPU holds half the columns of A and the matching half of the rows of B, computes its slice of the hidden layer and a full-size partial output; a single all-reduce sums Z₁ + Z₂. Each GPU stores and computes half of the 8d² MLP weights.</figcaption>
 </figure>
 
-### Attention: split by heads
+### Splitting attention by heads
 [[Attention#Multi-head attention|Multi-head attention]] is already split for us: each head has its own query, key and value projections and computes its softmax independently. So give each GPU $$h/t$$ of the heads. The $$W_Q, W_K, W_V$$ projections are split by columns (the columns of one head stay together), every GPU runs attention for its own heads with no communication, and the output projection $$W_O$$ is split by rows, followed by one all-reduce. It is exactly the MLP pattern, with "attention over my heads" playing the role of the elementwise nonlinearity.
 
 <figure class="nb-fig">
@@ -107,7 +107,7 @@ so the GPUs would have to all-reduce *before* the nonlinearity, then again after
 <span class="nb-credit">Source: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tensor Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
-This puts a constraint on $$t$$: the number of heads must be divisible by it. With [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] the binding number is the KV heads. Llama 2 70B has 64 query heads but only 8 KV heads, so tensor parallelism up to 8 splits them cleanly; beyond 8, KV heads must be replicated on several GPUs.
+This puts a constraint on $$t$$: the number of heads must be divisible by it. With [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]] the binding number is the KV heads. Llama 2 70B has 64 query heads but only 8 KV heads, so tensor parallelism up to 8 splits them cleanly; beyond 8, KV heads must be replicated on several GPUs.
 
 Figure 3 is the original Megatron-LM drawing of both halves.
 
@@ -156,7 +156,7 @@ Now compare it with the hardware's ratio, peak FLOP/s divided by link bandwidth,
 - **NVLink inside an A100 server** (about 300 GB/s in each direction per GPU): $$312 \times 10^{12} / 300 \times 10^9 \approx 1{,}040$$ FLOPs per byte. The layer's 3,500 is well above it, so communication takes about 30% as long as compute: noticeable but acceptable, and partly overlappable.
 - **One InfiniBand link between servers** (200 Gb/s, about 25 GB/s), for a group whose GPUs all sit in different servers: $$312 \times 10^{12} / 25 \times 10^9 \approx 12{,}500$$ FLOPs per byte. Now communication takes about 3.6× longer than compute. A group that fills two servers ($$t = 16$$) does better, because the eight links of each server share the traffic: 200 GB/s, or 1,560 FLOPs per byte. But $$3d/(t-1)$$ is then only about 1,640, so communication still takes about as long as compute, against 30% at $$t = 8$$.
 
-Hence the rule: tensor parallelism of degree up to 8, within one server. Note also that $$F/C$$ falls as $$t$$ grows: splitting further makes each GPU's share of the math smaller but not its communication. So a larger NVLink domain moves the limit only a little. A [[NVLink, PCIe and Interconnects#NVLink: a direct GPU-to-GPU link|GB200 NVL72 rack]] joins 72 GPUs, but each has a peak of about 2,800 FLOPs per byte of NVLink ($$2.5 \times 10^{15} / 900 \times 10^9$$). For $$d = 8192$$, $$3d/(t-1)$$ is down to that at $$t \approx 10$$, where communication takes as long as compute.
+Hence the rule: tensor parallelism of degree up to 8, within one server. Note also that $$F/C$$ falls as $$t$$ grows: splitting further makes each GPU's share of the math smaller but not its communication. So a larger NVLink domain moves the limit only a little. A [[NVLink, PCIe and Interconnects#NVLink|GB200 NVL72 rack]] joins 72 GPUs, but each has a peak of about 2,800 FLOPs per byte of NVLink ($$2.5 \times 10^{15} / 900 \times 10^9$$). For $$d = 8192$$, $$3d/(t-1)$$ is down to that at $$t \approx 10$$, where communication takes as long as compute.
 
 Figure 4 shows the rule in a measurement on servers of 8 GPUs.
 
@@ -237,7 +237,7 @@ $$
 
 With $$p = 4$$: $$m = 4$$ gives $$3/7 \approx 43\%$$ idle, $$m = 8$$ gives $$3/11 \approx 27\%$$, $$m = 32$$ gives $$3/35 \approx 8.6\%$$. Many micro-batches per stage are needed to keep the bubble small, which ties pipeline parallelism to a large global batch.
 
-### 1F1B: the same bubble, less memory
+### The 1F1B schedule
 GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro-batches until their backward passes, and $$m$$ is large by design. The **1F1B** schedule (one forward, one backward) starts each micro-batch's backward pass as soon as possible. After a warm-up of at most $$p$$ forwards, each stage alternates one forward and one backward. The bubble is the same $$(p-1)/(m+p-1)$$, but a stage never holds more than about $$p$$ micro-batches of activations instead of $$m$$. **Interleaved** schedules go further: each GPU holds $$v$$ smaller non-consecutive chunks of layers, which divides the bubble by about $$v$$ at the price of $$v$$ times more point-to-point messages.
 
 **Zero-bubble** schedules (Qi et al., [arXiv 2401.10241](https://arxiv.org/abs/2401.10241)) fill the idle slots instead. They split each backward pass in two: the gradient with respect to the stage's input, which the previous stage is waiting for, and the gradient with respect to its weights, which nobody needs before the optimizer step. The second part can run in a slot that would otherwise be idle. With the memory of 1F1B this cuts the bubble to about a third; with about twice that memory it nearly disappears. DeepSeek-V3's DualPipe schedule uses the same split.
@@ -250,7 +250,7 @@ GPipe has a memory problem: a stage must keep the activations of all $$m$$ micro
 
 Pipelines also need balanced stages. The embedding and output layers (a $$V \times d$$ matrix each, plus the softmax over the vocabulary) make the first and last stage heavier, and the slowest stage sets the pace for all.
 
-## Putting it together: 3D parallelism
+## 3D parallelism
 Large runs combine all three, each placed on the link it can tolerate:
 
 - **Tensor parallelism** (degree $$t$$, usually up to 8) inside a server, over NVLink, because it communicates in every layer.
@@ -285,7 +285,7 @@ The bubble fraction is $$(p - 1)/(m + p - 1)$$: $$7/23 \approx 30\%$$ with 16 mi
 <details class="nb-check" markdown="1">
 <summary markdown="span">In a tensor-parallel MLP, why is the first matrix split by columns and the second by rows, rather than the other way round?</summary>
 
-A column split of $$A$$ gives each GPU whole columns of $$XA$$, and GELU acts elementwise, so each GPU applies it to its own slice with no communication; that column-split output is exactly the input a row split of $$B$$ needs, so one all-reduce at the end suffices. Splitting $$A$$ by rows would leave partial sums, and $$\mathrm{GELU}$$ of a sum is not the sum of the GELUs, so a second all-reduce would be needed before the nonlinearity ([The MLP](#the-mlp-column-first-then-row)).
+A column split of $$A$$ gives each GPU whole columns of $$XA$$, and GELU acts elementwise, so each GPU applies it to its own slice with no communication; that column-split output is exactly the input a row split of $$B$$ needs, so one all-reduce at the end suffices. Splitting $$A$$ by rows would leave partial sums, and $$\mathrm{GELU}$$ of a sum is not the sum of the GELUs, so a second all-reduce would be needed before the nonlinearity ([The MLP](#splitting-the-mlp)).
 
 </details>
 

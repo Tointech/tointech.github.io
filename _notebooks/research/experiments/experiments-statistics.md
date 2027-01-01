@@ -1,6 +1,6 @@
 ---
 title: Experiments and Statistics
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [experiments, statistics]
 aliases: [Statistical Significance, Ablations, Random Seeds]
@@ -68,7 +68,7 @@ with $$t_{2,\,0.975} = 4.303$$ (3 seeds), $$t_{4,\,0.975} = 2.776$$ (5 seeds) an
 
 Note the difference between the numbers. The standard deviation, 0.36, describes how much *one run* varies: it tells a reader what to expect when they rerun your code. The standard error, 0.16, describes how precisely the *mean* is known. A table that says "85.28 ± 0.36" must say which one the ± is, and over how many seeds.
 
-## Comparing two methods: pair whenever you can
+## Paired comparisons of two methods
 
 Method B, run with the same five seeds, gives 85.4, 85.7, 85.6, 86.2, 85.5: mean 85.68, standard deviation 0.31. Is B better?
 
@@ -162,7 +162,7 @@ When the seed affects both methods the same way, the covariance is positive and 
 
 Pairing pays off only if the pairs share something that moves both scores: the same data splits, the same test examples, the same batch order and, where the architectures allow it, the same initialization. A shared seed number does not guarantee any of this. The two networks behind Figure 2 (below) have different widths, so one seed gives them different initial weights, and different batch orders too, because scikit-learn draws the weights and the shuffling from one generator. Over 200 shared seeds the correlation between their accuracies is $$-0.08$$, with a 95% interval of $$[-0.21, 0.06]$$. Pairing such runs is still valid, but it removes no noise and costs degrees of freedom: with 5 seeds drawn from these runs, the paired test finds the better network half of the time, the unpaired test nearly two thirds of the time. Estimate the correlation from earlier runs before you count on it.
 
-### Pairing over test examples: McNemar's test
+### McNemar's test
 
 The same idea works over the test set, for two fixed models. Both models are scored on the same 1,000 cases. Cases where both are right or both are wrong say nothing about which is better. Only the **discordant** cases count: say A is right and B wrong on $$n_{10} = 22$$ cases, B right and A wrong on $$n_{01} = 40$$. B's accuracy is higher by $$(40 - 22)/1000 = 1.8$$ points.
 
@@ -174,7 +174,7 @@ $$
 
 standard deviations away (the same thing as $$(40 - 31)/3.94$$), a two-sided p of about 0.02 (the exact binomial test gives 0.03). An unpaired comparison of two accuracies near 0.85 on 1,000 cases each has a standard error of $$\sqrt{2 \times 0.85 \times 0.15 / 1000} = 0.016$$ for the difference, so $$z = 0.018/0.016 = 1.13$$ and p = 0.26. Same data, very different conclusions, because the unpaired test pretends the two models were scored on different cases.
 
-## The bootstrap: error bars for any metric
+## The bootstrap
 
 Accuracy has a simple standard-error formula. AUC, F1, the [[Evaluation Metrics|expected calibration error]] or a median survival time do not. The **bootstrap** gets an error bar for any of them by simulation. The idea: we want to know how the metric would vary across many test sets drawn from the population; we have only one test set; so we use it as a stand-in for the population and draw new test sets from it.
 
@@ -187,7 +187,7 @@ Each case is left out of a given resample with probability $$(1 - 1/n)^n \to e^{
 
 To compare two models, use the **paired bootstrap**: draw the resample indices once and score *both* models on the same resample, then take percentiles of the difference. That keeps the pairing that made McNemar's test powerful.
 
-### Resample what is independent: groups, not items
+### Resampling groups
 
 The bootstrap assumes the resampled units are independent. Often they are not: 50 photos uploaded by one user share the user's camera, lighting and favourite subjects; 50 utterances from one speaker share the voice and the microphone; 50 image patches from one patient's scan share the patient. Call the shared source a **group**. Suppose each group contributes $$m$$ items with variance $$\sigma^2$$ each, and two items from the same group have correlation $$\rho$$. The sum over one group has variance $$m\sigma^2 + m(m-1)\rho\sigma^2$$, so for $$k$$ independent groups the mean over all $$km$$ items has variance
 
@@ -300,14 +300,14 @@ Mean $$\bar x = 360.8 / 4 = 90.2$$. Deviations $$-0.1, 0.3, -0.3, 0.1$$, squares
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two fixed models are scored on the same 1,000 test cases: A is right and B wrong on 10 of them, B right and A wrong on 26. Which test do you use, and what does it give?</summary>
 
-McNemar's test, which uses only the 36 discordant cases: $$z = (26 - 10)/\sqrt{26 + 10} = 16/6 = 2.67$$, a two-sided p of about 0.008. Cases where both models agree carry no information about which is better ([Pairing over test examples: McNemar's test](#pairing-over-test-examples-mcnemars-test)).
+McNemar's test, which uses only the 36 discordant cases: $$z = (26 - 10)/\sqrt{26 + 10} = 16/6 = 2.67$$, a two-sided p of about 0.008. Cases where both models agree carry no information about which is better ([McNemar's test](#mcnemars-test)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Your test set has 5,000 photos from 100 users, and a bootstrap over photos gives a suspiciously narrow interval for accuracy. What went wrong, and how do you fix it?</summary>
 
-Photos from the same user are correlated, so they are not independent units, and resampling them individually understates the variance by the design effect $$1 + (m - 1)\rho$$. Use a cluster bootstrap: draw users with replacement and keep all of each user's photos ([Resample what is independent: groups, not items](#resample-what-is-independent-groups-not-items)).
+Photos from the same user are correlated, so they are not independent units, and resampling them individually understates the variance by the design effect $$1 + (m - 1)\rho$$. Use a cluster bootstrap: draw users with replacement and keep all of each user's photos ([Resampling groups](#resampling-groups)).
 
 </details>
 

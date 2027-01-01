@@ -1,6 +1,6 @@
 ---
 title: Mutual Information
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [information-theory]
 ---
@@ -211,7 +211,7 @@ The sum is exactly $$H(\text{label} \mid \text{split})$$ under the empirical dis
 
 One known bias: a feature with many distinct values (an ID number) can split the data into pure singletons and get maximal gain without generalizing. C4.5's gain ratio, which divides by the entropy of the split itself, was introduced to counter that.
 
-## InfoNCE: a bound you can optimize
+## The InfoNCE bound
 
 Estimating mutual information between high-dimensional variables, two views of an image or an image and its caption, from samples is hard: you would need their densities. [[Contrastive Learning]] sidesteps this with a classification task whose loss bounds the mutual information.
 
@@ -250,7 +250,7 @@ $$
 
 - **More negatives help.** The loss is never below 0, so the bound can never certify more than $$\log N$$ nats. With $$N = 256$$ candidates the cap is $$\ln 256 = 5.55$$ nats; SimCLR's batch of 8192 images gives $$N = 16{,}383$$ candidates per anchor and a cap of $$9.70$$ nats. This is one reason contrastive methods like large batches or queues of negatives.
 - **It is a loose estimator.** For truly high mutual information the $$\log N$$ cap bites, so InfoNCE is a poor tool for *measuring* MI. Its value is as a training signal.
-- **Maximizing MI is not the whole story.** By invariance, any invertible re-encoding has the same MI, including ones useless for a linear classifier. Empirically, what makes contrastive representations good depends heavily on the encoder architecture, the augmentations and the critic, not on the MI bound alone.
+- **A higher MI does not always give better representations.** By invariance, any invertible re-encoding has the same MI, including ones useless for a linear classifier. Empirically, what makes contrastive representations good depends heavily on the encoder architecture, the augmentations and the critic, not on the MI bound alone.
 
 ### Measuring it is harder than raising it
 
@@ -328,7 +328,7 @@ The mutual information is unchanged, because a one-to-one relabeling of values d
 <details class="nb-check" markdown="1">
 <summary markdown="span">A contrastive model trained with $$N = 1024$$ candidates per anchor reaches an InfoNCE loss of 2.0 nats. What does that certify about the mutual information, and what is the most it could ever certify?</summary>
 
-$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nats. Since the loss cannot go below 0, the bound can never certify more than $$\ln 1024 \approx 6.93$$ nats, however dependent the two views really are (see [InfoNCE: a bound you can optimize](#infonce-a-bound-you-can-optimize)).
+$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nats. Since the loss cannot go below 0, the bound can never certify more than $$\ln 1024 \approx 6.93$$ nats, however dependent the two views really are (see [The InfoNCE bound](#the-infonce-bound)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Recurrent Neural Networks
 subtitle: "Mạng nơ-ron hồi quy"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
@@ -33,7 +33,7 @@ Lấy một RNN vô hướng, $$h_t = \tanh(0.5 \, h_{t-1} + x_t)$$, với $$h_0
 
 Dấu vết của xung giảm khoảng một nửa sau mỗi bước, vì trọng số hồi quy là 0.5 và tanh gần như tuyến tính quanh 0. Sau 10 bước, nó chỉ còn khoảng 0.2% so với ban đầu ($$0.5^{9} \approx 0.002$$). Sự phai dần này chính là vấn đề gradient biến mất (vanishing gradient) được bàn ở dưới, nhưng nhìn từ phía forward pass.
 
-## Trải ra theo thời gian: RNN là một mạng sâu {#unrolling-an-rnn-is-a-deep-network}
+## Trải RNN ra theo thời gian {#unrolling-an-rnn}
 Khi vẽ vòng lặp trải ra theo thời gian, RNN trở thành một mạng truyền thẳng (feedforward) bình thường với mỗi bước thời gian là một lớp, và mọi lớp đều dùng chung trọng số (Hình 1).
 
 <figure class="nb-fig">
@@ -128,7 +128,7 @@ $$
 
 Hướng được giữ nguyên, chỉ độ dài bước bị giới hạn, nên một gradient khổng lồ hiếm gặp (một "vách đá" trên bề mặt loss) không thể hất văng trọng số đi quá xa. Clipping theo chuẩn toàn cục (global norm), thường với $$c = 1$$, đến nay vẫn là cách làm tiêu chuẩn khi huấn luyện Transformer. Nó không giúp gì cho gradient biến mất; vấn đề đó phải giải quyết bằng thay đổi kiến trúc.
 
-## LSTM: bộ nhớ được cộng thêm, không bị ghi đè {#lstm-a-memory-that-is-added-to-not-rewritten}
+## LSTM {#the-lstm}
 **Long short-term memory** (LSTM, Hochreiter và Schmidhuber 1997) giải quyết trực tiếp vấn đề tích các ma trận Jacobian. Vấn đề của RNN thường là trạng thái bị *ghi đè* ở mỗi bước, $$h_t = \tanh(W h_{t-1} + \dots)$$, nên trạng thái cũ lần nào cũng phải đi qua một ma trận và một hàm nén giá trị (tanh). LSTM thêm một trạng thái thứ hai, gọi là **ô nhớ** (cell) $$c_t$$, được cập nhật bằng phép cộng, dưới sự điều khiển của các **cổng** (gate) học được:
 
 $$

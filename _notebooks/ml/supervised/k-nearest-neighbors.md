@@ -1,6 +1,6 @@
 ---
 title: k-Nearest Neighbors
-updated: 2026-12-25
+updated: 2027-01-01
 order: 4
 tags: [supervised, geometry]
 aliases: [kNN]
@@ -68,7 +68,7 @@ The variance falls as $$1/k$$. The bias grows with $$k$$ because the $$k$$-th ne
 
 ### How good can it get?
 
-kNN makes almost no assumptions, and with enough data it pays off. As the training set grows, the nearest neighbour of $$x$$ gets arbitrarily close to $$x$$, so its label becomes a sample from (almost) the same conditional distribution $$p(y \mid x)$$. A classic result of Cover and Hart (1967) follows: asymptotically, the 1-NN error rate is at most **twice** the Bayes error, the error of the best possible classifier. And if $$k$$ grows with $$n$$ while $$k/n \to 0$$, the neighbourhood both shrinks (bias goes to 0) and holds more points (variance goes to 0), so kNN converges to the Bayes-optimal classifier. These are asymptotic guarantees; how fast they kick in depends on the dimension, and that is the catch.
+kNN makes almost no assumptions, and with enough data it pays off. As the training set grows, the nearest neighbour of $$x$$ gets arbitrarily close to $$x$$, so its label becomes a sample from (almost) the same conditional distribution $$p(y \mid x)$$. A classic result of Cover and Hart (1967) follows: asymptotically, the 1-NN error rate is at most **twice** the Bayes error, the error of the best possible classifier. And if $$k$$ grows with $$n$$ while $$k/n \to 0$$, the neighbourhood both shrinks (bias goes to 0) and holds more points (variance goes to 0), so kNN converges to the Bayes-optimal classifier. These are asymptotic guarantees; how much data they need depends on the dimension, which is a problem in high dimensions.
 
 ## The distance is the model
 

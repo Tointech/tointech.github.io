@@ -1,7 +1,7 @@
 ---
 title: Image Segmentation
 subtitle: "Phân vùng ảnh"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 6
 tags: [vision, segmentation]
 aliases: [Segmentation, Semantic Segmentation, Instance Segmentation, Panoptic Segmentation, U-Net, Mask R-CNN, Segment Anything, SAM, mIoU]
@@ -56,9 +56,9 @@ Semantic segmentation là phân loại ảnh thực hiện tại từng pixel. N
 
 **Fully convolutional network** (FCN, mạng tích chập hoàn toàn, 2015) chỉ ra cách lấy một map như vậy từ một bộ phân loại thông thường. Một CNN phân loại kết thúc bằng các lớp dense, vốn cần kích thước đầu vào cố định và vứt bỏ thông tin vị trí. Nhưng một lớp dense trên map $$7 \times 7 \times C$$ chính là một phép tích chập $$7 \times 7$$, và các lớp dense phía sau là tích chập $$1 \times 1$$. Viết lại như vậy, mạng nhận ảnh kích thước bất kỳ và cho ra một *lưới* điểm lớp thay vì một vector: một bản phân vùng thô. Trọng số phân loại đã pretrain được giữ nguyên, nên [[Transfer Learning]] từ ImageNet lập tức hữu ích cho phân vùng.
 
-Vướng mắc nằm ở độ phân giải. Một backbone điển hình giảm kích thước 32 lần, nên một ảnh đường phố $$512 \times 1024$$ cho một map điểm $$16 \times 32$$, mỗi ô phủ $$32 \times 32$$ pixel. Phóng nó lên kích thước đầy đủ cho ra những vệt mờ không có cạnh sắc và mất hết các vật mảnh. FCN cải thiện điều này bằng cách cộng thêm map điểm từ các lớp sớm hơn, mịn hơn (stride 16 và 8) trước khi phóng to. Ý tưởng đó, kết hợp "cái gì" thô với "ở đâu" mịn, là cốt lõi của mọi kiến trúc phân vùng về sau.
+Vướng mắc nằm ở độ phân giải. Một backbone điển hình giảm kích thước 32 lần, nên một ảnh đường phố $$512 \times 1024$$ cho một map điểm $$16 \times 32$$, mỗi ô phủ $$32 \times 32$$ pixel. Phóng nó lên kích thước đầy đủ cho ra những vệt mờ không có cạnh sắc và mất hết các vật mảnh. FCN cải thiện điều này bằng cách cộng thêm map điểm từ các lớp sớm hơn, mịn hơn (stride 16 và 8) trước khi phóng to. Ý tưởng đó, kết hợp "cái gì" thô với "ở đâu" mịn, được dùng trong hầu hết các kiến trúc phân vùng về sau.
 
-## Encoder–decoder với skip connection: U-Net {#encoderdecoder-with-skip-connections-u-net}
+## U-Net {#u-net}
 Các lớp sâu biết *cái gì* có trong một vùng nhưng đã mất vị trí chính xác; các lớp đầu biết chính xác các cạnh nhưng không biết chúng thuộc về cái gì. Một mạng **encoder–decoder** dùng cả hai.
 
 - **Encoder** là một CNN kiểu phân loại: tích chập và giảm kích thước, mỗi tầng giảm một nửa độ phân giải và tăng số kênh, kết thúc ở một map nhỏ nhưng giàu ngữ nghĩa.
@@ -176,7 +176,7 @@ Nó là một tỉ số, nên một lớp phủ 100 pixel và một lớp phủ 
 
 Gradient của Dice nhiễu khi lớp chỉ phủ rất ít pixel, nên nhiều người dùng cross-entropy cộng Dice. Focal loss trong [[Object Detection]] là lựa chọn thứ ba.
 
-## Thước đo: pixel accuracy, IoU và Dice {#metrics-pixel-accuracy-iou-and-dice}
+## Pixel accuracy, IoU và Dice {#pixel-accuracy-iou-and-dice}
 **Pixel accuracy**, tỉ lệ pixel được gán nhãn đúng, có cùng nhược điểm với accuracy trong mọi bài toán mất cân bằng ([[Evaluation Metrics]]): các lớp lớn quyết định nó. Thước đo chuẩn là **IoU** của từng lớp, cùng intersection over union như với khung nhưng trên tập pixel:
 
 $$
@@ -194,7 +194,7 @@ Pixel accuracy không phân biệt được hai mô hình; mIoU cho thấy B tì
 
 Hai quy ước quan trọng khi so sánh các con số. Các benchmark như Cityscapes và PASCAL VOC cộng dồn $$TP$$, $$FP$$ và $$FN$$ của từng lớp trên *toàn bộ* tập test rồi tính IoU một lần; lấy trung bình IoU của từng ảnh sẽ cho một con số khác, và IoU theo ảnh không xác định với một lớp vắng mặt cả trong ảnh lẫn trong dự đoán. Với panoptic segmentation, **panoptic quality** (PQ) trước hết ghép các vùng dự đoán với vùng thật (IoU trên 0.5) rồi kết hợp chất lượng phân vùng với chất lượng phát hiện: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert)$$. Ở đây $$TP$$, $$FP$$ và $$FN$$ là các vùng được ghép, vùng thừa và vùng bị bỏ sót, không phải pixel.
 
-## Phân vùng theo prompt: Segment Anything {#promptable-segmentation-segment-anything}
+## Segment Anything {#segment-anything}
 Mọi mô hình ở trên chỉ phân vùng một danh sách lớp cố định mà nó đã được huấn luyện. **Segment Anything** (SAM, 2023) thì phân vùng bất cứ thứ gì người dùng chỉ vào. Nó có ba phần: một image encoder [[Vision Transformer]] lớn, chạy một lần cho mỗi ảnh; một prompt encoder cho điểm, khung hoặc một mask thô; và một mask decoder nhẹ kết hợp hai thứ đó bằng [[Attention]] và cho ra mask trong chưa tới một giây, để người dùng có thể nhấp chuột tương tác. Một cú nhấp chuột là mơ hồ (cái bánh xe, chiếc xe, hay chiếc xe cùng rơ-moóc của nó?), nên SAM cho ra ba mask ứng viên kèm IoU dự đoán cho mỗi mask.
 
 SAM được huấn luyện trên SA-1B, 11 triệu ảnh với 1.1 tỉ mask, phần lớn do chính mô hình tạo ra trong một vòng lặp gán nhãn và huấn luyện lại. Nó phân vùng được những loại đối tượng chưa từng thấy có nhãn, trong ảnh đời thường, ảnh chụp từ drone hay tranh vẽ, mà không cần fine-tune. Nó không phân biệt lớp: nó cho ra mask, không cho ra tên, nên thường được ghép với một thứ cung cấp prompt và nhãn, chẳng hạn một [[Object Detection#Open-vocabulary detection|detector open-vocabulary]] có các khung dùng làm prompt. SAM 2 (2024) mở rộng cùng ý tưởng sang video, theo dõi một đối tượng được chỉ định qua các khung hình.
@@ -222,7 +222,7 @@ $$n_{\text{out}} = (32 - 1) \cdot 2 - 2 + 3 = 63$$, tức $$63 \times 63$$. Các
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mô hình cảnh đường phố có pixel accuracy 98% nhưng mIoU chỉ 0.45. Làm sao cả hai cùng đúng?</summary>
 
-Pixel accuracy bị chi phối bởi các lớp lớn (đường, tòa nhà, trời), mà mô hình làm đúng. mIoU lấy trung bình IoU qua các lớp, nên các lớp nhỏ như cột điện, biển báo và xe đạp có trọng lượng ngang với lớp đường; nếu mô hình phân vùng chúng kém, IoU thấp của chúng kéo giá trị trung bình xuống. Ví dụ tính tay trong phần [Thước đo](#metrics-pixel-accuracy-iou-and-dice) cho thấy đúng hiệu ứng này.
+Pixel accuracy bị chi phối bởi các lớp lớn (đường, tòa nhà, trời), mà mô hình làm đúng. mIoU lấy trung bình IoU qua các lớp, nên các lớp nhỏ như cột điện, biển báo và xe đạp có trọng lượng ngang với lớp đường; nếu mô hình phân vùng chúng kém, IoU thấp của chúng kéo giá trị trung bình xuống. Ví dụ tính tay trong phần [Thước đo](#pixel-accuracy-iou-and-dice) cho thấy đúng hiệu ứng này.
 
 </details>
 

@@ -1,12 +1,12 @@
 ---
 title: Constrained Optimization and Lagrange Multipliers
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [calculus, optimization]
 aliases: [Lagrange Multipliers]
 ---
 
-> **Why it matters.** Many problems are "make this as small as possible, but obey these rules": a unit-length direction of maximum variance, a probability vector that sums to 1, a classifier whose margin constraints all hold. Lagrange multipliers turn such constrained problems into ordinary "set the gradient to zero" problems, the KKT conditions extend them to inequalities, and the dual problem they lead to is the heart of support vector machines and the kernel trick.
+> **Why it matters.** Many problems are "make this as small as possible, but obey these rules": a unit-length direction of maximum variance, a probability vector that sums to 1, a classifier whose margin constraints all hold. Lagrange multipliers turn such constrained problems into ordinary "set the gradient to zero" problems, the KKT conditions extend them to inequalities, and the dual problem they lead to is what support vector machines and the kernel trick are built on.
 
 **Builds on:** [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Taylor Series]]<br>**Leads to:** [[Entropy]] · [[Principal Component Analysis]] · [[Support Vector Machines]] · [[Convexity]]
 {: .nb-path}
@@ -119,7 +119,7 @@ So $$x = y = 5$$, area 25, as before, without solving the constraint for a varia
 
 ### What the multiplier means
 
-$$\lambda$$ is not just a helper. It is the **price of the constraint**: how fast the best achievable value changes when you relax the constraint. Replace 10 by a budget $$c$$. The best pen is $$x = y = c/2$$ with area $$f^\ast(c) = c^2/4$$, so
+The multiplier $$\lambda$$ also has a meaning of its own. It is the **price of the constraint**: how fast the best achievable value changes when you relax the constraint. Replace 10 by a budget $$c$$. The best pen is $$x = y = c/2$$ with area $$f^\ast(c) = c^2/4$$, so
 
 $$
 \frac{d f^\ast}{d c} = \frac{c}{2} = 5 \quad \text{at } c = 10,
@@ -127,13 +127,13 @@ $$
 
 exactly the $$\lambda$$ we found. Raising the budget $$x + y$$ from 10 to 10.1 adds about $$5 \times 0.1 = 0.5$$ m² of area (exactly $$5.05^2 - 25 = 0.5025$$). The sign follows the convention: here $$\mathcal{L} = f - \lambda g$$; with $$\mathcal{L} = f + \lambda g$$ the same rate is $$-\lambda$$. In economics $$\lambda$$ is called a shadow price; in the SVM below, a large multiplier marks a training point that holds the solution in place.
 
-### A stationary point is a candidate, not an answer
+### Checking a stationary point
 
 The Lagrange conditions are necessary, not sufficient: they find maxima, minima and saddle points on the constraint alike, and you still compare the candidates (or use [[Convexity]] to know there is only one). They also need $$\nabla g \neq 0$$ at the optimum; if the constraint surface has a kink or a cusp there, the tangency argument breaks.
 
 ## Three results from one method
 
-Three facts used all over this book are one Lagrangian away.
+The same method gives three results that are used in many other notes.
 
 ### The maximum-entropy distribution is uniform
 
@@ -171,7 +171,7 @@ $$
 
 The stationary points are the [[Eigenvectors|eigenvectors]] of $$\Sigma$$, and at each one the objective is $$\mathbf{w}^\top \Sigma \mathbf{w} = \lambda\, \mathbf{w}^\top \mathbf{w} = \lambda$$. So the maximum is the eigenvector with the **largest eigenvalue**, and the multiplier is the variance captured. For $$\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ the answer is $$\mathbf{w} = (1, 1)/\sqrt2$$ with variance 3; the other stationary point, $$(1, -1)/\sqrt2$$ with variance 1, is the minimum.
 
-## Inequality constraints: the KKT conditions
+## Inequality constraints and the KKT conditions
 
 Most real constraints are inequalities: a probability is $$\ge 0$$, a margin is $$\ge 1$$, a norm is $$\le r$$. Write them as $$h_j(\mathbf{x}) \le 0$$ and minimize $$f$$. At the optimum each inequality is in one of two states.
 
@@ -206,7 +206,7 @@ Figure 2 checks the conditions on a real fit: least squares with a budget on the
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-## Duality: bounding the answer from below
+## Duality
 
 The Lagrangian also gives a second, often easier, problem. For fixed multipliers, minimize the Lagrangian over $$\mathbf{x}$$ with no constraints at all. That defines the **dual function**
 

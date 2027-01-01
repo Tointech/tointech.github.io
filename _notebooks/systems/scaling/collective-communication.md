@@ -1,6 +1,6 @@
 ---
 title: Collective Communication
-updated: 2026-12-25
+updated: 2027-01-01
 order: 4
 tags: [scaling, distributed]
 aliases: [All-Reduce, NCCL]
@@ -43,7 +43,7 @@ $$
 \text{all-reduce} = \text{reduce-scatter} + \text{all-gather} .
 $$
 
-After the reduce-scatter, rank $$k$$ owns the finished sum of chunk $$k$$; the all-gather hands every finished chunk to everyone. This decomposition is how the fast all-reduce works, and it is also why ZeRO can replace DDP's all-reduce by a reduce-scatter and an all-gather at no extra cost ([[Data Parallelism#ZeRO: shard what is redundant|ZeRO]]).
+After the reduce-scatter, rank $$k$$ owns the finished sum of chunk $$k$$; the all-gather hands every finished chunk to everyone. This decomposition is how the fast all-reduce works, and it is also why ZeRO can replace DDP's all-reduce by a reduce-scatter and an all-gather at no extra cost ([[Data Parallelism#ZeRO|ZeRO]]).
 
 ## The ring all-reduce
 Arrange the $$p$$ GPUs in a ring, $$0 \to 1 \to \dots \to p-1 \to 0$$, each sending only to its right-hand neighbour.
@@ -183,7 +183,7 @@ Is $$2\frac{p-1}{p}N$$ just a good algorithm, or optimal? Follow a single number
 
 The count assumes that only GPUs can add. Since the H100 generation, NVSwitch can add too (NVIDIA calls this SHARP): each GPU sends its buffer once, the switch sums, and each GPU receives the result once, about $$N$$ bytes instead of $$2N$$. The gain in practice is smaller, about 30% more bandwidth on an 8×H100 server (same source as Figure 3).
 
-## A cost model: latency plus bandwidth
+## A cost model with latency and bandwidth
 Real messages do not only take bytes / bandwidth. Each send also pays a fixed start-up cost: software overhead, synchronization, the time for the first byte to cross the link. The standard **alpha-beta model** charges a message of $$n$$ bytes
 
 $$
@@ -265,7 +265,7 @@ Each GPU sends $$2\tfrac{p-1}{p}N$$ bytes, which stays just under $$2N$$ whateve
 <details class="nb-check" markdown="1">
 <summary markdown="span">Since the ring's bandwidth term is flat in $$p$$, is scaling a DDP job from 8 to 512 GPUs free as far as communication goes?</summary>
 
-No. The latency term $$2(p-1)\alpha$$ grows linearly: at an assumed $$\alpha = 5\ \mu\text{s}$$ a flat ring over 512 GPUs pays about 5 ms per all-reduce, so the 230 or so buckets of a 7B model would spend more than a second per step in latency alone. The ring would also cross slow network links. That is why libraries switch to tree and hierarchical algorithms at scale ([A cost model](#a-cost-model-latency-plus-bandwidth)).
+No. The latency term $$2(p-1)\alpha$$ grows linearly: at an assumed $$\alpha = 5\ \mu\text{s}$$ a flat ring over 512 GPUs pays about 5 ms per all-reduce, so the 230 or so buckets of a 7B model would spend more than a second per step in latency alone. The ring would also cross slow network links. That is why libraries switch to tree and hierarchical algorithms at scale ([A cost model](#a-cost-model-with-latency-and-bandwidth)).
 
 </details>
 

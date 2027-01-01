@@ -1,6 +1,6 @@
 ---
 title: Gradient Descent
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [optimization]
 aliases: [GD]
@@ -86,7 +86,7 @@ Mỗi bước loại bỏ cùng một tỷ lệ của phần sai số còn lại
 
 **η = 1.1** cho hệ số $$1 - 2.2 = -1.2$$: $$w$$ đi $$0 \to 6.6 \to -1.32 \to 8.184 \to -3.22$$, còn loss đi $$9 \to 12.96 \to 18.66 \to 26.87 \to 38.70$$. Bước quá lớn làm mọi thứ tệ hơn sau mỗi lần.
 
-## Thung lũng hẹp: xét từng hướng riêng một {#narrow-valleys-one-eigen-direction-at-a-time}
+## Thung lũng hẹp {#narrow-valleys}
 
 Gần một điểm cực tiểu $$\theta^\ast$$ mà ở đó mọi trị riêng của Hessian đều dương, một hàm loss trơn trông giống một cái bát bậc hai ([[Taylor Expansion|khai triển Taylor]] bậc hai), nên trường hợp bậc hai cho ta biết GD hành xử thế nào ở đó. (Theo một hướng có trị riêng bằng 0, các số hạng bậc cao hơn mới quyết định, và GD có thể chậm hơn nhiều.) Lấy
 
@@ -146,7 +146,7 @@ Hình 2 đo hiện tượng này trên một bài toán bình phương tối thi
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Vượt ra ngoài hàm bậc hai: tính trơn và bổ đề giảm dần {#beyond-quadratics-smoothness-and-the-descent-lemma}
+## Tính trơn và bổ đề giảm dần {#smoothness-and-the-descent-lemma}
 
 Hàm loss thực tế không phải hàm bậc hai, nhưng cận trên vẫn đúng nếu độ cong không bao giờ vượt quá một giá trị $$\beta$$ nào đó (trong tài liệu thường viết là $$L$$): loss là **$$\beta$$-trơn** (smooth) khi gradient của nó thay đổi nhanh nhất chỉ gấp $$\beta$$ lần tốc độ thay đổi của $$\theta$$, $$\lVert \nabla L(a) - \nabla L(b) \rVert \le \beta \lVert a - b \rVert$$. Khi đó, quanh bất kỳ điểm nào, loss luôn nằm dưới một hàm bậc hai:
 
@@ -193,7 +193,7 @@ Gradient là $$4(w - 1)$$. Bước 1: $$w_1 = 3 - 0.1 \times 8 = 2.2$$; bước 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một loss bậc hai có các trị riêng của Hessian là 0.5 và 50. Learning rate ổn định lớn nhất, learning rate cố định tốt nhất, và hệ số thu nhỏ sai số mỗi bước tại learning rate tốt nhất đó là bao nhiêu?</summary>
 
-Điều kiện ổn định là $$\eta < 2/50 = 0.04$$. Learning rate tốt nhất là $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, cho $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ với $$\kappa = 100$$: cần khoảng 345 bước để sai số giảm 1000 lần (xem [Thung lũng hẹp](#narrow-valleys-one-eigen-direction-at-a-time)).
+Điều kiện ổn định là $$\eta < 2/50 = 0.04$$. Learning rate tốt nhất là $$\eta^\ast = 2/(0.5 + 50) \approx 0.0396$$, cho $$\rho^\ast = (\kappa - 1)/(\kappa + 1) = 99/101 \approx 0.98$$ với $$\kappa = 100$$: cần khoảng 345 bước để sai số giảm 1000 lần (xem [Thung lũng hẹp](#narrow-valleys)).
 
 </details>
 

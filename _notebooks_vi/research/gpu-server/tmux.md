@@ -1,12 +1,12 @@
 ---
 title: tmux and Long-Running Jobs
 subtitle: "tmux và các job chạy lâu"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [gpu-server, tmux]
 aliases: [tmux, screen, Long-Running Jobs]
 ---
-> **Vì sao quan trọng?** Bạn chạy huấn luyện qua SSH, gập laptop lại, và sáng hôm sau thấy job đã biến mất: nó chết ngay lúc kết nối bị ngắt. Đây không phải chuyện xui xẻo, mà là cách terminal trên Unix được thiết kế. tmux giải quyết vấn đề này bằng cách chuyển các shell của bạn vào một tiến trình server trên máy từ xa, và tiến trình này không quan tâm bạn còn kết nối hay không. tmux còn cho bạn nhiều terminal trong một cửa sổ, lịch sử cuộn có thể tìm kiếm, và mỗi dự án một không gian làm việc riêng, luôn chờ sẵn mỗi lần bạn đăng nhập.
+> **Vì sao quan trọng?** Bạn chạy huấn luyện qua SSH, gập laptop lại, và sáng hôm sau thấy job đã biến mất: nó chết ngay lúc kết nối bị ngắt. Terminal trên Unix được thiết kế để hoạt động như vậy. tmux giải quyết vấn đề này bằng cách chuyển các shell của bạn vào một tiến trình server trên máy từ xa, và tiến trình này không quan tâm bạn còn kết nối hay không. tmux còn cho bạn nhiều terminal trong một cửa sổ, lịch sử cuộn có thể tìm kiếm, và mỗi dự án một không gian làm việc riêng, luôn chờ sẵn mỗi lần bạn đăng nhập.
 
 **Cần biết trước:** [[SSH and Remote Servers]] · [[Processes and Resources]] · [[Pipes and Text Processing]]<br>**Đọc tiếp:** [[Monitoring GPUs]] · [[Job Schedulers and Slurm]] · [[Vim]]
 {: .nb-path}
@@ -64,7 +64,7 @@ Vậy có hai vấn đề riêng biệt: tiến trình không được nhận (h
 <figcaption>Hình 1. Trái: job huấn luyện là "cháu" của phiên SSH nên nhận luôn tín hiệu gác máy của phiên. Phải: job là con của tmux server, vốn đã tự tách khỏi mọi terminal; phiên SSH chỉ chạy một tmux client, nói chuyện với server qua một socket.</figcaption>
 </figure>
 
-## tmux là gì: một server sở hữu các terminal {#what-tmux-is-a-server-that-owns-terminals}
+## tmux là gì {#what-tmux-is}
 
 tmux (terminal multiplexer, bộ ghép nhiều terminal) là hai chương trình nằm chung trong một file thực thi:
 
@@ -89,7 +89,7 @@ Hình 2 cho thấy chúng trông như thế nào trong một terminal.
 
 `screen` là một chương trình cũ hơn, dựa trên cùng ý tưởng. Nếu server chỉ có screen: `screen -S name` để khởi động, Ctrl-a rồi d để tách ra, `screen -r name` để gắn lại. Phần còn lại của bài đều dùng tmux.
 
-## Session: tạo, tách ra, gắn lại {#sessions-start-detach-attach}
+## Tạo, tách và gắn lại session {#starting-detaching-and-attaching-sessions}
 
 Hãy thử ngay trên một server (nếu chưa có, cài bằng `sudo apt install tmux` trên Ubuntu, hoặc nhờ quản trị viên):
 
@@ -107,7 +107,7 @@ tmux new -A -s vit       # gắn vào "vit" nếu đã có, nếu chưa thì t�
 tmux kill-session -t vit # kết thúc session và mọi thứ đang chạy trong đó
 ```
 
-Đóng kết nối SSH trong lúc đang gắn vào session (hoặc tắt hẳn cửa sổ terminal), đăng nhập lại, rồi `tmux attach -t vit`: bộ đếm vẫn chạy. Đó chính là toàn bộ ý nghĩa của tmux.
+Đóng kết nối SSH trong lúc đang gắn vào session (hoặc tắt hẳn cửa sổ terminal), đăng nhập lại, rồi `tmux attach -t vit`: bộ đếm vẫn chạy. Đây là lý do chính để dùng tmux.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"host":"laptop","files":{"~/.ssh/id_ed25519":"-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW\n-----END OPENSSH PRIVATE KEY-----\n","~/.ssh/id_ed25519.pub":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7v2mQ9xLr4TfWb8nYc3DpHs6EaZu1gJo5NkVqRw0Ti alice@laptop\n","~/.ssh/known_hosts":"gpu01 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHq8w1Zr2b5nQ0k9pVtY3cUe7LxJm4sFhD6oRaGiN2Bw\n"},"remote_files":{"~/.ssh/authorized_keys":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7v2mQ9xLr4TfWb8nYc3DpHs6EaZu1gJo5NkVqRw0Ti alice@laptop\n"},"tasks":[{"prompt":"Đăng nhập vào gpu01 và chạy huấn luyện trực tiếp, không dùng tmux.","hint":"ssh gpu01, rồi cd projects/vit và python train.py","check":{"type":"job_running","in_tmux":false}},{"prompt":"Trong lúc job đang chạy, hãy đóng kết nối (như khi laptop chuyển sang chế độ ngủ).","hint":"gõ exit trong lúc các dòng epoch đang được in ra","check":[{"type":"host","value":"laptop"},{"type":"job_running","value":false}]},{"prompt":"Đăng nhập lại. train.py của bạn còn chạy không?","hint":"ssh gpu01, rồi ps aux | grep train.py (chỉ còn lại các job của bob)","check":[{"type":"host","value":"gpu01"},{"type":"command_matches","regex":"^\\s*ps\\b"}]},{"prompt":"Tạo một session tmux tên train và chạy huấn luyện bên trong nó.","hint":"tmux new -s train, rồi cd projects/vit và python train.py","check":[{"type":"tmux","name":"train"},{"type":"job_running","in_tmux":true}]},{"prompt":"Tách ra bằng Ctrl-b rồi d, sau đó liệt kê các session.","hint":"bấm Ctrl-b, thả ra, bấm d; rồi tmux ls","check":[{"type":"tmux","name":"train","attached":false},{"type":"command_matches","regex":"^\\s*tmux\\s+(ls|list-sessions)\\s*$"}]},{"prompt":"Đăng xuất khỏi gpu01, đăng nhập lại và gắn lại vào session: job huấn luyện vẫn chạy tiếp.","hint":"exit, ssh gpu01, rồi tmux attach -t train","check":[{"type":"tmux","name":"train","attached":true},{"type":"command_matches","regex":"^\\s*tmux\\s+(a|at|attach|attach-session)\\b"}]}]}'></div>
@@ -176,7 +176,7 @@ Sau khi sửa, nạp lại cấu hình trong server đang chạy bằng `Ctrl-b 
 
 Nếu bạn chạy tmux trên laptop *và* trên server, bạn sẽ có tmux lồng nhau: Ctrl-b đi tới tmux bên ngoài. Bấm Ctrl-b hai lần để gửi prefix tới tmux bên trong.
 
-## Lưu lại dấu vết: ghi log output bằng tee {#keeping-a-record-logging-output-with-tee}
+## Ghi log output bằng tee {#logging-output-with-tee}
 
 tmux giữ cho job sống, nhưng lịch sử cuộn của một pane không phải là log: nó mất khi pane đóng lại và có giới hạn kích thước. Với một lần chạy thật, hãy luôn ghi output ra file nữa. `tee` sao chép dữ liệu đầu vào của nó ra cả màn hình lẫn một file:
 
@@ -223,7 +223,7 @@ Quy tắc thực tế: tmux cho công việc tương tác và các lần chạy 
 
 Một lưu ý: một số hệ thống được cấu hình (qua thiết lập `KillUserProcesses` của systemd-logind) để kill *mọi* tiến trình của người dùng khi phiên đăng nhập cuối cùng kết thúc, kể cả tmux. Trên Ubuntu, thiết lập này mặc định tắt. Nếu các session tmux của bạn biến mất sau khi đăng xuất dù máy không khởi động lại, hãy hỏi quản trị viên về thiết lập này.
 
-## Một quy trình làm việc: mỗi dự án một session {#a-workflow-one-session-per-project}
+## Mỗi dự án một session {#one-session-per-project}
 
 Một cách bố trí hiệu quả cho một dự án nghiên cứu:
 

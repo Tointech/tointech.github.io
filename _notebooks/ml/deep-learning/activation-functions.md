@@ -1,12 +1,12 @@
 ---
 title: Activation Functions
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [deep-learning]
 aliases: [ReLU]
 ---
 
-> **Why it matters.** The nonlinearity between layers is what lets a [[Neural Networks|neural network]] be more than one big linear map, and its shape decides how well gradients flow through a deep stack during [[Backpropagation]]. The history of deep learning can be read through this one choice: sigmoids made deep networks hard to train, ReLU made them easy, and smooth or gated ReLUs (GELU, SwiGLU) are what today's [[Transformer|Transformers]] use.
+> **Why it matters.** The nonlinearity between layers is what lets a [[Neural Networks|neural network]] be more than one big linear map, and its shape decides how well gradients flow through a deep stack during [[Backpropagation]]. Sigmoids made deep networks hard to train, and ReLU made training much easier. Smooth or gated versions of ReLU (GELU, SwiGLU) are what today's [[Transformer|Transformers]] use.
 
 **Builds on:** [[Neural Networks]] · [[Sigmoid]] · [[Derivatives]]<br>**Leads to:** [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
@@ -21,11 +21,11 @@ $$
 W^{(2)} \big( W^{(1)} x \big) = \big( W^{(2)} W^{(1)} \big) x = W x .
 $$
 
-Stack a hundred linear layers and you still have one matrix (the full argument, with biases, is in [[Neural Networks]]). Almost any nonlinear $$\phi$$ fixes this: the universal approximation theorem holds for any non-polynomial activation. So expressiveness is cheap.
+Stack a hundred linear layers and you still have one matrix (the full argument, with biases, is in [[Neural Networks]]). Almost any nonlinear $$\phi$$ fixes this: the universal approximation theorem holds for any non-polynomial activation. So it is easy to make a network expressive.
 
 **Job 2: let gradients through.** In the backward pass, every layer multiplies the gradient by its local Jacobian $$\mathrm{diag}\big(\phi'(z)\big) W$$ ([[Backpropagation]]). The slopes $$\phi'(z)$$ appear once per layer, so over $$L$$ layers they appear $$L$$ times in a product. If they are typically below 1, the gradient shrinks geometrically; if some are exactly 0, the path is cut. This second job is the one that separates good activations from bad ones, and it is what the rest of this note is about.
 
-## Sigmoid and tanh: smooth, bounded, saturating
+## Sigmoid and tanh
 
 The first neural networks used the [[Sigmoid|logistic sigmoid]], borrowed from [[Logistic Regression]] and from the picture of a neuron that is "off" or "firing":
 
@@ -88,7 +88,7 @@ $$
 
 The gradient arrives intact. In a real network the weights also enter the product, and keeping *their* contribution near 1 is the job of good initialization ([[Initialization and Normalization]]); but the activation no longer shrinks the gradient by itself.
 
-## ReLU: slope one or zero
+## ReLU
 
 The **rectified linear unit** is
 
@@ -123,7 +123,7 @@ Fixes give the negative side a small slope so that the gradient never vanishes c
 
 In practice, plain ReLU with sensible initialization and learning rate works well, and the leaky variants give modest gains at best.
 
-## Smooth ReLUs: GELU and SiLU
+## GELU and SiLU
 
 Transformers mostly use smooth functions that look like ReLU for large $$\lvert z \rvert$$ but bend gently near 0.
 
@@ -145,7 +145,7 @@ Since $$\Phi(z) \approx \sigma(1.702\, z)$$, GELU and SiLU are close relatives: 
 
 Both are **non-monotonic**: they dip below zero before rising. GELU's minimum is about $$-0.170$$ at $$z \approx -0.75$$; SiLU's is about $$-0.278$$ at $$z \approx -1.28$$. Their slopes are non-zero for moderately negative inputs, so units do not die, and they are smooth everywhere, which is believed to help optimization. The gains over ReLU are empirical and usually small. In the GELU paper (Hendrycks and Gimpel, 2016), the test error on CIFAR-100 was 20.74% with GELU and 21.77% with ReLU, and on CIFAR-10 7.89% against 8.16%. In the Transformer comparison below, neither GELU nor SiLU beat ReLU by the end of training.
 
-## Gated linear units: SwiGLU
+## Gated linear units and SwiGLU
 
 The modern Transformer MLP goes one step further and lets the network *learn* its gate. A **gated linear unit** computes two linear maps of the input and multiplies them elementwise:
 

@@ -1,11 +1,11 @@
 ---
 title: Linear Regression
 subtitle: "Hồi quy tuyến tính"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 1
 tags: [supervised, regression]
 ---
-> **Vì sao quan trọng?** Linear regression (hồi quy tuyến tính) là bài "hello world" của học máy, nhưng đến nay vẫn được dùng rất nhiều: nó có nghiệm dạng đóng (closed-form), có một cách hiểu theo xác suất rất gọn (bình phương sai số = nhiễu Gauss), và nó chính là lớp cuối cùng của hầu hết các mạng nơ-ron. Mọi ý tưởng bạn sẽ gặp sau này (loss, gradient, chính quy hóa, khả năng tổng quát hóa) đều dễ thấy nhất ở đây.
+> **Vì sao quan trọng?** Linear regression (hồi quy tuyến tính) là một trong những mô hình học máy đơn giản nhất và đến nay vẫn được dùng rất nhiều. Nó có nghiệm dạng đóng (closed-form), có một cách hiểu theo xác suất rất gọn (bình phương sai số = nhiễu Gauss), và nó chính là lớp cuối cùng của hầu hết các mạng nơ-ron. Mọi ý tưởng bạn sẽ gặp sau này (loss, gradient, chính quy hóa, khả năng tổng quát hóa) đều dễ thấy nhất ở đây.
 
 **Cần biết trước:** [[Matrices]] · [[Partial Derivatives and Gradients]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Loss Functions]]<br>**Đọc tiếp:** [[Logistic Regression]] · [[Gradient Descent]] · [[Regularization]] · [[Neural Networks]]
 {: .nb-path}
@@ -65,7 +65,7 @@ $$
 
 **Vì sao đây là cực tiểu, và khi nào nó duy nhất.** Ma trận [[Hessian]] của $$J$$ là $$\frac{2}{n} X^\top X$$. Với mọi hướng $$v$$, $$v^\top X^\top X v = \lVert Xv \rVert^2 \ge 0$$, nên cái bát không bao giờ cong xuống: $$J$$ là hàm [[Convexity|lồi]] và mọi điểm phẳng đều là cực tiểu toàn cục. Cực tiểu là duy nhất khi và chỉ khi $$Xv \ne 0$$ với mọi $$v \ne 0$$, tức là khi các cột của $$X$$ độc lập tuyến tính ([[Span, Basis and Rank|hạng cột đầy đủ]]). Điều này không còn đúng nếu có hai đặc trưng là bản sao của nhau, hoặc nếu số mẫu ít hơn số tham số ($$n < d + 1$$). Khi đó có vô số $$\theta$$ khớp tốt như nhau; ma trận giả nghịch đảo (pseudo-inverse, tính qua [[Singular Value Decomposition|SVD]]) chọn nghiệm có chuẩn nhỏ nhất, và [[Regularization]] cũng chọn ra được một nghiệm duy nhất.
 
-## Góc nhìn hình học: chiếu lên không gian cột {#the-geometric-view-projection-onto-the-column-space}
+## Góc nhìn hình học {#the-geometric-view}
 
 Hãy nhìn bài toán trong $$\mathbb{R}^n$$, mỗi trục ứng với một mẫu huấn luyện. Vector mục tiêu $$y$$ là một điểm trong không gian đó. Các dự đoán $$X\theta = \theta_0 x^{(0)} + \theta_1 x^{(1)} + \dots$$ là tổ hợp của các cột $$x^{(j)}$$ của $$X$$, nên dù chọn $$\theta$$ nào thì $$X\theta$$ cũng nằm trong **không gian cột** (column space) của $$X$$: một không gian con phẳng có số chiều $$d + 1$$ nằm trong $$\mathbb{R}^n$$. Thường thì $$y$$ không nằm trong đó (vì dữ liệu có nhiễu), nên không có $$\theta$$ nào khớp hoàn toàn.
 
@@ -183,7 +183,7 @@ Với $$\bar x = 1$$ và $$\bar y = 3$$, hệ số góc là $$\frac{(-1)(-2) + 0
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao phần dư của bình phương tối thiểu phải trực giao với mọi cột đặc trưng?</summary>
 
-Các dự đoán $$X\theta$$ chạy khắp không gian cột của $$X$$, và điểm gần $$y$$ nhất trong một không gian con là chân đường vuông góc. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, dịch $$\theta$$ theo đặc trưng đó sẽ làm nó nhỏ đi. Viết điều kiện này ra, $$X^\top(y - X\hat\theta) = 0$$, ta được chính hệ phương trình chuẩn (xem [Góc nhìn hình học](#the-geometric-view-projection-onto-the-column-space)).
+Các dự đoán $$X\theta$$ chạy khắp không gian cột của $$X$$, và điểm gần $$y$$ nhất trong một không gian con là chân đường vuông góc. Nếu phần dư vẫn còn tương quan với một đặc trưng nào đó, dịch $$\theta$$ theo đặc trưng đó sẽ làm nó nhỏ đi. Viết điều kiện này ra, $$X^\top(y - X\hat\theta) = 0$$, ta được chính hệ phương trình chuẩn (xem [Góc nhìn hình học](#the-geometric-view)).
 
 </details>
 

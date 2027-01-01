@@ -1,6 +1,6 @@
 ---
 title: Data Parallelism
-updated: 2026-12-25
+updated: 2027-01-01
 order: 5
 tags: [scaling, distributed]
 aliases: [DDP]
@@ -10,7 +10,7 @@ aliases: [DDP]
 **Builds on:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Leads to:** [[ZeRO and FSDP]] · [[Activation Checkpointing]] · [[Model Parallelism]] · [[Collective Communication]] · [[Job Schedulers and Slurm]]
 {: .nb-path}
 
-## Splitting the batch, not the model
+## Splitting the batch
 Training a 7B model on $$2 \times 10^{12}$$ tokens takes about $$8.4 \times 10^{22}$$ FLOPs ([[FLOPs and Memory of a Transformer#A 7B model by hand|A 7B model by hand]]): about 7,800 days on one A100 at a realistic 40% utilization. The only way to finish in a week is to use about a thousand GPUs at once. The question is how to divide the work.
 
 The easiest thing to divide is the data. A [[Stochastic Gradient Descent|Mini-batch]] gradient is an average over examples, and averages split cleanly. So: put a full copy of the model on each of $$p$$ GPUs, give each a different $$B/p$$ examples of the batch, let each compute a gradient on its own examples, average the $$p$$ gradients, and have every GPU apply the same update. That is **data parallelism**, and in PyTorch it is `DistributedDataParallel` (DDP).
@@ -97,7 +97,7 @@ $$
 
 For $$N = 7 \times 10^9$$ that is 112 GB, more than an 80 GB GPU, before a single activation. Adding GPUs does not help: each of the 8 or 1,000 replicas still needs 112 GB. And it is wasteful. All $$p$$ GPUs hold identical copies of the optimizer state, and each GPU's copy of $$m$$ and $$v$$ for a given parameter is used for one small elementwise update per step.
 
-## ZeRO: shard what is redundant
+## ZeRO
 The ZeRO idea (Zero Redundancy Optimizer) is to keep the data-parallel computation but store each piece of training state on only one GPU, fetching it when needed. It comes in three stages, each sharding one more kind of state across the $$p$$ GPUs.
 
 <figure class="nb-fig">
@@ -216,7 +216,7 @@ $$
 B = p \times (\text{micro-batch per GPU}) \times (\text{accumulation steps}) .
 $$
 
-With 1,024 GPUs and even one 4096-token sequence each, $$B$$ is already 4M tokens. Larger batches give less noisy gradients, but beyond some size (the *critical batch size*, which depends on the task and grows during training) they stop reducing the number of steps needed, so extra GPUs buy no extra speed. The learning rate and warmup usually have to be retuned when $$B$$ changes ([[Stochastic Gradient Descent]]).
+With 1,024 GPUs and even one 4096-token sequence each, $$B$$ is already 4M tokens. Larger batches give less noisy gradients, but beyond some size (the *critical batch size*, which depends on the task and grows during training) they stop reducing the number of steps needed, so extra GPUs do not make training faster. The learning rate and warmup usually have to be retuned when $$B$$ changes ([[Stochastic Gradient Descent]]).
 
 **Communication across nodes.** Within a server, NVLink makes the all-reduce cheap. Between servers it crosses the network, roughly an order of magnitude slower per GPU. Big runs therefore often use *hybrid* sharding: ZeRO-3 inside a node, where all-gathers are fast, and plain replication across nodes, where only gradients are exchanged.
 

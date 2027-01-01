@@ -1,12 +1,12 @@
 ---
 title: Singular Value Decomposition
-updated: 2026-12-27
+updated: 2027-01-01
 order: 7
 tags: [linear-algebra]
 aliases: [SVD]
 ---
 
-> **Why it matters.** Every matrix, even a rectangular one, is a rotation, a stretch along perpendicular axes, and another rotation. The SVD finds those axes and stretches. That one fact gives the rank of a matrix in a numerically honest way, the best low-rank approximation (compression, LoRA-style factorizations), the pseudo-inverse used in least squares, and PCA.
+> **Why it matters.** Every matrix, even a rectangular one, is a rotation, a stretch along perpendicular axes, and another rotation. The SVD finds those axes and stretches. From them you get a numerically reliable rank, the best low-rank approximation (compression, LoRA-style factorizations), the pseudo-inverse used in least squares, and PCA.
 
 **Builds on:** [[Eigenvalues and Eigenvectors]] · [[Span, Basis and Rank]]<br>**Leads to:** [[PCA]] · [[Linear Regression]] · [[Embeddings]]
 {: .nb-path}
@@ -49,7 +49,7 @@ $$
 A\mathbf{v}_1 = \sigma_1 \mathbf{u}_1, \qquad A\mathbf{v}_2 = \sigma_2 \mathbf{u}_2 .
 $$
 
-That is all the SVD says, and it is true for **every** matrix.
+This is what the SVD says, and it holds for **every** matrix.
 
 [[Eigenvalues and Eigenvectors|Eigenvectors]] ask for directions that stay put ($$A\mathbf{v} = \lambda \mathbf{v}$$): those need not be perpendicular, need not be real, and need a square matrix. Here we allow the output direction $$\mathbf{u}$$ to differ from the input direction $$\mathbf{v}$$, and in exchange we always get perpendicular axes, for every matrix.
 
@@ -85,9 +85,9 @@ where $$r$$ is the number of nonzero singular values.
 
 Only the first $$r$$ columns of $$U$$ and $$V$$ matter here; keeping just those gives the **compact SVD**, with $$U_r$$ of size $$m \times r$$, $$\Sigma_r$$ of size $$r \times r$$, and $$V_r$$ of size $$n \times r$$. (The **thin SVD** that libraries return, for example `np.linalg.svd(A, full_matrices=False)`, keeps the first $$\min(m, n)$$ columns, including those whose singular value is zero.)
 
-## Where the SVD comes from: the eigenvectors of AᵀA
+## Where the SVD comes from
 
-Why does such a perpendicular pair always exist, and how do you find it? The trick is to look at lengths. The squared length of $$A\mathbf{x}$$ is $$\mathbf{x}^\top (A^\top A)\, \mathbf{x}$$, and $$A^\top A$$ is a **symmetric** matrix. Symmetric matrices always have perpendicular eigenvectors ([[Eigenvalues and Eigenvectors]]), and those are exactly the $$\mathbf{v}_i$$.
+Why does such a perpendicular pair always exist, and how do you find it? To see it, look at lengths. The squared length of $$A\mathbf{x}$$ is $$\mathbf{x}^\top (A^\top A)\, \mathbf{x}$$, and $$A^\top A$$ is a **symmetric** matrix. Symmetric matrices always have perpendicular eigenvectors ([[Eigenvalues and Eigenvectors]]), and those are exactly the $$\mathbf{v}_i$$.
 
 The recipe: the $$\mathbf{v}_i$$ are the eigenvectors of $$A^\top A$$, and each $$\sigma_i$$ is the square root of its eigenvalue.
 
@@ -192,7 +192,7 @@ The squared entries of the error sum to $$4 \cdot 0.25 + 2 \cdot 4 = 9 = \sigma_
 
 </details>
 
-### Storage: why compression works
+### How much storage this saves
 
 A rank-$$k$$ approximation of an $$m \times n$$ matrix stores $$k$$ columns of $$U$$, $$k$$ of $$V$$ and $$k$$ singular values: $$k(m + n + 1)$$ numbers instead of $$mn$$. For a $$512 \times 512$$ grayscale image:
 

@@ -1,13 +1,13 @@
 ---
 title: The Shell and the Filesystem
 subtitle: "Shell và hệ thống thư mục"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [linux, shell]
 aliases: [Shell, Bash, Terminal, Filesystem]
 ---
 
-> **Vì sao quan trọng?** Mọi GPU server mà bạn dùng để huấn luyện đều được truy cập qua một dấu nhắc dạng văn bản. Nếu bạn học các lệnh theo kiểu mỗi lần một câu trả lời trên Stack Overflow, shell sẽ giống như một danh sách bùa chú: câu thì linh nghiệm, câu thì thất bại vì những lý do bạn không nhìn thấy. Thực ra không phải vậy. Chỉ một vài ý tưởng (shell là một chương trình dùng để khởi động các chương trình khác, đường dẫn là một địa chỉ trong một cây lớn duy nhất, shell viết lại dòng lệnh của bạn trước khi chạy, PATH quyết định chương trình nào được chạy) đã giải thích gần như mọi tình huống bất ngờ, từ "command not found" cho tới một file bạn không xóa được vì tên của nó có dấu cách.
+> **Vì sao quan trọng?** Mọi GPU server mà bạn dùng để huấn luyện đều được truy cập qua một dấu nhắc dạng văn bản. Nếu bạn học các lệnh theo kiểu mỗi lần một câu trả lời trên Stack Overflow, shell có thể trông rất ngẫu nhiên: lệnh thì chạy được, lệnh thì thất bại vì những lý do bạn không nhìn thấy. Chỉ một vài ý tưởng (shell là một chương trình dùng để khởi động các chương trình khác, đường dẫn là một địa chỉ trong một cây lớn duy nhất, shell viết lại dòng lệnh của bạn trước khi chạy, PATH quyết định chương trình nào được chạy) đã giải thích gần như mọi tình huống bất ngờ, từ "command not found" cho tới một file bạn không xóa được vì tên của nó có dấu cách.
 
 **Cần biết trước:** không cần gì, đây là bài mở đầu của [[Practice]]<br>**Đọc tiếp:** [[Pipes and Text Processing]] · [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[SSH and Remote Servers]] · [[Vim]]
 {: .nb-path}
@@ -114,7 +114,7 @@ tldr tar          # tiện ích thêm, không bắt buộc: ví dụ từ cộng
 
 `type` quan trọng hơn vẻ ngoài của nó. `cd` không thể là một chương trình riêng, vì tiến trình con không thể đổi thư mục làm việc của tiến trình cha, nên `cd` được tích hợp sẵn trong shell (builtin), và trên nhiều hệ thống `man cd` không cho ra gì hữu ích; `help cd` thì có. Các trang manual được chia thành các mục đánh số: mục 1 là các lệnh, mục 5 là định dạng file, và `man 5 crontab` cho bạn định dạng file chứ không phải lệnh. `tldr` không được cài mặc định; nó là cách nhanh để có ngay ba ví dụ bạn thực sự cần.
 
-## Một cây duy nhất: cấu trúc thư mục của Linux {#one-tree-the-linux-directory-layout}
+## Cấu trúc thư mục của Linux {#the-linux-directory-layout}
 
 Linux không có ký tự ổ đĩa như C: hay D:. Mọi file trên mọi ổ đĩa, và cả nhiều thứ hoàn toàn không phải file trên đĩa, đều nằm trong một cây duy nhất bắt đầu từ `/` (thư mục *gốc*, root). Tầng trên cùng có cấu trúc chuẩn, đáng để biết vì các thông báo lỗi và hướng dẫn cài đặt đều mặc định là bạn đã biết. Các thư mục hữu ích nhất được liệt kê dưới đây.
 
@@ -139,7 +139,7 @@ grep -c processor /proc/cpuinfo   # số lõi CPU logic
 ls /proc/self/            # thông tin về tiến trình đang đọc nó (ở đây là chính ls)
 ```
 
-### Mount: một cây, nhiều ổ đĩa {#mounts-one-tree-many-disks}
+### Mount {#mounts}
 
 Một ổ đĩa nhập vào cây bằng cách được *mount* (gắn) vào một thư mục. Trên một GPU server, cây thư mục thường kết hợp một ổ hệ thống nhỏ, một ổ NVMe cục bộ tốc độ cao cho dữ liệu nháp (scratch), và một hệ thống file mạng (NFS hoặc tương tự) chứa các thư mục home, được mọi server trong lab dùng chung.
 
@@ -160,7 +160,7 @@ Ngay cả trên ổ cục bộ, chi phí của file được tính theo từng f
 <span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734c1d ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
-## Đường dẫn: bạn đang ở đâu và gọi tên một file thế nào {#paths-where-you-are-and-how-to-name-a-file}
+## Đường dẫn {#paths}
 
 Mỗi tiến trình đều có một *thư mục làm việc hiện tại*. Đường dẫn bắt đầu bằng `/` là đường dẫn **tuyệt đối**, và trỏ tới cùng một file dù bạn đang ở đâu. Mọi đường dẫn khác là **tương đối** so với thư mục hiện tại.
 
@@ -175,7 +175,7 @@ ls ~/projects/mil/configs   # ~ được khai triển thành /home/alice trướ
 
 Script dùng đường dẫn tương đối sẽ phụ thuộc vào việc nó được khởi động từ đâu. `python train.py --data data/train` chạy được ở thư mục gốc của dự án và thất bại ở mọi chỗ khác; hãy dùng đường dẫn tuyệt đối trong file cấu hình và script chạy job, hoặc dựng đường dẫn dựa trên vị trí của chính script.
 
-## Nhìn quanh: ls và những gì nó in ra {#looking-around-ls-and-what-it-prints}
+## Liệt kê file bằng ls {#listing-files-with-ls}
 
 ```bash
 ls -la ~/projects/mil
@@ -288,7 +288,7 @@ echo "it\"s"   # dấu gạch chéo ngược thoát (escape) một ký tự
 
 Quy tắc chung: **đặt dấu nháy kép quanh mọi biến** (`"$f"`, `"$@"`), và dùng nháy đơn cho các mẫu và chương trình có chứa `$` hay `*` dành cho một công cụ khác (`awk '{print $3}'`, `find -name '*.py'`). Cách khắc phục tốt nhất là ngay từ đầu: đừng bao giờ đặt tên có dấu cách, dấu ngoặc hay các ký tự đặc biệt khác của shell. Hãy dùng `seed0_lr3e-4.log`, đừng dùng `seed 0 (lr=3e-4).log`.
 
-## PATH: cách shell tìm một chương trình {#path-how-the-shell-finds-a-program}
+## Shell tìm một chương trình thế nào {#how-the-shell-finds-a-program}
 
 Khi bạn gõ `python`, shell tìm xem có lệnh có sẵn, alias hay hàm nào mang tên đó không; nếu không có, nó tìm lần lượt trong các thư mục liệt kê ở biến môi trường `PATH`, theo đúng thứ tự, và chạy file thực thi tên `python` đầu tiên mà nó tìm thấy.
 
@@ -299,7 +299,7 @@ type -a python      # mọi python trên PATH, theo thứ tự tìm kiếm, cùn
 command -v nvcc     # in đường dẫn nếu nvcc tồn tại, không in gì nếu không (tốt cho script)
 ```
 
-Thứ tự là tất cả. Kích hoạt một môi trường conda hay một virtual environment thực chất là đặt thư mục `bin` của môi trường đó lên *đầu* `PATH`, để `python` và `pip` của nó được ưu tiên ([[CUDA, Drivers and Python Environments]]). Khi `pip install` cài một package vào đâu đó mà `python` lại không import được, thì `which python` và `which pip` thường trỏ tới hai chỗ khác nhau. Để thêm công cụ của riêng bạn:
+Thứ tự rất quan trọng. Kích hoạt một môi trường conda hay một virtual environment thực chất là đặt thư mục `bin` của môi trường đó lên *đầu* `PATH`, để `python` và `pip` của nó được ưu tiên ([[CUDA, Drivers and Python Environments]]). Khi `pip install` cài một package vào đâu đó mà `python` lại không import được, thì `which python` và `which pip` thường trỏ tới hai chỗ khác nhau. Để thêm công cụ của riêng bạn:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -308,7 +308,7 @@ export PATH="$HOME/.local/bin:$PATH"   # thêm vào đầu; đặt dòng này tr
 
 Thư mục hiện tại không nằm trong `PATH` (cố ý như vậy: nếu không, một file độc hại tên `ls` trong một thư mục dùng chung sẽ chạy dưới quyền của bạn). Đó là lý do bạn chạy một script trong thư mục hiện tại bằng `./run.sh`. Sau khi cài một chương trình mới vào một thư mục vốn đã nằm trong đường tìm kiếm, bash có thể vẫn nhớ vị trí cũ; `hash -r` xóa bộ nhớ đó.
 
-## Các file khởi động: .bashrc và .bash_profile {#startup-files-bashrc-and-bash_profile}
+## Các file khởi động {#startup-files}
 
 Các file có tên bắt đầu bằng dấu chấm (dotfile) trong thư mục home dùng để cấu hình các công cụ của bạn. Bash đọc hai loại file khởi động, và loại nào được chạy tùy vào kiểu shell:
 
@@ -412,7 +412,7 @@ Hai file, `my` và `run.log`: sau khi khai triển `$f`, bash tách kết quả 
 <details class="nb-check" markdown="1">
 <summary markdown="span">`pip install` báo thành công, nhưng sau đó `python -c 'import foo'` lại lỗi "No module named foo". Bạn kiểm tra gì đầu tiên?</summary>
 
-Xem `pip` và `python` có cùng một chỗ không: `which python` và `which pip` (hoặc `type -a python`). Thường thì chúng trỏ tới hai môi trường khác nhau, vì với mỗi lệnh, một thư mục `bin` khác nhau đứng trước trên `PATH` (xem [PATH](#path-how-the-shell-finds-a-program)). `python -m pip install foo` cài đúng cho `python` mà bạn đang chạy.
+Xem `pip` và `python` có cùng một chỗ không: `which python` và `which pip` (hoặc `type -a python`). Thường thì chúng trỏ tới hai môi trường khác nhau, vì với mỗi lệnh, một thư mục `bin` khác nhau đứng trước trên `PATH` (xem [PATH](#how-the-shell-finds-a-program)). `python -m pip install foo` cài đúng cho `python` mà bạn đang chạy.
 
 </details>
 

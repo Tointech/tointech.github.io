@@ -1,11 +1,11 @@
 ---
 title: tmux and Long-Running Jobs
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [gpu-server, tmux]
 aliases: [tmux, screen, Long-Running Jobs]
 ---
-> **Why it matters.** You start a training run over SSH, close the laptop, and the next morning the run is gone: it died the moment the connection dropped. This is not bad luck; it is how Unix terminals are designed. tmux fixes it by moving your shells into a server process on the remote machine that does not care whether you are connected. It also gives you several terminals in one window, scrollback you can search, and a workspace per project that is waiting for you every time you log in.
+> **Why it matters.** You start a training run over SSH, close the laptop, and the next morning the run is gone: it died the moment the connection dropped. Unix terminals are designed to work this way. tmux fixes it by moving your shells into a server process on the remote machine that does not care whether you are connected. It also gives you several terminals in one window, scrollback you can search, and a workspace per project that is waiting for you every time you log in.
 
 **Builds on:** [[SSH and Remote Servers]] · [[Processes and Resources]] · [[Pipes and Text Processing]]<br>**Leads to:** [[Monitoring GPUs]] · [[Job Schedulers and Slurm]] · [[Vim]]
 {: .nb-path}
@@ -63,7 +63,7 @@ So there are two separate problems: the process must not receive (or must ignore
 <figcaption>Figure 1. Left: the training job is a grandchild of the SSH session and receives its hang-up. Right: the job is a child of the tmux server, which detached itself from any terminal; the SSH session only runs a tmux client that talks to the server over a socket.</figcaption>
 </figure>
 
-## What tmux is: a server that owns terminals
+## What tmux is
 
 tmux (terminal multiplexer) is two programs in one binary:
 
@@ -88,7 +88,7 @@ Figure 2 shows what this looks like in a terminal.
 
 `screen` is an older program built on the same idea. If a server has only screen: `screen -S name` to start, Ctrl-a then d to detach, `screen -r name` to reattach. Everything below uses tmux.
 
-## Sessions: start, detach, attach
+## Starting, detaching and attaching sessions
 
 Try this now on a server (install with `sudo apt install tmux` on Ubuntu if missing, or ask the admin):
 
@@ -106,7 +106,7 @@ tmux new -A -s vit       # attach to "vit" if it exists, otherwise create it (ha
 tmux kill-session -t vit # end the session and everything running in it
 ```
 
-Close your SSH connection while attached (or kill the terminal window), log in again, and `tmux attach -t vit`: still running. This is the whole point.
+Close your SSH connection while attached (or kill the terminal window), log in again, and `tmux attach -t vit`: still running. This is the main reason to use tmux.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"host":"laptop","files":{"~/.ssh/id_ed25519":"-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW\n-----END OPENSSH PRIVATE KEY-----\n","~/.ssh/id_ed25519.pub":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7v2mQ9xLr4TfWb8nYc3DpHs6EaZu1gJo5NkVqRw0Ti alice@laptop\n","~/.ssh/known_hosts":"gpu01 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHq8w1Zr2b5nQ0k9pVtY3cUe7LxJm4sFhD6oRaGiN2Bw\n"},"remote_files":{"~/.ssh/authorized_keys":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7v2mQ9xLr4TfWb8nYc3DpHs6EaZu1gJo5NkVqRw0Ti alice@laptop\n"},"tasks":[{"prompt":"Log in to gpu01 and start the training directly, without tmux.","hint":"ssh gpu01, then cd projects/vit and python train.py","check":{"type":"job_running","in_tmux":false}},{"prompt":"While it runs, close the connection (as if the laptop went to sleep).","hint":"type exit while the epochs are printing","check":[{"type":"host","value":"laptop"},{"type":"job_running","value":false}]},{"prompt":"Log in again. Is your train.py still running?","hint":"ssh gpu01, then ps aux | grep train.py (only bob jobs are left)","check":[{"type":"host","value":"gpu01"},{"type":"command_matches","regex":"^\\s*ps\\b"}]},{"prompt":"Start a tmux session named train and run the training inside it.","hint":"tmux new -s train, then cd projects/vit and python train.py","check":[{"type":"tmux","name":"train"},{"type":"job_running","in_tmux":true}]},{"prompt":"Detach with Ctrl-b then d, and list the sessions.","hint":"press Ctrl-b, release, press d; then tmux ls","check":[{"type":"tmux","name":"train","attached":false},{"type":"command_matches","regex":"^\\s*tmux\\s+(ls|list-sessions)\\s*$"}]},{"prompt":"Log out of gpu01, log back in and reattach: the training kept going.","hint":"exit, ssh gpu01, then tmux attach -t train","check":[{"type":"tmux","name":"train","attached":true},{"type":"command_matches","regex":"^\\s*tmux\\s+(a|at|attach|attach-session)\\b"}]}]}'></div>
@@ -175,7 +175,7 @@ After editing, reload it inside a running server with `Ctrl-b :` then `source-fi
 
 If you run tmux on your laptop *and* on the server, you get nested tmux: Ctrl-b goes to the outer one. Press Ctrl-b twice to send the prefix to the inner one.
 
-## Keeping a record: logging output with tee
+## Logging output with tee
 
 tmux keeps your job alive, but a pane's scrollback is not a log: it is lost when the pane closes and has a size limit. Always write the output of a real run to a file as well. `tee` copies its input both to the screen and to a file:
 
@@ -222,7 +222,7 @@ A practical rule: tmux for interactive work and runs on machines without a sched
 
 One caveat: some systems are configured (by systemd-logind's `KillUserProcesses` setting) to kill *all* of a user's processes when the last login session ends, tmux included. It is off by default on Ubuntu. If your tmux sessions vanish after logout although the machine did not reboot, ask the administrator about it.
 
-## A workflow: one session per project
+## One session per project
 
 A layout that works well for a research project:
 

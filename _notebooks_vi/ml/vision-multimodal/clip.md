@@ -1,6 +1,6 @@
 ---
 title: CLIP
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [multimodal, vision]
 aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigLIP]
@@ -10,7 +10,7 @@ aliases: [Contrastive Language-Image Pretraining, Zero-Shot Classification, SigL
 **Cần biết trước:** [[Contrastive Learning]] · [[Vision Transformer]] · [[Transformer]] · [[Embeddings]] · [[Cosine Similarity]] · [[Softmax]] · [[Tokenization]]<br>**Đọc tiếp:** [[Vision-Language Models]] · [[Retrieval-Augmented Generation]] · [[Multiple Instance Learning]] · [[Transfer Learning]]
 {: .nb-path}
 
-## Chú thích là nhãn miễn phí: trò chơi ghép cặp {#captions-as-free-labels-the-matching-game}
+## Học từ chú thích ảnh {#learning-from-captions}
 Chú thích ảnh trên web là những nhãn nhiều nhiễu nhưng miễn phí: một bức ảnh đăng kèm dòng "chú chó golden retriever của tôi đang bắt đĩa bay" cho biết khá nhiều về nội dung bức ảnh. Thay vì dự đoán chú thích từng chữ một (học rất chậm), CLIP chơi một trò ghép cặp. Lấy một batch gồm $$N$$ ảnh cùng $$N$$ chú thích của chúng, xáo trộn các chú thích, rồi yêu cầu mô hình xếp chúng về đúng chỗ: chú thích nào thuộc về ảnh nào? Đây chính là [[Contrastive Learning|contrastive learning]] (học tương phản), trong đó hai "góc nhìn" của cùng một sự vật là một bức ảnh và một câu văn.
 
 <figure class="nb-fig">
@@ -87,9 +87,9 @@ $$
 ## Huấn luyện ở quy mô web {#training-at-web-scale}
 Mô hình gốc dùng 400 triệu cặp, batch 32,768 (nên mỗi ảnh gặp 32,767 chú thích âm), và một text Transformer 63 triệu tham số với bộ từ vựng BPE khoảng 49 nghìn token, tối đa 76 token cho mỗi chú thích (code được công bố có 77 vị trí, tính cả token mở đầu và token kết thúc). Image encoder tốt nhất là ViT-L/14 ở độ phân giải 336 pixel.
 
-Kích thước batch là một phần của phương pháp, không chỉ là lựa chọn để chạy cho nhanh. Loss phụ thuộc vào các mẫu âm: huấn luyện với batch 256 thay vì 32 nghìn cho ra một nhiệm vụ dễ hơn nhiều và ít thông tin hơn (các con số cụ thể có trong bài [[Contrastive Learning]]). Một loss khác, [SigLIP](#one-sigmoid-per-pair-siglip) ở bên dưới, chỉ cần batch nhỏ hơn.
+Kích thước batch là một phần của phương pháp, không chỉ là lựa chọn để chạy cho nhanh. Loss phụ thuộc vào các mẫu âm: huấn luyện với batch 256 thay vì 32 nghìn cho ra một nhiệm vụ dễ hơn nhiều và ít thông tin hơn (các con số cụ thể có trong bài [[Contrastive Learning]]). Một loss khác, [SigLIP](#siglip) ở bên dưới, chỉ cần batch nhỏ hơn.
 
-## Phân loại zero-shot: embedding văn bản làm trọng số bộ phân loại {#zero-shot-classification-text-embeddings-as-classifier-weights}
+## Phân loại zero-shot {#zero-shot-classification}
 Khi ảnh và câu văn đã chung một không gian, tên lớp chỉ là một câu văn khác. Để nhận ra một con chó, hãy embed "a photo of a dog", "a photo of a cat", ... rồi chọn chú thích gần bức ảnh nhất. Không cần bất kỳ ảnh huấn luyện nào của các lớp đó: đây là **phân loại zero-shot** (zero-shot classification).
 
 Cụ thể, với các lớp $$c = 1, \dots, C$$, embed một prompt như "a photo of a {class}." để được $$v_c$$; khi đó
@@ -116,7 +116,7 @@ $$
 
 Chênh lệch cosine chỉ 0.05 đã trở thành độ tự tin 99%. Với $$\tau = 0.07$$ lúc khởi tạo, cùng các cosine đó cho $$(0.615, 0.301, 0.083)$$: cùng thứ hạng, nhưng mức hiệu chuẩn (calibration) khác hẳn.
 
-## Mỗi cặp một sigmoid: SigLIP {#one-sigmoid-per-pair-siglip}
+## SigLIP {#siglip}
 Softmax buộc mỗi cặp vào cả batch. Mỗi mẫu số cần đủ một hàng hoặc một cột các độ tương đồng, nên trước hết mỗi GPU phải gom embedding từ tất cả các GPU khác. **SigLIP** (2023) thay nó bằng $$N^2$$ câu hỏi có/không riêng biệt, "ảnh này và chú thích này có đi với nhau không?":
 
 $$

@@ -1,6 +1,6 @@
 ---
 title: Contrastive Learning
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, SimCLR]
@@ -11,7 +11,7 @@ parents: [Loss Functions]
 **Builds on:** [[Loss Functions]] · [[Cosine Similarity]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Embeddings]] · [[Mutual Information]] · [[Vision Transformer]]<br>**Leads to:** [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Multiple Instance Learning]] · [[Retrieval-Augmented Generation]] · [[Collective Communication]]
 {: .nb-path}
 
-## Find the partner: positives and negatives
+## Positives and negatives
 Show someone two photos: a dog cropped tightly, and the same dog zoomed out with the colours shifted. They instantly say "same dog", because they ignore crop and colour and look at what matters. Contrastive learning turns this into a game for the network: in a batch of augmented images, **find the partner of each view among all the others**. To win, the encoder has to keep what survives augmentation (shape, texture, object identity) and discard what does not (exact crop, colour cast).
 
 The partner is the **positive**; every other image in the batch is a **negative**. Pulling positives together alone would collapse everything to one point; the negatives are what keep the embedding space spread out.
@@ -60,7 +60,7 @@ In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.
 ## InfoNCE bounds mutual information
 Why the name, and what does the loss estimate? NCE is noise-contrastive estimation, an older way to fit a model: train it to tell real data from noise samples. Here the negatives play the noise. "Info" stands for mutual information. At chance (all similarities equal) the loss is $$\log(K+1)$$. Van den Oord et al. showed that $$I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}}$$, so minimizing the loss maximizes a lower bound on the [[Mutual Information]] between the two views; more negatives allow a higher bound.
 
-## Batch size: why more negatives help
+## Why more negatives help
 Two reasons, both checkable with numbers. First, the task gets harder and more informative: the chance loss, and the cap on the mutual-information bound, is $$\log(K+1)$$, which is 5.55 nats for a batch giving $$K = 255$$ negatives but 9.70 nats for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$). Second, the gradient comes mostly from hard negatives, and those are rare: if 1 image in 1,000 is a real confuser for a given anchor, a batch with 255 negatives contains 0.26 of them on average, one with 16,382 contains about 16. A small batch is mostly easy negatives with near-zero gradient. The price is memory for the encoder activations of the whole batch, which is why MoCo (below) keeps a queue of old embeddings instead.
 
 <figure class="nb-fig">
@@ -123,7 +123,7 @@ So do not use the projection output downstream: $$z$$ is tuned to be invariant t
 - **False negatives.** Two different images of the same class (or two nearly identical frames of a video) are still treated as negatives and pushed apart; this is common in data where many samples look alike, such as video frames, satellite images or medical scans.
 - **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a camera watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronized across devices for this reason.
 
-## Beyond SimCLR: queues and teachers
+## Methods after SimCLR
 Other families keep the idea but change the negatives. MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch. BYOL and DINO drop negatives altogether: a student network learns to match the output of a teacher, which is a slowly moving average of the student itself. The slow teacher alone does not prevent collapse. BYOL also needs a small extra predictor on the student, and DINO centres and sharpens the teacher's output ([[Self-Supervised Learning]] shows why). DINOv2 (2023) and DINOv3 (2025), common choices today for a frozen image encoder, build on this last family.
 
 <figure class="nb-fig">
@@ -157,7 +157,7 @@ Because the encoder could then map every image to the same point: all positive p
 <details class="nb-check" markdown="1">
 <summary markdown="span">Run A, with 255 negatives per anchor, ends at loss 2.0; run B, with 16,382 negatives, ends at 3.0. Is A's encoder better?</summary>
 
-You cannot tell from the losses. The chance level $$\log(K+1)$$ is 5.55 nats for A and 9.70 nats for B, so B is solving a harder task. Compare the encoders with a linear probe on a labelled task instead (see [Batch size: why more negatives help](#batch-size-why-more-negatives-help)).
+You cannot tell from the losses. The chance level $$\log(K+1)$$ is 5.55 nats for A and 9.70 nats for B, so B is solving a harder task. Compare the encoders with a linear probe on a labelled task instead (see [Why more negatives help](#why-more-negatives-help)).
 
 </details>
 

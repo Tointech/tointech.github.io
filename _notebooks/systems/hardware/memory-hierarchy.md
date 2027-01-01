@@ -1,12 +1,12 @@
 ---
 title: Memory Hierarchy and Bandwidth
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [hardware, memory]
 aliases: [HBM, SRAM, Memory Bandwidth]
 ---
 
-> **Why it matters.** On a modern GPU, moving a number usually costs far more time than computing with it. Memory comes in levels, from tiny and fast (registers, on-chip SRAM) to huge and slow (HBM, then CPU memory), and fast ML code is mostly the art of keeping data in the fast levels. That one idea explains tiling, kernel fusion, [[FlashAttention]], why LLM decoding speed is set by HBM bandwidth, and why the [[KV Cache]] budget rules LLM serving.
+> **Why it matters.** On a modern GPU, moving a number usually costs far more time than computing with it. Memory comes in levels, from tiny and fast (registers, on-chip SRAM) to huge and slow (HBM, then CPU memory), and fast ML code keeps data in the fast levels as much as possible. This explains tiling, kernel fusion, [[FlashAttention]], why LLM decoding speed is set by HBM bandwidth, and why LLM serving is limited by the size of the [[KV Cache]].
 
 **Builds on:** [[How a GPU Works]] · [[Floating-Point Numbers]]<br>**Leads to:** [[Arithmetic Intensity and the Roofline Model]] · [[Kernels and Compilers]] · [[FlashAttention]] · [[KV Cache]]
 {: .nb-path}
@@ -116,11 +116,11 @@ Both limits are easy to measure on any computer. Figure 2 does it on one core of
 <span class="nb-credit">Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
-## Reuse: the whole game
+## Reusing data
 
 Compare the two headline numbers of the A100: about $$312 \times 10^{12}$$ FLOP/s and $$2.0 \times 10^{12}$$ B/s of HBM. In the time one byte arrives from HBM, the Tensor Cores could do about 156 FLOPs. A kernel that does less work than that per HBM byte leaves the cores idle. The [[Arithmetic Intensity and the Roofline Model|Roofline Model]] turns this ratio into a rule; here we look at the three techniques that raise it.
 
-### Tiling: load once, use many times
+### Tiling
 
 In a matrix multiplication every entry of $$A$$ is needed by a whole row of outputs. A kernel that fetches it from HBM separately for each output does 1 multiply-add per number loaded. A **tiled** kernel loads a $$T \times k_t$$ slice of $$A$$ and a $$k_t \times T$$ slice of $$B$$ into shared memory and lets all $$T^2$$ outputs of its tile use them. Each loaded number is then used $$T$$ times:
 
@@ -128,9 +128,9 @@ $$
 \frac{\text{FLOPs}}{\text{numbers loaded}} = \frac{2 T^2 k_t}{2 T k_t} = T .
 $$
 
-The larger the tile, the more reuse, but a tile must fit in shared memory and its accumulators in registers, so the size of SRAM sets the ceiling on reuse. [[How a GPU Works#Tiling: how a matmul reuses data|How a GPU Works]] works through $$T = 128$$ in detail. The same pattern, sized to the same SRAM, is the core of [[FlashAttention]], where the "tile" is a block of queries and the data reused is a block of keys and values.
+The larger the tile, the more reuse, but a tile must fit in shared memory and its accumulators in registers, so the size of SRAM sets the ceiling on reuse. [[How a GPU Works#How a matmul reuses data|How a GPU Works]] works through $$T = 128$$ in detail. The same pattern, sized to the same SRAM, is the core of [[FlashAttention]], where the "tile" is a block of queries and the data reused is a block of keys and values.
 
-### Fusion: don't write what you will read right back
+### Fusion
 
 Elementwise operations cannot reuse data: each input element is used once. What they can avoid is *round trips*. Take a bias add, a scale and a GELU applied to an activation tensor of $$M$$ elements in bf16. As three separate kernels, each reads $$2M$$ bytes and writes $$2M$$:
 
@@ -144,7 +144,7 @@ The fused kernel keeps the intermediate values in registers, does the same FLOPs
 
 Sometimes the cheapest way to get a number back is to compute it again. If a value costs a few FLOPs per byte to recompute but would cost a round trip through HBM to store and reload, recomputing wins whenever the kernel is memory-bound. FlashAttention's backward pass recomputes the attention scores instead of saving them, and activation checkpointing ([[FLOPs and Memory of a Transformer#Activation memory|Activation memory]]) recomputes a whole layer's forward pass to save memory capacity.
 
-## Access patterns: coalescing
+## Access patterns and coalescing
 
 HBM delivers data in chunks. On NVIDIA GPUs a global-memory access is served in 32-byte *sectors*, and the memory system combines the requests of the 32 threads of a warp into as few sectors as possible. So *which* addresses a warp reads matters, not just how many bytes it uses.
 
@@ -154,7 +154,7 @@ HBM delivers data in chunks. On NVIDIA GPUs a global-memory access is served in 
 
 This is why tensor layout matters in practice. A PyTorch `.transpose()` or `.permute()` only changes strides; the next kernel may then read memory in a strided pattern. Calling `.contiguous()` pays one copy to put the elements back in row-major order so later kernels read them coalesced. Kernels that must read a matrix "the wrong way", such as a transpose, stage tiles through shared memory: read rows coalesced from HBM, then read columns from SRAM, where strided access is cheap (as long as it avoids *bank conflicts*, threads of a warp hitting the same one of shared memory's 32 banks).
 
-## Capacity: what has to fit where
+## Memory capacity
 
 Bandwidth sets how fast a step runs; capacity sets whether it runs at all. At each level the question is the same: does the working set fit?
 
@@ -197,7 +197,7 @@ Only A. It has too few bytes in flight to cover the latency, so by Little's law 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Thread $$i$$ of a warp reads fp32 element $$32i$$ instead of element $$i$$. The warp still uses 128 bytes, so is the speed the same?</summary>
 
-No. Memory is served in 32-byte sectors, and each thread's 4 bytes now land in a different sector, so the warp fetches $$32 \times 32 = 1024$$ bytes to use 128: effective bandwidth drops 8×. Contiguous reads, or a `.contiguous()` copy after a transpose, restore coalesced access ([Access patterns](#access-patterns-coalescing)).
+No. Memory is served in 32-byte sectors, and each thread's 4 bytes now land in a different sector, so the warp fetches $$32 \times 32 = 1024$$ bytes to use 128: effective bandwidth drops 8×. Contiguous reads, or a `.contiguous()` copy after a transpose, restore coalesced access ([Access patterns](#access-patterns-and-coalescing)).
 
 </details>
 

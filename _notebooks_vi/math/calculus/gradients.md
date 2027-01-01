@@ -1,13 +1,13 @@
 ---
 title: Partial Derivatives and Gradients
 subtitle: "Đạo hàm riêng và gradient"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [calculus]
 aliases: [Gradient, Gradients, Partial Derivatives]
 ---
 
-> **Vì sao quan trọng?** Một mô hình thật có hàng triệu tham số chứ không phải một. Gradient gom độ dốc theo từng tham số vào một vector duy nhất; vector này chỉ theo hướng loss tăng nhanh nhất. Huấn luyện, gần như lúc nào cũng vậy, là "đi một bước ngược chiều gradient".
+> **Vì sao quan trọng?** Một mô hình thật có hàng triệu tham số chứ không phải một. Gradient gom độ dốc theo từng tham số vào một vector duy nhất; vector này chỉ theo hướng loss tăng nhanh nhất. Phần lớn các phương pháp huấn luyện lặp lại việc đi một bước nhỏ ngược chiều gradient.
 
 **Cần biết trước:** [[Derivatives]] · [[Vectors]] · [[Dot Product and Norms]]<br>**Đọc tiếp:** [[Chain Rule]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Lagrange Multipliers]] · [[Gradient Descent]]
 {: .nb-path}
@@ -18,7 +18,7 @@ Hãy hình dung loss là một vùng đồi núi trải trên mặt phẳng tham
 
 - **Đạo hàm riêng** là độ dốc bạn cảm nhận khi đi thẳng về hướng đông (chỉ $$x$$ thay đổi) hoặc thẳng về hướng bắc (chỉ $$y$$ thay đổi).
 - **Gradient** gộp chúng lại thành một mũi tên. Mũi tên này chỉ thẳng lên dốc, vuông góc với đường đồng mức bạn đang đứng, và độ dài của nó cho biết đồi dốc đến mức nào.
-- Đi **ngược chiều** gradient là cách xuống dốc nhanh nhất — đó chính là gradient descent.
+- Đi **ngược chiều** gradient là cách xuống dốc nhanh nhất. Đây là điều gradient descent làm.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/gradients.svg" alt="" width="120" height="84">
@@ -143,7 +143,7 @@ Một bước gradient descent với learning rate $$\eta = 0.1$$ từ $$(1, 1)$
 <figcaption>Thử xem: vẫn là f(x, y) = x² + 3y², viết thành ½(2x² + 6y²). Từ (1, 1), mỗi bước là −η∇f, nên mọi đoạn đều rời đường đồng mức của nó theo góc vuông; đoạn đầu tiên đáp xuống (0.8, 0.4) như đã tính ở trên. Bấm vào chỗ xa hơn để bắt đầu từ nơi khác, và đẩy η lên 0.3, ngay dưới giới hạn 1/3 được tính ở đoạn văn tiếp theo: giờ y vọt quá (overshooting) và đổi dấu ở mỗi bước (mỗi bước nhân nó với 1 − 6η = −0.8). Vượt quá 1/3 thì phân kỳ.</figcaption>
 </figure>
 
-Gradient là một hướng cục bộ, không phải một đích đến. Tại $$(1, 1)$$, hướng $$-\nabla f = (-2, -6)$$ không chỉ về điểm cực tiểu $$(0, 0)$$ (hướng đó phải là $$(-1, -1)$$); nó chủ yếu bảo ta "đi xuống theo $$y$$". Với $$\eta = 0.4$$, bước đi đáp xuống $$(0.2, -1.4)$$ và $$f$$ tăng lên $$5.92$$ — vọt quá. Theo hướng $$y$$ dốc đứng, mọi $$\eta > 2/6 = 1/3$$ đều làm các điểm lặp (iterate) lớn dần thay vì co lại. Những đường đồng mức bị kéo dài như thế này là lý do gradient descent thông thường đi zig-zag; trị riêng của ma trận Hessian trong [[Jacobian, Hessian and Matrix Calculus]] giải thích chính xác điều này.
+Gradient chỉ mô tả độ dốc tại điểm hiện tại, nên nó không nhất thiết chỉ về điểm cực tiểu. Tại $$(1, 1)$$, hướng $$-\nabla f = (-2, -6)$$ không chỉ về điểm cực tiểu $$(0, 0)$$ (hướng đó phải là $$(-1, -1)$$); nó chủ yếu bảo ta "đi xuống theo $$y$$". Với $$\eta = 0.4$$, bước đi đáp xuống $$(0.2, -1.4)$$ và $$f$$ tăng lên $$5.92$$, vì bước đi quá dài. Theo hướng $$y$$ dốc đứng, mọi $$\eta > 2/6 = 1/3$$ đều làm các điểm lặp (iterate) lớn dần thay vì co lại. Những đường đồng mức bị kéo dài như thế này là lý do gradient descent thông thường đi zig-zag; trị riêng của ma trận Hessian trong [[Jacobian, Hessian and Matrix Calculus]] giải thích chính xác điều này.
 
 Vì cùng lý do đó, đơn vị và thang đo rất quan trọng. Nếu một đặc trưng tính bằng mét còn một đặc trưng khác tính bằng milimét, gradient sẽ bị một tọa độ lấn át và các đường đồng mức là những elip dài và hẹp. Chuẩn hóa đầu vào làm các đường đồng mức tròn hơn.
 

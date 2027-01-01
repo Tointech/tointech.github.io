@@ -1,12 +1,12 @@
 ---
 title: Vision-Language Models
 subtitle: "Mô hình thị giác–ngôn ngữ"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
 ---
-> **Vì sao quan trọng?** Một [[Language Models|mô hình ngôn ngữ]] có thể suy luận, giải thích và làm theo chỉ dẫn, nhưng nó không nhìn thấy gì. Vision-language model (VLM, mô hình thị giác–ngôn ngữ) cho nó đôi mắt: nó biến một bức ảnh thành vài trăm đến vài nghìn "visual token" (token hình ảnh) mà LLM đọc như đọc chữ, nhờ đó bạn có thể hỏi "phim X-quang này có gì bất thường?" hay "biểu đồ này cho thấy điều gì?" và nhận câu trả lời bằng văn bản. Điều bất ngờ là cần rất ít cơ chế mới, nên câu hỏi thiết kế chính là ngân sách token, chứ không phải kiến trúc.
+> **Vì sao quan trọng?** Một [[Language Models|mô hình ngôn ngữ]] có thể suy luận, giải thích và làm theo chỉ dẫn, nhưng nó không nhìn thấy gì. Vision-language model (VLM, mô hình thị giác–ngôn ngữ) bổ sung khả năng này: nó biến một bức ảnh thành vài trăm đến vài nghìn "visual token" (token hình ảnh) mà LLM đọc như đọc chữ, nhờ đó bạn có thể hỏi "phim X-quang này có gì bất thường?" hay "biểu đồ này cho thấy điều gì?" và nhận câu trả lời bằng văn bản. Kiến trúc chỉ cần thay đổi ít, nên câu hỏi thiết kế chính là dành bao nhiêu token cho một bức ảnh.
 
 **Cần biết trước:** [[CLIP]] · [[Vision Transformer]] · [[Language Models]] · [[Tokenization]] · [[Embeddings]] · [[Positional Encoding]] · [[Fine-Tuning and LoRA]]<br>**Đọc tiếp:** [[LLM Agents and Tool Use]] · [[Multiple Instance Learning]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -149,7 +149,7 @@ Bài học: chia ô, dùng nhiều ảnh hay nhiều khung hình video sẽ nhan
 Về [[KV Cache|cache]] và [[Inference Serving|phục vụ mô hình (serving)]], visual token chiếm phần lớn prefill của các prompt đa phương thức ngắn, và có thể được cache lại khi cùng một ảnh được hỏi nhiều lần.
 [[Quantization|Lượng tử hóa]] giúp các VLM 7B đến 13B vừa trên một GPU duy nhất khi suy luận.
 
-## Ít token hơn hay nhiều hơn: các lựa chọn thiết kế {#fewer-tokens-or-more-design-alternatives}
+## Dùng ít hay nhiều token hơn {#using-fewer-or-more-tokens}
 Thay vì đưa vào mọi patch, một *resampler* có thể nén chúng thành một tập nhỏ cố định các query token học được (BLIP-2 dùng 32), hoặc LLM có thể đọc đặc trưng ảnh qua các lớp cross-attention bổ sung (Flamingo, Hình 4). Một giải pháp trung gian đơn giản là gộp mỗi nhóm 2×2 đặc trưng patch kề nhau thành một token (nối bốn vector lại, rồi chiếu), giảm 576 token xuống còn 144. Ít token hơn thì rẻ hơn nhưng mất chi tiết nhỏ. Theo hướng ngược lại, các mô hình độ phân giải cao cắt ảnh thành nhiều ô và mã hóa từng ô, làm số token tăng lên nhiều lần.
 
 <figure class="nb-fig">

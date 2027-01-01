@@ -1,13 +1,13 @@
 ---
 title: Language Models
 subtitle: "Mô hình ngôn ngữ"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [llms, nlp]
 aliases: [Language Model, Next-Token Prediction, Perplexity]
 ---
 
-> **Vì sao quan trọng?** Một mô hình ngôn ngữ gán một xác suất cho mọi đoạn văn bản có thể có, và nó làm điều đó bằng cách trả lời đi trả lời lại một câu hỏi duy nhất: *tiếp theo là gì?* Chỉ cần huấn luyện bằng cross-entropy trên token kế tiếp với đủ nhiều văn bản, mục tiêu duy nhất ấy đã cho ta tính năng gợi ý tự động, dịch máy, sinh code và các trợ lý chat. Mọi bài khác trong chương này đều nói về cách huấn luyện, định hình hoặc sử dụng một mô hình như vậy.
+> **Vì sao quan trọng?** Một mô hình ngôn ngữ gán một xác suất cho mọi đoạn văn bản có thể có, và nó làm điều đó bằng cách liên tục dự đoán token kế tiếp. Khi được huấn luyện như vậy trên đủ nhiều văn bản, nó có thể dùng cho tính năng gợi ý tự động, dịch máy, sinh code và các trợ lý chat. Mọi bài khác trong chương này đều nói về cách huấn luyện, định hình hoặc sử dụng một mô hình như vậy.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Đọc tiếp:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
 {: .nb-path}
@@ -16,7 +16,7 @@ aliases: [Language Model, Next-Token Prediction, Perplexity]
 
 Hãy che phần cuối của một câu và đoán từ tiếp theo: "the cat sat on the ..." (con mèo ngồi trên ...). Bạn sẽ không khẳng định chắc chắn một từ duy nhất; bạn sẽ chia niềm tin của mình cho *mat* (tấm thảm), *floor* (sàn nhà), *sofa*, ... Một mô hình ngôn ngữ làm đúng như vậy, tại mọi vị trí trong mọi tài liệu nó đọc, và nó được chấm điểm dựa trên lượng xác suất nó đã dành cho từ thực sự xuất hiện tiếp theo.
 
-Vì sao chỉ chừng đó là đủ? Vì xác suất của cả một đoạn văn bản tách được thành tích của những lần đoán từ kế tiếp này. Vì vậy, một mô hình chơi giỏi trò đoán chữ tự động trở thành một mô hình của văn bản, và nó có thể *viết* văn bản bằng cách tự chơi trò này với chính mình, mỗi lần một token.
+Như vậy là đủ, vì xác suất của cả một đoạn văn bản tách được thành tích của những lần đoán từ kế tiếp này. Vì vậy, một mô hình chơi giỏi trò đoán chữ tự động trở thành một mô hình của văn bản, và nó có thể *viết* văn bản bằng cách tự chơi trò này với chính mình, mỗi lần một token.
 
 ## Văn bản là một chuỗi các dự đoán token kế tiếp {#text-as-a-chain-of-next-token-predictions}
 
@@ -49,7 +49,7 @@ $$
 
 Logit của token đúng được đẩy lên một lượng $$1 - p$$, còn mọi logit khác bị đẩy xuống đúng bằng xác suất mà nó nhận được. Ở trạng thái ban đầu của widget, các xác suất là 0.578 (mat), 0.235 (floor), 0.158 (sofa) và 0.029 (roof); nếu "mat" là đúng, logit của nó được đẩy lên 0.422, "floor" bị đẩy xuống 0.235, và cứ thế. Một dự đoán đúng và tự tin ($$p \to 1$$) tạo ra gradient gần như bằng 0; một dự đoán sai mà tự tin tạo ra gradient lớn nhất.
 
-## Hàm mất mát: cross-entropy trên token kế tiếp {#the-loss-next-token-cross-entropy}
+## Loss trên token kế tiếp {#the-next-token-loss}
 
 Huấn luyện là cực đại hóa log-likelihood của dữ liệu ([[Maximum Likelihood Estimation]]), tức là cực tiểu hóa trung bình của log-xác suất âm của từng token kế tiếp đúng:
 
@@ -71,7 +71,7 @@ $$
 
 Số hạng thứ nhất, entropy của chính văn bản, không phụ thuộc vào $$\theta$$. Số hạng thứ hai, [[KL Divergence]], luôn lớn hơn hoặc bằng 0 và chỉ bằng 0 khi $$p_\theta = p^*$$. Vì vậy cực tiểu hóa loss (ước lượng hợp lý cực đại) cũng chính là cực tiểu hóa KL divergence so với phân phối thật, và loss tốt nhất có thể đạt được là entropy của ngôn ngữ chứ không phải 0: câu "the cat sat on the ..." thực sự có nhiều cách viết tiếp hợp lý. Đây cũng là lý do một giá trị loss đứng riêng lẻ nói lên rất ít: bạn thấy entropy cộng với khoảng cách, và không biết bao nhiêu trong đó là khoảng cách. Để hình dung độ lớn: Shannon (1951) dùng trò đoán chữ ở đầu bài, nhưng người chơi phải đoán từng chữ cái một. Khi biết 100 chữ cái đứng trước, các lượt đoán cho thấy entropy của văn bản tiếng Anh nằm giữa 0.6 và 1.3 bit mỗi chữ cái. Mô hình đếm tốt nhất trong Hình 2 cần 2.41 bit mỗi ký tự, trên một bảng ký tự lớn hơn.
 
-## Teacher forcing: mọi vị trí trong một lượt {#teacher-forcing-every-position-in-one-pass}
+## Teacher forcing {#teacher-forcing}
 
 Với **teacher forcing**, đầu vào là chuỗi bị dịch sang phải một vị trí (thêm một token bắt đầu), còn đích là chính chuỗi đó (Hình 1). Vì mặt nạ nhân quả (causal mask) ngăn vị trí $$t$$ nhìn thấy các token sau $$t$$, cả $$T$$ dự đoán được tính trong *một* forward pass song song, và luôn dựa trên tiền tố thật chứ không dựa trên những gì mô hình tự đoán ra.
 
@@ -122,7 +122,7 @@ Với **teacher forcing**, đầu vào là chuỗi bị dịch sang phải một
 
 Cách thiết lập này dẫn đến hai hệ quả. Thứ nhất, phải dịch chuỗi đi đúng một vị trí: logit tính tại một token đầu vào được chấm theo token *kế tiếp*; nếu quên dịch vị trí, bạn sẽ huấn luyện ra một mô hình chỉ biết chép lại đầu vào và đạt loss gần bằng 0. Thứ hai, loss huấn luyện thấp không đảm bảo mô hình sinh văn bản tốt: mô hình chỉ được huấn luyện trên các tiền tố thật, nhưng khi sinh văn bản nó lại dựa trên chính những lựa chọn trước đó *của nó*, nên lỗi có thể tích tụ dần (sự lệch này gọi là *exposure bias*). Ngoài ra, chuỗi có xác suất cao nhất thường nhạt nhẽo và lặp đi lặp lại.
 
-## Perplexity: loss dưới dạng số lựa chọn {#perplexity-the-loss-as-a-number-of-choices}
+## Perplexity {#perplexity}
 
 **Perplexity** (độ bối rối) là hàm mũ của loss. Vì sao lại chọn đúng phép biến đổi này? Hãy theo dõi các bước biến đổi đại số, với $$p_t = p_\theta(x_t \mid x_{<t})$$:
 

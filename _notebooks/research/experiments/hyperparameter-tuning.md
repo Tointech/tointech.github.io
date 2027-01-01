@@ -1,6 +1,6 @@
 ---
 title: Hyperparameter Tuning
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
@@ -196,7 +196,7 @@ For $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. So 60 random trials find a top-5% con
 
 Two refinements are common. **Quasi-random** sequences (such as Sobol sequences) spread points more evenly than independent draws while keeping the many-distinct-values property; the Tuning Playbook recommends them for exploration. **Bayesian optimization** fits a model of score versus hyperparameters (a Gaussian process, or a tree-structured density estimator) to the trials so far and proposes the next trial where improvement looks likely. It helps most when trials are expensive and the search space is small; for a first exploration of an unfamiliar problem, quasi-random search is simpler and easier to analyse.
 
-## Stop bad trials early: successive halving
+## Successive halving
 
 Most trials in a search are clearly bad after a small fraction of training. **Successive halving** uses that. With a reduction factor $$\rho$$ (often 3) and a minimum budget $$r$$ (epochs, steps or tokens):
 
@@ -253,7 +253,7 @@ Far below $$B_{\text{noise}}$$, doubling $$b$$ halves the number of steps at no 
 
 **Weight decay is tied to the learning rate too.** In AdamW the decay step is $$\theta \leftarrow \theta - \eta \lambda \theta$$, so a weight shrinks by a factor $$(1 - \eta\lambda)$$ per step and forgets its past on a timescale of about $$1/(\eta\lambda)$$ steps. Changing $$\eta$$ at a fixed $$\lambda$$ also changes the effective regularization; keep $$\eta\lambda$$ in mind when you move either.
 
-## Transferring hyperparameters across width: μP
+## Transferring hyperparameters across width
 
 Tuning a 7-billion-parameter model directly is not affordable. The hope is to tune a small proxy model and reuse its settings. In the standard parametrisation (the usual initialization, one global learning rate), this does not work: the best learning rate shifts as the model gets wider, so the proxy's optimum is wrong for the large model.
 

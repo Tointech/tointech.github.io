@@ -1,7 +1,7 @@
 ---
 title: Overfitting and Generalization
 subtitle: "Quá khớp và khả năng tổng quát hóa"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
@@ -16,7 +16,7 @@ aliases: [Overfitting, Bias-Variance Tradeoff]
 
 Một sinh viên học thuộc từng chữ đáp án của các đề cũ sẽ được 100% trên chính các đề đó nhưng trượt khi gặp đề mới: đó là **overfitting** (quá khớp). Một sinh viên chỉ học được mẹo "đáp án thường là C" thì làm kém ở cả hai loại đề: đó là **underfitting** (chưa khớp). Tổng quát hóa là con đường ở giữa: học được quy luật, chứ không học thuộc nhiễu.
 
-Có hai lực quyết định mô hình rơi vào đâu:
+Mô hình rơi vào đâu phụ thuộc vào hai yếu tố:
 
 - **Độ chệch (bias)**: sai số do mô hình quá đơn giản, không biểu diễn được sự thật (một đường thẳng không thể vẽ ra một làn sóng).
 - **Phương sai (variance)**: sai số do mô hình linh hoạt đến mức thay đổi rất nhiều khi tập huấn luyện thay đổi (nó khớp luôn cả nhiễu của từng tập dữ liệu).

@@ -1,7 +1,7 @@
 ---
 title: CUDA, Drivers and Python Environments
 subtitle: "CUDA, driver và môi trường Python"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [gpu-server, environments]
 aliases: [CUDA Version, conda, venv, uv, Driver]
@@ -12,7 +12,7 @@ aliases: [CUDA Version, conda, venv, uv, Driver]
 **Cần biết trước:** [[Monitoring GPUs]] · [[The Shell and the Filesystem]] · [[Users, Permissions and Scripts]] · [[How a GPU Works]]<br>**Đọc tiếp:** [[Job Schedulers and Slurm]] · [[Collective Communication]] · [[Git on the Command Line]] · [[Containers and Docker]] · [[PyTorch Essentials]]
 {: .nb-path}
 
-## Chồng phần mềm: lớp nào thuộc về ai {#the-stack-who-owns-which-layer}
+## Các lớp của bộ phần mềm CUDA {#the-layers-of-the-cuda-stack}
 
 Khi `model.cuda()` chạy, yêu cầu của bạn đi xuống qua nhiều tầng phần mềm trước khi tới GPU. Mỗi tầng có một phiên bản riêng, và mỗi tầng đến từ một nơi khác nhau:
 
@@ -128,7 +128,7 @@ Sao không cài mọi thứ vào một chỗ? Vì các dự án đòi hỏi khá
 
 Có ba công cụ phổ biến. Cả ba đều giải quyết chuyện tách biệt; chúng khác nhau ở tốc độ và ở những gì cài được.
 
-### venv: có sẵn trong Python {#venv-built-into-python}
+### venv {#venv}
 
 ```bash
 python3 -m venv .venv                 # tạo môi trường trong thư mục .venv (Ubuntu: cần package python3-venv)
@@ -156,7 +156,7 @@ conda env remove -n proj              # xóa một môi trường
 
 Hai thói quen giúp tránh phần lớn rắc rối với conda. Đừng bao giờ cài vào môi trường `base`; hãy để nó cho riêng conda. Và cài PyTorch bằng pip bên trong môi trường conda, như trang PyTorch Get Started khuyên: PyTorch đã ngừng phát hành package conda của riêng mình sau bản 2.5. Trộn conda và pip không sao, miễn là bạn cài các package conda trước rồi mới cài package pip.
 
-### uv: nhanh và dựa trên lock file {#uv-fast-and-lock-file-based}
+### uv {#uv}
 
 **uv** là một công cụ mới hơn (viết bằng Rust), thay thế cùng lúc pip, venv và các công cụ ghi cố định phiên bản, và thường nhanh hơn pip rất nhiều. Nó còn tự tải được các phiên bản Python.
 

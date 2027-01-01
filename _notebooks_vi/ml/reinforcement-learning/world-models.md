@@ -1,7 +1,7 @@
 ---
 title: World Models
 subtitle: "Mô hình thế giới: tưởng tượng trước khi hành động"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [reinforcement-learning, generative-models, planning]
 aliases: [World Model, Model-Based Reinforcement Learning, Dreamer, MuZero]
@@ -42,7 +42,7 @@ Sức hút chính là tiết kiệm dữ liệu. PETS, một phương pháp lậ
 
 *Tính tay.* Một agent ở vị trí 0 muốn đến 3. Thật ra, hành động $$+1$$ đưa nó đi 1 đơn vị. Mô hình của nó lại tin là 0.9. Trong mô hình, ba bước $$+1$$ kết thúc ở 2.7, gần 3 hơn mọi kế hoạch khác, nên nó đi một bước và thật sự đến vị trí 1. Nó nhìn lại, lập kế hoạch lại, và đến được 3. Mô hình chưa lúc nào chính xác, nhưng nó **xếp hạng các hành động đúng**, và việc nhìn lại sau mỗi bước đã bỏ sai số đi.
 
-## Vấn đề trung tâm: sai số lớn dần, và bộ lập kế hoạch tìm ra chúng {#the-central-problem-errors-grow-and-planners-find-them}
+## Sai số của mô hình lớn dần thế nào {#how-model-errors-grow}
 **Sai số nhỏ lớn dần.** Mỗi dự đoán bắt đầu từ dự đoán trước. Nếu mỗi bước thêm một sai số nhiều nhất là $$\epsilon$$, và thế giới kéo giãn sai số sẵn có nhiều nhất $$L$$ lần, thì sai số sau $$H$$ bước không vượt quá
 
 $$
@@ -97,7 +97,7 @@ Có ba cách khắc phục xuất hiện gần như ở mọi nơi:
 - **Hỏi nhiều mô hình.** Các mạng huấn luyện riêng sẽ bất đồng ở nơi thiếu dữ liệu. Sự bất đồng đó là lời cảnh báo, và ta có thể phạt những kế hoạch gây ra nó ([[Calibration and Uncertainty]]).
 - **Tiếp tục thu dữ liệu thật** bằng policy hiện tại, để mô hình chính xác ở nơi agent bây giờ đi tới.
 
-## Dreamer: luyện tập bên trong một trạng thái gọn {#dreamer-practise-inside-a-compact-state}
+## Dreamer {#dreamer}
 Dự đoán từng pixel ở tương lai xa thì chậm, và phần lớn công sức đổ vào lá cây và mây trời. Họ Dreamer (Hafner et al., 2020, 2023) nén mỗi hình ảnh thành một **trạng thái ẩn** (latent state) nhỏ rồi dự đoán ở đó. Trạng thái này có hai phần, mỗi phần có lý do riêng.
 
 - **Một trí nhớ không có ngẫu nhiên**, $$h_t$$. Một thông tin như "tôi đã nhặt chìa khóa từ 50 bước trước" phải sống được lâu. Sao chép nó 50 lần kèm nhiễu ngẫu nhiên thì sẽ mất.
@@ -150,7 +150,7 @@ Hướng đi nổi bật nhất bắt đầu từ sinh video rồi thêm hành �
 
 **Mô hình ngôn ngữ cho câu trả lời lẫn lộn.** Một transformer chỉ học từ danh sách nước đi của cờ Othello hóa ra có chứa trạng thái bàn cờ bên trong, và có dùng nó: sửa bàn cờ bên trong đó thì nước đi thay đổi theo đúng như vậy (Li et al., 2023). Nhưng một mô hình học từ các lộ trình taxi ở New York, với gần như mọi ngã rẽ đều hợp lệ, lại hỏng khi bị buộc ra khỏi đường quen. Chỉ cần rẽ ngẫu nhiên ở 1% số bước, tỉ lệ lộ trình hợp lệ giảm từ 99% xuống 69% (Vafa et al., 2024). Một mô hình có thể nắm được *một phần* trạng thái thật và vá phần còn lại bằng lối tắt. Vì vậy hãy hỏi nó trả lời đúng những câu hỏi nào, và dưới những thay đổi nào.
 
-**Đẹp chưa phải là đúng vật lý.** Physics-IQ (Motamed et al., 2025) quay các thí nghiệm thật rồi yêu cầu mô hình video viết tiếp đoạn phim. Hai lần quay thật của cùng một sự kiện được lấy làm mốc 100%. Mô hình tốt nhất trong tám mô hình đạt 29.5%, và độ chân thực của hình ảnh không cho biết điểm số. Mô hình mới hơn có thể làm tốt hơn, nhưng bài học vẫn còn đó.
+**Đẹp chưa phải là đúng vật lý.** Physics-IQ (Motamed et al., 2025) quay các thí nghiệm thật rồi yêu cầu mô hình video viết tiếp đoạn phim. Hai lần quay thật của cùng một sự kiện được lấy làm mốc 100%. Mô hình tốt nhất trong tám mô hình đạt 29.5%, và độ chân thực của hình ảnh không cho biết điểm số. Mô hình mới hơn có thể làm tốt hơn, nhưng video trông thật vẫn chưa chứng minh là đúng vật lý.
 
 Khi gặp một world model mới, bốn phép thử sau cho bạn biết nhiều nhất:
 

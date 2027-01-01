@@ -1,11 +1,11 @@
 ---
 title: Long Context
-updated: 2026-12-28
+updated: 2027-01-01
 order: 11
 tags: [llms, attention]
 aliases: [Context Length, RoPE Scaling, Context Extension]
 ---
-> **Why it matters.** A model can only use what fits in its context window: a whole codebase, a long contract, a book, hours of an agent's tool calls. Going from 4K to 128K tokens or more is not just a config change. Attention cost grows quadratically, the KV cache grows linearly, the position encoding has never seen the new distances, and even a model that accepts a million tokens may not actually use the middle of them.
+> **Why it matters.** A model can only use what fits in its context window: a whole codebase, a long contract, a book, hours of an agent's tool calls. Going from 4K to 128K tokens or more causes several problems. Attention cost grows quadratically, the KV cache grows linearly, the position encoding has never seen the new distances, and even a model that accepts a million tokens may not actually use the middle of them.
 
 **Builds on:** [[Positional Encoding]] · [[Attention]] · [[Transformer]] · [[Language Models]] · [[Pretraining and Scaling Laws]]<br>**Leads to:** [[FlashAttention]] · [[KV Cache]] · [[Retrieval-Augmented Generation]] · [[State-Space Models]] · [[Evaluating LLMs]]
 {: .nb-path}
@@ -15,12 +15,12 @@ Suppose a model was pretrained on 4,096-token sequences and we want it to read 1
 
 1. **Compute.** Every token attends to every earlier token, so attention work grows with the square of the length.
 2. **Memory.** Every token's keys and values must be kept while generating, so the [[KV Cache]] grows linearly with the length.
-3. **Positions.** The model has never seen a distance larger than 4,095. With [[Positional Encoding#Rotations encode relative position: RoPE|RoPE]], larger distances mean rotation angles it was never trained on, and quality collapses just past the trained length.
+3. **Positions.** The model has never seen a distance larger than 4,095. With [[Positional Encoding#Rotary position embedding (RoPE)|RoPE]], larger distances mean rotation angles it was never trained on, and quality collapses just past the trained length.
 
 A fourth problem only shows up once the first three are solved: the model accepts the long input but does not use all of it well. We take them in turn.
 
 ## What a longer window costs
-### Compute: the quadratic term
+### Compute grows quadratically
 From [[FLOPs and Memory of a Transformer#Attention FLOPs|counting FLOPs]], a token that attends to $$n$$ earlier tokens costs $$4 n d$$ attention FLOPs per layer (scores plus weighted sum, $$d$$ the model width), against about $$24 d^2$$ FLOPs per layer for the weight matrices. Their ratio is
 
 $$
@@ -39,11 +39,11 @@ At 4K, attention adds only 8% to the matmuls with the weights. At 128K, it costs
 
 [[FlashAttention]] does not change these FLOPs. It removes the memory of the $$n \times n$$ score matrix (which at 128K tokens would be $$1.7 \times 10^{10}$$ entries per head per layer), so long-context attention becomes possible at all, but the arithmetic stays quadratic.
 
-### Memory: the KV cache
+### Memory for the KV cache
 During generation, each layer keeps one key and one value per token for every KV head. The cache costs $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot b$$ bytes per token, so its size is linear in $$n$$:
 
 - a 7B model with full multi-head attention ($$L = 32$$, 32 KV heads of size 128, bf16): 0.5 MiB per token, **64 GiB** at 128K, for a single sequence;
-- an 8B model with [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] (8 KV heads): 128 KiB per token, **16 GiB** at 128K;
+- an 8B model with [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]] (8 KV heads): 128 KiB per token, **16 GiB** at 128K;
 - a 70B model with GQA (80 layers, 8 KV heads): 320 KiB per token, **40 GiB** at 128K.
 
 <figure class="nb-fig">
@@ -134,7 +134,7 @@ which is 1 for the fastest pair, $$1/s$$ for the slowest, and geometric in betwe
 
 NTK-aware scaling has a weak spot: only the slowest pair gets the full slowdown $$s$$, while every pair that never completed a turn needs it. Pair 50 made 0.49 of a turn in training. At $$s = 8$$ it is slowed by $$8^{50/63} \approx 5.2$$ instead of 8, so at 32K it reaches 0.75 of a turn, and the angles past 0.49 are new.
 
-### YaRN: decide pair by pair
+### YaRN
 YaRN (Peng et al., 2023) makes the decision explicit. For each pair, count how many turns it makes within the training length, $$r_i = L/\lambda_i$$:
 
 - $$r_i$$ large (many turns, $$r_i > \beta$$): the pair has seen every angle; leave it alone.
@@ -322,7 +322,7 @@ The two are complements more than rivals. Retrieval scales to corpora of any siz
 <details class="nb-check" markdown="1">
 <summary markdown="span">A model has 40 layers and 8 KV heads of size 128, and stores its cache in bf16. How large is its KV cache for one 64K-token (65,536) sequence?</summary>
 
-Per token it stores $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ bytes, which is 160 KiB. Times 65,536 tokens that is $$160 \times 64$$ MiB $$= 10{,}240$$ MiB, or 10 GiB, for a single sequence (see [Memory: the KV cache](#memory-the-kv-cache)).
+Per token it stores $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ bytes, which is 160 KiB. Times 65,536 tokens that is $$160 \times 64$$ MiB $$= 10{,}240$$ MiB, or 10 GiB, for a single sequence (see [Memory for the KV cache](#memory-for-the-kv-cache)).
 
 </details>
 

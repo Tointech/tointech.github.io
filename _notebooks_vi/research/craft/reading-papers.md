@@ -1,7 +1,7 @@
 ---
 title: Reading Papers
 subtitle: "Cách đọc bài báo khoa học"
-updated: 2026-12-27
+updated: 2027-01-01
 subcategory: craft
 order: 1
 tags: [experiments, papers]
@@ -102,7 +102,7 @@ Sau lượt hai, bạn phải tóm tắt được lập luận của bài báo, 
 
 ### Lượt ba: dựng lại bài báo {#third-pass-rebuild-it}
 
-Lượt ba dành cho những bài bạn sẽ xây dựng tiếp, cài đặt lại hoặc phản biện. Keshav mô tả nó như việc cài đặt lại bài báo trong đầu: bắt đầu từ cùng các giả định, tự dựng lại phương pháp và các lập luận chính, rồi so phiên bản của bạn với của tác giả. Đi qua từng phương trình (kiểm tra kích thước, xem [Đọc phần toán](#reading-the-math-one-symbol-at-a-time)), kiểm tra từng lựa chọn trong thí nghiệm, và tự hỏi điều gì chưa được cho thấy. Bản năm 2007 của Keshav ước tính lượt này mất bốn đến năm giờ với người mới và khoảng một giờ với người đọc có kinh nghiệm. Bản sửa đổi năm 2016 của ông kém lạc quan hơn: nhiều giờ với người mới, và hơn một hai giờ ngay cả với người đọc có kinh nghiệm. Với một bài báo ML có code, lượt ba thường kéo dài sang cả việc chạy code đó.
+Lượt ba dành cho những bài bạn sẽ xây dựng tiếp, cài đặt lại hoặc phản biện. Keshav mô tả nó như việc cài đặt lại bài báo trong đầu: bắt đầu từ cùng các giả định, tự dựng lại phương pháp và các lập luận chính, rồi so phiên bản của bạn với của tác giả. Đi qua từng phương trình (kiểm tra kích thước, xem [Đọc phần toán](#reading-the-math)), kiểm tra từng lựa chọn trong thí nghiệm, và tự hỏi điều gì chưa được cho thấy. Bản năm 2007 của Keshav ước tính lượt này mất bốn đến năm giờ với người mới và khoảng một giờ với người đọc có kinh nghiệm. Bản sửa đổi năm 2016 của ông kém lạc quan hơn: nhiều giờ với người mới, và hơn một hai giờ ngay cả với người đọc có kinh nghiệm. Với một bài báo ML có code, lượt ba thường kéo dài sang cả việc chạy code đó.
 
 ## Đọc hình và bảng {#reading-figures-and-tables}
 
@@ -168,7 +168,7 @@ Không dấu hiệu nào dưới đây chứng minh một bài báo sai, nhưng 
 - **Cải thiện đến từ nguồn không được nêu.** Một kiến trúc mới đi kèm lịch huấn luyện dài hơn, augmentation nhiều hơn hay dữ liệu nhiều hơn. Lipton và Steinhardt (2018) gọi đây là việc không xác định được nguồn gốc của cải thiện thực nghiệm; ablation tốt là cách phòng thủ.
 - **Tuyên bố rộng hơn bằng chứng.** "Bền vững", "tổng quát", "hiểu được" nhưng chỉ dựa trên một tập dữ liệu, hoặc một kích thước mô hình.
 
-## Đọc phần toán: từng ký hiệu một {#reading-the-math-one-symbol-at-a-time}
+## Đọc phần toán {#reading-the-math}
 
 Phương trình trông dày đặc vì mỗi ký hiệu mang nhiều thông tin cùng lúc: kiểu của nó, kích thước của nó, nó phụ thuộc vào cái gì. Hãy đọc chậm, từng ký hiệu một, và ghi các thông tin đó ra:
 
@@ -260,7 +260,7 @@ Hãy viết ghi chú ngay sau lượt hai, khi bài báo còn mới trong đầu
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong $$\operatorname{softmax}(Q K^\top / \sqrt{d_k})\, V$$ với 10 token, $$d_k = 64$$ và $$d_v = 32$$, ma trận điểm số và output có kích thước bao nhiêu?</summary>
 
-$$Q, K \in \mathbb{R}^{10 \times 64}$$ cho điểm số $$Q K^\top \in \mathbb{R}^{10 \times 10}$$; với $$V \in \mathbb{R}^{10 \times 32}$$, output có kích thước $$10 \times 32$$ (xem [Đọc phần toán](#reading-the-math-one-symbol-at-a-time)).
+$$Q, K \in \mathbb{R}^{10 \times 64}$$ cho điểm số $$Q K^\top \in \mathbb{R}^{10 \times 10}$$; với $$V \in \mathbb{R}^{10 \times 32}$$, output có kích thước $$10 \times 32$$ (xem [Đọc phần toán](#reading-the-math)).
 
 </details>
 

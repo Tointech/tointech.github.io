@@ -1,7 +1,7 @@
 ---
 title: Distribution Shift
 subtitle: "Dịch chuyển phân phối"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 3
 tags: [data-reliability, robustness]
 aliases: [Domain Shift, Covariate Shift, Domain Generalization]
@@ -154,7 +154,7 @@ Dịch chuyển phát hiện được không phải lúc nào cũng có hại: m
 
 Các công cụ khác nhau tùy theo những gì bạn có từ miền đích.
 
-### Domain adaptation: có dữ liệu đích chưa gán nhãn lúc huấn luyện {#domain-adaptation-unlabelled-target-data-at-training-time}
+### Domain adaptation {#domain-adaptation}
 
 Nếu có sẵn đầu vào đích chưa gán nhãn trong lúc huấn luyện, bạn có thể đẩy mô hình dùng những đặc trưng trông giống nhau ở cả hai miền. **Domain-adversarial training** (DANN, Ganin và Lempitsky) đặt thêm một bộ phân loại miền lên trên bộ trích xuất đặc trưng, với một lớp *đảo ngược gradient (gradient reversal)* ở giữa: head phân loại miền học cách phân biệt các miền, trong khi gradient bị đảo ngược huấn luyện các đặc trưng sao cho việc phân biệt đó trở nên bất khả. Head của nhiệm vụ chính vẫn được huấn luyện trên dữ liệu nguồn có nhãn như thường lệ. Căn chỉnh đặc trưng có ích khi dịch chuyển hoàn toàn nằm ở vẻ ngoài; nó có thể gây hại dưới label shift, vì ép phân phối đặc trưng khớp nhau cũng ép luôn tỉ lệ các lớp khớp nhau.
 
@@ -164,7 +164,7 @@ Nếu có sẵn đầu vào đích chưa gán nhãn trong lúc huấn luyện, b
 <span class="nb-credit">Nguồn: Ganin and Lempitsky (2015), <a href="https://arxiv.org/abs/1409.7495">Unsupervised Domain Adaptation by Backpropagation</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### Domain generalization: không có dữ liệu đích {#domain-generalization-no-target-data}
+### Domain generalization {#domain-generalization}
 
 Thường thì bạn phải đưa mô hình tới những địa điểm, thiết bị hay người dùng mà bạn chưa từng thấy. Các phương pháp **domain generalization** (tổng quát hóa miền) huấn luyện trên nhiều miền nguồn và hy vọng phủ được miền tiếp theo. Nhiều thuật toán chuyên biệt đã được đề xuất, nhưng một benchmark cẩn thận (Gulrajani và Lopez-Paz, "In Search of Lost Domain Generalization") thấy rằng empirical risk minimization (ERM, cực tiểu hóa rủi ro thực nghiệm) thông thường trên các nguồn gộp chung, với augmentation mạnh và cách chọn mô hình công bằng, ngang ngửa với phần lớn chúng. Những cách thật sự đáng tin cậy đều rất bình thường: nhiều địa điểm huấn luyện đa dạng hơn, augmentation mô phỏng đúng sự biến thiên dự kiến, và các đặc trưng đã pretrain vốn đã thấy sự biến thiên đó.
 
@@ -180,7 +180,7 @@ Vì sao cực tiểu hóa entropy lại có ích là một quan sát thực nghi
 <span class="nb-credit">Nguồn: Wang, Shelhamer, Liu, Olshausen and Darrell (2021), <a href="https://arxiv.org/abs/2006.10726">Tent: Fully Test-Time Adaptation by Entropy Minimization</a>, Fig. 1.</span></figcaption>
 </figure>
 
-## Dịch chuyển về phong cách đầu vào: chuẩn hóa hoặc augmentation {#input-style-shift-normalize-or-augment}
+## Dịch chuyển về phong cách đầu vào {#shifts-in-input-style}
 
 Một trường hợp đặc biệt hay gặp của covariate shift làm thay đổi *phong cách* của đầu vào nhưng không đổi nội dung. Ảnh từ một máy ảnh khác có cân bằng trắng, mức nhiễu và độ sắc nét khác; tiếng nói ghi bằng một micro khác trong một căn phòng khác có đáp ứng tần số và độ vang khác; tài liệu được quét khác nhau về độ phân giải, độ tương phản và mức nén. Một mô hình được huấn luyện trên một phong cách thường phản ứng với những khác biệt này dù nhãn không hề phụ thuộc vào chúng. Có hai cách ứng phó bổ sung cho nhau.
 

@@ -1,6 +1,6 @@
 ---
 title: KV Cache
-updated: 2026-12-25
+updated: 2027-01-01
 order: 10
 tags: [scaling, inference]
 ---
@@ -117,7 +117,7 @@ $$
 
 A 4096-token context needs $$4096 \times 0.5$$ MiB $$= 2$$ GiB, and a batch of 16 such sequences 32 GiB: more than twice the 14 GB of weights.
 
-**Llama 2 70B** uses [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] with 8 KV heads over its 80 layers:
+**Llama 2 70B** uses [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]] with 8 KV heads over its 80 layers:
 
 $$
 2 \cdot 80 \cdot 8 \cdot 128 \cdot 2 = 327{,}680 \text{ bytes} = 320 \text{ KiB per token},
@@ -152,7 +152,7 @@ $$
 
 With multi-head attention ($$h = n_{\text{kv}}$$) that is 1 FLOP per byte, whatever the batch or the context. Grouped-query attention raises it to the group size ($$h / n_{\text{kv}} = 8$$ for Llama 2 70B), which is still far below the ridge. Decode attention is memory-bound by construction, and at long contexts and large batches **the cache, not the weights, dominates the bytes of every step**.
 
-## How many users fit: a 7B model on one A100
+## How many users fit on one A100
 Serve a 7B model in bf16 on an A100 80GB with 4096-token requests. The weights take 14 GB, leaving about 66 GB for the cache (ignoring activations and framework overhead, which take a few GB in practice).
 
 **Full multi-head attention** (32 KV heads): 2 GiB $$\approx 2.15$$ GB per request, so
@@ -170,7 +170,7 @@ The point generalizes. Per-token throughput in decode is roughly (HBM bandwidth)
 ## Making the cache smaller
 Each factor of the size formula has been attacked.
 
-- **Fewer KV heads ($$n_{\text{kv}}$$).** Multi-query attention keeps one KV head, grouped-query attention a few ([[Attention#Sharing keys and values: MQA and GQA|MQA and GQA]]). Going from 32 to 8 KV heads cuts the cache 4× at little cost in quality, which is why GQA is now standard. Multi-head latent attention (used in DeepSeek-V2 to V3.2) goes further: for each token and layer it caches one compressed latent vector, from which keys and values are reconstructed, plus a short key shared by all heads that carries the position. In DeepSeek-V3 that is 61 layers × (512 + 64) numbers, about 69 KiB per token in bf16, less than a quarter of Llama 2 70B's.
+- **Fewer KV heads ($$n_{\text{kv}}$$).** Multi-query attention keeps one KV head, grouped-query attention a few ([[Attention#Sharing keys and values with MQA and GQA|MQA and GQA]]). Going from 32 to 8 KV heads cuts the cache 4× at little cost in quality, which is why GQA is now standard. Multi-head latent attention (used in DeepSeek-V2 to V3.2) goes further: for each token and layer it caches one compressed latent vector, from which keys and values are reconstructed, plus a short key shared by all heads that carries the position. In DeepSeek-V3 that is 61 layers × (512 + 64) numbers, about 69 KiB per token in bf16, less than a quarter of Llama 2 70B's.
 - **Fewer bytes ($$b$$).** [[Quantization|Quantizing]] the cache to int8 or fp8 halves it, int4 quarters it. Keys tend to have outlier channels, so per-channel or per-group scales matter here as they do for weights.
 - **Fewer tokens ($$t$$).** Sliding-window attention lets each token attend only to the last $$W$$ tokens, so the cache stops growing at $$W$$ per layer; some models alternate window layers with full-attention layers. Eviction schemes drop tokens judged unimportant, at some risk to quality.
 - **Fewer layers holding their own cache.** Some architectures share one layer's keys and values across neighbouring layers. [[State-Space Models#Hybrids|Hybrid models]] go further and replace most attention layers with recurrent ones, whose state keeps a fixed size however long the context gets.

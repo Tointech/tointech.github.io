@@ -1,6 +1,6 @@
 ---
 title: RLHF and DPO
-updated: 2026-12-28
+updated: 2027-01-01
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
@@ -95,7 +95,7 @@ RL sẽ lùng ra các lỗi của reward model, nên hãy tìm chúng trước, 
 - **Lỗi cài sẵn.** Đổi một con số trong một câu trả lời tốt: điểm phải giảm.
 - **Sức ép.** Lấy mẫu $$n$$ câu trả lời và nhờ người đánh giá câu có điểm cao nhất. Nếu điểm tăng theo $$n$$ mà đánh giá của họ thì không, RL nhiều khả năng sẽ tìm ra đúng lỗ hổng đó.
 
-## Bước 3: RL với sợi dây xích KL {#step-3-rl-with-a-kl-leash}
+## Bước 3: RL với khoản phạt KL {#step-3-rl-with-a-kl-penalty}
 
 Tối đa hóa phần thưởng nhưng vẫn ở gần mô hình tham chiếu:
 

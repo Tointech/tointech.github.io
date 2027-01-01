@@ -1,7 +1,7 @@
 ---
 title: Hallucination and Grounding
 subtitle: "Mô hình bịa thông tin và cách bám vào nguồn"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 15
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
@@ -33,7 +33,7 @@ Nếu nhiều phần tử của bạn chỉ xuất hiện một lần, rõ ràng
 
 Giờ giả sử mô hình được **hiệu chuẩn (calibrated)**: tổng xác suất nó dành cho những người mới xấp xỉ đúng con số thật, 20%. Khi đó 20% số lần nó nói về người chưa từng gặp, và lần nào cũng phải chọn một ngày. Đoán mò thì sai với xác suất $$364/365$$. Vậy khoảng 20% số câu về ngày sinh của nó là sai, dù dữ liệu huấn luyện không có lỗi nào. Đây là ý cốt lõi trong lập luận của Kalai và Vempala (2024).
 
-Lập luận này mô tả một mô hình *gốc* (base model), tức là mô hình bắt chước thống kê của văn bản. Một mô hình chỉ trả lời một danh sách câu hỏi cố định, còn lại đều nói "Tôi không biết", thì không bao giờ hallucination. Vậy lỗi không phải là quy luật tự nhiên; nó là cái giá của mục tiêu huấn luyện đó.
+Lập luận này mô tả một mô hình *gốc* (base model), tức là mô hình bắt chước thống kê của văn bản. Một mô hình chỉ trả lời một danh sách câu hỏi cố định, còn lại đều nói "Tôi không biết", thì không bao giờ hallucination. Vậy những lỗi này đến từ mục tiêu huấn luyện đó, và một mục tiêu khác có thể tránh được chúng.
 
 ### Kiến thức hiếm trong dữ liệu thật {#rare-facts-in-real-data}
 Dự đoán rằng kiến thức hiếm sẽ chịu thiệt có thể kiểm tra được. Với mỗi câu đố kiến thức, Kandpal và cộng sự (2023) đếm số tài liệu pretraining nhắc đến cả chủ thể của câu hỏi lẫn đáp án (Hình 1). Với mô hình BLOOM 176 tỉ tham số, accuracy tăng từ 25% khi có khoảng 10 tài liệu như vậy lên trên 55% khi có 10,000. Khi bỏ các tài liệu đó đi rồi huấn luyện lại, accuracy trên chính các câu hỏi ấy giảm, nên đây là quan hệ nhân quả chứ không chỉ là tương quan.
@@ -130,7 +130,7 @@ Vì vậy hãy cho mô hình một cách từ chối rõ ràng, và đặt ngư�
 
 Cách chấm điểm này cũng dùng được làm phần thưởng (reward) khi huấn luyện. **TruthRL** (Wei et al., 2025) cho +1 nếu đúng, 0 nếu từ chối và −1 nếu sai. Khi không có tìm kiếm, Qwen2.5-7B đi từ 61% sai và 23% đúng đến 13% sai và 19% đúng. Phần thưởng chỉ phân biệt đúng hay sai thì cho 71% sai và 29% đúng. An toàn phải trả bằng một số câu trả lời, nên hãy đếm cả những câu mô hình từ chối dù đáng ra trả lời được.
 
-## Grounding: gắn mỗi khẳng định với bằng chứng {#grounding-tie-each-claim-to-evidence}
+## Gắn khẳng định với bằng chứng {#grounding-claims-in-evidence}
 **Grounding** nghĩa là mỗi khẳng định đều lần ngược được về một thứ nằm ngoài trí nhớ của mô hình: một đoạn văn, một dòng trong cơ sở dữ liệu, kết quả của một công cụ, một vùng ảnh. Bài [[Retrieval-Augmented Generation]] giải thích cách vận hành; ở đây ta xem nó hỏng như thế nào.
 
 ### Tìm kiếm có ích, nếu kiểm tra từng khẳng định {#search-helps-if-every-claim-is-checked}
@@ -169,7 +169,7 @@ Hãy luôn nói rõ bạn đang báo cáo tỉ lệ nào trong hai tỉ lệ nà
 
 Chỉ dùng precision còn thưởng cho việc nói ít. Câu trả lời có 19 trên 20 khẳng định được ủng hộ đạt precision 0.95; câu có 40 trên 50 chỉ đạt 0.80 nhưng cho người đọc biết nhiều gấp đôi. Hãy báo cáo số khẳng định được ủng hộ bên cạnh precision.
 
-Bộ kiểm tra thường cũng là một mô hình ngôn ngữ, và cả nó lẫn những người được đem ra so sánh đều có lúc sai. Trong một nghiên cứu, một bộ kiểm tra như vậy đồng ý với người gán nhãn ở 72% số dữ kiện; trong 100 chỗ bất đồng được lấy mẫu, bộ kiểm tra đúng 76 lần, còn con người đúng 19 lần (Wei et al., 2024). Hãy tự gán nhãn một mẫu và đo mức độ đồng thuận ([[Evaluating LLMs#Checking the judge: Cohen's kappa|hệ số kappa của Cohen]]) trước khi tin vào một chênh lệch hai, ba điểm.
+Bộ kiểm tra thường cũng là một mô hình ngôn ngữ, và cả nó lẫn những người được đem ra so sánh đều có lúc sai. Trong một nghiên cứu, một bộ kiểm tra như vậy đồng ý với người gán nhãn ở 72% số dữ kiện; trong 100 chỗ bất đồng được lấy mẫu, bộ kiểm tra đúng 76 lần, còn con người đúng 19 lần (Wei et al., 2024). Hãy tự gán nhãn một mẫu và đo mức độ đồng thuận ([[Evaluating LLMs#Checking the judge with Cohens kappa|hệ số kappa của Cohen]]) trước khi tin vào một chênh lệch hai, ba điểm.
 
 ## Khi nguồn là một bức ảnh {#when-the-source-is-an-image}
 [[Vision-Language Models|Mô hình thị giác–ngôn ngữ]] gặp cùng vấn đề dưới một dạng mới. Nguồn là bức ảnh, nhưng mô hình ngôn ngữ phía sau có sẵn những kỳ vọng rất mạnh về nội dung ảnh. Leng và cộng sự (2024) cho mô hình xem một quả chuối *đen* và hỏi nó màu gì (Hình 4). Khi ảnh rõ, mô hình nói màu đen. Khi nhiễu che dần bức ảnh, "vàng" chiếm chỗ.

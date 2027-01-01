@@ -1,12 +1,12 @@
 ---
 title: Long Context
 subtitle: "Ngữ cảnh dài"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 11
 tags: [llms, attention]
 aliases: [Context Length, RoPE Scaling, Context Extension]
 ---
-> **Vì sao quan trọng?** Một mô hình chỉ dùng được những gì nằm vừa trong context window của nó: cả một codebase, một bản hợp đồng dài, một cuốn sách, hàng giờ gọi công cụ của một agent. Đi từ 4K lên 128K token hoặc hơn không chỉ là sửa một dòng cấu hình. Chi phí attention tăng theo bình phương, KV cache tăng tuyến tính, cách mã hóa vị trí chưa từng gặp những khoảng cách mới, và ngay cả một mô hình nhận được một triệu token cũng có thể không thực sự dùng đến phần giữa của chúng.
+> **Vì sao quan trọng?** Một mô hình chỉ dùng được những gì nằm vừa trong context window của nó: cả một codebase, một bản hợp đồng dài, một cuốn sách, hàng giờ gọi công cụ của một agent. Đi từ 4K lên 128K token hoặc hơn gây ra nhiều vấn đề. Chi phí attention tăng theo bình phương, KV cache tăng tuyến tính, cách mã hóa vị trí chưa từng gặp những khoảng cách mới, và ngay cả một mô hình nhận được một triệu token cũng có thể không thực sự dùng đến phần giữa của chúng.
 
 **Cần biết trước:** [[Positional Encoding]] · [[Attention]] · [[Transformer]] · [[Language Models]] · [[Pretraining and Scaling Laws]]<br>**Đọc tiếp:** [[FlashAttention]] · [[KV Cache]] · [[Retrieval-Augmented Generation]] · [[State-Space Models]] · [[Evaluating LLMs]]
 {: .nb-path}
@@ -16,12 +16,12 @@ Giả sử một mô hình được pretrain trên các chuỗi dài 4,096 token
 
 1. **Tính toán.** Mỗi token attend tới mọi token đứng trước nó, nên khối lượng tính attention tăng theo bình phương độ dài.
 2. **Bộ nhớ.** Key và value của mọi token phải được giữ lại trong suốt quá trình sinh, nên [[KV Cache]] tăng tuyến tính theo độ dài.
-3. **Vị trí.** Mô hình chưa bao giờ thấy khoảng cách nào lớn hơn 4,095. Với [[Positional Encoding#Rotations encode relative position: RoPE|RoPE]], khoảng cách lớn hơn đồng nghĩa với những góc quay mà mô hình chưa từng được huấn luyện, và chất lượng sụp đổ ngay khi vượt quá độ dài đã huấn luyện.
+3. **Vị trí.** Mô hình chưa bao giờ thấy khoảng cách nào lớn hơn 4,095. Với [[Positional Encoding#Rotary position embedding (RoPE)|RoPE]], khoảng cách lớn hơn đồng nghĩa với những góc quay mà mô hình chưa từng được huấn luyện, và chất lượng sụp đổ ngay khi vượt quá độ dài đã huấn luyện.
 
 Vấn đề thứ tư chỉ lộ ra khi đã giải quyết xong ba vấn đề đầu: mô hình nhận đầu vào dài, nhưng không tận dụng tốt toàn bộ đầu vào đó. Ta sẽ lần lượt xem từng vấn đề.
 
 ## Cửa sổ dài hơn tốn những gì {#what-a-longer-window-costs}
-### Tính toán: số hạng bậc hai {#compute-the-quadratic-term}
+### Lượng tính toán tăng theo bình phương {#compute-grows-quadratically}
 Theo cách [[FLOPs and Memory of a Transformer#Attention FLOPs|đếm FLOP]], một token attend tới $$n$$ token trước nó tốn $$4 n d$$ FLOP attention mỗi lớp (tính điểm số cộng với tổng có trọng số, $$d$$ là độ rộng mô hình), so với khoảng $$24 d^2$$ FLOP mỗi lớp cho các ma trận trọng số. Tỷ lệ giữa chúng là
 
 $$
@@ -40,11 +40,11 @@ Với mặt nạ nhân quả, token ở vị trí $$t$$ nhìn thấy $$t$$ token
 
 [[FlashAttention]] không thay đổi số FLOP này. Nó loại bỏ phần bộ nhớ dành cho ma trận điểm số $$n \times n$$ (ở 128K token, ma trận này có tới $$1.7 \times 10^{10}$$ phần tử cho mỗi head ở mỗi lớp), nhờ đó attention trên ngữ cảnh dài mới khả thi, nhưng khối lượng tính toán vẫn là bậc hai.
 
-### Bộ nhớ: KV cache {#memory-the-kv-cache}
+### Bộ nhớ cho KV cache {#memory-for-the-kv-cache}
 Trong lúc sinh, mỗi lớp giữ một key và một value cho mỗi token ở mỗi KV head. Cache tốn $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot b$$ byte cho mỗi token, nên kích thước của nó tuyến tính theo $$n$$:
 
 - một mô hình 7B dùng multi-head attention đầy đủ ($$L = 32$$, 32 KV head kích thước 128, bf16): 0.5 MiB mỗi token, **64 GiB** ở 128K, chỉ cho một chuỗi;
-- một mô hình 8B dùng [[Attention#Sharing keys and values: MQA and GQA|grouped-query attention]] (8 KV head): 128 KiB mỗi token, **16 GiB** ở 128K;
+- một mô hình 8B dùng [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]] (8 KV head): 128 KiB mỗi token, **16 GiB** ở 128K;
 - một mô hình 70B dùng GQA (80 lớp, 8 KV head): 320 KiB mỗi token, **40 GiB** ở 128K.
 
 <figure class="nb-fig">
@@ -135,7 +135,7 @@ bằng 1 với cặp nhanh nhất, $$1/s$$ với cặp chậm nhất, và thay �
 
 NTK-aware scaling có một điểm yếu: chỉ cặp chậm nhất được làm chậm đủ $$s$$ lần, trong khi mọi cặp chưa quay hết một vòng đều cần mức đó. Trong lúc huấn luyện, cặp 50 quay được 0.49 vòng. Với $$s = 8$$, nó chỉ bị làm chậm $$8^{50/63} \approx 5.2$$ lần thay vì 8, nên ở 32K nó quay tới 0.75 vòng, và những góc vượt quá 0.49 vòng là góc mới.
 
-### YaRN: quyết định theo từng cặp {#yarn-decide-pair-by-pair}
+### YaRN {#yarn}
 YaRN (Peng và cộng sự, 2023) quyết định riêng cho từng cặp một cách rõ ràng. Với mỗi cặp, đếm số vòng nó quay được trong độ dài huấn luyện, $$r_i = L/\lambda_i$$:
 
 - $$r_i$$ lớn (nhiều vòng, $$r_i > \beta$$): cặp này đã gặp mọi góc; để nguyên.
@@ -323,7 +323,7 @@ Hai cách này bổ sung cho nhau nhiều hơn là cạnh tranh. Truy xuất m�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mô hình có 40 lớp, 8 KV head kích thước 128, và lưu cache ở bf16. KV cache của nó cho một chuỗi 64K token (65,536) lớn bao nhiêu?</summary>
 
-Mỗi token cần $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ byte, tức 160 KiB. Nhân với 65,536 token được $$160 \times 64$$ MiB $$= 10{,}240$$ MiB, tức 10 GiB, chỉ cho một chuỗi (xem [Bộ nhớ: KV cache](#memory-the-kv-cache)).
+Mỗi token cần $$2 \cdot 40 \cdot 8 \cdot 128 \cdot 2 = 163{,}840$$ byte, tức 160 KiB. Nhân với 65,536 token được $$160 \times 64$$ MiB $$= 10{,}240$$ MiB, tức 10 GiB, chỉ cho một chuỗi (xem [Bộ nhớ cho KV cache](#memory-for-the-kv-cache)).
 
 </details>
 

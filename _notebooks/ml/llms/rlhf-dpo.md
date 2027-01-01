@@ -1,6 +1,6 @@
 ---
 title: RLHF and DPO
-updated: 2026-12-28
+updated: 2027-01-01
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
@@ -95,7 +95,7 @@ RL will search for the reward model's mistakes, so look for them first, on promp
 - **Planted errors.** Change one number in a good answer: the score must drop.
 - **Pressure.** Sample $$n$$ answers and let people judge the one with the highest score. If the score rises with $$n$$ but their verdict does not, RL will probably find the same hole.
 
-## Step 3: RL with a KL leash
+## Step 3: RL with a KL penalty
 
 Maximize reward while staying close to the reference:
 

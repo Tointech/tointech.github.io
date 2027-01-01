@@ -1,7 +1,7 @@
 ---
 title: Stochastic Gradient Descent
 subtitle: "Gradient descent ngẫu nhiên"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
@@ -99,7 +99,7 @@ Khớp $$\hat y = w x$$ (không có hệ số chặn) với ba điểm $$(x, y) 
 
 Nghiệm bình phương tối thiểu là $$w^\star = \sum x_i y_i / \sum x_i^2 = 25/14 \approx 1.786$$. Bước SGD nào cũng tiến về phía nó, chỉ là nhiều hay ít. Nhưng ngay tại $$w^\star$$, các gradient từng mẫu là $$-0.43$$, $$-1.71$$ và $$+2.14$$: trung bình của chúng bằng 0, nhưng từng cái riêng lẻ thì khác 0, nên SGD vẫn tiếp tục di chuyển. Đó là nội dung của phần tiếp theo.
 
-## Quả cầu nhiễu: vì sao SGD không bao giờ dừng hẳn {#the-noise-ball-why-sgd-never-quite-settles}
+## Vì sao SGD không bao giờ dừng hẳn {#why-sgd-never-quite-settles}
 
 Độ rung trong Hình 1 có một nguyên nhân đơn giản. Gần điểm cực tiểu, độ dốc thật gần như bằng 0, nhưng nhiễu thì không, nên bước nào cũng vẫn hất điểm đó đi một chút. Với $$\eta$$ cố định, rốt cuộc SGD cứ di chuyển bên trong một **quả cầu nhiễu (noise ball)** quanh điểm cực tiểu. Trong một chiều, với một thung lũng có độ cong $$a$$ và nhiễu gradient có phương sai $$s^2/b$$, phương sai của vị trí vào khoảng $$\eta s^2 / (2ab)$$.
 
@@ -138,7 +138,7 @@ Hình 2 kiểm tra cả hai công thức, nhiễu $$\sigma^2/b$$ và quả cầu
 <span class="nb-credit">Dữ liệu: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin và Kaynak 1998, CC BY 4.0). Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
-## Lịch learning rate: warmup rồi giảm dần {#learning-rate-schedules-warmup-then-decay}
+## Lịch learning rate {#learning-rate-schedules}
 
 Quả cầu nhiễu gợi ý công thức kinh điển: lúc đầu dùng $$\eta$$ lớn để đi nhanh khi tín hiệu gradient còn mạnh, về cuối dùng $$\eta$$ nhỏ để thu nhỏ quả cầu. Lý thuyết cho bài toán lồi dùng $$\eta_t \propto 1/t$$ hoặc $$1/\sqrt{t}$$; deep learning dùng những dạng trơn hơn. Phổ biến nhất hiện nay là **warmup tuyến tính rồi giảm theo cosine (cosine decay)**. Với learning rate đỉnh $$\eta_{\max}$$, mức sàn $$\eta_{\min}$$, $$W$$ bước warmup và tổng cộng $$T$$ bước:
 

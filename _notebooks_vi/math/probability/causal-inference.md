@@ -1,18 +1,18 @@
 ---
 title: Causal Inference
 subtitle: "Suy luận nhân quả"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 7
 tags: [probability, statistics, causality]
 aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 ---
 
-> **Vì sao quan trọng?** Mô hình dự đoán trả lời câu hỏi "những gì thường đi cùng nhau?". Phần lớn quyết định lại cần câu trả lời cho "nếu tôi thay đổi điều này thì sao?". Hai câu trả lời có thể khác nhau đến mức cùng một loại thuốc trông có lợi trong phân tích này và có hại trong phân tích kia. Thứ lấp được khoảng cách đó là thiết kế nghiên cứu: một lý do để tin rằng các nhóm đem ra so sánh thật sự so sánh được với nhau. Chỉ thêm dữ liệu thì không đủ.
+> **Vì sao quan trọng?** Mô hình dự đoán trả lời câu hỏi "những gì thường đi cùng nhau?". Phần lớn quyết định lại cần câu trả lời cho "nếu tôi thay đổi điều này thì sao?". Hai câu trả lời có thể khác nhau đến mức cùng một loại thuốc trông có lợi trong phân tích này và có hại trong phân tích kia. Để trả lời câu hỏi thứ hai, bạn cần một thiết kế nghiên cứu giúp các nhóm so sánh được với nhau. Chỉ thu thập thêm dữ liệu thì không đủ.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Experiments and Statistics]] · [[Evaluating Prediction Models in Practice]] · [[Fairness in Machine Learning]]
 {: .nb-path}
 
-## Một câu hỏi, hai câu trả lời {#one-question-two-answers}
+## Cùng một dữ liệu có thể cho hai câu trả lời {#the-same-data-can-give-two-answers}
 
 Hai nhóm người có thể khác nhau ở nhiều điểm, không chỉ ở cách điều trị họ nhận. Nếu chỉ so sánh trực tiếp, bạn có thể đang đo những khác biệt kia, dù có bao nhiêu dữ liệu đi nữa. Đây là một trường hợp có thật.
 
@@ -226,7 +226,7 @@ Nghiên cứu hormone ở Hình 1 được sửa bằng chính ý tưởng này.
 
 ## Điều này có nghĩa gì với học máy {#what-this-means-for-machine-learning}
 
-**Dự đoán được không có nghĩa là nên hành động.** Ô dù dự đoán mưa rất tốt; phát ô cho mọi người thì chẳng thay đổi gì. Điểm quan trọng của đặc trưng cho biết mô hình dùng gì, không cho biết điều gì sẽ xảy ra nếu bạn thay đổi đặc trưng đó ([[Interpretability]]). Muốn biết một *mô hình* có ích không, hãy coi việc dùng nó là can thiệp và ngẫu nhiên hóa việc đó ([[Evaluating Prediction Models in Practice]]).
+**Yếu tố dự đoán tốt không phải lúc nào cũng là nguyên nhân.** Ô dù dự đoán mưa rất tốt; phát ô cho mọi người thì chẳng thay đổi gì. Điểm quan trọng của đặc trưng cho biết mô hình dùng gì, không cho biết điều gì sẽ xảy ra nếu bạn thay đổi đặc trưng đó ([[Interpretability]]). Muốn biết một *mô hình* có ích không, hãy coi việc dùng nó là can thiệp và ngẫu nhiên hóa việc đó ([[Evaluating Prediction Models in Practice]]).
 
 **Lối tắt là những mối liên hệ không ổn định.** Một bộ phân loại học được rằng bò đứng trên cỏ và thất bại với con bò ở bãi biển. Mối liên hệ giữa con vật và khung cảnh thay đổi theo từng nơi; mối liên hệ giữa con vật và hình dáng thì không. Dữ liệu trong đó lối tắt bị phá vỡ giúp mô hình dựa vào mối liên hệ ổn định ([[Distribution Shift]]).
 

@@ -1,7 +1,7 @@
 ---
 title: Train, Validation and Test Sets
 subtitle: "Tập huấn luyện, tập validation và tập test"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [foundations, evaluation]
 aliases: [Cross-Validation]
@@ -47,7 +47,7 @@ Cũng công thức đó cho ta kích thước tập test. Một bộ phân loạ
 - $$n = 1{,}000$$: sai số chuẩn $$0.0095$$, nên khoảng tin cậy 95% vào khoảng $$\pm 1.9$$ điểm;
 - $$n = 10{,}000$$: sai số chuẩn $$0.003$$, khoảng $$\pm 0.6$$ điểm.
 
-Vậy nếu hai mô hình được đo trên hai mẫu khác nhau, mỗi mẫu một nghìn ví dụ, thì chênh lệch một điểm nằm gọn trong vùng nhiễu. Trên *cùng* một tập test, phép so sánh sắc nét hơn: những ví dụ mà cả hai mô hình cùng đúng hoặc cùng sai triệt tiêu nhau, và chỉ những ví dụ mà chúng bất đồng mới có ý nghĩa (xem [[Experiments and Statistics#Pairing over test examples: McNemars test|kiểm định McNemar]]). Dù vậy, những mức cải thiện nửa điểm mà các bài báo tuyên bố trên các benchmark nhỏ vẫn thường nằm trong vùng nhiễu.
+Vậy nếu hai mô hình được đo trên hai mẫu khác nhau, mỗi mẫu một nghìn ví dụ, thì chênh lệch một điểm nằm gọn trong vùng nhiễu. Trên *cùng* một tập test, phép so sánh sắc nét hơn: những ví dụ mà cả hai mô hình cùng đúng hoặc cùng sai triệt tiêu nhau, và chỉ những ví dụ mà chúng bất đồng mới có ý nghĩa (xem [[Experiments and Statistics#McNemars test|kiểm định McNemar]]). Dù vậy, những mức cải thiện nửa điểm mà các bài báo tuyên bố trên các benchmark nhỏ vẫn thường nằm trong vùng nhiễu.
 
 ## Các cách chia thường gặp {#typical-splits}
 
@@ -153,7 +153,7 @@ Hãy đọc từng cột:
 
 Đa thức bậc 9 sau khi khớp có MSE huấn luyện là 0.033, thấp hơn của bậc 3 khoảng một phần ba, nhưng MSE test thật lại là 2.16, tệ hơn ba mươi lần. Gần như toàn bộ sai số đó đến từ mép trái: đầu vào huấn luyện nhỏ nhất là 0.08, và ở bên trái điểm đó, đa thức vọt lên tới 11.8 tại $$x = 0$$. CV hầu như không thấy điều này (0.194), vì không có điểm giữ lại nào nằm trong khoảng trống đó.
 
-## Rò rỉ dữ liệu: khi dữ liệu giữ lại không thực sự được giữ lại {#leakage-when-the-held-out-data-is-not-really-held-out}
+## Rò rỉ dữ liệu {#data-leakage}
 
 Các đảm bảo ở trên dựa trên một giả định: các ví dụ validation và test là **mới**, được lấy theo đúng cách mà các đầu vào trong tương lai sẽ đến, và không có gì về chúng ảnh hưởng đến việc huấn luyện. **Rò rỉ dữ liệu (leakage)** là mọi vi phạm giả định đó, và nó tạo ra những điểm số đẹp quá mức rồi sụp đổ khi triển khai thật. Năm dạng thường gặp:
 
@@ -165,7 +165,7 @@ Các đảm bảo ở trên dựa trên một giả định: các ví dụ valid
 
 **Thời gian.** Nếu dữ liệu có thứ tự thời gian (giá cả, hành vi người dùng, log cảm biến), một cách chia ngẫu nhiên sẽ cho mô hình huấn luyện trên tương lai để dự đoán quá khứ. Hãy chia theo thời gian: huấn luyện trên mọi thứ trước một mốc, validation trên giai đoạn sau mốc đó. Cross-validation khi đó có dạng **rolling origin** (gốc trượt): huấn luyện trên tháng 1 đến 6, validation trên tháng 7; huấn luyện trên tháng 1 đến 7, validation trên tháng 8; và cứ thế.
 
-**Nhóm.** Nhiều tập dữ liệu có nhiều mẫu cho mỗi nguồn: nhiều bài đánh giá của một người dùng, nhiều câu nói của một người nói, nhiều khung hình từ một video, vài lần chụp cho mỗi bệnh nhân. Một cách chia ngẫu nhiên sẽ đặt các mẫu từ cùng một nguồn vào cả hai phía, và mô hình có thể đạt điểm cao bằng cách nhận ra nguồn (văn phong của một người dùng, giọng nói và micro của một người nói, cấu trúc cơ thể của một bệnh nhân) thay vì học nhiệm vụ thật. Hãy chia theo **nhóm**: mỗi bệnh nhân, người dùng hay nguồn phải nằm trọn trong một tập. Nếu mô hình sẽ được triển khai ở các địa điểm mới hoặc trên các thiết bị mới, hãy giữ lại trọn vẹn các địa điểm hoặc thiết bị. Nhóm cũng làm thay đổi thanh sai số: 5,000 câu nói của 50 người nói không phải là 5,000 ví dụ test độc lập, nên công thức trong phần [Tập test cần lớn đến đâu](#how-big-the-test-set-must-be) cho khoảng tin cậy quá hẹp. Thay vào đó, hãy lấy mẫu lại (resample) trọn từng người nói ([[Experiments and Statistics#Resample what is independent: groups, not items|cluster bootstrap]]).
+**Nhóm.** Nhiều tập dữ liệu có nhiều mẫu cho mỗi nguồn: nhiều bài đánh giá của một người dùng, nhiều câu nói của một người nói, nhiều khung hình từ một video, vài lần chụp cho mỗi bệnh nhân. Một cách chia ngẫu nhiên sẽ đặt các mẫu từ cùng một nguồn vào cả hai phía, và mô hình có thể đạt điểm cao bằng cách nhận ra nguồn (văn phong của một người dùng, giọng nói và micro của một người nói, cấu trúc cơ thể của một bệnh nhân) thay vì học nhiệm vụ thật. Hãy chia theo **nhóm**: mỗi bệnh nhân, người dùng hay nguồn phải nằm trọn trong một tập. Nếu mô hình sẽ được triển khai ở các địa điểm mới hoặc trên các thiết bị mới, hãy giữ lại trọn vẹn các địa điểm hoặc thiết bị. Nhóm cũng làm thay đổi thanh sai số: 5,000 câu nói của 50 người nói không phải là 5,000 ví dụ test độc lập, nên công thức trong phần [Tập test cần lớn đến đâu](#how-big-the-test-set-must-be) cho khoảng tin cậy quá hẹp. Thay vào đó, hãy lấy mẫu lại (resample) trọn từng người nói ([[Experiments and Statistics#Resampling groups|cluster bootstrap]]).
 
 Câu hỏi chung cần đặt ra: *khi triển khai, điều gì sẽ thực sự mới?* Giai đoạn thời gian mới, người dùng mới, địa điểm mới. Cách chia tập phải làm cho đúng những thứ đó là mới.
 
@@ -188,7 +188,7 @@ Trong deep learning, CV hiếm khi được dùng vì một lần huấn luyện
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ phân loại đạt accuracy 0.80 trên 400 ví dụ test. Sai số chuẩn là bao nhiêu, và một mô hình thứ hai đạt 0.82 trên cùng tập test đó có tốt hơn một cách thuyết phục không?</summary>
 
-$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, nên khoảng tin cậy 95% vào khoảng $$\pm 0.04$$, tức 4 điểm. Chênh lệch 2 điểm nằm gọn trong mức nhiễu đó, nên chỉ riêng hai con số accuracy thì chưa kết luận được. Nhưng cả hai mô hình đều được chấm trên cùng 400 ví dụ, nên hãy nhìn vào những ví dụ mà chỉ một mô hình đúng: mô hình thứ hai dẫn trước 8 ví dụ. Nếu nó thắng 24 trên 40 ví dụ như vậy thì vẫn là nhiễu, $$(24 - 16)/\sqrt{40} = 1.26$$ độ lệch chuẩn. Nếu nó thắng 8 trên 8 thì thuyết phục, $$p = 2 \times 0.5^8 = 0.008$$ ([[Experiments and Statistics#Pairing over test examples: McNemars test|kiểm định McNemar]]).
+$$\sqrt{0.8 \times 0.2 / 400} = \sqrt{0.0004} = 0.02$$, nên khoảng tin cậy 95% vào khoảng $$\pm 0.04$$, tức 4 điểm. Chênh lệch 2 điểm nằm gọn trong mức nhiễu đó, nên chỉ riêng hai con số accuracy thì chưa kết luận được. Nhưng cả hai mô hình đều được chấm trên cùng 400 ví dụ, nên hãy nhìn vào những ví dụ mà chỉ một mô hình đúng: mô hình thứ hai dẫn trước 8 ví dụ. Nếu nó thắng 24 trên 40 ví dụ như vậy thì vẫn là nhiễu, $$(24 - 16)/\sqrt{40} = 1.26$$ độ lệch chuẩn. Nếu nó thắng 8 trên 8 thì thuyết phục, $$p = 2 \times 0.5^8 = 0.008$$ ([[Experiments and Statistics#McNemars test|kiểm định McNemar]]).
 
 </details>
 

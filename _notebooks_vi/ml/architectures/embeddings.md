@@ -1,6 +1,6 @@
 ---
 title: Embeddings
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
@@ -112,7 +112,7 @@ Mô hình ngôn ngữ thường embed các **token** (các mảnh nhỏ hơn t�
 
 Việc dùng chung trọng số này (weight tying) giúp tiết kiệm tham số, và điều đó quan trọng vì bảng embedding rất lớn. Một bộ từ vựng 50,000 token với $$d = 768$$ có $$50{,}000 \times 768 = 38.4$$ triệu tham số embedding, khoảng 154 MB ở dạng số thực 32-bit. Trong các mô hình ngôn ngữ nhỏ, bảng embedding có thể chiếm tới một phần ba tổng số tham số.
 
-## Láng giềng gần nhất: tìm kiếm, truy xuất và không gian chung {#nearest-neighbours-search-retrieval-and-shared-spaces}
+## Tìm láng giềng gần nhất {#searching-for-nearest-neighbours}
 Khi các phần tử đã nằm trong cùng một không gian vector, bài toán "tìm phần tử giống" trở thành "tìm vector gần nhất". Các hệ thống truy xuất và gợi ý embed cả truy vấn lẫn phần tử vào một không gian, rồi trả về [[k-Nearest Neighbors|các láng giềng gần nhất]] theo [[Cosine Similarity|độ tương đồng cosine]]. [[Contrastive Learning]] huấn luyện embedding mà không cần nhãn, bằng cách kéo các cặp khớp nhau lại gần nhau; [[CLIP]] đặt ảnh và chú thích ảnh vào cùng một không gian embedding chung.
 
 Có một lưu ý áp dụng ở mọi nơi: embedding học từ văn bản sẽ hấp thụ các mối liên tưởng có trong văn bản đó, kể cả những định kiến xã hội, và phép tìm láng giềng gần nhất sẽ tái hiện y nguyên chúng.

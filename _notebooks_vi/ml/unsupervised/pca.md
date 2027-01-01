@@ -1,7 +1,7 @@
 ---
 title: Principal Component Analysis
 subtitle: "Phân tích thành phần chính"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [unsupervised, dimensionality-reduction]
 aliases: [PCA]
@@ -15,7 +15,7 @@ aliases: [PCA]
 
 Hãy đo chiều cao và sải tay của 500 người. Mỗi người là một điểm trong mặt phẳng, nhưng đám điểm lại là một hình elip mảnh nằm chéo: người cao thì tay dài. Chỉ một con số, "kích thước tổng thể", đo dọc theo trục dài của elip, đã mô tả mỗi người gần như trọn vẹn; con số thứ hai, độ lệch nhỏ theo phương vuông góc với trục đó, bổ sung được rất ít. **Principal Component Analysis** (PCA, phân tích thành phần chính) tìm ra những trục như vậy với số chiều bất kỳ: một tập các hướng trực chuẩn, sắp xếp theo mức độ dữ liệu biến thiên dọc theo chúng. Giữ lại vài hướng đầu tiên cho ta một cách mô tả ít chiều hơn mà mất ít thông tin nhất có thể.
 
-## Chuẩn bị: dời về tâm, rồi đo hiệp phương sai {#setup-centre-then-measure-covariance}
+## Dời dữ liệu về tâm và hiệp phương sai {#centring-the-data-and-its-covariance}
 
 Xếp $$n$$ điểm dữ liệu thành các hàng của $$X \in \mathbb{R}^{n \times d}$$ rồi **dời về tâm** (centre): trừ đi trung bình của mỗi cột, để mọi đặc trưng có trung bình bằng 0. (Bỏ qua bước này thì "thành phần" đầu tiên chủ yếu sẽ chỉ về phía điểm trung bình, chứ không chỉ theo hướng trải rộng của dữ liệu.) **Ma trận hiệp phương sai mẫu** là
 
@@ -33,7 +33,7 @@ $$
 
 Vậy $$u^\top S u$$ cho biết "dữ liệu trải rộng đến đâu theo hướng $$u$$". PCA đặt câu hỏi: $$u$$ nào làm đại lượng này lớn nhất?
 
-## Góc nhìn thứ nhất: giữ lại nhiều phương sai nhất {#first-view-maximize-the-variance-you-keep}
+## Cực đại hóa phương sai {#maximizing-the-variance}
 
 Cực đại hóa $$u^\top S u$$ với ràng buộc $$\lVert u \rVert^2 = 1$$ (không có ràng buộc này thì cứ phóng to $$u$$ là đại lượng tăng mãi không giới hạn). Với một [[Lagrange Multipliers|nhân tử Lagrange]] $$\lambda$$:
 
@@ -64,7 +64,7 @@ PCA xoay hệ trục tọa độ cho trùng với các trục của hình elip d
 <figcaption>Hình 1. Thử xem: các thanh trượt quy định ma trận hiệp phương sai của đám điểm; PC1 (màu cam) và PC2 (màu xanh lá) là các vector riêng của nó, được vẽ với độ dài ±2√λ. Khi ρ = 0, các trục trùng với trục x và y; tăng ρ thì chúng xoay đi; cho độ trải rộng hai trục bằng nhau với ρ = 0 thì các hướng trở nên tùy ý (trị riêng bằng nhau). Bật phép chiếu để xem phép nén xuống 1 chiều, với sai số bình phương trung bình đúng bằng λ₂. Kéo một điểm ra thật xa và quan sát nó làm PC1 xoay lệch đi.</figcaption>
 </figure>
 
-## Góc nhìn thứ hai: cực tiểu hóa sai số tái tạo {#second-view-minimize-the-reconstruction-error}
+## Cực tiểu hóa sai số tái tạo {#minimizing-the-reconstruction-error}
 
 Một câu hỏi khác lại cho cùng một câu trả lời. Nén mỗi điểm thành một con số $$z_i = u^\top x_i$$ rồi tái tạo nó thành $$\hat x_i = z_i u$$, tức điểm nằm trên đường thẳng đi qua gốc tọa độ theo hướng $$u$$. Đường thẳng nào làm sai số bình phương trung bình nhỏ nhất? Phần dư $$x_i - \hat x_i$$ vuông góc với $$u$$, nên theo định lý Pythagoras
 
@@ -172,7 +172,7 @@ $$\det(S - \lambda I) = (2 - \lambda)^2 - 1 = 0$$ cho $$\lambda_1 = 3$$ và $$\l
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao hướng giữ được nhiều phương sai nhất cũng cho sai số tái tạo nhỏ nhất?</summary>
 
-Phần dư của phép chiếu vuông góc với hướng được giữ, nên theo định lý Pythagoras, mỗi $$\lVert x_i \rVert^2$$ tách thành phần giữ lại và phần mất đi. Tổng $$\frac1n\sum_i \lVert x_i \rVert^2$$ do dữ liệu cố định, nên sai số trung bình bằng tổng đó trừ $$u^\top S u$$: cực đại hóa vế này cũng là cực tiểu hóa vế kia (xem [Góc nhìn thứ hai](#second-view-minimize-the-reconstruction-error)).
+Phần dư của phép chiếu vuông góc với hướng được giữ, nên theo định lý Pythagoras, mỗi $$\lVert x_i \rVert^2$$ tách thành phần giữ lại và phần mất đi. Tổng $$\frac1n\sum_i \lVert x_i \rVert^2$$ do dữ liệu cố định, nên sai số trung bình bằng tổng đó trừ $$u^\top S u$$: cực đại hóa vế này cũng là cực tiểu hóa vế kia (xem [Góc nhìn thứ hai](#minimizing-the-reconstruction-error)).
 
 </details>
 

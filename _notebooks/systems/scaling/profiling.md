@@ -1,6 +1,6 @@
 ---
 title: Profiling and Speeding Up Training
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [scaling, performance]
 aliases: [Profiling, Performance Profiling, PyTorch Profiler, Amdahl's Law]
@@ -134,7 +134,7 @@ Figure 2 shows the whole suite. Data loading was excluded, so the grey part is m
 <span class="nb-credit">Source: Hao et al. (2023), <a href="https://arxiv.org/abs/2304.14226">TorchBench: Benchmarking PyTorch with High API Surface Coverage</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-### A better yardstick: MFU
+### Measuring with MFU
 
 **Model FLOPs utilization** (MFU), introduced with PaLM (Chowdhery et al., 2022), divides the FLOPs per second your model needs at its current speed by the peak of the hardware:
 
@@ -374,7 +374,7 @@ Two more fixes matter often.
 
 If the fast configuration does not fit in memory, [[Activation Checkpointing]] trades time for space. Use the least that lets you reach the batch you need.
 
-## Several GPUs: as slow as the slowest
+## Profiling several GPUs
 
 In synchronous training all GPUs must finish before their gradients can be averaged, so the step time is a *maximum*, not an average. A GPU that holds up the others is a **straggler**. Rare pauses add up quickly. If each of 128 GPUs pauses once every 500 steps, at its own moment, the chance that at least one pauses in a given step is $$1 - (1 - 1/500)^{128} \approx 23\%$$.
 
@@ -382,7 +382,7 @@ Lin et al. (2025) studied 3,079 LLM training jobs at ByteDance, each with at lea
 
 To find the straggler, do not compare step times: they are the same everywhere, because everyone waits for the last. Compare the time spent waiting in the all-reduce, the operation that averages the gradients. The GPU with the *shortest* wait is the slow one, because it arrives last. If all are even and the job still scales poorly, communication itself is the limit; see [[Data Parallelism]].
 
-## Amdahl's law: what a fix can buy
+## Amdahl's law
 
 If a fraction $$p$$ of the step becomes $$s$$ times faster and the rest is unchanged, the speed-up is
 

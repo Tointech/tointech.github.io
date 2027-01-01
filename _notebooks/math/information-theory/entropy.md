@@ -1,18 +1,18 @@
 ---
 title: Entropy
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [information-theory]
 ---
 
-> **Why it matters.** Entropy measures how uncertain a distribution is — how surprised you expect to be by the outcome. It is the yardstick behind the cross-entropy loss used to train classifiers and language models, the information gain used to grow decision trees, and the entropy bonus that keeps reinforcement-learning policies exploring.
+> **Why it matters.** Entropy measures how uncertain a distribution is, that is, how surprised you are by the outcome on average. It is used in the cross-entropy loss used to train classifiers and language models, the information gain used to grow decision trees, and the entropy bonus that keeps reinforcement-learning policies exploring.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]]<br>**Leads to:** [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Decision Trees and Ensembles]] · [[Language Models]]
 {: .nb-path}
 
-## Surprise, measured in bits
+## Measuring surprise in bits
 
-**Surprise** can be measured. If an event was certain, seeing it tells you nothing (surprise 0). If it had probability 1/2, seeing it is like learning one yes/no answer — **1 bit**. Probability 1/4 is like two yes/no answers — 2 bits. In general an outcome of probability $$p$$ carries $$-\log_2 p$$ bits of surprise.
+**Surprise** can be measured. If an event was certain, seeing it tells you nothing (surprise 0). If it had probability 1/2, seeing it is like learning one yes/no answer, which is **1 bit**. Probability 1/4 is like two yes/no answers, or 2 bits. In general an outcome of probability $$p$$ carries $$-\log_2 p$$ bits of surprise.
 
 **Entropy is the average surprise.** A fair coin is maximally unpredictable (1 bit per flip). A coin that lands heads 90% of the time is boring: you are rarely surprised, so its entropy is low (0.47 bits). A two-headed coin has entropy 0.
 
@@ -49,7 +49,7 @@ Why $$-\log p$$ and not, say, $$1/p$$ or $$1 - p$$? Write down what a measure of
 
 Rule 3 turns products into sums, which is what logarithms do. In fact the only continuous functions with all three properties are $$s(p) = -c \log p$$ for some $$c > 0$$, and choosing $$c$$ is the same as choosing the base of the log, i.e. the unit. With base 2 the unit is the **bit**, and the "yes/no question" reading becomes exact: if there are 8 equally likely outcomes, each has $$p = 1/8$$ and surprise $$\log_2 8 = 3$$ bits, and indeed 3 yes/no questions (is it in the first half? then which quarter? then which one?) pin down the answer.
 
-## Entropy: the average surprise
+## Entropy is the average surprise
 
 For a discrete random variable with distribution $$p$$, the entropy is the expected surprise:
 
@@ -67,7 +67,7 @@ Entropy only sees the probabilities, not what the outcomes are: relabeling the o
 
 For a continuous variable the analogue is the *differential* entropy $$h(p) = -\int p \log p\, dx$$. It is not a number of bits: it can be negative and it changes if you rescale $$x$$. It is still useful for comparisons, e.g. the [[Gaussian Distribution]] has the largest differential entropy of all densities with a given variance.
 
-### A coin: binary entropy
+### The entropy of a coin flip
 
 For a coin with $$P(\text{heads}) = p$$, the **binary entropy** is
 
@@ -104,7 +104,7 @@ So the entropy of any distribution falls short of $$\log K$$ by exactly its KL d
 
 **Three letters, two symbols.** You must send a long list of A, B and C using only 0s and 1s. A comes up half the time, B and C a quarter each. Should all three get codewords of the same length?
 
-No: give the common letter the short word. With probabilities $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bits. A code that achieves this: A → `0`, B → `10`, C → `11`. Average length $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits — no code can do better on average.
+No: give the common letter the short word. With probabilities $$(\tfrac12, \tfrac14, \tfrac14)$$, $$H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1.5$$ bits. A code that achieves this: A → `0`, B → `10`, C → `11`. Average length $$= 0.5 \cdot 1 + 0.25 \cdot 2 + 0.25 \cdot 2 = 1.5$$ bits, and no code can do better on average.
 
 Each codeword is exactly as long as the surprise of its letter. **Surprise and code length are the same number**, and entropy is the average length of the best possible code.
 

@@ -1,6 +1,6 @@
 ---
 title: Embeddings
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [deep-learning, nlp]
 aliases: [Embedding, Word Embeddings]
@@ -112,7 +112,7 @@ Language models usually embed **tokens** (sub-word pieces) rather than whole wor
 
 Weight tying saves parameters, which matters because the table is large. A vocabulary of 50,000 tokens with $$d = 768$$ has $$50{,}000 \times 768 = 38.4$$ million embedding parameters, about 154 MB in 32-bit floats. In small language models the embedding table can be a third of all parameters.
 
-## Nearest neighbours: search, retrieval and shared spaces
+## Searching for nearest neighbours
 Once items live in one vector space, "find similar items" becomes "find the nearest vectors". Retrieval and recommendation embed queries and items in one space and return [[k-Nearest Neighbors|nearest neighbours]] by [[Cosine Similarity]]. [[Contrastive Learning]] trains embeddings without labels by pulling matching pairs together; [[CLIP]] puts images and captions in one shared embedding space.
 
 One caution applies everywhere: embeddings learned from text absorb the associations in that text, including social stereotypes, and nearest-neighbour search faithfully reproduces them.

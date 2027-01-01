@@ -1,6 +1,6 @@
 ---
 title: State-Space Models
-updated: 2026-12-28
+updated: 2027-01-01
 order: 8
 tags: [architectures, sequences]
 aliases: [SSM, Mamba, Linear Recurrence]
@@ -102,7 +102,7 @@ Same numbers, computed one step at a time or all at once.
 </svg>
 <figcaption>Figure 1. The convolution kernel of a scalar SSM with a = −1 for three step sizes. The same continuous system forgets on a time scale of 1/Δ steps: a small Δ averages over a long window, a large Δ keeps almost only the newest input. Mamba makes Δ depend on the input, so the model chooses per token which of these regimes to be in.</figcaption>
 </figure>
-## S4: making long memory work
+## S4 and long memory
 A randomly initialized SSM is a poor long-range model: its kernel either decays within a few steps or, with eigenvalues near the unit circle, oscillates without structure. Computing $$K$$ naively also costs $$O(N^2 L)$$. The S4 model (Gu, Goel and Ré, 2021) solved both problems.
 
 **A principled $$A$$.** The HiPPO theory asks: which $$A$$ makes the state $$h(t)$$ an optimal compressed summary of the whole input history? For one natural choice of measure, the answer is a specific matrix under which $$h(t)$$ holds the coefficients of the best approximation of the past input by Legendre polynomials. Initializing $$A$$ this way gives memory that degrades gracefully over very long ranges instead of falling off exponentially at one fixed rate.
@@ -123,7 +123,7 @@ S4 was the first model to do better than chance on Path-X, the hardest task of t
 <span class="nb-credit">Source: Gu, Goel and Ré (2021), <a href="https://arxiv.org/abs/2111.00396">Efficiently Modeling Long Sequences with Structured State Spaces</a>, Fig. 1.</span></figcaption>
 </figure>
 
-## Selectivity: Mamba
+## Mamba and selectivity
 LTI models have a blind spot. The kernel $$K$$ is fixed, so the model treats every input the same way regardless of its content. It cannot decide "this token is filler, skip it" or "a new document starts here, forget everything". Synthetic tasks make the gap clear: **selective copying** (copy the few marked tokens from a long noisy sequence) and **induction heads** (after seeing "A B ... A", predict "B") need content-dependent memory, which attention has by construction and LTI SSMs lack.
 
 <figure class="nb-fig">
@@ -178,7 +178,7 @@ Composition of functions is associative, so $$\bullet$$ is associative, and $$h_
 
 **The example again.** With $$e_t = (0.5, x_t)$$ and $$x = (1, 0, 0, 2)$$: the first level gives $$e_1 \bullet e_2 = (0.25,\ 0.5 \cdot 1 + 0) = (0.25, 0.5)$$ and $$e_3 \bullet e_4 = (0.25,\ 0.5 \cdot 0 + 2) = (0.25, 2)$$; the second level gives $$(0.25, 0.5) \bullet (0.25, 2) = (0.0625,\ 0.25 \cdot 0.5 + 2) = (0.0625, 2.125)$$. Two levels instead of four steps, and the same $$h_4 = 2.125$$.
 
-### Hardware-aware: keep the state in SRAM
+### Keeping the state in SRAM
 The expanded state is large. With $$L = 2048$$ tokens, $$D = 4096$$ channels and $$N = 16$$ state dimensions per channel, the states $$h_t$$ for all positions hold $$2048 \cdot 4096 \cdot 16 \approx 1.3 \times 10^8$$ numbers, about 537 MB in fp32, per layer and per sequence. Writing them to HBM and reading them back would make the layer memory-bound ([[Memory Hierarchy and Bandwidth]]). Mamba's kernel loads $$\Delta$$, $$A$$, $$B$$, $$C$$ and $$x$$ into on-chip SRAM, discretizes and scans there, and writes only the outputs $$y$$ (size $$L \times D$$); the backward pass recomputes the states instead of storing them. It is the same idea as [[FlashAttention]]: the large intermediate never touches main memory ([[Kernels and Compilers]]).
 
 ## The Mamba block

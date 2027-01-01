@@ -1,13 +1,13 @@
 ---
 title: Maximum Likelihood and MAP Estimation
 subtitle: "Ước lượng hợp lý cực đại và ước lượng MAP"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [probability, statistics]
 aliases: [Maximum Likelihood Estimation, MLE, Maximum Likelihood, MAP, MAP Estimation]
 ---
 
-> **Vì sao quan trọng?** Các hàm loss từ đâu mà có? Phần lớn chúng không được chọn tùy tiện: sai số bình phương, cross-entropy và loss của mô hình ngôn ngữ đều là "log-likelihood âm" — câu trả lời cho câu hỏi "tham số nào làm cho dữ liệu tôi đã thấy có xác suất cao nhất?". Thêm một niềm tin tiên nghiệm về các tham số, bạn được ước lượng MAP; số hạng thêm vào đó chính là một số hạng chính quy hóa (regularization) như weight decay.
+> **Vì sao quan trọng?** Nhiều hàm loss thông dụng đến từ ước lượng hợp lý cực đại, tức là chọn các tham số làm cho dữ liệu đã quan sát có xác suất cao nhất. Sai số bình phương, cross-entropy và loss của mô hình ngôn ngữ đều là log-likelihood âm. Thêm một niềm tin tiên nghiệm về các tham số, bạn được ước lượng MAP; số hạng thêm vào đó chính là một số hạng chính quy hóa (regularization) như weight decay.
 
 **Cần biết trước:** [[Random Variables and Distributions]] · [[Derivatives]] · [[Gaussian Distribution]] · [[Bayes' Theorem]]<br>**Đọc tiếp:** [[Loss Functions]] · [[Regularization]] · [[Logistic Regression]] · [[Linear Regression]] · [[Cross-Entropy and KL Divergence]]
 {: .nb-path}
@@ -55,15 +55,15 @@ Nếu có nghiệm dạng đóng, cho [[Derivatives|đạo hàm]] bằng 0; nế
 
 Trong code, luôn làm việc với log-likelihood: $$0.5^{10\,000}$$ bị tràn dưới thành 0 trong số dấu phẩy động, trong khi $$10\,000 \log 0.5$$ chỉ đơn giản là $$-6931.5$$.
 
-Likelihood **không phải** là một phân phối xác suất trên $$\theta$$ (tích phân của nó không nhất thiết bằng 1): "likelihood của $$\theta = 0.7$$" không phải là "xác suất để $$\theta = 0.7$$". Muốn biến nó thành một phân phối, bạn cần một tiên nghiệm — xem mục MAP bên dưới.
+Likelihood **không phải** là một phân phối xác suất trên $$\theta$$ (tích phân của nó không nhất thiết bằng 1): "likelihood của $$\theta = 0.7$$" không phải là "xác suất để $$\theta = 0.7$$". Muốn biến nó thành một phân phối, bạn cần một tiên nghiệm (xem mục MAP bên dưới).
 
 Bật “log-likelihood” trong hình ở trên để thấy hình dạng của hàm loss này.
 
-## Đồng xu: MLE chính là tần suất thực nghiệm {#a-coin-the-mle-is-the-empirical-frequency}
+## MLE cho đồng xu {#the-mle-for-a-coin}
 
 Dữ liệu: 7 ngửa, 3 sấp. Mô hình: Bernoulli với tham số $$\theta$$.
 
-1. Likelihood: $$L(\theta) = \theta^7 (1 - \theta)^3$$ (thứ tự các lần tung đã cố định, nên không cần hệ số tổ hợp — dù sao nó cũng không làm dịch chuyển điểm cực đại).
+1. Likelihood: $$L(\theta) = \theta^7 (1 - \theta)^3$$ (thứ tự các lần tung đã cố định, nên không cần hệ số tổ hợp; dù sao nó cũng không làm dịch chuyển điểm cực đại).
 2. So sánh: $$L(0.5) = 0.5^{10} \approx 0.000977$$ và $$L(0.7) = 0.7^7 \cdot 0.3^3 \approx 0.0824 \cdot 0.027 \approx 0.00222$$.
 3. Log-likelihood: $$\ell(\theta) = 7 \log \theta + 3 \log(1 - \theta)$$. Do đó $$\ell(0.7) \approx -6.11$$ và $$\ell(0.5) \approx -6.93$$ (log tự nhiên).
 4. Đạo hàm: $$\ell'(\theta) = \frac{7}{\theta} - \frac{3}{1 - \theta} = 0 \;\Rightarrow\; 7(1 - \theta) = 3\theta \;\Rightarrow\; \hat\theta = 0.7$$.
@@ -90,7 +90,7 @@ Tại $$\hat\theta = k/n$$, biểu thức này rút gọn thành $$-n / \big(\ha
 
 Đại lượng này gọi là sai số chuẩn (standard error). Với 7 lần ngửa trong 10 lần tung, nó bằng $$\sqrt{0.21/10} \approx 0.145$$: mọi giá trị từ khoảng 0.4 đến 0.9 đều phù hợp với dữ liệu. (Cộng hai sai số chuẩn vào 0.7 thì được tới 0.99, nhưng với 10 lần tung, parabol chỉ là một xấp xỉ thô: một đồng xu ra ngửa 99% số lần gần như không bao giờ cho 3 lần sấp.) Với 700 lần ngửa trong 1000 lần tung, nó bằng $$0.0145$$. Muốn chắc chắn hơn mười lần thì cần nhiều dữ liệu hơn một trăm lần, đúng quy luật $$1/\sqrt{n}$$ như trong [[Expectation and Variance]]. (Độ cong kỳ vọng trên mỗi mẫu được gọi là **thông tin Fisher**, Fisher information.)
 
-## Phân phối Gauss: trung bình, phương sai và sai số bình phương {#a-gaussian-the-mean-the-variance-and-squared-error}
+## MLE cho phân phối Gauss {#the-mle-for-a-gaussian}
 
 Dữ liệu $$\{2, 4, 6\}$$, mô hình $$\mathcal{N}(\mu, \sigma^2)$$ với cả hai tham số chưa biết. Đặt $$v = \sigma^2$$ cho gọn. Từ hàm mật độ trong [[Gaussian Distribution]], một điểm có $$-\log p(x_i) = \frac{(x_i - \mu)^2}{2v} + \frac12 \log(2\pi v)$$, nên NLL của $$n$$ điểm là
 
@@ -145,7 +145,7 @@ Chọn hàm loss chính là chọn mô hình nhiễu $$p(y \mid \mathbf{x})$$:
 
 Vì sao cực đại hóa likelihood lại là một mục tiêu hợp lý? Lấy trung bình trên dữ liệu, NLL chính là cross-entropy giữa phân phối dữ liệu và mô hình, nên MLE kéo phân phối của mô hình về gần phân phối của dữ liệu theo nghĩa của KL divergence. Phần chứng minh nằm trong [[Cross-Entropy and KL Divergence]].
 
-## MAP: thêm một tiên nghiệm {#map-adding-a-prior}
+## Thêm tiên nghiệm với MAP {#adding-a-prior-with-map}
 
 MLE tin hoàn toàn vào dữ liệu, và điều này dễ dẫn đến sai lầm khi dữ liệu ít: ba lần ngửa trong ba lần tung cho $$\hat\theta = 1$$, tức một mô hình cho rằng mặt sấp không bao giờ xảy ra. Ước lượng **hậu nghiệm cực đại** (maximum a posteriori, MAP) thêm vào một tiên nghiệm $$p(\theta)$$ và cực đại hóa hậu nghiệm theo [[Bayes' Theorem|định lý Bayes]]:
 
@@ -159,9 +159,9 @@ $$
 \hat\theta_{\text{MAP}} = \arg\min_\theta \; \Big[ -\sum_{i=1}^{n} \log p(x_i \mid \theta) \; - \; \log p(\theta) \Big].
 $$
 
-Log-tiên nghiệm âm là một hình phạt cho những tham số mà tiên nghiệm cho là khó xảy ra — tức một số hạng chính quy hóa.
+Log-tiên nghiệm âm là một hình phạt cho những tham số mà tiên nghiệm cho là khó xảy ra, nên nó đóng vai trò một số hạng chính quy hóa.
 
-### Tiên nghiệm Beta cho đồng xu: add-one smoothing {#a-beta-prior-on-the-coin-add-one-smoothing}
+### Tiên nghiệm Beta cho đồng xu {#a-beta-prior-on-the-coin}
 
 Tiên nghiệm $$\text{Beta}(\alpha, \beta) \propto \theta^{\alpha - 1}(1 - \theta)^{\beta - 1}$$ có cùng dạng với likelihood, như thể bạn đã thấy trước $$\alpha - 1$$ lần ngửa và $$\beta - 1$$ lần sấp. (Trong [[Bayes' Theorem|bài về định lý Bayes]], cùng tiên nghiệm này được tính là $$\alpha + \beta$$ quan sát: đó là cách đếm cho trung bình của hậu nghiệm, còn ở đây là cho đỉnh của nó.) Nhân với $$\theta^k (1 - \theta)^{n - k}$$ cho ra hậu nghiệm $$\text{Beta}(k + \alpha,\ n - k + \beta)$$, có đỉnh tại
 
@@ -176,7 +176,7 @@ Với $$\text{Beta}(2, 2)$$ và 3 lần ngửa trong 3 lần tung: $$\hat\theta_
 <figcaption>Thử xem: 3 lần ngửa trong 3 lần tung. Likelihood (xanh dương) đạt đỉnh tại θ = 1; tiên nghiệm Beta(2, 2) (xanh lá) kéo hậu nghiệm Beta(5, 2) (cam) về ước lượng MAP bằng 4/5. Tăng cả n và k thì MAP trượt về trùng với MLE; tăng α và β thì tiên nghiệm giữ nó gần 0.5 lâu hơn.</figcaption>
 </figure>
 
-MAP vẫn là một **ước lượng điểm**: nó giữ lại đỉnh của hậu nghiệm và bỏ đi bề rộng. Một câu trả lời Bayes đầy đủ sẽ giữ toàn bộ hậu nghiệm — với đồng xu ở trên là $$\text{Beta}(5, 2)$$, có trung bình $$5/7 \approx 0.71$$, và độ phân tán của nó cho biết ta chắc chắn đến đâu.
+MAP vẫn là một **ước lượng điểm**: nó giữ lại đỉnh của hậu nghiệm và bỏ đi bề rộng. Một câu trả lời Bayes đầy đủ sẽ giữ toàn bộ hậu nghiệm. Với đồng xu ở trên, đó là $$\text{Beta}(5, 2)$$, có trung bình $$5/7 \approx 0.71$$, và độ phân tán của nó cho biết ta chắc chắn đến đâu.
 
 Tiên nghiệm là một lựa chọn của người mô hình hóa. Khi có ít dữ liệu, ước lượng MAP chủ yếu là tiên nghiệm; hãy báo cáo nó đúng như vậy, đừng trình bày như thể đó là điều dữ liệu cho thấy.
 
@@ -218,7 +218,7 @@ $$\hat\mu = (1 + 3 + 8)/3 = 4$$. Các bình phương độ lệch là 9, 1 và 1
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một đồng xu ra mặt sấp cả 4 lần tung. MLE và ước lượng MAP với tiên nghiệm $$\text{Beta}(2, 2)$$ cho $$P(\text{heads})$$, xác suất ra mặt ngửa, là bao nhiêu?</summary>
 
-MLE là $$0/4 = 0$$: một mô hình coi mặt ngửa là không thể, và NLL của nó sẽ thành vô cùng nếu mặt ngửa xuất hiện. Ước lượng MAP là $$(0 + 1)/(4 + 2) = 1/6$$: một lần ngửa "ảo" và một lần sấp "ảo" giữ nó tránh xa 0 (xem [MAP: thêm một tiên nghiệm](#map-adding-a-prior)).
+MLE là $$0/4 = 0$$: một mô hình coi mặt ngửa là không thể, và NLL của nó sẽ thành vô cùng nếu mặt ngửa xuất hiện. Ước lượng MAP là $$(0 + 1)/(4 + 2) = 1/6$$: một lần ngửa "ảo" và một lần sấp "ảo" giữ nó tránh xa 0 (xem [Thêm tiên nghiệm với MAP](#adding-a-prior-with-map)).
 
 </details>
 

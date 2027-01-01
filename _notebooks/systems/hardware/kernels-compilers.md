@@ -1,6 +1,6 @@
 ---
 title: Kernels and Compilers
-updated: 2026-12-25
+updated: 2027-01-01
 order: 4
 tags: [hardware, compilers]
 aliases: [Triton, torch.compile, Kernel Fusion, CUDA Kernels]
@@ -17,7 +17,7 @@ Run `y = torch.nn.functional.gelu(x @ W + b)` in ordinary (*eager*) PyTorch. Thr
 2. The same for `+ b`: another dispatch, another launch, an elementwise kernel that reads the matmul output from HBM and writes a new tensor.
 3. The same for `gelu`: a third kernel that reads that tensor and writes `y`.
 
-A **kernel**, as in [[How a GPU Works#Programming it: kernels, warps and blocks|How a GPU Works]], is one function that a grid of thread blocks runs on the GPU. Eager PyTorch maps (roughly) one operator to one kernel. That is simple and flexible, since any Python control flow works, but it has two costs. Every kernel pays a fixed CPU-side launch cost, and every kernel boundary is a trip through HBM: the producer writes its output to memory and the consumer reads it back.
+A **kernel**, as in [[How a GPU Works#Kernels, warps and blocks|How a GPU Works]], is one function that a grid of thread blocks runs on the GPU. Eager PyTorch maps (roughly) one operator to one kernel. That is simple and flexible, since any Python control flow works, but it has two costs. Every kernel pays a fixed CPU-side launch cost, and every kernel boundary is a trip through HBM: the producer writes its output to memory and the consumer reads it back.
 
 ### Three ways to be slow
 Horace He's "Making Deep Learning Go Brrrr" sorts the time of a step into three buckets, and the roofline adds the formula. For a kernel that does $$F$$ FLOPs and moves $$B$$ bytes on a GPU with peak compute $$\pi$$ and bandwidth $$\beta$$:
@@ -43,7 +43,7 @@ $$
 
 The GPU finishes the kernel five times faster than the CPU can launch the next one, so it idles about 80% of the time. The rule of thumb: when a typical kernel takes less time on the GPU than its launch takes on the CPU, you are overhead-bound, and no faster kernel will help. This is why small models, small batches and token-by-token decoding are often limited by Python, not by the GPU.
 
-## Fusion: one trip through memory instead of many
+## Kernel fusion
 Elementwise and reduction ops have intensity far below the A100's ridge point of about 156 FLOPs per byte, so their time is their bytes. Fusing a chain of them into one kernel keeps the intermediate values in registers or shared memory and writes only the final result.
 
 <figure class="nb-fig">
@@ -170,7 +170,7 @@ def softmax_kernel(y_ptr, x_ptr, n_cols, row_stride, BLOCK: tl.constexpr):
 Nothing in it mentions threads or warps. The compiler splits the `BLOCK`-wide vector over the threads of the program, makes the loads coalesced, and implements `tl.max` and `tl.sum` as reductions across those threads. Masked-out lanes load `-inf`, which the exponential turns into 0, so padding does not change the sum.
 
 ### A tiled matmul in a few lines
-The [[How a GPU Works#Tiling: how a matmul reuses data|tiled matmul]] is where the block model shines. Each program computes one $$B_M \times B_N$$ tile of $$C = AB$$ and walks along $$K$$ in steps of $$B_K$$ (masks omitted, so this sketch assumes the sizes divide evenly):
+The [[How a GPU Works#How a matmul reuses data|tiled matmul]] is where the block model shines. Each program computes one $$B_M \times B_N$$ tile of $$C = AB$$ and walks along $$K$$ in steps of $$B_K$$ (masks omitted, so this sketch assumes the sizes divide evenly):
 
 ```python
 @triton.jit
@@ -204,10 +204,10 @@ The best $$B_M, B_N, B_K$$, the number of warps per program and the pipeline dep
 
 For matmuls, a well-tuned Triton kernel is usually close to cuBLAS. Its real value is everything around them: fused normalizations, fused attention variants, quantized matmuls with dequantization in the prologue, custom optimizers. These are kernels no library ships, written in tens of lines of Python instead of hundreds of lines of CUDA.
 
-## Compilers: torch.compile
+## torch.compile
 Writing kernels by hand for every model does not scale. A **compiler** looks at the whole computation, finds the fusible groups, and generates the kernels itself. `torch.compile(model)` in PyTorch 2 does this in three stages.
 
-### Graph capture: TorchDynamo
+### Graph capture with TorchDynamo
 To optimize across ops, the compiler first needs a *graph* of them, and eager PyTorch has none: it just runs Python. **TorchDynamo** hooks into CPython's frame evaluation (the PEP 523 API). When a compiled function is called, it reads the function's bytecode, symbolically runs it, and records every tensor operation into an FX graph, while ordinary Python (loops over layers, attribute lookups, if-statements on configuration flags) is executed at trace time and disappears from the graph.
 
 Two mechanisms make this safe:
@@ -215,10 +215,10 @@ Two mechanisms make this safe:
 - **Guards.** The graph is only valid for what was assumed while tracing: tensor dtypes, devices, shapes (or which dimensions are dynamic), the values of Python flags it branched on. Dynamo records these as guards and checks them on every call. If a guard fails, for example a new sequence length, it traces and compiles again. Frequent recompilation is a common performance bug; marking dimensions as dynamic avoids it.
 - **Graph breaks.** Code Dynamo cannot trace, such as a branch on a tensor's *value* (`if loss.item() > 0:`), a print, or a call into an unsupported library, ends the current graph. That code runs in ordinary Python and a new graph starts after it. The program stays correct but fusion cannot cross the break, so a model with many graph breaks gets little speedup. `torch._dynamo.explain` and the compile logs list them.
 
-### The backward pass: AOTAutograd
+### The backward pass with AOTAutograd
 For training, the backward pass must be compiled too. **AOTAutograd** traces the autograd backward of the captured forward graph ahead of time, giving one joint forward-backward graph. A *partitioner* then splits it into a forward graph and a backward graph and decides which intermediates the forward must save. It frames this as a min-cut problem: saving a tensor costs memory, recomputing it in the backward costs FLOPs, and cheap pointwise results are often recomputed inside the fused backward kernels instead of being stored. It is [[Activation Checkpointing]] done automatically at the granularity of single ops.
 
-### Code generation: TorchInductor
+### Code generation with TorchInductor
 **TorchInductor** lowers the graphs to kernels. It groups pointwise ops and reductions into fused kernels and emits them as Triton code on GPUs (and C++ with OpenMP on CPUs). Matmuls and convolutions usually go to cuBLAS or cuDNN, while pointwise ops before and after them may be fused into neighbouring kernels. Two modes matter in practice:
 
 - `mode="max-autotune"` also benchmarks Triton matmul templates against the library kernels and picks the fastest for each shape, which takes longer to compile; on a GPU it also turns on CUDA graphs (`"max-autotune-no-cudagraphs"` leaves them off);
@@ -226,7 +226,7 @@ For training, the backward pass must be compiled too. **AOTAutograd** traces the
 
 Typical results are a modest speedup for large, matmul-dominated training (the matmuls were already fast) and much larger ones for models with many small or elementwise ops. JAX takes the same approach by default: `jax.jit` traces a whole function into XLA's intermediate representation, and the XLA compiler fuses and schedules it, on TPUs as well as GPUs.
 
-## CUDA graphs: launching many kernels at once
+## CUDA graphs
 Fusion reduces the number of kernels. It cannot remove the ones that remain, and a decoding step of an LLM still runs hundreds of them: for each of 32 layers, matmuls, attention, normalizations and adds.
 
 A **CUDA graph** records a sequence of kernel launches once, with their arguments, and lets you replay the whole sequence with a single launch. The CPU cost of the replay is about that of one launch, and the GPU runs the kernels back to back. In PyTorch you capture with `torch.cuda.graph(g)` around a warm-up call and later call `g.replay()`.
@@ -328,7 +328,7 @@ The price is rigidity. A graph replays exactly what was recorded:
 
 That fits the decoding loop of [[Inference Serving]] almost perfectly: the same small kernels with the same shapes, thousands of times per second.
 
-### Decoding by hand: is it overhead-bound?
+### Is decoding overhead-bound?
 Take batch-1 decoding of a 7B model in bf16 on an A100 80GB. Each step must read all 14 GB of weights, so the GPU time is at least $$14 \text{ GB} / 2.0 \text{ TB/s} = 7$$ ms ([[KV Cache]]). Assume about 15 kernels per layer, 480 for 32 layers. On average each kernel then runs about $$7 \text{ ms} / 480 \approx 15\ \mu\text{s}$$ on the GPU, so at 10 µs per launch the CPU keeps up, barely.
 
 Now take a 1B model with 16 layers. The weights are 2 GB, the step is at least 1 ms, and the 240 kernels average about 4 µs each. The CPU cannot launch 240 kernels in 1 ms at 10 µs each; it needs 2.4 ms, so the step takes at least that and the GPU idles more than half the time. CUDA graphs bring the step back to about the 1 ms set by bandwidth. Smaller models are *more* overhead-bound, not less, which is why serving stacks compile and capture graphs for them first.
@@ -365,7 +365,7 @@ Yes. Reading 14 GB of weights takes $$14 / 3.35 \approx 4.2$$ ms, so the 480 ker
 <details class="nb-check" markdown="1">
 <summary markdown="span">After wrapping a model in `torch.compile`, most batches are fast but every batch with a new sequence length stalls for seconds. What is happening?</summary>
 
-Dynamo's guards record the shapes the graph was traced with; a new sequence length fails a guard, so the function is traced and compiled again. Mark the dimension as dynamic, or pad sequences to a few fixed lengths, so that one compiled graph serves them all ([Graph capture](#graph-capture-torchdynamo)).
+Dynamo's guards record the shapes the graph was traced with; a new sequence length fails a guard, so the function is traced and compiled again. Mark the dimension as dynamic, or pad sequences to a few fixed lengths, so that one compiled graph serves them all ([Graph capture](#graph-capture-with-torchdynamo)).
 
 </details>
 

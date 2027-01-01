@@ -1,13 +1,13 @@
 ---
 title: k-Means Clustering
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [unsupervised, clustering]
 aliases: [k-Means]
 parents: [Distance Measures]
 ---
 
-> **Why it matters.** k-means is the go-to way to group unlabelled points: pick $$k$$ centres, assign each point to its nearest centre, move each centre to the mean of its points, repeat. It is also the basis of vector quantization (codebooks for compression and tokenizing images or audio).
+> **Why it matters.** k-means is a common way to group unlabelled points: pick $$k$$ centres, assign each point to its nearest centre, move each centre to the mean of its points, repeat. It is also the basis of vector quantization (codebooks for compression and tokenizing images or audio).
 
 **Builds on:** [[Distance Measures]] · [[Euclidean Distance]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Leads to:** [[Gaussian Mixture Models and EM]] · [[Principal Component Analysis]]
 {: .nb-path}
@@ -81,7 +81,7 @@ Six points on a line, $$x = (1, 2, 4, 7, 8, 10)$$, $$k = 2$$, with initial centr
 
 **Second iteration.** Point 4 is now 2.5 from $$\mu_1$$ and 3.25 from $$\mu_2$$, so it switches to cluster 1: $$\{1, 2, 4\}$$ and $$\{7, 8, 10\}$$. With the old centres $$J = 14.94$$; after the update, $$\mu = (2.33, 8.33)$$ and $$J = 9.33$$. A third assignment step changes nothing, so the algorithm stops. The sequence $$62 \to 19.25 \to 14.94 \to 9.33$$ falls at every half-step, as the proof promised.
 
-## Initialization: k-means++
+## Initialization with k-means++
 
 Because the result depends on the start, how you start matters. Picking $$k$$ random data points often puts two centres in one true cluster and none in another; Lloyd's algorithm cannot fix that, since a centre only moves to the mean of points already near it.
 
@@ -123,7 +123,7 @@ Minimizing squared Euclidean distance to a single centre builds in assumptions:
 
 [[Gaussian Mixture Models and EM|Gaussian mixtures]] relax all of these except the one about outliers: each cluster gets its own covariance (elongated, different sizes, any units) and each point a probability of belonging to each cluster. k-means turns out to be the limit of that model when all covariances are equal, spherical and shrink to zero.
 
-## Vector quantization: k-means as compression
+## Vector quantization
 
 Replacing each point by the index of its nearest centre is **vector quantization**: the centres form a **codebook**, and a $$d$$-dimensional vector is stored as one integer of $$\log_2 k$$ bits. $$J$$ is exactly the squared reconstruction error, so k-means is the codebook that minimizes it (locally). An image with millions of colours can be redrawn with a palette of $$k = 16$$ colours found by k-means on its pixels, at 4 bits per pixel.
 

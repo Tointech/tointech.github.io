@@ -1,12 +1,12 @@
 ---
 title: Pipes and Text Processing
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [linux, shell]
 aliases: [Pipes, grep, sed, awk]
 ---
 
-> **Why it matters.** A training run produces text: logs, metrics, config files, error messages. Most questions you ask about a run ("did the loss go NaN?", "which epoch had the best validation accuracy?", "which of my 40 runs crashed?") can be answered in one line at the terminal, in seconds, without opening a notebook or copying files to your laptop. The trick is a single idea: every program reads one stream of text and writes another, and the shell can plug the output of one into the input of the next.
+> **Why it matters.** A training run produces text: logs, metrics, config files, error messages. Most questions you ask about a run ("did the loss go NaN?", "which epoch had the best validation accuracy?", "which of my 40 runs crashed?") can be answered in one line at the terminal, in seconds, without opening a notebook or copying files to your laptop. This works because every program reads one stream of text and writes another, and the shell can plug the output of one into the input of the next.
 
 **Builds on:** [[The Shell and the Filesystem]]<br>**Leads to:** [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Debugging Training]]
 {: .nb-path}
@@ -40,7 +40,7 @@ EOF
 
 It is the kind of log a mixed-precision run might write: a training line every 100 steps, a validation line per epoch, and one step where the loss became `nan`.
 
-## Three streams: stdin, stdout, stderr
+## stdin, stdout and stderr
 
 Every process starts with three open **file descriptors**. A file descriptor is just a small integer that the program uses to say "this open thing" when it reads or writes; the kernel keeps a table that maps each number to a real file, a terminal, a pipe or a network connection. By convention:
 
@@ -58,7 +58,7 @@ You can see the table of any process in `/proc`:
 ls -l /proc/self/fd    # the fds of this ls process: 0, 1, 2 point to /dev/pts/N (your TTY)
 ```
 
-## Redirection: sending a stream to a file
+## Redirecting a stream to a file
 
 ```bash
 python train.py > out.log           # stdout to out.log (file truncated first!)
@@ -83,7 +83,7 @@ cmd 2>&1 > log   # 2 -> (what 1 is) = terminal, then 1 -> log.  Errors still on 
 
 `/dev/null` is a device that accepts and discards anything written to it and returns end-of-file when read. It is the standard place to send output you do not want.
 
-## Pipes: connecting programs
+## Connecting programs with pipes
 
 A pipe, written as a vertical bar between two commands, connects the stdout of one process to the stdin of the next:
 
@@ -136,7 +136,7 @@ python train.py |& grep loss        # bash shortcut for the same
 
 Each tool below does one small thing on lines of text: select lines (`grep`), cut out columns (`cut`, `awk`), rewrite (`sed`), sort, count. None of them knows about training logs. Combined with pipes, they answer questions their authors never thought of. The habit to build is incremental: write the first stage, look at the output, pipe it into `head` to keep it short, add the next stage, and repeat. Press the up arrow and extend the line; do not try to write the whole pipeline at once.
 
-### tee: watch and save at the same time
+### Watching and saving with tee
 
 ```bash
 python train.py 2>&1 | tee train.log        # show output on screen AND write it to train.log
@@ -145,7 +145,7 @@ python train.py 2>&1 | tee -a train.log     # append instead of overwrite
 
 `tee` copies its stdin to stdout and to a file, like a T-junction in a pipe. It is the standard way to keep a log of an interactive run in [[tmux and Long-Running Jobs]].
 
-### Output buffering: why the log is empty
+### Why the log is empty
 
 You start `python train.py > train.log` and `tail -f train.log` shows nothing for minutes, or for hours. The program is fine. When stdout is a terminal, Python flushes after every line; when it is a file or a pipe, Python collects output in a buffer and writes it in chunks, which is faster but delays what you see. On a local disk the buffer holds about 8 KiB up to Python 3.13 and 128 KiB since 3.14; on a network file system (NFS) it can be 1 MiB in every version. With 3.14 on a local disk, a log like the one above stays empty for its first 2,000 lines or so, which is 18 hours of training. Fix it with any of:
 
@@ -174,7 +174,7 @@ wc -l train.log       # number of lines: 20 train.log
 
 Inside `less`: Space and `b` page down and up, `g` and `G` jump to the start and end, `/nan` searches forward (then `n` for the next match, `N` for the previous), `F` switches into follow mode like `tail -f` (Ctrl-C returns to normal paging), and `q` quits. `less -S` stops long lines from wrapping, useful for wide CSV files. Do not `cat` a 2 GB log to the terminal: the terminal will spend minutes drawing text you cannot read.
 
-## grep: finding lines
+## Finding lines with grep
 
 `grep PATTERN FILE...` prints every line that matches a pattern.
 
@@ -248,7 +248,7 @@ The histogram idiom scales well beyond toy logs. Figure 2 runs a word count (`tr
 <span class="nb-credit">Data: tiny-shakespeare from Karpathy's char-rnn repository (2015, MIT licence), text of Shakespeare's plays (public domain). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
-## sed: editing a stream
+## Editing a stream with sed
 
 `sed` applies editing commands to each line as it passes through. Nearly all everyday use is the substitute command `s/old/new/`:
 
@@ -265,7 +265,7 @@ The third line turns `[2026-12-06 10:00:37] train epoch=1 step=100 loss=2.4176 l
 
 `sed -i` edits a file **in place**, which is destructive: a wrong pattern changes the file and there is no undo. Run the command without `-i` first and read the output, or let `sed` keep a backup with `sed -i.bak 's/lr: 3e-4/lr: 1e-4/' config.yaml` (the original is saved as `config.yaml.bak`). On macOS, BSD `sed` requires an argument after `-i`: `sed -i '' 's/a/b/' file`.
 
-## awk: columns and arithmetic
+## Columns and arithmetic with awk
 
 `awk` reads its input line by line, splits each line into fields on whitespace (`$1`, `$2`, ..., with `$NF` the last field and `$0` the whole line) and runs a small program on each. A program is a list of `condition { action }` pairs; an `END { }` block runs after the last line. Write awk programs in single quotes, because `$3` means "field 3" to awk but "the third argument" to the shell.
 
@@ -345,7 +345,7 @@ grep -L ' val epoch=4 ' runs/*/train.log                  # -L: runs that never 
 <figcaption>Try it: the log above in a practice shell. Solve the tasks with grep, cut, sort, head, tail, wc or awk; Up recalls your last line to edit it.</figcaption>
 </figure>
 
-## xargs and parallel: from lines to arguments
+## xargs and parallel
 
 Some programs do not read stdin; they want file names as arguments. `xargs` reads lines (or words) from stdin and appends them to a command:
 
@@ -357,7 +357,7 @@ find videos -name '*.mp4' -print0 | xargs -0 -n 1 -P 8 python extract_frames.py 
 
 `-n 1` passes one file per command, and `-P 8` runs up to 8 commands in parallel, a cheap way to use all cores for preprocessing (on a shared server, choose a number well below the core count; see [[Processes and Resources]]). **GNU parallel** (optional, package `parallel`) does the same with more control, for example `parallel -j 8 python extract_frames.py ::: videos/*.mp4`, and keeps outputs from different jobs from mixing.
 
-## jq: JSON logs
+## Reading JSON logs with jq
 
 Many loggers write **JSON lines** (JSONL): one JSON object per line, e.g. `{"split": "val", "epoch": 3, "loss": 0.7031, "acc": 0.7521}`. `jq` (optional, package `jq`) is `grep`, `cut` and `awk` for JSON.
 
@@ -401,7 +401,7 @@ The commands from this note in one place.
 <details class="nb-check" markdown="1">
 <summary markdown="span">You want both the output and the tracebacks of `python train.py` in one file, `all.log`. What do you type, and why does `python train.py 2>&1 > all.log` leave the errors on the screen?</summary>
 
-`python train.py > all.log 2>&1` (or `&> all.log` in bash). The shell applies redirections left to right, and `2>&1` copies wherever fd 1 points at that moment: in the wrong order that is still the terminal, and only afterwards is stdout moved to the file (see [Redirection](#redirection-sending-a-stream-to-a-file)).
+`python train.py > all.log 2>&1` (or `&> all.log` in bash). The shell applies redirections left to right, and `2>&1` copies wherever fd 1 points at that moment: in the wrong order that is still the terminal, and only afterwards is stdout moved to the file (see [Redirection](#redirecting-a-stream-to-a-file)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Quantization
 subtitle: "Lượng tử hóa"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [numerics, inference]
 aliases: [int8, int4]
@@ -47,7 +47,7 @@ Lấy bốn trọng số $$x = (0.513,\ -1.309,\ 0.047,\ 2.54)$$:
 <figcaption>Thử xem: một vector trọng số phân bố hình chuông được lượng tử hóa với tỉ lệ absmax đối xứng. Giảm số bit từ 8 xuống 2 và quan sát các mức thưa dần, sai số bình phương trung bình tăng lên: mỗi bit bớt đi làm số mức giảm khoảng một nửa. Sau đó bật outlier: hệ số tỉ lệ giãn ra để chứa nó, và các trọng số bình thường dồn hết vào vài mức quanh 0.</figcaption>
 </figure>
 
-### Lượng tử hóa bất đối xứng: khi khoảng giá trị bị lệch {#asymmetric-quantization-when-the-range-is-lopsided}
+### Lượng tử hóa bất đối xứng {#asymmetric-quantization}
 Tỉ lệ đối xứng sẽ lãng phí các mức khi giá trị không cân đối quanh 0. Giả sử một tensor nằm trong khoảng $$[-0.3,\ 1.0]$$, như các activation phần lớn dương sau một hàm phi tuyến chẳng hạn. Absmax int8 cho $$s = 1.0/127 = 0.00787$$, và các giá trị chỉ dùng các mức từ $$-38$$ tới $$127$$: khoảng 35% cây thước không bao giờ được dùng đến.
 
 Lượng tử hóa bất đối xứng thì khớp cây thước vào $$[x_{\min}, x_{\max}]$$. Với các mức không dấu $$0 \dots 2^b - 1$$:
@@ -71,9 +71,9 @@ $$
 
 Mỗi bit thêm vào làm số mức tăng gấp đôi, $$s$$ giảm một nửa và sai số bình phương trung bình giảm 4 lần. Đi từ int8 xuống int4 làm nấc lớn lên $$127/7 \approx 18$$ lần, tức sai số bình phương trung bình lớn lên khoảng 330 lần. Còn các giá trị nằm ngoài khoảng thì bị cắt, và sai số của chúng có thể lớn hơn nhiều. Chọn khoảng giá trị là một sự đánh đổi giữa sai số làm tròn (khoảng rộng) và sai số cắt (khoảng hẹp); các phương pháp hiệu chuẩn (calibration) chọn khoảng này dựa trên dữ liệu mẫu.
 
-Lưới số nguyên có các mức cách đều nhau. Lựa chọn khác là fp8 (E4M3) và [số dấu phẩy động 4 bit](#block-scaled-4-bit-floats-mxfp4-and-nvfp4): các mức của chúng cách nhau gần như theo thang log, giống mọi [[Floating-Point Numbers|số dấu phẩy động]], dày đặc gần 0, nơi phần lớn trọng số nằm, và thưa ở hai đuôi.
+Lưới số nguyên có các mức cách đều nhau. Lựa chọn khác là fp8 (E4M3) và [số dấu phẩy động 4 bit](#mxfp4-and-nvfp4): các mức của chúng cách nhau gần như theo thang log, giống mọi [[Floating-Point Numbers|số dấu phẩy động]], dày đặc gần 0, nơi phần lớn trọng số nằm, và thưa ở hai đuôi.
 
-## Độ mịn: theo tensor, theo kênh, theo nhóm {#granularity-per-tensor-per-channel-per-group}
+## Độ mịn {#granularity}
 Nấc $$s$$ được quyết định bởi giá trị lớn nhất dùng chung nó, nên càng ít giá trị dùng chung một hệ số tỉ lệ thì nấc càng nhỏ. Nhưng càng nhiều hệ số tỉ lệ thì càng tốn bộ nhớ và phép tính. Các lựa chọn cho một ma trận trọng số $$W$$ với $$y_j = \sum_i W_{ji} x_i$$:
 
 **Theo tensor (per-tensor):** một hệ số tỉ lệ cho cả ma trận. Rẻ nhất, kém chính xác nhất.
@@ -88,7 +88,7 @@ Tức là chỉ một phép nhân cho mỗi đầu ra, sau khi tính tích vô h
 
 **Theo nhóm (per-group):** một hệ số tỉ lệ cho mỗi khối, ví dụ 128 trọng số liên tiếp trên một hàng. Hệ số tỉ lệ thay đổi ngay trong tổng, nên kernel phải nhân tổng riêng phần của từng nhóm với hệ số của nhóm đó (hoặc giải lượng tử trọng số sang bf16 trước). Đây là chuẩn cho 4 bit, vì ở 4 bit hệ số theo kênh làm mất quá nhiều. Một hệ số fp16 cho mỗi 128 trọng số tốn thêm $$16/128 = 0.125$$ bit cho mỗi trọng số.
 
-### Số dấu phẩy động 4 bit có hệ số tỉ lệ theo khối: MXFP4 và NVFP4 {#block-scaled-4-bit-floats-mxfp4-and-nvfp4}
+### MXFP4 và NVFP4 {#mxfp4-and-nvfp4}
 Nhóm nhỏ còn giúp dùng được cả *số dấu phẩy động* 4 bit. Với 1 bit dấu, 2 bit số mũ và 1 bit mantissa, chúng chỉ biểu diễn được các độ lớn 0, 0.5, 1, 1.5, 2, 3, 4 và 6, nên các giá trị được chia thành những khối nhỏ, mỗi khối có một hệ số tỉ lệ riêng. Có hai phiên bản đang được dùng: chuẩn mở [MXFP4](https://arxiv.org/abs/2310.10537) và [NVFP4](https://arxiv.org/abs/2509.25149) của NVIDIA:
 
 | định dạng | số giá trị mỗi hệ số | hệ số tỉ lệ | bit mỗi giá trị |
@@ -167,7 +167,7 @@ Lấy bốn trọng số ở trên làm một khối (Hình 1). NVFP4 đưa giá
 <figcaption>Hình 1. Bốn trọng số ở trên, đặt theo độ lớn (nét đứt), được làm tròn trên ba cây thước 4 bit. Chấm tròn là mức được chọn, vạch màu là sai số. Mỗi thước có tám mức, từ 0 đến giá trị lớn nhất của nó. int4 đặt các mức cách đều nhau; hai định dạng dấu phẩy động 4 bit dồn một nửa số mức vào phần tư thấp nhất. Hệ số tỉ lệ là lũy thừa của 2 khiến MXFP4 vượt quá trọng số lớn nhất (3 thay vì 2.54); NVFP4 chọn được hệ số mịn hơn nên khớp với giá trị đó.</figcaption>
 </figure>
 
-Các GPU Blackwell của NVIDIA nhân trực tiếp cả hai định dạng, nhanh gấp 4 đến 6 lần bf16, nên cả trọng số *lẫn* activation đều có thể ở 4 bit, khi phục vụ và [[Mixed-Precision Training#Beyond bf16: sharding, quantization and fp8|cả khi huấn luyện]].
+Các GPU Blackwell của NVIDIA nhân trực tiếp cả hai định dạng, nhanh gấp 4 đến 6 lần bf16, nên cả trọng số *lẫn* activation đều có thể ở 4 bit, khi phục vụ và [[Mixed-Precision Training#Going below bf16|cả khi huấn luyện]].
 
 ## Chỉ lượng tử hóa trọng số, hay cả trọng số lẫn activation {#weight-only-versus-weights-and-activations}
 **Chỉ trọng số (weight-only)** (ví dụ W4A16: trọng số int4, activation bf16). Trọng số được giải lượng tử sang bf16 ngay trên chip, ngay trước phép matmul, và matmul chạy bằng bf16. Số FLOP không giảm, nhưng số byte phải đọc từ HBM giảm 4 lần. Đó chính là điều giúp ích cho bước giải mã (decoding) bị giới hạn bởi bộ nhớ (memory-bound) khi batch nhỏ ([[Arithmetic Intensity and the Roofline Model|mô hình roofline]]); khi batch lớn, việc giải lượng tử trở thành gánh nặng thêm và lợi ích mờ dần.
@@ -246,7 +246,7 @@ Với 4.125 bit mỗi trọng số, $$13 \times 10^9 \times 4.125 / 8 \approx 6.
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao dùng một scale cho mỗi kênh đầu ra (mỗi hàng của $$W$$) gần như không tốn gì trong phép nhân ma trận, còn một scale cho mỗi kênh đầu vào thì không như vậy?</summary>
 
-Trong $$y_j = \sum_i W_{ji} x_i$$, mọi số hạng của tổng ứng với đầu ra $$j$$ đều dùng chung scale của hàng $$s_j$$, nên nó đưa được ra ngoài: chỉ một phép nhân sau tích vô hướng số nguyên. Scale theo kênh đầu vào thì khác nhau giữa các số hạng bên trong tổng, nên không đưa ra ngoài được, và mỗi tích sẽ phải nhân lại scale riêng ([Độ mịn](#granularity-per-tensor-per-channel-per-group)).
+Trong $$y_j = \sum_i W_{ji} x_i$$, mọi số hạng của tổng ứng với đầu ra $$j$$ đều dùng chung scale của hàng $$s_j$$, nên nó đưa được ra ngoài: chỉ một phép nhân sau tích vô hướng số nguyên. Scale theo kênh đầu vào thì khác nhau giữa các số hạng bên trong tổng, nên không đưa ra ngoài được, và mỗi tích sẽ phải nhân lại scale riêng ([Độ mịn](#granularity)).
 
 </details>
 

@@ -1,13 +1,13 @@
 ---
 title: Neural Networks
 subtitle: "Mạng nơ-ron"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [deep-learning]
 aliases: [MLP, Multilayer Perceptron]
 ---
 
-> **Vì sao quan trọng?** Các mô hình tuyến tính như [[Logistic Regression]] chỉ vẽ được ranh giới quyết định thẳng trên những đặc trưng bạn đưa cho chúng. Một mạng nơ-ron xếp chồng các ánh xạ tuyến tính, xen giữa là những hàm phi tuyến đơn giản, nhờ đó nó *tự học lấy đặc trưng* từ dữ liệu. Chỉ một ý tưởng này, huấn luyện bằng [[Gradient Descent]], là nền tảng của các mô hình ảnh, mô hình giọng nói và mô hình ngôn ngữ lớn.
+> **Vì sao quan trọng?** Các mô hình tuyến tính như [[Logistic Regression]] chỉ vẽ được ranh giới quyết định thẳng trên những đặc trưng bạn đưa cho chúng. Một mạng nơ-ron xếp chồng các ánh xạ tuyến tính, xen giữa là những hàm phi tuyến đơn giản, nhờ đó nó *tự học lấy đặc trưng* từ dữ liệu. Những mạng như vậy, huấn luyện bằng [[Gradient Descent]], được dùng trong các mô hình ảnh, mô hình giọng nói và mô hình ngôn ngữ lớn.
 
 **Cần biết trước:** [[Matrices]] · [[Logistic Regression]] · [[Softmax]] · [[Loss Functions]] · [[Stochastic Gradient Descent]]<br>**Đọc tiếp:** [[Activation Functions]] · [[Backpropagation]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
@@ -33,7 +33,7 @@ $$
 
 Mạng sâu hơn lặp lại cùng một dạng $$h^{(\ell)} = \phi(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)})$$. Lớp cuối được chọn cho hợp với bài toán: để nguyên đầu ra (không có hàm kích hoạt) cho bài toán hồi quy với loss bình phương, sigmoid cho phân loại nhị phân, [[Softmax]] kèm cross-entropy cho $$k$$ lớp. Trong code, một batch đầu vào được xếp thành ma trận $$X$$ (mỗi hàng là một ví dụ), và mỗi lớp là một phép nhân ma trận, $$H = \phi(X W^{(1)\top} + b^{(1)})$$; đó là lý do GPU làm việc này giỏi đến vậy.
 
-## XOR: một lớp ẩn mang lại điều gì {#xor-what-one-hidden-layer-buys}
+## Giải XOR bằng một lớp ẩn {#solving-xor-with-one-hidden-layer}
 
 **Mô hình tuyến tính không làm được XOR.** Giả sử một hàm điểm tuyến tính $$s = w_1 x_1 + w_2 x_2 + b$$ tách được XOR với ngưỡng $$\tfrac12$$: ta cần $$s(1,0) > \tfrac12$$ và $$s(0,1) > \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b > 1$$; và cần $$s(0,0) < \tfrac12$$ và $$s(1,1) < \tfrac12$$, cộng lại cho $$w_1 + w_2 + 2b < 1$$. Mâu thuẫn.
 
@@ -80,7 +80,7 @@ $$
 W^{(2)}\big(W^{(1)} x + b^{(1)}\big) + b^{(2)} = \underbrace{W^{(2)} W^{(1)}}_{W} \, x + \underbrace{W^{(2)} b^{(1)} + b^{(2)}}_{b} ,
 $$
 
-tức là chỉ một lớp tuyến tính với trọng số $$W$$ và bias $$b$$. Bằng quy nạp, chồng bao nhiêu lớp tuyến tính đi nữa thì vẫn chỉ là một ánh xạ tuyến tính. Độ sâu mà không có phi tuyến thì chẳng được gì, thậm chí còn có thể thiệt: $$W = W^{(2)} W^{(1)}$$ có hạng không vượt quá chiều ẩn hẹp nhất, nên một lớp giữa hẹp chỉ *hạn chế* thêm ánh xạ.
+tức là chỉ một lớp tuyến tính với trọng số $$W$$ và bias $$b$$. Bằng quy nạp, chồng bao nhiêu lớp tuyến tính đi nữa thì vẫn chỉ là một ánh xạ tuyến tính. Nếu không có phi tuyến, thêm độ sâu không giúp gì, thậm chí còn có thể có hại: $$W = W^{(2)} W^{(1)}$$ có hạng không vượt quá chiều ẩn hẹp nhất, nên một lớp giữa hẹp chỉ *hạn chế* thêm ánh xạ.
 
 Với ReLU, mỗi nơ-ron ẩn chia không gian đầu vào bằng một siêu phẳng ($$w_j^\top x + b_j = 0$$) và là tuyến tính ở mỗi phía. Vì vậy toàn bộ mạng là **tuyến tính từng khúc**: các siêu phẳng cắt không gian đầu vào thành các vùng, và bên trong mỗi vùng, mạng là một hàm tuyến tính bình thường. Học nghĩa là đặt các đường cắt và chọn các độ dốc.
 
@@ -117,7 +117,7 @@ Hình 2 dựng một hàm như vậy từng bước cho một đầu vào vô h�
 <figcaption>Hình 3. Độ sâu thì nhân, độ rộng thì cộng. Hàm lều g(x) = 2·ReLU(x) − 4·ReLU(x − ½) gập [0, 1] lên chính nó. Hợp nó k lần chỉ tốn 2k nơ-ron ReLU nhưng cho 2ᵏ khúc tuyến tính; một lớp ẩn duy nhất cần ít nhất 2ᵏ − 1 nơ-ron cho cùng hàm đó, vì mỗi nơ-ron chỉ thêm được nhiều nhất một điểm gãy.</figcaption>
 </figure>
 
-Vậy $$k$$ lớp, mỗi lớp 2 nơ-ron, tạo ra $$2^k$$ khúc, trong khi một lớp ẩn duy nhất cần ít nhất $$2^k - 1$$ nơ-ron cho cùng hàm đó. Với $$k = 20$$, đó là 40 nơ-ron so với khoảng một triệu. Dữ liệu thật không phải hàm răng cưa, nhưng bài học vẫn đúng: mạng sâu hơn dựng nên các hàm phức tạp bằng cách dùng lại các đặc trưng trung gian (cạnh → kết cấu → bộ phận → vật thể trong một mô hình ảnh), và trong thực tế chúng đạt cùng độ chính xác với ít tham số hơn nhiều so với các mạng rộng mà nông.
+Vậy $$k$$ lớp, mỗi lớp 2 nơ-ron, tạo ra $$2^k$$ khúc, trong khi một lớp ẩn duy nhất cần ít nhất $$2^k - 1$$ nơ-ron cho cùng hàm đó. Với $$k = 20$$, đó là 40 nơ-ron so với khoảng một triệu. Dữ liệu thật không phải hàm răng cưa, nhưng ý tưởng này vẫn đúng: mạng sâu hơn dựng nên các hàm phức tạp bằng cách dùng lại các đặc trưng trung gian (cạnh → kết cấu → bộ phận → vật thể trong một mô hình ảnh), và trong thực tế chúng đạt cùng độ chính xác với ít tham số hơn nhiều so với các mạng rộng mà nông.
 
 Lập luận đếm này mở rộng được cho các mạng tổng quát. Hình 4 vẽ số vùng tuyến tính mà một mạng có thể đạt tới theo số tham số của nó, cho các độ sâu K = 1 đến 5. Với một đầu vào, các đường này là giá trị lớn nhất chính xác: ở 1,000 tham số, nó tăng từ khoảng 330 vùng ở K = 1 lên khoảng một triệu ở K = 5. Với 10 đầu vào, chúng cho thấy con số mà một cách dựng đã biết đạt được; khi có hơn một lớp ẩn, giá trị lớn nhất thật có thể còn cao hơn ([Serra et al., 2018](https://arxiv.org/abs/1711.02114)). Ở 20,000 tham số, cách dựng này tăng từ khoảng $$10^{26}$$ lên khoảng $$10^{47}$$: lớp ẩn thứ hai của nó hầu như không thêm được gì, còn mỗi lớp sau đó thêm khoảng bảy bậc độ lớn.
 
@@ -127,7 +127,7 @@ Lập luận đếm này mở rộng được cho các mạng tổng quát. Hìn
 <span class="nb-credit">Nguồn: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 4.7 (bản in đã sửa). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-## Khởi tạo: vì sao thang đo của trọng số lại quan trọng {#initialization-why-the-scale-of-the-weights-matters}
+## Khởi tạo trọng số {#weight-initialization}
 
 Trước khi huấn luyện, trọng số là ngẫu nhiên. Độ lớn (thang đo) của chúng quyết định tín hiệu có đi qua được nhiều lớp mà không bị mất hay không. Với $$n$$ đầu vào cho mỗi đơn vị, trọng số ngẫu nhiên có phương sai $$\sigma^2$$ và ReLU, mỗi lớp nhân phương sai của tín hiệu $$z^{(\ell)}$$ với một hệ số cố định (chứng minh trong [[Initialization and Normalization]]):
 
@@ -171,7 +171,7 @@ Lớp thứ nhất: $$20 \cdot 64 + 64 = 1{,}344$$ (trọng số cộng bias). L
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mạng ReLU có độ rộng $$n = 256$$ ở mọi lớp. Phương sai trọng số bằng bao nhiêu thì activation giữ nguyên thang đo, và nếu dùng $$\sigma^2 = 1/n$$ thì sau 50 lớp chuyện gì xảy ra?</summary>
 
-Khởi tạo He, $$\sigma^2 = 2/n = 1/128$$, làm hệ số mỗi lớp $$n\sigma^2/2$$ đúng bằng 1. Với $$\sigma^2 = 1/n$$, hệ số này là $$1/2$$, nên sau 50 lớp phương sai bị co lại $$2^{-50} \approx 10^{-15}$$ lần (xem [Khởi tạo](#initialization-why-the-scale-of-the-weights-matters)).
+Khởi tạo He, $$\sigma^2 = 2/n = 1/128$$, làm hệ số mỗi lớp $$n\sigma^2/2$$ đúng bằng 1. Với $$\sigma^2 = 1/n$$, hệ số này là $$1/2$$, nên sau 50 lớp phương sai bị co lại $$2^{-50} \approx 10^{-15}$$ lần (xem [Khởi tạo](#weight-initialization)).
 
 </details>
 

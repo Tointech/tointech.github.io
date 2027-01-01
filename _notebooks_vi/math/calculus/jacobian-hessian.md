@@ -1,20 +1,20 @@
 ---
 title: "Jacobian, Hessian and Matrix Calculus"
 subtitle: "Jacobian, Hessian và giải tích ma trận"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [calculus, linear-algebra]
 aliases: [Jacobian and Hessian, Matrix Calculus, Jacobian, Hessian]
 ---
 
-> **Vì sao quan trọng?** Một lớp (layer) biến một vector thành một vector, và các trọng số của nó tạo thành một ma trận, nên đạo hàm của nó cũng là ma trận. Ma trận Jacobian là đạo hàm của cả một lớp (backpropagation là một chuỗi phép nhân các ma trận Jacobian), giải tích ma trận cho ta gradient theo một ma trận trọng số (hai phép nhân ma trận trong mọi backward pass), còn ma trận Hessian là độ cong của loss — nó giải thích vì sao việc huấn luyện đi nhanh theo một số hướng nhưng lại chậm như rùa theo những hướng khác.
+> **Vì sao quan trọng?** Một lớp (layer) biến một vector thành một vector, và các trọng số của nó tạo thành một ma trận, nên đạo hàm của nó cũng là ma trận. Ma trận Jacobian là đạo hàm của cả một lớp (backpropagation là một chuỗi phép nhân các ma trận Jacobian), giải tích ma trận cho ta gradient theo một ma trận trọng số (hai phép nhân ma trận trong mọi backward pass), còn ma trận Hessian là độ cong của loss, giải thích vì sao việc huấn luyện đi nhanh theo một số hướng nhưng lại chậm theo những hướng khác.
 
 **Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Matrices]] · [[Eigenvalues and Eigenvectors]]<br>**Đọc tiếp:** [[Taylor Series]] · [[Backpropagation]] · [[Linear Regression]] · [[Convexity]] · [[Momentum and Adam]]
 {: .nb-path}
 
 ## Từ độ dốc đến gradient đến ma trận Jacobian {#from-slope-to-gradient-to-jacobian}
 
-Đạo hàm là xấp xỉ tuyến tính tốt nhất của một hàm ở gần một điểm. Với một đầu vào và một đầu ra, xấp xỉ đó là một con số (độ dốc). Với $$n$$ đầu vào và một đầu ra, nó là một vector (gradient). Với $$n$$ đầu vào và $$m$$ đầu ra, nó phải là một ánh xạ tuyến tính từ $$\mathbb{R}^n$$ vào $$\mathbb{R}^m$$ — tức là một ma trận: **ma trận Jacobian**.
+Đạo hàm là xấp xỉ tuyến tính tốt nhất của một hàm ở gần một điểm. Với một đầu vào và một đầu ra, xấp xỉ đó là một con số (độ dốc). Với $$n$$ đầu vào và một đầu ra, nó là một vector (gradient). Với $$n$$ đầu vào và $$m$$ đầu ra, nó phải là một ánh xạ tuyến tính từ $$\mathbb{R}^n$$ vào $$\mathbb{R}^m$$. Ánh xạ đó là một ma trận, gọi là **ma trận Jacobian**.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/jacobian-hessian.svg" alt="" width="120" height="84">
@@ -194,7 +194,7 @@ $$
 - Đầu vào: $$\partial L / \partial \mathbf{x} = W^\top \boldsymbol\delta$$ $$= (1 \cdot 1 + 0 \cdot (-2) + 3 \cdot 0,\ 2 \cdot 1 + (-1)(-2) + 1 \cdot 0)$$ $$= (1, 4)$$.
 - Kiểm tra một phần tử: tăng $$W_{21}$$ từ 0 lên 0.001. Khi đó $$y_2 = -1.999$$, $$L = \tfrac12 (1 + 3.996001) = 2.4980005$$, và độ dốc là $$-0.0019995 / 0.001 \approx -2$$, đúng phần tử $$(2, 1)$$. ✓
 
-## Ma trận Hessian: độ cong của loss {#the-hessian-curvature-of-the-loss}
+## Ma trận Hessian {#the-hessian-matrix}
 
 Lấy đạo hàm thêm một bậc nữa cho loss vô hướng: bản thân gradient thay đổi thế nào khi bạn di chuyển? Câu trả lời lại là một ma trận, **ma trận Hessian**. Nó đo độ cong: một cái bát dốc theo một hướng và phẳng theo hướng khác có các trị riêng Hessian rất khác nhau, và gradient descent gặp khó trên đó.
 
@@ -239,7 +239,7 @@ $$
 y_{i,t+1} = (1 - \eta \lambda_i)\, y_{i,t}, \qquad \text{so} \qquad y_{i,t} = (1 - \eta \lambda_i)^t\, y_{i,0} .
 $$
 
-Mọi điều cần biết đều đọc được từ thừa số $$1 - \eta\lambda_i$$:
+Thừa số $$1 - \eta\lambda_i$$ cho biết điều gì xảy ra theo từng hướng:
 
 - **Ổn định.** Mọi tọa độ chỉ co lại nếu $$\lvert 1 - \eta \lambda_i \rvert < 1$$, tức là $$0 < \eta < 2/\lambda_i$$, với mọi $$i$$. Hướng dốc nhất đặt ra giới hạn chặt nhất: $$\eta < 2/\lambda_{\max}$$.
 - **Zig-zag.** Nếu $$\eta\lambda_{\max} > 1$$, thừa số của hướng dốc là số âm: điểm lặp vọt quá và đổi phía sau mỗi bước.
@@ -254,11 +254,11 @@ Learning rate cố định tốt nhất cân bằng hai đầu, $$\eta = 2/(\lam
 
 ### Phương pháp Newton, và vì sao học sâu không dùng nó {#newtons-method-and-why-deep-learning-does-without-it}
 
-**Phương pháp Newton** nhảy thẳng tới cực tiểu của xấp xỉ bậc hai, $$\mathbf{h} = -H^{-1} \nabla f$$. (Điểm đó chỉ là cực tiểu nếu mọi trị riêng của $$H$$ đều dương; nếu không, nó là điểm yên ngựa hoặc cực đại, xem [[Taylor Series]].) Trên một cái bát bậc hai, nó đáp đúng vào cực tiểu chỉ sau một bước, bất kể $$\kappa$$ là bao nhiêu. Tuy nhiên, với một mạng có $$n$$ tham số, $$H$$ có $$n^2$$ phần tử — $$10^{18}$$ với một tỷ tham số — nên học sâu dùng các phương pháp bậc nhất, còn [[Momentum and Adam]] thêm một phép co giãn rẻ theo từng tọa độ để thay cho độ cong thật.
+**Phương pháp Newton** nhảy thẳng tới cực tiểu của xấp xỉ bậc hai, $$\mathbf{h} = -H^{-1} \nabla f$$. (Điểm đó chỉ là cực tiểu nếu mọi trị riêng của $$H$$ đều dương; nếu không, nó là điểm yên ngựa hoặc cực đại, xem [[Taylor Series]].) Trên một cái bát bậc hai, nó đáp đúng vào cực tiểu chỉ sau một bước, bất kể $$\kappa$$ là bao nhiêu. Tuy nhiên, với một mạng có $$n$$ tham số, $$H$$ có $$n^2$$ phần tử ($$10^{18}$$ với một tỷ tham số), nên học sâu dùng các phương pháp bậc nhất, còn [[Momentum and Adam]] thêm một phép co giãn rẻ theo từng tọa độ để thay cho độ cong thật.
 
 Thứ bạn vẫn tính được là một tích với $$H$$. Ma trận Hessian là ma trận Jacobian của gradient, nên $$\nabla f(\mathbf{x} + \epsilon \mathbf{v}) \approx \nabla f(\mathbf{x}) + \epsilon H\mathbf{v}$$: **tích Hessian–vector** (Hessian–vector product) $$H\mathbf{v}$$ cho biết gradient thay đổi thế nào khi bạn đi theo $$\mathbf{v}$$. Vi phân tự động (automatic differentiation) tính nó chính xác, với chi phí chỉ gấp vài lần chi phí tính một gradient, và không bao giờ phải lưu $$H$$. Lặp lại $$\mathbf{v} \leftarrow H\mathbf{v} / \lVert H\mathbf{v} \rVert$$ (power iteration, xem [[Eigenvalues and Eigenvectors]]) sẽ tìm ra trị riêng có trị tuyệt đối lớn nhất, kể cả với một mạng lớn. Nếu nó dương thì đó là $$\lambda_{\max}$$. Nếu nó âm, chẳng hạn $$-c$$, hãy chạy lại phép lặp đó trên $$H + cI$$ rồi trừ $$c$$ khỏi kết quả.
 
-### Bình phương tối thiểu: gradient, Hessian và phương trình chuẩn {#least-squares-gradient-hessian-and-normal-equations}
+### Gradient và Hessian của bình phương tối thiểu {#gradient-and-hessian-of-least-squares}
 
 Khớp một đường thẳng với ba điểm đủ nhỏ để tính mọi thứ bằng tay: gradient, độ cong, đường thẳng tốt nhất, và bước đi được phép lớn đến đâu.
 

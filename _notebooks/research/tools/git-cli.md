@@ -1,22 +1,22 @@
 ---
 title: Git on the Command Line
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [tools, git]
 aliases: [Git, Branches, Commits]
 ---
-> **Why it matters.** A result you cannot reproduce is not a result. Git records exactly which code produced each run, lets you try an idea on a branch without breaking the version that works, and brings back last Tuesday's code when today's change made accuracy drop. Most people use five Git commands and fear the rest. The rest stop being scary once you see the simple model underneath: snapshots, pointers to snapshots, and a staging area in between.
+> **Why it matters.** To trust a result, you need to be able to reproduce it. Git records exactly which code produced each run, lets you try an idea on a branch without breaking the version that works, and brings back last Tuesday's code when today's change made accuracy drop. Many people know only a few Git commands. The others are easier to learn once you know the three things Git works with: snapshots, pointers to snapshots, and a staging area in between.
 
 **Builds on:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]] · [[Vim]] · [[Experiments and Statistics]]<br>**Leads to:** [[Job Schedulers and Slurm]] · [[CUDA, Drivers and Python Environments]] · [[PyTorch Essentials]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
-## The model: snapshots, not diffs
+## How Git stores history
 
 Git feels confusing when you think of it as a list of changes. It is simpler than that. A Git repository is a small database in the hidden `.git` folder of your project, and it stores three kinds of things:
 
 - A **commit** is a snapshot of every tracked file in the project at one moment, plus a little metadata: the author, the time, a message, and the ID of its **parent** commit (the snapshot it came from). Git stores unchanged files only once, so a snapshot of a big project is cheap.
 - Each commit is named by a **hash**: a 40-character hexadecimal ID such as `3f9a1c2…` (64 characters in repositories that use the newer SHA-256 format, the planned default of Git 3.0), computed from the commit's content and its parent's hash. If anything in the history changed, every later hash would change too. That is why a hash is a reliable fingerprint of "exactly this code": the property we will use to make experiments reproducible. Usually the first 7 characters are enough to name a commit.
-- A **branch** is just a name that points to one commit. `main` is not a container of commits; it is a sticky note on the newest commit of that line of work. When you commit on a branch, the new commit's parent is the old tip, and the note moves forward to the new commit.
+- A **branch** is just a name that points to one commit. `main` does not contain the commits. It only marks the newest commit of that line of work, like a sticky note. When you commit on a branch, the new commit's parent is the old tip, and the note moves forward to the new commit.
 
 Figure 1 contrasts the two ways a version-control system can store history.
 
@@ -230,7 +230,7 @@ lr = 1e-3
 
 In a merge, the part above `=======` is your current branch and the part below is the incoming one. In a rebase the sides are swapped: `HEAD` is the branch you are rebasing onto, and the part below is your own commit, because Git is replaying your commits one by one on top of that branch. Edit the file to the version you want, delete the three marker lines, then `git add` the file and run `git commit` (for a merge) or `git rebase --continue` (for a rebase). If you get lost, `git merge --abort` or `git rebase --abort` takes you back to your last commit. Commit or stash your own edits before you start: an edit or a new file that you `git add` during the conflict is deleted by the abort.
 
-## Remotes: fetch, pull, push
+## Working with remotes
 
 A **remote** is another copy of the repository, usually on GitHub or GitLab, named `origin` by default. Git keeps read-only *remote-tracking branches* such as `origin/main`, which record where the remote's branches were the last time you talked to it.
 
@@ -272,7 +272,7 @@ Git can undo almost anything that was committed. It cannot undo what was never c
 
 `git clean -fd` deletes untracked files and folders (things Git never saw, such as new scripts you did not add). That is also unrecoverable. Run `git clean -nd` first: it only lists what would be deleted. Keep the `d`: plain `git clean -n` leaves out the untracked folders that `-fd` will delete.
 
-### The reflog: the safety net
+### The reflog
 
 Suppose you ran `git reset --hard HEAD~3` and realize the three commits were needed. They are not gone. Git keeps a log of every position HEAD has had, the **reflog**:
 
@@ -284,7 +284,7 @@ git reset --hard a1b2c3d         # or move the current branch back to it
 
 Commits that no branch points to stay in the database and in the reflog for a while (by default about 30 days for unreachable commits, 90 days for the rest) before garbage collection removes them. So the practical rule is: **commit often, even messy work in progress**. A committed state can almost always be found again; an uncommitted one cannot.
 
-### Stash: put changes aside for a moment
+### Stashing changes
 
 ```bash
 git stash                 # save uncommitted changes to tracked files and clean the working tree
@@ -295,7 +295,7 @@ git stash pop             # re-apply the newest stash and drop it (if it conflic
 
 Typical use: you are halfway through a change and need to run the clean `main` version to check a number. Stash, switch, run, switch back, pop. Stashes are easy to forget about; for anything longer than an hour, a commit on a branch is clearer.
 
-## What not to commit: .gitignore for ML projects
+## A .gitignore for ML projects
 
 Git is built for text files that change by small diffs. Data and model weights break that in two ways. They are large, and every version is stored *forever*: deleting a 2 GB checkpoint in the next commit does not shrink the repository, because the old commit still contains it, and everyone who clones the project downloads it. Hosting services also enforce limits; GitHub rejects files over 100 MB.
 
@@ -434,7 +434,7 @@ It is in the staging area. Plain `git diff` compares the working tree with the s
 <details class="nb-check" markdown="1">
 <summary markdown="span">You ran `git reset --hard HEAD~3` and then realized you need those three commits. How do you get them back?</summary>
 
-Run `git reflog`, find the line where HEAD was at the newest of the three commits, and make a branch there with `git switch -c rescue <hash>` (or `git reset --hard <hash>` to move the current branch back). Committed work stays in the reflog for weeks (see [The reflog](#the-reflog-the-safety-net)); only uncommitted edits that `--hard` overwrote are lost for good.
+Run `git reflog`, find the line where HEAD was at the newest of the three commits, and make a branch there with `git switch -c rescue <hash>` (or `git reset --hard <hash>` to move the current branch back). Committed work stays in the reflog for weeks (see [The reflog](#the-reflog)); only uncommitted edits that `--hard` overwrote are lost for good.
 
 </details>
 

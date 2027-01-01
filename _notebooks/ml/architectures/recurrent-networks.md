@@ -1,6 +1,6 @@
 ---
 title: Recurrent Neural Networks
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [deep-learning, sequences]
 aliases: [RNN]
@@ -32,7 +32,7 @@ Take a scalar RNN, $$h_t = \tanh(0.5 \, h_{t-1} + x_t)$$, with $$h_0 = 0$$ and i
 
 The memory of the pulse roughly halves at every step, because the recurrent weight is 0.5 and tanh is nearly linear near 0. After 10 steps it is about 0.2% of its size ($$0.5^{9} \approx 0.002$$). That fading is the forward-pass face of the vanishing-gradient problem below.
 
-## Unrolling: an RNN is a deep network
+## Unrolling an RNN
 Draw the loop out over time and the RNN becomes an ordinary feedforward network with one layer per time step, all layers sharing the same weights (Figure 1).
 
 <figure class="nb-fig">
@@ -127,7 +127,7 @@ $$
 
 The direction is kept and only the step length is capped, so a rare huge gradient (a "cliff" in the loss surface) cannot throw the weights far away. Clipping by global norm, often at $$c = 1$$, is still standard when training Transformers. It does nothing for vanishing gradients, which need a change of architecture.
 
-## LSTM: a memory that is added to, not rewritten
+## The LSTM
 The **long short-term memory** (LSTM, Hochreiter and Schmidhuber 1997) attacks the product of Jacobians directly. The problem in the plain RNN is that the state is *rewritten* at every step, $$h_t = \tanh(W h_{t-1} + \dots)$$, so the old state passes through a matrix and a squashing function each time. The LSTM adds a second state, the **cell** $$c_t$$, that is updated by addition, under the control of learned **gates**:
 
 $$

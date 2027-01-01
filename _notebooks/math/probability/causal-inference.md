@@ -1,17 +1,17 @@
 ---
 title: Causal Inference
-updated: 2026-12-27
+updated: 2027-01-01
 order: 7
 tags: [probability, statistics, causality]
 aliases: [Causality, Confounding, A/B Testing, Randomized Experiments]
 ---
 
-> **Why it matters.** A predictive model answers "what usually goes together?". Most decisions need "what happens if I change this?". The two can differ so much that a drug looks protective in one analysis and harmful in another. What closes the gap is a design: a reason to believe that the groups you compare are comparable. More data alone does not.
+> **Why it matters.** A predictive model answers "what usually goes together?". Most decisions need "what happens if I change this?". The two can differ so much that a drug looks protective in one analysis and harmful in another. To answer the second question you need a study design that makes the groups comparable. Collecting more data is not enough.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Bayes' Theorem]]<br>**Leads to:** [[Experiments and Statistics]] · [[Evaluating Prediction Models in Practice]] · [[Fairness in Machine Learning]]
 {: .nb-path}
 
-## One question, two answers
+## The same data can give two answers
 
 Two groups of people can differ in many ways besides the treatment they received. If you simply compare them, you may measure those other differences instead, however much data you have. Here is a real case where that happened.
 
@@ -225,7 +225,7 @@ The hormone study in Figure 1 was repaired by the same idea.
 
 ## What this means for machine learning
 
-**Prediction is not permission to act.** Umbrellas predict rain well; handing them out changes nothing. A feature importance score tells you what a model uses, not what would happen if you changed that feature ([[Interpretability]]). To learn whether a *model* helps, treat its use as the treatment and randomize that ([[Evaluating Prediction Models in Practice]]).
+**A good predictor is not always a cause.** Umbrellas predict rain well; handing them out changes nothing. A feature importance score tells you what a model uses, not what would happen if you changed that feature ([[Interpretability]]). To learn whether a *model* helps, treat its use as the treatment and randomize that ([[Evaluating Prediction Models in Practice]]).
 
 **Shortcuts are unstable associations.** A classifier learns that cows stand on grass and fails on a cow at the beach. The link between animal and background changes from place to place; the link between animal and shape does not. Data in which the shortcut is broken helps the model rely on the stable one ([[Distribution Shift]]).
 

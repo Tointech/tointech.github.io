@@ -1,7 +1,7 @@
 ---
 title: Regularization
 subtitle: "Chính quy hóa"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
@@ -29,7 +29,7 @@ Hai khoản phạt chuẩn dùng các [[Dot Product and Norms|chuẩn (norm)]] c
 
 Hệ số chặn (bias) $$b$$ thường không bị phạt: dịch mọi dự đoán đi một hằng số không làm hàm uốn lượn thêm. Trong mạng nơ-ron, vì cùng lý do đó, các bias và hệ số khuếch đại (gain) của lớp chuẩn hóa thường được loại khỏi weight decay.
 
-Xét theo [[Overfitting and Generalization|độ chệch và phương sai]], một khoản phạt đổi một mức tăng nhỏ về độ chệch lấy một mức giảm lớn về phương sai: mô hình không còn chạy theo từng điểm nhiễu, đổi lại các trọng số bị kéo nhẹ về phía 0.
+Xét theo [[Overfitting and Generalization|độ chệch và phương sai]], một khoản phạt làm phương sai giảm nhiều và độ chệch tăng ít: mô hình không còn chạy theo từng điểm nhiễu, đổi lại các trọng số bị kéo nhẹ về phía 0.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="regression" data-config='{"degree":9,"test":true,"ridge":true,"lambda":0}'></div>
@@ -92,7 +92,7 @@ Các vector riêng là $$u_1 = (1, 1)/\sqrt 2$$ với $$s_1 = 1.99$$ (hướng c
 
 Khi $$\lambda$$ tăng, ridge trước hết triệt tiêu hướng hiệu số không ổn định, rồi mới từ từ co hướng chung. Hai đặc trưng gần như bản sao của nhau cuối cùng chia đều "công lao", và đó thường là câu trả lời hợp lý.
 
-## Góc nhìn Bayes: khoản phạt là phân phối tiên nghiệm {#the-bayesian-view-penalties-are-priors}
+## Khoản phạt theo góc nhìn Bayes {#the-bayesian-view-of-penalties}
 
 [[MAP Estimation]] cho khoản phạt một ý nghĩa. Lấy likelihood Gauss $$y_i \sim \mathcal{N}(w^\top x_i, \sigma^2)$$ và một phân phối tiên nghiệm (prior) trên các trọng số. MAP cực đại hóa $$\log p(y \mid X, w) + \log p(w)$$, hay tương đương, cực tiểu hóa số đối của nó.
 

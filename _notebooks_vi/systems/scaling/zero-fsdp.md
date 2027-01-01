@@ -1,6 +1,6 @@
 ---
 title: ZeRO and FSDP
-updated: 2026-12-25
+updated: 2027-01-01
 order: 6
 tags: [scaling, distributed]
 aliases: [ZeRO, FSDP, Fully Sharded Data Parallel]
@@ -179,7 +179,7 @@ Nếu làm theo cách đơn giản nhất, mỗi phép all-gather sẽ bắt GPU
 </figure>
 
 ### Khi nào prefetch che được các phép gom? {#when-does-prefetching-hide-the-gathers}
-Lấy một unit có $$n_u$$ tham số, và cho mỗi GPU xử lý $$b$$ token mỗi micro-batch. Forward pass của unit tốn khoảng $$2 n_u b$$ FLOPs ([[FLOPs and Memory of a Transformer#Forward pass: 2 FLOPs per parameter per token|2 FLOPs cho mỗi tham số, với mỗi token]]); với hiệu năng đỉnh $$\pi$$ và mức tận dụng $$u$$, nó mất
+Lấy một unit có $$n_u$$ tham số, và cho mỗi GPU xử lý $$b$$ token mỗi micro-batch. Forward pass của unit tốn khoảng $$2 n_u b$$ FLOPs ([[FLOPs and Memory of a Transformer#FLOPs of the forward pass|2 FLOPs cho mỗi tham số, với mỗi token]]); với hiệu năng đỉnh $$\pi$$ và mức tận dụng $$u$$, nó mất
 
 $$
 t_{\text{comp}} = \frac{2 n_u b}{u \pi} .

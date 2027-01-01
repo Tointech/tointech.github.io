@@ -1,7 +1,7 @@
 ---
 title: Profiling and Speeding Up Training
 subtitle: "Tìm chỗ chậm và tăng tốc huấn luyện"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [scaling, performance]
 aliases: [Profiling, Performance Profiling, PyTorch Profiler, Amdahl's Law]
@@ -135,7 +135,7 @@ Hình 2 cho thấy cả bộ. Phần nạp dữ liệu đã được loại ra, 
 <span class="nb-credit">Nguồn: Hao et al. (2023), <a href="https://arxiv.org/abs/2304.14226">TorchBench: Benchmarking PyTorch with High API Surface Coverage</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-### Một thước đo tốt hơn: MFU {#a-better-yardstick-mfu}
+### Đo bằng MFU {#measuring-with-mfu}
 
 **Model FLOPs utilization** (MFU), được đưa ra cùng PaLM (Chowdhery et al., 2022), lấy số FLOP mỗi giây mà mô hình cần ở tốc độ hiện tại chia cho mức đỉnh của phần cứng:
 
@@ -375,7 +375,7 @@ Hai cách chữa nữa cũng hay dùng đến.
 
 Nếu cấu hình nhanh không vừa bộ nhớ, [[Activation Checkpointing]] đổi thời gian lấy chỗ. Hãy dùng mức ít nhất đủ để đạt batch bạn cần.
 
-## Nhiều GPU: chậm bằng GPU chậm nhất {#several-gpus-as-slow-as-the-slowest}
+## Profiling nhiều GPU {#profiling-several-gpus}
 
 Trong huấn luyện đồng bộ, mọi GPU phải xong thì mới lấy trung bình gradient được, nên thời gian bước là một giá trị *lớn nhất*, không phải trung bình. GPU làm những GPU khác phải chờ gọi là **straggler**. Những lần khựng hiếm hoi cộng dồn rất nhanh. Nếu mỗi GPU trong 128 GPU khựng 500 bước một lần, mỗi GPU vào một lúc riêng, thì xác suất có ít nhất một GPU khựng ở một bước bất kỳ là $$1 - (1 - 1/500)^{128} \approx 23\%$$.
 
@@ -383,7 +383,7 @@ Lin et al. (2025) nghiên cứu 3,079 công việc huấn luyện LLM ở ByteDa
 
 Muốn tìm straggler, đừng so thời gian bước: nó giống nhau ở mọi nơi, vì ai cũng chờ GPU cuối cùng. Hãy so thời gian chờ trong all-reduce, phép giao tiếp lấy trung bình gradient. GPU chờ *ngắn nhất* là GPU chậm, vì nó đến sau cùng. Nếu mọi GPU đều nhau mà công việc vẫn mở rộng kém thì chính truyền thông là giới hạn; xem [[Data Parallelism]].
 
-## Định luật Amdahl: một cách chữa mua được gì {#amdahls-law-what-a-fix-can-buy}
+## Định luật Amdahl {#amdahls-law}
 
 Nếu một phần $$p$$ của bước nhanh hơn $$s$$ lần và phần còn lại giữ nguyên, mức tăng tốc là
 

@@ -1,6 +1,6 @@
 ---
 title: Image Segmentation
-updated: 2026-12-27
+updated: 2027-01-01
 order: 6
 tags: [vision, segmentation]
 aliases: [Segmentation, Semantic Segmentation, Instance Segmentation, Panoptic Segmentation, U-Net, Mask R-CNN, Segment Anything, SAM, mIoU]
@@ -55,9 +55,9 @@ Semantic segmentation is image classification done at every pixel. If an image c
 
 The **fully convolutional network** (FCN, 2015) showed how to get such a map from an ordinary classifier. A classification CNN ends with dense layers that need a fixed input size and throw away position. But a dense layer on a $$7 \times 7 \times C$$ map is the same as a $$7 \times 7$$ convolution, and later dense layers are $$1 \times 1$$ convolutions. Rewritten this way, the network accepts any image size and outputs a *grid* of class scores instead of one vector: a coarse segmentation. Pre-trained classification weights carry over unchanged, which is why [[Transfer Learning]] from ImageNet was immediately useful for segmentation.
 
-The catch is resolution. A typical backbone downsamples by 32, so a $$512 \times 1024$$ street image gives a $$16 \times 32$$ score map, each cell covering $$32 \times 32$$ pixels. Upsampling it to full size gives blobs with no sharp edges and no thin objects. FCN improved this by adding score maps from earlier, finer layers (stride 16 and 8) before upsampling. That idea, combining coarse "what" with fine "where", is the heart of every segmentation architecture since.
+The catch is resolution. A typical backbone downsamples by 32, so a $$512 \times 1024$$ street image gives a $$16 \times 32$$ score map, each cell covering $$32 \times 32$$ pixels. Upsampling it to full size gives blobs with no sharp edges and no thin objects. FCN improved this by adding score maps from earlier, finer layers (stride 16 and 8) before upsampling. That idea, combining coarse "what" with fine "where", is used in most segmentation architectures since.
 
-## Encoder–decoder with skip connections: U-Net
+## U-Net
 Deep layers know *what* is in a region but have lost precise position; early layers know exact edges but not what they belong to. An **encoder–decoder** network uses both.
 
 - The **encoder** is a classification-style CNN: convolutions and downsampling, halving resolution and growing channels at each stage, ending in a small, semantically rich map.
@@ -175,7 +175,7 @@ It is a ratio, so a class covering 100 pixels and one covering 100,000 count equ
 
 Dice gradients are noisy when the class covers very few pixels, so many practitioners use cross-entropy plus Dice. The focal loss from [[Object Detection]] is a third option.
 
-## Metrics: pixel accuracy, IoU and Dice
+## Pixel accuracy, IoU and Dice
 **Pixel accuracy**, the fraction of correctly labelled pixels, has the same flaw as accuracy for any imbalanced problem ([[Evaluation Metrics]]): the large classes decide it. The standard metric is the **IoU** of each class, the same intersection over union as for boxes but on pixel sets:
 
 $$
@@ -193,7 +193,7 @@ Pixel accuracy cannot tell the two models apart; mIoU shows that B found most of
 
 Two conventions matter when comparing numbers. Benchmarks such as Cityscapes and PASCAL VOC accumulate $$TP$$, $$FP$$ and $$FN$$ for each class over the *whole* test set and compute IoU once; averaging per-image IoUs gives a different number, and per-image IoU is undefined for a class absent from both the image and the prediction. For panoptic segmentation, **panoptic quality** (PQ) first matches predicted and true segments (IoU above 0.5) and then combines segmentation quality and detection quality: $$\mathrm{PQ} = \sum_{\text{TP}} \mathrm{IoU} \,/\, (\lvert TP \rvert + \tfrac{1}{2} \lvert FP \rvert + \tfrac{1}{2} \lvert FN \rvert)$$. Here $$TP$$, $$FP$$ and $$FN$$ are matched, extra and missed segments, not pixels.
 
-## Promptable segmentation: Segment Anything
+## Segment Anything
 Every model so far segments a fixed list of classes it was trained on. **Segment Anything** (SAM, 2023) instead segments whatever the user points at. It has three parts: a large [[Vision Transformer]] image encoder that runs once per image; a prompt encoder for points, boxes or a rough mask; and a light mask decoder that combines the two with [[Attention]] and outputs a mask in a fraction of a second, so a user can click interactively. A single click is ambiguous (a wheel, the car, or the car and its trailer?), so SAM outputs three candidate masks with a predicted IoU for each.
 
 SAM was trained on SA-1B, 11 million images with 1.1 billion masks, mostly produced by the model itself in a loop of annotation and retraining. It segments objects of kinds it never saw labelled, in everyday photos, drone images or paintings, without fine-tuning. It is class-agnostic: it outputs masks, not names, so it was usually paired with something that supplies the prompts and the labels, such as an [[Object Detection#Open-vocabulary detection|open-vocabulary detector]] whose boxes become prompts. SAM 2 (2024) extends the same idea to video, tracking a prompted object across frames.
@@ -221,7 +221,7 @@ $$n_{\text{out}} = (32 - 1) \cdot 2 - 2 + 3 = 63$$, so $$63 \times 63$$. Framewo
 <details class="nb-check" markdown="1">
 <summary markdown="span">A road-scene model has 98% pixel accuracy but an mIoU of 0.45. How can both be true?</summary>
 
-Pixel accuracy is dominated by the large classes (road, building, sky), which the model gets right. mIoU averages the IoU over classes, so small classes such as poles, signs and bicycles count as much as the road; if the model segments those badly, their low IoUs pull the mean down. The by-hand example in [Metrics](#metrics-pixel-accuracy-iou-and-dice) shows the same effect.
+Pixel accuracy is dominated by the large classes (road, building, sky), which the model gets right. mIoU averages the IoU over classes, so small classes such as poles, signs and bicycles count as much as the road; if the model segments those badly, their low IoUs pull the mean down. The by-hand example in [Metrics](#pixel-accuracy-iou-and-dice) shows the same effect.
 
 </details>
 

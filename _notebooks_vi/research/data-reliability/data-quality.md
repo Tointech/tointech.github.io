@@ -1,7 +1,7 @@
 ---
 title: Data Quality
 subtitle: "Chất lượng dữ liệu"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 1
 tags: [data-reliability, data]
 aliases: [Data Cleaning, Label Noise, Deduplication, Class Imbalance]
@@ -34,11 +34,11 @@ Dữ liệu trùng lặp gây hai loại hại. Bên trong tập huấn luyện,
 <span class="nb-credit">Nguồn: Lee et al. (2021), <a href="https://arxiv.org/abs/2107.06499">Deduplicating Training Data Makes Language Models Better</a>, Fig. 3.</span></figcaption>
 </figure>
 
-### Trùng lặp chính xác: chuẩn hóa rồi băm {#exact-duplicates-hash-after-normalizing}
+### Trùng lặp chính xác {#exact-duplicates}
 
 Với trùng lặp chính xác, hãy chuẩn hóa từng mẫu (chuyển về chữ thường, gộp các khoảng trắng, bỏ thẻ định dạng; với ảnh thì giải mã rồi đổi kích thước), tính một hàm băm mật mã như SHA-256 trên chuỗi byte, rồi giữ lại một mẫu cho mỗi giá trị băm. Dùng bảng băm thì việc này có chi phí tuyến tính theo kích thước tập dữ liệu. Bước chuẩn hóa quyết định thế nào là "giống nhau": hai bản sao của một file PNG có metadata khác nhau sẽ có mã băm file khác nhau dù pixel giống hệt.
 
-### Gần trùng lặp: độ tương đồng Jaccard và MinHash {#near-duplicates-jaccard-similarity-and-minhash}
+### Gần trùng lặp {#near-duplicates}
 
 Phần lớn các bản trùng lặp không giống hệt nhau: cùng một bản tin với phần chân trang khác, cùng một tài liệu được quét hai lần, một ảnh bị cắt từ ảnh khác. Với văn bản, hãy biểu diễn một tài liệu bằng tập hợp $$A$$ các **shingle** của nó (mọi $$n$$-gram từ, chẳng hạn $$n = 5$$) và đo mức chồng lấn bằng **độ tương đồng Jaccard (Jaccard similarity)**
 

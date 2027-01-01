@@ -1,13 +1,13 @@
 ---
 title: Pipes and Text Processing
 subtitle: "Pipe và xử lý văn bản"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [linux, shell]
 aliases: [Pipes, grep, sed, awk]
 ---
 
-> **Vì sao quan trọng?** Một lần chạy huấn luyện sinh ra rất nhiều văn bản: log, chỉ số, file cấu hình, thông báo lỗi. Phần lớn câu hỏi bạn đặt ra về một lần chạy ("loss có bị NaN không?", "epoch nào có validation accuracy tốt nhất?", "trong 40 lần chạy của tôi, lần nào bị crash?") đều có thể trả lời bằng một dòng lệnh trong terminal, trong vài giây, mà không cần mở notebook hay chép file về laptop. Bí quyết nằm ở một ý tưởng duy nhất: mỗi chương trình đọc vào một luồng văn bản và ghi ra một luồng khác, và shell có thể nối đầu ra của chương trình này vào đầu vào của chương trình kế tiếp.
+> **Vì sao quan trọng?** Một lần chạy huấn luyện sinh ra rất nhiều văn bản: log, chỉ số, file cấu hình, thông báo lỗi. Phần lớn câu hỏi bạn đặt ra về một lần chạy ("loss có bị NaN không?", "epoch nào có validation accuracy tốt nhất?", "trong 40 lần chạy của tôi, lần nào bị crash?") đều có thể trả lời bằng một dòng lệnh trong terminal, trong vài giây, mà không cần mở notebook hay chép file về laptop. Làm được vậy là vì mỗi chương trình đọc vào một luồng văn bản và ghi ra một luồng khác, và shell có thể nối đầu ra của chương trình này vào đầu vào của chương trình kế tiếp.
 
 **Cần biết trước:** [[The Shell and the Filesystem]]<br>**Đọc tiếp:** [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Debugging Training]]
 {: .nb-path}
@@ -41,7 +41,7 @@ EOF
 
 Đây là kiểu log mà một lần chạy mixed precision có thể ghi ra: cứ 100 step có một dòng train, mỗi epoch có một dòng validation, và có một step mà loss trở thành `nan`.
 
-## Ba luồng: stdin, stdout, stderr {#three-streams-stdin-stdout-stderr}
+## stdin, stdout và stderr {#stdin-stdout-and-stderr}
 
 Mỗi tiến trình khi khởi động đều có sẵn ba **file descriptor** đang mở. File descriptor chỉ là một số nguyên nhỏ mà chương trình dùng để nói "cái thứ đang mở này" khi đọc hoặc ghi; kernel giữ một bảng ánh xạ mỗi số tới một file thật, một terminal, một pipe hay một kết nối mạng. Theo quy ước:
 
@@ -59,7 +59,7 @@ Bạn có thể xem bảng này của bất kỳ tiến trình nào trong `/proc
 ls -l /proc/self/fd    # các fd của chính tiến trình ls này: 0, 1, 2 trỏ tới /dev/pts/N (TTY của bạn)
 ```
 
-## Chuyển hướng: gửi một luồng vào file {#redirection-sending-a-stream-to-a-file}
+## Chuyển hướng một luồng vào file {#redirecting-a-stream-to-a-file}
 
 ```bash
 python train.py > out.log           # stdout vào out.log (file bị xóa trắng trước!)
@@ -84,7 +84,7 @@ cmd 2>&1 > log   # 2 -> (nơi 1 đang trỏ) = terminal, rồi 1 -> log.  Lỗi 
 
 `/dev/null` là một thiết bị nhận mọi thứ ghi vào rồi vứt đi, và khi đọc thì trả về hết file (end-of-file) ngay. Đây là chỗ chuẩn để gửi những output bạn không cần.
 
-## Pipe: nối các chương trình với nhau {#pipes-connecting-programs}
+## Nối các chương trình bằng pipe {#connecting-programs-with-pipes}
 
 Pipe (ống), viết bằng một dấu gạch đứng giữa hai lệnh, nối stdout của tiến trình này vào stdin của tiến trình kế tiếp:
 
@@ -137,7 +137,7 @@ python train.py |& grep loss        # cách viết tắt của bash cho cùng vi
 
 Mỗi công cụ dưới đây chỉ làm một việc nhỏ trên các dòng văn bản: chọn dòng (`grep`), cắt cột (`cut`, `awk`), viết lại (`sed`), sắp xếp, đếm. Không công cụ nào biết gì về log huấn luyện. Nhưng khi ghép lại bằng pipe, chúng trả lời được những câu hỏi mà tác giả của chúng chưa từng nghĩ tới. Thói quen nên tập là làm từng bước: viết chặng đầu tiên, xem output, pipe vào `head` cho ngắn gọn, thêm chặng tiếp theo, rồi lặp lại. Bấm phím mũi tên lên và viết nối vào dòng cũ; đừng cố viết cả pipeline một lần.
 
-### tee: vừa xem vừa lưu {#tee-watch-and-save-at-the-same-time}
+### Vừa xem vừa lưu bằng tee {#watching-and-saving-with-tee}
 
 ```bash
 python train.py 2>&1 | tee train.log        # hiện output trên màn hình VÀ ghi vào train.log
@@ -146,7 +146,7 @@ python train.py 2>&1 | tee -a train.log     # ghi nối vào cuối thay vì ghi
 
 `tee` sao chép stdin của nó ra stdout và vào một file, giống một khớp nối chữ T trên đường ống. Đây là cách chuẩn để giữ log của một lần chạy tương tác trong [[tmux and Long-Running Jobs]].
 
-### Bộ đệm output: vì sao log trống trơn {#output-buffering-why-the-log-is-empty}
+### Vì sao log trống trơn {#why-the-log-is-empty}
 
 Bạn chạy `python train.py > train.log` và `tail -f train.log` không hiện gì suốt mấy phút, thậm chí mấy giờ. Chương trình vẫn chạy bình thường. Khi stdout là terminal, Python đẩy output ra (flush) sau mỗi dòng; khi stdout là file hoặc pipe, Python gom output vào một bộ đệm rồi ghi theo từng cục. Cách này nhanh hơn nhưng làm bạn thấy kết quả muộn. Trên ổ đĩa cục bộ, bộ đệm này chứa khoảng 8 KiB cho tới Python 3.13 và 128 KiB từ bản 3.14; trên hệ thống file qua mạng (NFS), nó có thể lên tới 1 MiB ở mọi phiên bản. Với bản 3.14 trên ổ cục bộ, một log như ở trên sẽ trống trơn suốt khoảng 2,000 dòng đầu, tức 18 giờ huấn luyện. Sửa bằng một trong các cách sau:
 
@@ -175,7 +175,7 @@ wc -l train.log       # số dòng: 20 train.log
 
 Trong `less`: Space và `b` để lật trang xuống và lên, `g` và `G` nhảy về đầu và cuối file, `/nan` tìm xuôi (rồi `n` tới kết quả tiếp theo, `N` về kết quả trước), `F` chuyển sang chế độ theo dõi giống `tail -f` (Ctrl-C để quay lại xem từng trang như thường), và `q` để thoát. `less -S` không cho dòng dài tự xuống dòng, tiện khi xem các file CSV có nhiều cột. Đừng `cat` một file log 2 GB ra terminal: terminal sẽ mất mấy phút để vẽ ra những dòng chữ bạn không thể đọc kịp.
 
-## grep: tìm dòng {#grep-finding-lines}
+## Tìm dòng bằng grep {#finding-lines-with-grep}
 
 `grep PATTERN FILE...` in ra mọi dòng khớp với một mẫu (pattern).
 
@@ -249,7 +249,7 @@ Cách làm histogram này vẫn hiệu quả với dữ liệu lớn hơn nhiề
 <span class="nb-credit">Dữ liệu: tiny-shakespeare từ repository char-rnn của Karpathy (2015, giấy phép MIT), văn bản các vở kịch của Shakespeare (phạm vi công cộng). Hình vẽ riêng cho notebook này (đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
-## sed: sửa một luồng {#sed-editing-a-stream}
+## Sửa một luồng bằng sed {#editing-a-stream-with-sed}
 
 `sed` áp các lệnh chỉnh sửa lên từng dòng khi dòng đó đi qua. Gần như mọi cách dùng hằng ngày đều là lệnh thay thế `s/old/new/`:
 
@@ -266,7 +266,7 @@ Dòng thứ ba biến `[2026-12-06 10:00:37] train epoch=1 step=100 loss=2.4176 
 
 `sed -i` sửa file **tại chỗ**, và đây là thao tác phá hủy: một mẫu sai sẽ thay đổi file và không có cách hoàn tác. Hãy chạy lệnh không có `-i` trước và đọc output, hoặc để `sed` giữ một bản sao lưu bằng `sed -i.bak 's/lr: 3e-4/lr: 1e-4/' config.yaml` (bản gốc được lưu thành `config.yaml.bak`). Trên macOS, `sed` của BSD bắt buộc phải có một đối số sau `-i`: `sed -i '' 's/a/b/' file`.
 
-## awk: cột và phép tính {#awk-columns-and-arithmetic}
+## Cột và phép tính với awk {#columns-and-arithmetic-with-awk}
 
 `awk` đọc đầu vào từng dòng một, tách mỗi dòng thành các trường theo khoảng trắng (`$1`, `$2`, ..., trong đó `$NF` là trường cuối và `$0` là cả dòng) rồi chạy một chương trình nhỏ trên mỗi dòng. Một chương trình là danh sách các cặp `condition { action }`; khối `END { }` chạy sau dòng cuối cùng. Hãy viết chương trình awk trong dấu nháy đơn, vì `$3` với awk là "trường 3", còn với shell lại là "đối số thứ ba".
 
@@ -346,7 +346,7 @@ grep -L ' val epoch=4 ' runs/*/train.log                  # -L: các lần chạ
 <figcaption>Thử xem: file log ở trên trong một shell luyện tập. Hãy giải các bài tập bằng grep, cut, sort, head, tail, wc hoặc awk; phím mũi tên lên gọi lại dòng lệnh vừa gõ để bạn sửa tiếp.</figcaption>
 </figure>
 
-## xargs và parallel: từ dòng thành đối số {#xargs-and-parallel-from-lines-to-arguments}
+## xargs và parallel {#xargs-and-parallel}
 
 Có những chương trình không đọc stdin; chúng muốn nhận tên file qua đối số. `xargs` đọc các dòng (hoặc các từ) từ stdin và gắn chúng vào cuối một lệnh:
 
@@ -358,7 +358,7 @@ find videos -name '*.mp4' -print0 | xargs -0 -n 1 -P 8 python extract_frames.py 
 
 `-n 1` truyền một file cho mỗi lệnh, còn `-P 8` chạy song song tối đa 8 lệnh, một cách rẻ tiền để tận dụng mọi lõi CPU cho việc tiền xử lý (trên server dùng chung, hãy chọn con số thấp hơn hẳn số lõi; xem [[Processes and Resources]]). **GNU parallel** (không bắt buộc, gói `parallel`) làm việc tương tự nhưng kiểm soát được nhiều hơn, ví dụ `parallel -j 8 python extract_frames.py ::: videos/*.mp4`, và giữ cho output của các job khác nhau không bị trộn lẫn.
 
-## jq: log dạng JSON {#jq-json-logs}
+## Đọc log JSON bằng jq {#reading-json-logs-with-jq}
 
 Nhiều logger ghi ra **JSON lines** (JSONL): mỗi dòng một đối tượng JSON, ví dụ `{"split": "val", "epoch": 3, "loss": 0.7031, "acc": 0.7521}`. `jq` (không bắt buộc, gói `jq`) đóng vai `grep`, `cut` và `awk` cho JSON.
 
@@ -402,7 +402,7 @@ Các lệnh trong bài, gom lại một chỗ.
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn muốn cả output lẫn traceback của `python train.py` nằm chung trong file `all.log`. Bạn gõ gì, và vì sao `python train.py 2>&1 > all.log` vẫn để lỗi hiện trên màn hình?</summary>
 
-`python train.py > all.log 2>&1` (hoặc `&> all.log` trong bash). Shell xử lý các chuyển hướng từ trái sang phải, và `2>&1` chép lại nơi fd 1 đang trỏ tới ngay lúc đó: nếu viết sai thứ tự thì nơi đó vẫn là terminal, còn stdout chỉ được chuyển vào file sau đó (xem [Chuyển hướng](#redirection-sending-a-stream-to-a-file)).
+`python train.py > all.log 2>&1` (hoặc `&> all.log` trong bash). Shell xử lý các chuyển hướng từ trái sang phải, và `2>&1` chép lại nơi fd 1 đang trỏ tới ngay lúc đó: nếu viết sai thứ tự thì nơi đó vẫn là terminal, còn stdout chỉ được chuyển vào file sau đó (xem [Chuyển hướng](#redirecting-a-stream-to-a-file)).
 
 </details>
 

@@ -1,7 +1,7 @@
 ---
 title: Object Detection
 subtitle: "Phát hiện đối tượng"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [vision, detection]
 aliases: [Detection, Faster R-CNN, YOLO, DETR, Non-Maximum Suppression, NMS, mAP, Intersection over Union, IoU]
@@ -76,7 +76,7 @@ Cách làm hiển nhiên nhất là chạy một bộ phân loại trên thật 
 
 Cả hai đều bắt đầu từ một **backbone** CNN (hoặc [[Vision Transformer]]) đã pretrain cho phân loại ảnh, hoặc gần đây hơn là pretrain không cần nhãn ([[Self-Supervised Learning]]), rồi fine-tune cho phát hiện; tập dữ liệu phát hiện nhỏ hơn nhiều so với tập phân loại, nên [[Transfer Learning]] là lựa chọn mặc định.
 
-## Detector hai giai đoạn: họ R-CNN {#two-stage-detectors-the-r-cnn-family}
+## Detector hai giai đoạn {#two-stage-detectors}
 Dòng R-CNN cho thấy thiết kế hội tụ qua ba bước.
 
 1. **R-CNN** (2014) lấy khoảng 2,000 vùng đề xuất từ một thuật toán cổ điển (selective search), co giãn mỗi vùng cắt về một kích thước cố định, chạy CNN trên từng vùng một, rồi phân loại các đặc trưng. Chính xác so với thời đó, nhưng mỗi vùng đề xuất cần một lượt CNN nên mất hàng chục giây cho một ảnh.
@@ -112,7 +112,7 @@ với [[Cross-Entropy and KL Divergence|cross-entropy]] cho $$\mathcal{L}_{\text
 
 Đối tượng có kích thước rất khác nhau được xử lý bằng **feature pyramid network** (FPN): các feature map sâu, thô nhưng giàu ngữ nghĩa của backbone được phóng to rồi cộng vào các map nông hơn, mịn hơn, và mỗi đối tượng được phát hiện ở tầng có độ phân giải hợp với nó.
 
-## Detector một giai đoạn: YOLO, SSD và RetinaNet {#one-stage-detectors-yolo-ssd-and-retinanet}
+## Detector một giai đoạn {#one-stage-detectors}
 Một detector một giai đoạn bỏ bước đề xuất và lấy chính dự đoán dày đặc kiểu RPN làm câu trả lời cuối: tại mỗi vị trí trên feature map và mỗi anchor, dự đoán $$K$$ điểm lớp và bốn độ lệch.
 
 - **YOLO** (2016, "You Only Look Once") chia ảnh thành lưới 7×7; mỗi ô dự đoán 2 khung kèm độ tin cậy và một phân phối trên 20 lớp của PASCAL, tức một tensor đầu ra $$7 \times 7 \times 30$$. Nó chạy 45 khung hình mỗi giây, nhanh hơn Faster R-CNN rất nhiều, nhưng định vị kém chính xác hơn và bỏ sót các vật nhỏ đứng thành nhóm, vì mỗi ô chỉ chứa được vài khung. Các phiên bản sau thêm anchor, đặc trưng đa tỉ lệ và nhiều mẹo huấn luyện.
@@ -147,7 +147,7 @@ Detector dày đặc kích hoạt nhiều lần trên cùng một đối tượn
 
 NMS là một quy tắc viết tay, không được học, và ngưỡng của nó là một sự đánh đổi. Trong đám đông, hai người thật chồng lên nhau với IoU 0.6 sẽ bị gộp thành một phát hiện ở ngưỡng 0.5; tăng ngưỡng lên thì các bản trùng trên những đối tượng đứng riêng lại sống sót. **Soft-NMS** hạ điểm của các khung chồng lấn thay vì xóa chúng, giúp ích trong cảnh đông đúc.
 
-## DETR: phát hiện như dự đoán một tập hợp {#detr-detection-as-set-prediction}
+## DETR {#detr}
 **DETR** (DEtection TRansformer, 2020) bỏ cả anchor lẫn NMS bằng cách coi phát hiện là dự đoán một *tập hợp*. Một backbone CNN tạo ra feature map; map này được duỗi thành một chuỗi, gắn positional encoding, rồi đi qua một [[Transformer]] encoder. Sau đó một decoder nhận $$N = 100$$ vector học được gọi là **object query**; nhờ [[Attention]] tới đặc trưng ảnh và tới nhau, mỗi query biến thành một dự đoán: một lớp (kể cả lớp đặc biệt "no object" $$\varnothing$$) và một khung. Vì các query attend tới nhau, chúng học cách chia các đối tượng cho nhau, nên hiếm khi hai query dự đoán cùng một đối tượng và không cần NMS.
 
 <figure class="nb-fig">
@@ -168,7 +168,7 @@ Ghép tham lam (greedy) lấy ô rẻ nhất trước, dự đoán 1 → đối 
 
 Với backbone ResNet-50, DETR ngang bằng một Faster R-CNN đã được tinh chỉnh kỹ trên COCO (khoảng 42 AP) với một pipeline đơn giản hơn nhiều, nhưng cần khoảng 500 epoch huấn luyện và yếu hơn với vật nhỏ. Các hậu duệ như Deformable DETR, chỉ attend tới vài điểm lấy mẫu quanh mỗi query, hội tụ nhanh hơn nhiều, và các detector kiểu DETR nay thuộc nhóm chính xác nhất. Phép ghép một-một cũng đã đi vào các detector dày đặc: YOLOv10 (2024) và YOLO26 (2026) huấn luyện thêm một head ghép mỗi đối tượng với đúng một dự đoán, bên cạnh head quen thuộc ghép mỗi đối tượng với nhiều dự đoán, nên chúng có thể chạy không cần NMS, đổi lại độ chính xác giảm nhẹ.
 
-## Đánh giá: mean average precision {#evaluation-mean-average-precision}
+## Mean average precision {#mean-average-precision}
 Một phát hiện được tính là **true positive** nếu IoU của nó với một khung thật cùng lớp đạt ngưỡng và khung đó chưa bị một phát hiện điểm cao hơn nhận trước; ngược lại nó là **false positive** (một bản trùng của đối tượng đã được tìm thấy là false positive). Các khung thật không bao giờ được ghép là **false negative**. Không có true negative nào để đếm, nên accuracy và đường ROC không có nghĩa ở đây; bài toán phát hiện dùng precision và recall ([[Evaluation Metrics]]).
 
 Với một lớp, sắp xếp mọi phát hiện trên tập test theo điểm rồi đi dần xuống danh sách. Sau mỗi phát hiện, tính precision (tỉ lệ các phát hiện tới lúc đó là đúng) và recall (tỉ lệ đối tượng thật đã được tìm thấy tới lúc đó). Vẽ precision theo recall cho ta đường precision–recall. Trước khi lấy diện tích, mỗi giá trị precision được thay bằng precision cao nhất ở mọi mức recall bằng hoặc lớn hơn, khiến đường cong không tăng. Diện tích dưới đường cong nội suy này là **average precision** (AP) của lớp đó; lấy trung bình qua các lớp được **mAP**.

@@ -1,6 +1,6 @@
 ---
 title: Principal Component Analysis
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [unsupervised, dimensionality-reduction]
 aliases: [PCA]
@@ -14,7 +14,7 @@ aliases: [PCA]
 
 Measure the height and the arm span of 500 people. Each person is a point in 2D, but the cloud is a thin diagonal ellipse: tall people have long arms. One number, "overall size", along the long axis of the ellipse, describes each person almost completely; the second number, the small deviation across the axis, adds little. **Principal component analysis** (PCA) finds such axes in any number of dimensions: an orthonormal set of directions ordered by how much the data vary along them. Keeping the first few gives a lower-dimensional description that loses as little as possible.
 
-## Setup: centre, then measure covariance
+## Centring the data and its covariance
 
 Stack the $$n$$ data points as rows of $$X \in \mathbb{R}^{n \times d}$$ and **centre** them: subtract the mean of each column, so every feature has mean zero. (Skip this and the first "component" mostly points at the mean, not along the spread.) The **sample covariance matrix** is
 
@@ -32,7 +32,7 @@ $$
 
 So $$u^\top S u$$ is "how spread out the data are along direction $$u$$". PCA asks which $$u$$ makes it largest.
 
-## First view: maximize the variance you keep
+## Maximizing the variance
 
 Maximize $$u^\top S u$$ subject to $$\lVert u \rVert^2 = 1$$ (without the constraint, scaling $$u$$ up would increase it without bound). With a [[Lagrange Multipliers|Lagrange multiplier]] $$\lambda$$:
 
@@ -63,7 +63,7 @@ PCA is a rotation of the coordinate system to the axes of the data's ellipse, fo
 <figcaption>Figure 1. Try it: the sliders set the covariance of the cloud; PC1 (orange) and PC2 (green) are its eigenvectors, drawn ±2√λ long. At ρ = 0 the axes line up with x and y; raise ρ and they rotate; make the spreads equal with ρ = 0 and the directions become arbitrary (equal eigenvalues). Turn on the projection to see the 1-D compression, whose mean squared error is exactly λ₂. Drag a single point far away and watch it swing PC1.</figcaption>
 </figure>
 
-## Second view: minimize the reconstruction error
+## Minimizing the reconstruction error
 
 A different question gives the same answer. Compress each point to one number $$z_i = u^\top x_i$$ and reconstruct it as $$\hat x_i = z_i u$$, the point on the line through the origin along $$u$$. Which line minimizes the average squared error? The residual $$x_i - \hat x_i$$ is perpendicular to $$u$$, so by Pythagoras
 
@@ -171,7 +171,7 @@ $$\det(S - \lambda I) = (2 - \lambda)^2 - 1 = 0$$ gives $$\lambda_1 = 3$$ and $$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does the direction that keeps the most variance also give the smallest reconstruction error?</summary>
 
-The residual of a projection is perpendicular to the kept direction, so by Pythagoras each $$\lVert x_i \rVert^2$$ splits into kept and lost parts. The total $$\frac1n\sum_i \lVert x_i \rVert^2$$ is fixed by the data, so the mean error is that total minus $$u^\top S u$$: maximizing one minimizes the other (see [Second view](#second-view-minimize-the-reconstruction-error)).
+The residual of a projection is perpendicular to the kept direction, so by Pythagoras each $$\lVert x_i \rVert^2$$ splits into kept and lost parts. The total $$\frac1n\sum_i \lVert x_i \rVert^2$$ is fixed by the data, so the mean error is that total minus $$u^\top S u$$: maximizing one minimizes the other (see [Second view](#minimizing-the-reconstruction-error)).
 
 </details>
 

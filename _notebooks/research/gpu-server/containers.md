@@ -1,6 +1,6 @@
 ---
 title: Containers and Docker
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [gpu-server, containers]
 aliases: [Container, Docker, Docker Image, Dockerfile, Apptainer, Singularity]
@@ -86,7 +86,7 @@ The two words are easy to mix up:
 - An **image** is a read-only template: a stack of filesystem **layers** plus a little metadata (environment variables, working directory, default command). It has a name and a **tag**, such as `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime`, and is stored in a **registry** (Docker Hub, NVIDIA's NGC at `nvcr.io`, GitHub's `ghcr.io`, or your institution's own).
 - A **container** is one running (or stopped) instance of an image: the image's layers, a thin **writable layer** on top, and a process. Ten containers can run from one image at once; each gets its own writable layer.
 
-The analogy from programming fits: an image is a class, a container is an object. Everything a container writes outside a mounted directory goes into its writable layer and disappears when the container is removed. This is a feature: every run starts from the same clean state. It is also the classic way to lose a checkpoint, which is why [data and checkpoints](#data-and-checkpoints-bind-mounts-and-volumes) go on mounts.
+The analogy from programming fits: an image is a class, a container is an object. Everything a container writes outside a mounted directory goes into its writable layer and disappears when the container is removed. This is a feature: every run starts from the same clean state. It is also the classic way to lose a checkpoint, which is why [data and checkpoints](#bind-mounts-and-volumes) go on mounts.
 
 ### Layers and the build cache
 
@@ -234,7 +234,7 @@ docker rm exp42                  # delete the stopped container and its writable
 
 A stopped container that was not started with `--rm` keeps its writable layer until `docker rm`, so a file it wrote outside a mount can still be rescued with `docker cp exp42:/workspace/out.pt .`.
 
-## Data and checkpoints: bind mounts and volumes
+## Bind mounts and volumes
 
 Datasets do not belong in images (they are large, change on their own schedule and may be licensed), and outputs must outlive the container. Both go through mounts:
 
@@ -243,7 +243,7 @@ Datasets do not belong in images (they are large, change on their own schedule a
 
 A typical split: dataset as a read-only bind mount, run outputs (checkpoints, logs, metrics) as a writable bind mount into your project directory, and caches as a named volume or a bind mount on a large disk.
 
-### Who owns the files: user IDs
+### User IDs and file ownership
 
 Linux checks permissions by number, not by name ([[Users, Permissions and Scripts]]). Unless the image says otherwise, the process in a Docker container runs as **root, UID 0**. Files it writes into a bind mount therefore belong to root on the host, and you cannot delete your own checkpoints without `sudo`.
 

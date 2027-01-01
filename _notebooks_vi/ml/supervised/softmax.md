@@ -1,6 +1,6 @@
 ---
 title: Softmax
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [supervised, classification]
 aliases: [Softmax Regression]
@@ -167,7 +167,7 @@ và lập luận y hệt như trên cho ra $$\partial \ell / \partial z = p - q$
 
 Trong ví dụ mèo, chó, chim với $$\varepsilon = 0.1$$, nhãn mục tiêu trở thành $$q = (0.933, 0.033, 0.033)$$ và gradient là $$p - q = (-0.274, 0.209, 0.065)$$: lực đẩy lên *cat* nhỏ hơn $$-0.341$$, vì giờ chỉ cần đạt 0.933 là đủ.
 
-## Tính toán an toàn: mẹo log-sum-exp {#computing-it-safely-the-log-sum-exp-trick}
+## Mẹo log-sum-exp {#the-log-sum-exp-trick}
 
 $$e^{z}$$ bị tràn số (overflow) rất nhanh trong [[Floating-Point Numbers|số dấu phẩy động]]: với float64 khi $$z > 709.8$$, với float32 khi $$z > 88.7$$. Lấy các logit $$z = (1000, 1001, 1002)$$. Nếu tính thẳng theo công thức, ta được $$e^{1000} = \infty$$ cho mọi số hạng và kết quả là $$\infty / \infty$$ = NaN.
 
@@ -202,7 +202,7 @@ Các giá trị hàm mũ là $$(2, 1, 1)$$ với tổng bằng 4, nên $$p = (0.
 <details class="nb-check" markdown="1">
 <summary markdown="span">Với float32, làm sao tính softmax của các logit $$(1000, 998)$$ mà không ra NaN, và kết quả là bao nhiêu?</summary>
 
-Trừ đi giá trị lớn nhất trước; softmax không đổi khi dịch các logit. Các logit thành $$(0, -2)$$, các giá trị hàm mũ là $$(1, 0.135)$$, nên $$p = (0.881, 0.119)$$. Nếu tính thẳng, $$e^{1000}$$ tràn số thành $$\infty$$ và tỉ số là $$\infty/\infty$$ (xem [mẹo log-sum-exp](#computing-it-safely-the-log-sum-exp-trick)).
+Trừ đi giá trị lớn nhất trước; softmax không đổi khi dịch các logit. Các logit thành $$(0, -2)$$, các giá trị hàm mũ là $$(1, 0.135)$$, nên $$p = (0.881, 0.119)$$. Nếu tính thẳng, $$e^{1000}$$ tràn số thành $$\infty$$ và tỉ số là $$\infty/\infty$$ (xem [mẹo log-sum-exp](#the-log-sum-exp-trick)).
 
 </details>
 

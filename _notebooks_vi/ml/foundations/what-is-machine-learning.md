@@ -1,7 +1,7 @@
 ---
 title: What Is Machine Learning
 subtitle: "Học máy là gì?"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [foundations]
 aliases: [Supervised Learning]
@@ -44,7 +44,7 @@ $$
 \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \ell\big(h_\theta(x_i), y_i\big).
 $$
 
-Cách làm này gọi là **empirical risk minimization** (ERM, cực tiểu hóa rủi ro thực nghiệm). Huấn luyện chính là giải bài toán $$\min_\theta \hat{R}(\theta)$$, thường bằng [[Gradient Descent]]; khoảng cách giữa $$\hat{R}$$ và $$R$$ là chủ đề của bài [[Overfitting and Generalization]]. ERM còn ngầm giả định rằng dữ liệu huấn luyện và dữ liệu kiểm tra đến từ cùng một $$p(x, y)$$: nếu thế giới thay đổi (người dùng mới, camera mới) thì các đảm bảo cũng mất theo. Trong một benchmark, mô hình nhận diện động vật từ ảnh bẫy camera đạt macro F1 47.0 ở những camera đã dùng để huấn luyện, nhưng chỉ còn 31.0 ở camera mới (Koh et al., 2021). Cách xử lý nằm trong bài [[Distribution Shift]].
+Cách làm này gọi là **empirical risk minimization** (ERM, cực tiểu hóa rủi ro thực nghiệm). Huấn luyện chính là giải bài toán $$\min_\theta \hat{R}(\theta)$$, thường bằng [[Gradient Descent]]; khoảng cách giữa $$\hat{R}$$ và $$R$$ là chủ đề của bài [[Overfitting and Generalization]]. ERM còn giả định rằng dữ liệu huấn luyện và dữ liệu kiểm tra đến từ cùng một $$p(x, y)$$: nếu thế giới thay đổi (người dùng mới, camera mới) thì các đảm bảo cũng mất theo. Trong một benchmark, mô hình nhận diện động vật từ ảnh bẫy camera đạt macro F1 47.0 ở những camera đã dùng để huấn luyện, nhưng chỉ còn 31.0 ở camera mới (Koh et al., 2021). Cách xử lý nằm trong bài [[Distribution Shift]].
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 225" width="600" role="img" aria-label="Pipeline supervised learning: dữ liệu, mô hình, loss, vòng cập nhật, rồi suy luận">

@@ -1,12 +1,12 @@
 ---
 title: Loss Functions
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
 ---
 
-> **Why it matters.** A model only learns what its loss rewards. The loss turns "good prediction" into one number we can differentiate and minimize, and the choice (squared, absolute, cross-entropy) silently fixes how outliers count, how confident mistakes are punished, and which noise model we assume.
+> **Why it matters.** A model only learns what its loss rewards. The loss turns "good prediction" into one number we can differentiate and minimize, and the choice (squared, absolute, cross-entropy) decides how outliers count, how confident mistakes are punished, and which noise model we assume.
 
 **Builds on:** [[What Is Machine Learning]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]]<br>**Leads to:** [[Linear Regression]] · [[Logistic Regression]] · [[Softmax]] · [[Gradient Descent]]
 {: .nb-path}
@@ -123,7 +123,7 @@ $$
 
 **From one example to the dataset.** For independent examples the likelihood is a product, and $$-\log$$ turns it into a sum: $$-\log \prod_i p(y_i \mid x_i) = \sum_i -\log p(y_i \mid x_i)$$. So the average loss is exactly the per-example negative log-likelihood, averaged. Choosing a loss is choosing a noise model.
 
-## What each loss estimates: mean, median, probability
+## What each loss estimates
 
 Suppose the model may only predict one constant $$c$$ for all $$n$$ targets. Which $$c$$ does each loss pick?
 
@@ -147,7 +147,7 @@ Figure 2 shows both behaviours on real data: how a few bad targets pull each reg
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (entry errors simulated); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, as bundled with scikit-learn. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-## Predicting a range, not just a point
+## Predicting a range
 
 The losses above return one number per input. Two common losses also say how far off that number may be.
 
@@ -212,7 +212,7 @@ Cross-entropy gives $$p - 1 = -0.99$$. Squared error gives $$2(p - 1)\,p(1 - p) 
 <details class="nb-check" markdown="1">
 <summary markdown="span">"To get a low cross-entropy, a classifier should always put probability 1 on its best guess." What is wrong with this?</summary>
 
-If inputs like this one belong to the guessed class only 70% of the time, the other 30% cost $$-\log 0 = \infty$$. The expected loss is $$H(q) + \mathrm{KL}(q \,\Vert\, p)$$, smallest when $$p$$ equals the true probabilities $$q$$, so cross-entropy rewards honest confidence, not maximal confidence (see [What each loss estimates](#what-each-loss-estimates-mean-median-probability)).
+If inputs like this one belong to the guessed class only 70% of the time, the other 30% cost $$-\log 0 = \infty$$. The expected loss is $$H(q) + \mathrm{KL}(q \,\Vert\, p)$$, smallest when $$p$$ equals the true probabilities $$q$$, so cross-entropy rewards honest confidence, not maximal confidence (see [What each loss estimates](#what-each-loss-estimates)).
 
 </details>
 

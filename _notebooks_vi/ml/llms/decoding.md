@@ -1,7 +1,7 @@
 ---
 title: Decoding and Sampling
 subtitle: "Giải mã và lấy mẫu"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [llms, inference]
 aliases: [Temperature, Top-p, Top-k, Beam Search]
@@ -93,7 +93,7 @@ Lấy mẫu phá được vòng lặp vì ngay cả khi khả năng lặp là 90
 
 **Phạt lặp (repetition penalty).** Một cách chữa vòng lặp thô hơn: trước softmax, hạ logit của những token đã xuất hiện trong đầu ra (hạ một lần, hoặc hạ thêm sau mỗi lần xuất hiện). Các API cung cấp cách này dưới tên presence penalty và frequency penalty. Chúng chống vòng lặp trực tiếp nhưng cũng phạt cả những lần lặp chính đáng, chẳng hạn một tên biến trong code.
 
-## Temperature: co giãn các logit {#temperature-rescaling-the-logits}
+## Temperature {#temperature}
 Chia các logit cho $$T > 0$$ trước softmax:
 
 $$
@@ -112,7 +112,7 @@ Quay lại con mèo: $$T = 0.5$$ nhân đôi các logit: "mat" tăng lên 0.663 
 
 Lưu ý rằng $$T = 0$$ không phải là một temperature thật (nó sẽ dẫn tới phép chia cho 0). Các API chấp nhận giá trị này coi nó là greedy, và ngay cả khi đó, một server vẫn có thể trả về các văn bản khác nhau cho cùng một prompt. Nguyên nhân chính là cách gom batch. Tổng các số dấu phẩy động (floating-point) phụ thuộc đôi chút vào thứ tự cộng ([[Reproducibility]]), thứ tự đó phụ thuộc vào số yêu cầu được xử lý cùng lúc, và con số này thay đổi theo tải. Chỉ cần một lần hai token gần ngang nhau bị đảo thứ hạng là đủ, vì mọi token sau đó đều dựa trên token được chọn ở bước ấy. Trong một thử nghiệm, 1,000 lần sinh greedy cho cùng một prompt cho ra 80 phiên bản khác nhau; với các kernel GPU có kết quả không phụ thuộc vào kích thước batch, cả 1,000 lần đều giống hệt nhau (He và Thinking Machines Lab, 2025).
 
-## Cắt đuôi: top-k, top-p và min-p {#cutting-the-tail-top-k-top-p-and-min-p}
+## Top-k, top-p và min-p {#top-k-top-p-and-min-p}
 Vì sao phải cắt đuôi? Bộ từ vựng có hàng chục nghìn token; phần lớn trong số đó riêng lẻ thì khó xảy ra, nhưng gộp lại thì chiếm một lượng xác suất đáng kể. Nếu cái đuôi rác chỉ chiếm 1% mỗi bước, thì xác suất lấy phải ít nhất một token rác trong 300 bước là $$1 - 0.99^{300} = 0.95$$. Chỉ một token tồi cũng đủ làm hỏng phần còn lại, vì sau đó mô hình sinh tiếp dựa trên chính token ấy. Cắt bớt (truncation) đặt xác suất của phần đuôi về 0 và chỉ giữ tính ngẫu nhiên giữa các token hợp lý.
 
 **Lấy mẫu top-k.** Chỉ giữ $$k$$ token có xác suất cao nhất, đặt phần còn lại về 0, chuẩn hóa lại rồi lấy mẫu. Vấn đề: một giá trị $$k$$ cố định là quá nhiều khi mô hình đã chắc chắn (nó giữ lại cả rác) và quá ít khi có nhiều phần tiếp theo đều ổn.
@@ -164,14 +164,14 @@ Tổng tích lũy là 0.5 rồi 0.8. Riêng token đầu chưa đạt 0.75, nên
 <details class="nb-check" markdown="1">
 <summary markdown="span">Logit của hai token chênh nhau 1. Tỉ lệ cược giữa chúng ở $$T = 1$$ và ở $$T = 0.5$$ là bao nhiêu, và hạ temperature có làm đổi token khả dĩ nhất không?</summary>
 
-Tỉ lệ cược là $$e^{1} \approx 2.72$$ ở $$T = 1$$ và $$e^{2} \approx 7.39$$ ở $$T = 0.5$$, vì chia cho $$T$$ làm khoảng cách tăng gấp đôi. Temperature chỉ kéo giãn hay co lại các khoảng cách nên thứ hạng không bao giờ đổi; nó chỉ đổi lượng xác suất dồn vào các token đứng đầu (xem [Temperature: co giãn các logit](#temperature-rescaling-the-logits)).
+Tỉ lệ cược là $$e^{1} \approx 2.72$$ ở $$T = 1$$ và $$e^{2} \approx 7.39$$ ở $$T = 0.5$$, vì chia cho $$T$$ làm khoảng cách tăng gấp đôi. Temperature chỉ kéo giãn hay co lại các khoảng cách nên thứ hạng không bao giờ đổi; nó chỉ đổi lượng xác suất dồn vào các token đứng đầu (xem [Temperature](#temperature)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn cần một hệ thống dịch câu và một hệ thống nghĩ ra tên sản phẩm. Mỗi hệ thống nên dùng cách giải mã nào?</summary>
 
-Dịch gần như chỉ có một đáp án đúng, nên hợp với tìm kiếm: beam search có chuẩn hóa theo độ dài, hoặc greedy. Nghĩ tên sản phẩm cần sự đa dạng, nên hãy lấy mẫu, chẳng hạn $$T$$ từ 0.7 đến 1 và top-p từ 0.9 đến 0.95, để vừa giữ được sự phong phú giữa các token hợp lý vừa cắt bỏ phần đuôi vô nghĩa (xem [Cắt đuôi: top-k, top-p và min-p](#cutting-the-tail-top-k-top-p-and-min-p)).
+Dịch gần như chỉ có một đáp án đúng, nên hợp với tìm kiếm: beam search có chuẩn hóa theo độ dài, hoặc greedy. Nghĩ tên sản phẩm cần sự đa dạng, nên hãy lấy mẫu, chẳng hạn $$T$$ từ 0.7 đến 1 và top-p từ 0.9 đến 0.95, để vừa giữ được sự phong phú giữa các token hợp lý vừa cắt bỏ phần đuôi vô nghĩa (xem [Top-k, top-p và min-p](#top-k-top-p-and-min-p)).
 
 </details>
 

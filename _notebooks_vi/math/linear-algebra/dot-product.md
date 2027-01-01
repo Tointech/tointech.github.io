@@ -1,13 +1,13 @@
 ---
 title: Dot Product and Norms
 subtitle: "Tích vô hướng và chuẩn"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [linear-algebra]
 aliases: [Dot Product, Norm, Norms]
 ---
 
-> **Vì sao quan trọng?** Tích vô hướng (dot product) là cách một mô hình hỏi "hai vector này khớp nhau đến mức nào?". Nó là điểm số bên trong mọi nơ-ron, mọi phép tìm kiếm theo độ tương đồng và mọi attention head. Chuẩn (norm) trả lời câu hỏi đi kèm: "vector này lớn cỡ nào?" — câu hỏi cần đến khi tính khoảng cách, khi chính quy hóa (regularization) và khi làm gradient clipping.
+> **Vì sao quan trọng?** Tích vô hướng (dot product) đo mức độ cùng hướng của hai vector. Nơ-ron, tìm kiếm theo độ tương đồng và attention head đều dùng nó làm điểm số. Chuẩn (norm) đo độ dài của một vector, cần đến khi tính khoảng cách, khi chính quy hóa (regularization) và khi làm gradient clipping.
 
 **Cần biết trước:** [[Vectors]]<br>**Đọc tiếp:** [[Matrices]] · [[Cosine Similarity]] · [[Euclidean Distance]] · [[Attention]]
 {: .nb-path}
@@ -16,7 +16,7 @@ aliases: [Dot Product, Norm, Norms]
 
 Nhân hai vector theo từng thành phần rồi cộng các kết quả lại. Nếu hai vector chỉ cùng hướng, các thành phần lớn rơi vào cùng vị trí nên tổng lớn và dương. Nếu chúng vuông góc, các tích triệt tiêu nhau và tổng bằng 0. Nếu chúng chỉ ngược hướng, tổng sẽ âm.
 
-Vậy tích vô hướng là một **điểm số đo độ khớp hướng** (alignment score), đồng thời cũng tăng theo độ dài của các vector. Chia cho các độ dài để loại bỏ ảnh hưởng của chúng, bạn chỉ còn lại góc — đó chính là [[Cosine Similarity]].
+Vậy tích vô hướng là một **điểm số đo độ khớp hướng** (alignment score), đồng thời cũng tăng theo độ dài của các vector. Chia cho các độ dài để loại bỏ ảnh hưởng của chúng, bạn chỉ còn lại góc. Đó chính là [[Cosine Similarity]].
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/dot-product.svg" alt="" width="120" height="84">
@@ -86,11 +86,11 @@ $$
 \mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert\, \lVert \mathbf{b} \rVert \cos\theta .
 $$
 
-Vậy công thức tọa độ đơn giản kia thực chất đang ngầm tính tích hai độ dài nhân với cosin của góc. Kiểm tra với $$\mathbf{a} = (3, 1)$$, $$\mathbf{b} = (1, 2)$$: $$\mathbf{a} - \mathbf{b} = (2, -1)$$ có bình phương độ dài là 5, và $$10 + 5 - 2\sqrt{10}\sqrt{5}\cos 45° = 15 - 10 = 5$$. ✓
+Vậy công thức tọa độ cũng tính tích hai độ dài nhân với cosin của góc. Kiểm tra với $$\mathbf{a} = (3, 1)$$, $$\mathbf{b} = (1, 2)$$: $$\mathbf{a} - \mathbf{b} = (2, -1)$$ có bình phương độ dài là 5, và $$10 + 5 - 2\sqrt{10}\sqrt{5}\cos 45° = 15 - 10 = 5$$. ✓
 
 </details>
 
-### Góc trong 768 chiều: Cauchy–Schwarz {#angles-in-768-dimensions-cauchyschwarz}
+### Góc trong 768 chiều {#angles-in-768-dimensions}
 
 Trong 2 chiều và 3 chiều, ta có khái niệm góc trước rồi mới có công thức. Trong $$\mathbb{R}^{768}$$ thì không ai vẽ được góc, nên ta đi theo chiều ngược lại và *định nghĩa* góc bằng $$\cos\theta = \mathbf{a} \cdot \mathbf{b} / (\lVert \mathbf{a} \rVert \lVert \mathbf{b} \rVert)$$. Định nghĩa đó chỉ có nghĩa nếu tỉ số này luôn nằm trong $$[-1, 1]$$, và đó chính là **bất đẳng thức Cauchy–Schwarz**:
 
@@ -103,7 +103,7 @@ Bạn đã thấy điều này trong hình: xoay b thế nào thì tích vô hư
 <details class="nb-more" markdown="1">
 <summary markdown="span">Chứng minh, và khi nào hai vế bằng nhau</summary>
 
-Chứng minh chỉ cần một nhận xét. Với mọi số $$t$$, bình phương độ dài không thể âm:
+Chứng minh khá ngắn. Với mọi số $$t$$, bình phương độ dài không thể âm:
 
 $$
 0 \le \lVert \mathbf{a} - t\,\mathbf{b} \rVert^2 = \lVert \mathbf{a} \rVert^2 - 2t\, (\mathbf{a} \cdot \mathbf{b}) + t^2 \lVert \mathbf{b} \rVert^2 .
@@ -124,9 +124,9 @@ $$
 
 Dạng vector là độ dài nhân với vector đơn vị $$\mathbf{a} / \lVert \mathbf{a} \rVert$$. Với cặp vector của ta: độ dài là $$5/\sqrt{10} \approx 1.58$$; dưới dạng vector là $$(5/10)\,\mathbf{a} = (1.5, 0.5)$$.
 
-Phần còn lại, $$\mathbf{b} - \mathbf{p}$$, vuông góc với $$\mathbf{a}$$: $$\mathbf{a} \cdot (\mathbf{b} - \mathbf{p}) = \mathbf{a} \cdot \mathbf{b} - \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert^2} \lVert \mathbf{a} \rVert^2 = 0$$. Ở đây $$\mathbf{b} - \mathbf{p} = (-0.5, 1.5)$$, là một bội của vector vuông góc $$(-1, 3)$$ tìm được ở trên (đường hạ nét đứt trong widget). Vậy mọi vector đều tách được thành "phần dọc theo $$\mathbf{a}$$" cộng "phần trực giao với $$\mathbf{a}$$" — đây là bước then chốt đằng sau phương pháp bình phương tối thiểu ([[Linear Regression]] chiếu các giá trị mục tiêu lên không gian sinh bởi các đặc trưng) và [[PCA]] (chiếu dữ liệu lên một vài hướng).
+Phần còn lại, $$\mathbf{b} - \mathbf{p}$$, vuông góc với $$\mathbf{a}$$: $$\mathbf{a} \cdot (\mathbf{b} - \mathbf{p}) = \mathbf{a} \cdot \mathbf{b} - \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert^2} \lVert \mathbf{a} \rVert^2 = 0$$. Ở đây $$\mathbf{b} - \mathbf{p} = (-0.5, 1.5)$$, là một bội của vector vuông góc $$(-1, 3)$$ tìm được ở trên (đường hạ nét đứt trong widget). Vậy mọi vector đều tách được thành "phần dọc theo $$\mathbf{a}$$" cộng "phần trực giao với $$\mathbf{a}$$". Ý tưởng này cũng được dùng trong phương pháp bình phương tối thiểu ([[Linear Regression]] chiếu các giá trị mục tiêu lên không gian sinh bởi các đặc trưng) và [[PCA]] (chiếu dữ liệu lên một vài hướng).
 
-## Chuẩn: ba cách đo kích thước {#norms-three-ways-to-measure-size}
+## Ba chuẩn thường dùng {#three-common-norms}
 
 Một **chuẩn** (norm) $$\lVert \mathbf{x} \rVert$$ đo kích thước của vector. Ba chuẩn bạn hay gặp trong học máy là
 

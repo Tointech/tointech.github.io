@@ -1,7 +1,7 @@
 ---
 title: Taylor Series
 subtitle: "Chuỗi Taylor"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [calculus]
 aliases: [Taylor Expansion]
@@ -39,7 +39,7 @@ Bạn thấy gì?
 - **Bậc 4** sửa lại chỗ parabol rơi quá nhanh, và bám sát đến tận $$x = \pm 2$$ (−0.333 so với $$\cos 2 = -0.416$$).
 - **Mỗi số hạng mới giữ nguyên sự trùng khớp tại 0** và làm vùng xấp xỉ tốt rộng ra.
 
-Khớp với hàm số tại một điểm, trước hết là độ cao, rồi độ dốc, rồi độ uốn, cứ thế tiếp tục: toàn bộ ý tưởng chỉ có vậy. Phần còn lại là tìm đúng các hệ số.
+Ý tưởng là khớp với hàm số tại một điểm: trước hết là độ cao, rồi độ dốc, rồi độ uốn, cứ thế tiếp tục. Việc còn lại là tìm đúng các hệ số.
 
 Làm sao tính được $$e^{0.1}$$ nếu chỉ dùng phép nhân và phép cộng? Bạn biết mọi thứ về $$e^x$$ tại $$x = 0$$: giá trị của nó bằng 1, và mọi đạo hàm cũng đều bằng 1. Vậy hãy tìm một đa thức $$p(h) = c_0 + c_1 h + c_2 h^2 + \dots$$ khớp với hàm số tại $$0$$ về giá trị, độ dốc, độ cong, và cứ thế tiếp tục.
 
@@ -120,7 +120,7 @@ Hình 1 tính cả hai hiệu ứng: các tổng riêng của $$\ln(1 + x)$$ ở
 <span class="nb-credit">Dữ liệu (c): Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này (tính toán).</span></figcaption>
 </figure>
 
-## Nhiều biến: gradient và ma trận Hessian {#many-variables-gradient-and-hessian}
+## Chuỗi Taylor nhiều biến {#taylor-series-in-many-variables}
 
 Một loss phụ thuộc vào hàng triệu tham số, nhưng hình ảnh vẫn như cũ. Đứng tại $$\mathbf{x}$$, chọn một hướng $$\mathbf{h}$$ rồi đi theo đường thẳng. Dọc theo đường đi đó, độ cao là một đường cong bình thường, có độ dốc và độ uốn:
 
@@ -192,7 +192,7 @@ Hình 1c cho thấy parabol này trên một loss logistic regression thật: n�
 
 Với một loss bậc hai, khai triển là chính xác, và ý cuối ở trên chính là quy tắc quen thuộc $$\eta < 2/\lambda_{\max}$$. Với $$L(w) = (w - 3)^2$$, độ cong bằng $$2$$, nên mọi $$\eta$$ nhỏ hơn $$1$$ đều hội tụ và $$\eta = 0.5$$ đáp đúng vào cực tiểu chỉ sau một bước, như [[Gradient Descent]] đã chỉ ra. Với một loss không phải bậc hai, lập luận tương tự vẫn đúng miễn là độ cong bị chặn — đó là descent lemma (bổ đề hạ dốc) trong bài đó. Khi đó, tỉ số $$\lambda_{\max} / \lambda_{\min}$$, tức số điều kiện, quyết định các hướng phẳng hội tụ chậm đến mức nào; [[Momentum and Adam]] là những nỗ lực để khắc phục điều đó.
 
-## Phương pháp Newton: nhảy thẳng xuống đáy parabol {#newtons-method-jump-to-the-bottom-of-the-parabola}
+## Phương pháp Newton {#newtons-method}
 
 Gradient descent chỉ dùng số hạng tuyến tính rồi đoán một kích thước bước. Nếu bạn tin cả số hạng bậc hai, bạn có thể làm tốt hơn: cực tiểu hóa trực tiếp mô hình bậc hai. Với một biến, mô hình $$f(x) + f'(x) h + \tfrac12 f''(x) h^2$$ đạt cực tiểu tại nơi đạo hàm theo $$h$$ của nó bằng 0:
 
@@ -222,7 +222,7 @@ Khi đã gần đáp án, sai số gần như **được bình phương** sau m�
 
 ### Vì sao không dùng phương pháp Newton để huấn luyện mạng {#why-newtons-method-is-not-used-to-train-networks}
 
-Nói ngắn gọn: ma trận độ cong của một mạng lớn quá to để tính, quá nhiễu để tin, và "đáy parabol" của nó đôi khi lại là đỉnh đồi.
+Với một mạng lớn, ma trận độ cong quá to để tính và ước lượng của nó có nhiều nhiễu. Điểm mà phương pháp Newton nhảy tới cũng có thể là cực đại thay vì cực tiểu.
 
 Trên một loss đúng là bậc hai, Newton đáp vào cực tiểu chỉ sau một bước, bất kể số điều kiện, vì nó co giãn mỗi hướng riêng của $$H$$ theo đúng độ cong của hướng đó. Với học sâu, có ba trở ngại:
 
@@ -239,7 +239,7 @@ Cùng một thủ thuật "giữ lại hai số hạng" xuất hiện khắp nơ
 - **Lan truyền độ bất định (delta method).** Nếu $$X$$ có trung bình $$\mu$$ và độ phân tán nhỏ, thì $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$, nên $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). Với $$X$$ có trung bình 10 và độ lệch chuẩn 1, $$\ln X$$ có độ lệch chuẩn khoảng $$1/10 = 0.1$$.
 - **KL divergence xét cục bộ là hàm bậc hai.** Khai triển $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ đến bậc hai theo $$\delta$$ cho $$\tfrac12\, \delta^\top F \delta$$, trong đó $$F$$ là ma trận thông tin Fisher (Fisher information) (các số hạng bậc 0 và bậc 1 biến mất vì KL bằng 0 và đạt cực tiểu tại $$\delta = 0$$). Với một đồng xu có $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, nên dịch sang $$p = 0.6$$ tốn khoảng $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nat; giá trị chính xác là $$0.0204$$. Đây là nền tảng của các phương pháp natural gradient và của trust region trong [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
 - **Tuyến tính hóa một mạng.** Một mạng $$f(x; \theta)$$ khai triển đến bậc nhất theo trọng số quanh $$\theta_0$$ là tuyến tính theo $$\theta - \theta_0$$. Với các mạng rất rộng, trọng số hầu như không dịch chuyển trong quá trình huấn luyện, nên mô hình tuyến tính này mô tả tốt quá trình huấn luyện (góc nhìn neural tangent kernel); các mạng thực tế thường dịch chuyển đủ xa để nó không còn đúng.
-- **Khi nào khai triển không còn đúng.** Mạng ReLU chỉ trơn từng khúc, nên khai triển chỉ đúng bên trong một vùng tuyến tính, và loss của một mạng sâu có thể đổi độ cong ngay trong một bước. Warmup learning rate và gradient clipping là cách thực tế để thừa nhận rằng mô hình bậc hai chỉ đáng tin trong một lân cận nhỏ.
+- **Khi nào khai triển không còn đúng.** Mạng ReLU chỉ trơn từng khúc, nên khai triển chỉ đúng bên trong một vùng tuyến tính, và loss của một mạng sâu có thể đổi độ cong ngay trong một bước. Warmup learning rate và gradient clipping được dùng một phần vì mô hình bậc hai chỉ đáng tin ở gần điểm hiện tại.
 
 ## Tự kiểm tra {#check-yourself}
 

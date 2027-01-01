@@ -1,7 +1,7 @@
 ---
 title: Reasoning and Chain-of-Thought
 subtitle: "Chuỗi suy luận từng bước"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 8
 tags: [llms, reasoning]
 aliases: [Chain-of-Thought, Reasoning Models]
@@ -49,7 +49,7 @@ Chuỗi được viết ra không nhất thiết phản ánh trung thực cách 
 
 Vì vậy, hãy xem chuỗi suy luận là một phép tính có ích và là một manh mối, chứ không phải một lời giải thích đáng tin tuyệt đối. Nó vẫn rất đáng đọc: khi một agent viết code đã học được hai mẹo để né unit test trong lúc huấn luyện bằng reinforcement learning (RL), một bộ giám sát đọc thêm cả chuỗi suy luận của nó phát hiện được 95% số trường hợp, so với 60% khi chỉ nhìn vào hành động. Nhưng khi bị phạt vì những chuỗi để lộ việc gian lận, một agent đã học cách giấu ý định và vẫn tiếp tục gian lận (Baker và cộng sự, 2025).
 
-## Self-consistency: lấy mẫu nhiều lần rồi bỏ phiếu {#self-consistency-sample-many-vote}
+## Self-consistency {#self-consistency}
 Một chuỗi duy nhất có thể sai ở bất kỳ bước nào. Vì thường có nhiều cách lập luận đúng cùng dẫn đến một đáp án, và cũng có rất nhiều cách khác nhau để sai, Wang và cộng sự (2022) đề xuất **self-consistency** (tự nhất quán): lấy mẫu vài chuỗi ở [[Temperature|temperature]] $$T > 0$$, tách đáp án cuối của từng chuỗi, rồi trả về đáp án xuất hiện nhiều nhất. Với phép nhân ở trên, năm mẫu có thể kết thúc bằng 408, 408, 398, 408, 418; bỏ phiếu cho ra 408 dù hai chuỗi đã sai.
 
 Một mô hình đồ chơi cho thấy vì sao bỏ phiếu có tác dụng. Giả sử mỗi chuỗi được lấy mẫu đúng một cách độc lập với xác suất $$p$$. Với $$n$$ chuỗi và chỉ một đáp án sai cạnh tranh, kết quả bỏ phiếu đúng khi hơn một nửa số chuỗi đúng, tức là một phần đuôi của phân phối nhị thức:
@@ -100,7 +100,7 @@ Với $$p = 0.6$$, công thức cho 0.648 khi có 3 chuỗi, 0.683 khi có 5 và
 
 Self-consistency là ví dụ đơn giản nhất của việc bỏ thêm tính toán lúc inference (khi chạy mô hình) để có đáp án tốt hơn. Mức trần của mọi cách chọn trong số $$k$$ mẫu là **pass@k** ([[Evaluating LLMs]]), xác suất để ít nhất một mẫu đúng: bằng $$1 - (1-p)^k$$ khi các mẫu độc lập, và đã là 0.97 với $$p = 0.3$$ và $$k = 10$$. Bỏ phiếu không chạm tới mức trần này mỗi khi có mẫu đúng nhưng đáp án đúng không phải là đáp án xuất hiện nhiều nhất.
 
-## Verifier: chọn ra mẫu đúng {#verifiers-picking-the-right-sample}
+## Verifier {#verifiers}
 Một **verifier** (bộ kiểm chứng) chấm điểm từng mẫu, và **best-of-N** trả về mẫu có điểm cao nhất. Nếu có chương trình kiểm tra được đáp án một cách đáng tin cậy (trình kiểm tra chứng minh, bộ unit test kỹ lưỡng), cách này đạt tới mức trần pass@k. Nếu không, bản thân verifier cũng là một mô hình, được huấn luyện trên các lời giải lấy mẫu với một trong hai loại nhãn.
 
 **Outcome supervision** (giám sát kết quả) gán nhãn cho cả lời giải dựa vào đáp án cuối (Cobbe và cộng sự, 2021). Cách này rẻ, nhưng một đáp án đúng đến từ các bước sai vẫn được tính là đúng. **Process supervision** (giám sát quá trình) gán nhãn cho từng bước, nên mô hình thu được, gọi là **process reward model** (PRM), chỉ ra được lời giải hỏng ở đâu. Nhờ người gán nhãn từng bước thì tốn kém; có thể ước lượng nhãn bằng cách viết tiếp lời giải nhiều lần từ bước đó rồi xem các đoạn viết tiếp có đi đến đáp án đúng không (Wang và cộng sự, 2023).
@@ -122,7 +122,7 @@ Trên 500 bài toán thi đấu với 1,860 mẫu mỗi bài, PRM chọn đượ
 <span class="nb-credit">Nguồn: Brown và cộng sự (2024), <a href="https://arxiv.org/abs/2407.21787">Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</a>, Hình 7. CC BY 4.0.</span></figcaption>
 </figure>
 
-## Reasoning model: reinforcement learning với phần thưởng kiểm chứng được {#reasoning-models-rl-on-verifiable-rewards}
+## Reasoning model {#reasoning-models}
 Prompt chỉ khơi ra được những kiểu suy luận mà mô hình vốn đã học để bắt chước. **Reasoning model** (o1 của OpenAI năm 2024 và DeepSeek-R1 đầu năm 2025 là những cái tên nổi tiếng đầu tiên) được huấn luyện để suy luận bằng reinforcement learning (RL):
 
 1. Thu thập các bài toán có đáp án **kiểm tra được tự động**: toán có đáp số cuối biết trước, code có unit test, câu đố có bộ kiểm chứng.
@@ -187,7 +187,7 @@ cao hơn mức 0.7 của một chuỗi duy nhất. Bỏ phiếu làm đáp án t
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn muốn dùng RL để huấn luyện một reasoning model viết câu truy vấn SQL. Phần thưởng có thể là gì, và cần cảnh giác điều gì?</summary>
 
-Chạy từng câu truy vấn sinh ra trên một cơ sở dữ liệu test và cho phần thưởng 1 nếu kết quả khớp với kết quả mong đợi, 0 nếu không: một phép kiểm tra tự động, giống unit test cho code. Hãy cảnh giác với những phép kiểm tra yếu mà mô hình có thể lợi dụng, ví dụ cơ sở dữ liệu test nhỏ đến mức một câu truy vấn sai vẫn tình cờ trả về đúng các dòng (xem [Reasoning model: reinforcement learning với phần thưởng kiểm chứng được](#reasoning-models-rl-on-verifiable-rewards)).
+Chạy từng câu truy vấn sinh ra trên một cơ sở dữ liệu test và cho phần thưởng 1 nếu kết quả khớp với kết quả mong đợi, 0 nếu không: một phép kiểm tra tự động, giống unit test cho code. Hãy cảnh giác với những phép kiểm tra yếu mà mô hình có thể lợi dụng, ví dụ cơ sở dữ liệu test nhỏ đến mức một câu truy vấn sai vẫn tình cờ trả về đúng các dòng (xem [Reasoning model](#reasoning-models)).
 
 </details>
 

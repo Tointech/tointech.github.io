@@ -1,6 +1,6 @@
 ---
 title: Overfitting and Generalization
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [foundations]
 aliases: [Overfitting, Bias-Variance Tradeoff]
@@ -15,7 +15,7 @@ aliases: [Overfitting, Bias-Variance Tradeoff]
 
 A student who memorizes past exam answers word for word scores 100% on those papers and fails a fresh exam: that is **overfitting**. A student who learned only "the answer is usually C" does badly on both: **underfitting**. Generalization is the middle ground: learn the pattern, not the noise.
 
-Two forces decide where a model lands:
+Where a model ends up depends on two things:
 
 - **Bias**: the error from the model being too simple to express the truth (a line cannot draw a wave).
 - **Variance**: the error from the model being so flexible that it changes a lot when the training set changes (it fits each dataset's noise).

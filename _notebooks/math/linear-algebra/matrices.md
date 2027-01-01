@@ -1,21 +1,21 @@
 ---
 title: Matrices
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [linear-algebra]
 aliases: [Matrix, Matrix Multiplication]
 ---
 
-> **Why it matters.** A neural-network layer, a linear regression, a rotation of an image, a batch of embeddings — all are matrices. Most of the compute in deep learning is matrix multiplication, which is why GPUs are built around it. Understanding a matrix as "a machine that transforms vectors" makes all of these feel like one idea.
+> **Why it matters.** Neural-network layers, linear regression, image rotations and batches of embeddings are all written as matrices. Most of the compute in deep learning is matrix multiplication, which is why GPUs are built around it. It helps to think of a matrix as a function that transforms vectors, because that view covers all of these cases.
 
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]]<br>**Leads to:** [[Span, Basis and Rank]] · [[Eigenvalues and Eigenvectors]] · [[Linear Regression]] · [[Neural Networks]] · [[How a GPU Works]]
 {: .nb-path}
 
 ## A matrix is a function that moves space
 
-A matrix is a rectangular table of numbers, but the useful picture is a **function**: feed in a vector, get out a vector. Matrices are exactly the functions that keep grid lines straight, parallel and evenly spaced, and keep the origin fixed — they stretch, rotate, shear and flip space, but never bend it.
+A matrix is a rectangular table of numbers, but the useful picture is a **function**: feed in a vector, get out a vector. Matrices are exactly the functions that keep grid lines straight, parallel and evenly spaced, and keep the origin fixed. They can stretch, rotate, shear and flip space, but they never bend it.
 
-The whole transformation is pinned down by where the basis vectors go. In 2-D: wherever $$\mathbf{e}_1 = (1, 0)$$ lands is the **first column**, wherever $$\mathbf{e}_2 = (0, 1)$$ lands is the **second column**. Everything else follows by linearity.
+To know the whole transformation, you only need to know where the basis vectors go. In 2-D, wherever $$\mathbf{e}_1 = (1, 0)$$ lands is the **first column**, wherever $$\mathbf{e}_2 = (0, 1)$$ lands is the **second column**. Everything else follows by linearity.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/matrices.svg" alt="" width="120" height="84">
@@ -37,7 +37,7 @@ What to notice:
 - **The four numbers are two landing points.** The first column is where the arrow (1, 0) lands, the second column is where (0, 1) lands.
 - **Everything else follows.** The point (2, 1) is 2 steps of the first arrow and 1 of the second, before and after.
 
-## Computing Ax: rows or columns
+## Computing Ax by rows or by columns
 
 A matrix $$A \in \mathbb{R}^{m \times n}$$ has $$m$$ rows and $$n$$ columns and maps $$\mathbf{x} \in \mathbb{R}^n$$ to $$A\mathbf{x} \in \mathbb{R}^m$$. There are two equivalent ways to compute $$A\mathbf{x}$$:
 
@@ -59,9 +59,9 @@ $$
 
 ## Determinant and inverse
 
-The **determinant** $$\det A$$ is the factor by which $$A$$ scales areas (volumes in 3-D and up), with a minus sign if it flips orientation. For a $$2 \times 2$$ matrix $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$$ the unit square goes to the parallelogram spanned by the columns $$(a, c)$$ and $$(b, d)$$, whose signed area is $$ad - bc$$. For our $$A$$: $$\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$$ — the shaded parallelogram in the widget has area 3.
+The **determinant** $$\det A$$ is the factor by which $$A$$ scales areas (volumes in 3-D and up), with a minus sign if it flips orientation. For a $$2 \times 2$$ matrix $$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$$ the unit square goes to the parallelogram spanned by the columns $$(a, c)$$ and $$(b, d)$$, whose signed area is $$ad - bc$$. For our $$A$$: $$\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$$, which is the area of the shaded parallelogram in the widget.
 
-The **identity** $$I$$ leaves every vector alone; the **inverse** $$A^{-1}$$ (if it exists) undoes $$A$$: $$A^{-1}A = I$$. $$\det A = 0$$ means space is squashed onto a lower-dimensional set. Then two different inputs land on the same output, the information that separated them is gone, and no matrix can undo $$A$$: there is no inverse. In code, don't invert to solve: for $$A\mathbf{x} = \mathbf{b}$$ use a solver (`np.linalg.solve`), not `inv(A) @ b` — it is faster and more accurate.
+The **identity** $$I$$ leaves every vector alone; the **inverse** $$A^{-1}$$ (if it exists) undoes $$A$$: $$A^{-1}A = I$$. $$\det A = 0$$ means space is squashed onto a lower-dimensional set. Then two different inputs land on the same output, the information that separated them is gone, and no matrix can undo $$A$$: there is no inverse. In code, don't invert to solve: for $$A\mathbf{x} = \mathbf{b}$$ use a solver (`np.linalg.solve`), not `inv(A) @ b`, because it is faster and more accurate.
 
 ## Matrix multiplication is composition
 
@@ -98,7 +98,7 @@ $$
 
 </details>
 
-So the rule is not a convention someone picked; it is forced by composing two linear maps.
+So the rule follows from composing two linear maps.
 
 ### Why the shapes must match
 

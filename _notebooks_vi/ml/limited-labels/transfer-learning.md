@@ -1,7 +1,7 @@
 ---
 title: Transfer Learning
 subtitle: "Học chuyển giao"
-updated: 2026-12-25
+updated: 2027-01-01
 order: 1
 tags: [limited-labels, transfer]
 aliases: [Fine-Tuning Pretrained Models, Linear Probing, Feature Extraction, Domain Adaptation Basics, Pretrained Models]
@@ -39,7 +39,7 @@ Bức tranh cần nhớ: các lớp đầu dùng lại được cho nhiều vi�
 ### Điều gì làm một backbone chuyển giao tốt {#what-makes-a-backbone-good-to-transfer}
 Đặc trưng chuyển giao tốt khi dữ liệu nguồn bao phủ được những biến thiên mà bài toán đích cần. Mô hình được pretrain trên dữ liệu nhiều hơn và đa dạng hơn thì chuyển giao tốt hơn, và mô hình lớn hơn thường cũng vậy. Kornblith, Shlens và Le (2019) so sánh 16 bộ phân loại ImageNet trên 12 tập dữ liệu đích và thấy rằng accuracy trên ImageNet dự đoán rất sát accuracy khi chuyển giao, cả với đặc trưng đóng băng (tương quan 0.99) lẫn sau khi fine-tune (0.96). Tuy vậy, với đặc trưng đóng băng, mối liên hệ này phụ thuộc vào cách huấn luyện: nhiều kỹ thuật chính quy hóa phổ biến làm accuracy trên ImageNet tăng nhẹ nhưng khiến đặc trưng chuyển giao kém hơn hẳn. Pretrain self-supervised và pretrain trên cặp ảnh–văn bản ([[CLIP]]) không ràng buộc đặc trưng vào một tập nhãn cố định, nên thường là điểm xuất phát tốt hơn khi các lớp đích khác xa các lớp nguồn.
 
-## Các lựa chọn: đóng băng phần nào, huấn luyện phần nào {#the-options-what-to-freeze-what-to-train}
+## Đóng băng phần nào, huấn luyện phần nào {#what-to-freeze-and-what-to-train}
 Hình 2 cho thấy các lựa chọn phổ biến cho một mạng gồm một lớp embedding, một chồng các block và một head.
 
 <figure class="nb-fig">
@@ -124,7 +124,7 @@ Khởi tạo $$\phi = \phi_0$$, khởi tạo $$W$$ ngẫu nhiên (hoặc bằng 
 ### Fine-tune một phần {#partial-fine-tuning}
 Đóng băng $$k$$ block đầu và huấn luyện phần còn lại. Cách này đi theo đúng bức tranh từ tổng quát đến chuyên biệt: giữ nguyên các lớp tổng quát, điều chỉnh các lớp chuyên biệt. Nó tiết kiệm bộ nhớ (phần bị đóng băng không cần gradient hay trạng thái optimizer, và không cần lưu activation bên dưới lớp thấp nhất được huấn luyện) và giảm overfitting. Rất ít dữ liệu thì đóng băng nhiều hơn; nhiều dữ liệu hơn hoặc miền đích ở xa thì đóng băng ít hơn. Một phiên bản mềm hơn của cùng ý tưởng là giảm learning rate theo lớp, được mô tả trong công thức thực hành bên dưới.
 
-### LP-FT: vì sao một head ngẫu nhiên làm méo đặc trưng {#lp-ft-why-a-random-head-distorts-the-features}
+### LP-FT {#lp-ft}
 Fine-tune toàn bộ khi head còn ngẫu nhiên có một cái giá khó thấy. Kumar, Raghunathan, Jones, Ma và Liang (2022) nhận thấy fine-tune toàn bộ thường thắng linear probing trên phân phối đích, nhưng có thể *thua* linear probing trên các phân phối test đã bị dịch chuyển. Họ giải thích nguyên nhân bằng một mô hình đơn giản.
 
 Lấy một backbone tuyến tính $$g_B(x) = Bx$$ với $$B \in \mathbb{R}^{k \times d}$$ và một head cho ra số vô hướng $$v \in \mathbb{R}^{k}$$, tức là dự đoán $$f(x) = v^\top B x$$, huấn luyện với loss bình phương $$L = \frac{1}{2}\sum_i (v^\top B x_i - y_i)^2$$. Gradient theo $$B$$ là
@@ -171,7 +171,7 @@ tổng cộng khoảng 35 GFLOP cho một lượt forward.
 
 ## Công thức thực hành cho fine-tune {#a-recipe-for-fine-tuning}
 
-### Learning rate: nhỏ cho backbone, nhỏ hơn nữa cho các lớp đầu {#learning-rates-small-for-the-backbone-smaller-for-early-layers}
+### Learning rate cho backbone {#learning-rates-for-the-backbone}
 Trọng số đã pretrain vốn đã tốt; một learning rate hợp với huấn luyện từ đầu sẽ phá hỏng chúng chỉ trong vài trăm bước đầu tiên. Learning rate khi fine-tune thường nhỏ hơn lúc pretrain từ 10 đến 100 lần, và head mới thường được dùng learning rate lớn hơn backbone, vì nó bắt đầu từ con số không.
 
 **Giảm learning rate theo lớp (layer-wise learning-rate decay, LLRD)** chia mức này thành nhiều bậc. Với $$L$$ block đánh số từ phía đầu vào, block $$l$$ nhận
@@ -254,14 +254,14 @@ Các mô hình pretrain rất lớn, thường gọi là **foundation model** (m
 <details class="nb-check" markdown="1">
 <summary markdown="span">Với layer-wise learning-rate decay $$\gamma = 0.7$$ và learning rate $$\eta$$ ở block trên cùng, các block nằm dưới block trên cùng một, hai và bốn bậc nhận learning rate bao nhiêu?</summary>
 
-Block $$l$$ nhận $$\eta\,\gamma^{L-l}$$, nên block dưới một bậc nhận $$0.7\,\eta$$, dưới hai bậc nhận $$0.7^2 \eta = 0.49\,\eta$$, và dưới bốn bậc nhận $$0.7^4 \eta \approx 0.24\,\eta$$. Các lớp đầu, mang tính tổng quát, thay đổi ít; các lớp cuối, chuyên biệt, thay đổi nhiều hơn (xem [Learning rate](#learning-rates-small-for-the-backbone-smaller-for-early-layers)).
+Block $$l$$ nhận $$\eta\,\gamma^{L-l}$$, nên block dưới một bậc nhận $$0.7\,\eta$$, dưới hai bậc nhận $$0.7^2 \eta = 0.49\,\eta$$, và dưới bốn bậc nhận $$0.7^4 \eta \approx 0.24\,\eta$$. Các lớp đầu, mang tính tổng quát, thay đổi ít; các lớp cuối, chuyên biệt, thay đổi nhiều hơn (xem [Learning rate](#learning-rates-for-the-backbone)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao fine-tune toàn bộ từ một head khởi tạo ngẫu nhiên có thể kém bền vững trước distribution shift hơn linear probe, và LP-FT thay đổi điều gì?</summary>
 
-Head ngẫu nhiên làm phần dư lúc đầu rất lớn, nên backbone thay đổi nhiều, nhưng chỉ theo những hướng nằm trong không gian sinh (span) của các đầu vào huấn luyện. Đặc trưng ngoài không gian đó giữ nguyên giá trị đã pretrain trong khi head được khớp với các đặc trưng đã bị đổi, nên đầu vào bị dịch chuyển gặp phải những đặc trưng không nhất quán. LP-FT huấn luyện head trước trên đặc trưng đóng băng, nên fine-tune bắt đầu với phần dư nhỏ và ít làm méo đặc trưng hơn (xem [LP-FT](#lp-ft-why-a-random-head-distorts-the-features)).
+Head ngẫu nhiên làm phần dư lúc đầu rất lớn, nên backbone thay đổi nhiều, nhưng chỉ theo những hướng nằm trong không gian sinh (span) của các đầu vào huấn luyện. Đặc trưng ngoài không gian đó giữ nguyên giá trị đã pretrain trong khi head được khớp với các đặc trưng đã bị đổi, nên đầu vào bị dịch chuyển gặp phải những đặc trưng không nhất quán. LP-FT huấn luyện head trước trên đặc trưng đóng băng, nên fine-tune bắt đầu với phần dư nhỏ và ít làm méo đặc trưng hơn (xem [LP-FT](#lp-ft)).
 
 </details>
 

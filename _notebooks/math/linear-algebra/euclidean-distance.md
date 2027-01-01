@@ -1,12 +1,12 @@
 ---
 title: Euclidean Distance
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
 
-> **Why it matters.** Euclidean distance is the "ruler" distance, and it is hiding inside much of ML: least squares minimizes it, k-means and k-nearest neighbours are built on it, and Gaussian densities and RBF kernels are functions of it. Knowing its two weak spots, feature scale and high dimension, saves a lot of debugging.
+> **Why it matters.** Euclidean distance is the distance you would measure with a ruler, and many ML methods use it. Least squares minimizes it, k-means and k-nearest neighbours are built on it, and Gaussian densities and RBF kernels are functions of it. Knowing its two weak spots, feature scale and high dimension, saves a lot of debugging.
 
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Leads to:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
@@ -121,9 +121,9 @@ It is a true metric (non-negative, symmetric, triangle inequality) and it is the
 
 For example, $$x = (1, 2)$$ and $$y = (4, 6)$$ have differences $$3$$ and $$4$$, so $$d = \sqrt{9 + 16} = 5$$.
 
-## Two identities: dot products and cosine
+## Links to the dot product and cosine
 
-Two identities are used all the time. The first expands the square:
+Two identities are useful here. The first expands the square:
 
 $$
 \lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
@@ -137,7 +137,7 @@ Check the first one on the example above: $$\lVert x \rVert^2 = 5$$, $$\lVert y 
 
 The **squared** distance is usually what is minimized (it is smooth and its gradient is simply $$2(x - y)$$); the square root does not change which point is nearest. Keep the two apart, though: k-means minimizes squared distances, and $$d^2$$ is not a metric (it breaks the triangle inequality).
 
-## Weak spot 1: units decide the neighbour
+## Features with different units
 
 **Metres or centimetres.** Can you change who is "closest" to you just by writing heights in metres instead of centimetres?
 
@@ -150,7 +150,7 @@ Three people as (height, income in k€): A = (170 cm, 50), B = (190 cm, 51), C 
 
 Nothing about the people changed, only the units. Standardizing removes this arbitrariness.
 
-## Weak spot 2: high dimensions
+## Distances in high dimensions
 
 For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right), so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
 

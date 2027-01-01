@@ -1,7 +1,7 @@
 ---
 title: Numerical Stability
 subtitle: "Ổn định số học"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
@@ -22,7 +22,7 @@ Một phép tính dấu phẩy động có thể sai theo ba cách:
 
 Cách chữa gần như không bao giờ là "dùng thêm bit". Cách chữa là **viết lại công thức để các giá trị trung gian luôn ở mức vừa phải**, dựa vào một đẳng thức đúng tuyệt đối khi tính trên số thực. Ví dụ tiêu biểu nhất: softmax không đổi khi ta trừ cùng một hằng số khỏi mọi logit, vậy hãy trừ đi logit lớn nhất.
 
-## Softmax không tràn: dịch theo max {#softmax-without-overflow-the-max-shift}
+## Softmax không bị tràn {#softmax-without-overflow}
 
 Bắt đầu bằng một trường hợp hỏng cụ thể. Những logit như $$z = (1000, 1001, 1002)$$ xuất hiện khi mô hình có thang giá trị (scale) không tốt hoặc đang phân kỳ, và công thức sách giáo khoa cho softmax của chúng trả về `NaN`:
 
@@ -199,7 +199,7 @@ Một [[Language Models|mô hình ngôn ngữ]] gán cho mỗi token trong 1000 
 
 Thói quen này có mặt khắp nơi trong ML: KL divergence được tính từ log-xác suất, và [[VAE]] dự đoán $$\log \sigma^2$$ chứ không phải $$\sigma^2$$, nhờ vậy phương sai luôn dương và chỉ lấy mũ khi thật sự cần.
 
-## Online softmax: phép dịch khi dữ liệu đến dần {#online-softmax-the-shift-in-streaming-form}
+## Online softmax {#online-softmax}
 
 Đôi khi các logit đến theo từng khối và bạn không thể biết max toàn cục từ trước: [[FlashAttention]] xử lý mỗi hàng điểm số [[Attention|attention]] theo từng khối một. Ta duy trì hai con số được cập nhật dần: max tính đến hiện tại $$m$$, và tổng đã dịch tính đến hiện tại $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. Khi một khối mới đến với max riêng $$m_B$$:
 

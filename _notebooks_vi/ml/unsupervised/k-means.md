@@ -1,7 +1,7 @@
 ---
 title: k-Means Clustering
 subtitle: "Phân cụm k-means"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [unsupervised, clustering]
 aliases: [k-Means]
@@ -82,7 +82,7 @@ Sáu điểm trên một đường thẳng, $$x = (1, 2, 4, 7, 8, 10)$$, $$k = 2
 
 **Vòng lặp thứ hai.** Điểm 4 giờ cách $$\mu_1$$ là 2.5 và cách $$\mu_2$$ là 3.25, nên nó chuyển sang cụm 1: $$\{1, 2, 4\}$$ và $$\{7, 8, 10\}$$. Với các tâm cũ, $$J = 14.94$$; sau khi cập nhật, $$\mu = (2.33, 8.33)$$ và $$J = 9.33$$. Bước gán thứ ba không thay đổi gì, nên thuật toán dừng. Dãy $$62 \to 19.25 \to 14.94 \to 9.33$$ giảm sau mỗi nửa bước, đúng như chứng minh ở trên.
 
-## Khởi tạo: k-means++ {#initialization-k-means}
+## Khởi tạo với k-means++ {#initialization-with-k-means}
 
 Vì kết quả phụ thuộc vào điểm xuất phát, cách khởi tạo rất quan trọng. Chọn ngẫu nhiên $$k$$ điểm dữ liệu thường đặt hai tâm vào cùng một cụm thật và không đặt tâm nào vào một cụm khác; thuật toán Lloyd không sửa được điều đó, vì một tâm chỉ dời về trung bình của những điểm vốn đã ở gần nó.
 
@@ -124,7 +124,7 @@ Việc cực tiểu hóa bình phương khoảng cách Euclid tới một tâm d
 
 [[Gaussian Mixture Models and EM|Gaussian Mixture Model]] nới lỏng mọi giả định trên, trừ giả định về điểm ngoại lai: mỗi cụm có ma trận hiệp phương sai riêng (thuôn dài, kích thước khác nhau, đơn vị đo bất kỳ) và mỗi điểm có một xác suất thuộc về từng cụm. Hóa ra k-means chính là giới hạn của mô hình đó khi mọi ma trận hiệp phương sai bằng nhau, có dạng cầu và co dần về 0.
 
-## Vector quantization: k-means như một phép nén {#vector-quantization-k-means-as-compression}
+## Vector quantization {#vector-quantization}
 
 Thay mỗi điểm bằng chỉ số của tâm gần nó nhất chính là **vector quantization** (lượng tử hóa vector): các tâm tạo thành một **codebook** (bảng mã), và một vector $$d$$ chiều được lưu bằng một số nguyên duy nhất có $$\log_2 k$$ bit. $$J$$ đúng bằng bình phương sai số tái tạo, nên k-means tìm codebook cực tiểu hóa sai số đó (theo nghĩa cục bộ). Một bức ảnh có hàng triệu màu có thể được vẽ lại bằng một bảng $$k = 16$$ màu tìm được nhờ chạy k-means trên các pixel của nó, với 4 bit cho mỗi pixel.
 

@@ -1,12 +1,12 @@
 ---
 title: Evaluating Prediction Models in Practice
 subtitle: "Đánh giá mô hình dự đoán trong thực tế"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [evaluation, data-reliability]
 aliases: [External Validation, Decision Curve Analysis, Net Benefit]
 ---
-> **Vì sao quan trọng?** Một mô hình có thể xếp hạng rất tốt trên tập test mà vẫn vô ích, thậm chí gây hại, khi người ta hành động theo nó. Từ một AUC đẹp đến một kết quả tốt hơn còn cả chặng đường: một ngưỡng, một nơi mô hình chưa từng thấy, một người có thể phớt lờ hoặc quá tin nó, và một thế giới thay đổi vì chính nó. Bài này đi cùng mô hình trên chặng đường đó và chỉ cách kiểm tra từng bước.
+> **Vì sao quan trọng?** Một mô hình có thể xếp hạng rất tốt trên tập test mà vẫn vô ích, thậm chí gây hại, khi người ta hành động theo nó. Kết quả còn phụ thuộc vào ngưỡng quyết định, vào việc mô hình có chạy tốt ở nơi mới không, vào việc người dùng phớt lờ hay quá tin nó, và vào việc dùng mô hình làm dữ liệu thay đổi ra sao. Bài này chỉ cách kiểm tra từng yếu tố đó.
 
 **Cần biết trước:** [[Evaluation Metrics]] · [[Train, Validation and Test Sets]] · [[Distribution Shift]] · [[Calibration and Uncertainty]]<br>**Đọc tiếp:** [[Fairness in Machine Learning]] · [[Causal Inference]]
 {: .nb-path}

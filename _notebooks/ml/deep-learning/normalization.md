@@ -1,6 +1,6 @@
 ---
 title: Initialization and Normalization
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [deep-learning]
 aliases: [Layer Normalization, Batch Normalization]
@@ -172,7 +172,7 @@ $$
 
 For $$x = (1, 2, 3, 6)$$: mean square $$(1 + 4 + 9 + 36)/4 = 12.5$$, RMS $$3.536$$, output $$(0.283, 0.566, 0.849, 1.697)$$. It keeps the mean (here positive) and fixes only the scale. Re-centring turns out to contribute little, and dropping it saves one reduction over $$d$$ per call. Llama and most current LLMs use RMSNorm.
 
-### Which axes: a summary
+### Which axes each method uses
 The variants differ only in which axes the mean and variance are taken over. For activations of shape (batch $$B$$, channels $$C$$, height, width), or (batch, tokens, features) for sequences:
 
 | method | statistics over | depends on batch | typical use |
@@ -221,7 +221,7 @@ The fan-in is $$k^2 C_{\text{in}} = 9 \cdot 64 = 576$$, so $$\sigma_w^2 = 2/576 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You train a segmentation network on large images and only 2 fit in GPU memory per step. Which normalization would you choose, and why not BatchNorm?</summary>
 
-GroupNorm (or LayerNorm), which computes its statistics within each example. With two examples per batch, BatchNorm's mean and variance are very noisy estimates, and accuracy drops (see [Which axes: a summary](#which-axes-a-summary)).
+GroupNorm (or LayerNorm), which computes its statistics within each example. With two examples per batch, BatchNorm's mean and variance are very noisy estimates, and accuracy drops (see [Which axes each method uses](#which-axes-each-method-uses)).
 
 </details>
 

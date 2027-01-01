@@ -1,11 +1,11 @@
 ---
 title: Vision-Language Models
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
 ---
-> **Why it matters.** A [[Language Models|language model]] can reason, explain and follow instructions, but it is blind. A vision-language model gives it eyes: it turns an image into a few hundred to a few thousand "visual tokens" that the LLM reads like words, so you can ask "what is unusual in this X-ray?" or "what does this chart show?" and get an answer in text. Surprisingly little new machinery is needed, which makes the token budget, not the architecture, the main design question.
+> **Why it matters.** A [[Language Models|language model]] can reason, explain and follow instructions, but it cannot see images. A vision-language model adds this ability: it turns an image into a few hundred to a few thousand "visual tokens" that the LLM reads like words, so you can ask "what is unusual in this X-ray?" or "what does this chart show?" and get an answer in text. The architecture needs only small changes, so the main design question is how many tokens to spend on an image.
 
 **Builds on:** [[CLIP]] · [[Vision Transformer]] · [[Language Models]] · [[Tokenization]] · [[Embeddings]] · [[Positional Encoding]] · [[Fine-Tuning and LoRA]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[Multiple Instance Learning]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -148,7 +148,7 @@ The lesson: tiling, many images or video frames quickly exceed the context and m
 For [[KV Cache|caching]] and [[Inference Serving|serving]], visual tokens dominate the prefill of short multimodal prompts and can be cached when the same image is asked about repeatedly.
 [[Quantization]] makes 7B to 13B VLMs fit on a single GPU for inference.
 
-## Fewer tokens or more: design alternatives
+## Using fewer or more tokens
 Instead of feeding every patch, a *resampler* can compress them into a fixed small set of learned query tokens (BLIP-2 uses 32), or the LLM can read image features through extra cross-attention layers (Flamingo, Figure 4). A simple middle ground merges each 2×2 group of neighbouring patch features into one token (concatenate the four vectors, then project), cutting 576 tokens to 144. Fewer tokens are cheaper but lose fine detail. In the other direction, high-resolution models cut the image into tiles and encode each one, multiplying the token count.
 
 <figure class="nb-fig">

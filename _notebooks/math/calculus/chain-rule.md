@@ -1,18 +1,18 @@
 ---
 title: Chain Rule
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [calculus]
 ---
 
-> **Why it matters.** A neural network is a long chain of simple functions: multiply, add, apply a nonlinearity, repeat, then compute a loss. The chain rule says how to get the derivative of the whole chain from the derivatives of its pieces. Backpropagation — the algorithm that trains every deep network — is the chain rule, organized cleverly.
+> **Why it matters.** A neural network is a long chain of simple functions: multiply, add, apply a nonlinearity, repeat, then compute a loss. The chain rule says how to get the derivative of the whole chain from the derivatives of its pieces. Backpropagation, the algorithm used to train deep networks, applies the chain rule in an efficient order.
 
 **Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Leads to:** [[Jacobian, Hessian and Matrix Calculus]] · [[Backpropagation]] · [[Neural Networks]]
 {: .nb-path}
 
 ## Rates multiply
 
-A chain of functions works like a chain of gears. If gear $$u$$ turns 3 times as fast as gear $$x$$, and gear $$z$$ turns 2 times as fast as $$u$$, then $$z$$ turns $$3 \times 2 = 6$$ times as fast as $$x$$. The rates multiply. That is the whole chain rule.
+A chain of functions works like a chain of gears. If gear $$u$$ turns 3 times as fast as gear $$x$$, and gear $$z$$ turns 2 times as fast as $$u$$, then $$z$$ turns $$3 \times 2 = 6$$ times as fast as $$x$$. The rates multiply. This is the chain rule.
 
 Functions do the same. Take $$z = \sin(x^2)$$. It is two machines in a row: the first squares $$x$$ to make $$u$$, the second takes the sine of $$u$$ to make $$z$$.
 
@@ -42,7 +42,7 @@ $$
 \frac{dz}{dx} = \frac{dz}{du} \cdot \frac{du}{dx}, \qquad \text{i.e.} \qquad \big(f(g(x))\big)' = f'(g(x))\, g'(x).
 $$
 
-### Why: compose the tangent lines
+### Why the rates multiply
 
 Zoom in far enough and every smooth curve looks like its tangent line, which just multiplies by a number. Two multiplications in a row multiply the numbers.
 
@@ -58,13 +58,13 @@ $$
 \Delta z \approx f'(u)\, \Delta u \approx f'(u)\, g'(x)\, h .
 $$
 
-The coefficient of $$h$$ is the derivative of the composition: $$f'(g(x))\, g'(x)$$. Put differently, the tangent line of a composition is the composition of the tangent lines, and composing two "multiply by a number" maps multiplies the numbers. (A fully rigorous proof also handles the case where $$\Delta u$$ is exactly 0, but this is the whole idea.)
+The coefficient of $$h$$ is the derivative of the composition: $$f'(g(x))\, g'(x)$$. Put differently, the tangent line of a composition is the composition of the tangent lines, and composing two "multiply by a number" maps multiplies the numbers. (A fully rigorous proof also handles the case where $$\Delta u$$ is exactly 0, but the main idea is the same.)
 
 ### Example: sin(x²)
 
 Now put numbers on the animation. $$h(x) = \sin(x^2)$$. Outer $$f(u) = \sin u$$, inner $$u = x^2$$. So $$h'(x) = \cos(x^2) \cdot 2x$$. At $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Finite-difference check: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ The classic slip is to forget the inner factor: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, not $$e^{3x}$$.
 
-## Many paths: add them up
+## Adding up several paths
 
 **Two machines.** What if $$x$$ feeds two machines, and both feed $$z$$? The nudge now arrives twice.
 
@@ -86,7 +86,7 @@ With many intermediate nodes the number of paths multiplies, but the sum never h
 <span class="nb-credit">Source: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/">Calculus on Computational Graphs: Backpropagation</a>, section "Factoring Paths".</span></figcaption>
 </figure>
 
-## Vectors: a product of Jacobians
+## The chain rule for vectors
 
 Now let everything be a vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. The derivative of $$g$$ is its **Jacobian** $$J_g$$, the $$k \times n$$ matrix with entries $$\partial u_l / \partial x_j$$, and $$J_f$$ is the $$m \times k$$ matrix with entries $$\partial z_i / \partial u_l$$ (details in [[Jacobian, Hessian and Matrix Calculus]]).
 
@@ -184,7 +184,7 @@ Check $$\partial L / \partial w$$ numerically: with $$w = 3.001$$, $$z = 7.002$$
 
 A gradient step with $$\eta = 0.01$$ moves $$w$$ to $$3 - 0.08 = 2.92$$ and $$b$$ to $$1 - 0.04 = 0.96$$: the prediction drops toward the target, as it should.
 
-## Forward mode and reverse mode: why backprop is cheap
+## Forward mode and reverse mode
 
 Take a network as a chain $$\mathbf{x} \to \mathbf{h}_1 \to \mathbf{h}_2 \to \mathbf{h}_3 \to L$$, with Jacobians $$J_1, J_2, J_3$$ and a scalar loss at the end. The vector chain rule gives the gradient as one long product:
 
@@ -268,7 +268,7 @@ Outer $$f(u) = u^3$$, inner $$u = x^2 + 1$$, so $$h'(x) = 3(x^2 + 1)^2 \cdot 2x$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Let $$z = u_1 u_2$$ with $$u_1 = x^2$$ and $$u_2 = 3x$$. Find $$dz/dx$$ at $$x = 1$$ by summing over paths, then check by multiplying out.</summary>
 
-Two paths: $$\frac{\partial z}{\partial u_1}\frac{du_1}{dx} + \frac{\partial z}{\partial u_2}\frac{du_2}{dx} = u_2 \cdot 2x + u_1 \cdot 3 = 6 + 3 = 9$$. Directly, $$z = 3x^3$$ and $$z' = 9x^2 = 9$$. Keeping only one path (6 or 3) is the bug from [Many paths: add them up](#many-paths-add-them-up).
+Two paths: $$\frac{\partial z}{\partial u_1}\frac{du_1}{dx} + \frac{\partial z}{\partial u_2}\frac{du_2}{dx} = u_2 \cdot 2x + u_1 \cdot 3 = 6 + 3 = 9$$. Directly, $$z = 3x^3$$ and $$z' = 9x^2 = 9$$. Keeping only one path (6 or 3) is the bug from [Adding up several paths](#adding-up-several-paths).
 
 </details>
 
@@ -282,7 +282,7 @@ $$J_{f \circ g} = J_f\, J_g$$, a $$(2 \times 3)(3 \times 5) = 2 \times 5$$ matri
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why do deep learning frameworks train with reverse mode rather than forward mode, when both give the same gradient?</summary>
 
-Forward mode costs about one pass per input, reverse mode about one pass per output. A loss is a single number that depends on millions or billions of parameters, so reverse mode gets the whole gradient in one backward pass, carrying only a row vector through the chain (see [Forward mode and reverse mode](#forward-mode-and-reverse-mode-why-backprop-is-cheap)).
+Forward mode costs about one pass per input, reverse mode about one pass per output. A loss is a single number that depends on millions or billions of parameters, so reverse mode gets the whole gradient in one backward pass, carrying only a row vector through the chain (see [Forward mode and reverse mode](#forward-mode-and-reverse-mode)).
 
 </details>
 

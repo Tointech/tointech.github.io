@@ -1,6 +1,6 @@
 ---
 title: Momentum and Adam
-updated: 2026-12-28
+updated: 2027-01-01
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
@@ -11,7 +11,7 @@ aliases: [Adam, Momentum]
 **Builds on:** [[Gradient Descent]] · [[Stochastic Gradient Descent]] · [[Expectation and Variance]]<br>**Leads to:** [[Neural Networks]] · [[Transformer]]
 {: .nb-path}
 
-## The problem: one step size for a narrow valley
+## One step size in a narrow valley
 
 Recall the elongated bowl from [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Gradient descent multiplies the error along each direction by $$1 - \eta\lambda$$ per step, where $$\lambda$$ is that direction's curvature. Stability in the steep direction forces $$\eta < 2/10$$; with such an $$\eta$$ the error along the shallow direction is still multiplied by more than $$1 - 0.2 = 0.8$$ at every step, and in practice, to avoid zig-zag, it shrinks much more slowly. The gap between the curvatures, the condition number $$\kappa = \lambda_{\max}/\lambda_{\min}$$, sets the cost: about $$\kappa$$ steps per factor $$e$$ of progress ([[Convexity]]).
 
@@ -20,7 +20,7 @@ Real losses are far worse: $$\kappa$$ in the thousands, and gradients whose size
 - Use the **history** of gradients: directions where the gradient keeps pointing the same way deserve bigger steps, directions where it flips sign deserve smaller ones. That is momentum.
 - Use a **per-coordinate scale**: divide each parameter's step by the typical size of its own gradients. That is RMSProp.
 
-## Momentum: a heavy ball
+## Momentum
 
 Keep a velocity $$v$$, a running sum of past gradients, and step along it:
 
@@ -50,7 +50,7 @@ In the narrow valley this is exactly what is needed: the shallow $$x$$ direction
 <figcaption>Try it: the elongated bowl L = ½(x² + 10y²) from [[Gradient Descent]], with η = 0.03 and 40 steps. With momentum β = 0.7 the loss ends near 5·10⁻⁶; set β to 0 and plain gradient descent is still at 0.7, crawling along the shallow x-direction. Push β to 0.9 and the path overshoots and spirals, ending at 0.3: too much momentum. Momentum also tolerates larger steps: heavy-ball is stable up to η = 2(1 + β)/10, which is 0.34 for β = 0.7, against 0.2 for plain gradient descent.</figcaption>
 </figure>
 
-### How much momentum buys: the square root of κ
+### How much momentum helps
 
 On a quadratic, the analysis can be done exactly (Polyak's heavy-ball method). Along an eigen-direction with curvature $$\lambda$$, the pair (error now, error before) evolves by a fixed $$2 \times 2$$ matrix, and the method converges when its eigenvalues are inside the unit circle. That gives the stability range quoted in the widget caption, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum tolerates larger steps. With the best choices,
 
@@ -72,7 +72,7 @@ If momentum is about to carry the iterate past the valley floor, the look-ahead 
 
 **A note on conventions.** Many papers write momentum as an average, $$m_t = \beta m_{t-1} + (1 - \beta) g_t$$. That is the same method with the velocity scaled by $$1 - \beta$$, so the learning rate must be $$1/(1 - \beta)$$ times larger (10× for $$\beta = 0.9$$) to match. PyTorch's SGD uses the sum form above.
 
-## RMSProp: a step size per coordinate
+## RMSProp
 
 Momentum still uses one learning rate for all parameters. But on the bowl the gradient along $$y$$ is $$10y$$ and along $$x$$ it is $$x$$: each coordinate's gradient carries its own curvature as a scale. Divide it out. Keep a running average of the **squared** gradient of each coordinate, and divide by its square root:
 
@@ -86,7 +86,7 @@ What this does: a coordinate whose gradients are consistently large gets its ste
 
 The cost of this rescaling: dividing by a per-coordinate magnitude is a crude diagonal approximation of dividing by curvature ([[Taylor Series]]). It handles coordinates with different scales, but not a valley that is narrow along a diagonal direction, which mixes coordinates.
 
-## Adam: momentum plus RMSProp
+## Adam
 
 Adam keeps both running averages, of the gradient (the first moment) and of its square (the second moment), for every parameter:
 
@@ -153,7 +153,7 @@ Figure 1 shows the consequence on the bowl. Because every coordinate moves by ab
 <figcaption>Figure 1. Forty steps of three optimizers on L = ½(x² + 10y²) from (−4, 2.5). Gradient descent (blue) drops down the steep y-direction first and then crawls along x, ending at loss 0.70. Momentum (green) overshoots in y but speeds along x and ends near 5·10⁻⁶. Adam (orange) moves both coordinates at about the same rate, so it heads diagonally; with a constant η = 0.3 it then circles the minimum and ends at loss 0.14.</figcaption>
 </figure>
 
-The bowl is a toy. Figure 2 runs the same three optimizers on a real problem whose conditioning comes from nothing more exotic than measurement units: logistic regression on penguin measurements recorded in millimetres and grams.
+The bowl is a toy. Figure 2 runs the same three optimizers on a real problem that is badly conditioned only because of its measurement units: logistic regression on penguin measurements recorded in millimetres and grams.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/momentum-adam-penguins.png" alt="Three panels for logistic regression predicting penguin sex from bill length, bill depth, flipper length and body mass, full-batch, from zero weights. a: loss gap on a log scale over 2000 steps with the raw features; gradient descent (blue) and momentum (green) flatten out near the starting gap of about 0.45 after a brief initial drop, while Adam (orange) keeps falling to about 0.12 with small spikes. b: the same with standardized features over 300 steps; all three fall by many orders of magnitude, momentum fastest, then gradient descent, then Adam. c: loss gap after 2000 steps against learning rate from 10 to the minus 9 to 1, raw features; gradient descent and momentum barely improve below about 3 times 10 to the minus 7 and blow up just above it, while Adam improves over a wide range of learning rates up to 10 to the minus 2, with its best value near 3 times 10 to the minus 3." loading="lazy">
@@ -183,7 +183,7 @@ The first step is exactly $$\eta$$ times the sign of the gradient: $$\hat m_1/\s
 
 Now redo it for $$L(w) = 100(w - 3)^2$$: every gradient is 100 times larger ($$g_1 = -600$$), $$m$$ grows 100-fold and $$\sqrt{v}$$ too, and the iterates are exactly the same, $$0.1$$ then $$0.1999$$. Gradient descent with $$\eta = 0.1$$ would instead jump to $$w_1 = 0.6$$ on the first loss and to $$w_1 = 60$$ on the second. Adam is insensitive to the scale of the gradient; the price is that it moves only about $$\eta$$ per step even when far from the minimum (here it needs about 40 steps to first reach $$w = 3$$, and then overshoots).
 
-## AdamW: weight decay done right
+## AdamW
 
 [[Regularization|L2 regularization]] adds $$\tfrac{\lambda}{2}\lVert\theta\rVert^2$$ to the loss, which adds $$\lambda\theta$$ to the gradient. For plain SGD that is the same as **weight decay**, shrinking the weights by a constant factor each step:
 
@@ -199,11 +199,11 @@ $$
 \theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) ,
 $$
 
-with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shrinks by the same factor $$1 - \eta\lambda$$ per step. Empirically this generalizes better and makes the learning rate and the decay easier to tune separately; it is the standard optimizer for Transformers and for most large-scale training, although several of the largest recent language models use [Muon](#muon-rescaling-a-whole-matrix) for their weight matrices.
+with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shrinks by the same factor $$1 - \eta\lambda$$ per step. Empirically this generalizes better and makes the learning rate and the decay easier to tune separately; it is the standard optimizer for Transformers and for most large-scale training, although several of the largest recent language models use [Muon](#muon) for their weight matrices.
 
-## Muon: rescaling a whole matrix
+## Muon
 
-Adam treats a weight matrix as a list of separate numbers, so it cannot fix a valley that is narrow along a diagonal direction (see [RMSProp](#rmsprop-a-step-size-per-coordinate)). Matrix-preconditioned optimizers rescale the whole matrix at once. Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) and SOAP ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)) accumulate $$GG^\top$$ and $$G^\top G$$ over the steps, where $$G$$ is the gradient matrix: a matrix version of Adam's $$v$$. **Muon** ([Jordan et al., 2024](https://kellerjordan.github.io/posts/muon/)) keeps only the momentum, as a matrix $$M$$. It takes the SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, drops $$\Sigma$$, and steps
+Adam treats a weight matrix as a list of separate numbers, so it cannot fix a valley that is narrow along a diagonal direction (see [RMSProp](#rmsprop)). Matrix-preconditioned optimizers rescale the whole matrix at once. Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) and SOAP ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)) accumulate $$GG^\top$$ and $$G^\top G$$ over the steps, where $$G$$ is the gradient matrix: a matrix version of Adam's $$v$$. **Muon** ([Jordan et al., 2024](https://kellerjordan.github.io/posts/muon/)) keeps only the momentum, as a matrix $$M$$. It takes the SVD ([[Singular Value Decomposition]]) $$M = U \Sigma V^\top$$, drops $$\Sigma$$, and steps
 
 $$
 W_t = W_{t-1} - \eta\, U V^\top .

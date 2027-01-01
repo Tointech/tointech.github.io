@@ -1,12 +1,12 @@
 ---
 title: Reviewing a Paper
 subtitle: "Phản biện bài báo khoa học"
-updated: 2026-12-26
+updated: 2027-01-01
 order: 2
 tags: [research-craft, reviewing, critical-thinking]
 aliases: [Peer Review, Critical Reading, Becoming a Good Reviewer]
 ---
-> **Vì sao quan trọng?** Nếu óc phán đoán có một phòng tập thì đó chính là việc review. Bạn phải xác định bài báo thật sự khẳng định điều gì, bằng chứng có gánh nổi điều đó không, nghi ngờ nào đáng kể, rồi bảo vệ câu trả lời của mình bằng văn bản. Cũng chính những thói quen này giúp bạn tìm ra lỗ hổng trong dự án của mình trước khi người khác tìm ra.
+> **Vì sao quan trọng?** Review là một cách tốt để rèn óc phán đoán. Bạn phải xác định bài báo thật sự khẳng định điều gì, bằng chứng có gánh nổi điều đó không, nghi ngờ nào đáng kể, rồi bảo vệ câu trả lời của mình bằng văn bản. Cũng chính những thói quen này giúp bạn tìm ra lỗ hổng trong dự án của mình trước khi người khác tìm ra.
 
 **Cần biết trước:** [[Reading Papers]] · [[Experiments and Statistics]]<br>**Đọc tiếp:** [[Reimplementing a Paper]] · [[Writing a Paper]] · [[Evaluating LLMs]]
 {: .nb-path}

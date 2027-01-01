@@ -1,6 +1,6 @@
 ---
 title: Monitoring GPUs
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [gpu-server, monitoring]
 aliases: [nvidia-smi, nvtop, CUDA_VISIBLE_DEVICES, GPU Utilization]
@@ -230,7 +230,7 @@ fuser -v /dev/nvidia*          # every process that has a GPU device file open
 
 Every CUDA program opens the device files `/dev/nvidia0`, `/dev/nvidia1`, ... and `/dev/nvidiactl`. `fuser -v` lists who holds them, which also catches processes that nvidia-smi does not show (for example, from a container). Without root you see only your own processes this way, because other users' open files are private.
 
-## CUDA_VISIBLE_DEVICES: choosing GPUs
+## Choosing GPUs with CUDA_VISIBLE_DEVICES
 
 A CUDA program sees every GPU on the machine by default, and PyTorch puts your tensors on GPU 0 unless told otherwise. On a shared server GPU 0 is often someone else's. The environment variable `CUDA_VISIBLE_DEVICES` restricts which GPUs the CUDA runtime lets your process see:
 
@@ -311,7 +311,7 @@ A shared GPU server works on trust. A few habits keep it working:
 - **Mind the CPU and disk too.** Data loaders with 32 workers each on four jobs starve everyone's CPUs; use `nice` for CPU-heavy preprocessing; keep datasets out of `/tmp` and the shared home disk unless that is the agreed place.
 - **Follow the local rules**: a booking sheet, a chat channel, or a scheduler. If a cluster uses Slurm, never run jobs on the nodes outside it.
 
-## Low utilization: where the time goes
+## Finding the cause of low utilization
 
 GPU-Util low or jumping between 0% and 100%? The GPU is waiting. There are three usual suspects, and one experiment separates them: time the **data** and the **compute** of each step separately.
 
@@ -428,7 +428,7 @@ Get the PID with `nvidia-smi --query-compute-apps=pid,used_memory --format=csv,n
 <details class="nb-check" markdown="1">
 <summary markdown="span">You launch with `CUDA_VISIBLE_DEVICES=2,3` and your code calls `.to("cuda:2")`. It fails with "invalid device ordinal". Why?</summary>
 
-Visible GPUs are renumbered from 0, so your process sees only `cuda:0` (physical GPU 2) and `cuda:1` (physical GPU 3). Write `cuda` or `cuda:0` in the code and choose the GPUs from outside (see [CUDA_VISIBLE_DEVICES: choosing GPUs](#cuda_visible_devices-choosing-gpus)).
+Visible GPUs are renumbered from 0, so your process sees only `cuda:0` (physical GPU 2) and `cuda:1` (physical GPU 3). Write `cuda` or `cuda:0` in the code and choose the GPUs from outside (see [Choosing GPUs with CUDA_VISIBLE_DEVICES](#choosing-gpus-with-cuda_visible_devices)).
 
 </details>
 
@@ -442,7 +442,7 @@ About 6 FLOPs per parameter per token: $$6 \times 7 \times 10^{9} \times 1{,}500
 <details class="nb-check" markdown="1">
 <summary markdown="span">GPU-Util keeps jumping between 0% and 100% during training. What do you measure first?</summary>
 
-Time each step's wait for data and its compute separately, with `torch.cuda.synchronize()` before reading the clock. If the wait is comparable to the compute, the input pipeline is the bottleneck; `htop` then tells CPU bound (workers at 100%) from I/O bound (idle CPUs, processes in state `D`). See [Low utilization](#low-utilization-where-the-time-goes).
+Time each step's wait for data and its compute separately, with `torch.cuda.synchronize()` before reading the clock. If the wait is comparable to the compute, the input pipeline is the bottleneck; `htop` then tells CPU bound (workers at 100%) from I/O bound (idle CPUs, processes in state `D`). See [Low utilization](#finding-the-cause-of-low-utilization).
 
 </details>
 

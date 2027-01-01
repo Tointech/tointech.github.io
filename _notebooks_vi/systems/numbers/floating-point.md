@@ -1,13 +1,13 @@
 ---
 title: Floating-Point Numbers
 subtitle: "Số dấu phẩy động"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
 ---
 
-> **Vì sao quan trọng?** Mọi trọng số, activation và gradient trong mạng nơ-ron đều là số dấu phẩy động (floating-point), và định dạng bạn chọn quyết định mô hình chiếm bao nhiêu bộ nhớ, GPU chạy nhanh đến đâu, và liệu quá trình huấn luyện có âm thầm phân kỳ hay không. Hiểu fp32, fp16, bf16 và fp8 biểu diễn được gì và không biểu diễn được gì sẽ giải thích vì sao LLM được huấn luyện bằng bf16, vì sao fp16 cần loss scaling, và vì sao một số bước cập nhật lặng lẽ biến mất.
+> **Vì sao quan trọng?** Mọi trọng số, activation và gradient trong mạng nơ-ron đều là số dấu phẩy động (floating-point), và định dạng bạn chọn quyết định mô hình chiếm bao nhiêu bộ nhớ, GPU chạy nhanh đến đâu, và liệu quá trình huấn luyện có phân kỳ hay không. Hiểu fp32, fp16, bf16 và fp8 biểu diễn được gì và không biểu diễn được gì sẽ giải thích vì sao LLM được huấn luyện bằng bf16, vì sao fp16 cần loss scaling, và vì sao một số bước cập nhật nhỏ bị mất.
 
 **Cần biết trước:** [[Neural Networks]] · [[Gradient Descent]] · [[Momentum and Adam]]<br>**Đọc tiếp:** [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Quantization]] · [[Tensor Cores]]
 {: .nb-path}
@@ -178,7 +178,7 @@ Cận này không phụ thuộc vào $$e$$: mọi số float đều mang cùng m
 
 $$p + 1$$ bit tương đương $$(p+1) \log_{10} 2$$ chữ số thập phân: khoảng 7.2 với fp32, 3.3 với fp16 và 2.4 với bf16.
 
-### Những số không vừa: 0.1, π và số nguyên lớn {#numbers-that-do-not-fit-01-π-and-big-integers}
+### Những số không lưu được chính xác {#numbers-that-cannot-be-stored-exactly}
 
 Trong hệ nhị phân, $$0.1 = 0.0001100110011\ldots_2$$ lặp lại mãi mãi, nên nó bị làm tròn: fp32 lưu $$0.100000001490116\ldots$$ còn fp64 lưu $$0.1000000000000000055511\ldots$$ Đó là lý do trong Python (fp64), `0.1 + 0.2` cho ra `0.30000000000000004` và `0.1 + 0.2 == 0.3` là `False`. Đừng bao giờ so sánh float bằng `==`; hãy so sánh với một dung sai, ví dụ $$\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)$$.
 
@@ -198,7 +198,7 @@ Hình 2 cho thấy các hiệu ứng làm tròn này cộng dồn lại thành g
 <span class="nb-credit">Dữ liệu (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Phạm vi hay độ chính xác: chọn định dạng nào {#range-versus-precision-choosing-a-format}
+## Chọn giữa phạm vi và độ chính xác {#choosing-between-range-and-precision}
 
 Các định dạng dùng trong deep learning, đặt cạnh nhau:
 
@@ -214,7 +214,7 @@ Bảng này cho thấy sự đánh đổi. fp16 và bf16 đều có 16 bit, như
 
 Với huấn luyện, đây là lựa chọn đúng. Activation và gradient trải dài qua nhiều bậc độ lớn, và chỉ một giá trị nằm ngoài phạm vi cũng thành `inf` hoặc 0, đủ để làm hỏng cả lượt huấn luyện. Ngược lại, độ chính xác thô chỉ thêm vào một lượng nhiễu làm tròn nhỏ hơn rất nhiều so với nhiễu của [[Stochastic Gradient Descent|stochastic gradient]]. Những chỗ mà độ chính xác thực sự quan trọng, tức các tổng dài và bước cập nhật trọng số, được giữ ở fp32 ([[Mixed-Precision Training]]).
 
-Các GPU gần đây còn đi thêm một bước và nhân cả số dấu phẩy động 4 bit: 1 bit dấu, 2 bit số mũ và 1 bit mantissa, không dành mã nào cho vô cực hay NaN. Các độ lớn biểu diễn được chỉ gồm 0, 0.5, 1, 1.5, 2, 3, 4 và 6, nên những định dạng này cần một hệ số tỉ lệ riêng cho mỗi khối 16 hoặc 32 giá trị ([[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|MXFP4 và NVFP4]]).
+Các GPU gần đây còn đi thêm một bước và nhân cả số dấu phẩy động 4 bit: 1 bit dấu, 2 bit số mũ và 1 bit mantissa, không dành mã nào cho vô cực hay NaN. Các độ lớn biểu diễn được chỉ gồm 0, 0.5, 1, 1.5, 2, 3, 4 và 6, nên những định dạng này cần một hệ số tỉ lệ riêng cho mỗi khối 16 hoặc 32 giá trị ([[Quantization#MXFP4 and NVFP4|MXFP4 và NVFP4]]).
 
 ## Các định dạng có ý nghĩa gì cho huấn luyện và phục vụ mô hình {#what-the-formats-mean-for-training-and-serving}
 
@@ -235,7 +235,7 @@ $$0.75 = 1.1_2 \times 2^{-1}$$, nên bit dấu là 0, trường số mũ là $$-
 <details class="nb-check" markdown="1">
 <summary markdown="span">fp16 có nhiều hơn bf16 ba bit mantissa. Vậy tại sao các mô hình lớn vẫn huấn luyện bằng bf16?</summary>
 
-bf16 giữ 8 bit số mũ của fp32, nên giữ luôn phạm vi tới khoảng $$3.4 \times 10^{38}$$, trong khi fp16 tràn khi vượt 65,504 và không có số nào nằm giữa 0 và khoảng $$6 \times 10^{-8}$$. Trong huấn luyện, chỉ một giá trị ra ngoài phạm vi cũng thành `inf` hoặc 0 và có thể làm hỏng cả lượt chạy, còn sai số làm tròn thô hơn của bf16 thì nhỏ so với nhiễu của stochastic gradient ([Phạm vi hay độ chính xác](#range-versus-precision-choosing-a-format)).
+bf16 giữ 8 bit số mũ của fp32, nên giữ luôn phạm vi tới khoảng $$3.4 \times 10^{38}$$, trong khi fp16 tràn khi vượt 65,504 và không có số nào nằm giữa 0 và khoảng $$6 \times 10^{-8}$$. Trong huấn luyện, chỉ một giá trị ra ngoài phạm vi cũng thành `inf` hoặc 0 và có thể làm hỏng cả lượt chạy, còn sai số làm tròn thô hơn của bf16 thì nhỏ so với nhiễu của stochastic gradient ([Phạm vi hay độ chính xác](#choosing-between-range-and-precision)).
 
 </details>
 

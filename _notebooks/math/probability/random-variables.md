@@ -1,12 +1,12 @@
 ---
 title: Random Variables and Distributions
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
 ---
 
-> **Why it matters.** Data are noisy, labels are uncertain, and many models (classifiers, language models, generative models) do not output one answer — they output a probability distribution over answers. Random variables and distributions are the language for all of that.
+> **Why it matters.** Data are noisy, labels are uncertain, and many models (classifiers, language models, generative models) output a probability distribution over answers instead of a single answer. Random variables and distributions let us describe all of this precisely.
 
 **Builds on:** [[Derivatives]] (a density is the derivative of the CDF) · [[Vectors]] (random vectors)<br>**Leads to:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
@@ -40,7 +40,7 @@ What to notice:
 - **The pile is predictable.** After thousands of rolls the bars sit on the orange marks.
 - **7 wins, 2 and 12 are rare.** There are six ways to make 7 but only one way to make 2 or 12.
 
-## Discrete variables: probability mass
+## Discrete variables
 
 A probability mass function (PMF) $$p(x) = P(X = x)$$ with
 
@@ -95,10 +95,10 @@ $$
 
 **Two dice.** Let $$S$$ be the sum of two fair dice. There are $$36$$ equally likely outcomes.
 
-1. $$P(S = 7)$$: the pairs (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — $$6/36 = 1/6$$.
+1. $$P(S = 7)$$: the pairs (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), so the probability is $$6/36 = 1/6$$.
 2. Cumulative: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
 
-## Continuous variables: probability density
+## Continuous variables
 
 A probability density function (PDF) $$p(x) \ge 0$$ with $$\int p(x)\,dx = 1$$, and
 
@@ -124,11 +124,11 @@ $$
 
 And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability. (A Gaussian with $$\sigma = 0.1$$ even has peak density about 4; that is fine.)
 
-**CDF.** For both kinds, $$F(x) = P(X \le x)$$ rises from 0 to 1. For continuous variables $$p(x) = F'(x)$$ — the density is the slope of the CDF.
+**CDF.** For both kinds, $$F(x) = P(X \le x)$$ rises from 0 to 1. For continuous variables $$p(x) = F'(x)$$, so the density is the slope of the CDF.
 
-## Several variables: joint, marginal, conditional
+## Joint, marginal and conditional distributions
 
-A **joint distribution** $$p(x, y)$$ gives the probability of each *combination* of values. A small table makes everything concrete. Let $$W$$ be the weather and $$U$$ whether a person carries an umbrella:
+A **joint distribution** $$p(x, y)$$ gives the probability of each *combination* of values. Here is a small example. Let $$W$$ be the weather and $$U$$ whether a person carries an umbrella:
 
 |  | umbrella | no umbrella | row total |
 |---|---|---|---|
@@ -149,7 +149,7 @@ Note that $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ is not $$P(\text{
 
 Conditioning and independence for the sum $$S$$ of two dice and the first die $$D_1$$:
 
-1. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$ — the same as $$P(S = 7)$$. Knowing one die does not change the chance of a 7.
+1. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$, the same as $$P(S = 7)$$. Knowing one die does not change the chance of a 7.
 2. But $$P(S = 12 \mid D_1 = 3) = 0$$, while $$P(S = 12) = 1/36$$: $$S$$ and $$D_1$$ are **not** independent.
 
 </details>
@@ -184,7 +184,7 @@ $$
 
 This is exact: no independence is assumed. It is the blueprint of every autoregressive [[Language Models|language model]]. A joint table over just 3 tokens from a 50,000-word vocabulary would need $$50{,}000^3 \approx 1.25 \times 10^{14}$$ entries. Instead, one network predicts "the next token given the previous ones", and the chain rule multiplies those predictions into a probability for the whole text. Independence assumptions are what you add on top when you want something simpler: if the tokens were independent, every factor would shrink to $$p(x_t)$$ and the model would ignore context entirely.
 
-## Changing variables: why a density needs a Jacobian
+## Changing variables in a density
 
 Pass a random variable through a function and its density changes, even where the function only relabels values. Take $$X$$ uniform on $$[0, 1]$$ and $$Y = X^2$$. Every probability is carried along with its values: the 0.2 of probability in $$0 \le x \le 0.2$$ now sits in $$0 \le y \le 0.04$$. The same mass in a fifth of the width means five times the density. At the other end, $$0.8 \le x \le 1$$ is stretched to $$0.64 \le y \le 1$$, so the density there drops (Figure 3).
 

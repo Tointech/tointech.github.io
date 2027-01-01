@@ -1,13 +1,13 @@
 ---
 title: Loss Functions
 subtitle: "Hàm mất mát"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [foundations]
 aliases: [Loss Function, Loss]
 ---
 
-> **Vì sao quan trọng?** Mô hình chỉ học những gì hàm mất mát của nó khen thưởng. Hàm mất mát biến "dự đoán tốt" thành một con số mà ta có thể lấy đạo hàm và cực tiểu hóa. Lựa chọn hàm nào (bình phương, trị tuyệt đối, cross-entropy) âm thầm quyết định cách đối xử với các điểm ngoại lai, mức phạt cho những lỗi sai mà mô hình rất tự tin, và mô hình nhiễu mà ta đang giả định.
+> **Vì sao quan trọng?** Mô hình chỉ học những gì hàm mất mát của nó khen thưởng. Hàm mất mát biến "dự đoán tốt" thành một con số mà ta có thể lấy đạo hàm và cực tiểu hóa. Lựa chọn hàm nào (bình phương, trị tuyệt đối, cross-entropy) quyết định cách đối xử với các điểm ngoại lai, mức phạt cho những lỗi sai mà mô hình rất tự tin, và mô hình nhiễu mà ta đang giả định.
 
 **Cần biết trước:** [[What Is Machine Learning]] · [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]]<br>**Đọc tiếp:** [[Linear Regression]] · [[Logistic Regression]] · [[Softmax]] · [[Gradient Descent]]
 {: .nb-path}
@@ -124,7 +124,7 @@ $$
 
 **Từ một ví dụ đến cả tập dữ liệu.** Với các ví dụ độc lập, likelihood là một tích, và $$-\log$$ biến tích thành tổng: $$-\log \prod_i p(y_i \mid x_i) = \sum_i -\log p(y_i \mid x_i)$$. Vậy loss trung bình đúng bằng negative log-likelihood của từng ví dụ, lấy trung bình. Chọn một loss tức là chọn một mô hình nhiễu.
 
-## Mỗi loss ước lượng điều gì: trung bình, trung vị, xác suất {#what-each-loss-estimates-mean-median-probability}
+## Mỗi loss ước lượng điều gì {#what-each-loss-estimates}
 
 Giả sử mô hình chỉ được phép dự đoán một hằng số $$c$$ cho cả $$n$$ giá trị đích. Mỗi loss sẽ chọn $$c$$ nào?
 
@@ -148,7 +148,7 @@ Hình 2 cho thấy cả hai hành vi trên dữ liệu thật: vài giá trị �
 <span class="nb-credit">Dữ liệu: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0 (lỗi nhập liệu là mô phỏng); Optical Recognition of Handwritten Digits, Alpaydin and Kaynak (1998), UCI, CC BY 4.0, đi kèm scikit-learn. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-## Dự đoán một khoảng, không chỉ một điểm {#predicting-a-range-not-just-a-point}
+## Dự đoán một khoảng giá trị {#predicting-a-range}
 
 Các loss ở trên trả về một con số cho mỗi đầu vào. Có hai loss thông dụng còn cho biết con số đó có thể lệch bao xa.
 
@@ -213,7 +213,7 @@ Cross-entropy cho $$p - 1 = -0.99$$. Sai số bình phương cho $$2(p - 1)\,p(1
 <details class="nb-check" markdown="1">
 <summary markdown="span">"Muốn cross-entropy thấp, bộ phân loại nên luôn đặt xác suất 1 cho lớp nó đoán." Câu này sai ở đâu?</summary>
 
-Nếu các đầu vào kiểu này chỉ thuộc lớp được đoán trong 70% trường hợp, thì 30% còn lại sẽ bị phạt $$-\log 0 = \infty$$. Loss kỳ vọng bằng $$H(q) + \mathrm{KL}(q \,\Vert\, p)$$, nhỏ nhất khi $$p$$ bằng đúng xác suất thật $$q$$, nên cross-entropy thưởng cho sự tự tin trung thực chứ không phải tự tin tối đa (xem [Mỗi loss ước lượng điều gì](#what-each-loss-estimates-mean-median-probability)).
+Nếu các đầu vào kiểu này chỉ thuộc lớp được đoán trong 70% trường hợp, thì 30% còn lại sẽ bị phạt $$-\log 0 = \infty$$. Loss kỳ vọng bằng $$H(q) + \mathrm{KL}(q \,\Vert\, p)$$, nhỏ nhất khi $$p$$ bằng đúng xác suất thật $$q$$, nên cross-entropy thưởng cho sự tự tin trung thực chứ không phải tự tin tối đa (xem [Mỗi loss ước lượng điều gì](#what-each-loss-estimates)).
 
 </details>
 

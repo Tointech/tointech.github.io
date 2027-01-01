@@ -1,6 +1,6 @@
 ---
 title: Graph Neural Networks
-updated: 2026-12-28
+updated: 2027-01-01
 order: 9
 tags: [architectures, graphs]
 aliases: [GNN, Graph Convolutional Network, GCN, Message Passing]
@@ -151,7 +151,7 @@ Kipf and Welling used GCN for **semi-supervised node classification** ([[Semi-Su
 
 Even without training, the propagation alone carries a lot of information. Figure 3 applies a three-layer GCN with *random* weights to Zachary's karate club, a classic 34-member social network recorded just before the club split in two, with one-hot vectors as input features (each node knows only its own identity). The two-dimensional outputs already place the two future factions on opposite sides; the only thing the model used is the friendship graph.
 
-## GraphSAGE: sampling and new nodes
+## GraphSAGE
 
 GCN, as first used, trains on one fixed graph with all its nodes present, and the full product with $$\hat A$$ touches every node at every step. Two needs push beyond this: graphs too large to fit in memory, and nodes that appear after training (a new user, a new paper). **GraphSAGE** (Hamilton, Ying and Leskovec, 2017) addresses both:
 
@@ -165,7 +165,7 @@ $$
 
 Because what is learned is a function of features and neighbourhoods, not one vector per node, the trained model can embed nodes, or whole graphs, it has never seen. This is called **inductive** learning, as opposed to the **transductive** setting in which all test nodes are present during training.
 
-## GAT: attention over neighbours
+## Graph attention networks
 
 In GCN the weight of a neighbour is fixed by the degrees. The **graph attention network** (GAT, Veličković et al., 2018) learns it from the features instead, with the mechanism of [[Attention]]:
 

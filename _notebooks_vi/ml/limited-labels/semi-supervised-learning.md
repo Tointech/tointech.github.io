@@ -1,7 +1,7 @@
 ---
 title: Semi-Supervised Learning
 subtitle: "Học bán giám sát"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [limited-labels, semi-supervised]
 aliases: [Semi-Supervised, Pseudo-Labeling, Self-Training, Consistency Regularization, FixMatch]
@@ -264,7 +264,7 @@ với $$\alpha$$ từ 0.99 đến 0.999. Khai triển công thức truy hồi s�
 <span class="nb-credit">Nguồn: Tarvainen &amp; Valpola (2017), <a href="https://arxiv.org/abs/1703.01780">Mean teachers are better role models: Weight-averaged consistency targets improve semi-supervised deep learning results</a>, Fig. 2.</span></figcaption>
 </figure>
 
-## FixMatch: nhãn giả từ view yếu, nhất quán trên view mạnh {#fixmatch-pseudo-labels-from-weak-views-consistency-on-strong-views}
+## FixMatch {#fixmatch}
 FixMatch (Sohn et al. 2020) kết hợp hai ý tưởng trên thành một phương pháp đơn giản và, vào thời điểm đó, tốt nhất trên các benchmark tiêu chuẩn. Với mỗi ảnh không nhãn, nó tạo ra hai phiên bản (view):
 
 - một augmentation **yếu** $$\alpha(u)$$: lật ngang ngẫu nhiên và dịch chuyển một chút; dự đoán trên view này đáng tin cậy;
@@ -326,7 +326,7 @@ $$
 
 Để ý u2: dự đoán 0.90 nhiều khả năng là đúng, nhưng nó bị bỏ qua. Đó là cái giá của một ngưỡng cao: ít nhãn giả sai hơn, nhưng các ví dụ khó, tức những ví dụ gần biên mà mô hình cần được giúp nhất, được dùng muộn hoặc không bao giờ được dùng. Vì lý do này, các biến thể sau đó điều chỉnh ngưỡng: FlexMatch (Zhang et al. 2021) hạ ngưỡng cho những lớp mà mô hình học còn kém, còn FreeMatch (Wang et al. 2023) bắt đầu với ngưỡng thấp rồi nâng dần khi mô hình tự tin hơn. Trong quá trình huấn luyện, khi mô hình tốt dần lên, sẽ có nhiều ảnh không nhãn vượt ngưỡng hơn và số hạng không giám sát tự lớn lên.
 
-### MixMatch: làm sắc rồi trộn {#mixmatch-sharpen-and-mix}
+### MixMatch {#mixmatch}
 MixMatch (Berthelot et al. 2019), phương pháp mà FixMatch đã đơn giản hóa, thì tạo nhãn giả mềm. Nó lấy trung bình các dự đoán trên $$K$$ augmentation của mỗi ảnh không nhãn và **làm sắc (sharpen)** giá trị trung bình đó với một nhiệt độ $$T$$:
 
 $$
@@ -386,10 +386,10 @@ $$I - P_{uu}$$ khả nghịch khi mọi đỉnh không nhãn đều nối đư�
 
 Các phương pháp đồ thị chỉ tốt bằng chính đồ thị. Trên pixel thô, láng giềng gần nhất phản ánh màu sắc và nền ảnh nhiều hơn là lớp; trên đặc trưng từ một encoder đã pretrain tốt, chúng hoạt động tốt, và label propagation trên những đặc trưng như vậy là một baseline rẻ mà mạnh.
 
-## Thực tế hiện nay: pretrain trước, rồi mới dùng nhãn {#modern-practice-pretrain-first-then-use-the-labels}
+## Pretrain trước {#pretraining-first}
 Từ khoảng năm 2020, cách mạnh nhất để tận dụng một tập không nhãn lớn thường không phải là một hàm mất mát semi-supervised cổ điển, mà là **pretrain self-supervised rồi fine-tune** trên số ít nhãn ([[Self-Supervised Learning]], [[Transfer Learning]]). Dữ liệu không nhãn định hình biểu diễn; sau đó nhãn chỉ cần vẽ một đường biên trong một không gian mà các lớp vốn đã tụ thành cụm, tức là giả định cụm được làm cho đúng ngay từ cách xây dựng. SimCLRv2 (Chen et al. 2020) đưa ra phiên bản ba giai đoạn: pretrain self-supervised một mạng lớn, fine-tune nó trên 1% hoặc 10% số nhãn của ImageNet, rồi distill nó vào một student trên dữ liệu không nhãn bằng các dự đoán mềm của mô hình đã fine-tune ([[Knowledge Distillation]]), và đây cũng là một dạng self-training. Mô hình pretrain càng lớn càng tiết kiệm nhãn. Với ngôn ngữ cũng vậy: một mô hình ngôn ngữ đã pretrain, fine-tune trên vài trăm ví dụ hoặc được prompt với vài ví dụ trong ngữ cảnh, thường thắng mọi phương pháp semi-supervised huấn luyện từ đầu. Hai hướng này kết hợp được với nhau: đặt consistency regularization kiểu FixMatch lên trên một backbone đã pretrain, khi có nhiều ví dụ không nhãn từ chính bài toán đích. Nhưng hãy đo xem nó thêm được bao nhiêu: Zhang et al. (2025) thấy rằng fine-tune một vision foundation model theo kiểu tiết kiệm tham số, chỉ dùng phần có nhãn, thường đã ngang bằng các phương pháp semi-supervised.
 
-### Self-training ở quy mô lớn: Noisy Student {#self-training-at-scale-noisy-student}
+### Noisy Student {#noisy-student}
 Noisy Student (Xie et al. 2020) cho thấy self-training thuần túy vẫn hiệu quả ở quy mô rất lớn nếu student được **thêm nhiễu**. Huấn luyện một teacher trên ImageNet có nhãn; dùng nó gán nhãn giả cho một tập ảnh web không nhãn lớn hơn nhiều (khoảng 300 triệu ảnh); huấn luyện một student bằng hoặc lớn hơn teacher trên dữ liệu có nhãn cộng với dữ liệu nhãn giả, với nhiễu mạnh: RandAugment trên đầu vào, dropout và stochastic depth trong mô hình; rồi lấy student làm teacher mới và lặp lại. Teacher dự đoán trên ảnh sạch, student học trên ảnh đã thêm nhiễu: lại là sự bất đối xứng của FixMatch. Kết quả cải thiện accuracy trên ImageNet, và đặc biệt là trên các benchmark về độ bền vững, so với cùng kiến trúc chỉ huấn luyện bằng nhãn. Nhận dạng giọng nói cũng dùng vòng lặp này: một mô hình mạnh chép lời cho âm thanh không nhãn để huấn luyện mô hình kế tiếp.
 
 ## Đánh giá công bằng các phương pháp semi-supervised {#evaluating-semi-supervised-methods-fairly}
@@ -418,7 +418,7 @@ $$
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao FixMatch lấy nhãn giả từ view yếu và huấn luyện trên view mạnh, chứ không làm ngược lại?</summary>
 
-View yếu gần với phân phối huấn luyện, nên dự đoán trên nó là nhãn đáng tin nhất mà mô hình có thể đưa ra. Bắt mô hình dự đoán đúng nhãn đó trên một view bị biến dạng mạnh buộc nó phải bất biến với những thay đổi lớn, đó chính là phần nhất quán (consistency). Nếu dự đoán trên cùng một view dễ thì mô hình chỉ việc tự xác nhận phỏng đoán của mình (xem [FixMatch](#fixmatch-pseudo-labels-from-weak-views-consistency-on-strong-views)).
+View yếu gần với phân phối huấn luyện, nên dự đoán trên nó là nhãn đáng tin nhất mà mô hình có thể đưa ra. Bắt mô hình dự đoán đúng nhãn đó trên một view bị biến dạng mạnh buộc nó phải bất biến với những thay đổi lớn, đó chính là phần nhất quán (consistency). Nếu dự đoán trên cùng một view dễ thì mô hình chỉ việc tự xác nhận phỏng đoán của mình (xem [FixMatch](#fixmatch)).
 
 </details>
 
@@ -439,7 +439,7 @@ Mỗi điểm chưa có nhãn bằng trung bình của các nút kề, nên nhã
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn có 100 ảnh sản phẩm có nhãn, một triệu ảnh không nhãn và một image encoder đã pretrain tốt. Nên thử cách nào trước, và baseline nào mà mọi phương pháp semi-supervised phải vượt qua?</summary>
 
-Hãy bắt đầu từ encoder đã pretrain: linear probe hoặc fine-tune trên 100 nhãn, hoặc label propagation trên đặc trưng của nó. Baseline transfer đó, được tinh chỉnh cẩn thận như phương pháp cần so sánh, là thứ mà một loss semi-supervised phải vượt qua; consistency kiểu FixMatch đặt trên backbone đã pretrain vẫn có thể tăng thêm accuracy khi ảnh không nhãn đến từ cùng bài toán (xem [Thực tế hiện nay](#modern-practice-pretrain-first-then-use-the-labels)).
+Hãy bắt đầu từ encoder đã pretrain: linear probe hoặc fine-tune trên 100 nhãn, hoặc label propagation trên đặc trưng của nó. Baseline transfer đó, được tinh chỉnh cẩn thận như phương pháp cần so sánh, là thứ mà một loss semi-supervised phải vượt qua; consistency kiểu FixMatch đặt trên backbone đã pretrain vẫn có thể tăng thêm accuracy khi ảnh không nhãn đến từ cùng bài toán (xem [Thực tế hiện nay](#pretraining-first)).
 
 </details>
 

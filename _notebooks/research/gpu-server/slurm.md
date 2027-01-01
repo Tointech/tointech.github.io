@@ -1,6 +1,6 @@
 ---
 title: Job Schedulers and Slurm
-updated: 2026-12-27
+updated: 2027-01-01
 order: 5
 tags: [gpu-server, slurm]
 aliases: [Slurm, sbatch, srun, Cluster]
@@ -72,7 +72,7 @@ The vocabulary:
 - **GRES** (generic resource): how Slurm counts GPUs. `--gres=gpu:2` asks for two GPUs per node; `--gres=gpu:a100:2` asks for two of a specific type (type names are set by your cluster).
 - **Account and QOS**: who is billed for the usage (often your lab), and a quality-of-service class with its own limits. Your cluster's documentation says which you must pass.
 
-## Looking around: sinfo, squeue, sacct
+## Checking the cluster with sinfo, squeue and sacct
 
 Before submitting anything, look at the cluster:
 
@@ -258,7 +258,7 @@ The alternative is to let Slurm start every process: `--ntasks-per-node=8` with 
 
 When a multi-node job hangs at startup, the cause is almost always the network between nodes, not your model: set `NCCL_DEBUG=INFO` and read which interface NCCL picked (see [[NVLink, PCIe and Interconnects]]), and check that the first node's name resolves from the others.
 
-## Time limits: checkpoint and requeue
+## Time limits and requeueing
 
 The partition allows 24 hours; your run needs 70. The answer is never to ask for an exception but to make training **resumable** and let it run as a chain of jobs:
 

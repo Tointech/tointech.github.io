@@ -1,6 +1,6 @@
 ---
 title: FlashAttention
-updated: 2026-12-28
+updated: 2027-01-01
 order: 9
 tags: [scaling, attention]
 ---
@@ -59,16 +59,16 @@ Các khối $$Q$$ khác nhau độc lập với nhau, nên 108 SM của A100 là
 <figcaption>Thử xem: một head attention với N = 1024 và d = 64, tính theo từng ô. Nhấn nút Bước để nạp một khối K/V và điền một ô điểm cho khối Q hiện tại; ma trận N × N không bao giờ được ghi ra HBM. Thay đổi kích thước khối: khối lớn hơn giảm số lần đọc lại K/V, cho đến khi các ô không còn vừa bộ nhớ nhanh của SM.</figcaption>
 </figure>
 
-## Online softmax: chuẩn hóa một hàng mà bạn chưa thấy hết {#online-softmax-normalizing-a-row-you-have-not-seen-yet}
+## Online softmax {#online-softmax}
 Với một hàng query có các điểm $$s_1, \dots, s_n$$ và các vector value $$v_1, \dots, v_n$$, attention cần tính
 
 $$
 o = \frac{\sum_j e^{s_j - m} v_j}{\sum_j e^{s_j - m}}, \qquad m = \max_j s_j ,
 $$
 
-trong đó trừ đi max là cách quen thuộc để tránh tràn số ([[Numerical Stability#Softmax without overflow: the max-shift|dịch theo max]]) và không làm thay đổi gì, vì nó triệt tiêu giữa tử và mẫu. Rắc rối là $$m$$ phụ thuộc vào cả $$n$$ điểm, mà các ô lại đến từng khối một.
+trong đó trừ đi max là cách quen thuộc để tránh tràn số ([[Numerical Stability#Softmax without overflow|dịch theo max]]) và không làm thay đổi gì, vì nó triệt tiêu giữa tử và mẫu. Rắc rối là $$m$$ phụ thuộc vào cả $$n$$ điểm, mà các ô lại đến từng khối một.
 
-Mẹo ở đây ([[Numerical Stability#Online softmax: the shift in streaming form|online softmax]]) là giữ ba đại lượng tích lũy (running) cho mỗi hàng và hiệu chỉnh chúng khi max thay đổi:
+Cách làm ([[Numerical Stability#Online softmax|online softmax]]) là giữ ba đại lượng tích lũy (running) cho mỗi hàng và hiệu chỉnh chúng khi max thay đổi:
 
 - $$m$$: max của các điểm đã thấy cho đến giờ;
 - $$\ell = \sum_{\text{seen}} e^{s_j - m}$$: mẫu số đã dịch cho đến giờ;
@@ -137,7 +137,7 @@ Hình 2 cho thấy cả hai hiệu ứng, đo trên A100. FlashAttention làm nh
 <span class="nb-credit">Nguồn: Dao et al. (2022), <a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a>, Fig. 2 (left and middle panels).</span></figcaption>
 </figure>
 
-## Backward pass: tính lại thay vì lưu {#the-backward-pass-recompute-instead-of-store}
+## Tính lại trong backward pass {#recomputing-in-the-backward-pass}
 Huấn luyện cần gradient theo $$Q$$, $$K$$, $$V$$ khi biết $$dO = \partial L / \partial O$$. Theo từng hàng, với $$P$$ là trọng số attention:
 
 $$
@@ -194,7 +194,7 @@ $$8n^2 + 8nd \approx 2.15 + 0.02 \approx 2.16$$ GB, khoảng 1.1 ms ở 2.0 TB/s
 <details class="nb-check" markdown="1">
 <summary markdown="span">Backward pass cần cả ma trận $$P$$ kích thước $$n \times n$$ mà forward pass chưa từng lưu. FlashAttention giữ lại gì thay vào đó, và vì sao như vậy là đủ?</summary>
 
-Một số cho mỗi hàng, log-sum-exp $$L_i = m_i + \log \ell_i$$. Có nó, từng trọng số được tính lại theo từng ô bằng $$P_{ij} = e^{s_{ij} - L_i}$$ từ $$Q$$ và $$K$$, vốn đã nằm sẵn trong HBM, còn số hạng theo hàng của gradient softmax là $$D_i = dO_i \cdot o_i$$, tích vô hướng của hai vector đã được lưu ([Backward pass](#the-backward-pass-recompute-instead-of-store)).
+Một số cho mỗi hàng, log-sum-exp $$L_i = m_i + \log \ell_i$$. Có nó, từng trọng số được tính lại theo từng ô bằng $$P_{ij} = e^{s_{ij} - L_i}$$ từ $$Q$$ và $$K$$, vốn đã nằm sẵn trong HBM, còn số hạng theo hàng của gradient softmax là $$D_i = dO_i \cdot o_i$$, tích vô hướng của hai vector đã được lưu ([Backward pass](#recomputing-in-the-backward-pass)).
 
 </details>
 

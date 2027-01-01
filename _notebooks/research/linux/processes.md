@@ -1,12 +1,12 @@
 ---
 title: Processes and Resources
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [linux, processes]
 aliases: [Processes, Signals, kill, htop]
 ---
 
-> **Why it matters.** Your training job is a process, its data loader workers are processes, and so is everything else competing for the server's CPUs, RAM, disk and GPUs. Most mysterious failures on a GPU server are process stories: the job that died when your laptop slept (a hang-up signal), the run that vanished without a traceback (the out-of-memory killer, exit code 137), the GPU memory still taken after you pressed Ctrl-C (an orphaned worker). Knowing what a process is and how the kernel talks to it turns these from mysteries into a two-minute diagnosis.
+> **Why it matters.** Your training job is a process, its data loader workers are processes, and so is everything else competing for the server's CPUs, RAM, disk and GPUs. Many confusing failures on a GPU server come from processes: the job that died when your laptop slept (a hang-up signal), the run that vanished without a traceback (the out-of-memory killer, exit code 137), the GPU memory still taken after you pressed Ctrl-C (an orphaned worker). Once you know what a process is and how the kernel talks to it, you can find the cause of these failures quickly.
 
 **Builds on:** [[The Shell and the Filesystem]] · [[Pipes and Text Processing]]<br>**Leads to:** [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Monitoring GPUs]] · [[Job Schedulers and Slurm]]
 {: .nb-path}
@@ -83,7 +83,7 @@ pstree -p alice           # your processes as a tree, with PIDs
 ps -ef --forest           # every process, indented by parent
 ```
 
-## Seeing processes: ps, pgrep, top and htop
+## Seeing processes
 
 `ps` takes a snapshot. The two classic forms:
 
@@ -124,7 +124,7 @@ wait                                      # wait until all background jobs have 
 
 Redirect the output of background jobs, or their prints will appear in the middle of whatever you are typing. Jobs belong to the shell that started them: another terminal's `jobs` does not see them, and they are tied to that shell's session, which leads straight to signals.
 
-## Signals: how processes are told to stop
+## Stopping processes with signals
 
 A **signal** is a short notification the kernel delivers to a process: a number with a name. The process can catch most signals and run a handler, ignore them, or let the default action happen (usually: terminate). The ones you will meet (numbers as on x86 and ARM Linux):
 
@@ -210,7 +210,7 @@ python train.py && python eval.py       # evaluate only if training exited with 
 ```
  In a pipeline, `$?` is the status of the last command only; [[Users, Permissions and Scripts]] shows `set -o pipefail`, which fixes that in scripts.
 
-## Memory: RAM, the page cache and the OOM killer
+## RAM, the page cache and the OOM killer
 
 ```bash
 free -h
@@ -244,7 +244,7 @@ How the list gets copied depends on the Python version. Since Python 3.14, a wor
 
 A related failure is the shared memory area `/dev/shm`, where PyTorch keeps tensors that several processes share, such as the batches that workers pass to the main process: inside Docker it defaults to 64 MB, which gives "bus error" or shared-memory errors from the data loader until you start the container with a larger `--shm-size` ([[CUDA, Drivers and Python Environments]]).
 
-## CPU: cores, load and being nice
+## CPU cores, load and nice
 
 ```bash
 nproc                     # logical CPU cores available to you, e.g. 64
@@ -276,7 +276,7 @@ Both effects are easy to measure with a few short-lived processes pinned to chos
 <span class="nb-credit">Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
-## Disk: space, inodes and who is using it
+## Disk space and inodes
 
 ```bash
 df -h                     # free space per file system
@@ -345,7 +345,7 @@ The commands from this note, for quick lookup.
 <details class="nb-check" markdown="1">
 <summary markdown="span">A training run disappeared overnight with no Python traceback, and the shell reports exit status 137. What most likely happened, and what do you run to confirm it?</summary>
 
-137 is 128 + 9, so the process was killed by SIGKILL, which no handler can catch; if you did not send it, the out-of-memory killer probably did. Look for it in the kernel log with `dmesg -T | grep -i -E 'out of memory|killed process'` (see [Memory](#memory-ram-the-page-cache-and-the-oom-killer)).
+137 is 128 + 9, so the process was killed by SIGKILL, which no handler can catch; if you did not send it, the out-of-memory killer probably did. Look for it in the kernel log with `dmesg -T | grep -i -E 'out of memory|killed process'` (see [Memory](#ram-the-page-cache-and-the-oom-killer)).
 
 </details>
 

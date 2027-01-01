@@ -1,19 +1,19 @@
 ---
 title: Mixed-Precision Training
-updated: 2026-12-25
+updated: 2027-01-01
 order: 3
 tags: [numerics, training]
 aliases: [Mixed Precision]
 ---
-> **Why it matters.** GPUs multiply 16-bit numbers many times faster than 32-bit ones, and 16-bit activations take half the memory — but training purely in 16 bits loses small updates and small gradients. Mixed-precision training does the heavy matrix math in bf16 or fp16 and keeps the few numerically sensitive pieces in fp32. It is the default way every large model, including every modern LLM, is trained.
+> **Why it matters.** GPUs multiply 16-bit numbers many times faster than 32-bit ones, and 16-bit activations take half the memory. But training purely in 16 bits loses small updates and small gradients. Mixed-precision training does the heavy matrix math in bf16 or fp16 and keeps the few numerically sensitive pieces in fp32. It is the default way every large model, including every modern LLM, is trained.
 
 **Builds on:** [[Floating-Point Numbers]] · [[Numerical Stability]] · [[Backpropagation]] · [[Momentum and Adam]]<br>**Leads to:** [[Quantization]] · [[Tensor Cores]] · [[FLOPs and Memory of a Transformer]] · [[Data Parallelism]] · [[Debugging Training]]
 {: .nb-path}
 
 ## A pocket calculator and a ledger in ink
-Think of a careful accountant who does rough arithmetic on a pocket calculator but keeps the ledger in ink. The many intermediate computations (matrix multiplies in the forward and backward pass) tolerate 2–3 significant digits. The **ledger** — the weights themselves, which receive millions of tiny updates — does not: in bf16, $$1.0 + 0.001$$ rounds back to $$1.0$$, so a 16-bit-only model can simply stop learning.
+Think of a careful accountant who does rough arithmetic on a pocket calculator but keeps the ledger in ink. The many intermediate computations (matrix multiplies in the forward and backward pass) tolerate 2–3 significant digits. The **ledger**, meaning the weights themselves, which receive millions of tiny updates, does not: in bf16, $$1.0 + 0.001$$ rounds back to $$1.0$$, so a 16-bit-only model can simply stop learning.
 
-So we keep two copies of the weights: an **fp32 master copy** that receives the updates, and a **16-bit copy** used for computation. With fp16 there is a second problem — its small range — fixed by **loss scaling**.
+So we keep two copies of the weights: an **fp32 master copy** that receives the updates, and a **16-bit copy** used for computation. With fp16 there is a second problem, its small range, which is fixed by **loss scaling**.
 
 ## One mixed-precision training step
 One training step (Figure 1):
@@ -68,8 +68,8 @@ With **bf16** step 3 is usually unnecessary: bf16 has fp32's exponent range, so 
 ## Why the master weights must be fp32
 A weight $$w = 1.0$$ gets an update of $$5 \times 10^{-4}$$ at each of 100 steps.
 
-- Pure bf16: the gap above 1.0 is $$2^{-7} = 0.0078$$, half of that is $$0.0039 > 0.0005$$, so every sum rounds back to 1.0. After 100 steps, $$w = 1.0$$ — no learning.
-- fp32 master: $$w = 1.0 + 100 \times 0.0005 = 1.05$$ (fp32 gives 1.0499964). Cast to bf16 for the next forward pass it is 1.046875 — the computation copy is coarse, but the progress is kept.
+- Pure bf16: the gap above 1.0 is $$2^{-7} = 0.0078$$, half of that is $$0.0039 > 0.0005$$, so every sum rounds back to 1.0. After 100 steps, $$w = 1.0$$, so the model has learned nothing.
+- fp32 master: $$w = 1.0 + 100 \times 0.0005 = 1.05$$ (fp32 gives 1.0499964). Cast to bf16 for the next forward pass it is 1.046875. The computation copy is coarse, but the progress is kept.
 
 Lost updates show up in real training. In Figure 2, a speech-recognition model trained with fp16 arithmetic but no fp32 master copy ends with a clearly higher loss than the fp32 baseline, while the run with a master copy matches it.
 
@@ -81,12 +81,12 @@ Lost updates show up in real training. In Figure 2, a speech-recognition model t
 
 **The optimizer states stay in fp32 too.** Adam's $$v$$ holds squared gradients (often $$< 10^{-8}$$) and its $$\epsilon = 10^{-8}$$ rounds to 0 in fp16. bf16 has the range but not the precision. With $$\beta_2 = 0.999$$ one step changes $$v$$ by $$0.001\,(g^2 - v)$$, and half a bf16 gap is 0.2 to 0.4% of $$v$$. The change rounds away unless $$g^2$$ is at least 3 to 5 times $$v$$, so a $$v$$ stored in bf16 can grow but never shrink again. A smaller $$\beta_2$$ gives changes large enough to survive: DeepSeek-V3 trained with $$\beta_2 = 0.95$$ and kept $$m$$ and $$v$$ in bf16 without visible loss, but its master weights stayed in fp32 ([report](https://arxiv.org/abs/2412.19437), section 3.3).
 
-## Loss scaling: rescuing small fp16 gradients
+## Loss scaling
 A gradient of $$10^{-8}$$ is below fp16's smallest subnormal ($$2^{-24} \approx 6.0 \times 10^{-8}$$), so it becomes 0.
 
 - With $$S = 1024$$: $$1.024 \times 10^{-5}$$ is a subnormal in fp16, stored as $$1.0252 \times 10^{-5}$$; unscaled in fp32 it is $$1.0012 \times 10^{-8}$$ (0.1% error).
 - With $$S = 2^{16} = 65536$$: $$6.55 \times 10^{-4}$$ is a normal fp16 number; unscaled it is $$0.99972 \times 10^{-8}$$ (0.03% error).
-- But a gradient of $$2 \times 10^{-3}$$ becomes $$131$$, and anything above about 1.0 would exceed 65,504 and overflow — the step is skipped and $$S$$ halved. Dynamic scaling keeps $$S$$ as large as possible without overflow.
+- But a gradient of $$2 \times 10^{-3}$$ becomes $$131$$, and anything above about 1.0 would exceed 65,504 and overflow. The step is then skipped and $$S$$ halved. Dynamic scaling keeps $$S$$ as large as possible without overflow.
 
 Figure 3 shows why this matters in a real network: a large share of the gradients lies below fp16's smallest number, while most of fp16's range above them goes unused.
 
@@ -103,7 +103,7 @@ Figure 3 shows why this matters in a real network: a large share of the gradient
 
 **bf16 is not more accurate than fp16.** bf16 has less precision (8 vs 11 significant bits); it wins on range and stability, not on accuracy per value.
 
-## Memory: still 16 bytes per parameter
+## Memory per parameter
 Bytes per parameter when training with [[Momentum and Adam|Adam]]:
 
 | | weights | grads | master copy | Adam $$m, v$$ | total |
@@ -111,14 +111,14 @@ Bytes per parameter when training with [[Momentum and Adam|Adam]]:
 | fp32 training | 4 B | 4 B | — | 8 B | 16 B |
 | mixed (bf16) | 2 B | 2 B | 4 B | 8 B | 16 B |
 
-Surprise: the parameter-related memory is the *same* 16 bytes per parameter (112 GB for a 7B model). The wins are elsewhere: activations are half the size, and the matmuls run on Tensor Cores — on an A100, roughly 312 TFLOP/s in bf16 versus roughly 19.5 TFLOP/s in plain fp32.
+Surprise: the parameter-related memory is the *same* 16 bytes per parameter (112 GB for a 7B model). The wins are elsewhere: activations are half the size, and the matmuls run on Tensor Cores. On an A100 that is roughly 312 TFLOP/s in bf16 versus roughly 19.5 TFLOP/s in plain fp32.
 
 ## Reductions stay in fp32
 Summing thousands of bf16 numbers in bf16 loses most digits; softmax, norms, the loss and gradient accumulation across micro-batches should be fp32.
 
 NVIDIA's Nemotron 3 Ultra (550B parameters, 2026) shows what happens otherwise. To save communication, its developers switched the accumulation of the output layer's gradient from fp32 to bf16. That layer also receives gradients from two auxiliary losses with weight 0.05 each, and in bf16 these small terms round away next to the main one. The loss diverged after about 8 trillion tokens; going back to an earlier checkpoint and to fp32 made training stable again ([report](https://arxiv.org/abs/2606.15007), section 2.7).
 
-## In PyTorch: autocast and GradScaler
+## autocast and GradScaler in PyTorch
 PyTorch splits the recipe into two tools. `autocast` picks a precision for each operation: matmuls and convolutions run in 16 bits; softmax, layer norm and the loss run in fp32. `GradScaler` does the dynamic loss scaling. The comments refer to the [steps above](#one-mixed-precision-training-step).
 
 ```python
@@ -142,11 +142,11 @@ For bf16, write `dtype=torch.bfloat16` and drop the scaler: `loss.backward()`, c
 
 Do not call `model.half()` or `model.bfloat16()` here. That casts the parameters themselves, the gradients and Adam states follow, and with no fp32 copy left you are back to pure 16-bit training, the green curve of Figure 2.
 
-## Beyond bf16: sharding, quantization and fp8
+## Going below bf16
 - [[Data Parallelism]] all-reduces gradients across GPUs, often in bf16 to halve the communication; ZeRO/FSDP shard the fp32 master weights and Adam states, the 12 of the 16 bytes per parameter above.
 - [[Quantization]] pushes the same idea further for inference: no master copy is needed, so weights can drop to int8 or int4.
 - fp8 training on H100-class GPUs uses the same recipe with a scale factor per tensor, or per small block of a tensor: loss scaling generalized to every tensor. DeepSeek-V3 (671B parameters) was trained this way, with fp8 matmuls and fp32 master weights. Its GPUs kept only about 14 bits when summing fp8 products, so the partial sums were moved to fp32 every 128 terms.
-- 4-bit matmuls are the newest step: Nemotron 3 Ultra was pretrained on 20 trillion tokens in [[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|NVFP4]], with the embeddings, the attention projections and the last 16 of its 108 layers in higher precision.
+- 4-bit matmuls are the newest step: Nemotron 3 Ultra was pretrained on 20 trillion tokens in [[Quantization#MXFP4 and NVFP4|NVFP4]], with the embeddings, the attention projections and the last 16 of its 108 layers in higher precision.
 
 ## Check yourself
 
@@ -167,7 +167,7 @@ Because the updates accumulate there. A typical update is far smaller than half 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A colleague switches from fp32 to mixed-precision Adam to fit a model that is out of memory because of its parameters and optimizer state. Will that help?</summary>
 
-No. Mixed precision still needs 16 bytes per parameter, the same as fp32 training: the 16-bit weights and gradients save 4 bytes, and the fp32 master copy adds them back. It halves the activations and runs the matmuls on Tensor Cores, but parameter memory needs sharding ([[ZeRO and FSDP]]) or fewer trainable parameters ([Memory](#memory-still-16-bytes-per-parameter)).
+No. Mixed precision still needs 16 bytes per parameter, the same as fp32 training: the 16-bit weights and gradients save 4 bytes, and the fp32 master copy adds them back. It halves the activations and runs the matmuls on Tensor Cores, but parameter memory needs sharding ([[ZeRO and FSDP]]) or fewer trainable parameters ([Memory](#memory-per-parameter)).
 
 </details>
 

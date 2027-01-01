@@ -1,6 +1,6 @@
 ---
 title: Convolutional Neural Networks
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [deep-learning, vision]
 aliases: [CNN]
@@ -61,7 +61,7 @@ $$
 
 A layer has $$C_{\text{out}}$$ such kernels, one per output channel, so its weight tensor has shape $$C_{\text{out}} \times C_{\text{in}} \times k \times k$$. Each output channel is one detector applied everywhere; the output is a stack of $$C_{\text{out}}$$ feature maps.
 
-## Weight sharing: parameters and equivariance
+## Weight sharing
 **Parameters.** A 3×3 convolution from $$C_{\text{in}}$$ to $$C_{\text{out}}$$ channels has
 
 $$
@@ -92,7 +92,7 @@ $$
 
 FLOPs (one multiply and one add per weight per output position). A 3×3 convolution with 64 input and 64 output channels on a 56×56 map has only 36,864 weights but costs $$2 \cdot 9 \cdot 64 \cdot 64 \cdot 56 \cdot 56 \approx 231$$ million FLOPs. CNNs are compute-heavy and parameter-light, the opposite of large language models; this also makes them good at reaching peak throughput on GPUs ([[Arithmetic Intensity and the Roofline Model]]).
 
-## Output size: stride and padding
+## Stride, padding and output size
 Two settings control the output's size.
 
 - **Padding** $$p$$ adds $$p$$ rows and columns of zeros around the border, so windows can be centred on edge pixels.

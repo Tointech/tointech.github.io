@@ -1,6 +1,6 @@
 ---
 title: Calibration and Uncertainty
-updated: 2026-12-27
+updated: 2027-01-01
 order: 4
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
@@ -23,7 +23,7 @@ In words: of all the cases where it says 80%, 80% are right. Calibration is sepa
 
 A second notion, **classwise** calibration, asks the same for every class probability $$\hat p_k$$, not only the top one. Neither implies the other: Kull et al. (2019) show a CIFAR-10 network that, after temperature scaling (below), is nearly calibrated for its top label and still systematically off for single classes. Classwise calibration matters when the full vector is used, for example to compute the expected cost of a decision or to combine models.
 
-## Measuring it: reliability diagrams and ECE
+## Reliability diagrams and ECE
 
 Calibration is a statement about a conditional probability, so measuring it needs grouping. Sort the $$N$$ test predictions into $$B$$ bins by confidence (typically 10 or 15 equal-width bins). In bin $$b$$ with $$n_b$$ predictions, compute the mean confidence $$\mathrm{conf}_b$$ and the accuracy $$\mathrm{acc}_b$$. A **reliability diagram** plots accuracy against confidence; a calibrated model sits on the diagonal. The **expected calibration error** is the weighted average gap,
 
@@ -204,7 +204,7 @@ The first term is the average uncertainty each member has on its own: high when 
 
 **Two inputs, three members.** On input A, three ensemble members each predict $$0.5$$ for the positive class. Total entropy is $$\ln 2 = 0.693$$ nats; each member's entropy is also $$0.693$$; the mutual information is $$0$$. All the uncertainty is aleatoric. On input B, the members predict $$0.99$$, $$0.01$$ and $$0.5$$. The average is again $$0.5$$, so total entropy is again $$0.693$$, and a single model reporting the mean probability could not tell A from B. But the members' entropies are $$0.056$$, $$0.056$$ and $$0.693$$, averaging $$0.268$$, so the epistemic term is $$0.693 - 0.268 = 0.425$$: most of the uncertainty is disagreement.
 
-### Getting several models: ensembles and MC dropout
+### Ensembles and MC dropout
 
 **Deep ensembles** (Lakshminarayanan et al., 2017) train $$M$$ copies of the network from different random initializations (and data order) and average their softmax outputs. Different seeds land in different minima that agree on the training data and disagree away from it. Five members are a common choice; ensembles consistently improve accuracy, NLL and calibration, and in the shift benchmark of Ovadia et al. they were the most robust method. The cost is $$M$$ times the training and inference compute.
 
@@ -220,7 +220,7 @@ Figure 3 shows what the disagreement between members looks like on a regression 
 <span class="nb-credit">Source: Gal and Ghahramani (2016), <a href="https://arxiv.org/abs/1506.02142">Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning</a>, Fig. 2 (panels a and c, stacked).</span></figcaption>
 </figure>
 
-## Conformal prediction: sets with a guarantee
+## Conformal prediction
 
 Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose, assuming only that calibration and test examples are exchangeable.
 
@@ -265,7 +265,7 @@ Nothing here assumed the model is good or calibrated. A bad model gives valid bu
 
 The guarantee is **marginal**: averaged over random inputs and over the draw of the calibration set. It does not promise 90% coverage for each subgroup, each site or each hard input; coverage can be 99% on easy cases and 60% on a rare subclass. Calibrating separately within groups (one $$\hat q$$ per class or per site) restores coverage within each group at the cost of more calibration data. Scores matter too: the simple score above tends to give small sets for easy inputs and to undercover hard ones; **adaptive prediction sets** use the cumulative probability mass of the sorted classes and give sets that adapt better to input difficulty. Most importantly, exchangeability fails under [[Distribution Shift]]: a $$\hat q$$ calibrated on one site carries no guarantee at another. Recalibrating with even a modest labelled sample from the new site restores it, and weighted versions exist for known covariate shift.
 
-## Selective prediction: knowing when to abstain
+## Selective prediction
 
 In high-stakes use (medical screening, content moderation, loan decisions) the most practical form of uncertainty is a decision rule: answer when confident, otherwise **defer** to a human. Given a confidence score $$g(x)$$ (max softmax, ensemble agreement, conformal set size) and a threshold $$\tau$$, the model predicts when $$g(x) \ge \tau$$ and abstains otherwise. Two numbers describe the result:
 

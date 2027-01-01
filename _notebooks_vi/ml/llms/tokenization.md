@@ -1,6 +1,6 @@
 ---
 title: Tokenization
-updated: 2026-12-28
+updated: 2027-01-01
 order: 2
 tags: [llms, nlp]
 aliases: [BPE, Byte-Pair Encoding, Tokenizer]
@@ -25,7 +25,7 @@ Hình 1 cho thấy sự khác biệt này trong dịch máy. Mọi hệ thống 
 
 Cùng ý tưởng đó còn vượt ra ngoài văn bản: một [[Vision Transformer]] tách ảnh thành các mảnh (patch) kích thước cố định, đóng vai trò như các từ con.
 
-## Byte-pair encoding: học các phép gộp {#byte-pair-encoding-learning-the-merges}
+## Byte-pair encoding {#byte-pair-encoding}
 **Huấn luyện BPE** (Sennrich và cộng sự, 2016):
 
 1. Tách văn bản huấn luyện thành các từ (pre-tokenization) và mỗi từ thành các ký hiệu gốc. Đếm tần suất của từng từ.
@@ -62,14 +62,14 @@ Trên corpus này, các phép gộp tình cờ tìm ra một gốc từ, "low", 
 <figcaption>Thử xem: BPE được huấn luyện trên đoạn văn bản trong ô. Kéo thanh trượt để tăng số lần gộp và xem những mảnh thông dụng như "low" và "est" trở thành một token duy nhất trong khi tổng số token giảm xuống. Sửa đoạn văn bản để huấn luyện trên văn bản của riêng bạn.</figcaption>
 </figure>
 
-### Hai họ hàng: WordPiece và Unigram {#two-relatives-wordpiece-and-unigram}
+### WordPiece và Unigram {#wordpiece-and-unigram}
 BPE là phương pháp từ con phổ biến nhất, nhưng không phải duy nhất.
 
 **WordPiece** (BERT) cũng gộp các cặp, nhưng chấm điểm một cặp bằng số lần xuất hiện của nó chia cho số lần xuất hiện của hai thành phần. Trên corpus đồ chơi, (e, s) được $$9 / (17 \cdot 9) \approx 0.06$$ điểm, vì e có mặt khắp nơi, còn (i, d) được $$3 / (3 \cdot 3) \approx 0.33$$: hiếm hơn, nhưng hai thành phần không bao giờ tách rời nhau. WordPiece hỏi "hai mảnh này có thuộc về nhau không?", còn BPE hỏi "cặp này có thường gặp không?". Khi mã hóa một từ, nó lấy mảnh dài nhất có trong từ vựng khớp với phần đầu, rồi tiếp tục từ đó.
 
 **Unigram** (T5, qua thư viện SentencePiece) đi theo hướng ngược lại. Nó bắt đầu với quá nhiều mảnh ứng viên, gán cho mỗi mảnh một xác suất, rồi lặp lại việc xóa những mảnh mà khi mất đi thì likelihood của corpus giảm ít nhất. Khi mã hóa, nó chọn cách tách từ có xác suất cao nhất, tức là cân nhắc cả cách tách thay vì chạy lại các phép gộp tham lam. Trong một so sánh huấn luyện các mô hình giống hệt nhau ở mọi điểm khác, Unigram ngang hoặc hơn BPE, và các mảnh của nó bám sát cấu tạo từ hơn (Bostrom và Durrett, 2020).
 
-## Byte, không phải ký tự {#bytes-not-characters}
+## Làm việc với byte {#working-with-bytes}
 Unicode có hơn 170,000 ký tự, quá nhiều để làm bộ từ vựng gốc. BPE mức byte (từ GPT-2 trở đi) chạy BPE trên các byte UTF-8 của văn bản, nên bộ từ vựng gốc có đúng 256 ký hiệu và không bao giờ có gì nằm ngoài từ vựng. Mỗi chữ cái ASCII là một byte; "é" là 2 byte, "ệ" và "猫" là 3, một emoji như 🙂 là 4. Bộ từ vựng của GPT-2 gồm $$256 + 50{,}000 \text{ merges} + 1$$ token đặc biệt đánh dấu hết văn bản $$= 50{,}257$$. Những tokenizer khác (SentencePiece, được Llama 2 dùng) làm việc trên ký tự và chỉ lùi về byte với những ký tự hiếm.
 
 ## Quy tắc pre-tokenization {#pre-tokenization-rules}

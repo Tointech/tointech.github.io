@@ -1,6 +1,6 @@
 ---
 title: Writing a Paper
-updated: 2026-12-26
+updated: 2027-01-01
 order: 6
 tags: [research-craft, writing, papers]
 aliases: [Paper Writing, Scientific Writing, Rebuttal]
@@ -98,7 +98,7 @@ Claims come in strengths, and each needs its own kind of evidence:
 
 The last one is broken most easily. Lipton and Steinhardt (2018) list speculation presented as explanation among the common faults of machine learning papers. The repair costs nothing: keep the speculation, but label it. "We suspect that..." is honest; "This is because..." needs an experiment.
 
-## Tell a story, not a history
+## Organize the paper around its main claim
 
 The story of a paper is not the diary of the project. Mensh and Kording (2017) describe its shape as **context, content, conclusion**, and apply it at every scale (Figure 2). The introduction is context, the results are content, the discussion is conclusion. Inside a paragraph, the first sentence says what it is about, the middle brings the new material, and the last says what to remember. Without context the reader asks "why are you telling me this?"; without a conclusion, "so what?".
 

@@ -1,6 +1,6 @@
 ---
 title: Convexity
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [optimization]
 aliases: [Convex]
@@ -56,7 +56,7 @@ Applied to many points with weights instead of two, the definition becomes **Jen
 
 Checking chords directly is awkward. For differentiable functions there are two easier tests.
 
-### First order: tangents lie below
+### The first-order condition
 
 A differentiable $$f$$ is convex if and only if every tangent plane lies below the graph:
 
@@ -74,7 +74,7 @@ As $$t \to 0$$ the left side becomes the directional derivative $$\nabla f(x)^\t
 
 This is the most useful form. It says the local linear approximation ([[Taylor Series]]) is a **global under-estimator**: what the gradient sees at one point gives a guaranteed lower bound everywhere.
 
-### Second order: curvature is never negative
+### The second-order condition
 
 A twice-differentiable $$f$$ is convex if and only if its [[Hessian]] is positive semidefinite everywhere:
 

@@ -1,6 +1,6 @@
 ---
 title: Mixture of Experts
-updated: 2026-12-28
+updated: 2027-01-01
 order: 7
 tags: [architectures, scaling]
 aliases: [MoE, Sparse MoE, Expert Routing]
@@ -220,7 +220,7 @@ How should a fixed budget of expert parameters be cut? DeepSeekMoE argued for **
 <span class="nb-credit">Source: adapted from Jiang et al. (2024), <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a>, Fig. 8 (layer-31 column only). CC BY 4.0.</span></figcaption>
 </figure>
 
-### Quality per FLOP, not per parameter
+### Quality per FLOP
 At equal training compute, MoE models reach a lower loss than dense ones, and adding experts helps with diminishing returns; this is why most very large models are sparse ([[Pretraining and Scaling Laws]]). Compared at equal *total* parameters, a dense model is usually better, since every parameter sees every token. The fair comparison depends on what is scarce: FLOPs favour MoE, memory favours dense.
 
 ## Expert parallelism

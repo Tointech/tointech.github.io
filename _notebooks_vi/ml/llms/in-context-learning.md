@@ -1,7 +1,7 @@
 ---
 title: In-Context Learning and Prompting
 subtitle: "Học trong ngữ cảnh và viết prompt"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 5
 tags: [llms, prompting]
 aliases: [In-Context Learning, Prompting, Few-Shot]
@@ -75,7 +75,7 @@ Các nghiên cứu lớn hơn cũng cho kết quả tương tự, và bổ sung 
 ## Vì sao nó hoạt động {#why-it-works}
 Các trang web đầy những khuôn mẫu lặp lại: bảng thuật ngữ, bảng biểu, câu hỏi kèm câu trả lời, câu kèm bản dịch. Muốn đoán đúng mục tiếp theo thì nên tìm ra điểm chung của các mục trước đó. Một prompt few-shot chỉ là thêm một trang như thế.
 
-### Định vị tác vụ: góc nhìn Bayes {#locating-a-task-a-bayesian-view}
+### Định vị tác vụ theo góc nhìn Bayes {#a-bayesian-view-of-locating-a-task}
 Mô hình đã gặp rất nhiều tác vụ. Các ví dụ cho nó biết trang này nói về *tác vụ nào*, giống như vai trò của bằng chứng trong [[Bayes' Theorem]].
 
 **Tính tay (số liệu tự đặt).** Giả sử mô hình đang cân nhắc ba quy tắc: *bình phương* (niềm tin 0.5), *nhân ba* (0.3) và *cộng sáu* (0.2). Quy tắc đúng cho ra đáp án trong ví dụ với xác suất 0.9, quy tắc sai với xác suất 0.01.
@@ -90,7 +90,7 @@ Mô hình đã gặp rất nhiều tác vụ. Các ví dụ cho nó biết trang
 
 Ở đây mô hình không học cách cộng sáu. Nó *tìm ra* một quy tắc nó đã biết. Với một tác vụ chưa trang nào từng chứa, cách giải thích này yếu hơn.
 
-### Induction head: mạch bên trong {#induction-heads-the-circuit}
+### Induction head {#induction-heads}
 Người ta đã tìm thấy một phần của cơ chế này bên trong mạng. **Induction head** là một cặp [[Attention|attention]] head theo một quy tắc đơn giản: tìm lần gần nhất từ này xuất hiện, rồi chép lại thứ đứng ngay sau.
 
 <figure class="nb-fig">
@@ -116,7 +116,7 @@ Người ta đã tìm thấy một phần của cơ chế này bên trong mạng
 <figcaption>Hình 3. Một induction head hoàn thành một cái tên lặp lại. Mô hình không cần từng thấy “Ada Kern” lúc huấn luyện: quy tắc “tìm lần gặp trước, chép lại thứ đứng sau” đúng với mọi token, và chính điều đó khiến nó là một dạng học từ ngữ cảnh (sơ đồ minh họa, dựa theo Olsson và cộng sự, 2022).</figcaption>
 </figure>
 
-Các head này hình thành sớm trong lúc huấn luyện, đúng khi mô hình bắt đầu hưởng lợi từ ngữ cảnh dài (Olsson và cộng sự, 2022). Nhưng chép lại chưa phải là toàn bộ câu chuyện. Ở các mô hình lớn hơn, một số head nén các ví dụ thành một vector cho biết đây là tác vụ nào. Đặt vector đó vào một prompt *không có* ví dụ, mô hình giữ được 80–90% accuracy few-shot, so với 10–20% khi không có nó (Hendel và cộng sự, 2023). Bài [[Mechanistic Interpretability]] cho thấy người ta tìm ra những bộ phận như vậy bằng cách nào.
+Các head này hình thành sớm trong lúc huấn luyện, đúng khi mô hình bắt đầu hưởng lợi từ ngữ cảnh dài (Olsson và cộng sự, 2022). Nhưng việc chép lại không giải thích được tất cả. Ở các mô hình lớn hơn, một số head nén các ví dụ thành một vector cho biết đây là tác vụ nào. Đặt vector đó vào một prompt *không có* ví dụ, mô hình giữ được 80–90% accuracy few-shot, so với 10–20% khi không có nó (Hendel và cộng sự, 2023). Bài [[Mechanistic Interpretability]] cho thấy người ta tìm ra những bộ phận như vậy bằng cách nào.
 
 ### Có phải đó là gradient descent trá hình? {#is-it-gradient-descent-in-disguise}
 Attention cũng có thể *chạy* một thuật toán học. Giả sử quy tắc ẩn là $$y = wx$$. Bắt đầu từ $$w = 0$$ và đi một [[Gradient Descent|bước gradient]] cỡ $$\eta$$ trên sai số bình phương $$\frac{1}{2N}\sum_i (w x_i - y_i)^2$$ của $$N$$ ví dụ. Trọng số mới là $$w = \frac{\eta}{N}\sum_i y_i x_i$$, nên đáp án cho truy vấn $$x$$ là
@@ -151,7 +151,7 @@ Các cách này cũng kết hợp được với nhau: fine-tune cho định d�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn muốn mô hình nắm được quy tắc "nhân đôi con số". Ví dụ đầu tiên của bạn là 2 → 4. Ví dụ này có tốt không?</summary>
 
-Nếu chỉ có một mình nó thì không. "Cộng hai" và "bình phương" cũng cho 4, nên cả ba quy tắc đều còn nguyên. Một ví dụ như 5 → 10 thì phân biệt được: cộng hai cho 7, còn bình phương cho 25 (xem [Định vị tác vụ](#locating-a-task-a-bayesian-view)).
+Nếu chỉ có một mình nó thì không. "Cộng hai" và "bình phương" cũng cho 4, nên cả ba quy tắc đều còn nguyên. Một ví dụ như 5 → 10 thì phân biệt được: cộng hai cho 7, còn bình phương cho 25 (xem [Định vị tác vụ](#a-bayesian-view-of-locating-a-task)).
 
 </details>
 

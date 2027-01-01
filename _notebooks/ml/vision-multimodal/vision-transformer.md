@@ -1,6 +1,6 @@
 ---
 title: Vision Transformer
-updated: 2026-12-27
+updated: 2027-01-01
 order: 1
 tags: [vision, transformers]
 aliases: [ViT]
@@ -13,7 +13,7 @@ aliases: [ViT]
 ## An image as a sentence of patches
 A Transformer eats a sequence of vectors. A sentence is easy: one vector per token. An image is a grid of pixels, and one token per pixel would be far too many: a 224×224 image has 50,176 pixels, and attention cost grows with the square of the sequence length.
 
-The ViT trick is to **tile** the image like a mosaic. Cut it into 16×16 squares, flatten each square into one long vector, and map that vector linearly to the model width. A 224×224 image becomes a "sentence" of (224/16)² = 196 "visual words". Add a learned position vector to each so the model knows where the patch came from, prepend one extra learnable token ([CLS]) whose final state summarizes the image, and run a standard Transformer encoder. That is the whole model.
+The ViT trick is to **tile** the image like a mosaic. Cut it into 16×16 squares, flatten each square into one long vector, and map that vector linearly to the model width. A 224×224 image becomes a "sentence" of (224/16)² = 196 "visual words". Add a learned position vector to each so the model knows where the patch came from, prepend one extra learnable token ([CLS]) whose final state summarizes the image, and run a standard Transformer encoder. These are all the parts of the model.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 230" width="620" role="img" aria-label="ViT pipeline: image cut into 9 patches, each projected to a token, CLS token prepended, position embeddings added, Transformer encoder, head on the CLS output">
@@ -109,7 +109,7 @@ Concretely, for ViT-B/16 at 224×224:
 4. Attention scores per head per layer: $$197^2 \approx 38{,}800$$ entries.
 5. Patch size 8 instead: $$28^2 = 784$$ tokens, $$(784/196)^2 = 16$$ times the attention cost. Patch size 32: 49 tokens, 1/16 of the cost.
 
-## Cost: patch size is the compute knob
+## How patch size sets the cost
 Self-attention over $$N$$ tokens costs $$O(N^2 D)$$ per layer, and $$N$$ scales as $$1/P^2$$, so **halving the patch size multiplies the attention cost by 16**. The MLPs and projections cost $$O(N D^2)$$, so they only grow 4×. That is why patch size, not parameter count, is the main compute knob of a ViT.
 
 So patch size is not a detail: ViT-B/16 and ViT-B/8 have nearly the same parameters but 16× different attention cost.
@@ -136,7 +136,7 @@ The same care applies to preprocessing: each checkpoint expects its own resize, 
 
 Many newer ViTs need no resizing of position embeddings, because they drop the learned table and use rotary embeddings (RoPE, see [[Positional Encoding]]) in two dimensions. In every attention layer, half of the coordinate pairs of each query and key are rotated by an angle set by the patch's row, the other half by one set by its column. The angles are computed, not looked up, so any grid size works. DINOv3 (2025) is built this way.
 
-## Inductive bias: why ViTs need more data
+## Why ViTs need more data
 A CNN, in contrast, builds in two strong assumptions (*inductive biases*): **locality** (a filter sees only a small neighbourhood) and **translation equivariance** (the same filter everywhere). ViT has almost none: every patch can attend to every other one from layer 1, and the 2D layout is only hinted at by the learned position embeddings. That flexibility is why ViTs need more data.
 
 Think of an inductive bias as knowledge the architecture gets for free. A CNN filter that learns to detect an edge in the top-left corner detects it everywhere, because the same weights slide over the whole image; one example teaches every location. A ViT has to discover from examples that nearby pixels matter more than distant ones and that a cat in the corner is still a cat. Its hypothesis class is larger, so (as in the [[Bias-Variance Tradeoff]]) it has lower bias but higher variance, and it needs more data to pin down the right function. The paper shows that with enough data it does learn these priors: the learned position embeddings end up encoding rows and columns (nearby patches get similar embeddings), and in early layers some heads attend only locally, like a convolution, while others already attend across the whole image.
@@ -170,7 +170,7 @@ $$N = (32/8)^2 = 16$$ patches, plus [CLS], gives 17 tokens. Each patch has $$8 \
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does a ViT trained from scratch on ImageNet alone trail a comparable ResNet, while it overtakes it after pre-training on hundreds of millions of images?</summary>
 
-A CNN has locality and translation equivariance built in, so one example of an edge teaches every location. A ViT has almost no such inductive bias: it must learn from data that nearby patches matter more and that position does not change what an object is. Its larger hypothesis class has lower bias but higher variance, which only pays off with enough data (see [Inductive bias: why ViTs need more data](#inductive-bias-why-vits-need-more-data)).
+A CNN has locality and translation equivariance built in, so one example of an edge teaches every location. A ViT has almost no such inductive bias: it must learn from data that nearby patches matter more and that position does not change what an object is. Its larger hypothesis class has lower bias but higher variance, which only pays off with enough data (see [Why ViTs need more data](#why-vits-need-more-data)).
 
 </details>
 

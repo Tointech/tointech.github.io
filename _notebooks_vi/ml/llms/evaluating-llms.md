@@ -1,7 +1,7 @@
 ---
 title: Evaluating LLMs
 subtitle: "Đánh giá LLM"
-updated: 2026-12-28
+updated: 2027-01-01
 order: 14
 tags: [llms, evaluation]
 aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
@@ -174,7 +174,7 @@ pass@1 với giải mã greedy đo những gì người dùng nhận được sa
 <span class="nb-credit">Nguồn: Chen et al. (2021), <a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a>, Fig. 5.</span></figcaption>
 </figure>
 
-### Lần nào cũng thành công: pass^k {#succeeding-every-time-passk}
+### Lần nào cũng thành công (pass^k) {#succeeding-every-time-passk}
 
 pass@k khá rộng lượng: chỉ cần một lần thử tốt là đủ. Một agent ngày nào cũng làm cùng một loại việc thì lần nào cũng phải thành công. **pass^k** (Yao và cộng sự, 2024) là xác suất để cả $$k$$ lần thử độc lập đều thành công, tức $$p^k$$. Lập luận đếm ở trên cũng cho ta ước lượng không chệch của nó, là tỷ lệ các tập con $$k$$ phần tử mà mọi mẫu trong đó đều đạt:
 
@@ -351,7 +351,7 @@ $$
 
 Lấy trung bình trên $$n$$ câu hỏi độc lập sẽ chia cả hai số hạng cho $$n$$. Lấy thêm mẫu cho mỗi câu hỏi chỉ làm nhỏ số hạng thứ hai; số hạng thứ nhất, đến từ việc những câu hỏi nào tình cờ có mặt trong benchmark, vẫn giữ nguyên. Rút vài mẫu cho mỗi câu hỏi là một cách bảo hiểm rẻ trước nhiễu do giải mã, nhưng không thể làm một benchmark 164 câu chính xác ngang một benchmark 14,000 câu.
 
-### So sánh hai mô hình: ghép cặp theo câu hỏi {#comparing-two-models-pair-the-questions}
+### So sánh hai mô hình trên cùng câu hỏi {#comparing-two-models-on-the-same-questions}
 
 Cả hai mô hình trả lời cùng một bộ câu hỏi, và độ khó giữa các câu hỏi chênh lệch rất nhiều, nên lỗi của chúng tương quan với nhau. Khi so sánh, nên dùng hiệu theo từng câu hỏi $$D_i = X_i^{B} - X_i^{A} \in \{-1, 0, 1\}$$ thay vì hai khoảng tin cậy riêng rẽ. Phương sai của một hiệu là $$\mathrm{Var}(X^B) + \mathrm{Var}(X^A) - 2\,\mathrm{Cov}(X^A, X^B)$$, và hiệp phương sai dương giữa hai mô hình làm nó nhỏ hơn tổng khi không ghép cặp.
 
@@ -418,7 +418,7 @@ $$
 
 Điểm số là $$3/10 = 0.3$$, dù câu trả lời đạt hai trong ba tiêu chí tốt. Hãy viết các tiêu chí trước khi đọc bất kỳ câu trả lời nào, và viết sao cho hai người chấm sẽ quyết định giống nhau ("có nêu cỡ mẫu", chứ không phải "chặt chẽ").
 
-### Kiểm tra giám khảo: hệ số kappa của Cohen {#checking-the-judge-cohens-kappa}
+### Kiểm tra giám khảo bằng kappa của Cohen {#checking-the-judge-with-cohens-kappa}
 
 Tỷ lệ đồng thuận thô làm giám khảo trông giỏi hơn thực tế khi một loại phán quyết chiếm đa số. Giả sử một người và giám khảo cùng xét 100 tiêu chí:
 
@@ -485,7 +485,7 @@ Các ước lượng naive là $$1 - 0.4^2 = 0.84$$, thấp hơn, và $$0.6^2 = 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao so sánh hai mô hình theo từng câu hỏi lại chính xác hơn so sánh hai độ chính xác với hai khoảng tin cậy riêng?</summary>
 
-Hai mô hình trả lời cùng một bộ câu hỏi, và câu dễ câu khó khiến lỗi của chúng tương quan với nhau. Phương sai của hiệu theo từng câu bị trừ đi hai lần hiệp phương sai dương đó, nên nhỏ hơn tổng hai phương sai riêng. Chỉ những câu mà hai mô hình trả lời khác nhau mới cho biết mô hình nào tốt hơn (xem [So sánh hai mô hình: ghép cặp theo câu hỏi](#comparing-two-models-pair-the-questions)).
+Hai mô hình trả lời cùng một bộ câu hỏi, và câu dễ câu khó khiến lỗi của chúng tương quan với nhau. Phương sai của hiệu theo từng câu bị trừ đi hai lần hiệp phương sai dương đó, nên nhỏ hơn tổng hai phương sai riêng. Chỉ những câu mà hai mô hình trả lời khác nhau mới cho biết mô hình nào tốt hơn (xem [So sánh hai mô hình trên cùng câu hỏi](#comparing-two-models-on-the-same-questions)).
 
 </details>
 
@@ -499,7 +499,7 @@ Nhiều lần chạy của cùng một nhiệm vụ không phải là nhiều nh
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn định dùng một LLM mạnh làm giám khảo để xem phiên bản chatbot nào trả lời prompt của người dùng tốt hơn. Cần làm gì trước khi tin vào phán quyết của nó?</summary>
 
-Chạy mỗi phép so sánh hai lần với thứ tự câu trả lời đảo ngược và chỉ tính những lần thắng nhất quán, để khử thiên kiến vị trí; đưa cho giám khảo một bảng tiêu chí (rubric) hoặc câu trả lời mẫu; và để ý thiên kiến dài dòng cùng thiên kiến tự đề cao. Quan trọng nhất là nhờ người gán nhãn một mẫu prompt của chính bạn, đo mức đồng thuận của giám khảo với họ, bằng kappa chứ không chỉ bằng tỷ lệ thô (xem [Kiểm tra giám khảo](#checking-the-judge-cohens-kappa)). Sau đó đọc kỹ những chỗ bất đồng.
+Chạy mỗi phép so sánh hai lần với thứ tự câu trả lời đảo ngược và chỉ tính những lần thắng nhất quán, để khử thiên kiến vị trí; đưa cho giám khảo một bảng tiêu chí (rubric) hoặc câu trả lời mẫu; và để ý thiên kiến dài dòng cùng thiên kiến tự đề cao. Quan trọng nhất là nhờ người gán nhãn một mẫu prompt của chính bạn, đo mức đồng thuận của giám khảo với họ, bằng kappa chứ không chỉ bằng tỷ lệ thô (xem [Kiểm tra giám khảo](#checking-the-judge-with-cohens-kappa)). Sau đó đọc kỹ những chỗ bất đồng.
 
 </details>
 

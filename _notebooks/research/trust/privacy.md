@@ -1,6 +1,6 @@
 ---
 title: Privacy in Machine Learning
-updated: 2026-12-28
+updated: 2027-01-01
 subcategory: trust
 order: 3
 tags: [data-reliability, privacy, ethics]
@@ -80,7 +80,7 @@ Why do models memorize at all, if the goal is to generalize? Feldman (2020) give
 
 The cheapest defence is to remove duplicates: in Lee et al. (2022), models trained on deduplicated text emitted memorized text ten times less often, with equal or better accuracy. That is not a guarantee, but it helps a lot.
 
-## Differential privacy: a promise about one person
+## Differential privacy
 
 ### The idea
 
@@ -163,7 +163,7 @@ Nobody can work out how much one person changes the final weights of a network. 
 
 The noise has to be small compared with the sum of many people's gradients. That gives the main rule of private training: **privacy is bought with data and very large batches**.
 
-The state of the art shows the price. VaultGemma (2025) is a language model with 1 billion parameters, trained entirely with DP at $$\varepsilon \le 2$$, with about half a million sequences per batch. On standard benchmarks it is roughly as good as non-private models from five years earlier. In return, tests found no memorization at all (Figure 3).
+The best current model shows this cost. VaultGemma (2025) is a language model with 1 billion parameters, trained entirely with DP at $$\varepsilon \le 2$$, with about half a million sequences per batch. On standard benchmarks it is roughly as good as non-private models from five years earlier. In return, tests found no memorization at all (Figure 3).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/privacy-vaultgemma-memorization.png" alt="Bar chart with a log scale of the percentage of training passages memorized. The DP model has no bars; Gemma 3 1B is below 0.01 percent, Gemma 2 2B about 0.03 to 0.05 percent, and the first Gemma 2B 1 to 2 percent." width="560" loading="lazy">
@@ -189,7 +189,7 @@ You *cannot* rank these by $$\varepsilon$$, because the last column differs. Pro
 
 Guidance on a good value also differs. NIST (2025) calls values below 1 reasonable and warns that large ones may not protect in practice. Google's guide for ML accepts up to 10 for many uses (Ponomareva et al., 2023). The defence of large values is that $$\varepsilon$$ describes the worst case, and real attackers usually achieve less. So report both: the proven bound and the result of a strong attack.
 
-## Federated learning: move the model, not the data
+## Federated learning
 
 Phones or hospitals often cannot send their data anywhere. In **federated averaging** (McMahan et al., 2017) a server sends out the model, each client trains it for a few steps on its own data, and the server averages the returned weights. There is no central copy to steal, but this is not a privacy guarantee, because an update can contain the input. Take one linear layer $$z = Wx + b$$, one training example, and the error signal $$g = \partial L/\partial z$$. The [[Chain Rule|chain rule]] gives
 

@@ -1,19 +1,19 @@
 ---
 title: Chain Rule
 subtitle: "Quy tắc chuỗi"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 3
 tags: [calculus]
 ---
 
-> **Vì sao quan trọng?** Một mạng nơ-ron là một chuỗi dài các hàm đơn giản: nhân, cộng, áp một hàm phi tuyến, lặp lại, rồi tính loss. Quy tắc chuỗi (chain rule) cho biết cách lấy đạo hàm của cả chuỗi từ đạo hàm của từng mắt xích. Backpropagation (lan truyền ngược) — thuật toán dùng để huấn luyện mọi mạng sâu — thực chất là quy tắc chuỗi, được sắp xếp tính toán một cách khéo léo.
+> **Vì sao quan trọng?** Một mạng nơ-ron là một chuỗi dài các hàm đơn giản: nhân, cộng, áp một hàm phi tuyến, lặp lại, rồi tính loss. Quy tắc chuỗi (chain rule) cho biết cách lấy đạo hàm của cả chuỗi từ đạo hàm của từng mắt xích. Backpropagation (lan truyền ngược), thuật toán dùng để huấn luyện các mạng sâu, áp dụng quy tắc chuỗi theo một thứ tự tính toán hiệu quả.
 
 **Cần biết trước:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Matrices]]<br>**Đọc tiếp:** [[Jacobian, Hessian and Matrix Calculus]] · [[Backpropagation]] · [[Neural Networks]]
 {: .nb-path}
 
 ## Tốc độ thay đổi thì nhân với nhau {#rates-multiply}
 
-Một chuỗi hàm số hoạt động như một chuỗi bánh răng. Nếu bánh răng $$u$$ quay nhanh gấp 3 lần bánh răng $$x$$, và bánh răng $$z$$ quay nhanh gấp 2 lần $$u$$, thì $$z$$ quay nhanh gấp $$3 \times 2 = 6$$ lần $$x$$. Các tốc độ nhân với nhau. Quy tắc chuỗi chỉ có vậy.
+Một chuỗi hàm số hoạt động như một chuỗi bánh răng. Nếu bánh răng $$u$$ quay nhanh gấp 3 lần bánh răng $$x$$, và bánh răng $$z$$ quay nhanh gấp 2 lần $$u$$, thì $$z$$ quay nhanh gấp $$3 \times 2 = 6$$ lần $$x$$. Các tốc độ nhân với nhau. Đó chính là quy tắc chuỗi.
 
 Hàm số cũng vậy. Lấy $$z = \sin(x^2)$$. Đó là hai cỗ máy nối tiếp: máy thứ nhất bình phương $$x$$ để ra $$u$$, máy thứ hai lấy sin của $$u$$ để ra $$z$$.
 
@@ -43,7 +43,7 @@ $$
 \frac{dz}{dx} = \frac{dz}{du} \cdot \frac{du}{dx}, \qquad \text{i.e.} \qquad \big(f(g(x))\big)' = f'(g(x))\, g'(x).
 $$
 
-### Vì sao: ghép các tiếp tuyến lại {#why-compose-the-tangent-lines}
+### Vì sao các tốc độ nhân với nhau {#why-the-rates-multiply}
 
 Phóng to đủ gần thì mọi đường cong trơn đều trông như tiếp tuyến của nó, mà tiếp tuyến chỉ là phép nhân với một số. Hai phép nhân nối tiếp thì các số nhân với nhau.
 
@@ -59,13 +59,13 @@ $$
 \Delta z \approx f'(u)\, \Delta u \approx f'(u)\, g'(x)\, h .
 $$
 
-Hệ số của $$h$$ là đạo hàm của hàm hợp: $$f'(g(x))\, g'(x)$$. Nói cách khác, tiếp tuyến của một hàm hợp là hợp của các tiếp tuyến, và ghép hai phép "nhân với một số" thì các số đó nhân với nhau. (Một chứng minh chặt chẽ hoàn toàn còn phải xử lý trường hợp $$\Delta u$$ đúng bằng 0, nhưng toàn bộ ý tưởng nằm ở đây.)
+Hệ số của $$h$$ là đạo hàm của hàm hợp: $$f'(g(x))\, g'(x)$$. Nói cách khác, tiếp tuyến của một hàm hợp là hợp của các tiếp tuyến, và ghép hai phép "nhân với một số" thì các số đó nhân với nhau. (Một chứng minh chặt chẽ hoàn toàn còn phải xử lý trường hợp $$\Delta u$$ đúng bằng 0, nhưng ý tưởng chính vẫn như vậy.)
 
 ### Ví dụ: sin(x²) {#example-sinx}
 
 Giờ hãy gắn con số vào hình động. $$h(x) = \sin(x^2)$$. Hàm ngoài $$f(u) = \sin u$$, hàm trong $$u = x^2$$. Vậy $$h'(x) = \cos(x^2) \cdot 2x$$. Tại $$x = 1$$: $$h'(1) = 2\cos 1 \approx 1.081$$. Kiểm tra bằng sai phân hữu hạn: $$\big(\sin(1.001^2) - \sin 1\big)/0.001 \approx 1.079$$. ✓ Lỗi hay gặp nhất là quên nhân đạo hàm của hàm trong: $$\frac{d}{dx} e^{3x} = 3e^{3x}$$, chứ không phải $$e^{3x}$$.
 
-## Nhiều đường đi: cộng tất cả lại {#many-paths-add-them-up}
+## Cộng theo nhiều đường đi {#adding-up-several-paths}
 
 **Hai cỗ máy.** Nếu $$x$$ đi vào hai cỗ máy, và cả hai cùng đi vào $$z$$ thì sao? Bây giờ cú nhích tới nơi hai lần.
 
@@ -87,7 +87,7 @@ Khi có nhiều nút trung gian, số đường đi tăng theo cấp số nhân,
 <span class="nb-credit">Nguồn: Christopher Olah (2015), <a href="https://colah.github.io/posts/2015-08-Backprop/">Calculus on Computational Graphs: Backpropagation</a>, mục "Factoring Paths".</span></figcaption>
 </figure>
 
-## Với vector: tích của các ma trận Jacobian {#vectors-a-product-of-jacobians}
+## Quy tắc chuỗi cho vector {#the-chain-rule-for-vectors}
 
 Bây giờ cho mọi thứ là vector: $$\mathbf{x} \in \mathbb{R}^n \to \mathbf{u} = g(\mathbf{x}) \in \mathbb{R}^k \to \mathbf{z} = f(\mathbf{u}) \in \mathbb{R}^m$$. Đạo hàm của $$g$$ là **ma trận Jacobian** $$J_g$$ của nó, ma trận $$k \times n$$ với các phần tử $$\partial u_l / \partial x_j$$, còn $$J_f$$ là ma trận $$m \times k$$ với các phần tử $$\partial z_i / \partial u_l$$ (chi tiết trong [[Jacobian, Hessian and Matrix Calculus]]).
 
@@ -185,7 +185,7 @@ Kiểm tra $$\partial L / \partial w$$ bằng số: với $$w = 3.001$$, $$z = 7
 
 Một bước gradient với $$\eta = 0.01$$ đưa $$w$$ về $$3 - 0.08 = 2.92$$ và $$b$$ về $$1 - 0.04 = 0.96$$: dự đoán giảm xuống, gần giá trị đích hơn, đúng như mong đợi.
 
-## Chế độ xuôi và chế độ ngược: vì sao backprop rẻ {#forward-mode-and-reverse-mode-why-backprop-is-cheap}
+## Chế độ xuôi và chế độ ngược {#forward-mode-and-reverse-mode}
 
 Xem một mạng như một chuỗi $$\mathbf{x} \to \mathbf{h}_1 \to \mathbf{h}_2 \to \mathbf{h}_3 \to L$$, với các ma trận Jacobian $$J_1, J_2, J_3$$ và một loss vô hướng ở cuối. Quy tắc chuỗi dạng vector cho ta gradient dưới dạng một tích dài:
 
@@ -269,7 +269,7 @@ Hàm ngoài $$f(u) = u^3$$, hàm trong $$u = x^2 + 1$$, nên $$h'(x) = 3(x^2 + 1
 <details class="nb-check" markdown="1">
 <summary markdown="span">Cho $$z = u_1 u_2$$ với $$u_1 = x^2$$ và $$u_2 = 3x$$. Hãy tính $$dz/dx$$ tại $$x = 1$$ bằng cách cộng theo các đường đi, rồi kiểm tra lại bằng cách nhân thẳng ra.</summary>
 
-Có hai đường đi: $$\frac{\partial z}{\partial u_1}\frac{du_1}{dx} + \frac{\partial z}{\partial u_2}\frac{du_2}{dx} = u_2 \cdot 2x + u_1 \cdot 3 = 6 + 3 = 9$$. Tính thẳng: $$z = 3x^3$$ nên $$z' = 9x^2 = 9$$. Chỉ giữ một đường đi (được 6 hoặc 3) chính là lỗi đã nói ở mục [Nhiều đường đi: cộng tất cả lại](#many-paths-add-them-up).
+Có hai đường đi: $$\frac{\partial z}{\partial u_1}\frac{du_1}{dx} + \frac{\partial z}{\partial u_2}\frac{du_2}{dx} = u_2 \cdot 2x + u_1 \cdot 3 = 6 + 3 = 9$$. Tính thẳng: $$z = 3x^3$$ nên $$z' = 9x^2 = 9$$. Chỉ giữ một đường đi (được 6 hoặc 3) chính là lỗi đã nói ở mục [Cộng theo nhiều đường đi](#adding-up-several-paths).
 
 </details>
 
@@ -283,7 +283,7 @@ $$J_{f \circ g} = J_f\, J_g$$, một ma trận $$(2 \times 3)(3 \times 5) = 2 \t
 <details class="nb-check" markdown="1">
 <summary markdown="span">Chế độ xuôi và chế độ ngược cho cùng một gradient. Vậy vì sao các framework deep learning lại huấn luyện bằng chế độ ngược?</summary>
 
-Chế độ xuôi tốn khoảng một lượt cho mỗi đầu vào, chế độ ngược khoảng một lượt cho mỗi đầu ra. Loss chỉ là một con số nhưng phụ thuộc vào hàng triệu, hàng tỷ tham số, nên chế độ ngược lấy được cả gradient chỉ trong một backward pass, và suốt chuỗi chỉ phải mang theo một vector hàng (xem [Chế độ xuôi và chế độ ngược](#forward-mode-and-reverse-mode-why-backprop-is-cheap)).
+Chế độ xuôi tốn khoảng một lượt cho mỗi đầu vào, chế độ ngược khoảng một lượt cho mỗi đầu ra. Loss chỉ là một con số nhưng phụ thuộc vào hàng triệu, hàng tỷ tham số, nên chế độ ngược lấy được cả gradient chỉ trong một backward pass, và suốt chuỗi chỉ phải mang theo một vector hàng (xem [Chế độ xuôi và chế độ ngược](#forward-mode-and-reverse-mode)).
 
 </details>
 

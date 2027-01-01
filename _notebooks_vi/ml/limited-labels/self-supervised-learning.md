@@ -1,7 +1,7 @@
 ---
 title: Self-Supervised Learning
 subtitle: "Học tự giám sát"
-updated: 2026-12-27
+updated: 2027-01-01
 order: 2
 tags: [limited-labels, representation-learning]
 aliases: [SSL, Self-Supervision, Pretext Tasks, Masked Autoencoders, MAE, DINO, BYOL]
@@ -24,7 +24,7 @@ Nói một cách hình thức, SSL định nghĩa một phép biến đổi bi�
 
 Các phương pháp khác nhau ở chỗ $$T$$ là gì. Phần còn lại của bài này đi qua bốn họ phương pháp, gần đúng theo thứ tự lịch sử: pretext task thiết kế thủ công, contrastive learning, self-distillation và giảm dư thừa (redundancy reduction), cuối cùng là dự đoán phần bị che hoặc token tiếp theo.
 
-## Pretext task: những công thức thủ công thời đầu {#pretext-tasks-the-early-hand-made-recipes}
+## Các pretext task thời đầu {#early-pretext-tasks}
 
 Các phương pháp SSL sâu đầu tiên cho ảnh (2015 đến 2018) nghĩ ra một câu đố, gọi là **pretext task** (bài toán phụ đặt ra chỉ để học), rồi huấn luyện một bộ phân loại để giải nó:
 
@@ -71,13 +71,13 @@ Vì vậy mọi phương pháp joint embedding đều gồm một số hạng b�
 2. **Bất đối xứng trong kiến trúc**: một predictor và một stop-gradient, thường kèm một teacher thay đổi chậm, giữ quá trình huấn luyện tránh xa trạng thái sụp đổ, dù trạng thái đó vẫn cực tiểu hóa loss (BYOL, SimSiam). DINO có stop-gradient và teacher nhưng không có predictor; thay vào đó, nó căn giữa và làm sắc đầu ra của teacher.
 3. **Chính quy hóa phân phối embedding**: phạt trực tiếp phương sai thấp và các chiều tương quan với nhau (Barlow Twins, VICReg).
 
-### Contrastive learning: mẫu âm {#contrastive-learning-negatives}
+### Contrastive learning {#contrastive-learning}
 
 Bài [[Contrastive Learning]] trình bày kỹ họ phương pháp này: loss InfoNCE là cross-entropy của softmax trên các độ tương đồng, trong đó view còn lại của cùng ảnh là lớp đúng và phần còn lại của batch đóng vai mẫu âm. Sụp đổ hoàn toàn thì bị loại trừ, vì một encoder hằng làm mọi độ tương đồng bằng nhau, và khi đó loss mắc kẹt ở mức đoán ngẫu nhiên $$\log(K+1)$$ với $$K$$ mẫu âm; một dạng nhẹ hơn, [sụp đổ chiều](#complete-and-dimensional-collapse), vẫn có thể xảy ra. Cái giá là cần rất nhiều mẫu âm (SimCLR dùng batch hàng nghìn ảnh; MoCo giữ một hàng đợi) và vấn đề mẫu âm giả: hai bức ảnh khác nhau của cùng một loại vật thể vẫn bị đẩy ra xa nhau. Hai họ phương pháp tiếp theo tránh hẳn mẫu âm.
 
-## Self-distillation không cần mẫu âm: BYOL, SimSiam và DINO {#self-distillation-without-negatives-byol-simsiam-and-dino}
+## Self-distillation không cần mẫu âm {#self-distillation-without-negatives}
 
-### BYOL: một predictor và một teacher trung bình trượt {#byol-a-predictor-and-a-moving-average-teacher}
+### BYOL {#byol}
 
 BYOL (Bootstrap Your Own Latent, Grill et al. 2020) dùng hai mạng có cùng kiến trúc, như trong Hình 2. Mạng **online**, hay student, có trọng số $$\theta$$: một encoder, một projector, và thêm một MLP nhỏ gọi là **predictor** $$q_\theta$$. Mạng **target**, hay teacher, có trọng số $$\xi$$ và không có predictor. Với hai view $$x_1, x_2$$, student tạo ra $$p = q_\theta(z_\theta(x_1))$$, teacher tạo ra $$z' = z_\xi(x_2)$$, và sau khi chuẩn hóa L2 cả hai ($$\hat p = p / \lVert p \rVert$$, $$\hat z' = z' / \lVert z' \rVert$$), loss là
 
@@ -162,7 +162,7 @@ Cực tiểu hóa theo $$\eta$$ khi cố định $$\theta$$ cho ra embedding tru
 <span class="nb-credit">Nguồn: Chen and He (2020), <a href="https://arxiv.org/abs/2011.10566">Exploring Simple Siamese Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### DINO: căn giữa và làm sắc {#dino-centering-and-sharpening}
+### DINO {#dino}
 
 DINO (self-DIstillation with NO labels, Caron et al. 2021) giữ teacher EMA nhưng thay đổi đầu ra. Cả hai mạng đều kết thúc bằng một head cho ra $$K$$ logit (65,536 trong bài báo), được biến thành một phân phối trên $$K$$ "prototype" học được bằng softmax. Student được huấn luyện để khớp với phân phối của teacher bằng cross-entropy:
 
@@ -191,7 +191,7 @@ Hình 5 là sơ đồ của chính DINO, vẽ cho một cặp view.
 <span class="nb-credit">Nguồn: Caron et al. (2021), <a href="https://arxiv.org/abs/2104.14294">Emerging Properties in Self-Supervised Vision Transformers</a>, Fig. 2. CC BY 4.0.</span></figcaption>
 </figure>
 
-## Giảm dư thừa: Barlow Twins và VICReg {#redundancy-reduction-barlow-twins-and-vicreg}
+## Giảm dư thừa {#redundancy-reduction}
 
 Cơ chế thứ ba tấn công thẳng vào sụp đổ: nếu sụp đổ nghĩa là embedding không có phương sai, hoặc mọi chiều của nó mang cùng một thông tin, thì hãy phạt đúng điều đó. Các phương pháp này không cần mẫu âm lẫn teacher; hai nhánh dùng chung trọng số và gradient chảy qua cả hai.
 
@@ -215,7 +215,7 @@ Số hạng thứ nhất yêu cầu mỗi chiều tương quan hoàn toàn giữ
 <span class="nb-credit">Nguồn: Zbontar et al. (2021), <a href="https://arxiv.org/abs/2103.03230">Barlow Twins: Self-Supervised Learning via Redundancy Reduction</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### VICReg: phương sai, bất biến, hiệp phương sai {#vicreg-variance-invariance-covariance}
+### VICReg {#vicreg}
 
 VICReg (Bardes, Ponce và LeCun, 2022) tách cùng ý tưởng đó thành ba số hạng tường minh. Với một batch embedding $$Z = [z_1, \dots, z_n]$$ từ các view thứ nhất và $$Z'$$ từ các view thứ hai, mỗi $$z_i \in \mathbb{R}^d$$, và $$z^j$$ là vector gồm tọa độ thứ $$j$$ trên cả batch:
 
@@ -280,7 +280,7 @@ Gradient của phương sai triệt tiêu khi $$\sigma \to 0$$, đúng lúc ta c
 
 Barlow Twins và VICReg nối SSL với thống kê cổ điển: phạt hiệp phương sai chính là phép khử tương quan mà [[Principal Component Analysis|PCA]] thực hiện, còn số hạng phương sai là một ràng buộc làm trắng (whitening). Cả hai hoạt động tốt nhất với một projector rộng (8,192 chiều trong các bài báo), và projector này bị bỏ đi sau khi pretrain, giống như ở SimCLR.
 
-## Mô hình hóa phần bị che: đoán phần bị giấu đi {#masked-modelling-predict-what-was-hidden}
+## Mô hình hóa phần bị che {#masked-modelling}
 
 Họ thứ tư quay về ý tưởng lâu đời nhất, tái tạo lại đầu vào, nhưng có một điểm khác: giấu đi một phần lớn của đầu vào và dự đoán nó từ phần còn lại. Không cần thiết kế augmentation và không có vấn đề sụp đổ: nhãn đích là dữ liệu thật, nên một đầu ra hằng sẽ cho loss lớn.
 
@@ -294,7 +294,7 @@ BERT (Devlin et al. 2018) chọn 15% số token trong câu; trong số đó, 80%
 <span class="nb-credit">Nguồn: Devlin, Chang, Lee and Toutanova (2018), <a href="https://arxiv.org/abs/1810.04805">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</a>, Fig. 1.</span></figcaption>
 </figure>
 
-### MAE: che 75% bức ảnh {#mae-mask-75-of-an-image}
+### Masked autoencoder (MAE) {#masked-autoencoders-mae}
 
 Với ảnh, cùng công thức này đã thất bại trong nhiều năm, và masked autoencoder (MAE, He et al. 2021) giải thích vì sao. Văn bản có mật độ ý nghĩa cao: một từ bị thiếu rất khó đoán. Ảnh thì **dư thừa** rất nhiều: các pixel và các patch kề nhau tương quan mạnh với nhau, nên một patch bị thiếu có thể được lấp bằng cách nội suy từ các patch xung quanh mà không cần hiểu gì cả. Nếu chỉ che 15%, mô hình giải được bài toán chỉ bằng cách kéo dài các họa tiết (texture) cấp thấp. MAE che ngẫu nhiên **75%** số patch, để lại ít đến mức nội suy không còn tác dụng; muốn tái tạo đầu một con chó từ vài patch rải rác, mô hình phải biết chó trông như thế nào.
 
@@ -313,7 +313,7 @@ Thiết kế của MAE suy ra từ tỉ lệ che cao này:
 
 Sau khi pretrain, decoder bị bỏ đi. Đặc trưng MAE yếu hơn của DINO khi dùng linear probe (nhãn đích ở mức pixel giữ lại nhiều chi tiết cấp thấp) nhưng rất tốt sau khi fine-tune, và phương pháp này mở rộng được tới các ViT rất lớn. Cùng ý tưởng này áp dụng được cho nhiều loại dữ liệu, với tỉ lệ che phù hợp với mức độ dư thừa của từng loại: video còn dư thừa hơn ảnh, và VideoMAE che khoảng 90% số patch không gian–thời gian; với giọng nói, HuBERT che các đoạn khung âm thanh và dự đoán nhãn đích rời rạc là các cụm.
 
-### Dự đoán đặc trưng thay vì pixel: iBOT và DINOv2 {#predicting-features-instead-of-pixels-ibot-and-dinov2}
+### Dự đoán đặc trưng thay vì pixel {#predicting-features-instead-of-pixels}
 
 Pixel là một nhãn đích nhiễu. **iBOT** kết hợp hai ý tưởng của bài này: student thấy một ảnh bị che và phải dự đoán, tại các patch bị che, phân phối prototype kiểu DINO mà teacher tính từ ảnh không bị che. Teacher đóng vai một tokenizer trực tuyến (online tokenizer) tốt dần lên trong quá trình huấn luyện. **DINOv2** (Oquab et al. 2023) mở rộng công thức này: một loss DINO trên class token, một loss iBOT trên các patch token, một số hạng chính quy hóa làm trải đều đặc trưng trong mỗi batch, và trên hết là một bộ sưu tập ảnh lớn được tuyển chọn tự động. Đặc trưng đóng băng của nó hoạt động tốt cho phân loại, phân đoạn và ước lượng độ sâu chỉ với một head tuyến tính, nên nó trở thành một backbone thị giác đa dụng phổ biến. **DINOv3** (Siméoni et al. 2025) lại mở rộng công thức này, lên một ViT 7 tỷ tham số và 1.7 tỷ ảnh, và chỉ ra một cái bẫy: khi huấn luyện lâu như vậy, đặc trưng ở mức patch kém đi ngay cả khi đặc trưng ở mức ảnh vẫn tốt lên. Cách khắc phục, *Gram anchoring*, giữ cho độ tương đồng giữa các đặc trưng patch gần với độ tương đồng ở một checkpoint trước đó của teacher. Dự đoán đặc trưng của phần bị giấu, thay vì pixel của nó, cũng là ý tưởng của I-JEPA và data2vec.
 
@@ -387,7 +387,7 @@ Có hai đại lượng tóm tắt thường dùng. **Hạng hiệu dụng (effe
 <details class="nb-check" markdown="1">
 <summary markdown="span">MAE chia một ảnh 256 x 256 thành các patch 16 x 16 và che 75% số patch. Encoder nhìn thấy bao nhiêu patch, và ma trận attention của nó nhỏ hơn bao nhiêu lần so với khi dùng hết các patch?</summary>
 
-Ảnh có $$16 \times 16 = 256$$ patch, và encoder chỉ thấy 25% trong số đó, tức 64 patch. Ma trận attention có một phần tử cho mỗi cặp token, nên nó giảm từ $$256^2$$ xuống $$64^2$$ phần tử, ít hơn 16 lần; các lớp xử lý từng token thì rẻ hơn 4 lần (xem [MAE: che 75% bức ảnh](#mae-mask-75-of-an-image)).
+Ảnh có $$16 \times 16 = 256$$ patch, và encoder chỉ thấy 25% trong số đó, tức 64 patch. Ma trận attention có một phần tử cho mỗi cặp token, nên nó giảm từ $$256^2$$ xuống $$64^2$$ phần tử, ít hơn 16 lần; các lớp xử lý từng token thì rẻ hơn 4 lần (xem [Masked autoencoder (MAE)](#masked-autoencoders-mae)).
 
 </details>
 

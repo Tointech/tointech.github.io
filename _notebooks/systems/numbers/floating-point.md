@@ -1,12 +1,12 @@
 ---
 title: Floating-Point Numbers
-updated: 2026-12-28
+updated: 2027-01-01
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
 ---
 
-> **Why it matters.** Every weight, activation and gradient in a neural network is a floating-point number, and the format you pick decides how much memory the model takes, how fast the GPU runs, and whether training quietly diverges. Knowing what fp32, fp16, bf16 and fp8 can and cannot represent explains why LLMs train in bf16, why fp16 needs loss scaling, and why some updates silently vanish.
+> **Why it matters.** Every weight, activation and gradient in a neural network is a floating-point number, and the format you pick decides how much memory the model takes, how fast the GPU runs, and whether training diverges. Knowing what fp32, fp16, bf16 and fp8 can and cannot represent explains why LLMs train in bf16, why fp16 needs loss scaling, and why some small updates are lost.
 
 **Builds on:** [[Neural Networks]] · [[Gradient Descent]] · [[Momentum and Adam]]<br>**Leads to:** [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Quantization]] · [[Tensor Cores]]
 {: .nb-path}
@@ -143,7 +143,7 @@ Subnormals fill the gap between 0 and the smallest normal number with evenly spa
 
 The fp8 formats bend these rules. E4M3 has no infinities and only one NaN pattern per sign, so it uses the top exponent for ordinary numbers too. Its largest value is $$1.75 \times 2^{8} = 448$$, not the $$(2 - 2^{-3}) \times 2^{7} = 240$$ that the rule above would give. E5M2 follows the IEEE conventions: $$1.75 \times 2^{15} = 57{,}344$$.
 
-**fp16's narrow range in practice.** $$300 \times 300 = 90{,}000 > 65{,}504$$ overflows to `inf`. At the other end, the smallest fp16 subnormal is $$2^{-24} \approx 6.0 \times 10^{-8}$$, so a gradient of $$10^{-8}$$ — or Adam's default $$\epsilon = 10^{-8}$$ — rounds to 0.
+**fp16's narrow range in practice.** $$300 \times 300 = 90{,}000 > 65{,}504$$ overflows to `inf`. At the other end, the smallest fp16 subnormal is $$2^{-24} \approx 6.0 \times 10^{-8}$$, so a gradient of $$10^{-8}$$ rounds to 0, and so does Adam's default $$\epsilon = 10^{-8}$$.
 
 ## The gap between floats
 
@@ -177,7 +177,7 @@ The bound does not depend on $$e$$: every float carries the same *relative* prec
 
 $$p + 1$$ bits are worth $$(p+1) \log_{10} 2$$ decimal digits: about 7.2 for fp32, 3.3 for fp16 and 2.4 for bf16.
 
-### Numbers that do not fit: 0.1, π and big integers
+### Numbers that cannot be stored exactly
 
 In binary $$0.1 = 0.0001100110011\ldots_2$$ repeats forever, so it gets rounded: fp32 stores $$0.100000001490116\ldots$$ and fp64 stores $$0.1000000000000000055511\ldots$$ That is why, in Python (fp64), `0.1 + 0.2` gives `0.30000000000000004` and `0.1 + 0.2 == 0.3` is `False`. Never test floats with `==`; compare with a tolerance, e.g. $$\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)$$.
 
@@ -197,7 +197,7 @@ Figure 2 shows what these rounding effects add up to over many operations.
 <span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-## Range versus precision: choosing a format
+## Choosing between range and precision
 
 The formats used in deep learning, side by side:
 
@@ -213,7 +213,7 @@ The table shows the trade-off. fp16 and bf16 both have 16 bits; they split them 
 
 For training this is the right trade. Activations and gradients span many orders of magnitude, and one value outside the range becomes `inf` or 0, which can wreck a run. Coarse precision, by contrast, adds rounding noise far smaller than the noise of [[Stochastic Gradient Descent|stochastic gradients]]. The places where precision does matter, long sums and the weight update, are kept in fp32 ([[Mixed-Precision Training]]).
 
-Recent GPUs go one step further and multiply 4-bit floats: 1 sign, 2 exponent and 1 mantissa bit, with no codes spent on infinity or NaN. Their only magnitudes are 0, 0.5, 1, 1.5, 2, 3, 4 and 6, so these formats need a separate scale factor for every block of 16 or 32 values ([[Quantization#Block-scaled 4-bit floats: MXFP4 and NVFP4|MXFP4 and NVFP4]]).
+Recent GPUs go one step further and multiply 4-bit floats: 1 sign, 2 exponent and 1 mantissa bit, with no codes spent on infinity or NaN. Their only magnitudes are 0, 0.5, 1, 1.5, 2, 3, 4 and 6, so these formats need a separate scale factor for every block of 16 or 32 values ([[Quantization#MXFP4 and NVFP4|MXFP4 and NVFP4]]).
 
 ## What the formats mean for training and serving
 
@@ -234,7 +234,7 @@ $$0.75 = 1.1_2 \times 2^{-1}$$, so the sign is 0, the exponent field is $$-1 + 1
 <details class="nb-check" markdown="1">
 <summary markdown="span">fp16 has three more mantissa bits than bf16. Why do large models train in bf16 anyway?</summary>
 
-bf16 keeps fp32's 8 exponent bits and so its range, up to about $$3.4 \times 10^{38}$$, while fp16 overflows above 65,504 and has nothing between 0 and about $$6 \times 10^{-8}$$. In training a single value out of range becomes `inf` or 0 and can wreck the run, whereas bf16's coarser rounding is small next to the noise of stochastic gradients ([Range versus precision](#range-versus-precision-choosing-a-format)).
+bf16 keeps fp32's 8 exponent bits and so its range, up to about $$3.4 \times 10^{38}$$, while fp16 overflows above 65,504 and has nothing between 0 and about $$6 \times 10^{-8}$$. In training a single value out of range becomes `inf` or 0 and can wreck the run, whereas bf16's coarser rounding is small next to the noise of stochastic gradients ([Range versus precision](#choosing-between-range-and-precision)).
 
 </details>
 

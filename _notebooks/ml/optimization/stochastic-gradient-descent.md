@@ -1,6 +1,6 @@
 ---
 title: Stochastic Gradient Descent
-updated: 2026-12-28
+updated: 2027-01-01
 order: 3
 tags: [optimization]
 aliases: [SGD, Mini-batch]
@@ -98,7 +98,7 @@ Fit $$\hat y = w x$$ (no bias) to three points $$(x, y) = (1, 2), (2, 4), (3, 5)
 
 The least-squares answer is $$w^\star = \sum x_i y_i / \sum x_i^2 = 25/14 \approx 1.786$$. Every possible SGD step moves toward it, some more than others. But at $$w^\star$$ itself the per-example gradients are $$-0.43$$, $$-1.71$$ and $$+2.14$$: they average to zero, yet each single one is not zero, so SGD keeps moving. That is the next section.
 
-## The noise ball: why SGD never quite settles
+## Why SGD never quite settles
 
 The jitter in Figure 1 has a simple cause. Near the minimum the true slope is almost zero, but the noise is not, so every step still kicks the point a little. With a constant $$\eta$$, SGD ends up moving around inside a **noise ball** around the minimum. In one dimension, for a valley of curvature $$a$$ and gradient noise of variance $$s^2/b$$, the variance of the position is about $$\eta s^2 / (2ab)$$.
 
@@ -137,7 +137,7 @@ Figure 2 checks both formulas, the $$\sigma^2/b$$ noise and the $$\eta/b$$ noise
 <span class="nb-credit">Data: scikit-learn digits (UCI Optical Recognition of Handwritten Digits, Alpaydin and Kaynak 1998, CC BY 4.0). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
-## Learning-rate schedules: warmup, then decay
+## Learning-rate schedules
 
 The noise ball suggests the classic recipe: a large $$\eta$$ early, to travel fast while the gradient signal is strong, and a small $$\eta$$ late, to shrink the ball. Theory for convex problems uses $$\eta_t \propto 1/t$$ or $$1/\sqrt{t}$$; deep learning uses smoother shapes. The most common today is **linear warmup followed by cosine decay**. With peak rate $$\eta_{\max}$$, floor $$\eta_{\min}$$, $$W$$ warmup steps and $$T$$ steps in total:
 

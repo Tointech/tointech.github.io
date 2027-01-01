@@ -1,6 +1,6 @@
 ---
 title: Eigenvalues and Eigenvectors
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [linear-algebra]
 aliases: [Eigenvalues, Eigenvectors]
@@ -13,7 +13,7 @@ aliases: [Eigenvalues, Eigenvectors]
 
 ## Directions that only get stretched
 
-Apply a matrix to every vector in the plane. Most vectors get knocked off the line they were on. But a few special vectors stay on their own line — the matrix only stretches them (or shrinks, or flips them). Those are **eigenvectors** ("own vectors"), and the stretch factor is the **eigenvalue**.
+Apply a matrix to every vector in the plane. Most vectors get knocked off the line they were on. But a few special vectors stay on their own line. The matrix only stretches, shrinks or flips them. Those are **eigenvectors** ("own vectors"), and the stretch factor is the **eigenvalue**.
 
 If you describe space using the eigenvectors as axes, a complicated matrix becomes simple: "stretch by 3 along this axis, by 1 along that one".
 
@@ -72,7 +72,7 @@ What to notice:
 <figcaption>Figure 1. The symmetric matrix A = [2 1; 1 2] turns the unit circle into an ellipse. Its eigenvectors (green) stay on their dashed lines: v₁ along (1, 1) is stretched ×3, v₂ along (1, −1) is kept ×1. The ellipse's axes are exactly the eigen-directions. A generic vector such as e₁ (orange) changes direction.</figcaption>
 </figure>
 
-## Finding them: the characteristic equation
+## The characteristic equation
 
 A nonzero vector $$\mathbf{v}$$ is an eigenvector of a square matrix $$A$$ with eigenvalue $$\lambda$$ if
 
@@ -88,7 +88,7 @@ $$
 
 Solve for $$\lambda$$, then for each $$\lambda$$ solve for $$\mathbf{v}$$. Useful checks: the eigenvalues sum to the **trace** (sum of the diagonal) and multiply to the **determinant**.
 
-### Example: the matrix of Figure 1 by hand
+### The matrix of Figure 1 by hand
 
 Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
@@ -108,7 +108,7 @@ Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 - **Not every matrix has real eigenvectors.** A 90° rotation moves every direction, so its eigenvalues are complex ($$\pm i$$); a shear $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has the repeated eigenvalue 1 but only one eigen-direction (try both in the widget).
 - **Eigenvectors are only defined up to scale.** $$(1, 1)$$, $$(2, 2)$$ and $$(-1, -1)$$ are the same eigen-direction; libraries return unit-length ones with an arbitrary sign.
 
-## Eigen-coordinates: why powers become easy
+## Powers of a matrix
 
 Suppose an $$n \times n$$ matrix $$A$$ has $$n$$ linearly independent eigenvectors $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. Then they form a basis, and any vector can be written in it: $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$. Applying $$A$$ is now trivial, because $$A$$ acts on each piece by a plain number:
 
@@ -128,11 +128,11 @@ $$
 
 The consequence is the reason eigenvalues matter for deep and recurrent networks: after many steps, every component is multiplied by $$\lambda_i^t$$. Components with $$\lvert \lambda_i \rvert > 1$$ explode, those with $$\lvert \lambda_i \rvert < 1$$ die out, and the one with the largest $$\lvert \lambda \rvert$$ dominates.
 
-With the example matrix: write $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Then $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: after many multiplications the largest eigenvalue's direction takes over. This is the idea behind **power iteration**, and it is what happens in [[Recurrent Neural Networks]]: multiplying by the same weight matrix at every step makes gradients scale like $$\lambda^t$$ — exploding if $$\lvert\lambda\rvert > 1$$, vanishing if $$\lvert\lambda\rvert < 1$$.
+With the example matrix: write $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. Then $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$: after many multiplications the largest eigenvalue's direction takes over. This is the idea behind **power iteration**, and it is what happens in [[Recurrent Neural Networks]]: multiplying by the same weight matrix at every step makes gradients scale like $$\lambda^t$$, exploding if $$\lvert\lambda\rvert > 1$$, vanishing if $$\lvert\lambda\rvert < 1$$.
 
-## Symmetric matrices: real eigenvalues, orthogonal eigenvectors
+## Symmetric matrices
 
-For a **symmetric** matrix ($$A = A^\top$$, e.g. a covariance matrix or a Hessian) everything is as nice as possible: the eigenvalues are real and the eigenvectors can be chosen orthonormal. Then $$V$$ is an orthogonal matrix $$Q$$, its inverse is just $$Q^\top$$, and
+For a **symmetric** matrix ($$A = A^\top$$, e.g. a covariance matrix or a Hessian) things are simpler: the eigenvalues are real and the eigenvectors can be chosen orthonormal. Then $$V$$ is an orthogonal matrix $$Q$$, its inverse is just $$Q^\top$$, and
 
 $$
 A = Q \Lambda Q^\top ,
@@ -163,7 +163,7 @@ $$
 \bar{\mathbf{v}}^\top A \mathbf{v} = \lambda\, \bar{\mathbf{v}}^\top \mathbf{v} = \lambda \lVert \mathbf{v} \rVert^2 .
 $$
 
-For real symmetric $$A$$ the left side equals its own complex conjugate (conjugating gives $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, a single number, which equals its transpose $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), so it is real. And $$\lVert \mathbf{v} \rVert^2 > 0$$ is real. Hence $$\lambda$$ is real. A rotation, which is not symmetric, is the standard example that fails this (see [Finding them](#finding-them-the-characteristic-equation)).
+For real symmetric $$A$$ the left side equals its own complex conjugate (conjugating gives $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, a single number, which equals its transpose $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), so it is real. And $$\lVert \mathbf{v} \rVert^2 > 0$$ is real. Hence $$\lambda$$ is real. A rotation, which is not symmetric, is the standard example that fails this (see [Finding them](#the-characteristic-equation)).
 
 </details>
 
@@ -210,7 +210,7 @@ $$\det(A - \lambda I) = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A recurrent network multiplies by the same matrix at every step, and that matrix has eigenvalues 1.1 and 0.9. Roughly what happens to the two eigen-components after 50 steps?</summary>
 
-They are multiplied by $$1.1^{50} \approx 117$$ and $$0.9^{50} \approx 0.005$$. The first explodes, the second vanishes, and the largest eigenvalue's direction dominates: eigenvalues only slightly away from 1 are already enough for exploding and vanishing gradients (see [Eigen-coordinates: why powers become easy](#eigen-coordinates-why-powers-become-easy)).
+They are multiplied by $$1.1^{50} \approx 117$$ and $$0.9^{50} \approx 0.005$$. The first explodes, the second vanishes, and the largest eigenvalue's direction dominates: eigenvalues only slightly away from 1 are already enough for exploding and vanishing gradients (see [Powers of a matrix](#powers-of-a-matrix)).
 
 </details>
 

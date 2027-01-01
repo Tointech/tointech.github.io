@@ -1,12 +1,12 @@
 ---
 title: Sampling and Monte Carlo
-updated: 2026-12-28
+updated: 2027-01-01
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
 ---
 
-> **Why it matters.** Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be *estimated* by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE's reparameterized loss, REINFORCE, and every time a language model samples its next token. Its one law, error $$\propto 1/\sqrt{n}$$, tells you what more samples can and cannot buy.
+> **Why it matters.** Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be *estimated* by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE's reparameterized loss, REINFORCE, and every time a language model samples its next token. The error shrinks like $$1/\sqrt{n}$$, so you can estimate how much more samples will help.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Autoencoders and VAEs]] · [[Policy Gradients]] · [[Decoding and Sampling]]
 {: .nb-path}
@@ -115,16 +115,16 @@ $$
 
 The **standard error** is the square root, $$\sigma/\sqrt{n}$$. By the central limit theorem, $$\hat\mu_n$$ is approximately Gaussian for large $$n$$, so $$\hat\mu_n \pm 2\sigma/\sqrt{n}$$ is roughly a 95% interval. In practice $$\sigma$$ is unknown and you plug in the sample standard deviation of the $$f(x_i)$$.
 
-Two consequences shape all of Monte Carlo:
+This has two consequences:
 
-- **Square-root returns.** 100× more samples buy only 10× less error. Halving the error costs 4× the compute. So the main lever is not $$n$$ but $$\sigma$$: methods that reduce the variance per sample (baselines, control variates, importance sampling, the reparameterization trick) matter more than raw sample counts.
+- **The error falls slowly.** With 100× more samples the error is only 10× smaller, and halving the error takes 4× the compute. So it often helps more to reduce $$\sigma$$ than to increase $$n$$: methods that reduce the variance per sample (baselines, control variates, importance sampling, the reparameterization trick) can matter more than the number of samples.
 - **No curse of dimensionality in the rate.** The error $$\sigma/\sqrt{n}$$ does not mention the dimension of $$X$$. A grid with 10 points per axis needs $$10^{100}$$ evaluations in 100 dimensions; Monte Carlo needs as many samples as $$\sigma$$ demands. Dimension can still hurt through $$\sigma$$ itself, but the method does not fail by construction. That is why ML, where $$X$$ is an image or a sequence, runs on sampling.
 
 **A mini-batch gradient is a Monte Carlo estimate.** The training loss is an average over the dataset, $$\nabla L = \mathbb{E}_{i \sim \text{uniform}}[\nabla \ell_i]$$. A mini-batch of $$B$$ random examples is a Monte Carlo estimate of it: unbiased, with variance $$\sigma^2/B$$. Everything in [[Stochastic Gradient Descent]] about noise and batch size is this section applied to gradients.
 
 ## How to draw samples
 
-The estimator needs samples from $$p$$. A computer gives you uniform numbers $$U \sim \mathrm{Uniform}(0, 1)$$; everything else is built from those.
+The estimator needs samples from $$p$$. A computer gives you uniform numbers $$U \sim \mathrm{Uniform}(0, 1)$$, and samples from other distributions are made from those.
 
 ### Inverse-CDF sampling
 
@@ -215,7 +215,7 @@ The **Metropolis–Hastings** algorithm, from the current point $$x$$:
 
 3. With probability $$a$$ move to $$x'$$; otherwise stay at $$x$$ (and count $$x$$ again).
 
-$$Z$$ cancels in the ratio, which is the whole point. For a symmetric proposal the $$q$$ terms cancel too: always accept moves uphill in $$\tilde p$$, and accept downhill moves with probability equal to the density ratio. The acceptance rule makes the chain satisfy **detailed balance**, $$p(x) T(x \to x') = p(x') T(x' \to x)$$, so the flow between any two points is equal in both directions and $$p$$ is left unchanged by a step.
+$$Z$$ cancels in the ratio, so you never need to know it. For a symmetric proposal the $$q$$ terms cancel too: always accept moves uphill in $$\tilde p$$, and accept downhill moves with probability equal to the density ratio. The acceptance rule makes the chain satisfy **detailed balance**, $$p(x) T(x \to x') = p(x') T(x' \to x)$$, so the flow between any two points is equal in both directions and $$p$$ is left unchanged by a step.
 
 The price: successive samples are correlated, the chain needs a **burn-in** period to forget its start, and $$n$$ correlated samples are worth fewer independent ones, so the $$\sigma/\sqrt{n}$$ law holds only with a smaller effective $$n$$. Random-walk proposals scale badly with dimension; gradient-based samplers (Hamiltonian Monte Carlo, Langevin dynamics, which steps along $$\nabla \log \tilde p$$ plus noise) do much better, and Langevin-type sampling is the ancestor of the sampling loop in [[Diffusion Models]].
 
