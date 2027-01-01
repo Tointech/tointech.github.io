@@ -40,7 +40,7 @@ Earlier work had already applied multi-turn RL to clinical dialogue, but with sh
 
 For how this paper fits among other simulated-patient work, see [Where simulated patients for training AI doctors stand](/blog/2026-12-21-simulated-patients-state/).
 
-Background: [Markov Decision Processes](/notebooks/ml/reinforcement-learning/markov-decision-processes/), [LLM Agents and Tool Use](/notebooks/ml/llms/agents/).
+Background: [Markov Decision Processes](/notebooks/ml/reinforcement-learning/markov-decision-processes/), [LLM Agents and Tool Use](/notebooks/ml/building-with-llms/agents/).
 
 ## The setup at a glance
 

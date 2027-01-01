@@ -2,7 +2,7 @@
 title: Hallucination and Grounding
 subtitle: "Mô hình bịa thông tin và cách bám vào nguồn"
 updated: 2027-01-01
-order: 15
+order: 3
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
 ---
@@ -49,7 +49,7 @@ Mô hình to hơn thì có khá hơn, nhưng chậm: các tác giả ước tín
 Bạn có thể muốn dạy những kiến thức còn thiếu bằng [[Fine-Tuning and LoRA|fine-tuning]]. Gekhman và cộng sự (2024) thấy rằng những điều mô hình gốc chưa biết được học rất chậm, và khi đã học xong thì mô hình lại làm kém đi ở các câu hỏi *khác*. Lý do có thể là nó học được một thói quen: cứ trả lời, kể cả khi bên trong không có gì làm căn cứ. Hãy dùng fine-tuning để dạy định dạng và cách hành xử, còn kiến thức thì để trong một kho có thể tìm kiếm.
 
 ## Mô hình có biết là mình không biết? {#does-the-model-know-that-it-does-not-know}
-Có, một phần. Lindsey và cộng sự (2025) ở Anthropic lần theo những tín hiệu bên trong Claude 3.5 Haiku mà con người đọc được ý nghĩa ([[Interpretability#Mechanistic interpretability|mechanistic interpretability]]). Theo bức tranh của họ, *từ chối là mặc định*. Tín hiệu "không trả lời được" luôn bật trừ khi có thứ gì đó tắt nó, và một người hay một chủ đề quen thuộc làm được việc đó (Hình 2).
+Có, một phần. Lindsey và cộng sự (2025) ở Anthropic lần theo những tín hiệu bên trong Claude 3.5 Haiku mà con người đọc được ý nghĩa ([[Mechanistic Interpretability|mechanistic interpretability]]). Theo bức tranh của họ, *từ chối là mặc định*. Tín hiệu "không trả lời được" luôn bật trừ khi có thứ gì đó tắt nó, và một người hay một chủ đề quen thuộc làm được việc đó (Hình 2).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 680 262" width="680" role="img" aria-label="Ba câu hỏi đi qua hai tín hiệu bên trong mô hình. Với Michael Jordan, tín hiệu thực thể quen bật, nó dập tín hiệu mặc định không trả lời được, và câu trả lời đúng. Với cái tên lạ Michael Batkin, tín hiệu thực thể quen tắt, tín hiệu không trả lời được vẫn bật, và mô hình từ chối. Với các bài báo của Andrej Karpathy, cái tên thì quen nên tín hiệu không trả lời được bị dập, nhưng mô hình lại không biết điều được hỏi, nên nó bịa.">

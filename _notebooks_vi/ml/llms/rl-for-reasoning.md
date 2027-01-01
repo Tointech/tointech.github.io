@@ -9,7 +9,7 @@ aliases: [Process Reward, Process Reward Models, Reward Hacking, DAPO]
 ---
 > **Vì sao quan trọng?** Các mô hình suy luận ngày nay được tạo ra bằng cách cho một mô hình ngôn ngữ thử giải một bài nhiều lần, rồi củng cố những lần được bộ kiểm tra chấp nhận. Vòng lặp chỉ gói trong bốn dòng. Nó có hiệu quả hay không lại tùy vào những điều bốn dòng ấy không nói ra: bài toán nào cho tín hiệu, bộ kiểm tra thật sự thưởng cho cái gì, và mức cải thiện đi được bao xa trước khi chững lại.
 
-**Cần biết trước:** [[Policy Gradients]] · [[Reasoning and Chain-of-Thought]] · [[RLHF and DPO]]<br>**Đọc tiếp:** [[Evaluating LLMs]] · [[LLM Agents and Tool Use]] · [[World Models]]
+**Cần biết trước:** [[Policy Gradients]] · [[Reasoning and Chain-of-Thought]] · [[RLHF and DPO]]<br>**Đọc tiếp:** [[Evaluating LLMs]] · [[LLM Agents and Tool Use]] · [[World Models]] · [[AI Safety and Alignment]]
 {: .nb-path}
 
 ## Vòng lặp, và cái giá của nó {#the-loop-and-its-price}

@@ -2,7 +2,7 @@
 title: Fairness in Machine Learning
 updated: 2027-01-01
 subcategory: trust
-order: 2
+order: 3
 tags: [data-reliability, fairness, ethics]
 aliases: [Fairness, Algorithmic Bias, Equalized Odds]
 ---

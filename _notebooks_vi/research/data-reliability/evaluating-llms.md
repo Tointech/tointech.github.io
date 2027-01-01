@@ -2,14 +2,14 @@
 title: Evaluating LLMs
 subtitle: "Đánh giá LLM"
 updated: 2027-01-01
-order: 14
+order: 5
 tags: [llms, evaluation]
-aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
+aliases: [LLM Evaluation, LLM-as-Judge]
 ---
 
 > **Vì sao quan trọng?** "Mô hình A đạt 74.1 điểm, mô hình B đạt 72.8" quyết định mô hình nào được đưa vào sản phẩm và bài báo nào được chấp nhận. Thế nhưng khoảng chênh đó có thể đến từ định dạng prompt, từ quy tắc chấm điểm, từ việc câu hỏi kiểm tra bị lọt vào dữ liệu huấn luyện, hoặc đơn giản là từ nhiễu khi lấy mẫu. Hiểu điểm số của LLM được tạo ra như thế nào và chúng bất định đến đâu là điều giúp bạn đọc một bảng xếp hạng, và tự chạy đánh giá của mình, mà không tự đánh lừa bản thân.
 
-**Cần biết trước:** [[Evaluation Metrics]] · [[Language Models]] · [[Decoding and Sampling]] · [[Expectation and Variance]] · [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]]<br>**Đọc tiếp:** [[Experiments and Statistics]] · [[Data Quality]] · [[Calibration and Uncertainty]]
+**Cần biết trước:** [[Benchmarks]] · [[Evaluation Metrics]] · [[Language Models]] · [[Decoding and Sampling]] · [[Expectation and Variance]] · [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]]<br>**Đọc tiếp:** [[Experiments and Statistics]] · [[Data Quality]] · [[Calibration and Uncertainty]]
 {: .nb-path}
 
 ## Điểm benchmark là một ước lượng {#a-benchmark-score-is-an-estimate}

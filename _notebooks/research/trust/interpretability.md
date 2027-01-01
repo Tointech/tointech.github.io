@@ -9,7 +9,7 @@ aliases: [Saliency Maps, Explainability, Probing]
 
 > **Why it matters.** A test score says how often a model is right, not why. Interpretability methods try to answer the why: which pixels drove this prediction, what a hidden layer encodes, which internal mechanism computes an answer. Their most valuable use in practice is catching a model that is right for the wrong reason, such as an animal classifier that recognizes wolves by the snow behind them, or an X-ray classifier that reads the hospital's text marker in the corner of the image. They are also easy to over-read: many attractive heatmaps fail simple sanity checks, so knowing what each method can and cannot show is part of the skill.
 
-**Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Practice]]
+**Builds on:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Practice]] · [[Mechanistic Interpretability]] · [[AI Safety and Alignment]]
 {: .nb-path}
 
 ## Three questions
@@ -161,6 +161,17 @@ The map is $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, upsampled to 
 
 For networks that fit CAM, both methods give the same map, up to a constant factor and the ReLU.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/interpretability-cam.png" alt="Three versions of one photo. Left: a puppy and a kitten on grass. Middle: the map for Labrador retriever glows on the puppy's head. Right: the map for tiger cat glows on the kitten and on the grass to its right." width="640" loading="lazy">
+<figcaption>Figure 2. One photo, one network, two questions. Middle: where is the evidence for "Labrador retriever"? Right: for "tiger cat"? The network gives the dog 74% and the cat 0.1%, but it has seen both. The right-hand map spills over onto the grass: it has only 7 × 7 squares, and it shows evidence, not outlines. Computed for this notebook with ResNet-50.
+<span class="nb-credit">Source: photo from Olah et al. (2017), <a href="https://distill.pub/2017/feature-visualization/">Feature Visualization</a>, Distill. CC BY 4.0.</span></figcaption>
+</figure>
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="cam" data-config='{}'></div>
+<figcaption>Try it: move the slider to 1 and add the channels one step at a time, the most important first. A few already find the head. Notice the last bars: the sum first climbs to 17.5 and then falls to 11.5, because more than half of the 2,048 channels speak <em>against</em> the Labrador. Then switch to the cat.</figcaption>
+</figure>
+
 ## Sanity checks for saliency
 
 A heatmap that highlights the dog looks convincing. But a method can produce plausible-looking maps without depending on what the model learned. Adebayo et al. (2018) proposed two tests every attribution method should pass:
@@ -170,15 +181,15 @@ A heatmap that highlights the dog looks convincing. But a method can produce pla
 
 Plain gradients and Grad-CAM passed these tests; some methods popular at the time, such as guided backpropagation, produced nearly the same maps for a randomized network and behaved more like edge detectors.
 
-Figure 2 shows the model-randomization test on a real image.
+Figure 3 shows the model-randomization test on a real image.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="A grid of saliency maps for a photo of a small grey bird on a branch. Rows are eight methods: Gradient, SmoothGrad, Gradient times Input, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients and Integrated Gradients with SmoothGrad. Columns go from the original explanation through 17 stages in which the network's layers are randomized, from the logits down to the first convolution. The Guided Back-propagation and Guided GradCAM rows keep showing a clear bird outline in most columns. The Gradient row is scattered dots whose pattern keeps changing, and the compact GradCAM spot on the bird becomes a shapeless patch from the third column on. In the Integrated Gradients row the bird is a pale silhouette among dots, faint in the third to fifth columns but visible again up to the last one." width="680" loading="lazy">
-<figcaption>Figure 2. Cascading randomization of Inception v3: moving right, the weights are re-initialized one block at a time, from the logits down to the first convolution. Grad-CAM keeps its spot when only the logits layer is random and breaks up at the next block (mixed_7c), and gradient maps keep changing as more layers go, so both depend on what the network learned. Guided backpropagation and guided Grad-CAM still draw the bird's outline when almost the whole network is random: they reflect the image, not the model.
+<figcaption>Figure 3. Cascading randomization of Inception v3: moving right, the weights are re-initialized one block at a time, from the logits down to the first convolution. Grad-CAM keeps its spot when only the logits layer is random and breaks up at the next block (mixed_7c), and gradient maps keep changing as more layers go, so both depend on what the network learned. Guided backpropagation and guided Grad-CAM still draw the bird's outline when almost the whole network is random: they reflect the image, not the model.
 <span class="nb-credit">Source: Adebayo et al. (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
 
-Integrated gradients sit in between. In Figure 2 the bird can still be made out in their row when most of the network is random. The reason is that the map is multiplied by the input, so the input's structure shows through.
+Integrated gradients sit in between. In Figure 3 the bird can still be made out in their row when most of the network is random. The reason is that the map is multiplied by the input, so the input's structure shows through.
 
 The attributions themselves do change: their signs are scrambled. A small example shows why this is easy to miss. Take three pixels with attributions +2, −1, +3, and later −2, +1, +3. A map that shows only the size of each number looks the same both times, 2, 1, 3, although two of the three pixels now say the opposite.
 
@@ -200,7 +211,7 @@ Attention weights are tempting to read as explanations: they are positive, sum t
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interpretability-attention-not-explanation.png" alt="The same negative movie review shown twice with attention highlighted. Left, original attention: the strongest highlight is on the word waste, a lighter one on asking. Right, adversarial attention: the highlights are on myself and was instead. Under both, the model's output f is 0.01." width="560" loading="lazy">
-<figcaption>Figure 3. Two attention distributions over the same review, one learned (left) and one constructed adversarially (right). The model's prediction is 0.01 (negative) in both cases, although the learned attention points at "waste" and the constructed one at "myself" and "was". An attention map that can be swapped this freely without changing the output does not by itself say why the output is what it is.
+<figcaption>Figure 4. Two attention distributions over the same review, one learned (left) and one constructed adversarially (right). The model's prediction is 0.01 (negative) in both cases, although the learned attention points at "waste" and the constructed one at "myself" and "was". An attention map that can be swapped this freely without changing the output does not by itself say why the output is what it is.
 <span class="nb-credit">Source: Jain and Wallace (2019), <a href="https://arxiv.org/abs/1902.10186">Attention is not Explanation</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -233,33 +244,7 @@ The **TCAV score** is the fraction of class-$$k$$ inputs with $$S_{C, k}(x) > 0$
 
 ## Mechanistic interpretability
 
-Mechanistic interpretability asks for the algorithm itself, reverse-engineering the network the way one would a compiled program. A few ideas carry most of the field.
-
-**Features are directions.** The working hypothesis is that networks represent meaningful properties as directions in activation space (the **linear representation hypothesis**), and a layer's activation is roughly a sparse sum of active feature directions.
-
-**Superposition.** A layer of width $$d$$ seems to represent more features than it has dimensions. This is possible because in high dimensions there are exponentially many nearly orthogonal directions: two random unit vectors in $$d = 512$$ dimensions have a cosine similarity with standard deviation $$1/\sqrt{512} \approx 0.044$$. If features are sparse (few active at a time), packing them into almost-orthogonal directions causes little interference (Elhage et al., "Toy Models of Superposition"). The cost is that individual neurons become **polysemantic**: one neuron responds to several unrelated features, so looking at neurons one by one is misleading.
-
-<figure class="nb-fig">
-<img src="/assets/img/notebook/interpretability-polysemantic-neuron.jpg" alt="Three square feature-visualization images generated to excite one neuron: the first is full of cat faces, the second shows the curved bodies and windows of cars seen from the front, the third shows furry cat legs and bodies." width="640" loading="lazy">
-<figcaption>Figure 4. A polysemantic neuron (unit 4e:55 of InceptionV1). Each image is synthesized to excite the neuron strongly, and the neuron responds to cat faces, the fronts of cars and cat legs: three unrelated features sharing one neuron, as superposition predicts.
-<span class="nb-credit">Source: Olah et al. (2020), <a href="https://distill.pub/2020/circuits/zoom-in/">Zoom In: An Introduction to Circuits</a>, Distill. CC BY 4.0.</span></figcaption>
-</figure>
-
-**Sparse autoencoders** recover the features from superposition. Train an autoencoder on a layer's activations $$h \in \mathbb{R}^d$$ with a much wider hidden layer of size $$m \gg d$$ and a sparsity penalty:
-
-$$
-f = \mathrm{ReLU}\big(W_e h + b_e\big), \qquad \hat h = W_d f + b_d ,
-$$
-
-$$
-\mathcal{L} = \lVert h - \hat h \rVert_2^2 + \lambda \lVert f \rVert_1 .
-$$
-
-The columns of $$W_d$$ are kept at unit norm; otherwise the penalty could be dodged by shrinking $$f$$ and growing $$W_d$$. (Some newer versions keep only the $$k$$ largest entries of $$f$$ instead of using the penalty; Gao et al., 2024.) Each column of $$W_d$$ is a candidate feature direction, and $$f$$ says which features are active. Applied to language models (Anthropic's "Towards Monosemanticity" and follow-up work), many of the learned features are far more interpretable than neurons, responding to a single recognizable concept, and turning a feature up or down changes the model's behaviour accordingly.
-
-**Circuits and patching.** A **circuit** is a subgraph of features and weights that implements a behaviour; the classic example in transformers is the **induction head**, a pair of attention heads that completes a repeated pattern "A B ... A" with "B". It explains much of [[In-Context Learning|in-context learning]] in small models; in larger ones, few-shot performance depends mostly on other heads, which encode the task itself (Yin and Steinhardt, 2025). Circuits are found and verified with causal interventions: **activation patching** runs the model on a clean and a corrupted input, copies one component's activation from the clean run into the corrupted run, and measures how much of the correct behaviour returns. A component whose patch restores the answer is causally involved.
-
-This line of work is most developed for language models and is still young: features found by sparse autoencoders do not explain all of a model's computation, and complete circuits are known only for narrow behaviours. **Attribution graphs** (Lindsey et al., 2025) trace which features drive which others for a single prompt in a production language model; the authors report satisfying insight for about a quarter of the prompts they tried. And if all you need is a detector for some property, start with a plain linear probe: when Kantamneni et al. (2025) compared the two, sparse-autoencoder features did not consistently do better.
+The methods so far treat the network mostly as a box: which input mattered, what can be read from a layer. **Mechanistic interpretability** opens it and asks for the algorithm: which parts exist, what each one stands for, and how they work together. It has its own note, [[Mechanistic Interpretability]], with activation maps of single channels, sparse autoencoders, circuits, and their limits.
 
 ## Using interpretability without fooling yourself
 
@@ -320,8 +305,5 @@ After the first layer each position holds a mixture of many tokens, so a weight 
 - Jain and Wallace, [Attention is not Explanation](https://arxiv.org/abs/1902.10186).
 - Hewitt and Liang, [Designing and Interpreting Probes with Control Tasks](https://arxiv.org/abs/1909.03368).
 - Kim et al., [Interpretability Beyond Feature Attribution: TCAV](https://arxiv.org/abs/1711.11279).
-- Elhage et al., [Toy Models of Superposition](https://arxiv.org/abs/2209.10652).
-- Bricken et al., [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features), and Kantamneni et al., [Are Sparse Autoencoders Useful?](https://arxiv.org/abs/2502.16681): what sparse autoencoders find, and a test of them against simple baselines.
-- Lindsey et al., [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html): attribution graphs at work, with a section on their limits.
 - Chen et al., [Reasoning Models Don't Always Say What They Think](https://arxiv.org/abs/2505.05410).
 - Distill: [Feature Visualization](https://distill.pub/2017/feature-visualization/), [The Building Blocks of Interpretability](https://distill.pub/2018/building-blocks/) and [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/).

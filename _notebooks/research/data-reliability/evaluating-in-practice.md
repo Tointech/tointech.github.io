@@ -1,7 +1,7 @@
 ---
 title: Evaluating Prediction Models in Practice
 updated: 2027-01-01
-order: 5
+order: 7
 tags: [evaluation, data-reliability]
 aliases: [External Validation, Decision Curve Analysis, Net Benefit]
 ---

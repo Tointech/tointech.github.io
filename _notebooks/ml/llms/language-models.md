@@ -8,7 +8,7 @@ aliases: [Language Model, Next-Token Prediction, Perplexity]
 
 > **Why it matters.** A language model assigns a probability to every possible piece of text, and it does so by repeatedly predicting the next token. Trained this way on enough text, it can be used for autocomplete, translation, code generation and chat assistants. Every other note in this chapter is about how to train, shape or use such a model.
 
-**Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
+**Builds on:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Leads to:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]] · [[Choosing an Open Model]]
 {: .nb-path}
 
 ## The guessing game

@@ -3,7 +3,7 @@ title: Privacy in Machine Learning
 subtitle: "Quyền riêng tư trong học máy"
 updated: 2027-01-01
 subcategory: trust
-order: 3
+order: 4
 tags: [data-reliability, privacy, ethics]
 aliases: [Privacy, Differential Privacy, Federated Learning, Membership Inference]
 ---

@@ -1,14 +1,14 @@
 ---
 title: Evaluating LLMs
 updated: 2027-01-01
-order: 14
+order: 5
 tags: [llms, evaluation]
-aliases: [LLM Evaluation, Benchmarks, LLM-as-Judge]
+aliases: [LLM Evaluation, LLM-as-Judge]
 ---
 
 > **Why it matters.** "Model A scores 74.1 and model B 72.8" decides which model ships and which paper gets accepted, yet that gap can come from the prompt format, the scoring rule, test questions leaked into training data, or plain sampling noise. Knowing how LLM scores are produced, and how uncertain they are, is what lets you read a leaderboard, and run your own evaluation, without fooling yourself.
 
-**Builds on:** [[Evaluation Metrics]] · [[Language Models]] · [[Decoding and Sampling]] · [[Expectation and Variance]] · [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]]<br>**Leads to:** [[Experiments and Statistics]] · [[Data Quality]] · [[Calibration and Uncertainty]]
+**Builds on:** [[Benchmarks]] · [[Evaluation Metrics]] · [[Language Models]] · [[Decoding and Sampling]] · [[Expectation and Variance]] · [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]]<br>**Leads to:** [[Experiments and Statistics]] · [[Data Quality]] · [[Calibration and Uncertainty]]
 {: .nb-path}
 
 ## A benchmark score is an estimate

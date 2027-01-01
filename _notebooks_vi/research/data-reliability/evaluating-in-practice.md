@@ -2,7 +2,7 @@
 title: Evaluating Prediction Models in Practice
 subtitle: "Đánh giá mô hình dự đoán trong thực tế"
 updated: 2027-01-01
-order: 5
+order: 7
 tags: [evaluation, data-reliability]
 aliases: [External Validation, Decision Curve Analysis, Net Benefit]
 ---

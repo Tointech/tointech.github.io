@@ -29,12 +29,13 @@ categories:
     label: Machine Learning
     color: "#f47230"
     color_dark: "#e76624"
-    chapters: [foundations, supervised, unsupervised, optimization, deep-learning, architectures, generative-models, reinforcement-learning, llms, vision-multimodal, limited-labels]
+    chapters: [foundations, supervised, unsupervised, optimization, deep-learning, architectures, generative-models, reinforcement-learning, llms, building-with-llms, vision-multimodal, limited-labels]
     chapter_titles:
       supervised: Supervised learning
       unsupervised: Unsupervised learning
       deep-learning: Neural network basics
       llms: Large language models
+      building-with-llms: Building with LLMs
       vision-multimodal: Vision and multimodal
       limited-labels: Learning with limited labels
   systems:
@@ -53,7 +54,7 @@ categories:
     chapter_titles:
       craft: Doing research
       experiments: Running experiments
-      data-reliability: Data and evaluation
+      data-reliability: Data, evaluation and benchmarks
       trust: Trust and responsibility
       linux: Linux and the command line
       gpu-server: Working on a GPU server

@@ -2,7 +2,7 @@
 title: Retrieval-Augmented Generation
 subtitle: "Sinh văn bản có truy xuất tài liệu"
 updated: 2027-01-01
-order: 10
+order: 2
 tags: [llms, retrieval]
 aliases: [RAG]
 ---

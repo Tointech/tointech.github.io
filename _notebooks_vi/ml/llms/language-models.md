@@ -9,7 +9,7 @@ aliases: [Language Model, Next-Token Prediction, Perplexity]
 
 > **Vì sao quan trọng?** Một mô hình ngôn ngữ gán một xác suất cho mọi đoạn văn bản có thể có, và nó làm điều đó bằng cách liên tục dự đoán token kế tiếp. Khi được huấn luyện như vậy trên đủ nhiều văn bản, nó có thể dùng cho tính năng gợi ý tự động, dịch máy, sinh code và các trợ lý chat. Mọi bài khác trong chương này đều nói về cách huấn luyện, định hình hoặc sử dụng một mô hình như vậy.
 
-**Cần biết trước:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Đọc tiếp:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]]
+**Cần biết trước:** [[Random Variables and Distributions]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Softmax]] · [[Embeddings]] · [[RNN]] · [[Transformer]]<br>**Đọc tiếp:** [[Tokenization]] · [[Pretraining and Scaling Laws]] · [[Decoding and Sampling]] · [[Fine-Tuning and LoRA]] · [[RLHF and DPO]] · [[KV Cache]] · [[Choosing an Open Model]]
 {: .nb-path}
 
 ## Trò chơi đoán chữ {#the-guessing-game}

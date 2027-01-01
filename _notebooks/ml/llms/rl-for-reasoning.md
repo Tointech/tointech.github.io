@@ -8,7 +8,7 @@ aliases: [Process Reward, Process Reward Models, Reward Hacking, DAPO]
 ---
 > **Why it matters.** Today's reasoning models are made by letting a language model try a problem many times and reinforcing the attempts that a checker accepts. The loop fits in four lines. Whether it works depends on what those lines hide: which problems give a signal, what the checker really rewards, and how far the gains go before they flatten.
 
-**Builds on:** [[Policy Gradients]] · [[Reasoning and Chain-of-Thought]] · [[RLHF and DPO]]<br>**Leads to:** [[Evaluating LLMs]] · [[LLM Agents and Tool Use]] · [[World Models]]
+**Builds on:** [[Policy Gradients]] · [[Reasoning and Chain-of-Thought]] · [[RLHF and DPO]]<br>**Leads to:** [[Evaluating LLMs]] · [[LLM Agents and Tool Use]] · [[World Models]] · [[AI Safety and Alignment]]
 {: .nb-path}
 
 ## The loop, and its price

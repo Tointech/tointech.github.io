@@ -1,5 +1,5 @@
 // Interactive figures: ml widgets (Part II, chapters 1–4). Registered with the core in notebook-widgets.js.
-// regression · bias-variance · logistic · knn · kmeans · pca · sgd · threshold · valley · gridworld · bandit · flow
+// regression · bias-variance · logistic · knn · kmeans · pca · sgd · threshold · valley · gridworld · bandit · flow · proxy · attempts · superpose · lucky · model-fit · cam
 (function () {
   if (!window.NBWidgets) return;
   var H = window.NBWidgets.helpers;
@@ -2698,6 +2698,241 @@
       else if (steps === 2) msg += " " + T("With two steps the cloud leans the right way, but most points still land between the moons.");
       else msg += " " + T("Steps used: ") + steps + ".";
       out.textContent = msg;
+    }
+    draw();
+  });
+
+  // ---------- proxy: keep the best of n answers by a score that a few bad answers can fool ----------
+  // Ordinary answers: true quality N(0, 1), score = quality + N(0, 0.5²). A share q are exploits: quality −3, score 6.
+  // An exploit wins whenever one is among the n answers, so both expectations have a simple closed form.
+  window.NBWidgets.register("proxy", function (root, c) {
+    var QS = [0, 0.001, 0.003, 0.01, 0.03, 0.1];
+    var best = []; // expected maximum of n standard normals, n = 2^k
+    for (var k = 0; k <= 9; k++) {
+      var n = Math.pow(2, k), s = 0, cdf = 0, h = 0.01;
+      for (var x = -7; x < 7; x += h) {
+        var d = (Math.exp((-x * x) / 2) / Math.sqrt(2 * Math.PI)) * h;
+        s += x * n * Math.pow(cdf + d / 2, n - 1) * d;
+        cdf += d;
+      }
+      best.push(s);
+    }
+    var qi = c.q === undefined ? 3 : c.q, at = c.k === undefined ? 3 : c.k;
+    function hit(k) {
+      return 1 - Math.pow(1 - QS[qi], Math.pow(2, k));
+    }
+    function truth(k) {
+      return hit(k) * -3 + (1 - hit(k)) * best[k] * Math.sqrt(0.8);
+    }
+    function score(k) {
+      return hit(k) * 6 + (1 - hit(k)) * best[k] * Math.sqrt(1.25);
+    }
+    var box = H.controls(root);
+    H.slider(box, { label: "answers to choose from", min: 0, max: 9, step: 1, value: at, fmt: function (v) { return String(Math.pow(2, v)); }, oninput: function (v) { at = v; draw(); } });
+    H.slider(box, { label: "answers that fool the score", min: 0, max: QS.length - 1, step: 1, value: qi, fmt: function (v) { return 100 * QS[v] + "%"; }, oninput: function (v) { qi = v; draw(); } });
+    var svg = H.makeSvg(root, 640, 270, "score and true quality of the chosen answer against the number of answers to choose from");
+    var out = H.readout(root);
+    function X(k) { return 60 + k * 44; }
+    function Y(v) { return 24 + ((6 - v) / 9) * 200; }
+    function path(f) {
+      return best.map(function (_, k) { return (k ? "L" : "M") + X(k) + "," + Y(f(k)).toFixed(1); }).join(" ");
+    }
+    function draw() {
+      clear(svg);
+      [-3, 0, 3, 6].forEach(function (v) {
+        svgEl("line", { class: v ? "grid" : "ax", x1: X(0), y1: Y(v), x2: X(9), y2: Y(v) }, svg);
+        text(svg, X(0) - 8, Y(v) + 4, String(v).replace("-", "−"), "ts", { "text-anchor": "end" });
+      });
+      best.forEach(function (_, k) { text(svg, X(k), 240, String(Math.pow(2, k)), "ts tc"); });
+      text(svg, X(9), 258, "answers to choose from", "ts", { "text-anchor": "end" });
+      svgEl("line", { class: "cm dash", x1: X(at), y1: 24, x2: X(at), y2: 224 }, svg);
+      svgEl("path", { class: "c2 thick", d: path(score) }, svg);
+      svgEl("path", { class: "c1 thick", d: path(truth) }, svg);
+      svgEl("circle", { class: "f2", cx: X(at), cy: Y(score(at)), r: 5 }, svg);
+      svgEl("circle", { class: "f1", cx: X(at), cy: Y(truth(at)), r: 5 }, svg);
+      text(svg, 478, 60, T("score: ") + score(at).toFixed(2), "tb", { style: "fill: var(--f2)" });
+      text(svg, 478, 84, T("true quality: ") + truth(at).toFixed(2).replace("-", "−"), "tb", { style: "fill: var(--f1)" });
+      text(svg, 478, 118, "chance that a bad answer", "ts");
+      text(svg, 478, 133, T("is among them: ") + Math.round(100 * hit(at)) + "%", "ts");
+      var top = 0;
+      best.forEach(function (_, k) { if (truth(k) > truth(top)) top = k; });
+      out.textContent = QS[qi] === 0 ? T("Nothing fools the score, so choosing from more answers always helps.") : at > top ? T("Past the best point: the score still rises while the chosen answers get worse. The best choice here was ") + Math.pow(2, top) + "." : T("Still safe: score and quality rise together.");
+    }
+    draw();
+  });
+
+  // ---------- attempts: chance that at least one of k tries gets past a filter ----------
+  window.NBWidgets.register("attempts", function (root, c) {
+    var stop = c.stop || 95, k = c.k || 10, two = false;
+    var box = H.controls(root);
+    H.slider(box, { label: "attempts stopped by the filter", min: 50, max: 99.9, step: 0.1, value: stop, fmt: function (v) { return v.toFixed(1) + "%"; }, oninput: function (v) { stop = v; draw(); } });
+    H.slider(box, { label: "attempts", min: 1, max: 200, step: 1, value: k, oninput: function (v) { k = v; draw(); } });
+    H.toggle(box, "add a second, independent filter that stops 90%", two, function (v) { two = v; draw(); });
+    var svg = H.makeSvg(root, 640, 250, "chance of at least one success against the number of attempts");
+    var out = H.readout(root);
+    function X(n) { return 60 + (n / 200) * 400; }
+    function Y(p) { return 210 - p * 180; }
+    function P(n, both) { return 1 - Math.pow(1 - (1 - stop / 100) * (both ? 0.1 : 1), n); }
+    function path(both) {
+      var d = "";
+      for (var n = 0; n <= 200; n += 2) d += (n ? "L" : "M") + X(n) + "," + Y(P(n, both)).toFixed(1) + " ";
+      return d;
+    }
+    function draw() {
+      clear(svg);
+      [0, 0.5, 1].forEach(function (p) {
+        svgEl("line", { class: p ? "grid" : "ax", x1: X(0), y1: Y(p), x2: X(200), y2: Y(p) }, svg);
+        text(svg, X(0) - 8, Y(p) + 4, 100 * p + "%", "ts", { "text-anchor": "end" });
+      });
+      [0, 50, 100, 150, 200].forEach(function (n) { text(svg, X(n), 226, String(n), "ts tc"); });
+      text(svg, X(200), 243, "attempts", "ts", { "text-anchor": "end" });
+      svgEl("line", { class: "cm dash", x1: X(k), y1: 30, x2: X(k), y2: 210 }, svg);
+      svgEl("path", { class: two ? "c2 dash" : "c2 thick", d: path(false) }, svg);
+      if (two) svgEl("path", { class: "c1 thick", d: path(true) }, svg);
+      svgEl("circle", { class: "f2", cx: X(k), cy: Y(P(k, false)), r: 5 }, svg);
+      if (two) svgEl("circle", { class: "f1", cx: X(k), cy: Y(P(k, true)), r: 5 }, svg);
+      text(svg, 478, 70, T("one filter: ") + H.pct(P(k, false)), "tb", { style: "fill: var(--f2)" });
+      if (two) text(svg, 478, 94, T("two filters: ") + H.pct(P(k, true)), "tb", { style: "fill: var(--f1)" });
+      out.textContent = T("Chance that at least one attempt gets through: ") + H.pct(P(k, two)) + ". " + (two ? T("This counts only if the second filter fails for different reasons.") : "");
+    }
+    draw();
+  });
+
+  // ---------- superpose: n features as directions in a layer with only two dimensions ----------
+  // Active features are added up; each feature is read back with a dot product and counts as "on" above 0.6.
+  window.NBWidgets.register("superpose", function (root, c) {
+    var n = c.n || 5, k = c.k || 1;
+    var box = H.controls(root);
+    H.slider(box, { label: "features stored", min: 2, max: 8, step: 1, value: n, oninput: function (v) { n = v; draw(); } });
+    H.slider(box, { label: "features active at the same time", min: 1, max: 3, step: 1, value: k, oninput: function (v) { k = v; draw(); } });
+    var svg = H.makeSvg(root, 640, 270, "feature directions in two dimensions and the value read back for each feature");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var on = (n === 2 ? [0, 1] : [0, 2, 1]).slice(0, Math.min(k, n)), d = [], h = [0, 0], i;
+      for (i = 0; i < n; i++) {
+        var a = n === 2 ? (i * Math.PI) / 2 : (2 * Math.PI * i) / n;
+        d.push([Math.cos(a), Math.sin(a)]);
+        if (on.indexOf(i) >= 0) { h[0] += d[i][0]; h[1] += d[i][1]; }
+      }
+      var ox = 135, oy = 140, R = 88;
+      svgEl("circle", { class: "grid", cx: ox, cy: oy, r: R }, svg);
+      d.forEach(function (v, i) {
+        var act = on.indexOf(i) >= 0;
+        svgEl("line", { class: act ? "c1 thick" : "cm", x1: ox, y1: oy, x2: ox + R * v[0], y2: oy - R * v[1] }, svg);
+        svgEl("circle", { class: act ? "f1" : "fm", cx: ox + R * v[0], cy: oy - R * v[1], r: 5 }, svg);
+        text(svg, ox + (R + 17) * v[0], oy - (R + 17) * v[1] + 4, String(i + 1), act ? "tb tc" : "ts tc");
+      });
+      if (on.length > 1) svgEl("line", { class: "c2 thick dash", x1: ox, y1: oy, x2: ox + R * h[0], y2: oy - R * h[1] }, svg);
+      if (on.length > 1) svgEl("circle", { class: "f2", cx: ox + R * h[0], cy: oy - R * h[1], r: 5 }, svg);
+      var x0 = 420, sc = 90, wrong = 0;
+      text(svg, x0, 18, "value read back for each feature", "ts tc");
+      svgEl("line", { class: "ax", x1: x0, y1: 28, x2: x0, y2: 36 + n * 27 }, svg);
+      svgEl("line", { class: "cm dash", x1: x0 + 0.6 * sc, y1: 28, x2: x0 + 0.6 * sc, y2: 36 + n * 27 }, svg);
+      d.forEach(function (v, i) {
+        var r = v[0] * h[0] + v[1] * h[1], y = 36 + i * 27, act = on.indexOf(i) >= 0, read = r > 0.6;
+        if (read !== act) wrong++;
+        svgEl("rect", { class: act ? "f1" : "fm", x: r < 0 ? x0 + r * sc : x0, y: y, width: Math.max(Math.abs(r) * sc, 1), height: 18 }, svg);
+        text(svg, 282, y + 14, String(i + 1), act ? "tb tc" : "ts tc");
+        text(svg, 545, y + 14, read ? "read as on" : "read as off", "ts");
+        if (read !== act) text(svg, 615, y + 14, "✗", "tb", { style: "fill: var(--f2)" });
+      });
+      out.textContent = wrong ? T("Features read back wrongly: ") + wrong + ". " + (on.length > 1 ? T("Active features disturb each other.") : T("The directions are too close together.")) : T("Every feature is read back correctly.") + (n > 2 ? " " + T("Two dimensions hold more than two features.") : "");
+    }
+    draw();
+  });
+
+  // ---------- lucky: many equally good models on one benchmark; the best score is luck ----------
+  window.NBWidgets.register("lucky", function (root, c) {
+    var QN = [50, 100, 200, 400, 1000, 2000, 5000], qi = c.q === undefined ? 3 : c.q, m = c.m || 20, seed = 7, P = 0.8;
+    var box = H.controls(root);
+    H.slider(box, { label: "questions in the benchmark", min: 0, max: 6, step: 1, value: qi, fmt: function (v) { return String(QN[v]); }, oninput: function (v) { qi = v; draw(); } });
+    H.slider(box, { label: "versions tested", min: 1, max: 50, step: 1, value: m, oninput: function (v) { m = v; draw(); } });
+    H.button(box, "test again", function () { seed++; draw(); });
+    var svg = H.makeSvg(root, 640, 190, "scores of equally good models on the same benchmark");
+    var out = H.readout(root);
+    function X(s) { return 320 + (s - 80) * 24; }
+    function draw() {
+      clear(svg);
+      var r = H.rng(seed), se = Math.sqrt((P * (1 - P)) / QN[qi]), best = 0, bi = 0, s = [], i;
+      for (i = 0; i < m; i++) {
+        s.push((100 * Math.round(QN[qi] * Math.min(1, P + se * gauss(r)))) / QN[qi]);
+        if (s[i] > s[bi]) bi = i;
+      }
+      best = s[bi];
+      svgEl("line", { class: "ax", x1: X(68), y1: 150, x2: X(92), y2: 150 }, svg);
+      [70, 75, 80, 85, 90].forEach(function (v) { svgEl("line", { class: "ax", x1: X(v), y1: 150, x2: X(v), y2: 155 }, svg); text(svg, X(v), 170, v + "%", "ts tc"); });
+      svgEl("line", { class: "c1 dash", x1: X(80), y1: 28, x2: X(80), y2: 150 }, svg);
+      text(svg, X(80), 18, "true ability of every version: 80%", "ts tc");
+      s.forEach(function (v, i) {
+        svgEl("circle", { class: i === bi ? "f2" : "fm", cx: Math.max(X(67), Math.min(X(93), X(v))), cy: 138 - ((i * 7) % 11) * 9, r: i === bi ? 7 : 5, style: i === bi ? null : "fill-opacity: 0.35" }, svg);
+      });
+      out.textContent = T("Best score: ") + best.toFixed(1) + "%. " + T("Its true ability is still 80%, so luck gave it ") + (best - 80).toFixed(1).replace("-", "−") + T(" points.");
+    }
+    draw();
+  });
+
+  // ---------- model-fit: weights and KV cache against the memory of a graphics card ----------
+  window.NBWidgets.register("model-fit", function (root, c) {
+    // billions of weights, active per token, bytes of KV cache per token at 16 bits (2 · layers · KV heads · head size · 2)
+    var MODELS = [["Qwen3-8B", 8.19, 8.19, 147456], ["Qwen3-30B-A3B", 30.53, 3.3, 98304], ["Qwen3-32B", 32.76, 32.76, 262144]];
+    var BITS = [3, 4.9, 8.5, 16], NAMES = ["Q2", "Q4", "Q8", "BF16"], CARDS = [8, 12, 16, 24, 32, 48, 80];
+    var mi = c.model === undefined ? 1 : c.model, bi = c.bits === undefined ? 3 : c.bits, ci = 3, cx = 3;
+    var box = H.controls(root);
+    H.slider(box, { label: "model", min: 0, max: 2, step: 1, value: mi, fmt: function (v) { return MODELS[v][0]; }, oninput: function (v) { mi = v; draw(); } });
+    H.slider(box, { label: "bits per weight", min: 0, max: 3, step: 1, value: bi, fmt: function (v) { return BITS[v] + " (" + NAMES[v] + ")"; }, oninput: function (v) { bi = v; draw(); } });
+    H.slider(box, { label: "tokens of text", min: 0, max: 5, step: 1, value: cx, fmt: function (v) { return Math.pow(2, v) + "K"; }, oninput: function (v) { cx = v; draw(); } });
+    H.slider(box, { label: "memory of the card", min: 0, max: 6, step: 1, value: ci, fmt: function (v) { return CARDS[v] + " GB"; }, oninput: function (v) { ci = v; draw(); } });
+    var svg = H.makeSvg(root, 640, 150, "memory for the weights and the KV cache against the memory of the card");
+    var out = H.readout(root);
+    function X(g) { return 30 + g * 7; }
+    function draw() {
+      clear(svg);
+      var M = MODELS[mi], w = (M[1] * BITS[bi]) / 8, kv = (M[3] * 1024 * Math.pow(2, cx)) / 1e9, card = CARDS[ci], tot = w + kv;
+      svgEl("rect", { class: "f1", x: X(0), y: 48, width: w * 7, height: 34 }, svg);
+      svgEl("rect", { class: "f3", x: X(w), y: 48, width: Math.max(kv * 7, 1), height: 34 }, svg);
+      svgEl("line", { class: "c2 thick", x1: X(card), y1: 32, x2: X(card), y2: 98 }, svg);
+      text(svg, X(card), 24, T("card: ") + card + " GB", card > 70 ? "tb" : "tb tc", card > 70 ? { "text-anchor": "end" } : null);
+      svgEl("line", { class: "ax", x1: X(0), y1: 98, x2: X(84), y2: 98 }, svg);
+      [0, 20, 40, 60, 80].forEach(function (g) { text(svg, X(g), 114, g + " GB", "ts tc"); });
+      svgEl("rect", { class: "f1", x: 30, y: 128, width: 11, height: 11 }, svg);
+      text(svg, 46, 138, T("weights: ") + w.toFixed(1) + " GB", "t");
+      svgEl("rect", { class: "f3", x: 220, y: 128, width: 11, height: 11 }, svg);
+      text(svg, 236, 138, "KV cache: " + kv.toFixed(1) + " GB", "t");
+      var free = card - tot;
+      out.textContent = (free >= 1 ? T("It fits.") : free >= 0 ? T("Very tight: the program itself needs about 1 GB more.") : T("It does not fit. Missing: ") + (-free).toFixed(1) + " GB.") + " " + T("Read for each new token: ") + ((M[2] * BITS[bi]) / 8).toFixed(1) + " GB.";
+    }
+    draw();
+  });
+
+  // ---------- cam: a class activation map built up from the channels of a real network ----------
+  // ResNet-50 (torchvision, ImageNet weights) on a photo at 224 x 224. Each entry: number of channels, summed in order
+  // of their contribution to the class; their part of the score; the 7 x 7 map (times 10). The last one is all 2,048.
+  var CAM = {"lab":[[1,0.66,[15,13,12,7,0,0,0,14,15,12,11,2,0,0,19,16,19,13,3,0,0,14,13,12,10,5,2,0,9,8,9,8,5,3,2,4,5,7,8,4,1,0,3,4,6,5,3,0,0]],[2,1.1,[20,21,21,12,0,0,0,24,27,23,19,3,2,1,31,30,32,21,5,1,1,22,19,18,15,6,3,2,14,13,14,10,5,4,3,10,12,15,13,4,1,1,7,8,10,9,4,0,0]],[3,1.45,[25,27,26,14,0,0,0,30,35,31,22,5,4,3,37,38,40,25,6,2,2,28,24,24,20,8,5,2,20,18,19,14,5,4,6,16,18,20,19,6,3,3,9,12,15,14,6,0,0]],[5,2.1,[32,41,39,23,1,0,0,43,55,51,38,10,4,5,58,65,61,40,11,6,4,41,38,39,29,11,7,4,23,21,24,18,6,5,7,19,21,23,21,6,3,3,12,14,18,17,6,0,0]],[10,3.41,[53,62,60,36,1,0,1,78,92,75,58,18,6,8,108,112,98,66,24,10,9,70,65,63,49,22,13,9,34,29,39,32,13,9,10,26,28,31,30,8,4,5,17,20,28,26,11,2,2]],[20,5.29,[80,94,91,63,9,2,4,112,129,109,89,36,13,14,153,157,138,100,42,19,21,106,97,96,81,37,22,21,50,41,59,49,24,17,21,37,36,42,43,16,11,16,33,34,42,38,22,12,13]],[50,9.05,[145,171,163,110,11,2,5,205,232,191,149,53,18,18,282,283,233,162,68,42,46,188,168,162,133,66,51,45,78,61,92,79,44,35,45,51,51,59,61,30,28,34,46,47,56,50,33,25,26]],[100,12.49,[190,226,213,151,18,5,8,265,304,256,202,79,29,29,356,371,311,221,93,61,73,250,228,221,175,88,71,66,112,89,132,106,67,57,70,77,73,84,84,48,48,57,77,75,84,72,56,45,46]],[300,17.53,[250,294,277,203,28,10,16,345,395,335,266,116,45,42,469,481,409,300,149,104,120,340,303,297,240,137,117,109,160,127,187,156,115,106,118,113,108,120,119,87,94,104,113,103,113,102,91,81,80]],[2048,11.51,[200,254,241,171,15,-1,2,295,365,296,232,66,11,14,388,424,355,245,46,1,1,270,254,249,176,31,7,-31,111,87,147,89,16,-20,-26,71,74,86,86,15,-25,-26,85,79,93,76,42,3,2]]],"cat":[[1,0.63,[2,2,3,2,0,0,0,2,3,4,2,4,0,0,5,7,8,9,14,10,9,7,10,8,8,14,10,9,8,9,10,7,13,11,11,5,8,7,9,9,8,6,4,5,4,5,5,5,5]],[2,1.13,[8,5,5,2,0,0,0,4,4,4,5,7,0,0,7,8,8,12,25,17,17,10,12,11,13,24,23,24,15,15,16,13,23,26,30,9,11,10,12,16,19,25,8,8,6,6,9,12,12]],[3,1.41,[9,5,5,2,0,0,0,4,4,4,5,7,0,0,7,8,8,13,32,24,24,10,12,11,13,31,31,33,20,19,19,15,29,33,37,14,16,14,15,20,23,30,10,11,9,8,12,16,17]],[5,1.8,[11,7,8,4,0,0,0,8,7,7,7,11,2,2,11,13,13,17,42,35,33,13,16,16,16,39,41,43,22,21,22,16,35,38,45,17,17,16,16,23,28,36,15,15,13,10,15,20,23]],[10,2.64,[23,19,17,12,3,0,1,21,23,17,16,21,8,5,23,27,28,28,54,46,46,22,25,26,26,52,49,52,30,25,27,22,45,45,51,24,24,22,19,32,36,44,22,22,20,14,22,29,32]],[20,3.89,[36,30,28,20,4,0,1,34,36,32,28,37,11,7,39,46,45,43,82,66,65,34,37,38,42,75,73,75,37,31,35,33,64,65,73,32,31,27,26,42,50,60,32,31,27,21,33,40,46]],[50,6.2,[59,53,53,39,7,1,2,61,66,57,52,64,21,13,73,83,76,71,123,100,103,70,64,62,66,115,112,113,56,45,46,50,99,100,114,47,43,39,38,63,83,103,46,42,39,33,48,59,70]],[100,8.5,[83,75,73,58,11,3,4,89,90,80,75,86,29,20,113,115,106,100,161,133,136,101,89,88,92,154,149,153,73,59,65,71,132,136,155,61,56,52,52,85,111,135,64,56,51,45,65,81,92]],[300,12.86,[121,112,108,88,19,7,11,145,142,120,111,124,50,37,189,183,161,151,228,195,204,158,138,136,138,217,216,222,116,94,106,115,187,200,225,97,90,83,82,130,170,205,95,82,78,72,95,119,130]],[2048,5.07,[24,4,8,2,-9,-16,-23,32,23,0,14,65,5,-5,25,26,8,37,150,127,127,30,27,10,22,137,155,146,49,38,19,23,110,124,146,54,52,38,33,66,100,138,51,46,40,32,42,61,73]]]};
+  window.NBWidgets.register("cam", function (root) {
+    var cls = "lab", k = 9;
+    var box = H.controls(root);
+    H.slider(box, { label: "channels added", min: 0, max: 9, step: 1, value: k, fmt: function (v) { return v === 9 ? T("all 2,048") : String(CAM.lab[v][0]); }, oninput: function (v) { k = v; draw(); } });
+    H.button(box, "Labrador retriever", function () { cls = "lab"; draw(); });
+    H.button(box, "tiger cat", function () { cls = "cat"; draw(); });
+    var svg = H.makeSvg(root, 640, 300, "a photo of a puppy and a kitten with the class activation map drawn over it");
+    var out = H.readout(root);
+    function draw() {
+      clear(svg);
+      var d = CAM[cls][k], m = d[2], top = Math.max.apply(null, m), s = 40, i;
+      svgEl("image", { href: "/assets/img/notebook/interpretability-cam-photo.jpg", x: 10, y: 10, width: 280, height: 280 }, svg);
+      for (i = 0; i < 49; i++) {
+        if (m[i] > 0) svgEl("rect", { class: "f2", x: 10 + (i % 7) * s, y: 10 + Math.floor(i / 7) * s, width: s, height: s, style: "fill-opacity: " + ((0.85 * m[i]) / top).toFixed(2) }, svg);
+      }
+      var x0 = 330, sc = 14, b = CAM[cls];
+      text(svg, x0, 26, "score of the class so far", "t");
+      b.forEach(function (e, j) {
+        var y = 40 + j * 24;
+        svgEl("rect", { class: j === k ? "f2" : "fm", x: x0 + 52, y: y, width: Math.max(e[1] * sc, 1), height: 16, style: j === k ? null : "fill-opacity: 0.3" }, svg);
+        text(svg, x0 + 44, y + 13, String(e[0]), j === k ? "tb" : "ts", { "text-anchor": "end" });
+        text(svg, x0 + 58 + e[1] * sc, y + 13, e[1].toFixed(1), j === k ? "tb" : "ts");
+      });
+      out.textContent = T(cls === "lab" ? "Labrador retriever" : "tiger cat") + ": " + (k === 9 ? T("the full map. Its average over the 49 squares is the score, ") : T("part of the map. So far it adds up to ")) + d[1].toFixed(1) + ".";
     }
     draw();
   });

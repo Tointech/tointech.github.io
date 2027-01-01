@@ -1,7 +1,7 @@
 ---
 title: Hallucination and Grounding
 updated: 2027-01-01
-order: 15
+order: 3
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
 ---
@@ -48,7 +48,7 @@ Size helps, but slowly: the authors estimate that a model would need about a qua
 It is tempting to teach the missing facts by [[Fine-Tuning and LoRA|fine-tuning]] instead. Gekhman et al. (2024) found that facts the base model did not know are learned slowly, and that once they are learned the model does worse on *other* questions. A likely reason is that it learns a habit: answer even when nothing inside supports the answer. Use fine-tuning for format and behaviour, and keep facts in a store that you can search.
 
 ## Does the model know that it does not know?
-Partly. Lindsey et al. (2025) at Anthropic traced signals inside Claude 3.5 Haiku that have a readable meaning ([[Interpretability#Mechanistic interpretability|mechanistic interpretability]]). In their picture, *declining is the default*. A "can't answer" signal is on unless something turns it off, and a familiar person or topic does that (Figure 2).
+Partly. Lindsey et al. (2025) at Anthropic traced signals inside Claude 3.5 Haiku that have a readable meaning ([[Mechanistic Interpretability|mechanistic interpretability]]). In their picture, *declining is the default*. A "can't answer" signal is on unless something turns it off, and a familiar person or topic does that (Figure 2).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 680 262" width="680" role="img" aria-label="Three questions pass through two internal signals. For Michael Jordan the known-entity signal is on, it suppresses the default cannot-answer signal, and the answer is right. For the unknown name Michael Batkin the known-entity signal is off, cannot-answer stays on, and the model declines. For Andrej Karpathy's papers the name is known, cannot-answer is suppressed, but the fact is missing, so the model hallucinates.">

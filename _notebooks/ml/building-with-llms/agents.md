@@ -1,13 +1,13 @@
 ---
 title: LLM Agents and Tool Use
 updated: 2027-01-01
-order: 13
+order: 4
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
 ---
 > **Why it matters.** A language model alone can only emit text. Give it tools (search, a code interpreter, APIs, a file system) and a loop that feeds tool results back in, and it can act: look things up, run experiments, edit code, and correct itself over many steps. This is how coding assistants and research agents work.
 
-**Builds on:** [[Reasoning and Chain-of-Thought]] · [[Retrieval-Augmented Generation]] · [[In-Context Learning]] · [[Markov Decision Processes]] · [[RLHF and DPO]]<br>**Leads to:** [[Vision-Language Models]] · [[Inference Serving]] · [[KV Cache]] · [[Evaluating LLMs]]
+**Builds on:** [[Reasoning and Chain-of-Thought]] · [[Retrieval-Augmented Generation]] · [[In-Context Learning]] · [[Markov Decision Processes]] · [[RLHF and DPO]]<br>**Leads to:** [[Vision-Language Models]] · [[Inference Serving]] · [[KV Cache]] · [[Evaluating LLMs]] · [[LLM Security]]
 {: .nb-path}
 
 ## From text to actions

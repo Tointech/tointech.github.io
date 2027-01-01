@@ -2,13 +2,13 @@
 title: LLM Agents and Tool Use
 subtitle: "Agent LLM và cách dùng công cụ"
 updated: 2027-01-01
-order: 13
+order: 4
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
 ---
 > **Vì sao quan trọng?** Tự bản thân một mô hình ngôn ngữ chỉ sinh ra được văn bản. Nhưng nếu được cho thêm công cụ (tìm kiếm, trình thông dịch code, API, hệ thống file) và một vòng lặp đưa kết quả của công cụ trở lại, nó có thể hành động: tra cứu thông tin, chạy thí nghiệm, sửa code và tự sửa sai qua nhiều bước. Các trợ lý lập trình và agent nghiên cứu đều hoạt động theo cách này.
 
-**Cần biết trước:** [[Reasoning and Chain-of-Thought]] · [[Retrieval-Augmented Generation]] · [[In-Context Learning]] · [[Markov Decision Processes]] · [[RLHF and DPO]]<br>**Đọc tiếp:** [[Vision-Language Models]] · [[Inference Serving]] · [[KV Cache]] · [[Evaluating LLMs]]
+**Cần biết trước:** [[Reasoning and Chain-of-Thought]] · [[Retrieval-Augmented Generation]] · [[In-Context Learning]] · [[Markov Decision Processes]] · [[RLHF and DPO]]<br>**Đọc tiếp:** [[Vision-Language Models]] · [[Inference Serving]] · [[KV Cache]] · [[Evaluating LLMs]] · [[LLM Security]]
 {: .nb-path}
 
 ## Từ văn bản đến hành động {#from-text-to-actions}

@@ -75,7 +75,7 @@ Asking is a sequence of decisions, which suits reinforcement learning (RL). But 
 <figcaption>The training loop. Only the doctor learns.</figcaption>
 </figure>
 
-Background: [Markov Decision Processes](/notebooks/ml/reinforcement-learning/markov-decision-processes/), [Policy Gradients](/notebooks/ml/reinforcement-learning/policy-gradients/), [LLM Agents and Tool Use](/notebooks/ml/llms/agents/).
+Background: [Markov Decision Processes](/notebooks/ml/reinforcement-learning/markov-decision-processes/), [Policy Gradients](/notebooks/ml/reinforcement-learning/policy-gradients/), [LLM Agents and Tool Use](/notebooks/ml/building-with-llms/agents/).
 
 ## How a simulated patient is built
 

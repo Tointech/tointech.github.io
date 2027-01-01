@@ -7,23 +7,25 @@
 - { en: accuracy, vi: accuracy, gloss: tỉ lệ dự đoán đúng, note: ml/foundations/evaluation-metrics }
 - { en: activation function, vi: hàm kích hoạt, note: ml/deep-learning/activation-functions }
 - { en: advantage, vi: advantage, gloss: một hành động tốt hơn mức trung bình của trạng thái bao nhiêu, note: ml/reinforcement-learning/policy-gradients }
-- { en: agent, vi: agent, gloss: LLM tự gọi công cụ qua nhiều bước để đạt mục tiêu; trong RL là bên chọn hành động, note: ml/llms/agents }
+- { en: agent, vi: agent, gloss: LLM tự gọi công cụ qua nhiều bước để đạt mục tiêu; trong RL là bên chọn hành động, note: ml/building-with-llms/agents }
+- { en: alignment, vi: alignment, gloss: mô hình cố làm đúng điều người thiết kế và người dùng muốn, note: research/trust/ai-safety }
 - { en: attention, vi: attention, gloss: cơ chế cho mỗi token "nhìn" và lấy thông tin từ các token khác, note: ml/architectures/attention }
+- { en: backdoor, vi: backdoor (cửa hậu), gloss: hành vi cài sẵn chỉ hiện ra khi gặp tín hiệu kích hoạt, note: research/trust/llm-security }
 - { en: backpropagation, vi: backpropagation (lan truyền ngược), note: ml/deep-learning/backpropagation }
 - { en: bandwidth, vi: băng thông, note: systems/hardware/memory-hierarchy }
 - { en: baseline, vi: baseline, gloss: phương pháp làm mốc để so sánh; trong RL là giá trị trừ khỏi phần thưởng để giảm phương sai, note: research/experiments/experiments-statistics }
 - { en: batch / mini-batch, vi: batch / mini-batch, gloss: nhóm mẫu được xử lý cùng lúc trong một bước, note: ml/optimization/stochastic-gradient-descent }
-- { en: benchmark, vi: benchmark, gloss: bộ bài kiểm tra chuẩn để so sánh mô hình, note: ml/llms/evaluating-llms }
+- { en: benchmark, vi: benchmark, gloss: bộ bài kiểm tra chuẩn để so sánh mô hình, note: research/data-reliability/benchmarks }
 - { en: bias (statistics), vi: độ chệch (bias), note: ml/foundations/generalization }
 - { en: calibration, vi: hiệu chuẩn (calibration), note: research/data-reliability/calibration-uncertainty }
 - { en: chain rule, vi: quy tắc chuỗi (chain rule), note: math/calculus/chain-rule }
 - { en: chain-of-thought, vi: chain-of-thought, gloss: các bước suy luận mô hình viết ra trước câu trả lời, note: ml/llms/reasoning }
 - { en: checkpoint, vi: checkpoint, gloss: bản lưu trạng thái mô hình giữa chừng huấn luyện, note: systems/scaling/activation-checkpointing }
 - { en: codebook, vi: codebook, gloss: bảng các vector học được; mỗi đặc trưng được thay bằng vector gần nhất, note: ml/generative-models/autoencoders }
-- { en: Cohen's kappa, vi: hệ số kappa của Cohen, note: ml/llms/evaluating-llms }
+- { en: Cohen's kappa, vi: hệ số kappa của Cohen, note: research/data-reliability/evaluating-llms }
 - { en: condition number, vi: số điều kiện (condition number), note: math/linear-algebra/svd }
 - { en: confidence interval, vi: khoảng tin cậy, note: research/experiments/experiments-statistics }
-- { en: contamination, vi: contamination, gloss: câu hỏi của benchmark đã lọt vào dữ liệu huấn luyện, note: ml/llms/evaluating-llms }
+- { en: contamination, vi: contamination, gloss: câu hỏi của benchmark đã lọt vào dữ liệu huấn luyện, note: research/data-reliability/evaluating-llms }
 - { en: context window, vi: context window, gloss: số token tối đa mô hình đọc được trong một lần, note: ml/llms/long-context }
 - { en: contrastive learning, vi: contrastive learning, gloss: kéo các cặp khớp nhau lại gần và đẩy các cặp khác ra xa, note: ml/vision-multimodal/contrastive-learning }
 - { en: convex, vi: lồi, note: ml/optimization/convexity }
@@ -60,6 +62,7 @@
 - { en: hallucination, vi: hallucination (ảo giác), gloss: mô hình nói ra điều không có thật hoặc không có trong ảnh, note: ml/vision-multimodal/vision-language-models }
 - { en: hyperparameter, vi: siêu tham số (hyperparameter), note: research/experiments/hyperparameter-tuning }
 - { en: inference, vi: suy luận (inference), note: systems/scaling/inference-serving }
+- { en: jailbreak, vi: jailbreak, gloss: đầu vào khiến mô hình bỏ qua phần huấn luyện an toàn, note: research/trust/llm-security }
 - { en: kernel (GPU), vi: kernel, gloss: một hàm chạy song song trên GPU, note: systems/hardware/kernels-compilers }
 - { en: KV cache, vi: KV cache, gloss: bộ nhớ lưu key và value đã tính để sinh token nhanh hơn, note: systems/scaling/kv-cache }
 - { en: label, vi: nhãn, note: ml/foundations/what-is-machine-learning }
@@ -67,7 +70,7 @@
 - { en: latency / throughput, vi: độ trễ (latency) / thông lượng (throughput), note: systems/scaling/inference-serving }
 - { en: layer, vi: lớp (layer), note: ml/deep-learning/neural-networks }
 - { en: learning rate, vi: learning rate, gloss: độ dài mỗi bước cập nhật tham số, note: ml/optimization/gradient-descent }
-- { en: LLM judge, vi: giám khảo (LLM judge), note: ml/llms/evaluating-llms }
+- { en: LLM judge, vi: giám khảo (LLM judge), note: research/data-reliability/evaluating-llms }
 - { en: logit, vi: logit, gloss: điểm số thô trước softmax, note: ml/supervised/softmax }
 - { en: loss function, vi: hàm mất mát (loss function), note: ml/foundations/loss-functions }
 - { en: margin, vi: lề (margin), note: ml/supervised/support-vector-machines }
@@ -91,29 +94,32 @@
 - { en: probability, vi: xác suất, note: math/probability/random-variables }
 - { en: process, vi: tiến trình (process), note: research/linux/processes }
 - { en: prompt, vi: prompt, gloss: đoạn văn bản đưa vào để yêu cầu mô hình ngôn ngữ, note: ml/llms/in-context-learning }
+- { en: prompt injection, vi: prompt injection, gloss: mệnh lệnh giấu trong dữ liệu mà mô hình đọc, note: research/trust/llm-security }
 - { en: quantization, vi: lượng tử hóa (quantization), note: systems/numbers/quantization }
 - { en: random variable, vi: biến ngẫu nhiên, note: math/probability/random-variables }
 - { en: rank / basis / span, vi: hạng / cơ sở / không gian sinh (span), note: math/linear-algebra/span-basis-rank }
 - { en: reasoning, vi: suy luận, note: ml/llms/reasoning }
+- { en: red teaming, vi: red teaming, gloss: chủ động tấn công hệ thống của mình để tìm lỗi trước, note: research/trust/llm-security }
 - { en: regularization, vi: chính quy hóa (regularization), note: ml/foundations/regularization }
 - { en: residual connection, vi: kết nối tắt (residual connection), note: ml/deep-learning/residual-connections }
-- { en: retrieval, vi: truy xuất (retrieval), note: ml/llms/rag }
+- { en: retrieval, vi: truy xuất (retrieval), note: ml/building-with-llms/rag }
 - { en: reward, vi: phần thưởng (reward), note: ml/reinforcement-learning/markov-decision-processes }
 - { en: reward model, vi: reward model, gloss: mô hình học cách chấm điểm câu trả lời theo sở thích của con người, note: ml/llms/rlhf-dpo }
-- { en: rollout, vi: rollout, gloss: một lần chạy trọn vẹn của agent để lấy dữ liệu huấn luyện, note: ml/llms/agents }
-- { en: rubric, vi: rubric (bảng tiêu chí), note: ml/llms/evaluating-llms }
+- { en: rollout, vi: rollout, gloss: một lần chạy trọn vẹn của agent để lấy dữ liệu huấn luyện, note: ml/building-with-llms/agents }
+- { en: rubric, vi: rubric (bảng tiêu chí), note: research/data-reliability/evaluating-llms }
 - { en: saddle point, vi: điểm yên ngựa, note: math/calculus/jacobian-hessian }
-- { en: scaffold, vi: scaffold, gloss: "phần mềm bao quanh mô hình của một agent: công cụ và vòng lặp gọi mô hình", note: ml/llms/evaluating-llms }
+- { en: scaffold, vi: scaffold, gloss: "phần mềm bao quanh mô hình của một agent: công cụ và vòng lặp gọi mô hình", note: research/data-reliability/evaluating-llms }
 - { en: scalar, vi: số vô hướng (scalar), note: math/linear-algebra/vectors }
 - { en: seed, vi: seed, gloss: số khởi tạo của bộ sinh số ngẫu nhiên, note: research/experiments/reproducibility }
 - { en: self-supervised learning, vi: self-supervised learning, gloss: học biểu diễn từ dữ liệu không nhãn bằng một bài toán tự tạo, note: ml/limited-labels/self-supervised-learning }
 - { en: semantic entropy, vi: semantic entropy, gloss: entropy của các câu trả lời lấy mẫu sau khi gộp những câu cùng nghĩa, note: research/data-reliability/calibration-uncertainty }
-- { en: simulated user, vi: người dùng mô phỏng, note: ml/llms/agents }
+- { en: simulated user, vi: người dùng mô phỏng, note: ml/building-with-llms/agents }
 - { en: singular value, vi: giá trị kỳ dị, note: math/linear-algebra/svd }
 - { en: softmax, vi: softmax, gloss: biến một vector điểm số thành xác suất, note: ml/supervised/softmax }
 - { en: standard error, vi: sai số chuẩn, note: research/experiments/experiments-statistics }
 - { en: state / action, vi: trạng thái / hành động, note: ml/reinforcement-learning/markov-decision-processes }
 - { en: statistical power, vi: lực kiểm định, note: research/experiments/experiments-statistics }
+- { en: sycophancy, vi: sycophancy (nịnh), gloss: đồng ý với người dùng bất chấp sự thật, note: research/trust/ai-safety }
 - { en: teacher / student, vi: teacher / student, gloss: mô hình được bắt chước / mô hình học theo, note: ml/llms/distillation }
 - { en: test / validation set, vi: tập test / tập validation, note: ml/foundations/train-validation-test }
 - { en: token / tokenizer, vi: token / tokenizer, gloss: đơn vị văn bản mô hình đọc / bộ tách văn bản thành token, note: ml/llms/tokenization }

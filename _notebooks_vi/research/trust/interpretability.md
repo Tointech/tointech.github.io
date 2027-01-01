@@ -10,7 +10,7 @@ aliases: [Saliency Maps, Explainability, Probing]
 
 > **Vì sao quan trọng?** Điểm số trên tập test cho biết mô hình đúng thường xuyên đến mức nào, nhưng không cho biết vì sao nó đúng. Các phương pháp diễn giải (interpretability) cố gắng trả lời câu hỏi "vì sao": những pixel nào quyết định dự đoán này, một lớp ẩn mã hóa điều gì, cơ chế bên trong nào tính ra câu trả lời. Trong thực tế, công dụng quý nhất của chúng là phát hiện một mô hình đúng vì lý do sai, chẳng hạn một bộ phân loại động vật nhận ra chó sói nhờ lớp tuyết phía sau, hay một bộ phân loại ảnh X-quang đọc ký hiệu chữ của bệnh viện ở góc ảnh. Chúng cũng rất dễ bị đọc quá đà: nhiều heatmap trông rất đẹp lại không vượt qua được những phép kiểm tra đơn giản, nên biết mỗi phương pháp cho thấy được gì và không cho thấy được gì cũng là một phần của kỹ năng.
 
-**Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Practice]]
+**Cần biết trước:** [[Partial Derivatives and Gradients]] · [[Chain Rule]] · [[Convolutional Neural Networks]] · [[Attention]] · [[Multiple Instance Learning]] · [[Data Quality]] · [[Distribution Shift]]<br>**Đọc tiếp:** [[Practice]] · [[Mechanistic Interpretability]] · [[AI Safety and Alignment]]
 {: .nb-path}
 
 ## Ba câu hỏi {#three-questions}
@@ -162,6 +162,17 @@ Bản đồ là $$L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A^k\big)$$, được
 
 Với những mạng dùng được CAM, hai phương pháp cho cùng một bản đồ, chỉ khác một hệ số không đổi và hàm ReLU.
 
+<figure class="nb-fig">
+<img src="/assets/img/notebook/interpretability-cam.png" alt="Ba phiên bản của một bức ảnh. Trái: một chú chó con và một chú mèo con trên cỏ. Giữa: bản đồ cho Labrador sáng ở đầu chó. Phải: bản đồ cho mèo vằn sáng ở chú mèo và ở thảm cỏ bên phải nó." width="640" loading="lazy">
+<figcaption>Hình 2. Một bức ảnh, một mạng, hai câu hỏi. Giữa: bằng chứng cho "chó Labrador" nằm ở đâu? Phải: cho "mèo vằn"? Mạng cho con chó 74% và con mèo 0.1%, nhưng nó đã nhìn thấy cả hai. Bản đồ bên phải tràn ra thảm cỏ: nó chỉ có 7 × 7 ô, và nó cho thấy bằng chứng, không phải đường viền. Tính riêng cho notebook này với ResNet-50.
+<span class="nb-credit">Nguồn: ảnh gốc từ Olah và cộng sự (2017), <a href="https://distill.pub/2017/feature-visualization/">Feature Visualization</a>, Distill. CC BY 4.0.</span></figcaption>
+</figure>
+
+<figure class="nb-fig">
+<div class="nb-widget" data-widget="cam" data-config='{}'></div>
+<figcaption>Thử xem: kéo thanh về 1 rồi cộng thêm các kênh từng bước một, kênh quan trọng nhất trước. Chỉ vài kênh đã tìm ra cái đầu. Hãy để ý các cột cuối: tổng tăng tới 17.5 rồi giảm về 11.5, vì hơn một nửa trong số 2,048 kênh lên tiếng <em>chống lại</em> Labrador. Sau đó chuyển sang con mèo.</figcaption>
+</figure>
+
 ## Kiểm tra độ tin cậy của saliency map {#sanity-checks-for-saliency}
 
 Một heatmap làm nổi bật con chó trông rất thuyết phục. Nhưng một phương pháp vẫn có thể tạo ra những bản đồ trông hợp lý mà không hề phụ thuộc vào những gì mô hình đã học. Adebayo và cộng sự (2018) đề xuất hai phép kiểm tra mà mọi phương pháp attribution đều nên vượt qua:
@@ -171,15 +182,15 @@ Một heatmap làm nổi bật con chó trông rất thuyết phục. Nhưng m�
 
 Gradient thông thường và Grad-CAM vượt qua các phép kiểm tra này; một số phương pháp được ưa chuộng thời đó, như guided backpropagation, cho ra bản đồ gần như y hệt với một mạng ngẫu nhiên và hoạt động giống một bộ dò cạnh hơn.
 
-Hình 2 minh họa phép kiểm tra ngẫu nhiên hóa mô hình trên một ảnh thật.
+Hình 3 minh họa phép kiểm tra ngẫu nhiên hóa mô hình trên một ảnh thật.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interpretability-sanity-checks.jpg" alt="Một lưới saliency map cho ảnh chụp một con chim nhỏ màu xám đậu trên cành. Các hàng là tám phương pháp: Gradient, SmoothGrad, Gradient nhân đầu vào, Guided Back-propagation, GradCAM, Guided GradCAM, Integrated Gradients và Integrated Gradients kết hợp SmoothGrad. Các cột đi từ lời giải thích gốc qua 17 giai đoạn, trong đó các lớp của mạng lần lượt bị ngẫu nhiên hóa, từ lớp logit xuống đến lớp tích chập đầu tiên. Các hàng Guided Back-propagation và Guided GradCAM vẫn hiện rõ đường viền con chim ở phần lớn các cột. Hàng Gradient chỉ là những chấm rải rác với kiểu phân bố thay đổi liên tục, còn đốm GradCAM gọn trên con chim biến thành một mảng không rõ hình từ cột thứ ba trở đi. Ở hàng Integrated Gradients, con chim là một hình bóng nhạt giữa các chấm, mờ đi từ cột thứ ba đến cột thứ năm rồi lại nhìn ra được cho đến cột cuối." width="680" loading="lazy">
-<figcaption>Hình 2. Ngẫu nhiên hóa lần lượt (cascading randomization) trên Inception v3: đi sang phải, trọng số được khởi tạo lại từng khối một, từ lớp logit xuống đến lớp tích chập đầu tiên. Bản đồ Grad-CAM vẫn giữ được đốm sáng khi chỉ lớp logit bị ngẫu nhiên hóa và vỡ ra ngay ở khối kế tiếp (mixed_7c), còn bản đồ gradient tiếp tục thay đổi khi thêm nhiều lớp bị ngẫu nhiên hóa, nên cả hai đều phụ thuộc vào những gì mạng đã học. Guided backpropagation và guided Grad-CAM vẫn vẽ ra đường viền con chim khi gần như toàn bộ mạng đã ngẫu nhiên: chúng phản ánh bức ảnh, chứ không phải mô hình.
+<figcaption>Hình 3. Ngẫu nhiên hóa lần lượt (cascading randomization) trên Inception v3: đi sang phải, trọng số được khởi tạo lại từng khối một, từ lớp logit xuống đến lớp tích chập đầu tiên. Bản đồ Grad-CAM vẫn giữ được đốm sáng khi chỉ lớp logit bị ngẫu nhiên hóa và vỡ ra ngay ở khối kế tiếp (mixed_7c), còn bản đồ gradient tiếp tục thay đổi khi thêm nhiều lớp bị ngẫu nhiên hóa, nên cả hai đều phụ thuộc vào những gì mạng đã học. Guided backpropagation và guided Grad-CAM vẫn vẽ ra đường viền con chim khi gần như toàn bộ mạng đã ngẫu nhiên: chúng phản ánh bức ảnh, chứ không phải mô hình.
 <span class="nb-credit">Nguồn: Adebayo và cộng sự (2018), <a href="https://arxiv.org/abs/1810.03292">Sanity Checks for Saliency Maps</a>, Fig. 2.</span></figcaption>
 </figure>
 
-Integrated gradients nằm giữa hai nhóm phương pháp này. Trong Hình 2, ở hàng của phương pháp này ta vẫn nhận ra con chim khi phần lớn mạng đã ngẫu nhiên. Lý do là bản đồ được nhân với đầu vào, nên cấu trúc của đầu vào hiện ra qua đó.
+Integrated gradients nằm giữa hai nhóm phương pháp này. Trong Hình 3, ở hàng của phương pháp này ta vẫn nhận ra con chim khi phần lớn mạng đã ngẫu nhiên. Lý do là bản đồ được nhân với đầu vào, nên cấu trúc của đầu vào hiện ra qua đó.
 
 Bản thân các attribution thì có thay đổi: dấu của chúng bị xáo trộn. Một ví dụ nhỏ cho thấy vì sao ta dễ bỏ sót điều này. Lấy ba pixel có attribution là +2, −1, +3, rồi sau đó là −2, +1, +3. Một bản đồ chỉ vẽ độ lớn của mỗi số trông giống hệt nhau ở cả hai lần, 2, 1, 3, dù hai trong ba pixel giờ đã nói điều ngược lại.
 
@@ -201,7 +212,7 @@ Người ta rất dễ đọc trọng số attention như một lời giải th�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/interpretability-attention-not-explanation.png" alt="Cùng một bài đánh giá phim tiêu cực được hiển thị hai lần với attention được tô sáng. Bên trái, attention gốc: tô đậm nhất ở từ waste, nhạt hơn ở asking. Bên phải, attention đối kháng: tô sáng lại nằm ở myself và was. Ở cả hai, đầu ra f của mô hình là 0.01." width="560" loading="lazy">
-<figcaption>Hình 3. Hai phân phối attention trên cùng một bài đánh giá, một do mô hình học được (trái) và một được xây dựng theo kiểu đối kháng (phải). Dự đoán của mô hình là 0.01 (tiêu cực) trong cả hai trường hợp, dù attention học được chỉ vào "waste" còn attention được xây dựng chỉ vào "myself" và "was". Một bản đồ attention có thể bị tráo đổi thoải mái như vậy mà không làm đầu ra thay đổi thì tự nó không thể nói vì sao đầu ra lại như thế.
+<figcaption>Hình 4. Hai phân phối attention trên cùng một bài đánh giá, một do mô hình học được (trái) và một được xây dựng theo kiểu đối kháng (phải). Dự đoán của mô hình là 0.01 (tiêu cực) trong cả hai trường hợp, dù attention học được chỉ vào "waste" còn attention được xây dựng chỉ vào "myself" và "was". Một bản đồ attention có thể bị tráo đổi thoải mái như vậy mà không làm đầu ra thay đổi thì tự nó không thể nói vì sao đầu ra lại như thế.
 <span class="nb-credit">Nguồn: Jain và Wallace (2019), <a href="https://arxiv.org/abs/1902.10186">Attention is not Explanation</a>, Fig. 1.</span></figcaption>
 </figure>
 
@@ -232,35 +243,9 @@ Nếu chỉ có hai activation, gradient $$(0.5, -0.2)$$ và $$v_C = (0.8, 0.6)$
 
 **Điểm TCAV** là tỷ lệ các đầu vào thuộc lớp $$k$$ có $$S_{C, k}(x) > 0$$. Lặp lại với nhiều tập phản ví dụ ngẫu nhiên khác nhau sẽ cho ta một kiểm định ý nghĩa thống kê. Điểm hấp dẫn của cách này là lời giải thích được nói bằng ngôn ngữ của người dùng (những khái niệm mà một chuyên gia trong lĩnh vực sẽ gọi tên), chứ không phải bằng pixel.
 
-## Diễn giải cơ chế {#mechanistic-interpretability}
+## Mechanistic interpretability {#mechanistic-interpretability}
 
-Mechanistic interpretability (diễn giải cơ chế) nhắm tới việc tìm ra chính thuật toán, tức là dịch ngược mạng giống như dịch ngược một chương trình đã biên dịch. Phần lớn lĩnh vực này dựa trên vài ý tưởng chính.
-
-**Đặc trưng là những hướng.** Giả thuyết đang được dùng là mạng biểu diễn các thuộc tính có ý nghĩa dưới dạng các hướng trong không gian activation (gọi là **giả thuyết biểu diễn tuyến tính**, linear representation hypothesis), và activation của một lớp xấp xỉ một tổng thưa của các hướng đặc trưng đang hoạt động.
-
-**Chồng chập (superposition).** Một lớp có độ rộng $$d$$ dường như biểu diễn được nhiều đặc trưng hơn số chiều của nó. Điều này khả thi vì trong không gian nhiều chiều có số lượng hướng gần trực giao lớn theo hàm mũ: hai vector đơn vị ngẫu nhiên trong $$d = 512$$ chiều có độ tương đồng cosine với độ lệch chuẩn $$1/\sqrt{512} \approx 0.044$$. Nếu các đặc trưng thưa (mỗi lúc chỉ có ít đặc trưng hoạt động), việc xếp chúng vào các hướng gần trực giao chỉ gây ra rất ít nhiễu lẫn nhau (Elhage và cộng sự, "Toy Models of Superposition"). Cái giá phải trả là từng nơ-ron trở nên **đa nghĩa (polysemantic)**: một nơ-ron phản ứng với nhiều đặc trưng không liên quan đến nhau, nên xem xét từng nơ-ron riêng lẻ sẽ dễ gây hiểu lầm.
-
-<figure class="nb-fig">
-<img src="/assets/img/notebook/interpretability-polysemantic-neuron.jpg" alt="Ba ảnh vuông trực quan hóa đặc trưng, được tạo ra để kích thích một nơ-ron: ảnh thứ nhất đầy mặt mèo, ảnh thứ hai cho thấy thân xe cong và cửa kính của ô tô nhìn từ phía trước, ảnh thứ ba cho thấy chân và thân mèo đầy lông." width="640" loading="lazy">
-<figcaption>Hình 4. Một nơ-ron đa nghĩa (đơn vị 4e:55 của InceptionV1). Mỗi ảnh được tổng hợp để kích thích mạnh nơ-ron này, và nơ-ron phản ứng với mặt mèo, đầu xe ô tô và chân mèo: ba đặc trưng không liên quan cùng chia nhau một nơ-ron, đúng như hiện tượng chồng chập dự đoán.
-<span class="nb-credit">Nguồn: Olah và cộng sự (2020), <a href="https://distill.pub/2020/circuits/zoom-in/">Zoom In: An Introduction to Circuits</a>, Distill. CC BY 4.0.</span></figcaption>
-</figure>
-
-**Sparse autoencoder** (autoencoder thưa) giúp tách các đặc trưng ra khỏi trạng thái chồng chập. Huấn luyện một autoencoder trên activation của một lớp $$h \in \mathbb{R}^d$$, với một lớp ẩn rộng hơn nhiều, kích thước $$m \gg d$$, và một số hạng phạt độ thưa:
-
-$$
-f = \mathrm{ReLU}\big(W_e h + b_e\big), \qquad \hat h = W_d f + b_d ,
-$$
-
-$$
-\mathcal{L} = \lVert h - \hat h \rVert_2^2 + \lambda \lVert f \rVert_1 .
-$$
-
-Các cột của $$W_d$$ được giữ ở chuẩn bằng 1; nếu không, mô hình có thể lách số hạng phạt bằng cách thu nhỏ $$f$$ và phóng to $$W_d$$. (Một số phiên bản mới hơn chỉ giữ lại $$k$$ phần tử lớn nhất của $$f$$ thay vì dùng số hạng phạt; Gao và cộng sự, 2024.) Mỗi cột của $$W_d$$ là một hướng đặc trưng ứng viên, còn $$f$$ cho biết đặc trưng nào đang hoạt động. Khi áp dụng cho mô hình ngôn ngữ (công trình "Towards Monosemanticity" của Anthropic và các nghiên cứu tiếp theo), nhiều đặc trưng học được dễ diễn giải hơn hẳn so với từng nơ-ron: mỗi đặc trưng phản ứng với một khái niệm duy nhất, dễ nhận ra, và việc tăng hay giảm một đặc trưng sẽ làm hành vi của mô hình thay đổi tương ứng.
-
-**Mạch và patching.** Một **mạch (circuit)** là một đồ thị con gồm các đặc trưng và trọng số cùng thực hiện một hành vi; ví dụ kinh điển trong transformer là **induction head**, một cặp attention head hoàn thành một mẫu lặp lại "A B ... A" bằng "B". Nó giải thích phần lớn [[In-Context Learning|in-context learning]] ở các mô hình nhỏ; ở các mô hình lớn hơn, hiệu năng few-shot phụ thuộc chủ yếu vào những head khác, những head mã hóa chính nhiệm vụ cần làm (Yin và Steinhardt, 2025). Mạch được tìm ra và kiểm chứng bằng các can thiệp nhân quả: **activation patching** chạy mô hình trên một đầu vào sạch và một đầu vào bị làm hỏng, chép activation của một thành phần từ lần chạy sạch sang lần chạy bị hỏng, rồi đo xem hành vi đúng được khôi phục bao nhiêu. Thành phần nào mà khi patch vào khôi phục được câu trả lời thì có liên quan nhân quả.
-
-Hướng nghiên cứu này phát triển mạnh nhất với mô hình ngôn ngữ và vẫn còn non trẻ: các đặc trưng mà sparse autoencoder tìm ra chưa giải thích được toàn bộ phép tính của mô hình, và các mạch hoàn chỉnh mới chỉ được biết cho những hành vi hẹp. **Attribution graph** (Lindsey và cộng sự, 2025) cho thấy đặc trưng nào tác động lên đặc trưng nào, xét từng prompt một, trong một mô hình ngôn ngữ đang được dùng thực tế; các tác giả cho biết họ rút ra được hiểu biết thỏa đáng với khoảng một phần tư số prompt đã thử. Còn nếu bạn chỉ cần một bộ phát hiện cho một thuộc tính nào đó, hãy bắt đầu bằng một linear probe thông thường: khi Kantamneni và cộng sự (2025) so sánh hai cách, đặc trưng của sparse autoencoder không tốt hơn một cách nhất quán.
+Các phương pháp ở trên phần lớn xem mạng như một chiếc hộp: đầu vào nào quan trọng, đọc được gì từ một lớp. **Mechanistic interpretability** (diễn giải cơ chế) mở hộp ra và hỏi về thuật toán: có những bộ phận nào, mỗi bộ phận đại diện cho điều gì, và chúng làm việc với nhau ra sao. Chủ đề này có bài riêng, [[Mechanistic Interpretability]], với bản đồ activation của từng kênh, sparse autoencoder, circuit, và các giới hạn của chúng.
 
 ## Dùng diễn giải mà không tự lừa mình {#using-interpretability-without-fooling-yourself}
 
@@ -321,8 +306,5 @@ Sau lớp đầu tiên, mỗi vị trí đã chứa một hỗn hợp của nhi�
 - Jain và Wallace, [Attention is not Explanation](https://arxiv.org/abs/1902.10186).
 - Hewitt và Liang, [Designing and Interpreting Probes with Control Tasks](https://arxiv.org/abs/1909.03368).
 - Kim và cộng sự, [Interpretability Beyond Feature Attribution: TCAV](https://arxiv.org/abs/1711.11279).
-- Elhage và cộng sự, [Toy Models of Superposition](https://arxiv.org/abs/2209.10652).
-- Bricken và cộng sự, [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features), và Kantamneni và cộng sự, [Are Sparse Autoencoders Useful?](https://arxiv.org/abs/2502.16681): sparse autoencoder tìm được gì, và một phép so sánh với các baseline đơn giản.
-- Lindsey và cộng sự, [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html): attribution graph trong thực tế, có một phần nói về giới hạn của chúng.
 - Chen và cộng sự, [Reasoning Models Don't Always Say What They Think](https://arxiv.org/abs/2505.05410).
 - Distill: [Feature Visualization](https://distill.pub/2017/feature-visualization/), [The Building Blocks of Interpretability](https://distill.pub/2018/building-blocks/) và [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/).

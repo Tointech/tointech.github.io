@@ -1,7 +1,7 @@
 ---
 title: Retrieval-Augmented Generation
 updated: 2027-01-01
-order: 10
+order: 2
 tags: [llms, retrieval]
 aliases: [RAG]
 ---

@@ -8,7 +8,7 @@ aliases: [RLHF, DPO, Preference Optimization]
 
 > **Vì sao quan trọng?** Supervised fine-tuning (SFT) dạy mô hình bắt chước những câu trả lời tốt, nhưng "hữu ích, trung thực, vô hại" thì dễ *đánh giá* hơn là viết ra thành quy tắc. Con người có thể so sánh hai câu trả lời và nói câu nào tốt hơn. Preference optimization (tối ưu theo đánh giá ưa thích của con người) biến những phép so sánh đó thành tín hiệu huấn luyện: RLHF làm việc này qua một reward model học được cộng với reinforcement learning (học tăng cường), còn DPO chỉ cần một hàm loss duy nhất giống bài toán phân loại. Đây chính là bước đã biến GPT-3 thành một trợ lý.
 
-**Cần biết trước:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Đọc tiếp:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]] · [[Knowledge Distillation]]
+**Cần biết trước:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Đọc tiếp:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]] · [[Knowledge Distillation]] · [[AI Safety and Alignment]]
 {: .nb-path}
 
 ## Đánh giá dễ hơn viết {#judging-is-easier-than-writing}
