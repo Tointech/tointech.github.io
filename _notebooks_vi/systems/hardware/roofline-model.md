@@ -98,7 +98,7 @@ $$
 ## Tính tay bốn kernel trên A100 {#four-kernels-on-an-a100-by-hand}
 Tất cả chạy trên A100 80GB ở bf16 (2 byte mỗi số), $$\pi \approx 312$$ TFLOP/s, $$\beta \approx 2.0$$ TB/s.
 
-**1. Cộng theo phần tử** $$c = a + b$$ với $$n = 10^8$$: $$F = 10^8$$, $$B = 3 \cdot 2 \cdot 10^8 = 6 \times 10^8$$ byte, nên $$I = 1/6$$. Thời gian bộ nhớ là 0.3 ms so với 0.3 µs cho phần tính, tức memory-bound tới 1000 lần (đây là ví dụ trong [[How a GPU Works]]); tốc độ đạt được là $$\beta I \approx 0.33$$ TFLOP/s.
+**1. Cộng theo phần tử** $$c = a + b$$ với $$n = 10^8$$: $$F = 10^8$$, $$B = 3 \cdot 2 \cdot 10^8 = 6 \times 10^8$$ byte, nên $$I = 1/6$$. Thời gian bộ nhớ là 0.3 ms so với khoảng 5 µs cho phần tính trên các nhân FP32 thông thường (19.5 TFLOP/s; Tensor Core chỉ nhân ma trận), tức memory-bound khoảng 60 lần (đây là ví dụ trong [[How a GPU Works]]); tốc độ đạt được là $$\beta I \approx 0.33$$ TFLOP/s.
 
 **2. Nhân ma trận vuông**, $$n = 4096$$: $$F = 2 \cdot 4096^3 \approx 1.37 \times 10^{11}$$; $$B = 3 \cdot 2 \cdot 4096^2 \approx 1.01 \times 10^8$$ byte (100.7 MB); $$I = 4096/3 \approx 1365 > 156$$.
 Phần tính cần $$F/\pi \approx 0.44$$ ms còn phần dữ liệu cần $$B/\beta \approx 0.05$$ ms: kernel là compute-bound, đúng như cường độ nằm trên điểm gãy 156 cho biết.

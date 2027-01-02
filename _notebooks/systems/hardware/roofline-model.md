@@ -97,7 +97,7 @@ Here $$b \ll d$$ means that $$b$$ is much smaller than $$d$$. So the intensity i
 ## Four kernels on an A100, by hand
 All on an A100 80GB in bf16 (2 bytes per number), $$\pi \approx 312$$ TFLOP/s, $$\beta \approx 2.0$$ TB/s.
 
-**1. Elementwise add** $$c = a + b$$ with $$n = 10^8$$: $$F = 10^8$$, $$B = 3 \cdot 2 \cdot 10^8 = 6 \times 10^8$$ bytes, so $$I = 1/6$$: memory time 0.3 ms against 0.3 µs of math, memory-bound by a factor of 1000 (the example in [[How a GPU Works]]); attained speed $$\beta I \approx 0.33$$ TFLOP/s.
+**1. Elementwise add** $$c = a + b$$ with $$n = 10^8$$: $$F = 10^8$$, $$B = 3 \cdot 2 \cdot 10^8 = 6 \times 10^8$$ bytes, so $$I = 1/6$$: memory time 0.3 ms against about 5 µs of math on the ordinary FP32 cores (19.5 TFLOP/s; the Tensor Cores only multiply matrices), memory-bound by a factor of about 60 (the example in [[How a GPU Works]]); attained speed $$\beta I \approx 0.33$$ TFLOP/s.
 
 **2. Square matmul**, $$n = 4096$$: $$F = 2 \cdot 4096^3 \approx 1.37 \times 10^{11}$$; $$B = 3 \cdot 2 \cdot 4096^2 \approx 1.01 \times 10^8$$ bytes (100.7 MB); $$I = 4096/3 \approx 1365 > 156$$.
 The arithmetic needs $$F/\pi \approx 0.44$$ ms and the data need $$B/\beta \approx 0.05$$ ms: the kernel is compute-bound, as an intensity above the ridge point of 156 says.
