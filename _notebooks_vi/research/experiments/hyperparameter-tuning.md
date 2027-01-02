@@ -1,48 +1,58 @@
 ---
 title: Hyperparameter Tuning
 subtitle: "Tinh chỉnh siêu tham số"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
 ---
-> **Vì sao quan trọng?** Cùng một kiến trúc có thể trông như hỏng hẳn hoặc đạt state of the art, tùy vào learning rate. Tinh chỉnh siêu tham số là khâu ngốn phần lớn tài nguyên tính toán của một dự án, và baseline được tinh chỉnh kém là một trong những lý do phổ biến nhất khiến một "phương pháp mới" có vẻ thắng. Biết thiết lập nào quan trọng, tìm kiếm chúng ra sao và chuyển chúng sang một mô hình lớn hơn thế nào sẽ giúp bạn tiết kiệm cả tài nguyên tính toán lẫn những kết luận sai.
+> **Vì sao quan trọng?** Siêu tham số là những thiết lập bạn chọn trước khi huấn luyện, như learning rate hay batch size. Cùng một mạng có thể không học được gì hoặc cho kết quả xuất sắc, tùy vào learning rate. Tìm ra các giá trị tốt tốn rất nhiều lần huấn luyện. Và nếu phương pháp có sẵn mà bạn đem ra so sánh (baseline) được tinh chỉnh kém, một "phương pháp mới" có thể có vẻ thắng dù không hề tốt hơn. Biết thiết lập nào quan trọng, tìm kiếm chúng ra sao và chuyển chúng sang một mô hình lớn hơn thế nào sẽ giúp bạn tiết kiệm cả tài nguyên tính toán lẫn những kết luận sai.
 
 **Cần biết trước:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Đọc tiếp:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]] · [[Job Schedulers and Slurm]] · [[Gaussian Processes]] · [[Reading Papers]]
 {: .nb-path}
 
 ## Không phải siêu tham số nào cũng quan trọng như nhau {#not-all-hyperparameters-are-equal}
 
-Siêu tham số (hyperparameter) là bất kỳ lựa chọn nào mà vòng lặp huấn luyện không tự quyết định thay bạn. Một lần chạy deep learning điển hình có hàng chục siêu tham số: learning rate, lịch learning rate (schedule), độ dài warmup, batch size, weight decay, $$\beta_1, \beta_2, \epsilon$$ của Adam, dropout, label smoothing, cường độ augmentation, độ rộng, độ sâu. Tìm kiếm đồng thời tất cả là vô vọng: 10 giá trị cho mỗi thiết lập trong 20 thiết lập là $$10^{20}$$ lần chạy. May mắn là chúng không hề quan trọng như nhau.
+Huấn luyện điều chỉnh các trọng số. Mọi thiết lập còn lại là siêu tham số (hyperparameter), và bạn phải tự chọn. Một lần chạy deep learning điển hình có hàng chục siêu tham số:
 
-- **Learning rate quan trọng nhất**, gần như luôn luôn. Vùng giá trị tốt của nó hẹp (thường chỉ trong phạm vi gấp 3 lần) và nó dịch chuyển khi gần như bất cứ thứ gì khác thay đổi: batch size, độ rộng, optimizer, schedule.
-- **Tiếp theo là các thiết lập tương tác với nó**: schedule và warmup, batch size, weight decay.
-- **Sau đó là chính quy hóa**: dropout, augmentation, label smoothing. Chúng rất quan trọng khi dữ liệu khan hiếm (nhiều tập dữ liệu y tế và khoa học) và ít quan trọng khi dữ liệu dồi dào (pretraining LLM thường không dùng dropout).
-- **Nhiều thiết lập ít quan trọng hơn** khi nằm trong một khoảng hợp lý: $$\beta_1 = 0.9$$ của Adam, $$\epsilon$$, độ dài warmup chính xác. Hãy để chúng ở các giá trị mặc định quen thuộc khi bạn chỉ đủ sức chạy vài lần thử. Như vậy không có nghĩa là chúng không quan trọng: cuốn *Deep Learning Tuning Playbook* của Google chỉ tinh chỉnh learning rate khi có dưới 10 lần thử, thêm $$\beta_1$$ khi có từ 10 lần và thêm $$\epsilon$$ khi có từ 25 lần.
+- cho các bước cập nhật: learning rate $$\eta$$, lịch của nó (schedule, tức nó thay đổi ra sao trong lần chạy), độ dài warmup lúc đầu, batch size, cùng $$\beta_1$$, $$\beta_2$$ (hai trung bình trượt nhớ được bao lâu) và $$\epsilon$$ (một số nhỏ để tránh chia cho 0) của Adam;
+- cho việc chính quy hóa: weight decay, dropout, label smoothing, cường độ augmentation;
+- cho mạng: độ rộng (số đơn vị mỗi lớp) và độ sâu (số lớp).
 
-Cuốn playbook này còn bổ sung một cách phân loại hữu ích cho thí nghiệm. Khi bạn so sánh hai thiết kế (chẳng hạn hai kiểu pooling head cho bài toán phân loại ở mức tài liệu), thiết kế đó là siêu tham số **khảo sát** (scientific). Những thiết lập có giá trị tốt nhất phụ thuộc vào thiết kế, như learning rate, là siêu tham số **gây nhiễu** (nuisance): mỗi thiết kế phải được tinh chỉnh learning rate riêng, nếu không thì phép so sánh sẽ đo chất lượng tinh chỉnh chứ không đo thiết kế. Mọi thứ còn lại được **cố định** (fixed) ở một giá trị trong suốt thí nghiệm, và kết luận chỉ đúng với những giá trị cố định đó.
+Thử mọi tổ hợp là bất khả thi: 10 giá trị cho mỗi thiết lập trong 20 thiết lập là $$10^{20}$$ lần chạy. Nhưng có những thiết lập làm thay đổi kết quả nhiều hơn hẳn những cái khác.
+
+- **Learning rate quan trọng nhất**, gần như luôn luôn. Vùng giá trị tốt của nó hẹp, thường chỉ trong phạm vi gấp 3 lần, chẳng hạn từ 0.1 đến 0.3. Và vùng này dịch chuyển khi gần như bất cứ thứ gì khác thay đổi: batch size, độ rộng, optimizer, schedule.
+- **Tiếp theo là các thiết lập làm thay đổi learning rate nào là tốt nhất**: schedule và warmup, batch size, weight decay.
+- **Sau đó là chính quy hóa**: dropout, augmentation, label smoothing. Chúng chống overfitting, nên quan trọng nhất khi dữ liệu khan hiếm, như ở nhiều tập dữ liệu y tế và khoa học. Chúng ít quan trọng hơn khi dữ liệu dồi dào: lần huấn luyện đầu tiên của một mô hình ngôn ngữ lớn (LLM) trên một kho văn bản khổng lồ thường không dùng dropout.
+- **Nhiều thiết lập ít quan trọng hơn** khi nằm trong một khoảng hợp lý: $$\beta_1 = 0.9$$ của Adam, $$\epsilon$$, độ dài warmup chính xác. Hãy để chúng ở các giá trị mặc định quen thuộc khi bạn chỉ đủ sức chạy vài lần thử (mỗi lần thử là một lần huấn luyện với một bộ thiết lập). Khi có nhiều lần thử hơn, chúng mới đáng tinh chỉnh. Cuốn *Deep Learning Tuning Playbook* của Google, một cẩm nang do người làm thực tế viết, chỉ tinh chỉnh learning rate khi có dưới 10 lần thử, thêm $$\beta_1$$ khi có từ 10 lần và thêm $$\epsilon$$ khi có từ 25 lần.
+
+Cuốn playbook này còn phân loại các thiết lập của một thí nghiệm theo vai trò. Giả sử bạn muốn biết một mạng hoạt động tốt hơn với 6 lớp hay 12 lớp. Số lớp là điều bạn muốn tìm hiểu, nên nó là siêu tham số **khảo sát** (scientific). Learning rate tốt nhất có thể khác nhau giữa 6 và 12 lớp, nên nó là siêu tham số **gây nhiễu** (nuisance): bạn không quan tâm đến giá trị của nó, nhưng phải tinh chỉnh nó riêng cho từng phiên bản. Nếu không, một phiên bản có thể thua chỉ vì learning rate đang dùng hợp với phiên bản kia. Mọi thứ còn lại được **cố định** (fixed) ở một giá trị trong suốt thí nghiệm, và kết luận chỉ đúng với những giá trị cố định đó.
 
 ## Tìm kiếm trên thang log {#search-on-a-log-scale}
 
-Tác động của learning rate mang tính nhân. Gấp đôi nó từ $$10^{-4}$$ lên $$2 \times 10^{-4}$$ có ảnh hưởng xấp xỉ như gấp đôi từ $$10^{-2}$$ lên $$2 \times 10^{-2}$$. Giới hạn ổn định trong [[Gradient Descent]], $$\eta < 2/\lambda_{\max}$$, cũng là một tỷ số. Vì vậy tọa độ tự nhiên là $$\log \eta$$.
+Learning rate được nhân với gradient, nên điều đáng kể là nó thay đổi bao nhiêu lần. Gấp đôi nó từ $$10^{-4}$$ lên $$2 \times 10^{-4}$$ làm mọi bước dài gấp đôi, và gấp đôi từ $$10^{-2}$$ lên $$2 \times 10^{-2}$$ cũng vậy. Còn cộng thêm 0.0001 thì làm giá trị thứ nhất tăng gấp đôi nhưng chỉ đổi giá trị thứ hai 1%. Trên thang logarit, những thay đổi cùng số lần cách nhau những khoảng bằng nhau: $$10^{-4}$$, $$10^{-3}$$, $$10^{-2}$$ cách đều nhau. Vì vậy hãy tìm kiếm theo $$\log \eta$$ chứ đừng theo $$\eta$$.
 
-Lấy mẫu đều trên thang gốc sẽ lãng phí các lần thử. Nếu $$\eta$$ được rút đều từ $$[10^{-5}, 10^{-1}]$$, tỷ lệ số lần rút rơi vào bậc độ lớn trên cùng $$[10^{-2}, 10^{-1}]$$ là
+Giả sử bạn rút $$\eta$$ đều giữa $$10^{-5}$$ và $$10^{-1}$$, tức mọi giá trị có khả năng như nhau. Khoảng này gồm bốn **bậc độ lớn** (decade), mỗi bậc ứng với 10 lần. Tỷ lệ số lần rút rơi vào bậc trên cùng, từ 0.01 đến 0.1, bằng độ dài của bậc đó chia cho độ dài của cả khoảng:
 
 $$
-\frac{10^{-1} - 10^{-2}}{10^{-1} - 10^{-5}} = 0.90,
+\frac{10^{-1} - 10^{-2}}{10^{-1} - 10^{-5}} = 0.90 .
 $$
 
-nên 90% số lần thử chỉ kiểm tra một bậc độ lớn, còn ba bậc phía dưới chia nhau 10% còn lại. Nếu thay vào đó rút $$\log_{10} \eta$$ đều từ $$[-5, -1]$$, mỗi bậc sẽ nhận 25%. Điều tương tự cũng đúng với weight decay, $$\epsilon$$ của Adam, và bất kỳ đại lượng nào có khoảng giá trị hợp lý trải dài nhiều bậc độ lớn. Những đại lượng gần 1 và tác động thông qua $$1 - \beta$$, như momentum, nên được tìm kiếm theo $$\log(1 - \beta)$$: 0.9, 0.99 và 0.999 cách đều nhau trong tọa độ đó, ứng với bộ nhớ khoảng 10, 100 và 1,000 bước.
+Vậy 90% số lần thử chỉ kiểm tra một bậc độ lớn, còn ba bậc kia chia nhau 10% còn lại. Nếu thay vào đó rút $$\log_{10} \eta$$ đều từ $$[-5, -1]$$, mỗi bậc trong bốn bậc sẽ nhận 25%. Ví dụ, rút được −3.5 nghĩa là $$\eta = 10^{-3.5} \approx 0.0003$$. Hãy làm như vậy với weight decay, $$\epsilon$$ của Adam, và bất kỳ đại lượng nào có các giá trị khả dĩ chênh nhau 10 lần trở lên.
+
+Momentum cần thêm một bước. Một trung bình trượt với momentum $$\beta$$ nhớ khoảng $$1/(1 - \beta)$$ bước: 10 bước khi $$\beta = 0.9$$, 100 bước với 0.99 và 1,000 bước với 0.999. Vậy điều đáng kể là $$1 - \beta$$ thay đổi bao nhiêu lần, ở đây là từ 0.1 xuống 0.01 rồi 0.001. Hãy tìm kiếm theo $$\log(1 - \beta)$$, ở đó ba giá trị này cách đều nhau.
 
 ## Phép thử dải learning rate {#the-learning-rate-range-test}
 
-Chỉ một lần chạy ngắn là có thể tìm ra vùng hữu ích của $$\eta$$. Bắt đầu từ một learning rate rất nhỏ và nhân nó với một hằng số sau mỗi bước, để nó tăng theo hàm mũ từ $$\eta_{\min}$$ đến $$\eta_{\max}$$ trong $$T$$ bước:
+Chỉ một lần chạy ngắn là có thể tìm ra vùng hữu ích của $$\eta$$. Bắt đầu từ một learning rate rất nhỏ và nhân nó với một hằng số sau mỗi bước, để nó tăng từ $$\eta_{\min}$$ đến $$\eta_{\max}$$ trong $$T$$ bước. Learning rate ở bước $$t$$ khi đó là
 
 $$
 \eta_t = \eta_{\min} \Big(\frac{\eta_{\max}}{\eta_{\min}}\Big)^{t / T}.
 $$
 
-Ghi lại loss huấn luyện (làm mượt bằng trung bình trượt, vì loss trên mini-batch rất nhiễu) và vẽ nó theo $$\log \eta_t$$. Ba giai đoạn sẽ hiện ra: khi $$\eta$$ còn quá nhỏ, loss hầu như không nhúc nhích; sau đó loss giảm nhanh; rồi khi $$\eta$$ vượt qua giới hạn ổn định, loss vọt lên. Ý tưởng này được Leslie Smith phổ biến trong bài "Cyclical Learning Rates for Training Neural Networks", và thường được gọi là range test.
+Tại $$t = 0$$, lũy thừa bằng 1 và learning rate là $$\eta_{\min}$$; tại $$t = T$$, nó là $$\eta_{\max}$$. Hình 1 đi từ $$10^{-4}$$ đến 10 trong 400 bước, tức tăng $$10^5$$ lần. Như vậy cứ 80 bước thì tăng 10 lần, hay khoảng 1.03 lần mỗi bước.
+
+Ghi lại loss huấn luyện và vẽ nó theo $$\log \eta_t$$. Loss trên mini-batch rất nhiễu, nên hãy làm mượt bằng trung bình trượt trước. Đường cong có ba phần. Khi $$\eta$$ còn quá nhỏ, loss hầu như không nhúc nhích. Sau đó loss giảm nhanh. Rồi $$\eta$$ vượt qua **giới hạn ổn định**, learning rate lớn nhất mà các bước vẫn còn hội tụ ($$2/\lambda_{\max}$$ trong [[Gradient Descent]], với $$\lambda_{\max}$$ là độ cong lớn nhất của loss), và loss vọt lên. Ý tưởng này được Leslie Smith phổ biến trong bài "Cyclical Learning Rates for Training Neural Networks", và thường được gọi là range test.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 256" width="560" role="img" aria-label="Range test cho learning rate: loss huấn luyện đã làm mượt khi learning rate tăng theo hàm mũ, và loss cuối của các lần chạy riêng với learning rate cố định">
@@ -93,22 +103,22 @@ Ghi lại loss huấn luyện (làm mượt bằng trung bình trượt, vì los
 <circle class="f2" cx="81" cy="30" r="4"/><text class="ts" x="97" y="34">các lần chạy riêng, η cố định (300 bước)</text>
 <text class="ts" x="476.0" y="63.8">phân kỳ</text>
 </svg>
-<figcaption>Hình 1. Range test cho learning rate trên một mạng nhỏ hai lớp (dữ liệu tổng hợp 10 lớp, SGD thuần, batch 64; numpy). Xanh dương: một lần chạy có learning rate tăng từ 10⁻⁴ đến 10 trong 400 bước, loss được làm mượt bằng trung bình trượt. Loss bắt đầu ở ln 10 (mức đoán mò), bắt đầu giảm quanh η = 10⁻³, chạm đáy gần η ≈ 0.4 và phân kỳ khi vượt quá 2. Cam: các lần chạy riêng với learning rate cố định, mỗi lần 300 bước, chấm điểm trên toàn bộ tập huấn luyện. Chúng tốt nhất trong khoảng 0.1 đến 0.3, thấp hơn một chút so với cực tiểu của range test, và đã tệ hơn rõ rệt ở 2.</figcaption>
+<figcaption>Hình 1. Range test cho learning rate trên một mạng nhỏ hai lớp (dữ liệu nhân tạo có 10 lớp phân loại, stochastic gradient descent không có momentum, batch size 64). Xanh dương: một lần chạy có learning rate tăng từ 10⁻⁴ đến 10 trong 400 bước, loss được làm mượt bằng trung bình trượt. Loss bắt đầu ở ln 10 = 2.30, tức loss của một mô hình gán cho cả 10 lớp cùng xác suất, bắt đầu giảm quanh η = 10⁻³, chạm đáy gần η ≈ 0.4 và phân kỳ khi vượt quá 2. Cam: các lần chạy riêng với learning rate cố định, mỗi lần 300 bước; mỗi chấm là loss cuối cùng trên toàn bộ tập huấn luyện. Chúng tốt nhất trong khoảng 0.1 đến 0.3, thấp hơn một chút so với cực tiểu của range test, và đã tệ hơn rõ rệt ở 2.</figcaption>
 </figure>
 
-Đọc biểu đồ này cần cẩn thận, vì range test không phải là một thí nghiệm với learning rate cố định. Loss tại một giá trị $$\eta$$ phản ánh toàn bộ tiến bộ đã đạt được ở các learning rate nhỏ hơn trước đó, và trung bình trượt thì luôn trễ một nhịp. Vì vậy điểm cực tiểu của đường range test đánh giá quá cao learning rate cố định tốt nhất. Trong Hình 1, cực tiểu của range test nằm ở $$\eta \approx 0.4$$, trong khi các lần chạy với learning rate cố định tốt nhất trong khoảng $$0.1$$ đến $$0.3$$ và kém dần khi vượt quá khoảng đó. Các quy tắc thường dùng là lấy một giá trị nhỏ hơn cực tiểu vài lần, hoặc nhỏ hơn khoảng một bậc độ lớn so với điểm loss bùng nổ, rồi xác nhận bằng hai ba lần chạy với learning rate cố định quanh giá trị đó. Phép thử chỉ tốn một lần chạy ngắn. Nó không thay thế được một cuộc tìm kiếm đúng nghĩa, nhưng nó cho bạn biết nên tìm ở những bậc độ lớn nào.
+Đừng lấy ngay $$\eta$$ tại điểm thấp nhất của đường cong. Loss ở đó thấp là nhờ toàn bộ tiến bộ đã đạt được ở các learning rate nhỏ hơn trước đó, chứ không phải vì learning rate này tốt. Trung bình trượt cũng phản ứng trễ, vì khi loss bắt đầu tăng, nó vẫn còn chứa các loss cũ thấp hơn. Vì cả hai lý do, điểm thấp nhất nằm ở learning rate cao hơn learning rate cố định tốt nhất. Trong Hình 1, cực tiểu của range test nằm ở $$\eta \approx 0.4$$, trong khi các lần chạy với learning rate cố định tốt nhất trong khoảng $$0.1$$ đến $$0.3$$ và kém dần khi vượt quá khoảng đó. Các quy tắc thường dùng là lấy một giá trị nhỏ hơn cực tiểu vài lần, hoặc nhỏ hơn khoảng 10 lần so với điểm loss bùng nổ. Trong Hình 1, loss bùng nổ ở khoảng 2, nên quy tắc thứ hai cho 0.2. Sau đó hãy xác nhận bằng hai ba lần chạy với learning rate cố định quanh giá trị đó. Phép thử không thay thế được một cuộc tìm kiếm đúng nghĩa, nhưng chỉ với giá một lần chạy ngắn, nó cho bạn biết nên tìm ở những bậc độ lớn nào.
 
-Giới hạn ổn định không chỉ phụ thuộc vào learning rate. Hình 2 cho thấy điều này qua các đợt quét thật theo learning rate gốc: vượt quá một ngưỡng, phần lớn các lần chạy thất bại hẳn chứ không tệ đi từ từ, và ngưỡng đó dịch chuyển theo kiến trúc và theo warmup.
+Không có một giới hạn ổn định chung cho mọi mạng. Hình 2 so sánh bốn phiên bản của một Transformer dịch tiếng Anh sang tiếng Đức. Mỗi phiên bản được huấn luyện ở nhiều learning rate. Vượt quá một mức nào đó, phần lớn các lần chạy thất bại hẳn chứ không tệ đi từ từ, và mức này khác nhau ở mỗi phiên bản. Các phiên bản khác nhau ở hai điểm: layer normalization nằm sau mỗi khối (PostLN) hay trước khối (PreLN), và lần chạy có bắt đầu bằng warmup hay không.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-warmup-stability.png" alt="Biểu đồ đường của loss validation tại bước 76,619 theo learning rate gốc trên trục log từ 1e-4 đến 1e-2, cho một Transformer 6 lớp trên WMT14 Anh-Đức. Bốn đường: PostLN, PostLN có warmup, PreLN, PreLN có warmup. Mỗi đường giữ quanh mức loss 2 cho đến một learning rate nào đó rồi nhảy lên khoảng 6 đến 11 (PreLN có warmup chỉ lên 4.4 ở learning rate lớn nhất), với dấu chéo đánh dấu các lần chạy tối ưu kém và dấu sao đánh dấu learning rate tốt nhất. PostLN nhảy ngay trên 1e-4, PostLN có warmup gần 8e-4, PreLN gần 2e-3, và PreLN có warmup chỉ ở khoảng 6e-3." width="660" loading="lazy">
-<figcaption>Hình 2. Loss validation của một Transformer 6 lớp (WMT14 Anh–Đức) theo learning rate gốc, mỗi điểm là một lần chạy; dấu chéo đánh dấu những lần chạy không tối ưu được, dấu sao là learning rate tốt nhất của mỗi đường. Ba trong bốn đường đi ngang rồi nhảy vọt lên gấp nhiều lần (PreLN có warmup tăng theo từng bậc): thất bại xảy ra như rơi xuống vách đá, đó là lý do range test tìm điểm mà loss bùng nổ. Warmup đẩy vách đá sang phải khoảng nửa bậc độ lớn với cả hai cách đặt layer norm, và learning rate tốt nhất nằm ngay sát dưới vách đá.
+<figcaption>Hình 2. Loss validation của một Transformer 6 lớp trên tập dữ liệu dịch WMT14 (Anh–Đức) theo learning rate gốc, tức giá trị mà schedule nhân vào. Mỗi điểm là một lần chạy; dấu chéo đánh dấu những lần chạy không tối ưu được, dấu sao là learning rate tốt nhất của mỗi đường. Ba trong bốn đường đi ngang rồi nhảy vọt lên gấp nhiều lần (PreLN có warmup tăng theo từng bậc). Đó là lý do range test tìm điểm mà loss bùng nổ. Warmup đẩy cú nhảy này sang phải, đến những learning rate cao hơn khoảng 3 đến 5 lần, với cả PostLN lẫn PreLN. Ở mỗi đường, learning rate tốt nhất là giá trị cuối cùng trước cú nhảy.
 <span class="nb-credit">Nguồn: Godbole, Dahl, Gilmer, Shallue và Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 8. CC BY 4.0.</span></figcaption>
 </figure>
 
 ## Grid search và random search {#grid-search-versus-random-search}
 
-Giả sử bạn đủ ngân sách cho $$n$$ lần thử để tinh chỉnh $$d$$ siêu tham số. **Grid search** (tìm kiếm lưới) đặt $$n^{1/d}$$ giá trị trên mỗi trục và thử mọi tổ hợp. **Random search** (tìm kiếm ngẫu nhiên) rút $$d$$ giá trị của mỗi lần thử một cách độc lập từ khoảng của chúng (phân phối đều trên thang log khi thích hợp).
+Giả sử bạn đủ ngân sách cho $$n$$ lần thử để tinh chỉnh $$d$$ siêu tham số. **Grid search** (tìm kiếm lưới) chọn vài giá trị cho mỗi siêu tham số và thử mọi tổ hợp. Với 9 lần thử và 2 siêu tham số, mỗi cái có 3 giá trị, vì $$3 \times 3 = 9$$; tổng quát là $$n^{1/d}$$ giá trị mỗi cái. **Random search** (tìm kiếm ngẫu nhiên) ở mỗi lần thử lại rút mới cả $$d$$ giá trị, ngẫu nhiên từ khoảng của chúng (trên thang log với những thiết lập như learning rate).
 
 Khi cả $$d$$ siêu tham số quan trọng như nhau, hai cách cho kết quả xấp xỉ nhau. Nhưng thường chỉ có vài siêu tham số là quan trọng, và bạn không biết trước đó là những cái nào.
 
@@ -119,7 +129,7 @@ Lấy 9 lần thử và hai siêu tham số, trong đó chỉ cái thứ nhất 
 
 Càng nhiều siêu tham số, grid search càng kém. Với 81 lần thử và 4 siêu tham số, nó vẫn chỉ thử 3 giá trị của mỗi cái, vì $$3^4 = 81$$, trong khi random search thử 81.
 
-Tổng quát, nếu chỉ $$k$$ trong số $$d$$ siêu tham số là quan trọng, $$n$$ lần thử của grid search chỉ kiểm tra $$n^{k/d}$$ tổ hợp phân biệt của những cái quan trọng, còn random search kiểm tra $$n$$.
+Tổng quát, nếu chỉ $$k$$ trong số $$d$$ siêu tham số là quan trọng, $$n$$ lần thử của grid search chỉ kiểm tra $$n^{k/d}$$ tổ hợp phân biệt của những cái quan trọng, còn random search kiểm tra $$n$$. Với 81 lần thử, $$k = 1$$ và $$d = 4$$, đó là $$81^{1/4} = 3$$ so với 81, đúng như trên.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Chín lần thử theo lưới so với chín lần thử ngẫu nhiên trong hai chiều, khi chỉ siêu tham số theo trục ngang là quan trọng">
@@ -193,28 +203,28 @@ Tổng quát, nếu chỉ $$k$$ trong số $$d$$ siêu tham số là quan trọn
 <text class="ts" x="326" y="256" text-anchor="end">điểm</text>
 <text class="t tc" x="285" y="312">siêu tham số quan trọng x →</text>
 </svg>
-<figcaption>Hình 3. Chín lần thử, hai siêu tham số, chỉ x là quan trọng (điểm số theo x là đường màu xanh lá, có đỉnh gần x = 0.62). Lưới 3 × 3 (trái) chỉ thử ba giá trị của x và cả ba đều trượt khỏi đỉnh: tốt nhất chỉ đạt 0.05 chiều cao đỉnh. Chín lần thử ngẫu nhiên (phải, numpy seed 2) thử chín giá trị x khác nhau, và có một lần rơi gần đỉnh: 0.92. Qua 100,000 lần rút ngẫu nhiên, lần thử tốt nhất trong chín lần thử ngẫu nhiên đạt trung bình 0.64 chiều cao đỉnh.</figcaption>
+<figcaption>Hình 3. Chín lần thử, hai siêu tham số, chỉ x là quan trọng (điểm số theo x là đường màu xanh lá, có đỉnh gần x = 0.62). Lưới 3 × 3 (trái) chỉ thử ba giá trị của x và cả ba đều trượt khỏi đỉnh: tốt nhất chỉ đạt 0.05 chiều cao đỉnh. Chín lần thử ngẫu nhiên (phải) thử chín giá trị x khác nhau, và có một lần rơi gần đỉnh: 0.92. Qua 100,000 lần rút ngẫu nhiên, lần thử tốt nhất trong chín lần thử ngẫu nhiên đạt trung bình 0.64 chiều cao đỉnh.</figcaption>
 </figure>
 
-Cũng có một cách gọn gàng để nói cần bao nhiêu lần thử ngẫu nhiên là đủ. Gọi một lần thử là "tốt" nếu nó rơi vào 5% tốt nhất của không gian tìm kiếm (tính theo thể tích, đo trong hệ tọa độ mà bạn dùng để lấy mẫu). Mỗi lần thử ngẫu nhiên là tốt với xác suất $$q = 0.05$$, độc lập với nhau, nên
+Bao nhiêu lần thử ngẫu nhiên là đủ? Hãy hình dung xếp hạng mọi bộ thiết lập khả dĩ trong khoảng tìm kiếm từ tốt nhất đến tệ nhất, và gọi một lần thử là "tốt" nếu nó rơi vào nhóm 5% tốt nhất. Mỗi lần thử ngẫu nhiên là tốt với xác suất $$q = 0.05$$ và trượt với xác suất 0.95. Các lần thử độc lập với nhau, nên cả $$n$$ lần cùng trượt với xác suất $$0.95^n$$, và
 
 $$
 P(\text{at least one good trial among } n) = 1 - (1 - q)^{n}.
 $$
 
-Với $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. Vậy 60 lần thử ngẫu nhiên tìm được một cấu hình thuộc top 5% với xác suất khoảng 95%, bất kể số chiều là bao nhiêu. Grid search không có bảo đảm như vậy: mọi điểm của nó đều có thể trượt khỏi một vùng tốt hẹp, như trong Hình 3. Lập luận này và nhận xét về số chiều hiệu dụng thấp đến từ Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
+Với $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. Vậy 60 lần thử ngẫu nhiên tìm được một cấu hình (một bộ thiết lập hoàn chỉnh) thuộc top 5% với xác suất khoảng 95%, bất kể bạn tìm kiếm bao nhiêu siêu tham số. Điều này không có nghĩa là top 5% đã đủ tốt: nếu bạn chọn các khoảng không hợp lý, ngay cả bộ thiết lập tốt nhất trong đó cũng có thể kém. Grid search thì không có cả bảo đảm này, vì mọi điểm của nó đều có thể trượt khỏi một vùng tốt hẹp, như trong Hình 3. Lập luận này, và nhận xét rằng thường chỉ vài siêu tham số là quan trọng, đến từ Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
 
-Có hai cải tiến thường gặp. Các dãy **giả ngẫu nhiên** (quasi-random, chẳng hạn dãy Sobol) rải điểm đều hơn so với các lần rút độc lập mà vẫn giữ được tính chất có nhiều giá trị phân biệt; Tuning Playbook khuyên dùng chúng cho giai đoạn khám phá. **Bayesian optimization** (tối ưu Bayes) khớp một mô hình của điểm số theo siêu tham số (một Gaussian process, hoặc một bộ ước lượng mật độ có cấu trúc cây) với các lần thử đã có, rồi đề xuất lần thử tiếp theo ở nơi có vẻ dễ cải thiện. Nó hữu ích nhất khi mỗi lần thử tốn kém và không gian tìm kiếm nhỏ; còn để khám phá lần đầu một bài toán lạ, tìm kiếm giả ngẫu nhiên đơn giản hơn và dễ phân tích hơn.
+Có hai cải tiến thường gặp. Các điểm ngẫu nhiên độc lập để lại khoảng trống ở chỗ này và dồn cục ở chỗ khác. Các dãy **tựa ngẫu nhiên** (quasi-random), như dãy Sobol, được tính sao cho các điểm lấp không gian đều hơn, mà mỗi siêu tham số vẫn có giá trị mới ở gần như mọi lần thử. Tuning Playbook khuyên dùng chúng cho giai đoạn khám phá đầu tiên. **Bayesian optimization** (tối ưu Bayes) dùng các lần thử đã có để chọn lần thử tiếp theo. Nó khớp một mô hình dự đoán điểm số, cùng mức độ bất định của dự đoán đó, cho những bộ thiết lập chưa thử (thường là một [[Gaussian Processes|Gaussian process]]), rồi đề xuất bộ thiết lập có vẻ dễ cải thiện nhất. Cách này có lợi nhất khi mỗi lần thử tốn kém và chỉ tìm kiếm vài siêu tham số. Để xem xét lần đầu một bài toán lạ, tìm kiếm tựa ngẫu nhiên đơn giản hơn: mọi lần thử có thể chạy cùng lúc, và chúng phủ đều khoảng tìm kiếm nên biểu đồ kết quả dễ đọc.
 
 ## Successive halving {#successive-halving}
 
-Phần lớn các lần thử trong một cuộc tìm kiếm đã lộ rõ là tồi chỉ sau một phần nhỏ quá trình huấn luyện. **Successive halving** (loại dần từng vòng) tận dụng điều đó. Với một hệ số giảm $$\rho$$ (thường là 3) và một ngân sách tối thiểu $$r$$ (số epoch, số bước hoặc số token):
+Nhiều lần thử trong một cuộc tìm kiếm đã lộ rõ là tồi chỉ sau một phần nhỏ quá trình huấn luyện, và chạy cho xong chúng là lãng phí. **Successive halving** (loại dần từng vòng) dừng chúng sớm. Bạn chọn vòng đầu dài bao nhiêu, gọi là ngân sách tối thiểu $$r$$ (tính bằng epoch, bước hoặc token; một epoch là một lượt đi qua tập huấn luyện), và một hệ số giảm $$\rho$$, thường là 3:
 
 1. Khởi chạy $$n$$ cấu hình, mỗi cấu hình huấn luyện với ngân sách $$r$$.
 2. Giữ lại $$1/\rho$$ cấu hình tốt nhất và huấn luyện chúng lâu gấp $$\rho$$ lần.
 3. Lặp lại cho đến khi chỉ còn một cấu hình.
 
-Mỗi vòng ("rung") tốn chi phí xấp xỉ như nhau. Với $$n = 81$$, $$\rho = 3$$, $$r = 1$$ epoch, và một lần chạy đầy đủ là 81 epoch:
+Mỗi vòng ("rung") tốn chi phí như nhau, vì số cấu hình giảm đi $$\rho$$ lần còn mỗi cấu hình chạy lâu gấp $$\rho$$ lần. Lấy $$n = 81$$ cấu hình, $$\rho = 3$$ và $$r = 1$$ epoch. Cấu hình cuối cùng được chạy đầy đủ 81 epoch. Bảng sau tính mỗi vòng là một lần chạy lại từ đầu:
 
 | vòng | số cấu hình | epoch mỗi cấu hình | chi phí (epoch) |
 |---|---|---|---|
@@ -224,39 +234,49 @@ Mỗi vòng ("rung") tốn chi phí xấp xỉ như nhau. Với $$n = 81$$, $$\r
 | 3 | 3 | 27 | 81 |
 | 4 | 1 | 81 | 81 |
 
-Tổng cộng 405 epoch, so với $$81 \times 81 = 6{,}561$$ epoch nếu huấn luyện đầy đủ cả 81 cấu hình, rẻ hơn 16 lần. Tổng quát, với $$\log_\rho n + 1$$ vòng, mỗi vòng tốn $$n r$$, tổng chi phí là $$n r(\log_\rho n + 1)$$ thay vì $$n \cdot r n$$.
+Tổng cộng là $$5 \times 81 = 405$$ epoch. Huấn luyện đầy đủ cả 81 cấu hình sẽ tốn $$81 \times 81 = 6{,}561$$ epoch, gấp 16 lần. Nếu mỗi vòng chạy tiếp từ trọng số đã lưu của vòng trước, chi phí còn thấp hơn nữa.
 
-Điểm yếu nằm ở giả định rằng thứ hạng sớm dự báo được thứ hạng cuối cùng. Giả định này sai theo những cách có thể đoán trước. Một learning rate lớn hơn thường trông tệ hơn lúc đầu (nhiễu hơn) nhưng tốt hơn về sau. Một cấu hình có warmup dài trông tệ ở vòng đầu tiên. Một cosine schedule đặt cho toàn bộ độ dài huấn luyện mới chỉ giảm chút xíu khi đi được 1/81 quãng đường, nên phép so sánh sớm thực chất là giữa các lần chạy chưa kịp giảm learning rate. **Hyperband** phòng ngừa rủi ro này bằng cách chạy nhiều nhóm (bracket) successive halving với các ngân sách khởi đầu $$r$$ khác nhau. **ASHA** (successive halving bất đồng bộ) loại bỏ thời gian chờ: một cấu hình được đẩy lên vòng sau ngay khi nó lọt vào top $$1/\rho$$ trong số những cấu hình đã hoàn thành vòng hiện tại tính đến lúc đó, nên các worker không bao giờ phải ngồi không chờ những lần chạy chậm. Đây là cách mà phần lớn các thư viện tinh chỉnh trên cluster cài đặt.
+Tổng quát, có thể chia $$n$$ cho $$\rho$$ đúng $$\log_\rho n$$ lần cho đến khi còn một cấu hình (ở đây $$\log_3 81 = 4$$). Cộng thêm vòng đầu, ta có $$\log_\rho n + 1$$ vòng, mỗi vòng tốn $$n r$$. Tổng chi phí là $$n r(\log_\rho n + 1)$$ thay vì $$n \cdot r n$$.
+
+Phương pháp này giả định rằng những cấu hình dẫn đầu lúc sớm cũng thắng ở cuối. Ba trường hợp giả định này sai:
+
+- Một learning rate lớn hơn thường có loss nhiễu hơn và cao hơn lúc đầu, nhưng thấp hơn ở cuối.
+- Một cấu hình có warmup dài vẫn còn đang đi những bước rất nhỏ trong vòng đầu, nên trông tệ.
+- Nhiều schedule hạ learning rate theo một đường cosine cho đến hết lần chạy đầy đủ, và phần lớn sự cải thiện đến từ việc hạ này. Sau 1/81 lần chạy, learning rate hầu như chưa đổi, nên vòng đầu không cho biết gì về phần đó.
+
+Có hai cách mở rộng được dùng rộng rãi. **Hyperband** chạy successive halving nhiều lần với các ngân sách đầu $$r$$ khác nhau, để những cấu hình khởi động chậm có vòng đầu dài hơn ở một vài lần trong số đó. **ASHA** (successive halving bất đồng bộ) tránh việc phải chờ khi nhiều máy chạy các lần thử song song. Successive halving thông thường chỉ bắt đầu được một vòng khi lần thử chậm nhất của vòng trước đã xong. ASHA cho một cấu hình đi tiếp ngay khi nó lọt vào top $$1/\rho$$ trong số những cấu hình đã hoàn thành vòng của nó tính đến lúc đó.
 
 ## Batch size và learning rate đi cùng nhau {#batch-size-and-learning-rate-move-together}
 
-[[Stochastic Gradient Descent]] đã cho thấy nhiễu dừng của SGD tỷ lệ với $$\eta / b$$. Khi batch size $$b$$ thay đổi, $$\eta$$ tốt nhất cũng thay đổi theo, nên đừng bao giờ đổi cái này mà không tinh chỉnh lại cái kia.
+Stochastic gradient descent (SGD) không bao giờ dừng hẳn ở điểm cực tiểu: nó cứ rung quanh đó, vì mỗi mini-batch cho một gradient hơi khác. [[Stochastic Gradient Descent]] đã cho thấy phương sai của độ rung này tỷ lệ với $$\eta / b$$, trong đó $$b$$ là batch size. Batch lớn hơn làm gradient bớt nhiễu, còn learning rate lớn hơn làm độ rung mạnh lên. Vì vậy khi batch size thay đổi, $$\eta$$ tốt nhất cũng thay đổi theo, và bạn nên tinh chỉnh lại nó.
 
-**Co giãn tuyến tính cho SGD.** Thực hiện $$k$$ bước với batch $$b$$ và learning rate $$\eta$$, bắt đầu từ $$\theta_0$$:
+**Co giãn tuyến tính cho SGD.** Hãy so bốn bước với batch 256 mẫu và một bước với batch 1,024 mẫu. Cả hai đều xem 1,024 mẫu. Muốn đi xa bằng nhau chỉ trong một bước, bước đó phải dài gấp bốn, nên $$\eta$$ phải lớn gấp bốn.
+
+Viết bằng ký hiệu, thực hiện $$k$$ bước với batch size $$b$$ và learning rate $$\eta$$, bắt đầu từ trọng số $$\theta_0$$. Gọi $$\hat g_j(\theta)$$ là gradient trung bình trên batch thứ $$j$$, tính tại trọng số $$\theta$$. Mỗi bước trừ đi $$\eta$$ lần gradient này, nên sau $$k$$ bước
 
 $$
 \theta_k = \theta_0 - \eta \sum_{j=1}^{k} \hat g_j(\theta_{j-1}).
 $$
 
-Nếu gradient thay đổi ít trong $$k$$ bước đó, $$\hat g_j(\theta_{j-1}) \approx \hat g_j(\theta_0)$$, và tổng trên bằng $$k$$ lần gradient trung bình trên $$kb$$ mẫu. Đó chính là một bước với batch $$kb$$ và learning rate $$k\eta$$. Từ đó có **quy tắc co giãn tuyến tính** (linear scaling rule): nhân batch lên $$k$$ lần thì nhân $$\eta$$ lên $$k$$ lần. Goyal và cộng sự đã dùng quy tắc này, cùng 5 epoch warmup, để huấn luyện ResNet-50 trên ImageNet với batch 8,192 mà vẫn đạt accuracy như batch 256. Phép xấp xỉ này sai ở giai đoạn đầu huấn luyện (gradient thay đổi nhanh, vì thế mới cần warmup) và khi $$k\eta$$ vượt qua giới hạn ổn định.
+Nếu trong $$k$$ bước đó trọng số dịch chuyển ít đến mức gradient hầu như không đổi, ta có thể tính mọi gradient tại $$\theta_0$$: $$\hat g_j(\theta_{j-1}) \approx \hat g_j(\theta_0)$$. Khi đó tổng của $$k$$ trung bình batch bằng $$k$$ lần gradient trung bình trên cả $$kb$$ mẫu. Đó chính là một bước với batch $$kb$$ và learning rate $$k\eta$$. Từ đó có **quy tắc co giãn tuyến tính** (linear scaling rule): nhân batch lên $$k$$ lần thì nhân $$\eta$$ lên $$k$$ lần. Goyal và cộng sự đã dùng quy tắc này để huấn luyện ResNet-50, một mạng tích chập 50 lớp, trên tập ảnh ImageNet. Với batch 8,192 và learning rate cao gấp $$8192/256 = 32$$ lần, họ đạt accuracy như với batch 256. Quy tắc này sai ở giai đoạn đầu huấn luyện, khi gradient thay đổi nhanh từ bước này sang bước khác. Vì thế họ tăng learning rate từ từ trong 5 epoch đầu. Nó cũng sai khi $$k\eta$$ vượt quá giới hạn ổn định.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-batch-size-error.png" alt="Biểu đồ đường của lỗi top-1 trên tập validation ImageNet theo kích thước mini-batch trên trục log từ 64 đến 64k. Lỗi giữ ngang quanh 23.5% từ batch 64 đến 8k, rồi tăng lên khoảng 24.8% ở 16k, 27.6% ở 32k và 34% ở 64k, với một dải tô màu rộng dần ở các batch lớn nhất." width="560" loading="lazy">
-<figcaption>Hình 4. ResNet-50 trên ImageNet với learning rate co giãn tuyến tính theo batch size (cộng thêm warmup). Lỗi validation đi ngang từ batch 64 đến 8k: quy tắc đúng. Vượt quá 8k, lỗi tăng vọt: từ đây phép xấp xỉ đằng sau quy tắc, và cuối cùng là giới hạn ổn định, không còn đứng vững. Dải tô màu là ±2 độ lệch chuẩn.
+<figcaption>Hình 4. ResNet-50 trên ImageNet với learning rate co giãn tuyến tính theo batch size (cộng thêm warmup). Lỗi validation giữ quanh 23.5% từ batch 64 đến 8k (8,192), nên quy tắc đúng trong khoảng này. Vượt quá 8k, lỗi tăng lên, đến khoảng 34% ở 64k. Khi đó một bước thay thế cho nhiều bước nhỏ đến mức gradient lẽ ra đã thay đổi trên đường đi, và learning rate sau khi co giãn trở nên quá cao để còn ổn định. Dải tô màu là ±2 độ lệch chuẩn.
 <span class="nb-credit">Nguồn: Goyal và cộng sự (2017), <a href="https://arxiv.org/abs/1706.02677">Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour</a>, Fig. 1.</span></figcaption>
 </figure>
 
-**Co giãn theo căn bậc hai cho Adam.** Bước của Adam không tăng theo độ lớn gradient, nên lập luận ở trên không áp dụng được. Một heuristic phổ biến thay vào đó giữ cho phương sai của bước cập nhật không đổi: phương sai nhiễu của mini-batch giảm theo $$1/b$$, một bước cập nhật tỷ lệ với $$\eta$$ nhân nhiễu đó có phương sai tỷ lệ với $$\eta^2 / b$$, và giữ đại lượng này cố định cho $$\eta \propto \sqrt{b}$$. Hãy coi nó là điểm xuất phát cho việc tìm kiếm, chứ không phải một định luật.
+**Co giãn theo căn bậc hai cho Adam.** Adam chia cho độ lớn gần đây của gradient, nên bước của nó không tăng theo gradient và lập luận ở trên không áp dụng được. Một quy tắc kinh nghiệm phổ biến thay vào đó giữ cho phương sai của bước cập nhật không đổi. Lấy trung bình trên $$b$$ mẫu làm phương sai của nhiễu gradient tỷ lệ với $$1/b$$. Bước cập nhật nhân nhiễu này với $$\eta$$, tức nhân phương sai với $$\eta^2$$, nên nó tỷ lệ với $$\eta^2 / b$$. Muốn giữ $$\eta^2 / b$$ cố định, $$\eta$$ phải tăng theo $$\sqrt{b}$$: batch lớn gấp 4 thì $$\eta$$ gấp đôi. Hãy dùng nó làm điểm xuất phát cho việc tìm kiếm; nó không chính xác tuyệt đối.
 
-**Batch size tới hạn.** Không quy tắc nào đúng mãi được. Batch lớn hơn có ích vì lấy trung bình trên nhiều mẫu hơn sẽ bớt nhiễu trong gradient. Khi nhiễu đã nhỏ, lấy trung bình trên nhiều mẫu hơn nữa cho gradient gần như không đổi, và các mẫu thêm vào bị lãng phí.
+**Batch size tới hạn.** Không quy tắc nào đúng với batch lớn tùy ý. Batch lớn hơn có ích vì lấy trung bình trên nhiều mẫu hơn sẽ bớt nhiễu trong gradient. Khi nhiễu đã nhỏ, lấy trung bình trên nhiều mẫu hơn nữa cho gradient gần như không đổi, và các mẫu thêm vào bị lãng phí.
 
-Sự thay đổi này xảy ra quanh một batch size nhất định, gọi là **thang nhiễu gradient** (gradient noise scale) $$B_{\text{noise}}$$, tại đó nhiễu trong ước lượng gradient lớn xấp xỉ bằng chính gradient. McCandlish và cộng sự ("An Empirical Model of Large-Batch Training") mô hình hóa số bước $$S$$ và số mẫu $$E$$ cần để đạt một mức loss cho trước như sau
+Sự thay đổi này xảy ra quanh một batch size nhất định, gọi là **thang nhiễu gradient** (gradient noise scale) $$B_{\text{noise}}$$, tại đó nhiễu trong ước lượng gradient lớn xấp xỉ bằng chính gradient. McCandlish và cộng sự ("An Empirical Model of Large-Batch Training") mô hình hóa số bước $$S$$ và số mẫu $$E$$ cần để đạt một mức loss cho trước với batch size $$b$$ như sau
 
 $$
 S = S_{\min}\Big(1 + \frac{B_{\text{noise}}}{b}\Big), \qquad E = E_{\min}\Big(1 + \frac{b}{B_{\text{noise}}}\Big).
 $$
 
-Ở đây $$S_{\min}$$ là số bước nhỏ nhất có thể và $$E_{\min}$$ là số mẫu nhỏ nhất có thể. Giả sử $$B_{\text{noise}} = 1{,}000$$:
+Ở đây $$S_{\min}$$ là số bước nhỏ nhất có thể, vẫn cần đến ngay cả với batch khổng lồ, và $$E_{\min}$$ là số mẫu nhỏ nhất có thể, đạt được với batch rất nhỏ. Giả sử $$B_{\text{noise}} = 1{,}000$$. Với $$b = 100$$, công thức thứ nhất cho $$1 + 1000/100 = 11$$ và công thức thứ hai cho $$1 + 100/1000 = 1.1$$, tức hàng đầu của bảng:
 
 | batch $$b$$ | số bước | số mẫu |
 |---|---|---|
@@ -264,59 +284,59 @@ $$
 | 1,000 | $$2\, S_{\min}$$ | $$2\, E_{\min}$$ |
 | 10,000 | $$1.1\, S_{\min}$$ | $$11\, E_{\min}$$ |
 
-Khi batch size nhỏ hơn nhiều so với $$B_{\text{noise}}$$, gấp đôi $$b$$ giảm gần một nửa số bước mà hầu như không tốn thêm dữ liệu. Khi batch size lớn hơn nhiều, gấp đôi $$b$$ gần như không tiết kiệm được bước nào mà lượng dữ liệu dùng lại tăng gần gấp đôi.
+Khi batch size nhỏ hơn nhiều so với $$B_{\text{noise}}$$, gấp đôi $$b$$ giảm gần một nửa số bước mà hầu như không tốn thêm dữ liệu: đi từ 100 lên 200, số bước giảm từ $$11\, S_{\min}$$ xuống $$6\, S_{\min}$$ còn số mẫu chỉ tăng từ $$1.1\, E_{\min}$$ lên $$1.2\, E_{\min}$$. Khi batch size lớn hơn nhiều, gấp đôi $$b$$ gần như không tiết kiệm được bước nào mà lượng dữ liệu dùng lại tăng gần gấp đôi.
 
-Có thể ước lượng thang nhiễu từ các gradient: $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, trong đó $$G$$ là gradient thật và $$\operatorname{tr}(\Sigma)$$ là tổng phương sai của gradient trên từng mẫu đơn lẻ, cộng qua mọi tọa độ. Nó tăng khi loss giảm, đó là một lý do các lần chạy lớn tăng batch size trong quá trình huấn luyện.
+Có thể ước lượng thang nhiễu từ các gradient: $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, trong đó $$G$$ là gradient thật, tức trung bình trên toàn bộ dữ liệu. $$\Sigma$$ là ma trận hiệp phương sai của gradient trên từng mẫu đơn lẻ, và vết $$\operatorname{tr}(\Sigma)$$ của nó, tức tổng đường chéo, cộng phương sai của chúng qua mọi trọng số. Công thức suy ra từ định nghĩa: lấy trung bình trên $$b$$ mẫu để lại phương sai nhiễu $$\operatorname{tr}(\Sigma)/b$$, và nó bằng bình phương độ lớn của gradient, $$\lVert G \rVert^2$$, khi $$b = B_{\text{noise}}$$. Trong lúc huấn luyện, gradient thật nhỏ dần khi loss giảm, nên $$B_{\text{noise}}$$ tăng lên. Đó là một lý do các lần chạy lớn tăng batch size trong quá trình huấn luyện.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":4,"steps":60}'></div>
-<figcaption>Thử xem: batch size 4 với η = 0.15. Gấp đôi batch lên 8 thì độ rung quanh điểm cực tiểu thu nhỏ lại; giờ gấp đôi cả η lên 0.3 thì độ rung trở lại xấp xỉ mức cũ, trong khi tiến độ ban đầu nhanh hơn. Nhiễu phụ thuộc vào η / b, đó là lý do hai đại lượng này phải được tinh chỉnh cùng nhau.</figcaption>
+<figcaption>Thử xem: batch size 4 với η = 0.15. Gấp đôi batch lên 8 thì độ rung quanh điểm cực tiểu thu nhỏ lại; giờ gấp đôi cả η lên 0.3 thì độ rung trở lại xấp xỉ mức cũ, trong khi tiến độ ban đầu nhanh hơn. Nhiễu phụ thuộc vào η / b, mà 0.15/4 = 0.3/8, nên hai đại lượng này phải được tinh chỉnh cùng nhau.</figcaption>
 </figure>
 
-**Weight decay cũng gắn với learning rate.** Trong AdamW, bước suy giảm là $$\theta \leftarrow \theta - \eta \lambda \theta$$, nên mỗi bước một trọng số bị co lại theo hệ số $$(1 - \eta\lambda)$$ và quên đi quá khứ của nó sau khoảng $$1/(\eta\lambda)$$ bước. Thay đổi $$\eta$$ khi giữ nguyên $$\lambda$$ cũng làm thay đổi mức chính quy hóa thực tế; hãy để ý đến $$\eta\lambda$$ khi bạn thay đổi một trong hai.
+**Weight decay cũng gắn với learning rate.** AdamW là phiên bản của Adam áp dụng weight decay tách riêng khỏi gradient. Ở mỗi bước, nó kéo mọi trọng số về phía 0 bằng $$\theta \leftarrow \theta - \eta \lambda \theta$$, trong đó $$\lambda$$ là thiết lập weight decay. Vậy mỗi bước, mỗi trọng số được nhân với $$1 - \eta\lambda$$. Với $$\eta = 3 \times 10^{-4}$$ và $$\lambda = 0.1$$, hệ số này là $$1 - 0.00003$$, và sau khoảng $$1/(\eta\lambda) \approx 33{,}000$$ bước, ảnh hưởng của một giá trị cũ chỉ còn 37% ($$e^{-1}$$). Nếu bạn gấp đôi $$\eta$$ mà giữ nguyên $$\lambda$$, weight decay cũng mạnh lên gấp đôi. Muốn giữ nó như cũ, hãy giữ nguyên tích $$\eta\lambda$$.
 
 ## Chuyển siêu tham số qua các độ rộng {#transferring-hyperparameters-across-width}
 
-Tinh chỉnh trực tiếp một mô hình 7 tỷ tham số là quá đắt. Hy vọng là tinh chỉnh một mô hình đại diện (proxy) nhỏ rồi dùng lại các thiết lập của nó. Với cách tham số hóa tiêu chuẩn (khởi tạo thông thường, một learning rate chung), cách này không hiệu quả: learning rate tốt nhất dịch chuyển khi mô hình rộng ra, nên giá trị tối ưu của mô hình nhỏ lại sai với mô hình lớn.
+Mỗi lần thử là một lần huấn luyện, và với một mô hình ngôn ngữ 7 tỷ tham số, phần lớn các nhóm không đủ tiền cho hàng chục lần như vậy. Tinh chỉnh một phiên bản nhỏ của mô hình, gọi là mô hình đại diện (proxy), rồi dùng lại các thiết lập của nó sẽ rẻ hơn nhiều. Với cách làm thông thường, khi mọi lớp dùng chung một learning rate, cách này không hiệu quả. Learning rate tốt nhất thay đổi khi mô hình rộng ra, nên giá trị tìm được trên mô hình đại diện lại sai với mô hình lớn.
 
 ### Vì sao learning rate tốt nhất dịch chuyển theo độ rộng {#why-the-best-learning-rate-moves-with-width}
 
-Xét một lớp ẩn $$h = W x$$. Mỗi đầu ra $$h_i$$ là một tổng trên $$n$$ đầu vào, trong đó $$n$$ là độ rộng của lớp ngay trước (fan-in), và các phần tử của $$x$$ có độ lớn cỡ 1. Câu hỏi là một lần cập nhật làm $$h_i$$ thay đổi bao nhiêu.
+Xét một lớp ẩn $$h = W x$$, với vector đầu vào $$x$$ và ma trận trọng số $$W$$. Mỗi đầu ra là một tổng trên các đầu vào, $$h_i = \sum_j W_{ij} x_j$$. Số đầu vào $$n$$ là độ rộng của lớp ngay trước, còn gọi là **fan-in**. Giả sử các phần tử của $$x$$ có độ lớn điển hình quanh 1, điều mà các lớp chuẩn hóa lo liệu. Một lần cập nhật trọng số làm $$h_i$$ thay đổi bao nhiêu?
 
-**Một trường hợp nhỏ.** Giả sử $$x = (1, -1, 1, 1)$$, và gradient cho biết $$h_i$$ nên tăng. Với Adam, mỗi trọng số dịch chuyển khoảng $$\eta$$ theo hướng có ích: tăng ở chỗ $$x_j = 1$$, giảm ở chỗ $$x_j = -1$$. Vì vậy mỗi trọng số trong 4 trọng số đều nâng $$h_i$$ lên $$\eta$$, và cộng lại chúng nâng nó lên $$4\eta$$. Với 1,000 đầu vào, cùng kiểu cập nhật đó nâng nó lên $$1{,}000\,\eta$$. Learning rate vẫn vậy, nhưng đầu ra dịch chuyển xa gấp 250 lần.
+**Một trường hợp nhỏ.** Giả sử $$x = (1, -1, 1, 1)$$, và gradient cho biết $$h_i$$ nên tăng. Với Adam, mỗi trọng số dịch chuyển khoảng $$\eta$$, bất kể gradient của nó lớn hay nhỏ, theo hướng làm $$h_i$$ tăng: tăng ở chỗ $$x_j = 1$$, giảm ở chỗ $$x_j = -1$$. Chẳng hạn trọng số thứ hai thay đổi $$-\eta$$ và được nhân với $$-1$$, nên cộng thêm $$+\eta$$. Vậy mỗi trọng số trong 4 trọng số đều nâng $$h_i$$ lên $$\eta$$, và cộng lại chúng nâng nó lên $$4\eta$$. Với 1,000 đầu vào có độ lớn 1, cùng kiểu cập nhật đó nâng nó lên $$1{,}000\,\eta$$. Learning rate vẫn vậy, nhưng đầu ra dịch chuyển xa gấp $$1000/4 = 250$$ lần.
 
-**Tổng quát.** Gọi $$\delta$$ là sai số truyền ngược về qua backpropagation, khi đó gradient của $$W$$ là tích ngoài $$\delta x^\top$$. Khi gradient nhất quán, bước cập nhật của Adam là $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. Thay đổi ở đầu ra của lớp là
+**Tổng quát.** Gọi $$\delta_i$$ là gradient của loss theo đầu ra $$h_i$$. Theo quy tắc chuỗi, gradient theo trọng số $$W_{ij}$$ là $$\delta_i x_j$$ ([[Backpropagation]]). Nếu gradient giống nhau từ bước này sang bước khác, Adam chỉ giữ lại dấu của nó: $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$, trong đó sign bằng $$+1$$ hoặc $$-1$$. Nhân với $$x_j$$, ta được $$\operatorname{sign}(x_j)\, x_j = \lvert x_j \rvert$$, không bao giờ âm. Vì vậy thay đổi ở đầu ra của lớp là
 
 $$
 \Delta h_i = \sum_{j=1}^{n} \Delta W_{ij}\, x_j \approx -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} \lvert x_j \rvert \approx -\eta\, \operatorname{sign}(\delta_i)\, n\, \mathbb{E}\lvert x \rvert .
 $$
 
-Cả $$n$$ số hạng đều cùng dấu, vì bước cập nhật thẳng hàng với $$x$$. Chúng cộng dồn với nhau, và thay đổi tăng tuyến tính theo độ rộng $$n$$. (Kiểm tra nhanh bằng numpy với $$x \sim \mathcal{N}(0, 1)$$ và $$\eta = 10^{-3}$$ cho $$\lvert \Delta h \rvert$$ = 0.21, 0.80 và 3.3 khi $$n$$ = 256, 1,024 và 4,096, khớp với $$\eta\, n \sqrt{2/\pi}$$.)
+Ở đây $$\mathbb{E}\lvert x \rvert$$ là giá trị tuyệt đối trung bình của một đầu vào. Cả $$n$$ số hạng đều cùng dấu, nên chúng cộng dồn thay vì triệt tiêu, và thay đổi tăng tỷ lệ với độ rộng $$n$$. (Một phép kiểm tra bằng số với các đầu vào rút từ phân phối chuẩn tắc, khi đó $$\mathbb{E}\lvert x \rvert = \sqrt{2/\pi} \approx 0.80$$, và $$\eta = 10^{-3}$$ cho $$\lvert \Delta h \rvert$$ = 0.21, 0.80 và 3.3 khi $$n$$ = 256, 1,024 và 4,096, khớp với $$\eta\, n \sqrt{2/\pi}$$.)
 
-**Vì sao phép khởi tạo không gặp vấn đề này.** Trọng số ban đầu có dấu ngẫu nhiên, không liên quan gì đến $$x$$, nên phần lớn các số hạng triệt tiêu nhau và tổng chỉ cỡ $$\sqrt{n}$$. Phép khởi tạo đã bù lại điều đó bằng cách cho trọng số độ lệch chuẩn $$1/\sqrt{n}$$.
+**Vì sao phép khởi tạo không gặp vấn đề này.** Trọng số ban đầu là ngẫu nhiên, không liên quan gì đến $$x$$, nên phần lớn các số hạng dương và âm triệt tiêu nhau. Tổng của $$n$$ số hạng như vậy có độ lớn điển hình chỉ bằng $$\sqrt{n}$$ lần một số hạng, tức khoảng 32 với 1,000 đầu vào thay vì 1,000. Phép khởi tạo thông thường bù lại điều này bằng cách cho trọng số độ lệch chuẩn $$1/\sqrt{n}$$, nhờ đó $$h_i$$ lúc đầu có cùng độ lớn với mọi độ rộng.
 
-Vì vậy với một $$\eta$$ chung, mô hình càng rộng thì bước đi thực tế ở các lớp ẩn càng lớn, và $$\eta$$ tốt nhất phải giảm khi độ rộng tăng.
+Vì vậy khi mọi lớp dùng chung một $$\eta$$, cùng một $$\eta$$ đó làm các lớp ẩn của mô hình rộng hơn thay đổi nhiều hơn sau mỗi bước, và $$\eta$$ tốt nhất nhỏ dần khi độ rộng tăng.
 
 ### Cách μP khắc phục {#the-μp-fix}
 
-**Maximal update parametrisation** (μP, cách tham số hóa cập nhật cực đại; từ Yang và cộng sự, "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer") co giãn lại từng loại lớp sao cho bước cập nhật của mọi lớp làm thay đổi đầu ra của lớp đó một lượng cỡ 1, không phụ thuộc vào độ rộng. Với Adam, các quy tắc chính là:
+**Maximal update parametrisation** (μP, cách tham số hóa cập nhật cực đại; từ Yang và cộng sự, "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer") cho mỗi loại lớp một thang riêng, chọn sao cho một lần cập nhật làm đầu ra của lớp thay đổi một lượng xấp xỉ như nhau ở mọi độ rộng. Với Adam, gọi $$n$$ là độ rộng, các quy tắc chính là:
 
 - các ma trận trọng số ẩn nhận learning rate tỷ lệ với $$1/n$$ (fan-in của chúng), triệt tiêu thừa số $$n$$ vừa suy ra ở trên;
-- logit của lớp đầu ra được nhân với $$1/n$$ thay vì thang $$1/\sqrt{n}$$ thông thường, để logit không bùng nổ khi các đặc trưng ẩn học;
-- trọng số và bias của lớp đầu vào giữ learning rate không phụ thuộc độ rộng;
-- trong một Transformer có kích thước head $$d_k$$ tăng theo độ rộng, điểm attention là $$q^\top k / d_k$$ thay vì $$q^\top k / \sqrt{d_k}$$, vì query và key sau khi huấn luyện tương quan với nhau, nên tích của chúng tăng tỷ lệ với $$d_k$$.
+- logit, tức điểm số của lớp đầu ra, được nhân với $$1/n$$ thay vì thang $$1/\sqrt{n}$$ thông thường. Lúc đầu, $$n$$ số hạng của chúng là ngẫu nhiên và cộng lại cỡ $$\sqrt{n}$$, nhưng sau khi huấn luyện chúng cùng chiều và cộng lại cỡ $$n$$, như ở trên;
+- trọng số và bias của lớp đầu vào giữ cùng learning rate ở mọi độ rộng, vì số đầu vào của các trọng số này (kích thước của vector dữ liệu, hoặc 1 với bias) không tăng theo độ rộng;
+- trong một Transformer, điểm attention là tích vô hướng của một vector query $$q$$ và một vector key $$k$$, cả hai đều dài $$d_k$$. Nếu $$d_k$$ tăng theo độ rộng, điểm số là $$q^\top k / d_k$$ thay vì $$q^\top k / \sqrt{d_k}$$, cũng vì lý do đó: sau khi huấn luyện, query và key không còn độc lập với nhau nữa, và tích của chúng tăng tỷ lệ với $$d_k$$.
 
-Với μP, learning rate tối ưu, thang khởi tạo và các thiết lập tương tự giữ gần như cố định khi độ rộng tăng. Công thức ("μTransfer") khi đó là: tinh chỉnh kỹ một mô hình đại diện hẹp, tăng độ rộng lên, và dùng lại các thiết lập. Việc chuyển giao này được thiết kế cho độ rộng. Độ sâu cần thêm điều chỉnh (ví dụ co giãn các nhánh residual), còn những thiết lập gắn với dữ liệu và độ dài huấn luyện, như cường độ chính quy hóa và số bước, thì không tự động chuyển giao được.
+Với μP, learning rate tối ưu, thang khởi tạo và các thiết lập tương tự giữ gần như cố định khi độ rộng tăng. Công thức ("μTransfer") khi đó là: tinh chỉnh kỹ một mô hình đại diện hẹp, tăng độ rộng lên, và dùng lại các thiết lập. Các quy tắc này được suy ra cho thay đổi về độ rộng. Thay đổi độ sâu cần thêm điều chỉnh, ví dụ giảm bớt phần mà mỗi khối residual cộng vào, vì nhiều khối hơn thì cộng dồn nhiều hơn. Những thiết lập gắn với dữ liệu và độ dài huấn luyện, như cường độ chính quy hóa và số bước, thì không tự động chuyển giao được.
 
 ## Một quy trình tinh chỉnh {#a-tuning-workflow}
 
-1. **Debug trước.** Một pipeline có bug ([[Debugging Training]]) khiến mọi kết quả tinh chỉnh trở nên vô nghĩa.
+1. **Debug trước.** Một pipeline có bug ([[Debugging Training]]) khiến kết quả tinh chỉnh thành vô dụng, vì bộ thiết lập tốt nhất cho code hỏng chưa chắc tốt cho code đúng.
 2. **Bắt đầu từ một công thức đã công bố** cho một mô hình và tập dữ liệu tương tự, với learning rate, schedule và batch size của nó.
-3. **Chạy một range test cho learning rate**, rồi một cuộc tìm kiếm thô trên thang log (3 đến 5 giá trị, cách nhau 3 lần) quanh giá trị mà nó gợi ý. Nếu giá trị tốt nhất nằm ở biên của khoảng, hãy mở rộng khoảng: điểm tối ưu vẫn chưa được kẹp lại.
-4. **Tìm kiếm vài siêu tham số tiếp theo** bằng tìm kiếm giả ngẫu nhiên, lấy mẫu learning rate cùng lúc với chúng, và dùng successive halving hoặc early stopping (dừng sớm) với những lần thử rõ ràng vô vọng.
-5. **Chỉ tinh chỉnh trên tập validation.** Khi các mẫu đến theo nhóm, hãy chia theo nhóm (bệnh nhân, người dùng hay nguồn, và theo địa điểm nếu mô hình phải hoạt động ở địa điểm mới), không bao giờ chia theo từng mẫu riêng lẻ ([[Train, Validation and Test Sets]]).
-6. **Chạy lại cấu hình thắng cuộc với nhiều seed.** Lần thử tốt nhất trong nhiều lần thử luôn trông tốt hơn thực tế (lời nguyền của người thắng cuộc), và một seed của cấu hình thắng cuộc chưa phải là một kết quả. [[Experiments and Statistics]] trình bày cần bao nhiêu seed và so sánh thế nào.
-7. **Cho các baseline cùng ngân sách tinh chỉnh** như phương pháp của bạn. Nếu không, phép so sánh sẽ đo công sức bỏ ra, chứ không đo ý tưởng.
+3. **Chạy một range test cho learning rate**, rồi một cuộc tìm kiếm thô trên thang log (3 đến 5 giá trị, cách nhau 3 lần) quanh giá trị mà nó gợi ý. Với gợi ý 0.2, bạn có thể thử 0.02, 0.06, 0.2 và 0.6. Nếu giá trị tốt nhất là giá trị nhỏ nhất hoặc lớn nhất đã thử, hãy mở rộng khoảng về phía đó, vì có thể còn giá trị tốt hơn nằm ngoài khoảng.
+4. **Tìm kiếm vài siêu tham số tiếp theo** bằng tìm kiếm tựa ngẫu nhiên, và ở mỗi lần thử cũng rút cả learning rate mới, vì giá trị tốt nhất của nó có thể dịch chuyển theo các siêu tham số kia. Dừng sớm những lần thử rõ ràng đã tụt lại, chẳng hạn bằng successive halving.
+5. **Chỉ tinh chỉnh trên tập validation**, để tập test vẫn đo được kết quả trên dữ liệu không hề tham gia vào các lựa chọn của bạn. Khi các mẫu đến theo nhóm, hãy chia theo nhóm (bệnh nhân, người dùng hay nguồn, và theo địa điểm nếu mô hình phải hoạt động ở địa điểm mới), không bao giờ chia theo từng mẫu riêng lẻ ([[Train, Validation and Test Sets]]).
+6. **Chạy lại cấu hình thắng cuộc với nhiều seed.** Lần thử tốt nhất trong nhiều lần thử trông tốt hơn thực tế, vì nó thắng một phần nhờ may mắn (lời nguyền của người thắng cuộc). Lặp lại nó với các random seed khác cho thấy trung bình nó đạt được bao nhiêu. [[Experiments and Statistics]] trình bày cần bao nhiêu seed và so sánh thế nào.
+7. **Cho các baseline cùng ngân sách tinh chỉnh** như phương pháp của bạn. Nếu không, phương pháp của bạn có thể thắng chỉ vì nó được thử nhiều bộ thiết lập hơn.
 
 Hãy ghi log mọi lần thử, kể cả những lần thất bại. Vẽ điểm số theo từng siêu tham số cho tất cả các lần thử sẽ cho thấy siêu tham số nào quan trọng, điểm tối ưu có nằm trong khoảng đã tìm kiếm không, và vùng tốt bằng phẳng đến đâu.
 
@@ -324,7 +344,7 @@ Hình 5 minh họa phép kiểm tra này cho learning rate trên các lần th�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-search-space-boundaries.png" alt="Hai biểu đồ phân tán của tỷ lệ lỗi validation theo learning rate đỉnh trên trục log, với các lần thử không khả thi là dấu chéo đỏ ở trên cùng, các lần thử khả thi là chấm xanh dương và ba lần thử tốt nhất là ngôi sao xanh lá. Bên trái, learning rate từ 1e-5 đến khoảng 2e-4: lỗi giảm đều từ trái sang phải và ba lần thử tốt nhất nằm ở mép phải. Bên phải, learning rate từ 1e-5 đến 1e-1: lỗi vẽ thành hình chữ U với các lần thử tốt nhất quanh 1.5e-3 đến 3e-3, và các lần chạy trên khoảng 1e-2 phần lớn không khả thi." width="680" loading="lazy">
-<figcaption>Hình 5. Lỗi validation theo learning rate đỉnh cho mọi lần thử của một cuộc tìm kiếm. (a) Biên không tốt: lỗi vẫn còn đang giảm ở learning rate lớn nhất đã thử và ba lần thử tốt nhất (xanh lá) nằm ở mép, nên điểm tối ưu chưa được kẹp lại. (b) Biên tốt: sau khi mở rộng khoảng, đường lỗi quay đầu đi lên, các lần thử tốt nhất nằm ở bên trong, và phần lớn các learning rate lớn nhất là không khả thi (dấu chéo đỏ: những lần chạy bị phân kỳ hoặc kết thúc với điểm số rất tệ).
+<figcaption>Hình 5. Lỗi validation theo learning rate đỉnh, tức giá trị cao nhất mà schedule đạt tới, cho mọi lần thử của một cuộc tìm kiếm. (a) Biên không tốt: lỗi vẫn còn đang giảm ở learning rate lớn nhất đã thử và ba lần thử tốt nhất (xanh lá) nằm ở mép, nên có thể còn giá trị tốt hơn nằm ngoài khoảng. (b) Biên tốt: sau khi mở rộng khoảng, đường lỗi quay đầu đi lên, các lần thử tốt nhất nằm ở bên trong, và phần lớn các learning rate lớn nhất là không khả thi (dấu chéo đỏ: những lần chạy bị phân kỳ hoặc kết thúc với điểm số rất tệ).
 <span class="nb-credit">Nguồn: Godbole, Dahl, Gilmer, Shallue và Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 1 (hai panel đặt cạnh nhau). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -333,43 +353,43 @@ Hình 5 minh họa phép kiểm tra này cho learning rate trên các lần th�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn chỉ đủ tài nguyên cho 20 lần thử ngẫu nhiên. Xác suất để ít nhất một lần rơi vào 5% tốt nhất của không gian tìm kiếm là bao nhiêu?</summary>
 
-$$1 - 0.95^{20} \approx 1 - 0.358 = 0.64$$. Muốn đạt 90% thì cần $$0.95^{n} \le 0.1$$, tức là $$n \ge \ln 0.1 / \ln 0.95 \approx 44.9$$, nên phải có 45 lần thử.
+Mỗi lần thử trượt với xác suất 0.95, nên cả 20 lần cùng trượt với xác suất $$0.95^{20} \approx 0.358$$. Xác suất có ít nhất một lần tốt là $$1 - 0.358 = 0.64$$. Muốn đạt 90% thì cần $$0.95^{n} \le 0.1$$, tức là $$n \ge \ln 0.1 / \ln 0.95 \approx 44.9$$, nên phải có 45 lần thử.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một đồng nghiệp lấy mẫu learning rate đều trên $$[10^{-5}, 10^{-1}]$$. Cách làm này sai ở đâu?</summary>
 
-Khoảng 90% số lần lấy mẫu rơi vào bậc trên cùng $$[10^{-2}, 10^{-1}]$$, ba bậc bên dưới chia nhau 10% còn lại. Learning rate tác động theo kiểu nhân, nên hãy lấy $$\log_{10} \eta$$ đều trên $$[-5, -1]$$; khi đó mỗi bậc được 25% (xem [Tìm kiếm trên thang log](#search-on-a-log-scale)).
+Khoảng 90% số lần lấy mẫu rơi vào bậc trên cùng $$[10^{-2}, 10^{-1}]$$, ba bậc bên dưới chia nhau 10% còn lại. Với learning rate, điều đáng kể là nó thay đổi bao nhiêu lần, nên hãy lấy $$\log_{10} \eta$$ đều trên $$[-5, -1]$$; khi đó mỗi bậc được 25% (xem [Tìm kiếm trên thang log](#search-on-a-log-scale)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Sau một lượt tìm kiếm, learning rate tốt nhất lại đúng là giá trị lớn nhất bạn đã thử. Bạn cần làm gì trước khi báo cáo nó?</summary>
 
-Mở rộng khoảng lên phía trên và tìm lại. Điểm tối ưu chưa được kẹp lại: lỗi có thể vẫn còn giảm khi vượt qua mép, như ở Hình 5(a). Chỉ khi giá trị tốt nhất nằm bên trong khoảng, với các lần thử tệ hơn ở cả hai phía, bạn mới biết cuộc tìm kiếm đã phủ được vùng tốt.
+Mở rộng khoảng lên phía trên và tìm lại. Lỗi có thể vẫn còn giảm khi vượt quá giá trị lớn nhất đã thử, như ở Hình 5(a), nên learning rate tốt nhất có thể nằm ngoài khoảng của bạn. Chỉ khi giá trị tốt nhất nằm bên trong khoảng, với các lần thử tệ hơn ở cả hai phía, bạn mới biết cuộc tìm kiếm đã phủ được vùng tốt.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn đang huấn luyện bằng SGD thường với batch 256 và learning rate 0.1, giờ chuyển sang batch 1,024. Nên bắt đầu tìm learning rate mới từ đâu?</summary>
 
-Quanh 0.4, theo quy tắc co giãn tuyến tính (batch nhân 4 thì learning rate nhân 4), kèm warmup vì quy tắc này sai ở đầu quá trình huấn luyện. Với Adam, quy tắc căn bậc hai lại gợi ý chỉ nhân đôi learning rate ($$\sqrt{4} = 2$$). Dù thế nào đây cũng chỉ là điểm xuất phát, và không quy tắc nào còn đúng khi vượt quá batch size tới hạn.
+Quanh 0.4, theo quy tắc co giãn tuyến tính (batch nhân 4 thì learning rate nhân 4), kèm warmup vì quy tắc này sai ở đầu quá trình huấn luyện. Với Adam, quy tắc căn bậc hai lại gợi ý chỉ nhân đôi learning rate ($$\sqrt{4} = 2$$). Dù thế nào đây cũng chỉ là điểm xuất phát. Không quy tắc nào còn đúng khi vượt quá batch size tới hạn, lúc gradient còn ít nhiễu đến mức thêm mẫu vào mỗi bước không giúp được gì nữa.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Cùng một số lần thử, vì sao random search thường thắng grid search?</summary>
 
-Thường chỉ vài siêu tham số thực sự quan trọng, và bạn không biết trước là những cái nào. Một lưới $$n$$ lần thử trong $$d$$ chiều chỉ thử $$n^{1/d}$$ giá trị cho mỗi siêu tham số, nên siêu tham số quan trọng có rất ít giá trị khác nhau; random search cho mọi siêu tham số $$n$$ giá trị khác nhau (Hình 3).
+Thường chỉ vài siêu tham số thực sự quan trọng, và bạn không biết trước là những cái nào. Một lưới $$n$$ lần thử trong $$d$$ chiều chỉ thử $$n^{1/d}$$ giá trị cho mỗi siêu tham số, nên siêu tham số quan trọng có rất ít giá trị khác nhau: 3 giá trị với 9 lần thử và 2 siêu tham số. Random search cho mọi siêu tham số $$n$$ giá trị khác nhau (Hình 3).
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 
-- [Google Research, Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook): siêu tham số khảo sát, gây nhiễu và cố định; tìm kiếm giả ngẫu nhiên; cách chọn batch size và số bước huấn luyện.
+- [Google Research, Deep Learning Tuning Playbook](https://github.com/google-research/tuning_playbook): siêu tham số khảo sát, gây nhiễu và cố định; tìm kiếm tựa ngẫu nhiên; cách chọn batch size và số bước huấn luyện.
 - [CS231n notes, Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/): phần tối ưu siêu tham số (ưu tiên random search hơn grid search, thang log, tìm kiếm từ thô đến mịn).
 - [Deep Learning book](https://www.deeplearningbook.org/), chương 11 "Practical Methodology", mục 11.4 về chọn siêu tham số (tinh chỉnh thủ công, grid search và random search).
 - [Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677): quy tắc co giãn tuyến tính và warmup từ từ.
-- Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR 2012): lập luận về số chiều hiệu dụng thấp ủng hộ random search.
+- Bergstra và Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR 2012): vì sao random search thắng grid search khi chỉ vài siêu tham số quan trọng.
 - Yang và cộng sự, "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer" (2022): μP và μTransfer.

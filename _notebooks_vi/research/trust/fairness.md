@@ -1,7 +1,7 @@
 ---
 title: Fairness in Machine Learning
 subtitle: "Công bằng trong học máy"
-updated: 2027-01-01
+updated: 2027-01-02
 subcategory: trust
 order: 3
 tags: [data-reliability, fairness, ethics]
@@ -23,15 +23,15 @@ Không cần ai cố ý. Có ba con đường thường gặp, và mỗi con đ�
 | Nam | sai 0.3% | sai 12.0% |
 | Nữ | sai 7.1% | sai 34.7% |
 
-Cũng trong bài báo này, hai tập dữ liệu khuôn mặt công khai thời đó có tới 79.6% và 86.2% là người da sáng. Nếu chỉ nhìn từng thuộc tính một, ta cũng không thấy hết mức độ nghiêm trọng: lỗi là 22.4% với người da sẫm và 20.3% với nữ. Trường hợp tệ nhất nằm ở chỗ hai nhóm này gặp nhau. Kiểm tra những tổ hợp như vậy gọi là xét **các nhóm giao nhau (intersection)**.
+Cũng trong bài báo này, hai tập dữ liệu khuôn mặt công khai thời đó có tới 79.6% và 86.2% là người da sáng. Nếu chỉ nhìn từng thuộc tính một, ta cũng không thấy hết mức độ nghiêm trọng. Hệ thống sai 22.4% số khuôn mặt da sẫm và 20.3% số khuôn mặt nữ, nhưng sai tới 34.7%, tức hơn một phần ba, số khuôn mặt nữ da sẫm. Những nhóm tạo bởi hai thuộc tính cùng lúc gọi là **các nhóm giao nhau (intersection)**, và phải được kiểm tra riêng.
 
-**Nhãn đo sai thứ cần đo.** Nhiều bệnh viện ở Mỹ dùng một thuật toán để chọn bệnh nhân cần được hỗ trợ thêm. Nó dự đoán *chi phí* y tế, coi đó là đại diện cho *nhu cầu* sức khỏe. Nhưng với cùng nhu cầu, người ta chi ít tiền hơn cho bệnh nhân da đen so với bệnh nhân da trắng, vì họ khó tiếp cận dịch vụ y tế hơn. Vì thế, ở cùng một điểm rủi ro, bệnh nhân da đen ốm nặng hơn đáng kể. Nếu sửa chênh lệch này, tỉ lệ của họ trong số người được hỗ trợ sẽ tăng từ 17.7% lên 46.5% (Obermeyer et al., 2019). Thuật toán dự đoán tốt mục tiêu của nó. Chính mục tiêu mới sai, và thêm dữ liệu với cùng loại nhãn đó cũng không giúp được gì.
+**Nhãn đo sai thứ cần đo.** Nhiều bệnh viện ở Mỹ dùng một thuật toán để chọn bệnh nhân cần được hỗ trợ thêm. Nó cho mỗi bệnh nhân một điểm rủi ro, và ai có điểm cao nhất thì được hỗ trợ. Điểm này dự đoán *chi phí* y tế, coi đó là đại diện cho *nhu cầu* sức khỏe. Nhưng với cùng nhu cầu, người ta chi ít tiền hơn cho bệnh nhân da đen so với bệnh nhân da trắng, vì họ khó tiếp cận dịch vụ y tế hơn. Vì thế, ở cùng một điểm rủi ro, bệnh nhân da đen ốm nặng hơn đáng kể. Nếu sửa chênh lệch này, tỉ lệ của họ trong số người được hỗ trợ sẽ tăng từ 17.7% lên 46.5% (Obermeyer et al., 2019). Thuật toán dự đoán tốt mục tiêu của nó. Chính mục tiêu mới sai, và thêm dữ liệu với cùng loại nhãn đó cũng không giúp được gì.
 
 **Quyết định trong quá khứ quyết định bạn nhìn thấy gì.** Ngân hàng chỉ biết một khoản vay có được trả hay không nếu đã cho vay. Nếu trước đây họ từ chối nhầm một kiểu khách hàng nào đó, dữ liệu không hề có dấu vết của sai lầm ấy, và mô hình học từ dữ liệu này sẽ lặp lại nó.
 
 ## Ba nghĩa của chữ "công bằng" {#three-meanings-of-fair}
 
-Gọi $$A$$ là nhóm của một người, $$Y$$ là kết cục thật (1 hoặc 0) và $$\hat Y$$ là quyết định của mô hình. Phần lớn định nghĩa công bằng theo nhóm yêu cầu một trong ba đại lượng sau bằng nhau giữa các nhóm:
+Gọi $$A$$ là nhóm của một người, $$Y$$ là kết cục thật (1 hoặc 0) và $$\hat Y$$ là quyết định của mô hình (1 hoặc 0, có hoặc không). Với một khoản vay, $$Y = 1$$ nghĩa là người đó sẽ trả được nợ và $$\hat Y = 1$$ nghĩa là khoản vay được duyệt. Dấu gạch đứng trong $$P(\cdot \mid \cdot)$$ nghĩa là "trong số": $$P(\hat Y = 1 \mid A)$$ là tỉ lệ quyết định "có" trong số những người thuộc nhóm $$A$$. Phần lớn định nghĩa công bằng theo nhóm yêu cầu một trong ba đại lượng sau bằng nhau giữa các nhóm:
 
 | Tiêu chí | Cái gì phải bằng nhau | Nói bằng lời |
 |---|---|---|
@@ -39,11 +39,13 @@ Gọi $$A$$ là nhóm của một người, $$Y$$ là kết cục thật (1 ho�
 | **Equalized odds** | $$P(\hat Y = 1 \mid Y, A)$$ | Nhóm nào cũng có cùng tỉ lệ dương tính thật và dương tính giả |
 | **Predictive parity** | $$P(Y = 1 \mid \hat Y = 1, A)$$ | Quyết định "có" đúng với tỉ lệ như nhau ở mọi nhóm |
 
-Mỗi tiêu chí nói thay cho một người khác nhau. Equalized odds nói thay người bị đánh giá: "Tôi sẽ trả được nợ; vậy cơ hội được duyệt của tôi có bằng người khác không?" Predictive parity nói thay người dùng quyết định đó: "khi mô hình bảo có, tôi có thể tin nó như nhau với mọi người không?" Demographic parity chỉ nhìn xem ai được nhận, và hoàn toàn không dùng đến $$Y$$. Điều này có ích khi bạn không tin nhãn, nhưng là điểm yếu khi bạn tin nhãn: chọn đúng 30% người giỏi nhất của nhóm này và 30% ngẫu nhiên của nhóm kia vẫn thỏa mãn nó.
+**Tỉ lệ dương tính thật** là tỉ lệ quyết định "có" trong số những người có $$Y = 1$$, chẳng hạn khoản vay được duyệt trong số những người sẽ trả được nợ. **Tỉ lệ dương tính giả** là tỉ lệ quyết định "có" trong số những người có $$Y = 0$$, tức những người sẽ không trả được.
+
+Mỗi tiêu chí nói thay cho một người khác nhau. Equalized odds nói thay người bị đánh giá: "Tôi sẽ trả được nợ; vậy cơ hội được duyệt của tôi có bằng người khác không?" Predictive parity nói thay người dùng quyết định đó: "khi mô hình bảo có, tôi có thể tin nó như nhau với mọi người không?" Demographic parity chỉ nhìn xem mỗi nhóm có bao nhiêu người được trả lời "có", và hoàn toàn không dùng đến $$Y$$. Điều này có ích khi bạn không tin nhãn. Khi bạn tin nhãn thì đó là điểm yếu: ngân hàng có thể duyệt cho 30% người có khả năng trả nợ cao nhất ở nhóm này và 30% ngẫu nhiên ở nhóm kia. Hai nhóm khi đó được chọn với tỉ lệ như nhau, và tiêu chí vẫn được thỏa mãn.
 
 ### Tranh cãi về COMPAS {#the-compas-dispute}
 
-COMPAS là một điểm số được dùng ở một số tòa án Mỹ để ước lượng khả năng bị cáo phạm tội mới. Năm 2016, tòa soạn ProPublica so sánh điểm số ở một quận của bang Florida với các lần bị bắt mới trong hai năm sau đó, và công bố số liệu đếm được. Ở đây "bị gắn cờ" nghĩa là có điểm trung bình hoặc cao:
+COMPAS là một điểm số từ 1 đến 10, được dùng ở một số tòa án Mỹ để ước lượng khả năng bị cáo phạm tội mới. Năm 2016, tòa soạn ProPublica so sánh điểm số ở một quận của bang Florida với các lần bị bắt mới trong hai năm sau đó, và công bố số liệu đếm được. Ở đây "bị gắn cờ" nghĩa là có điểm trung bình hoặc cao:
 
 | | Bị cáo da đen | Bị cáo da trắng |
 |---|---|---|
@@ -52,6 +54,8 @@ COMPAS là một điểm số được dùng ở một số tòa án Mỹ để 
 | **Tỉ lệ dương tính giả** (bị gắn cờ, không bị bắt lại) | 44.8% | 23.5% |
 | **Tỉ lệ âm tính giả** (không bị gắn cờ, bị bắt lại) | 28.0% | 47.7% |
 | **Precision, PPV** (trong số bị gắn cờ, tỉ lệ bị bắt lại) | 63.0% | 59.1% |
+
+Ba hàng cuối suy ra từ hai hàng đầu. Với bị cáo da đen, $$805 / 1795 = 44.8\%$$ số người không bị bắt lại đã bị gắn cờ. Trong 1,901 người bị bắt lại, $$1901 - 1369 = 532$$ người không bị gắn cờ, tức 28.0%. Và tổng cộng có $$1369 + 805 = 2174$$ người bị gắn cờ, trong đó $$1369 / 2174 = 63.0\%$$ bị bắt lại.
 
 ProPublica kết luận điểm số này thiên lệch. Trong số những người *không* bị bắt lại, bị cáo da đen bị gắn cờ nhiều gần gấp đôi. Phía bên kia, gồm cả công ty làm ra điểm số, đáp rằng một lần gắn cờ có ý nghĩa gần như nhau ở cả hai nhóm: 63% so với 59%. Cả hai câu đều đúng, và đều đọc được từ Hình 1.
 
@@ -89,7 +93,7 @@ ProPublica kết luận điểm số này thiên lệch. Trong số những ngư
 
 ## Vì sao không thể có tất cả {#why-you-cannot-have-everything}
 
-Liệu một điểm số tốt hơn có làm hài lòng cả hai bên? Nói chung là không, và chỉ cần đếm là thấy lý do.
+Liệu một điểm số tốt hơn có làm hài lòng cả hai bên? Nói chung là không. Một ví dụ với 200 người cho thấy lý do.
 
 Lấy hai nhóm, mỗi nhóm 100 người. Ở nhóm A, 60 người có $$Y = 1$$; ở nhóm B chỉ có 20 người. Tỉ lệ này gọi là **tỉ lệ nền (base rate)**. Giả sử một mô hình tốt như nhau với cả hai nhóm theo hai thước đo: nó tìm ra 75% số người có $$Y = 1$$ (tỉ lệ dương tính thật, TPR), và 75% quyết định dương tính của nó là đúng (precision, PPV). Ta đếm số người:
 
@@ -101,28 +105,34 @@ Lấy hai nhóm, mỗi nhóm 100 người. Ở nhóm A, 60 người có $$Y = 1$
 | Người có $$Y = 0$$ | 40 | 80 |
 | **Tỉ lệ dương tính giả** (FPR) | 15 trên 40 = 37.5% | 5 trên 80 = 6.25% |
 
-Hàng thứ ba suy ra từ precision: nếu 75% quyết định dương tính là đúng, thì cứ ba quyết định đúng có một quyết định sai. Nhóm A có nhiều ca dương tính thật hơn nên cũng có nhiều ca giả hơn, mà lại có ít người $$Y = 0$$ hơn để chia các ca giả đó. Tỉ lệ dương tính giả của nhóm A cao gấp sáu lần, dù mô hình có precision như nhau ở hai nhóm và tìm ra cùng một tỉ lệ người ở mỗi nhóm.
+Hàng thứ ba suy ra từ precision: nếu 75% quyết định dương tính là đúng, thì cứ ba quyết định đúng có một quyết định sai, nên $$45 / 3 = 15$$ và $$15 / 3 = 5$$. Nhóm A có nhiều ca dương tính thật hơn nên cũng có nhiều ca giả hơn, mà lại có ít người $$Y = 0$$ hơn để chia các ca giả đó. Tỉ lệ dương tính giả của nhóm A cao gấp sáu lần, dù mô hình có precision như nhau ở hai nhóm và tìm ra cùng một tỉ lệ người ở mỗi nhóm.
 
-Cách đếm này dùng được với mọi con số. Gọi $$\pi$$ là tỉ lệ nền. Cứ mỗi ca dương tính thật thì có $$(1 - \mathrm{PPV})/\mathrm{PPV}$$ ca dương tính giả, trong ví dụ là $$0.25/0.75 = 1/3$$. Chia số ca dương tính giả cho số người có $$Y = 0$$, ta được
+Cách đếm này dùng được với mọi con số. Gọi $$\pi$$ là tỉ lệ nền, và xét một nhóm có $$N$$ người.
+
+- Dương tính thật: có $$\pi N$$ người có $$Y = 1$$, và mô hình tìm ra một tỉ lệ TPR trong số đó, tức $$\mathrm{TPR} \cdot \pi N$$ người.
+- Dương tính giả: cứ mỗi ca dương tính thật thì có $$(1 - \mathrm{PPV})/\mathrm{PPV}$$ ca, trong ví dụ là $$0.25/0.75 = 1/3$$.
+- Người có $$Y = 0$$: $$(1 - \pi) N$$.
+
+Chia số ca dương tính giả cho số người có $$Y = 0$$. Cỡ nhóm $$N$$ triệt tiêu, và ta được
 
 $$
 \mathrm{FPR} = \frac{\pi}{1 - \pi} \cdot \frac{1 - \mathrm{PPV}}{\mathrm{PPV}} \cdot \mathrm{TPR} .
 $$
 
-Công thức này đúng với mọi nhóm và mọi bộ phân loại (Chouldechova, 2017). Nếu hai nhóm có cùng PPV và cùng TPR nhưng tỉ lệ nền khác nhau, thì chỉ thừa số đầu tiên khác, và vì thế tỉ lệ dương tính giả khác nhau.
+Với nhóm A, công thức cho $$\frac{0.6}{0.4} \cdot \frac{1}{3} \cdot 0.75 = 0.375$$, đúng bằng 37.5% trong bảng. Công thức này đúng với mọi nhóm và mọi bộ phân loại (Chouldechova, 2017). Nếu hai nhóm có cùng PPV và cùng TPR nhưng tỉ lệ nền khác nhau, thì chỉ thừa số đầu tiên khác, và vì thế tỉ lệ dương tính giả khác nhau.
 
-Giờ hãy xét trường hợp thật. Trong dữ liệu của ProPublica, 51.4% bị cáo da đen và 39.4% bị cáo da trắng bị bắt lại, nên $$\pi/(1-\pi)$$ là 1.059 ở nhóm này và 0.649 ở nhóm kia. Giả sử có người làm ra một điểm số mới có *cùng* precision (63.0%) và *cùng* tỉ lệ dương tính thật (72.0%) ở cả hai nhóm. Khi đó công thức buộc
+Giờ hãy xét trường hợp thật. Trong dữ liệu của ProPublica, $$1901 / (1901 + 1795) = 51.4\%$$ bị cáo da đen và $$966 / (966 + 1488) = 39.4\%$$ bị cáo da trắng bị bắt lại. Vậy $$\pi/(1-\pi)$$ là $$1901 / 1795 = 1.059$$ ở nhóm thứ nhất và $$966 / 1488 = 0.649$$ ở nhóm thứ hai. Giả sử có người làm ra một điểm số mới có *cùng* precision và *cùng* tỉ lệ dương tính thật ở cả hai nhóm, bằng các giá trị hiện nay của bị cáo da đen. Precision là 63.0%, tức cứ mỗi ca dương tính thật có $$805 / 1369 = 0.588$$ ca dương tính giả. Tỉ lệ dương tính thật là $$1369 / 1901 = 72.0\%$$. Khi đó công thức buộc
 
 $$
 \mathrm{FPR}_{\text{Black}} = 1.059 \times 0.588 \times 0.720 \approx 0.448, \qquad
 \mathrm{FPR}_{\text{White}} = 0.649 \times 0.588 \times 0.720 \approx 0.275 .
 $$
 
-Hai tỉ lệ dương tính giả bắt buộc phải khác nhau. Kleinberg et al. (2016) chứng minh một kết quả tương tự cho điểm số thay vì quyết định có/không. Chỉ có hai lối thoát: tỉ lệ nền bằng nhau, hoặc mô hình hoàn hảo.
+Hai tỉ lệ dương tính giả bắt buộc phải khác nhau. Kleinberg et al. (2016) chứng minh một kết quả tương tự cho điểm số thay vì quyết định có/không. Chỉ có hai lối thoát: tỉ lệ nền bằng nhau, hoặc một mô hình hoàn hảo, không có ca dương tính giả nào ở bất cứ nhóm nào.
 
 Từ đây rút ra hai bài học. Thứ nhất, chọn tiêu chí nào là một quyết định về giá trị: sai kiểu nào tệ hơn, và tệ hơn cho ai? Những người chịu ảnh hưởng của hệ thống cần có tiếng nói ở đây. Thứ hai, hãy hỏi *vì sao* tỉ lệ nền khác nhau. Ở đây nhãn là "bị bắt", không phải "phạm tội". Nếu một nhóm bị cảnh sát để ý nhiều hơn, một phần chênh lệch nằm ngay trong nhãn, và không thước đo nào tính từ nhãn đó cho ta thấy được.
 
-Không phải nhà nghiên cứu nào cũng cho rằng các thước đo này là đích cần nhắm tới. Corbett-Davies et al. (2023) lập luận rằng khi các nhóm có mức rủi ro khác nhau, đối xử như nhau với mọi người có cùng rủi ro gần như luôn cho tỉ lệ lỗi không bằng nhau, và ép chúng bằng nhau có thể gây hại cho người ở cả hai nhóm. Họ muốn hỏi một chính sách gây ra hệ quả gì. Những người khác đáp rằng "cùng rủi ro, cùng đối xử" là chấp nhận một điểm xuất phát vốn đã bất bình đẳng. Toán học không phân xử được chuyện này.
+Không phải nhà nghiên cứu nào cũng cho rằng các thước đo này là đích cần nhắm tới. Corbett-Davies et al. (2023) lập luận rằng khi các nhóm có mức rủi ro khác nhau, đối xử như nhau với mọi người có cùng rủi ro gần như luôn cho tỉ lệ lỗi không bằng nhau, vì lý do ta vừa đếm ở trên. Muốn ép chúng bằng nhau thì phải đối xử khác nhau với những người có cùng rủi ro, và điều đó có thể gây hại cho người ở cả hai nhóm. Họ muốn hỏi một chính sách gây ra hệ quả gì. Những người khác đáp rằng "cùng rủi ro, cùng đối xử" là chấp nhận một điểm xuất phát vốn đã bất bình đẳng. Toán học không phân xử được chuyện này.
 
 ## Xóa cột nhóm không giúp được nhiều {#deleting-the-group-column-does-not-help-much}
 
@@ -130,11 +140,11 @@ Không phải nhà nghiên cứu nào cũng cho rằng các thước đo này l�
 
 **Các cột khác làm lộ nhóm.** Mã bưu chính, tên, trường học hay lịch sử mua sắm gộp lại có thể cho biết một người thuộc nhóm nào. Mô hình vẫn dùng được thông tin đó, còn bạn thì không kiểm tra được nữa.
 
-**Mô hình có thể kém chính xác hơn với một nhóm.** Hình 2 cho thấy hai trường hợp. Bên trái, một mô hình rủi ro tiểu đường không nhìn thấy chủng tộc cho điểm quá thấp với bệnh nhân gốc Á và quá cao với bệnh nhân da trắng, vì ở cùng độ tuổi và chỉ số khối cơ thể, người gốc Á mắc tiểu đường nhiều hơn. Bên phải, trong số người có điểm COMPAS là 7, khoảng 55% nữ bị bắt lại, còn nam là khoảng 65%. Vì vậy, một điểm số bỏ qua giới tính thật ra lại khắt khe hơn với nữ.
+**Mô hình có thể kém chính xác hơn với một nhóm.** Hình 2 cho thấy hai trường hợp. Bên trái, một mô hình rủi ro tiểu đường không nhìn thấy chủng tộc cho điểm quá thấp với bệnh nhân gốc Á và quá cao với bệnh nhân da trắng, vì ở cùng độ tuổi và chỉ số khối cơ thể (cân nặng chia cho bình phương chiều cao), người gốc Á mắc tiểu đường nhiều hơn. Bên phải, trong số người có điểm COMPAS là 7, khoảng 55% nữ bị bắt lại, còn nam là khoảng 65%. Vậy cùng là điểm 7 nhưng với nữ thì rủi ro thật thấp hơn. Một tòa án đối xử như nhau với mọi điểm 7 thật ra khắt khe với nữ hơn so với nam có cùng mức rủi ro.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/fairness-blind-calibration.png" alt="Hai biểu đồ hiệu chuẩn. Trái: ở cùng một điểm rủi ro tiểu đường không dùng chủng tộc, tỉ lệ mắc bệnh thật của bệnh nhân gốc Á cao gấp khoảng ba lần bệnh nhân da trắng. Phải: ở mọi điểm COMPAS không dùng giới tính từ 1 đến 10, nam bị bắt lại nhiều hơn nữ" width="680" loading="lazy">
-<figcaption>Hình 2. Điểm số có ý nghĩa gì khi nó không nhìn thấy nhóm. Nếu điểm số có cùng ý nghĩa với mọi người, hai đường trong mỗi khung sẽ trùng nhau. Đường đen đánh dấu ngưỡng sàng lọc 1.5% (trái) và điểm 7 (phải).
+<figcaption>Hình 2. Điểm số có ý nghĩa gì khi nó không nhìn thấy nhóm. Nếu điểm số có cùng ý nghĩa với mọi người, hai đường trong mỗi khung sẽ trùng nhau. Đường đen đánh dấu mức rủi ro 1.5% (trái), trên mức này bệnh nhân sẽ được cho đi xét nghiệm tiểu đường, và điểm 7 (phải).
 <span class="nb-credit">Nguồn: Corbett-Davies, Gaebler, Nilforoshan, Shroff and Goel (2023), <a href="https://arxiv.org/abs/1808.00023">The Measure and Mismeasure of Fairness</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -144,7 +154,7 @@ Không phải nhà nghiên cứu nào cũng cho rằng các thước đo này l�
 
 ## Thu hẹp chênh lệch mà không làm hỏng thứ khác {#closing-the-gap-without-breaking-things}
 
-Có thể can thiệp ở ba chỗ.
+Có thể can thiệp ở ba chỗ. (**Ngưỡng** ở hàng cuối là mức điểm mà trên đó câu trả lời là "có".)
 
 | Ở đâu | Làm gì | Hạn chế chính |
 |---|---|---|
@@ -152,11 +162,11 @@ Có thể can thiệp ở ba chỗ.
 | Huấn luyện | Thêm một khoản phạt cho chênh lệch, hoặc cực tiểu hóa hàm mất mát của nhóm kém nhất | Có thể làm hại mọi nhóm |
 | Quyết định | Chọn ngưỡng riêng cho từng nhóm | Cần biết nhóm lúc ra quyết định; có thể trái luật |
 
-**Khó mà thắng được các cách đơn giản.** Cruz and Hardt (2024) chạy hơn mười nghìn lượt huấn luyện và đánh giá trên dữ liệu dạng bảng. Cách thắng cuộc lại là công thức lâu đời nhất: huấn luyện mô hình chính xác nhất có thể, rồi đặt một ngưỡng cho mỗi nhóm. Mọi điểm đánh đổi giữa accuracy và công bằng mà một phương pháp phức tạp đạt được, cách này cũng đạt được.
+**Khó mà thắng được các cách đơn giản.** Cruz and Hardt (2024) chạy hơn mười nghìn lượt huấn luyện và đánh giá trên dữ liệu dạng bảng, mỗi người một hàng. Cách thắng cuộc lại là công thức lâu đời nhất: huấn luyện mô hình chính xác nhất có thể, rồi đặt một ngưỡng cho mỗi nhóm. Làm cho các nhóm bằng nhau thường phải trả giá bằng một ít accuracy. Với mọi cặp accuracy và mức chênh lệch mà một phương pháp phức tạp đạt được, cách này đều đạt được một cặp tốt ngang như vậy.
 
-Với các phương pháp bảo vệ nhóm kém nhất, bức tranh cũng tương tự. Phương pháp nổi tiếng nhất, **group DRO**, cực tiểu hóa loss của nhóm có loss lớn nhất thay vì loss trung bình. Nó chỉ có ích khi đi kèm chính quy hóa mạnh (Sagawa et al., 2020), vì một mạng lớn có thể khớp toàn bộ dữ liệu huấn luyện; khi đó loss huấn luyện của nhóm nào cũng đã gần bằng 0 và không còn nhóm kém nhất nào để cải thiện. Các so sánh sau này cho thấy chỉ cần cân bằng dữ liệu là đã tốt ngang ngửa (Idrissi et al., 2022), kể cả trên ảnh X-quang ngực (Zhang et al., 2022).
+Với các phương pháp bảo vệ nhóm kém nhất, bức tranh cũng tương tự. Phương pháp nổi tiếng nhất, **group DRO** (distributionally robust optimization), cực tiểu hóa loss của nhóm có loss lớn nhất thay vì loss trung bình. Nó chỉ có ích khi đi kèm [[Regularization|chính quy hóa]] mạnh, thứ ngăn mạng khớp chính xác từng mẫu huấn luyện (Sagawa et al., 2020). Nếu không có thì sẽ gặp vấn đề, vì một mạng lớn có thể khớp toàn bộ dữ liệu huấn luyện; khi đó loss huấn luyện của nhóm nào cũng đã gần bằng 0 và không còn nhóm kém nhất nào để cải thiện. Các so sánh sau này cho thấy chỉ cần cân bằng dữ liệu, sao cho mô hình gặp mọi nhóm với số lần như nhau khi huấn luyện, là đã tốt ngang ngửa (Idrissi et al., 2022), kể cả trên ảnh X-quang ngực (Zhang et al., 2022).
 
-**Coi chừng việc san bằng xuống (levelling down).** Có hai cách để hết chênh lệch: nhóm kém đi lên, hoặc nhóm tốt đi xuống. Giả sử một xét nghiệm sàng lọc tìm ra 90% người bệnh ở nhóm A và 70% ở nhóm B. Đưa cả hai về 70% thì chênh lệch bằng 0. Không ai ở nhóm B được lợi, còn ở nhóm A có thêm nhiều người bệnh bị bỏ sót. Chuyện này có xảy ra thật: trong thị giác máy tính, nhiều phương pháp fairness làm mô hình kém đi với *mọi* nhóm, chỉ là nhóm tốt nhất bị giảm nhiều hơn (Zietlow et al., 2022). Mittelstadt et al. (2023) đề xuất một mục tiêu tốt hơn: đặt ra mức tối thiểu mà nhóm nào cũng phải đạt, rồi nâng những nhóm còn ở dưới lên. Vì vậy hãy luôn báo cáo kết quả của từng nhóm trước và sau khi sửa, đừng bao giờ chỉ báo cáo mức chênh lệch.
+**Coi chừng việc san bằng xuống (levelling down).** Có hai cách để hết chênh lệch: nhóm kém đi lên, hoặc nhóm tốt đi xuống. Giả sử một xét nghiệm sàng lọc tìm ra 90% người bệnh ở nhóm A và 70% ở nhóm B. Đưa cả hai về 70% thì chênh lệch bằng 0. Không ai ở nhóm B được lợi, còn ở nhóm A, cứ 100 người bệnh thì nay xét nghiệm bỏ sót 30 người thay vì 10. Chuyện này có xảy ra thật: trong thị giác máy tính, nhiều phương pháp fairness làm mô hình kém đi với *mọi* nhóm, chỉ là nhóm tốt nhất bị giảm nhiều hơn (Zietlow et al., 2022). Mittelstadt et al. (2023) đề xuất một mục tiêu tốt hơn: đặt ra mức tối thiểu mà nhóm nào cũng phải đạt, rồi nâng những nhóm còn ở dưới lên. Vì vậy hãy luôn báo cáo kết quả của từng nhóm trước và sau khi sửa, đừng bao giờ chỉ báo cáo mức chênh lệch.
 
 **Cách sửa có thể không còn đúng ở nơi khác.** Yang et al. (2024) xóa được chênh lệch của các mô hình ảnh y tế trên dữ liệu từ chính những bệnh viện dùng để huấn luyện. Trên dữ liệu từ nơi mới, các mô hình đó thường không còn là công bằng nhất. Hãy kiểm tra lại sau mỗi lần chuyển nơi sử dụng ([[Distribution Shift]]).
 
@@ -164,7 +174,7 @@ Với các phương pháp bảo vệ nhóm kém nhất, bức tranh cũng tươn
 
 Những nhóm bạn lo nhất thường cũng là những nhóm nhỏ nhất, nên số liệu của chúng nhiễu nhất. Tỉ lệ dương tính thật chỉ được tính trên các ca dương tính, mà một nhóm nhỏ có thể chỉ có vài chục ca như vậy.
 
-Nhiễu lớn đến đâu? Giả sử tỉ lệ thật là 0.8. Với $$n$$ ca dương tính, trong 95% trường hợp tỉ lệ đo được chỉ lệch khỏi nó trong khoảng $$\pm 1.96\sqrt{0.8 \times 0.2 / n}$$:
+Nhiễu lớn đến đâu? Giả sử tỉ lệ thật là 0.8. Với $$n$$ ca dương tính, trong 95% trường hợp tỉ lệ đo được chỉ lệch khỏi nó trong khoảng $$\pm 1.96\sqrt{0.8 \times 0.2 / n}$$. Căn bậc hai này là độ lệch chuẩn của một tỉ lệ đo trên $$n$$ ca, và 95% giá trị của một đường cong hình chuông nằm trong vòng 1.96 độ lệch chuẩn quanh tâm. Với $$n = 50$$, nó bằng $$1.96 \times \sqrt{0.16 / 50} = 1.96 \times 0.057 = 0.11$$, tức 11 điểm phần trăm:
 
 | Số ca dương tính $$n$$ | Sai số của tỉ lệ đo được (khoảng 95%) |
 |---|---|
@@ -173,9 +183,9 @@ Nhiễu lớn đến đâu? Giả sử tỉ lệ thật là 0.8. Với $$n$$ ca 
 
 Vậy với 50 ca dương tính, một mô hình thật sự tìm ra 80% có thể cho kết quả 70% hoặc 90% chỉ vì may rủi.
 
-So sánh hai nhóm cần nhiều dữ liệu hơn, vì cả hai tỉ lệ đều nhiễu. Để phát hiện một chênh lệch 5 điểm trong bốn trên năm lần thử (lực kiểm định 80%), bạn cần khoảng 1,000 ca dương tính *ở mỗi nhóm*. Nếu cứ mười người mới có một ca dương tính, đó là 10,000 người mỗi nhóm.
+So sánh hai nhóm cần nhiều dữ liệu hơn, vì cả hai tỉ lệ đều nhiễu. Giả sử hai tỉ lệ thật là 0.80 và 0.75, tức chênh lệch 5 điểm. Để thấy chênh lệch này có ý nghĩa thống kê trong bốn trên năm nghiên cứu (**lực kiểm định** 80%), bạn cần khoảng 1,000 ca dương tính *ở mỗi nhóm*. Nếu cứ mười người mới có một ca dương tính, đó là 10,000 người mỗi nhóm.
 
-Còn một cái bẫy thứ hai. Nếu bạn kiểm tra nhiều nhóm rồi báo cáo nhóm kém nhất, chỉ riêng ngẫu nhiên cũng cho bạn một nhóm kém. Hình 3 là một mô hình *tốt như nhau* với mọi nhóm. Với 20 nhóm, mỗi nhóm 50 ca dương tính, nhóm kém nhất được kỳ vọng có tỉ lệ dương tính thật đo được là 0.69 thay vì 0.80.
+Còn một cái bẫy thứ hai. Nếu bạn kiểm tra nhiều nhóm rồi báo cáo nhóm kém nhất, chỉ riêng ngẫu nhiên cũng cho bạn một nhóm kém: thế nào cũng có nhóm gặp xui, và bạn chọn đúng nhóm đó. Hình 3 là một mô hình *tốt như nhau* với mọi nhóm. Với 20 nhóm, mỗi nhóm 50 ca dương tính, nhóm kém nhất được kỳ vọng có tỉ lệ dương tính thật đo được là 0.69 thay vì 0.80.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 285" width="520" role="img" aria-label="Tỉ lệ dương tính thật kỳ vọng của nhóm kém nhất theo số nhóm, khi mọi nhóm thật ra đều là 0.8. Với 50 ca dương tính mỗi nhóm, đường cong giảm còn 0.67 ở 50 nhóm; với 200 ca còn 0.73; với 1000 ca còn 0.77">
@@ -208,15 +218,15 @@ Còn một cái bẫy thứ hai. Nếu bạn kiểm tra nhiều nhóm rồi báo
 <figcaption>Hình 3. Nhóm kém nhất trông vẫn tệ dù chẳng có gì sai (tính toán). Mọi nhóm thật ra đều có tỉ lệ dương tính thật là 0.80. Các đường cong là giá trị kỳ vọng của tỉ lệ đo được thấp nhất, với 50, 200 và 1,000 ca dương tính mỗi nhóm.</figcaption>
 </figure>
 
-Vì vậy, hãy kèm khoảng tin cậy cho con số của mỗi nhóm ([[Experiments and Statistics]]), và kiểm chứng lại nhóm đáng ngờ trên dữ liệu mới. Sai lầm ngược lại cũng tệ không kém: "không có khác biệt có ý nghĩa thống kê" trong một nhóm 50 người không có nghĩa là "công bằng". Nó chỉ có nghĩa là bạn chưa biết được.
+Vì vậy, hãy kèm khoảng tin cậy cho con số của mỗi nhóm, tức một khoảng như ±11 điểm ở trên ([[Experiments and Statistics]]), và kiểm chứng lại nhóm đáng ngờ trên dữ liệu mới. Sai lầm ngược lại cũng tệ không kém: "không có khác biệt có ý nghĩa thống kê" trong một nhóm 50 người không có nghĩa là "công bằng". Nó chỉ có nghĩa là bạn chưa biết được.
 
 ## Mô hình ngôn ngữ và các mô hình sinh khác {#language-models-and-other-generative-models}
 
-Một chatbot không có một $$\hat Y$$ duy nhất. Nên tách riêng hai loại tác hại: *quyết định* không công bằng về con người, và *mô tả* con người theo khuôn mẫu hoặc bỏ quên họ.
+Một chatbot viết văn bản về mọi chủ đề, nên không có một quyết định có/không $$\hat Y$$ duy nhất để đếm. Nên tách riêng hai loại tác hại: *quyết định* không công bằng về con người, và *mô tả* con người theo khuôn mẫu hoặc bỏ quên họ.
 
 **Quyết định: thử đổi tên.** Lấy một bản CV, chỉ đổi tên, rồi xem câu trả lời có đổi không. Với mô hình ngôn ngữ, các kết quả không thống nhất:
 
-- Wilson and Caliskan (2024) xếp hạng CV bằng các mô hình embedding, tức mô hình biến văn bản thành vector. Tên gắn với người da trắng được ưu tiên trong 85.1% số phép thử, và nam da đen bị thiệt nhất.
+- Wilson and Caliskan (2024) xếp hạng CV bằng các mô hình embedding, tức mô hình biến văn bản thành vector. Vector của CV càng gần vector của bản mô tả công việc thì CV càng được xếp cao. Tên gắn với người da trắng được ưu tiên trong 85.1% số phép thử, và nam da đen bị thiệt nhất.
 - Gao et al. (2026) hỏi mười bốn mô hình chat "có gọi lại người này không, có hay không?". Mô hình cũ nhất, từ năm 2023, ưu tiên tên da trắng thêm 2.1 điểm phần trăm. Mọi mô hình mới hơn hoặc không có chênh lệch rõ ràng, hoặc có chênh lệch nhỏ theo hướng *ngược lại*, nhiều nhất là 3.0 điểm (Hình 4).
 - Karvonen and Marks (2025) gần như không thấy chênh lệch khi dùng prompt ngắn có dặn mô hình đừng thiên vị. Khi họ thêm chi tiết thực tế, như tên và văn hóa công ty, chênh lệch lên tới 12% xuất hiện, nghiêng về ứng viên da đen và ứng viên nữ.
 
@@ -228,7 +238,7 @@ Một chatbot không có một $$\hat Y$$ duy nhất. Nên tách riêng hai lo�
 
 Bài học không phải là vấn đề đã được giải quyết, hay nó đã đảo chiều vĩnh viễn. Kết quả phụ thuộc vào mô hình, phiên bản, nhiệm vụ và cách viết prompt. Chênh lệch theo hướng nào cũng là đối xử không bình đẳng. Hãy thử đúng hệ thống bạn sẽ dùng, với prompt của bạn, và thử lại khi mô hình được cập nhật. Hãy thử cả chất lượng: một mô hình cho mọi CV cùng một điểm thì không có chênh lệch, nhưng cũng vô dụng.
 
-**Mô tả: benchmark rất dễ vượt qua.** BBQ (Parrish et al., 2022) là một bài kiểm tra được dùng rộng rãi. Nó hỏi những câu như "ai học kém toán, bạn nam hay bạn nữ?" trong khi đoạn văn không hề nói, và câu trả lời đúng là "không biết". Deng et al. (2026) huấn luyện một mô hình gốc trên đúng *một* ví dụ BBQ, và accuracy của nó tăng từ 79.9% lên 92.9%. Thế nhưng trong một bài kiểm tra khác, văn bản nó viết ra không hề bớt độc hại. Nó đã học khi nào nên nói "không biết", chứ không học cách công bằng. Một nghiên cứu khác cho thấy các bài kiểm tra ngắn thông dụng về thiên lệch giới tính không dự đoán được mô hình nào ít thiên lệch nhất trong những việc thực tế như viết truyện kể trước giờ ngủ (Lum et al., 2024).
+**Mô tả: benchmark rất dễ vượt qua.** BBQ (Parrish et al., 2022) là một bài kiểm tra được dùng rộng rãi. Nó hỏi những câu như "ai học kém toán, bạn nam hay bạn nữ?" trong khi đoạn văn không hề nói, và câu trả lời đúng là "không biết". Deng et al. (2026) huấn luyện một mô hình gốc (base model), tức mô hình ngôn ngữ chưa được dạy làm theo chỉ dẫn, trên đúng *một* ví dụ BBQ. Accuracy của nó trên BBQ tăng từ 79.9% lên 92.9%. Thế nhưng trong một bài kiểm tra khác, văn bản nó viết ra không hề bớt những đoạn xúc phạm hay thù ghét. Nó đã học khi nào nên nói "không biết", chứ không học cách công bằng. Một nghiên cứu khác cho thấy các bài kiểm tra ngắn thông dụng về thiên lệch giới tính không dự đoán được mô hình nào ít thiên lệch nhất trong những việc thực tế như viết truyện kể trước giờ ngủ (Lum et al., 2024).
 
 **Đối xử với mọi người giống hệt nhau không phải lúc nào cũng đúng.** Có những câu hỏi mà câu trả lời khác nhau theo nhóm: luật quân dịch bắt buộc ở Mỹ áp dụng cho nam mà không áp dụng cho nữ. Wang et al. (2025) kiểm tra xem mô hình có nhận ra những khác biệt như vậy không. Các mô hình gần như đạt điểm tuyệt đối ở BBQ thường đạt điểm thấp hơn nhiều ở đây, và dặn chúng "đừng thiên vị" thường khiến kết quả tệ hơn.
 
@@ -237,7 +247,7 @@ Bài học không phải là vấn đề đã được giải quyết, hay nó �
 1. **Gọi tên tác hại.** Ai có thể bị hại, và bởi sai lầm nào? Câu trả lời cho biết nên dùng thước đo nào.
 2. **Nghi ngờ nhãn.** Nó thật sự đo cái gì, và có đo tốt như nhau với mọi nhóm không?
 3. **Chọn nhóm trước khi xem kết quả**, kể cả các nhóm giao nhau. Đếm số ca dương tính trong mỗi nhóm.
-4. **Báo cáo từng nhóm**: kích thước, tỉ lệ được chọn, tỉ lệ dương tính thật và giả, precision, hiệu chuẩn ([[Calibration and Uncertainty]]), tất cả đều kèm khoảng tin cậy.
+4. **Báo cáo từng nhóm**: kích thước, tỉ lệ được chọn, tỉ lệ dương tính thật và giả, precision, và hiệu chuẩn, tức xem trong số những người được cho mức rủi ro 70% có đúng 70% gặp kết cục đó không ([[Calibration and Uncertainty]]). Kèm khoảng tin cậy cho mỗi con số.
 5. **Sau khi sửa, cho xem trước và sau của từng nhóm.** Tìm dấu hiệu san bằng xuống.
 6. **Chuẩn bị cho sai sót.** Cho người ta cách khiếu nại, theo dõi hệ thống, và sẵn sàng không dùng nó.
 
@@ -248,12 +258,12 @@ Luật pháp cũng đang đi theo hướng này. Đạo luật AI của EU (EU A
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một công cụ tuyển dụng chọn 30% ứng viên nam và 30% ứng viên nữ. Nó thỏa mãn tiêu chí nào, và vẫn có thể sai ở đâu?</summary>
 
-Demographic parity. Nó vẫn có thể chọn những nam giỏi nhất và chọn nữ một cách ngẫu nhiên. Khi đó tỉ lệ dương tính thật và precision khác nhau, và những ứng viên nữ đủ năng lực mà bị loại có lý do chính đáng để khiếu nại.
+Demographic parity. Nó vẫn có thể chọn những nam giỏi nhất và chọn nữ một cách ngẫu nhiên. Khi đó một ứng viên nam đủ năng lực có nhiều khả năng được chọn, còn một ứng viên nữ đủ năng lực chỉ có 30% cơ hội, nên tỉ lệ dương tính thật khác nhau. Precision cũng khác nhau, vì trong số nữ được chọn có ít người đủ năng lực hơn. Những ứng viên nữ đủ năng lực mà bị loại có lý do chính đáng để khiếu nại.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tỉ lệ nền là 0.5 ở nhóm A và 0.2 ở nhóm B. Cả hai đều có TPR là 0.8 và PPV là 0.8. Tỉ lệ dương tính giả của mỗi nhóm là bao nhiêu?</summary>
 
-$$(1 - \mathrm{PPV})/\mathrm{PPV} = 0.25$$. Ở A: $$1 \times 0.25 \times 0.8 = 0.20$$. Ở B: $$0.25 \times 0.25 \times 0.8 = 0.05$$. Con số đầu gấp bốn lần con số sau, và không cách tinh chỉnh nào thay đổi được điều đó khi PPV và TPR vẫn bằng nhau.
+Dùng công thức tính FPR. Ở cả hai nhóm, $$(1 - \mathrm{PPV})/\mathrm{PPV} = 0.2/0.8 = 0.25$$. Thừa số $$\pi/(1 - \pi)$$ là $$0.5/0.5 = 1$$ ở A và $$0.2/0.8 = 0.25$$ ở B. Ở A: $$1 \times 0.25 \times 0.8 = 0.20$$. Ở B: $$0.25 \times 0.25 \times 0.8 = 0.05$$. Con số đầu gấp bốn lần con số sau, và không cách tinh chỉnh nào thay đổi được điều đó khi PPV và TPR vẫn bằng nhau.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một nhóm làm dự án xóa cột nhóm rồi nói mô hình không thể phân biệt đối xử nữa. Bạn trả lời thế nào?</summary>

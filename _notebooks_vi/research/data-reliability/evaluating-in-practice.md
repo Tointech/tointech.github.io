@@ -1,19 +1,19 @@
 ---
 title: Evaluating Prediction Models in Practice
 subtitle: "Đánh giá mô hình dự đoán trong thực tế"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 7
 tags: [evaluation, data-reliability]
 aliases: [External Validation, Decision Curve Analysis, Net Benefit]
 ---
-> **Vì sao quan trọng?** Một mô hình có thể xếp hạng rất tốt trên tập test mà vẫn vô ích, thậm chí gây hại, khi người ta hành động theo nó. Kết quả còn phụ thuộc vào ngưỡng quyết định, vào việc mô hình có chạy tốt ở nơi mới không, vào việc người dùng phớt lờ hay quá tin nó, và vào việc dùng mô hình làm dữ liệu thay đổi ra sao. Bài này chỉ cách kiểm tra từng yếu tố đó.
+> **Vì sao quan trọng?** Một mô hình có thể xếp hạng rất tốt trên tập test, tức là xếp ca rủi ro lên trên ca an toàn, mà vẫn vô ích, thậm chí gây hại, khi người ta hành động theo nó. Kết quả còn phụ thuộc vào ngưỡng quyết định, tức mức xác suất mà từ đó người ta hành động, vào việc mô hình có chạy tốt ở nơi mới không, vào việc người dùng phớt lờ hay quá tin nó, và vào việc dùng mô hình làm dữ liệu thay đổi ra sao. Bài này chỉ cách kiểm tra từng yếu tố đó.
 
 **Cần biết trước:** [[Evaluation Metrics]] · [[Train, Validation and Test Sets]] · [[Distribution Shift]] · [[Calibration and Uncertainty]]<br>**Đọc tiếp:** [[Fairness in Machine Learning]] · [[Causal Inference]]
 {: .nb-path}
 
 ## Điểm cao hơn chưa chắc kết quả tốt hơn {#a-better-score-is-not-a-better-outcome}
 
-Booking.com so sánh 23 cặp mô hình, mỗi cặp gồm mô hình đang dùng và mô hình định thay thế. Với mỗi cặp, họ biết điểm offline tăng bao nhiêu và kết quả kinh doanh thay đổi bao nhiêu trong một thí nghiệm ngẫu nhiên. Tương quan giữa hai con số là $$-0.1$$, với khoảng tin cậy 90% từ $$-0.45$$ đến $$0.27$$ (Bernardi et al., 2019). Điểm cao hơn không báo trước kết quả tốt hơn. Đây chỉ là một trang web, nên không chắc nơi nào cũng vậy, nhưng là một lời nhắc đáng nhớ.
+Booking.com so sánh 23 cặp mô hình, mỗi cặp gồm mô hình đang dùng và mô hình định thay thế. Với mỗi cặp, họ biết điểm offline, tức điểm trên dữ liệu test đã lưu, tăng bao nhiêu. Họ cũng biết kết quả kinh doanh thay đổi bao nhiêu trong một thí nghiệm ngẫu nhiên, trong đó khách truy cập nào gặp mô hình nào là do bốc thăm. Tương quan giữa hai con số là $$-0.1$$, với khoảng tin cậy 90% từ $$-0.45$$ đến $$0.27$$ (Bernardi et al., 2019). Tương quan bằng 1 nghĩa là hai con số luôn cùng tăng, còn bằng 0 nghĩa là chúng không có quan hệ tuyến tính. Vậy điểm cao hơn không báo trước kết quả tốt hơn. Đây chỉ là một trang web, nên không chắc nơi nào cũng vậy, nhưng là một lời nhắc đáng nhớ.
 
 Khoảng cách này dễ hiểu nếu bạn viết ra những gì phải xảy ra trước khi một dự đoán giúp được ai đó:
 
@@ -22,9 +22,9 @@ Khoảng cách này dễ hiểu nếu bạn viết ra những gì phải xảy r
 3. kết quả của nó dẫn đến một **hành động khác** với điều người ta vốn sẽ làm;
 4. hành động đó **làm kết cục tốt lên**.
 
-Tập test chỉ kiểm tra một phần của bước 2. Hỏng bất kỳ bước nào thì lợi ích bằng không, dù AUC là bao nhiêu.
+Tập test chỉ kiểm tra một phần của bước 2. Hỏng bất kỳ bước nào thì lợi ích bằng không, dù AUC cao đến đâu. (AUC là xác suất mô hình xếp một ca dương ngẫu nhiên lên trên một ca âm ngẫu nhiên: 1 là hoàn hảo, 0.5 là đoán mò.)
 
-Các trường học ở bang Wisconsin là một ví dụ rõ. Suốt một thập kỷ, một hệ thống cảnh báo sớm chấm điểm nguy cơ không học xong phổ thông của từng học sinh. Điểm số khá chính xác: khoảng 97% học sinh được xếp nguy cơ thấp tốt nghiệp đúng hạn, so với 70% ở nhóm nguy cơ cao. Nhưng việc bị gắn nhãn đó có giúp gì cho các em không? Perdomo et al. (2023) so sánh những học sinh ngay trên và ngay dưới ngưỡng. Tác động ước lượng lên việc tốt nghiệp là $$+5\%$$, với khoảng tin cậy 95% từ $$-2\%$$ đến $$+12\%$$. Xếp hạng thì tốt; lợi ích thì chưa chứng minh được.
+Các trường học ở bang Wisconsin là một ví dụ rõ. Suốt một thập kỷ, một hệ thống cảnh báo sớm chấm điểm nguy cơ không học xong phổ thông của từng học sinh. Điểm số khá chính xác: khoảng 97% học sinh được xếp nguy cơ thấp tốt nghiệp đúng hạn, so với 70% ở nhóm nguy cơ cao. Nhưng việc bị gắn nhãn đó có giúp gì cho các em không? Perdomo et al. (2023) so sánh những học sinh ngay trên và ngay dưới ngưỡng phân chia hai nhãn. Điểm của các em gần như bằng nhau, nên nếu tỉ lệ tốt nghiệp khác nhau thì nguyên nhân phải là nhãn. Tác động ước lượng lên việc tốt nghiệp là $$+5\%$$, với khoảng tin cậy 95% từ $$-2\%$$ đến $$+12\%$$. Khoảng này chứa số 0, nên có thể nhãn chẳng có tác động gì. Xếp hạng thì tốt, nhưng chưa chứng minh được lợi ích.
 
 Vì vậy, trước khi chọn metric, hãy viết một câu: *ai* xem kết quả, *lúc nào*, và *họ sẽ làm gì khác đi*. "Mỗi giờ, một chuyên viên chống gian lận xem mười giao dịch rủi ro nhất rồi gọi cho khách" thì đánh giá được. "Mô hình phát hiện gian lận" thì không.
 
@@ -44,11 +44,11 @@ Rò rỉ dữ liệu (data leakage), tức là bài test có thông tin mà lúc
 | **Để riêng từng nơi** (leave one site out) | Lần lượt từng nơi, huấn luyện trên các nơi còn lại | Kết quả chênh nhau bao nhiêu giữa các nơi? |
 | **Bên ngoài** (external) | Một nguồn không hề tham gia lúc xây dựng | *Ở đó* mô hình có chạy tốt không? |
 
-Hãng làm hệ thống cảnh báo sepsis nói trên từng báo cáo AUC từ 0.76 đến 0.83. Một nhóm nghiên cứu độc lập đo tại một bệnh viện đại học thì được 0.63. Ở mức cảnh báo họ xét, nó bỏ sót 67% bệnh nhân sepsis trong khi báo động cho 18% tổng số bệnh nhân (Wong et al., 2021).
+Hãng làm hệ thống cảnh báo sepsis nói trên từng báo cáo AUC từ 0.76 đến 0.83. Một nhóm nghiên cứu độc lập đo tại một bệnh viện đại học thì được 0.63. Ở mức điểm mà từ đó hệ thống báo động trong nghiên cứu của họ, nó bỏ sót 67% bệnh nhân sepsis trong khi báo động cho 18% tổng số bệnh nhân (Wong et al., 2021).
 
-Một lý do khiến kết quả tụt như vậy là mô hình học nơi chốn thay vì học bài toán. Zech et al. (2018) huấn luyện mô hình phát hiện viêm phổi trên ảnh X-quang của hai hệ thống bệnh viện. Một nơi có 34% ảnh là viêm phổi, nơi kia 1%. Chỉ cần xếp ảnh theo bệnh viện, không nhìn lá phổi nào, AUC trên dữ liệu gộp đã là 0.861. Mô hình đạt 0.931 trên ảnh test gộp, nhưng chỉ 0.815 ở bệnh viện thứ ba. Vì vậy, hãy **báo cáo điểm số trong từng nơi**. Điểm gộp có thể thưởng cho mô hình chỉ vì nó nhận ra ca đó đến từ đâu.
+Một lý do khiến kết quả tụt như vậy là mô hình học nơi chốn thay vì học bài toán. Zech et al. (2018) huấn luyện mô hình phát hiện viêm phổi trên ảnh X-quang của hai hệ thống bệnh viện. Một nơi có 34% ảnh là viêm phổi, nơi kia 1%. Vì thế, một ảnh từ nơi thứ nhất có khả năng là viêm phổi cao hơn hẳn. Chỉ cần xếp ảnh theo bệnh viện, không nhìn lá phổi nào, AUC trên dữ liệu gộp, tức ảnh của cả hai nơi, đã là 0.861. Mô hình đạt 0.931 trên ảnh test gộp, nhưng chỉ 0.815 ở bệnh viện thứ ba, nơi cách đi tắt này không giúp được gì. Vì vậy, hãy **báo cáo điểm số trong từng nơi**. Điểm gộp có thể thưởng cho mô hình chỉ vì nó nhận ra ca đó đến từ đâu.
 
-Số lượng cũng quan trọng. Với một mô hình dự đoán nguy cơ trong bệnh viện, Riley et al. (2024) tính rằng 347 bệnh nhân là đủ để đo AUC, nhưng phải có 949 (trong đó 408 người có biến cố) mới kiểm tra được hiệu chuẩn (calibration) cho tử tế. Quy tắc hay dùng chỉ đòi 100 ca có biến cố và 100 ca không. Nếu tập của bạn nhỏ, hãy nói rõ và đưa kèm khoảng tin cậy.
+Số lượng cũng quan trọng. Với một mô hình dự đoán nguy cơ trong bệnh viện, Riley et al. (2024) tính rằng 347 bệnh nhân là đủ để đo AUC, nhưng phải có 949 (trong đó 408 người có biến cố) mới kiểm tra được hiệu chuẩn (calibration) cho tử tế, tức là xem dự đoán 20% có thật sự xảy ra ở 20% số ca như vậy không. Quy tắc hay dùng chỉ đòi 100 ca có biến cố và 100 ca không. Nếu tập của bạn nhỏ, hãy nói rõ và đưa kèm khoảng tin cậy.
 
 Mỗi lần kiểm chứng chỉ nói về một nhóm đối tượng, một giai đoạn và một cách dùng. Không có mô hình nào được "kiểm chứng" một lần là xong.
 
@@ -56,7 +56,7 @@ Mỗi lần kiểm chứng chỉ nói về một nhóm đối tượng, một gi
 
 ### Ngưỡng đến từ hậu quả {#the-threshold-comes-from-the-consequences}
 
-Bắt đầu bằng một câu bạn có thể hỏi bất kỳ người dùng nào: *"bạn chấp nhận bao nhiêu lần kiểm tra thừa để bắt được một lỗi thật?"* Giả sử câu trả lời là 9. Khi đó bắt được một lỗi đáng giá bằng 9 lần kiểm tra. Giờ xét 100 máy cùng nhận một xác suất có lỗi, với giả định xác suất này đã hiệu chuẩn:
+Bắt đầu bằng một câu bạn có thể hỏi bất kỳ người dùng nào: *"bạn chấp nhận bao nhiêu lần kiểm tra thừa để bắt được một lỗi thật?"* Giả sử câu trả lời là 9. Khi đó bắt được một lỗi đáng giá bằng 9 lần kiểm tra. Giờ xét 100 máy cùng nhận một xác suất có lỗi, và giả sử xác suất này đã hiệu chuẩn, nên ở mức 20% thì đúng là có 20 máy bị lỗi. Lợi ích được tính bằng số lần kiểm tra, và nên kiểm tra khi lợi ích lớn hơn số lần kiểm tra thừa:
 
 | xác suất | lỗi thật | lợi ích | kiểm tra thừa | có kiểm tra không? |
 |---|---|---|---|---|
@@ -66,29 +66,29 @@ Bắt đầu bằng một câu bạn có thể hỏi bất kỳ người dùng n
 
 Vậy người dùng này nên hành động khi xác suất trên 10%. Ngưỡng đến từ câu trả lời 9, và mô hình không có vai trò gì trong đó.
 
-**Tổng quát**, giả sử hành động đúng ca thật thì được $$B$$, hành động nhầm thì mất $$C$$. Với xác suất $$p$$ đã hiệu chuẩn, nên hành động khi lợi ích kỳ vọng dương:
+**Tổng quát**, giả sử hành động đúng ca thật thì được $$B$$, hành động nhầm thì mất $$C$$. Với xác suất $$p$$ đã hiệu chuẩn, bạn được $$B$$ với xác suất $$p$$ và mất $$C$$ với xác suất $$1 - p$$. Nên hành động khi kết quả trung bình là dương, từ đó có ngưỡng $$p_t$$:
 
 $$
 p\,B - (1 - p)\,C > 0 \quad\Longleftrightarrow\quad p > p_t = \frac{C}{B + C} .
 $$
 
-Với người dùng ở trên, $$C/B = 1/9$$ và $$p_t = 1/10$$. Mỗi người cân cái giá một khác, nên hãy đánh giá trên cả *một dải* ngưỡng.
+Với người dùng ở trên, $$B = 9$$ và $$C = 1$$ lần kiểm tra, nên $$p_t = 1/(9 + 1) = 0.1$$. Mỗi người cân cái giá một khác, nên hãy đánh giá trên cả *một dải* ngưỡng.
 
 ### Net benefit {#net-benefit}
 
-Cách quy đổi đó biến cả một kết quả test thành một con số. Với người dùng ở trên, 9 lần báo nhầm triệt tiêu một ca thật. Giả sử một mô hình được test trên 1,000 ca và hành động với 30 ca thật và 90 ca nhầm. Các ca nhầm triệt tiêu $$90/9 = 10$$ ca thật, nên còn lại 20. Chia cho 1,000 ca, để so sánh được các tập test có cỡ khác nhau, ta được $$0.02$$.
+Cách quy đổi đó biến cả một kết quả test thành một con số. Với người dùng ở trên, 9 lần báo nhầm triệt tiêu một ca thật. Giả sử một mô hình được test trên 1,000 ca và hành động với 30 ca thật và 90 ca nhầm. Các ca nhầm triệt tiêu $$90/9 = 10$$ ca thật, nên còn lại $$30 - 10 = 20$$. Chia cho 1,000 ca, để so sánh được các tập test có cỡ khác nhau, ta được $$20/1000 = 0.02$$.
 
-**Tổng quát**, hành động với mọi ca trên $$p_t$$ trong $$n$$ ca test cho tổng cộng $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$. Chia cho $$B$$ để tính theo số ca thật, rồi chia cho $$n$$ để được giá trị trên mỗi ca. Với $$C/B = p_t/(1 - p_t)$$ từ công thức trên:
+**Tổng quát**, gọi $$\mathrm{TP}$$ là số ca thật mà bạn hành động (true positive) và $$\mathrm{FP}$$ là số ca nhầm (false positive). Hành động với mọi ca trên $$p_t$$ trong $$n$$ ca test cho tổng cộng $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$. Chia cho $$B$$ để tính theo số ca thật, rồi chia cho $$n$$ để được giá trị trên mỗi ca. Với $$C/B = p_t/(1 - p_t)$$ từ công thức trên:
 
 $$
 \mathrm{NB}(p_t) = \frac{\mathrm{TP}}{n} - \frac{\mathrm{FP}}{n} \cdot \frac{p_t}{1 - p_t} .
 $$
 
-Đây là **net benefit** (lợi ích ròng; Vickers và Elkin, 2006). Ca đúng (true positive) là khoản thu, báo nhầm (false positive) là khoản chi, còn ngưỡng quyết định tỉ giá. Mô hình phải thắng hai đối thủ không tốn đồng nào để xây: **làm với tất cả** và **không làm với ai**.
+Đây là **net benefit** (lợi ích ròng; Vickers và Elkin, 2006). Thừa số $$p_t/(1 - p_t)$$ là một tỉ giá: nó cho biết một lần báo nhầm tốn bao nhiêu ca thật, với người dùng ở trên là $$1/9$$. Mô hình phải thắng hai đối thủ không tốn đồng nào để xây: **làm với tất cả** và **không làm với ai**.
 
 ### Tính tay trên một mô hình thật {#a-real-model-by-hand}
 
-ADNEX ước lượng xác suất một khối u buồng trứng là ác tính, giúp chọn giữa phẫu thuật đơn giản và phẫu thuật mở rộng. Nó được kiểm tra trên 894 phụ nữ, trong đó 434 người có u ác tính (Van Calster et al., 2025). Ở ngưỡng 10%, tỉ giá là $$0.1/0.9 = 1/9$$.
+ADNEX ước lượng xác suất một khối u buồng trứng là ác tính, giúp chọn giữa phẫu thuật đơn giản và phẫu thuật mở rộng. Nó được kiểm tra trên 894 phụ nữ, trong đó 434 người có u ác tính (Van Calster et al., 2025). "Làm" ở đây nghĩa là mổ mở rộng. Ở ngưỡng 10%, tỉ giá là $$0.1/0.9 = 1/9$$. Làm với tất cả thì gồm đủ 434 người có ung thư và $$894 - 434 = 460$$ người không có, nên net benefit là $$434/894 - (460/894)/9$$; của mô hình cũng tính như vậy.
 
 | Cách làm | TP | FP | Net benefit |
 |---|---|---|---|
@@ -96,7 +96,7 @@ ADNEX ước lượng xác suất một khối u buồng trứng là ác tính, 
 | Làm với tất cả | 434 | 460 | $$0.4855 - 0.5145/9 = 0.428$$ |
 | Theo mô hình, trên 10% thì làm | 414 | 164 | $$0.4631 - 0.1834/9 = 0.443$$ |
 
-Mô hình hơn 0.014, nghe như chẳng đáng gì. Hãy đổi nó sang ngôn ngữ của quyết định. So với việc mổ mở rộng cho tất cả, mô hình tránh được cho 296 người và bỏ sót 20 ca ung thư. Tính 9 ca mổ thừa cho mỗi ca bỏ sót, cân lại còn $$(296 - 9 \times 20)/894 = 0.13$$: tương đương với việc **cứ 100 người thì 13 người khỏi phải mổ thừa mà không sót ca ung thư nào**. AUC 0.91 không cho bạn biết điều đó.
+Mô hình hơn 0.014 (tính trước khi làm tròn), nghe như chẳng đáng gì. Hãy đổi nó sang ngôn ngữ của quyết định. So với việc mổ mở rộng cho tất cả, mô hình giúp $$460 - 164 = 296$$ người khỏi một ca mổ thừa và bỏ sót $$434 - 414 = 20$$ ca ung thư. Ở ngưỡng này, một ca ung thư bị bỏ sót nặng bằng 9 ca mổ thừa, nên 20 ca bỏ sót triệt tiêu 180 trong số 296. Tính trên mỗi phụ nữ được kiểm tra, cân lại còn $$(296 - 9 \times 20)/894 = 0.13$$: tương đương với việc **cứ 100 người thì 13 người khỏi phải mổ thừa mà không sót ca ung thư nào**. AUC 0.91 không cho bạn biết điều đó.
 
 Làm vậy ở mọi ngưỡng thì được **decision curve** (đường cong quyết định, Hình 1). Cách đọc: đánh dấu dải ngưỡng mà người dùng hợp lý sẽ chọn, rồi xem trong dải đó mô hình có nằm trên cùng không. Đừng dùng đường cong để chọn ngưỡng: ngưỡng đến từ hậu quả.
 
@@ -134,11 +134,11 @@ Làm vậy ở mọi ngưỡng thì được **decision curve** (đường cong 
 <text class="t" x="221.3" y="198.3">không làm với ai</text>
 <text class="t" x="76.1" y="148.0">cùng mô hình,</text><text class="t" x="76.1" y="164.0">xác suất ÷ 5</text>
 </svg>
-<figcaption>Hình 1. Decision curve (tính toán) của ADNEX trên 894 phụ nữ. Trong dải tô xám, 5% đến 40%, mô hình (xanh dương) ít nhất cũng tốt bằng cả hai cách làm đơn giản, dù ở mức 5% nó gần như không khác gì làm với tất cả. Đường xám là cùng mô hình đó nhưng mọi xác suất bị chia cho 5. AUC của nó y hệt, 0.911, nhưng nó kém hơn làm với tất cả, và trên 20% thì nó không bao giờ hành động.
+<figcaption>Hình 1. Decision curve (tính toán) của ADNEX trên 894 phụ nữ. Trong dải tô xám, 5% đến 40%, mô hình (xanh dương) ít nhất cũng tốt bằng cả hai cách làm đơn giản, dù ở mức 5% nó gần như không khác gì làm với tất cả. Đường xám là cùng mô hình đó nhưng mọi xác suất bị chia cho 5. AUC của nó y hệt, 0.911, nhưng chẳng hạn ở ngưỡng 10%, nó kém hơn làm với tất cả. Trên 20% thì nó không bao giờ hành động, vì một xác suất chia cho 5 nhiều nhất là 20%.
 <span class="nb-credit">Dữ liệu: Van Calster et al. (2025), <a href="https://github.com/benvancalster/PerfMeasuresOverview">case-study predictions and outcomes</a>. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-Đường xám là bài học chính. Chia mọi xác suất cho 5 không đổi thứ hạng, nên AUC cũng không đổi. Nhưng ở ngưỡng 10%, mô hình giờ bỏ sót 119 trong 434 ca ung thư, và net benefit tụt xuống 0.347, thấp hơn cả làm với tất cả. **Một mô hình hiệu chuẩn kém có thể tệ hơn không có mô hình.** Accuracy và F1 cũng không cứu được bạn. Khi Van Calster et al. chỉnh lại các xác suất của ADNEX, vốn quá thấp với nhóm bệnh nhân này, net benefit ở ngưỡng 10% gần như không đổi, còn accuracy lại *giảm* từ 0.79 xuống 0.69. Accuracy coi một ca ung thư bị bỏ sót và một ca mổ thừa là như nhau, mà ở đây hai chuyện đó khác nhau.
+Hãy nhìn đường xám. Chia mọi xác suất cho 5 không đổi thứ hạng, nên AUC cũng không đổi. Nhưng một phụ nữ được mô hình cho 40% giờ chỉ còn 8% và rơi xuống dưới ngưỡng 10%. Ở ngưỡng này, mô hình giờ bỏ sót 119 trong 434 ca ung thư, và net benefit tụt xuống 0.347, thấp hơn cả làm với tất cả. **Một mô hình hiệu chuẩn kém có thể tệ hơn không có mô hình.** Accuracy và F1 cũng không cứu được bạn. Khi Van Calster et al. chỉnh lại các xác suất của ADNEX, vốn quá thấp với nhóm bệnh nhân này, net benefit ở ngưỡng 10% gần như không đổi, còn accuracy lại *giảm* từ 0.79 xuống 0.69. Xác suất cao hơn đưa thêm nhiều phụ nữ lên trên 10%, nên ít ca ung thư bị bỏ sót hơn và nhiều ca mổ thừa hơn. Accuracy coi hai loại sai này là như nhau, mà ở đây chúng khác nhau.
 
 Net benefit cũng có giới hạn. Nếu hai y tá chỉ khám được 20 bệnh nhân mỗi ngày, con số có ích là trong 20 người đó có bao nhiêu ca thật. Nó cũng giả định rằng hành động đúng ca thật thì có ích, điều mà không tập test nào chứng minh được.
 
@@ -148,7 +148,7 @@ Net benefit cũng có giới hạn. Nếu hai y tá chỉ khám được 20 bệ
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluating-in-practice-human-ai.png" alt="Biểu đồ forest hai cột. Human-AI synergy, so với bên giỏi hơn giữa người và AI: tất cả các hiệu ứng khoảng âm 0.23; AI giỏi hơn âm 0.54; người giỏi hơn dương 0.46; việc sáng tạo dương 0.19 với khoảng tin cậy chứa 0; việc ra quyết định âm 0.27. Human augmentation, so với người làm một mình: mọi hiệu ứng đều dương, trung bình khoảng 0.64." width="680" loading="lazy">
-<figcaption>Hình 2. Trái: cặp người-AI so với bên giỏi hơn khi làm một mình. Phải: cặp đó so với người làm một mình. Giá trị trên 0 nghĩa là cặp đôi tốt hơn; n là số hiệu ứng đo được, không phải số người. Cặp đôi thường thắng con người, nhưng không thắng bên giỏi hơn, nhất là ở việc phải chọn một trong vài phương án.
+<figcaption>Hình 2. Trái: cặp người-AI so với bên giỏi hơn khi làm một mình. Phải: cặp đó so với người làm một mình. Giá trị trên 0 nghĩa là cặp đôi tốt hơn. Mỗi giá trị là một cỡ hiệu ứng (effect size), tức mức chênh về kết quả chia cho độ dao động thường thấy của kết quả, để có thể lấy trung bình nhiều thí nghiệm khác nhau; n là số hiệu ứng đo được, không phải số người. Cặp đôi thường thắng con người, nhưng không thắng bên giỏi hơn, nhất là ở việc phải chọn một trong vài phương án.
 <span class="nb-credit">Nguồn: Vaccaro, Almaatouq và Malone (2024), <a href="https://doi.org/10.1038/s41562-024-02024-1">When combinations of humans and AI are useful</a>, Fig. 2 (chỉ lấy các dòng đầu và trục). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -162,15 +162,15 @@ Vậy hãy đo ba thứ: con người, mô hình, và con người *cùng* mô h
 
 **Sau đó, có nhóm đối chứng.** Chỉ có so sánh giữa có và không có mô hình, tốt nhất là chia ngẫu nhiên, mới cho thấy tác động của nó ([[Causal Inference]]). Các thử nghiệm gần đây cho thấy ba kiểu kết quả:
 
-- **Giá trị có thể nằm ở chỗ không ngờ.** Trong một thử nghiệm ở Thụy Điển với 105,934 phụ nữ, AI giúp quyết định mỗi ảnh nhũ cần một hay hai bác sĩ đọc. Số ca ung thư lộ ra giữa hai lần tầm soát không nhiều hơn, 1.55 so với 1.76 trên 1,000 (Gommers et al., 2026), mà số lượt đọc giảm 44% (Hernström et al., 2025).
+- **Giá trị có thể nằm ở chỗ không ngờ.** Trong một thử nghiệm ở Thụy Điển với 105,934 phụ nữ, AI giúp quyết định mỗi ảnh nhũ cần một hay hai bác sĩ đọc. Số ca ung thư lộ ra giữa hai lần tầm soát, tức những ca mà tầm soát có thể đã bỏ sót, không nhiều hơn khi có AI: 1.55 trên 1,000 phụ nữ, so với 1.76 khi không có (Gommers et al., 2026). Còn số lượt đọc giảm 44% (Hernström et al., 2025). Vậy cái lợi rõ ràng nằm ở thời gian của bác sĩ.
 - **Điểm tốt vẫn có thể chẳng thay đổi gì.** Ở một khoa bệnh viện, 10,422 lượt nhập viện được chia ngẫu nhiên vào giường có hoặc không có màn hình hiện nguy cơ dự đoán. Điểm nguy cơ nhảy vọt đúng là đi cùng thời gian nằm viện dài gấp đôi. Nhưng kết cục không tốt lên (Keim-Malpass et al., 2026). Màn hình đó không yêu cầu ai làm điều gì cụ thể.
 - **Một mình thì giỏi, đem dùng thì kém.** Các mô hình ngôn ngữ khi được đưa ca bệnh viết sẵn nêu được một bệnh phù hợp trong 95% số ca. Người dân dùng *chính* các mô hình đó thì chưa đến 35%, không hơn nhóm dùng bất cứ nguồn nào họ thích (Bean et al., 2026). Họ kể thiếu chi tiết, hoặc không làm theo gợi ý đúng. Benchmark ([[Evaluating LLMs]]) không báo trước điều này.
 
-Hãy chọn kết cục cần đo cho kỹ. Trong một thử nghiệm trợ lý dùng mô hình ngôn ngữ tại các phòng khám ở Kenya, với 9,691 bệnh nhân, hồ sơ và kế hoạch điều trị tốt lên rõ rệt, nhưng số ca điều trị thất bại không giảm rõ: tỉ số odds là 0.77, khoảng tin cậy từ 0.55 đến 1.08 (Agweyu et al., 2026). Chỉ khoảng 2% ca điều trị thất bại, nên muốn chứng minh một lợi ích vừa phải thì cần thử nghiệm lớn hơn nhiều. Đây là thế khó thường gặp: kết cục người ta quan tâm thì hiếm, còn thứ dễ đo thì chưa chắc quan trọng. Hãy báo cáo cả hai, và nói trước cái nào là cái quyết định.
+Hãy chọn kết cục cần đo cho kỹ. Trong một thử nghiệm trợ lý dùng mô hình ngôn ngữ tại các phòng khám ở Kenya, với 9,691 bệnh nhân, hồ sơ và kế hoạch điều trị tốt lên rõ rệt, nhưng số ca điều trị thất bại không giảm rõ: tỉ số odds là 0.77, khoảng tin cậy từ 0.55 đến 1.08 (Agweyu et al., 2026). Odds là số ca thất bại chia cho số ca không thất bại; tỉ số 0.77 nghĩa là odds thấp hơn 23% khi có trợ lý, còn 1 nghĩa là không khác gì, và khoảng tin cậy vẫn chứa giá trị này. Chỉ khoảng 2% ca điều trị thất bại, nên muốn chứng minh một lợi ích vừa phải thì cần thử nghiệm lớn hơn nhiều. Đây là thế khó thường gặp: kết cục người ta quan tâm thì hiếm, còn thứ dễ đo thì chưa chắc quan trọng. Hãy báo cáo cả hai, và nói trước cái nào là cái quyết định.
 
 ## Sau khi triển khai, mô hình làm thay đổi dữ liệu {#after-launch-the-model-changes-the-data}
 
-**Một số nhãn biến mất.** Ngân hàng chặn một giao dịch đáng ngờ. Đó có phải gian lận không? Không ai biết được nữa. Quyết định của bạn định đoạt việc bạn thấy được kết cục nào, đó là vấn đề **selective labels** (nhãn bị chọn lọc; Lakkaraju et al., 2017). Một cách chữa là cho một phần nhỏ, chọn ngẫu nhiên, đi qua. Stripe từng kể họ làm vậy với 5% số giao dịch lẽ ra sẽ bị chặn. Nếu 50 giao dịch như thế được cho qua và 35 cái là gian lận, thì khoảng 70% số giao dịch bị chặn là gian lận. Phần ngẫu nhiên này tốn tiền, và đó là cái giá để biết mô hình có hoạt động không.
+**Một số nhãn biến mất.** Ngân hàng chặn một giao dịch đáng ngờ. Đó có phải gian lận không? Không ai biết được nữa. Quyết định của bạn định đoạt việc bạn thấy được kết cục nào, đó là vấn đề **selective labels** (nhãn bị chọn lọc; Lakkaraju et al., 2017). Một cách chữa là cho một phần nhỏ, chọn ngẫu nhiên, đi qua. Stripe từng kể họ làm vậy với 5% số giao dịch lẽ ra sẽ bị chặn. Giả sử 50 giao dịch như thế được cho qua và 35 cái hóa ra là gian lận (số liệu giả định). Chúng được chọn ngẫu nhiên, nên tỉ lệ này, $$35/50 = 70\%$$, cũng đúng xấp xỉ cho mọi giao dịch mà mô hình muốn chặn. Phần ngẫu nhiên này tốn tiền, và đó là cái giá để biết mô hình có hoạt động không.
 
 **Thành công có thể trông như thất bại.** Một dự đoán làm thay đổi điều sẽ xảy ra được gọi là **performative** (Perdomo et al., 2020). Hình 3 cho thấy một trường hợp đơn giản: ai có nguy cơ trên 20% thì được can thiệp để giảm nguy cơ. Can thiệp càng hiệu quả thì kết cục xấu càng ít, và mô hình *trông* càng tệ, vì những người nó cảnh báo giờ đã ổn. Có người sẽ tắt nó đi, hoặc huấn luyện lại trên dữ liệu mới và dạy nó rằng những người đó vốn chẳng có nguy cơ gì.
 
@@ -205,12 +205,12 @@ Hãy chọn kết cục cần đo cho kỹ. Trong một thử nghiệm trợ lý
 <path class="c2 thick" d="M365.0,153.7 L378.4,156.8 L391.9,159.8 L405.3,162.9 L418.8,166.0 L432.2,169.0 L445.6,172.1 L459.1,175.2 L472.5,178.2 L485.9,181.3 L499.4,184.4 L512.8,187.4 L526.2,190.5 L539.7,193.6 L553.1,196.6 L566.6,199.7 L580.0,202.7"/>
 <text class="tb tc" x="472" y="20">chất lượng đo được</text><text class="t" x="477.9" y="94.7">AUC</text><text class="t" x="459.1" y="158.1">precision cảnh báo</text>
 </svg>
-<figcaption>Hình 3. Một mô hình có ích nhưng trông như đang xuống cấp (tính toán). Nguy cơ phân tán quanh trung bình 10%, và người có nguy cơ trên 20% được can thiệp để bớt đi một phần nguy cơ. Nếu can thiệp bớt được một nửa, kết cục xấu giảm từ 100 xuống 81 trên 1,000 (trái), trong khi AUC giảm từ 0.76 xuống 0.71 và precision của cảnh báo giảm từ 28% xuống 14% (phải).</figcaption>
+<figcaption>Hình 3. Một mô hình có ích nhưng trông như đang xuống cấp (tính toán). Nguy cơ phân tán quanh trung bình 10%, và người có nguy cơ trên 20% được can thiệp để bớt đi một phần nguy cơ. Nếu can thiệp bớt được một nửa, kết cục xấu giảm từ 100 xuống 81 trên 1,000 (trái). Precision của cảnh báo, tức tỉ lệ người được cảnh báo thật sự gặp kết cục xấu, cũng giảm một nửa, từ 28% xuống 14%, còn AUC giảm từ 0.76 xuống 0.71 (phải).</figcaption>
 </figure>
 
 **Gây hại có thể trông như thành công.** Giả sử một phương pháp điều trị khan hiếm chỉ dành cho bệnh nhân được dự đoán kết cục tốt. Những người còn lại vì không được điều trị mà xấu đi, và dự đoán thành sự thật. AUC thậm chí có thể *tăng* trong khi bệnh nhân bị hại: một **lời tiên tri tự ứng nghiệm (self-fulfilling prophecy)** (Van Amsterdam et al., 2025). Vì vậy, chỉ nhìn AUC thay đổi sau khi triển khai thì không thể biết mô hình có giúp ích không. Bạn cần một nhóm để so sánh.
 
-Khi theo dõi hằng ngày, hãy bắt đầu từ những tín hiệu nhanh và đơn giản: trường bị thiếu, đơn vị bị đổi, số cảnh báo, người ta làm theo cảnh báo bao nhiêu phần. Nhiều thứ trông như dịch chuyển phân phối thật ra là bug trong pipeline của chính mình (Huyen, 2022), nên hãy kiểm tra chỗ đó trước khi huấn luyện lại. Hiệu chuẩn và kết cục đến sau, nhanh chậm tùy lúc nào có nhãn. Hãy quyết định *trước* khi triển khai: ai xem các con số này, và điều gì khiến bạn tắt mô hình.
+Khi theo dõi hằng ngày, hãy bắt đầu từ những tín hiệu nhanh và đơn giản: trường bị thiếu, đơn vị bị đổi, số cảnh báo, người ta làm theo cảnh báo bao nhiêu phần. Nhiều thứ trông như thế giới đã thay đổi thật ra là bug trong pipeline của chính mình, tức các bước thu thập và chuẩn bị đầu vào (Huyen, 2022), nên hãy kiểm tra chỗ đó trước khi huấn luyện lại. Hiệu chuẩn và kết cục đến sau, nhanh chậm tùy lúc nào có nhãn. Hãy quyết định *trước* khi triển khai: ai xem các con số này, và điều gì khiến bạn tắt mô hình.
 
 ## Một kế hoạch dùng được ngay {#a-plan-you-can-use}
 
@@ -218,7 +218,7 @@ Khi theo dõi hằng ngày, hãy bắt đầu từ những tín hiệu nhanh và
 |---|---|---|
 | 1. Một câu mô tả cách dùng | Ai làm gì khác đi? | Không ai trả lời được |
 | 2. Kiểm chứng nội bộ | Có hơn một baseline đơn giản, không rò rỉ? | Một quy tắc đơn giản cũng làm được như vậy |
-| 3. Kiểm chứng bên ngoài | *Ở đây* có hiệu chuẩn tốt và có ích không? | Net benefit thấp hơn các cách làm đơn giản |
+| 3. Kiểm chứng bên ngoài | *Ở đây* có hiệu chuẩn tốt và có ích không? | Net benefit thấp hơn làm với tất cả hoặc không làm với ai |
 | 4. Chạy thầm | Đầu vào có đến kịp không? Bao nhiêu cảnh báo? | Cảnh báo nhiều hơn sức người xử lý |
 | 5. Thử với người dùng | Người có mô hình có làm tốt hơn không? | Người ta không phát hiện được lỗi của nó |
 | 6. Triển khai ngẫu nhiên | Kết cục có tốt lên không? | Có hại, hoặc lợi ích không bõ chi phí |
@@ -230,7 +230,7 @@ Không phải mô hình nào cũng cần đủ bảy bước. Một hệ thống
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong 1,000 máy có 50 máy bị lỗi. Mô hình báo 40 máy lỗi và 110 máy bình thường. Bạn chấp nhận 19 lần kiểm tra thừa để bắt được một lỗi. Có nên dùng mô hình không?</summary>
 
-Ngưỡng là $$p_t = 1/(19 + 1) = 0.05$$ và tỉ giá là $$0.05/0.95 = 1/19$$. Mô hình có $$\mathrm{NB} = 0.040 - 0.110/19 = 0.034$$. Kiểm tra mọi máy cho $$0.050 - 0.950/19 = 0$$, không kiểm tra máy nào cho 0. Mô hình là lựa chọn tốt nhất trong ba cách.
+Ngưỡng là $$p_t = 1/(19 + 1) = 0.05$$ và tỉ giá là $$0.05/0.95 = 1/19$$. Mô hình báo $$40/1000 = 0.040$$ ca thật và $$110/1000 = 0.110$$ ca nhầm, nên $$\mathrm{NB} = 0.040 - 0.110/19 = 0.034$$. Kiểm tra mọi máy thì tìm được cả 50 lỗi với cái giá 950 lần kiểm tra thừa, cho $$0.050 - 0.950/19 = 0$$, còn không kiểm tra máy nào cho 0. Mô hình là lựa chọn tốt nhất trong ba cách.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Hai mô hình có cùng AUC. Làm sao một trong hai lại có thể tệ hơn không có mô hình?</summary>

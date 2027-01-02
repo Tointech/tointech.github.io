@@ -1,28 +1,28 @@
 ---
 title: Job Schedulers and Slurm
-updated: 2027-01-01
+updated: 2027-01-02
 order: 5
 tags: [gpu-server, slurm]
 aliases: [Slurm, sbatch, srun, Cluster]
 ---
 
-> **Why it matters.** On a university or company cluster, hundreds of people share a few hundred GPUs. You do not log into a GPU machine and start Python; you describe the job (how many GPUs, CPUs, how much memory, for how long) and a scheduler decides when and where it runs. Slurm is the scheduler on most academic clusters. Knowing it well means your jobs start sooner, sweeps of 50 runs take one command, multi-node training launches correctly, and a 24-hour time limit no longer kills a 3-day run.
+> **Why it matters.** A cluster is a group of servers that many people share, for example everyone at a university. You do not log into one of its GPU machines and start Python. Instead you write down what your program needs (how many GPUs and CPU cores, how much memory, for how long) and hand it in as a **job**. A program called a scheduler decides when and where the job runs. Slurm is the scheduler on most university clusters. This note shows how to write a job, how to choose the numbers so that it starts soon, how to start 50 runs with different settings with a single command, how to train on several machines at once, and how to finish a 3-day run when each job may last only 24 hours.
 
 **Builds on:** [[tmux and Long-Running Jobs]] · [[Users, Permissions and Scripts]] · [[CUDA, Drivers and Python Environments]] · [[Data Parallelism]] · [[Collective Communication]]<br>**Leads to:** [[Hyperparameter Tuning]] · [[Experiments and Statistics]] · [[Git on the Command Line]] · [[Containers and Docker]]
 {: .nb-path}
 
 ## Why clusters use a scheduler
 
-Imagine a lab server with 8 GPUs and five students, with no rules. Two students start jobs on GPU 0 at the same time and both run out of memory. One student starts 8 runs on Friday and holds every GPU over the weekend. Somebody's job uses GPU 3 while `nvidia-smi` shows it as free because the job is between epochs. On a cluster with hundreds of users this does not work at all.
+Imagine a lab server with 8 GPUs and five students, with no rules. Two students start jobs on GPU 0 at the same time and both run out of memory. One student starts 8 runs on Friday and holds every GPU over the weekend. One job pauses between two epochs to write a checkpoint, `nvidia-smi` shows its GPU at 0%, and another student takes the GPU for free and starts a job on it. With five people you can settle this by talking. With hundreds of users, who do not know each other, you cannot.
 
-A **scheduler** replaces the free-for-all with a queue:
+A **scheduler** prevents this. All jobs go through it, and it hands out the GPUs:
 
-- **Reservation.** A job states what it needs. While it runs, those GPUs, CPU cores and memory are its alone. Slurm enforces this: your job sees only its own GPUs (it sets `CUDA_VISIBLE_DEVICES`, and on most clusters cgroups, a feature of the Linux kernel that limits what a process may use, hide the others), and a job that exceeds its memory is killed instead of slowing down its neighbours.
+- **Reservation.** A job states what it needs. While it runs, those GPUs, CPU cores and memory are its alone. Slurm enforces this: your job sees only its own GPUs (it sets `CUDA_VISIBLE_DEVICES`, and on most clusters cgroups, a feature of the Linux kernel that limits what a process may use, hide the others). A job that uses more memory than it asked for is killed, so that it cannot slow down the other jobs on the same machine.
 - **Queueing.** If the resources are busy, the job waits instead of failing. You can submit work at midnight and sleep.
-- **Fair share.** Priority falls for users and groups who have used a lot recently and rises for those who have not, so nobody monopolises the cluster for long.
-- **Limits.** Partitions have maximum run times (often 24 to 72 hours) so that the queue keeps moving, plus per-user caps on GPUs or running jobs.
+- **Fair share.** Each waiting job has a priority, and jobs with a higher priority start first. The priority falls for users and groups who have used a lot recently and rises for those who have not, so nobody can occupy the cluster for long.
+- **Limits.** A job may run only for a maximum time, often 24 to 72 hours, so that GPUs become free again and again. There is often also a limit on how many GPUs or running jobs one user may have.
 
-The price is that you must say in advance what you need, and you wait in a queue. The rest of this note is about paying that price efficiently.
+In return you have to say in advance what you need, and you may have to wait.
 
 ## The pieces of a Slurm cluster
 
@@ -58,19 +58,19 @@ The price is that you must say in advance what you need, and you wait in a queue
 <text class="ts" x="20" y="240">PD = pending (waiting in the queue), R = running.</text>
 <text class="ts" x="20" y="256">The controller starts a job when its resources are free and nothing with higher priority is waiting for them.</text>
 </svg>
-<figcaption>Figure 1. You work on the login node and submit jobs; the controller keeps a priority queue and starts each job on compute nodes of the partition it asked for, reserving exactly the GPUs, cores and memory it requested. Here job 101 asks for two whole nodes, so it waits although <code>gpu04</code> is idle. Job 102 needs only two GPUs, so backfill (below) can start it first, on a node that job 101 is not waiting for.</figcaption>
+<figcaption>Figure 1. You work on the login node and submit jobs; the controller, the part of Slurm that makes the decisions, sorts them by priority and starts each one on compute nodes of the partition it asked for. (A node is one machine; a partition is a group of nodes.) Here job 101 is first in the queue. It asks for 2 nodes with 8 GPUs each, but only <code>gpu04</code> has 8 free GPUs, so it waits. Job 102 needs only 2 GPUs. <code>gpu01</code> has 4 free ones (job 97 uses the other 4). Slurm can start job 102 there before job 101, as long as this does not delay job 101. This is called backfill and is explained <a href="#choosing-the-numbers">below</a>.</figcaption>
 </figure>
 
-The vocabulary:
+These words appear in every Slurm guide and error message:
 
 - **Login node**: the machine you SSH into ([[SSH and Remote Servers]]). Shared by everyone. Edit code, run git, submit jobs, look at logs. Never train or preprocess big data here: it slows down every other user, and admins kill such processes.
 - **Compute nodes**: the machines with GPUs (`gpu01`, `gpu02`, ...). You normally reach them only through Slurm.
-- **Partition**: a named group of nodes with its own limits, a queue in all but name. Typical names: `gpu`, `debug` (short limit, starts fast), `long`, or one per GPU type (`a100`, `h100`).
-- **Job**: one submission, with an ID such as `4815162`. It holds an **allocation**: a set of nodes, GPUs, cores and memory for a time.
-- **Job step**: each `srun` inside a job is a step. A job can run several steps one after another in the same allocation.
-- **Task**: one process launched by `srun`. A multi-GPU job often runs one task per GPU or one task per node.
+- **Partition**: a named group of nodes with its own limits. You choose the partition when you submit a job. Typical names: `gpu`, `debug` (short limit, starts fast), `long`, or one per GPU type (`a100`, `h100`).
+- **Job**: one submission, with an ID such as `4815162`. While it runs it holds an **allocation**: the nodes, GPUs, CPU cores and memory that Slurm has reserved for it, for a limited time.
+- **Job step**: `srun` is the Slurm command that starts a program inside an allocation, and each `srun` inside a job is a step. A job can run several steps one after another in the same allocation.
+- **Task**: one process started by `srun`. A multi-GPU job often runs one task per GPU or one task per node.
 - **GRES** (generic resource): how Slurm counts GPUs. `--gres=gpu:2` asks for two GPUs per node; `--gres=gpu:a100:2` asks for two of a specific type (type names are set by your cluster).
-- **Account and QOS**: who is billed for the usage (often your lab), and a quality-of-service class with its own limits. Your cluster's documentation says which you must pass.
+- **Account and QOS**: the account says whose share of the cluster the job uses up, often that of your lab. QOS (quality of service) is a class of jobs with its own limits and priority. Your cluster's documentation says whether you have to name them when you submit a job.
 
 ## Checking the cluster with sinfo, squeue and sacct
 
@@ -84,14 +84,16 @@ squeue -p gpu                          # everyone's jobs in partition gpu
 squeue -u $USER --start                # Slurm's estimate of when your pending jobs will start
 ```
 
-`squeue` shows columns `JOBID PARTITION NAME USER ST TIME NODES NODELIST(REASON)`. `ST` is the state: `PD` pending, `R` running, `CG` completing. For a pending job, the last column gives the reason it waits:
+In the output of `sinfo`, an `idle` node is free, an `alloc` node is full, and a `mix` node is partly used. A `down` node is broken, and a `drain` node takes no new jobs, usually because the admins want to work on it.
+
+`squeue` shows columns `JOBID PARTITION NAME USER ST TIME NODES NODELIST(REASON)`. `ST` is the state: `PD` pending (waiting), `R` running, `CG` completing (finished, and Slurm is cleaning up). For a pending job, the last column gives the reason it waits:
 
 - `(Priority)`: other jobs are ahead of you in the queue.
 - `(Resources)`: you are next, but the resources are not free yet.
-- `(QOSMaxGRESPerUser)` or similar `...Limit` reasons: you have hit a per-user cap; the job starts when one of your others ends.
+- `(QOSMaxGRESPerUser)` or similar `...Limit` reasons: your running jobs already use as many GPUs (GRES) as one user may have; the job starts when one of them ends.
 - `(ReqNodeNotAvail)`: a requested node is down or reserved, often for maintenance.
 
-After a job ends, `squeue` forgets it; the accounting database remembers:
+After a job ends, `squeue` no longer shows it. Slurm keeps a record of finished jobs in a database, and `sacct` reads it. `seff` compares what a job asked for with what it used:
 
 ```bash
 sacct -j 4815162 --format=JobID,JobName,State,Elapsed,MaxRSS,ExitCode   # what happened and how much memory it used
@@ -101,13 +103,13 @@ scontrol show job 4815162                                              # every d
 scancel 4815162                                                        # cancel one job
 ```
 
-`State` tells you how a job ended: `COMPLETED` (exit code 0), `FAILED` (non-zero exit, read the log), `TIMEOUT` (hit the time limit), `OUT_OF_MEMORY` (exceeded `--mem`), `CANCELLED`, `NODE_FAIL`. `MaxRSS` is the peak resident memory, the number to use when sizing `--mem` next time.
+`State` tells you how a job ended: `COMPLETED` (exit code 0, the program reported no error), `FAILED` (another exit code; read the log), `TIMEOUT` (it reached the time limit), `OUT_OF_MEMORY` (it used more RAM than its `--mem`), `CANCELLED` (by you or an admin) or `NODE_FAIL` (the machine broke down). `MaxRSS` is the largest amount of RAM the job used at any moment. It tells you how much memory to ask for next time.
 
-`scancel -u $USER` cancels *all* your jobs, running and pending, with no confirmation. Use it only when you mean it; to cancel just the pending ones, add `--state=PENDING`.
+`scancel -u $USER` cancels *all* your jobs, running and pending, without asking you to confirm. To cancel only the pending ones, add `--state=PENDING`.
 
 ## Writing an sbatch script
 
-A batch script is an ordinary bash script ([[Users, Permissions and Scripts]]) with `#SBATCH` lines at the top. To bash they are comments; `sbatch` reads them as options. They must come before the first real command; `#SBATCH` lines after it are ignored.
+A batch script is an ordinary bash script ([[Users, Permissions and Scripts]]) with `#SBATCH` lines at the top. To bash they are comments; `sbatch` reads them as options. They must come before the first real command; `#SBATCH` lines after it are ignored. This example asks for two GPUs, 16 CPU cores and 64 GB of RAM on one node, for at most 12 hours:
 
 ```bash
 #!/bin/bash
@@ -118,13 +120,13 @@ A batch script is an ordinary bash script ([[Users, Permissions and Scripts]]) w
 #SBATCH --gres=gpu:2                   # two GPUs on this node
 #SBATCH --cpus-per-task=16             # CPU cores for data loading
 #SBATCH --mem=64G                      # host RAM for the whole job on this node (not GPU memory)
-#SBATCH --time=12:00:00                # wall-clock limit HH:MM:SS (D-HH:MM:SS for days)
+#SBATCH --time=12:00:00                # time limit HH:MM:SS, real time since the start (D-HH:MM:SS for days)
 #SBATCH --output=logs/%x-%j.out        # %x = job name, %j = job ID; stdout goes here
 #SBATCH --error=logs/%x-%j.err         # stderr here (omit to merge it into --output)
 
 set -euo pipefail                      # stop at the first error (explained in the scripts note)
 
-source ~/projects/vit/.venv/bin/activate   # the same environment you tested interactively
+source ~/projects/vit/.venv/bin/activate   # the Python environment in which you tested the code
 cd ~/projects/vit
 
 echo "job $SLURM_JOB_ID on $(hostname), GPUs: $CUDA_VISIBLE_DEVICES"
@@ -134,7 +136,7 @@ nvidia-smi                                  # record the hardware in the log
 python -u train.py --config configs/vit_base.yaml --num-workers "$SLURM_CPUS_PER_TASK"
 ```
 
-Submit it from the login node and watch it:
+Save the script as `train.sbatch`, submit it from the login node and watch it:
 
 ```bash
 mkdir -p logs                   # before version 23.02 Slurm does not create it, and the job fails with no log
@@ -143,28 +145,28 @@ squeue -u $USER                 # PD, then R
 tail -f logs/vit-base-4815162.out
 ```
 
-The job starts in the directory you submitted from, with a copy of your environment variables from submission time (by default). Command-line options override the `#SBATCH` lines: `sbatch --time=1:00:00 --partition=debug train.sbatch` is a quick test of the same script.
+The job starts in the directory you submitted from, with a copy of your environment variables from submission time (by default). Command-line options override the `#SBATCH` lines: `sbatch --time=1:00:00 --partition=debug train.sbatch` runs the same script as a test, with 1 hour instead of 12 and in the partition `debug`.
 
 ### Choosing the numbers
 
-Each request is a trade-off between your job's needs and how soon it starts:
+If you ask for too little, the job fails or runs slowly. If you ask for too much, it waits longer, because the scheduler has to find all of it free at the same time:
 
-- **`--gres=gpu:N`**: only what the code will really use. A job asking for 8 GPUs waits until one node has 8 free; a job asking for 1 often starts at once. Measure scaling first ([[Data Parallelism]]): two GPUs at 60% utilization each is worse for everyone than one GPU at 100%.
-- **`--cpus-per-task`**: data loading runs on CPU. A common starting point is 4 to 8 cores per GPU, and the same number for `num_workers` in the DataLoader. Reading `SLURM_CPUS_PER_TASK` in the script, as above, keeps the two in sync. If [[Monitoring GPUs]] shows low GPU utilization, more cores is one of the first things to try.
-- **`--mem`**: host RAM per node (use `--mem-per-cpu` for a per-core amount). Look at `MaxRSS` of a previous run and add a margin of about 20%. Too low and the job dies with `OUT_OF_MEMORY`; too high and it waits for a node with that much free RAM. Note this is not GPU memory; the GPU's memory comes with the GPU.
-- **`--time`**: a realistic estimate plus a margin, never "the maximum just in case". The reason is **backfill**: when the scheduler is holding nodes free for a big job that will start in 3 hours, it lets smaller jobs run on those nodes now *if they promise to finish within 3 hours*. A job with an honest 2-hour limit gets backfilled and starts immediately; the same job with a 72-hour limit waits its turn.
+- **`--gres=gpu:N`**: only what the code will really use. A job asking for 8 GPUs waits until one node has 8 free; a job asking for 1 often starts at once. First measure how much faster your training gets with more GPUs ([[Data Parallelism]]). Suppose a run takes 10 hours on one GPU and 8 hours on two. Then the second GPU saves you 2 hours, but the run uses 2 × 8 = 16 GPU hours instead of 10.
+- **`--cpus-per-task`**: data loading runs on CPU. A common starting point is 4 to 8 cores per GPU, and the same number for `num_workers` in the DataLoader. The script above passes `SLURM_CPUS_PER_TASK`, the number of cores Slurm gave the job, to `--num-workers`, so the two are always equal. If the GPU often waits for data ([[Monitoring GPUs]]), try more cores.
+- **`--mem`**: host RAM per node (use `--mem-per-cpu` for a per-core amount). Look at `MaxRSS` of a previous run and add about 20%: if it was 50 GB, ask for 60 GB. With too little, the job dies with `OUT_OF_MEMORY`. With too much, it waits for a node with that much free RAM. This is not GPU memory; the GPU's memory comes with the GPU, and you do not ask for it.
+- **`--time`**: a realistic estimate plus a margin, never "the maximum just in case". The reason is **backfill**. Suppose the first job in the queue needs two whole nodes. One is free now, and the other will be free in 3 hours. Slurm reserves both, so the first node would stand empty for 3 hours. Slurm therefore lets a smaller job run on it now, *if its time limit says that it will be finished within these 3 hours*. Say your job really needs about 1.5 hours. With `--time=2:00:00` it can start at once. With `--time=72:00:00` it has to wait, because Slurm cannot know that it will end early.
 
-Figure 2 shows both effects in a small simulated cluster: what backfill does to the queue, and how over-asking for time undoes it.
+Figure 2 shows this in a small simulated cluster: how much backfill shortens the waiting, and how this gain shrinks when jobs ask for far more time than they need.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/slurm-backfill-simulation.png" alt="Three panels. a and b: Gantt charts of the same 60 jobs on 16 GPUs over 80 hours, one row per GPU, each job a bar coloured by how many GPUs it uses (1, 2, 4, 8 or 16). Under FIFO (a) there are long white gaps while the queue waits for a large job, and the last job ends at 78 hours, with a mean wait of 22.9 hours. Under backfill (b) small jobs fill the gaps and everything is done at 64 hours, with a mean wait of 8.9 hours. c: mean wait against the percentage of jobs that ask for the 72-hour maximum instead of an honest limit; FIFO stays at 20.5 hours, backfill rises from 7.1 hours at 0% to 17.4 hours at 100%, and for 1 to 2 GPU jobs from 4.8 to 15.6 hours." loading="lazy">
-<figcaption>Figure 2. Sixty simulated jobs on 16 GPUs; white is idle. (a) First in, first out: when the first job in the queue needs more GPUs than are free, everyone behind it waits (22.9 h on average). (b) Backfill: small jobs run in the gaps while the big one keeps its reservation (8.9 h). (c) Backfill needs honest time limits: the more jobs ask for the 72-hour maximum, the longer everyone waits, small jobs most of all. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. Sixty simulated jobs on 16 GPUs. In (a) and (b) each row is a GPU, each bar a job, and white means idle. (a) First in, first out (FIFO), without backfill: when the first job in the queue needs more GPUs than are free, everyone behind it waits (22.9 h on average). (b) Backfill: small jobs run in the gaps while the big one keeps its reservation (8.9 h). (c) The average wait over 200 such random sets of jobs. The more jobs ask for the 72-hour maximum instead of a realistic time, the less backfill can do: the wait rises from 7.1 h to 17.4 h, close to the 20.5 h without backfill. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (simulation with fixed random seeds; a simplified scheduler, not Slurm itself).</span></figcaption>
 </figure>
 
 ## Job arrays for seeds and sweeps
 
-To run the same script with five seeds, or over a grid of learning rates, submit one **job array** instead of fifty separate jobs. Each element is a normal job with its own index in `SLURM_ARRAY_TASK_ID`:
+Often you want to run the same script many times with different settings (a *sweep*), for example with several learning rates, and each of them with several random seeds, the numbers that fix the random choices of a run. Instead of submitting every run by hand, submit one **job array**. Slurm then starts the script once for each index of the array, as a separate job, and the script finds its own index in the variable `SLURM_ARRAY_TASK_ID`. The script below runs 3 learning rates × 3 seeds = 9 runs, with the indices 0 to 8:
 
 ```bash
 #!/bin/bash
@@ -189,22 +191,22 @@ SEED=${SEEDS[$(( i % 3 ))]}            #            -> seed      0,1,2,0,1,2,0,1
 python -u train.py --lr "$LR" --seed "$SEED" --run-name "lr${LR}-s${SEED}"
 ```
 
-Work through the index arithmetic once by hand: task 5 has `5 / 3 = 1` (integer division) and `5 % 3 = 2`, so it runs `lr=3e-4, seed=2`. Every (lr, seed) pair appears exactly once.
+The two lines with `LR=` and `SEED=` turn the index into a pair. In bash, `5 / 3` is 1, because only the whole part is kept, and `5 % 3` is 2, the remainder. Lists are counted from 0. So task 5 takes the learning rate number 1, which is 3e-4, and the seed number 2, which is 2. Every pair appears exactly once.
 
-For an irregular set of configurations, put one argument line per run in a text file and pick line number `i + 1`:
+If your runs are not all combinations of a few values, as here, write the arguments of each run on one line of a text file, here `sweep.txt`. Task 0 takes the first line, task 1 the second, and so on. `sed -n "3p"` prints line 3 of a file, so task `i` asks for line `i + 1`:
 
 ```bash
 ARGS=$(sed -n "$(( SLURM_ARRAY_TASK_ID + 1 ))p" sweep.txt)   # line i+1 of sweep.txt
 python -u train.py $ARGS                                       # unquoted on purpose: split into separate arguments
 ```
 
-The `%4` throttle is the polite part: the sweep never takes more than 4 GPUs, and the rest of the array waits in the queue. `scancel 4815170` cancels the whole array; `scancel 4815170_3` only task 3. Seeds, the number of runs you need and how to compare them are in [[Experiments and Statistics]]; how to choose a search grid in [[Hyperparameter Tuning]].
+The `%4` in `--array=0-8%4` is for the other users: at most 4 tasks run at once, so the sweep never takes more than 4 GPUs, and its other tasks wait. In the output of `sbatch`, the array has one job ID, say 4815170. `scancel 4815170` cancels the whole array; `scancel 4815170_3` only task 3. [[Experiments and Statistics]] explains how many seeds you need and how to compare the runs, and [[Hyperparameter Tuning]] which values to try.
 
 Jobs can also depend on each other: `sbatch --dependency=afterok:4815162 eval.sbatch` starts the evaluation only after job 4815162 completed successfully (`afterany` waits for any ending, success or not).
 
 ## Interactive sessions with srun
 
-For debugging you want a shell on a GPU node, not a batch job:
+To find an error you often want to type commands on a GPU node yourself instead of submitting a script and waiting for its log. `srun` can give you a shell there:
 
 ```bash
 srun --partition=debug --gres=gpu:1 --cpus-per-task=8 --mem=32G --time=1:00:00 --pty bash
@@ -213,9 +215,9 @@ python train.py --max-steps 50        # try things
 exit                                  # release the allocation at once
 ```
 
-`--pty` attaches a terminal so the shell is interactive. The allocation lasts until you exit or the time runs out, and it counts against your fair share the whole time, whether you type or not. An idle interactive GPU for a whole afternoon is the most common way to waste a cluster. Run the `srun` inside tmux on the login node, so a dropped connection does not end the session, and exit as soon as you are done. (`salloc` is the related command: it allocates resources and gives you a shell from which `srun` launches steps on the allocation. That shell runs on the login node by default; some clusters configure it to open on the compute node.)
+`--pty` connects the shell to your terminal, so that you can type into it. You hold the GPU until you exit or the time runs out. All of this time counts as your usage and lowers the priority of your next jobs, whether you type or not, and nobody else can use the GPU. Run the `srun` inside tmux on the login node, so a dropped connection does not end the session, and exit as soon as you are done. (A related command is `salloc`. It reserves the resources and gives you a shell, and each `srun` you type there runs on the reserved nodes. That shell runs on the login node by default; some clusters configure it to open on the compute node.)
 
-Many clusters also let you SSH to a compute node *while you have a job on it*, which is handy for running `nvidia-smi` or `py-spy` next to a batch job. Access ends with the job.
+Many clusters also let you SSH to a compute node *while you have a job on it*, so that you can look at a running batch job with `nvidia-smi`, or with `py-spy`, a tool that shows which line a running Python program is at. When the job ends, you are logged out.
 
 ## Multi-node training with torchrun
 
@@ -224,18 +226,18 @@ Distributed training ([[Data Parallelism]], [[Collective Communication]]) needs 
 - the **world size**, which is the total number of processes: 2 × 8 = 16;
 - its **local rank**, which is its number on its own node, from 0 to 7. It decides which GPU the process uses;
 - its **global rank**, which is its number among all processes, from 0 to 15. For example, local rank 3 on the second node is global rank 8 + 3 = 11;
-- the address of a **rendezvous** point, where the processes meet when they start.
+- the address of a **rendezvous** point (French for "meeting"): one machine and a port on it, where all processes connect when they start and find each other.
 
-Slurm knows which nodes belong to the job; you only have to hand this information over to PyTorch. The common pattern runs **one `torchrun` per node**, and each `torchrun` starts one process per GPU:
+Slurm knows which nodes belong to the job; you only have to pass this on to PyTorch. This is usually done with `torchrun`, PyTorch's program for starting distributed training. You start **one `torchrun` per node**, and each `torchrun` starts one process per GPU on its node:
 
 ```bash
 #!/bin/bash
 #SBATCH --job-name=vit-large-2n
 #SBATCH --partition=gpu
 #SBATCH --nodes=2
-#SBATCH --ntasks-per-node=1            # one torchrun launcher per node
+#SBATCH --ntasks-per-node=1            # one torchrun per node
 #SBATCH --gres=gpu:8                   # 8 GPUs on each node
-#SBATCH --cpus-per-task=64             # all cores for the launcher and its 8 workers
+#SBATCH --cpus-per-task=64             # CPU cores for torchrun and the 8 processes it starts
 #SBATCH --mem=0                        # on many clusters: all memory of the node
 #SBATCH --time=24:00:00
 #SBATCH --output=logs/%x-%j.out
@@ -257,24 +259,25 @@ srun --cpus-per-task="$SLURM_CPUS_PER_TASK" torchrun \
 
 What each piece does:
 
-- `SLURM_JOB_NODELIST` is a compressed list like `gpu[01-02]`; `scontrol show hostnames` expands it one name per line, and `head -n 1` picks the first.
-- `srun` starts the command once per task, so with `--ntasks-per-node=1` once on each node. Depending on the Slurm version, `srun` may not inherit `--cpus-per-task` from the batch script; passing it explicitly is always safe.
-- Each `torchrun` meets the others at `HEAD:29500` (any free port), they agree on ranks, and each starts 8 workers with `RANK`, `LOCAL_RANK` and `WORLD_SIZE` set in their environment, which `torch.distributed.init_process_group()` reads. Here the world size is 2 × 8 = 16.
+- `SLURM_JOB_NODELIST` is a short form like `gpu[01-02]`. `scontrol show hostnames` writes it out with one name per line, `gpu01` and `gpu02`, and `head -n 1` picks the first. So `HEAD` is `gpu01`.
+- `srun` starts the command once per task, so with `--ntasks-per-node=1` once on each node. Depending on the Slurm version, `srun` may ignore the `--cpus-per-task` at the top of the script, and then your processes get fewer cores. Repeating it after `srun` works in every version.
+- The `--rdzv` options describe the rendezvous. The meeting point is port 29500 on the first node (any free port would do). `--rdzv_id` is a name for this meeting, here the job ID, so that two jobs cannot be mixed up, and `c10d` is the method built into PyTorch.
+- At the meeting point the two `torchrun` programs agree on the ranks. Each then starts 8 training processes, called *workers*, and gives them their numbers in the environment variables `RANK` (the global rank), `LOCAL_RANK` and `WORLD_SIZE`, here 16. In `train.py`, the call `torch.distributed.init_process_group()` reads them.
 
-The alternative is to let Slurm start every process: `--ntasks-per-node=8` with `--gres=gpu:8`, `srun python train.py`, and in Python set the rank from `SLURM_PROCID`, the local rank from `SLURM_LOCALID`, the world size from `SLURM_NTASKS`, plus `MASTER_ADDR` and `MASTER_PORT`. (Do not combine this with `--gpus-per-task=1`: each process then sees only its own GPU, as `cuda:0`, and using the local rank as the device number fails with "invalid device ordinal".) Libraries such as PyTorch Lightning detect these variables automatically. Both patterns are fine; do not mix them (`srun` with 8 tasks per node each running `torchrun --nproc_per_node=8` starts 64 processes per node).
+You can also do without `torchrun` and let Slurm start every process, with `--ntasks-per-node=8`, `--gres=gpu:8` and `srun python train.py`. Slurm gives each process its numbers under other names. Your Python code then takes the global rank from `SLURM_PROCID`, the local rank from `SLURM_LOCALID` and the world size from `SLURM_NTASKS`, and you set the meeting point yourself in `MASTER_ADDR` (the first node) and `MASTER_PORT`. (Do not combine this with `--gpus-per-task=1`: each process then sees only its own GPU, as `cuda:0`, and using the local rank as the device number fails with "invalid device ordinal".) PyTorch Lightning, a library that takes over the training loop, reads these variables by itself. Both ways work, but do not mix them: 8 tasks per node that each run `torchrun --nproc_per_node=8` start 8 × 8 = 64 processes on a node with 8 GPUs.
 
-When a multi-node job hangs at startup, the cause is almost always the network between nodes, not your model: set `NCCL_DEBUG=INFO` and read which interface NCCL picked (see [[NVLink, PCIe and Interconnects]]), and check that the first node's name resolves from the others.
+When a multi-node job hangs at startup, the cause is almost always the network between the nodes, not your model. NCCL is the library that sends data between the GPUs. Set `NCCL_DEBUG=INFO` and read in the log which network connection of the machine it picked (see [[NVLink, PCIe and Interconnects]]). Also check that the other nodes can find the first node by its name, for example with `ping gpu01`.
 
 ## Time limits and requeueing
 
-The partition allows 24 hours; your run needs 70. The answer is never to ask for an exception but to make training **resumable** and let it run as a chain of jobs:
+Suppose the partition allows 24 hours and your run needs 70. Then split the run over three jobs, 24 + 24 + 22 hours, each of which continues where the previous one stopped. For this, training must be **resumable**:
 
-1. Save a checkpoint (model, optimizer, LR scheduler, step counter, RNG states, data loader position) every N minutes. Write it to a temporary file and rename it over the old one, so a job killed mid-write never leaves a corrupt "latest" checkpoint: renaming is atomic on the same filesystem.
-2. At startup, if a checkpoint exists, load it and continue from its step. Then running the same command again is always correct, whether it is the first start or the fifth.
+1. Save a checkpoint regularly, for example every 30 minutes. It must contain everything the training needs to continue: the weights, the state of the optimizer, the learning rate schedule, the step number, the state of the random number generators (RNG) and the position in the dataset. Write it to a temporary file first and then rename this file to the name of the old checkpoint. If the job is killed while it writes, only the temporary file is damaged. The renaming itself cannot stop halfway, as long as both names are on the same filesystem; it is called *atomic* for this reason.
+2. At startup, if a checkpoint exists, load it and continue from its step. Then you can use the same command for the first job and for every later one.
 
-How much do you lose? If the job dies at a random moment, on average half a checkpoint interval; at most one interval. With a checkpoint every 30 minutes, at most 30 minutes of a 24-hour job, about 2%.
+When a job is killed, the work since the last checkpoint is lost. With a checkpoint every 30 minutes that is at most 30 minutes, and 15 minutes on average. 30 minutes of a 24-hour job are 0.5 / 24, about 2%.
 
-You can avoid even that loss: Slurm can warn the job before the limit. `--signal=B:USR1@300` sends signal SIGUSR1 to the batch script 300 seconds before the time runs out. The script catches it, tells Python to save, and puts the job back in the queue with `scontrol requeue`:
+You can avoid even that loss, because Slurm can warn the job before the limit. `--signal=B:USR1@300` sends the signal SIGUSR1 300 seconds (5 minutes) before the time runs out. The `B` means that the signal goes to the batch script itself. SIGUSR1 has no fixed meaning; it is there for programs to use as they like. The script catches it, tells Python to save, and puts the job back in the queue with `scontrol requeue`:
 
 ```bash
 #!/bin/bash
@@ -305,26 +308,26 @@ trap on_usr1 USR1
 wait "$PID"                            # returns early when the signal arrives, then the trap runs
 ```
 
-Five minutes before the limit, this happens: the signal arrives, the last `wait` returns, the trap runs `on_usr1`, Python saves and exits, and the job goes back into the queue. Two details make this work:
+Five minutes before the limit, this happens: the signal arrives, the last `wait` returns, the trap runs `on_usr1`, Python saves and exits, and the job goes back into the queue. `trap on_usr1 USR1` tells bash to run the function `on_usr1` when SIGUSR1 arrives. Two details make this work:
 
 1. Python must run in the background. Bash runs a trap only between commands, so if Python ran in the foreground, the trap would wait until Python finished, which is too late. With `&`, Python runs in the background, `$!` gives its PID, and bash itself sits in `wait`. A signal interrupts `wait` immediately.
 2. `train.py` must handle SIGUSR1 itself. For example, a `signal.signal(signal.SIGUSR1, handler)` callback sets a flag. The training loop checks the flag after each step, and if it is set, saves and exits cleanly ([[Processes and Resources]] has such a handler in code).
 
-Five minutes is a margin for writing a large checkpoint; increase it for big models on slow filesystems.
+The five minutes must be enough to finish the current step and write the checkpoint. Measure how long your checkpoint takes, and increase the 300 seconds if necessary.
 
-If you start the training with `torchrun` on one node, `$PID` is the launcher, and SIGUSR1 kills it before any worker has saved. Signal its child processes, the workers, instead: `pkill -USR1 -P "$PID"`. The workers must also stop at the same step, so let them agree on the flag with an all-reduce; otherwise some of them hang in a collective that the others have already left.
+If you start the training with `torchrun` on one node, `$PID` is `torchrun` itself and not your training code. SIGUSR1 ends `torchrun` before any worker has saved. Signal its child processes, the workers, instead: `pkill -USR1 -P "$PID"`. The workers must also stop at the same step. If one worker sees the signal a step earlier than the others and exits, the others wait forever for its gradients. So after each step, let the workers combine their flags with an all-reduce, an operation that gives all of them the same result ([[Collective Communication]]): if any flag is set, all of them save and stop.
 
 If your cluster disallows requeueing, chain jobs instead: `sbatch --dependency=afterany:<previous job ID> train.sbatch` submits the next part to start when the previous one ends, and `--resume auto` picks up the latest checkpoint.
 
 ## Being a good citizen on a shared cluster
 
-Most cluster etiquette follows from the fact that every resource you hold is one someone else is waiting for:
+While you hold a GPU, somebody else may be waiting for it. Most of the rules follow from this:
 
-- **Nothing heavy on the login node.** No training, no large `pip install` builds, no preprocessing of a whole dataset. Use an interactive job.
-- **Request what you use.** Check with `seff` or `sacct` after the first run and shrink memory, cores and time to the real numbers plus a margin. Over-asking does not make your job faster; it makes everyone's wait longer, including your own.
+- **Nothing heavy on the login node.** No training, no packages that compile for a long time during `pip install`, no preprocessing of a whole dataset. Use an interactive job for these.
+- **Request what you use.** Check with `seff` or `sacct` after the first run and shrink memory, cores and time to the real numbers plus a margin. Memory and cores that you reserve and do not use make your job no faster, and everybody waits longer, including you.
 - **Test small before submitting big.** Run one short job on the `debug` partition with `--time=0:15:00` before a 50-task array, so a typo fails in two minutes instead of fifty times after hours in the queue.
-- **Throttle arrays** with `%N`, and do not submit thousands of tiny jobs; group many short runs into one job.
-- **Mind the filesystems.** Home directories are usually small and backed up; a scratch or project filesystem is large and not backed up; nodes often have a fast local disk (sometimes given to the job as `$TMPDIR` or under `/scratch`). Copy a dataset of many small files to local disk at job start instead of reading millions of files over the network filesystem, which slows it down for everybody. Delete what you do not need; the names and policies are site-specific, so read your cluster's documentation.
+- **Throttle arrays** with `%N`, and do not submit thousands of very short jobs. The scheduler has to handle each one, which slows it down for everybody. Put many short runs into one job.
+- **Mind the filesystems.** Home directories are usually small and backed up; a scratch or project filesystem, meant for datasets and checkpoints, is large and not backed up. Both are reached over the network. The nodes themselves often have a fast local disk (sometimes given to the job as `$TMPDIR` or under `/scratch`). Copy a dataset of many small files to local disk at job start instead of reading millions of files over the network filesystem, which slows it down for everybody. Delete what you do not need. The names and rules differ from cluster to cluster, so read the documentation of yours.
 - **Release interactive sessions** the moment you stop working, and cancel jobs you know are broken.
 
 ## Cheat sheet
@@ -397,12 +400,14 @@ Backfill. While the scheduler holds nodes free for a big job that will start lat
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Figure 2: all the numbers.** FIFO against backfill on a simulated 16-GPU partition. Sixty jobs arrive at random over 36 hours, ask for 1 to 16 GPUs (mostly 1 or 2), run between 15 minutes and 24 hours (median 3 hours) and set <code>--time</code> to 1.3 times their real runtime.
+**Figure 2: all the numbers.** FIFO against backfill on a simulated 16-GPU partition. Sixty jobs arrive at random over 36 hours, ask for 1 to 16 GPUs (mostly 1 or 2), run between 15 minutes and 24 hours (half of them less than about 3 hours) and set <code>--time</code> to 1.3 times their real runtime, so a 10-hour job asks for 13 hours.
+
+All averages in (a) and (b) are for this one set of jobs.
 
 (a) Strict first-in, first-out: when the job at the head of the queue needs more GPUs than are free, everything behind it waits, and GPUs sit idle (white). Mean wait 22.9 h; the last job ends at 78 h; the GPUs are busy 63% of the time.
 
 (b) Backfill on the same jobs: the scheduler still reserves GPUs for the head job, but starts later jobs in the gaps when their time limit says they will be finished before that reservation. Mean wait 8.9 h; done at 64 h; GPUs busy 75% of the time.
 
-(c) The same comparison averaged over 200 random job mixes, while more and more jobs ask for the 72-hour partition maximum. Backfill can only use a gap if a job's limit fits into it, so its mean wait rises from 7.1 h (FIFO: 20.5 h) to 17.4 h when every job over-asks, and the mean wait of 1 to 2 GPU jobs, the ones backfill helps most, grows from 4.8 h to 15.6 h.
+(c) The same comparison averaged over 200 random job mixes, while more and more jobs ask for the 72-hour partition maximum. Backfill can only use a gap if a job's limit fits into it, so its mean wait rises from 7.1 h when no job asks for too much (FIFO: 20.5 h) to 17.4 h when every job asks for 72 hours, and the mean wait of 1 to 2 GPU jobs, the ones backfill helps most, grows from 4.8 h to 15.6 h.
 
 </div>

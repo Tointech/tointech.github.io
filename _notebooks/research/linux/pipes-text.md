@@ -1,12 +1,12 @@
 ---
 title: Pipes and Text Processing
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [linux, shell]
 aliases: [Pipes, grep, sed, awk]
 ---
 
-> **Why it matters.** A training run produces text: logs, metrics, config files, error messages. Most questions you ask about a run ("did the loss go NaN?", "which epoch had the best validation accuracy?", "which of my 40 runs crashed?") can be answered in one line at the terminal, in seconds, without opening a notebook or copying files to your laptop. This works because every program reads one stream of text and writes another, and the shell can plug the output of one into the input of the next.
+> **Why it matters.** A training run produces text: logs, metrics, config files, error messages. Most questions you ask about a run ("did the loss go NaN?", meaning "not a number", the result of a calculation that failed; "which epoch had the best validation accuracy?", "which of my 40 runs crashed?") can be answered in one line at the terminal, in seconds, without opening a notebook or copying files to your laptop. This works because every program reads one stream of text and writes another, and the shell can send the output of one program into the input of the next.
 
 **Builds on:** [[The Shell and the Filesystem]]<br>**Leads to:** [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[tmux and Long-Running Jobs]] · [[Debugging Training]]
 {: .nb-path}
@@ -38,11 +38,11 @@ cat > train.log <<'EOF'
 EOF
 ```
 
-It is the kind of log a mixed-precision run might write: a training line every 100 steps, a validation line per epoch, and one step where the loss became `nan`.
+The run writes a `train` line every 100 steps (a step is one update of the model) and a `val` line, for validation on data not used in training, after every epoch (one pass over the training data). `loss` is the error the training tries to lower, `acc` the accuracy, the share of correct answers, and `lr` the learning rate, where `3.0e-04` means 0.0003. At step 1100 the loss is `nan`. One such step can happen in a mixed-precision run, which does part of its arithmetic in 16-bit numbers to save time and memory; the worked examples below come back to it.
 
 ## stdin, stdout and stderr
 
-Every process starts with three open **file descriptors**. A file descriptor is just a small integer that the program uses to say "this open thing" when it reads or writes; the kernel keeps a table that maps each number to a real file, a terminal, a pipe or a network connection. By convention:
+Every process starts with three open **file descriptors**. A file descriptor (fd) is a small whole number that stands for something the program has open. When the program writes, it tells the kernel "write this text to number 1". The kernel keeps a table for each process that says what each number means: a file, a terminal, a network connection or a pipe (explained below). The first three numbers have fixed roles:
 
 | fd | Name | Default in an interactive shell |
 |---|---|---|
@@ -50,18 +50,18 @@ Every process starts with three open **file descriptors**. A file descriptor is 
 | 1 | standard output (stdout) | the terminal |
 | 2 | standard error (stderr) | the terminal too |
 
-A program does not know or care what is behind these numbers. `print()` in Python writes to fd 1; a traceback goes to fd 2. Because both default to the terminal, they look the same on screen, but they are separate streams, and the shell can send each one somewhere else. That is what makes "errors go to the screen, data goes to a file" possible.
+The program works the same way whatever is behind these numbers. `print()` in Python writes to fd 1. A traceback, the message Python prints when it stops with an error, goes to fd 2. Both normally end up in the terminal, so they look the same on screen. But they are separate streams, and the shell can send each one somewhere else, for example the data to a file while the errors stay on the screen.
 
 You can see the table of any process in `/proc`:
 
 ```bash
-ls -l /proc/self/fd    # the fds of this ls process: 0, 1, 2 point to /dev/pts/N (your TTY)
+ls -l /proc/self/fd    # the fds of this ls process: 0, 1, 2 point to your TTY, e.g. /dev/pts/3
 ```
 
 ## Redirecting a stream to a file
 
 ```bash
-python train.py > out.log           # stdout to out.log (file truncated first!)
+python train.py > out.log           # stdout to out.log (the file is emptied first!)
 python train.py >> out.log          # stdout appended to out.log
 python train.py 2> err.log          # stderr to err.log
 python train.py > out.log 2>&1      # stdout to out.log, then stderr to wherever stdout goes now
@@ -70,9 +70,9 @@ python eval.py < inputs.txt         # stdin read from a file
 python train.py > /dev/null 2>&1    # discard everything
 ```
 
-Two details catch everyone.
+Two details here cause most of the mistakes.
 
-**`>` empties the file before the command runs.** `sort data.txt > data.txt` does not sort the file in place: the shell truncates `data.txt` to zero bytes, then starts `sort`, which reads an empty file. Write to a new file and rename it, or use the tool's own in-place option. `set -o noclobber` in your `~/.bashrc` makes `>` refuse to overwrite an existing file.
+**`>` empties the file before the command runs.** `sort data.txt > data.txt` does not sort the file in place: the shell first cuts `data.txt` down to zero bytes, then starts `sort`, which reads an empty file. Write to a new file and rename it, or use an option of the program itself, here `sort -o data.txt data.txt`, which reads everything before it writes. `set -o noclobber` in your `~/.bashrc` makes `>` refuse to overwrite an existing file.
 
 **`2>&1` means "make fd 2 a copy of what fd 1 is right now", and the shell processes redirections left to right.** So the order matters:
 
@@ -81,7 +81,7 @@ cmd > log 2>&1   # 1 -> log, then 2 -> (what 1 is) = log.       Both in the file
 cmd 2>&1 > log   # 2 -> (what 1 is) = terminal, then 1 -> log.  Errors still on screen.
 ```
 
-`/dev/null` is a device that accepts and discards anything written to it and returns end-of-file when read. It is the standard place to send output you do not want.
+`/dev/null` is a device that accepts and discards anything written to it. A program that reads from it is told at once that the file has ended. Send output there when you do not want to keep it.
 
 ## Connecting programs with pipes
 
@@ -91,7 +91,7 @@ A pipe, written as a vertical bar between two commands, connects the stdout of o
 grep ' val ' train.log | wc -l     # count validation lines: prints 4
 ```
 
-The shell starts both programs at the same time and creates a **pipe**, a small buffer in the kernel (64 KiB by default on Linux). `grep` writes into it; `wc` reads from it. If `wc` is slow, the buffer fills and `grep` is paused until there is room; if `grep` is slow, `wc` waits. Nothing is written to disk, and a pipeline over a 50 GB file uses almost no memory, because each program only ever holds a few lines (Figure 1).
+The shell starts both programs at the same time and creates a **pipe**, a small buffer in the kernel, which is a piece of memory where text waits to be picked up (64 KiB by default on Linux, about 1,000 lines of our log). `grep` writes into it; `wc` reads from it. If `wc` is slow, the buffer fills and `grep` is paused until there is room; if `grep` is slow, `wc` waits. Nothing is written to disk. Commands connected like this are called a **pipeline**. This one uses almost no memory even on a 50 GB file, because `grep` and `wc` deal with each line and then forget it (Figure 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 170" width="600" role="img" aria-label="A pipeline: train.log feeds grep, whose stdout goes through a pipe to wc; stderr of both goes to the terminal">
@@ -134,7 +134,7 @@ python train.py |& grep loss        # bash shortcut for the same
 
 ### The Unix philosophy
 
-Each tool below does one small thing on lines of text: select lines (`grep`), cut out columns (`cut`, `awk`), rewrite (`sed`), sort, count. None of them knows about training logs. Combined with pipes, they answer questions their authors never thought of. The habit to build is incremental: write the first stage, look at the output, pipe it into `head` to keep it short, add the next stage, and repeat. Press the up arrow and extend the line; do not try to write the whole pipeline at once.
+Each tool below does one small thing on lines of text: select lines (`grep`), cut out columns (`cut`, `awk`), rewrite (`sed`), sort, count. None of them knows about training logs, but connected with pipes they can answer questions about one. Build a pipeline one stage at a time: write the first command, look at its output, pipe it into `head` to see only the first 10 lines, add the next command, and repeat. Press the up arrow and extend the line; do not try to write the whole pipeline at once.
 
 ### Watching and saving with tee
 
@@ -143,22 +143,22 @@ python train.py 2>&1 | tee train.log        # show output on screen AND write it
 python train.py 2>&1 | tee -a train.log     # append instead of overwrite
 ```
 
-`tee` copies its stdin to stdout and to a file, like a T-junction in a pipe. It is the standard way to keep a log of an interactive run in [[tmux and Long-Running Jobs]].
+`tee` copies its stdin to stdout and to a file, like a T-junction in a pipe. Use it when you watch a run on the screen and also want to keep its log, as in [[tmux and Long-Running Jobs]].
 
 ### Why the log is empty
 
 You start `python train.py > train.log`, and `tail -f train.log`, which prints new lines of a file as they arrive, shows nothing for minutes, or for hours. The program is fine. Its output is waiting in a **buffer**, a piece of memory that collects text before it is written out.
 
-When stdout is a terminal, Python empties (flushes) the buffer after every line. When stdout is a file or a pipe, Python waits until the buffer is full and then writes everything at once. This is faster, but it delays what you see.
+When stdout is a terminal, Python empties (flushes) the buffer after every line. When stdout is a file or a pipe, Python waits until the buffer is full and then writes everything at once. This is faster, because one big write costs less than many small ones, but it delays what you see.
 
-The delay depends on the size of the buffer. On a local disk it holds about 8 KiB up to Python 3.13 and 128 KiB since 3.14; on a network file system (NFS) it can be 1 MiB in every version. A line of the log above has about 66 characters, so 128 KiB holds about 2,000 lines. This run prints a line every 34 seconds on average, so with Python 3.14 on a local disk the file stays empty for the first 18 hours of training. Fix it with any of:
+The delay depends on the size of the buffer. On a local disk it holds about 8 KiB up to Python 3.13 and 128 KiB since 3.14; on a network file system (NFS) it can be 1 MiB in every version. A line of the log above has about 66 characters, one byte each, so 128 KiB, which is 131,072 bytes, holds 131,072 / 66 ≈ 2,000 lines. This run prints a line about every 34 seconds, and 2,000 · 34 = 68,000 seconds are almost 19 hours. So with Python 3.14 on a local disk, the file would stay empty for more than 18 hours of training. Fix it with any of:
 
 ```bash
 python -u train.py > train.log              # -u: unbuffered stdout and stderr
 PYTHONUNBUFFERED=1 python train.py > train.log
 ```
 
-or `print(..., flush=True)` in the code. Progress bars from `tqdm` go to stderr, which Python flushes after every line even when it is redirected. The same issue appears in the middle of a pipeline, because `grep` also buffers when its output is a pipe:
+or `print(..., flush=True)` in the code. Progress bars from `tqdm`, a Python package that shows how far a loop has come, go to stderr, which Python flushes after every line even when it is redirected. The same issue appears in the middle of a pipeline, because `grep` also buffers when its output is a pipe (`cut -c1-40` keeps the first 40 characters of each line):
 
 ```bash
 tail -f train.log | grep val | cut -c1-40                   # may print nothing for a long time
@@ -175,6 +175,8 @@ tail -f train.log     # print the end and keep printing new lines as they are wr
 tail -F train.log     # like -f, but survives the file being deleted and recreated (log rotation, restarts)
 wc -l train.log       # number of lines: 20 train.log
 ```
+
+Log rotation, in the comment on `tail -F`, means that the system renames an old log from time to time and starts a new file with the original name. Plain `-f` would keep watching the old file.
 
 Inside `less`: Space and `b` page down and up, `g` and `G` jump to the start and end, `/nan` searches forward (then `n` for the next match, `N` for the previous), `F` switches into follow mode like `tail -f` (Ctrl-C returns to normal paging), and `q` quits. `less -S` stops long lines from wrapping, useful for wide CSV files. Do not `cat` a 2 GB log to the terminal: the terminal will spend minutes drawing text you cannot read.
 
@@ -195,15 +197,15 @@ grep -A 3 Traceback err.log     # each match plus 3 lines After (-B before, -C b
 grep -o 'acc=[0-9.]*' train.log # print only the matching part, one per line
 ```
 
-The pattern is a **regular expression**: a small language for describing text. The pieces you need most:
+The pattern is a **regular expression** (regex): a small language for describing text. It is not the same as the shell's globs. In a glob, `*` stands for any text; in a regular expression it means "repeat the thing before me", so "any text" is written `.*`. The pieces you need most:
 
 | Pattern | Matches |
 |---|---|
 | `.` | any single character |
-| `*` | the previous item zero or more times (`a*`) |
-| `^` / `$` at the ends | start / end of the line (`^\[2026` lines starting with a date) |
-| `[0-9]`, `[a-z_]`, `[^ ]` | one character from a set; `^` inside brackets negates it |
-| `+`, `?`, `{2,4}` | one or more, optional, 2 to 4 times (extended regex, use `grep -E`) |
+| `*` | the previous item zero or more times (`a*` matches nothing, `a`, `aa`, ...) |
+| `^` / `$` at the ends | start / end of the line (`^\[2026` matches lines starting with `[2026`; the backslash is needed because a bare `[` opens a set) |
+| `[0-9]`, `[a-z_]`, `[^ ]` | one character from a set: a digit, a lowercase letter or `_`, anything but a space (`^` inside brackets means "not") |
+| `+`, `?`, `{2,4}` | the previous item one or more times, zero or one time, 2 to 4 times; these need `grep -E` (extended regex) |
 | `\.` | a literal dot |
 
 ```bash
@@ -212,11 +214,15 @@ grep -E 'step=[0-9]+000 ' train.log    # steps 1000, 2000, ...
 grep -F '[2026-12-06 10:0' train.log   # -F: fixed string, no regex; [ and . are literal
 ```
 
+In the second command, `[0-9]+` stands for one or more digits and `000` for three zeros, so it matches `step=1000 ` but not `step=1100 `.
+
 Always put the pattern in single quotes, so the shell does not expand `*`, `$` or `[` in it first.
 
-**ripgrep** (`rg`, optional, packaged as `ripgrep` on Ubuntu) is a modern replacement for `grep -r`. It searches recursively by default, skips files listed in `.gitignore` and binary files, uses all CPU cores, and is much faster on a large code base: `rg 'def forward'` in a project is instant. Keep plain `grep` for pipes and scripts, where it is always installed.
+**ripgrep** (`rg`, optional, packaged as `ripgrep` on Ubuntu) does the job of `grep -r`. By default it searches all subdirectories, and it skips binary files (files that are not text, such as images and checkpoints) and the files listed in `.gitignore`. It also uses several CPU cores at once. So on a big project it reads far less than `grep -r` and finishes sooner: `rg 'def forward'` finds every `forward` method in your code without searching the data directory, if that is in `.gitignore`. Keep plain `grep` for scripts, because every Linux machine has it.
 
 ## Sorting, counting and cutting columns
+
+The first command here uses `awk`, which has its own section below. `awk '{print $3}'` prints the third word of each line, which in our log is `train` or `val`.
 
 ```bash
 awk '{print $3}' train.log | sort | uniq -c     # how many lines of each kind
@@ -227,7 +233,7 @@ awk '{print $3}' train.log | sort | uniq -c     # how many lines of each kind
       4 val
 ```
 
-`uniq` removes *adjacent* duplicate lines, which is why it almost always follows `sort`; `uniq -c` prefixes each line with its count. Ending a pipeline with `sort`, `uniq -c` and `sort -rn` (count, then sort by count, largest first) is the command-line version of a histogram, and works on anything: error messages, which GPU each job ran on, the labels in a CSV.
+`uniq` compares each line only with the line before it, so it removes duplicates only when they stand next to each other. That is why `sort` comes first: it brings equal lines together. `uniq -c` also writes the count in front of each line. Add `sort -rn` at the end to put the largest count first. These three commands count any list of words or lines: error messages, the GPU each job ran on, the labels in a CSV.
 
 ```bash
 sort -n file              # numeric sort (otherwise "10" comes before "9")
@@ -242,9 +248,9 @@ wc -l                     # count lines (-w words, -c bytes)
 tr ',' '\t' < a.csv       # translate characters: commas to tabs
 ```
 
-`cut` splits on exactly one delimiter character, so runs of spaces confuse it; `awk` (below) splits on any run of whitespace and is usually the better choice for logs.
+A **field** is one column of a line. `cut` starts a new field at every single delimiter, the character that separates columns. In `a  b` with two spaces, it therefore sees an empty field between them, and `b` becomes field 3. `awk` (below) treats any number of spaces as one separator, so use it for logs whose columns are lined up with extra spaces.
 
-The histogram idiom scales well beyond toy logs. This pipeline counts how often each word occurs in a text:
+The same three commands also work on a much bigger text. This pipeline counts how often each word occurs in it:
 
 ```bash
 tr -cs 'A-Za-z' '\n' < text.txt | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn
@@ -259,7 +265,7 @@ Figure 2 runs this on real text and measures how its time and memory grow with t
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/pipes-text-word-count.png" alt="Three panels. a: horizontal bar chart of the twelve most frequent words in tiny-shakespeare as counted by the pipeline, led by the (6,287), and, i and to; 208,503 words, 11,455 distinct. b: log-log plot of wall time against input size from 5.6 to 178 MB; the sort pipeline and Python rise together to about 14 and 12 seconds, awk to 6 seconds, and grep -c, which only reads the file, to 0.3 seconds. c: log-log plot of peak memory against input size; awk and grep stay near 3 MiB, the pipeline near 8 MiB and Python near 12 MiB at every size, while sort given a file of words (dashed) grows from about 100 MiB to 3,200 MiB." loading="lazy">
-<figcaption>Figure 2. Counting the words of Shakespeare. (a) What the pipeline prints: a histogram on the command line. (b) Time as the text grows to 178 MB: the pipeline and a Python script are close (14.2 s and 12.4 s), and one awk program is twice as fast (6.0 s) because it never sorts. (c) Peak memory: tools that stream stay flat; <code>sort</code> must see all its input first, and uses about 3,200 MiB when it is given a file. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. Counting the words of Shakespeare. (a) The twelve most frequent words that the pipeline prints, with their counts. (b) Time as the text grows to 178 MB: the pipeline and a Python script are close (14.2 s and 12.4 s), and one awk program is twice as fast (6.0 s) because it never sorts. (c) Peak memory, the most that was used at any moment. Tools that handle one line at a time need the same amount for any text size; <code>sort</code> must see all its input first, and uses about 3,200 MiB when it is given a file. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: tiny-shakespeare from Karpathy's char-rnn repository (2015, MIT licence), text of Shakespeare's plays (public domain). Figure drawn for this notebook (measured on a server CPU).</span></figcaption>
 </figure>
 
@@ -276,22 +282,22 @@ sed '/^#/d' config.txt               # delete comment lines
 sed 's#/old/path#/new/path#g' f.sh   # any character can be the delimiter; # avoids escaping /
 ```
 
-The third line turns `[2026-12-06 10:00:37] train epoch=1 step=100 loss=2.4176 lr=3.0e-04` into `[2026-12-06 10:00:37] train 1 100 2.4176 3.0e-04`, a whitespace-separated table ready for other tools.
+In the third line, `[a-z_]+=` means one or more lowercase letters or underscores followed by `=`, and the empty space between the last two slashes means "replace by nothing". It turns `[2026-12-06 10:00:37] train epoch=1 step=100 loss=2.4176 lr=3.0e-04` into `[2026-12-06 10:00:37] train 1 100 2.4176 3.0e-04`, a table with spaces between the columns, which `awk` and `cut` can read. In the fifth, `/^#/` selects the lines that start with `#`, and `d` deletes them.
 
-`sed -i` edits a file **in place**, which is destructive: a wrong pattern changes the file and there is no undo. Run the command without `-i` first and read the output, or let `sed` keep a backup with `sed -i.bak 's/lr: 3e-4/lr: 1e-4/' config.yaml` (the original is saved as `config.yaml.bak`). On macOS, BSD `sed` requires an argument after `-i`: `sed -i '' 's/a/b/' file`.
+`sed -i` edits a file **in place**, which is destructive: a wrong pattern changes the file and there is no undo. Run the command without `-i` first and read the output, or let `sed` keep a backup with `sed -i.bak 's/lr: 3e-4/lr: 1e-4/' config.yaml` (the original is saved as `config.yaml.bak`). macOS has a different version of `sed` (from BSD, another Unix family), which requires an argument after `-i`, the ending for the backup file. An empty one, `''`, means no backup: `sed -i '' 's/a/b/' file`.
 
 ## Columns and arithmetic with awk
 
-`awk` reads its input line by line, splits each line into fields on whitespace (`$1`, `$2`, ..., with `$NF` the last field and `$0` the whole line) and runs a small program on each. A program is a list of `condition { action }` pairs; an `END { }` block runs after the last line. Write awk programs in single quotes, because `$3` means "field 3" to awk but "the third argument" to the shell.
+`awk` reads its input line by line, splits each line into fields on whitespace (`$1`, `$2`, ..., with `$NF` the last field and `$0` the whole line) and runs a small program on each. A program is a list of `condition { action }` pairs: on each line for which the condition is true, awk carries out the action. In `$3 == "val" {print $4, $6}` the condition is "field 3 is `val`" and the action prints fields 4 and 6. Without a condition the action runs on every line, and without an action the whole line is printed. An `END { }` block runs after the last line. Write awk programs in single quotes, because `$3` means "field 3" to awk but "the third argument" to the shell.
 
 ```bash
 awk '{print $3}' train.log                         # field 3: train or val
 awk '$3 == "val" {print $4, $6}' train.log         # epoch and acc of every val line
 awk -F, '$2 > 0.9 {print $1}' preds.csv            # -F sets the separator: CSV, column 2 above 0.9
-awk 'NR % 100 == 0' big.log                        # NR is the line number: every 100th line
+awk 'NR % 100 == 0' big.log                        # NR is the line number, % the remainder: every 100th line
 ```
 
-In our log, field 6 holds `loss=2.4176` on train lines and `acc=0.6412` on val lines. `split(s, a, "=")` breaks a string into an array, so `a[2]` is the number after the `=`.
+In our log, field 6 holds `loss=2.4176` on train lines and `acc=0.6412` on val lines. To get the number alone, use `split(s, a, "=")`. It cuts the text `s` at each `=` and stores the pieces in the array `a`. For the text `acc=0.6412`, `a[1]` is `acc` and `a[2]` is `0.6412`.
 
 ## Worked examples on the training log
 
@@ -324,7 +330,7 @@ grep -c 'loss=nan' train.log      # 1
 grep -n 'loss=nan' train.log      # 13:[2026-12-06 10:07:27] train epoch=3 step=1100 loss=nan lr=3.0e-04
 ```
 
-A single NaN step that does not repeat is typical of fp16 training with a gradient scaler that skips steps with overflowing gradients; a run where NaN appears and every later line is NaN has diverged ([[Debugging Training]] and [[Mixed-Precision Training]] explain both).
+Look at the lines after the NaN. Here the next loss is 0.7616, a normal value, so the run recovered. This is typical of training in fp16 (16-bit numbers, whose largest value is 65,504): now and then a gradient becomes too large to store, which is called overflow, and the *gradient scaler* notices this and skips that one update. If every line after the first NaN is also NaN, the model's weights themselves have become NaN and the run cannot recover ([[Debugging Training]] and [[Mixed-Precision Training]] explain both).
 
 **Find the best validation accuracy and its epoch.** Two ways, both printing the epoch 3 line:
 
@@ -337,11 +343,11 @@ awk '$3 == "val" { split($6, a, "="); if (a[2] > best) { best = a[2]; line = $0 
 [2026-12-06 10:08:24] val epoch=3 loss=0.7031 acc=0.7521
 ```
 
-The `sort` version splits each line at `=` signs (`-t=`), so the fourth field is the accuracy, and sorts it numerically, largest first.
+The `sort` version splits each line at the `=` signs (`-t=`). A validation line has three of them, so it falls into four pieces: `[2026-12-06 10:08:24] val epoch`, `3 loss`, `0.7031 acc` and `0.7521`. The fourth is the accuracy. `-k4 -n -r` sorts by it as a number, largest first, and `head -1` keeps the first line.
 
 The `awk` version keeps the best accuracy seen so far. The variable `best` starts out empty, which counts as 0 here. Whenever a line has a larger accuracy, `best` takes that number and `line` takes the whole line (`$0`). After the last line, `END` prints the saved line.
 
-Note that the last epoch (0.7488) is not the best one: if you evaluate the final checkpoint you are not reporting the model selected on validation.
+The last epoch (0.7488) is not the best one (0.7521 in epoch 3). So the checkpoint saved at the end of training is not the one to report if you choose your model by validation accuracy; for that you need the checkpoint of epoch 3.
 
 **Average training loss, skipping the NaN:**
 
@@ -354,9 +360,9 @@ awk '$3 == "train" && $6 != "loss=nan" { split($6, kv, "="); s += kv[2]; n++ }
 mean train loss 1.2132 over 15 steps
 ```
 
-For each training line that is not NaN, `s += kv[2]` adds the loss to a running sum and `n++` adds 1 to a counter. At the end, `s / n` is the mean.
+For each training line that is not NaN, `s += kv[2]` adds the loss to a running sum and `n++` adds 1 to a counter. At the end, `s / n` is the mean: 18.1986 / 15 ≈ 1.2132. `printf` prints a text with gaps to fill in: `%.4f` takes the first number with 4 decimals, `%d` the second as a whole number, and `\n` ends the line.
 
-Excluding the NaN explicitly matters: depending on the awk version, the string `nan` is read either as 0 or as NaN, and either way the mean is wrong.
+The NaN line must be left out by hand. Depending on the awk version, the text `nan` is read either as 0 or as NaN. Read as 0, it adds nothing to the sum but counts as a 16th line, and the mean becomes 18.1986 / 16 ≈ 1.1374, which is too low. Read as NaN, it makes the whole sum NaN.
 
 **Summarize many runs at once.** Suppose there is one directory per run (`runs/seed0/train.log`, `runs/seed1/train.log`, ...). A `for` loop runs the same commands once per file, with the file name in the variable `f` ([[Users, Permissions and Scripts]] has more on loops):
 
@@ -375,7 +381,7 @@ grep -L ' val epoch=4 ' runs/*/train.log                  # -L: runs that never 
 
 ## xargs and parallel
 
-Some programs do not read stdin; they want file names as arguments. `xargs` reads lines (or words) from stdin and appends them to a command:
+Some programs do not read stdin; they want file names as arguments. `rm`, for example, ignores what you pipe into it. `xargs` reads names from stdin and writes them at the end of a command. If `find` prints `runs/a/train.log` and `runs/b/train.log`, then `xargs grep -l 'loss=nan'` runs `grep -l 'loss=nan' runs/a/train.log runs/b/train.log`.
 
 ```bash
 find runs -name train.log | xargs grep -l 'loss=nan'      # which logs contain a NaN
@@ -383,11 +389,11 @@ find runs -name '*.log' -print0 | xargs -0 grep -l nan    # -print0/-0: safe wit
 find videos -name '*.mp4' -print0 | xargs -0 -n 1 -P 8 python extract_frames.py   # 8 videos at a time
 ```
 
-`-n 1` passes one file per command, and `-P 8` runs up to 8 commands in parallel, a cheap way to use all cores for preprocessing (on a shared server, choose a number well below the core count; see [[Processes and Resources]]). **GNU parallel** (optional, package `parallel`) does the same with more control, for example `parallel -j 8 python extract_frames.py ::: videos/*.mp4`, and keeps outputs from different jobs from mixing.
+By default `xargs` splits its input at spaces, so a file name with a space would become two names. `-print0` and `-0` separate the names by a special zero character instead. `-n 1` passes one file per command, and `-P 8` runs up to 8 commands at the same time, so that preprocessing uses 8 cores without any change to your Python script. On a shared server, leave enough cores for the others; [[Processes and Resources]] shows how to see how many are free. **GNU parallel** (optional, package `parallel`) does the same with more control, for example `parallel -j 8 python extract_frames.py ::: videos/*.mp4`, and keeps outputs from different jobs from mixing.
 
 ## Reading JSON logs with jq
 
-Many loggers write **JSON lines** (JSONL): one JSON object per line, e.g. `{"split": "val", "epoch": 3, "loss": 0.7031, "acc": 0.7521}`. `jq` (optional, package `jq`) is `grep`, `cut` and `awk` for JSON.
+JSON is a text format that stores values under names. Many training programs write their metrics as **JSON lines** (JSONL), one JSON object per line, e.g. `{"split": "val", "epoch": 3, "loss": 0.7031, "acc": 0.7521}`. `jq` (optional, package `jq`) selects records and fields from such files, as `grep`, `cut` and `awk` do for plain text.
 
 ```bash
 jq -c 'select(.split == "val")' metrics.jsonl                   # val records, one per line (-c compact)
@@ -401,7 +407,7 @@ In these filters, `.split` means the field `split` of the current record, and `s
 - In the second command, each `\(...)` puts a value into the printed text.
 - In the third, `-s` first collects all records into one array. `map` then applies `select` to each of them, and `max_by(.acc)` returns the one with the highest accuracy.
 
-On the same data as the text log, the third command prints the epoch 3 record. Parsing JSON is more robust than splitting text: fields can be reordered or added without breaking your one-liners. One trap: Python's `json.dumps` writes a NaN as a bare `NaN`, which is not valid JSON and which strict parsers reject; log `null` (or a string) instead.
+On the same data as the text log, the third command prints the epoch 3 record. With JSON you ask for a field by its name, so your commands keep working when the program adds a field or changes the order. With the text log, a new word in front of `loss` would shift every column number. One trap: Python's `json.dumps` writes a NaN as a bare `NaN`, which is not valid JSON, and programs that follow the standard strictly refuse the line. Log `null` (or a string) instead.
 
 ## Cheat sheet
 
@@ -441,7 +447,7 @@ The commands from this note in one place.
 <details class="nb-check" markdown="1">
 <summary markdown="span">After running `sort data.txt > data.txt`, what is left in `data.txt`?</summary>
 
-Nothing: the file is empty. The shell truncates `data.txt` to zero bytes before it starts `sort`, so `sort` reads an empty file. Write to a new file and rename it, or use `sort -o data.txt data.txt`.
+Nothing: the file is empty. The shell cuts `data.txt` down to zero bytes before it starts `sort`, so `sort` reads an empty file. Write to a new file and rename it, or use `sort -o data.txt data.txt`.
 
 </details>
 
@@ -462,7 +468,7 @@ Two lines, `16 train` and `4 val`. `uniq` only merges *adjacent* identical lines
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can a pipeline of `grep`, `awk` and `wc` run over a 50 GB log with almost no memory, and which common stage breaks that rule?</summary>
 
-The stages run at the same time and pass lines through a small kernel pipe buffer (64 KiB), so each one holds only a few lines and nothing is written to disk. `sort` is the exception: it must see all of its input before printing anything, so it keeps a large buffer or spills to temporary files (Figure 2).
+The stages run at the same time and pass lines through a small kernel pipe buffer (64 KiB), so each one holds only a few lines and nothing is written to disk. `sort` is the exception: it must see all of its input before printing anything, so it keeps a lot of text in memory or writes part of it to temporary files (Figure 2).
 
 </details>
 
@@ -475,11 +481,11 @@ The stages run at the same time and pass lines through a small kernel pipe buffe
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Figure 2: all the numbers.** A word count on tiny-shakespeare, repeated 5 to 160 times (5.6 to 178 MB), measured on a server CPU with 4 cores and the file already in the page cache.
+**Figure 2: all the numbers.** A word count on tiny-shakespeare, repeated 5 to 160 times (5.6 to 178 MB), measured on a server CPU with 4 cores and the file already in the page cache (a copy in RAM), so that the speed of the disk plays no role.
 
-(a) What the pipeline prints for the original 1.1 MB text: the command-line histogram.
+(a) The most frequent words that the pipeline prints for the original 1.1 MB text.
 
-(b) All three approaches grow linearly with the input; at 178 MB the pipeline takes 14.2 s, the Python <code>collections.Counter</code> script 12.4 s and the single awk program 6.0 s, because awk counts in a hash table and never sorts the 33 million words. Just reading the file (<code>grep -c</code>) takes 0.3 s, so the work, not the disk, sets the pace.
+(b) For all three approaches the time grows in proportion to the input: twice the text takes about twice as long. At 178 MB the pipeline takes 14.2 s, the Python <code>collections.Counter</code> script 12.4 s and the single awk program 6.0 s, because awk keeps one counter per word in a hash table, like a Python dictionary, and never sorts the 33 million words. Only reading the file (<code>grep -c</code>) takes 0.3 s, so nearly all the time goes into splitting, sorting and counting.
 
 (c) Peak memory of the largest process. The streaming tools stay flat. <code>sort</code> is the one stage that must see all of its input before it prints anything: reading from a pipe it kept about 8 MiB and wrote 329 MB of temporary files, while given the same words as a file it sized its buffer to the file and reached about 3,200 MiB. Both are fine on a big server; on a small machine or a full <code>/tmp</code>, <code>sort -S</code> (buffer size) and <code>-T</code> (temporary directory) set the limits.
 

@@ -1,41 +1,53 @@
 ---
 title: Object Detection
 subtitle: "Phát hiện đối tượng"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 5
 tags: [vision, detection]
 aliases: [Detection, Faster R-CNN, YOLO, DETR, Non-Maximum Suppression, NMS, mAP, Intersection over Union, IoU]
 ---
-> **Vì sao quan trọng?** Một bộ phân loại cho biết trong ảnh có *cái gì*; một bộ phát hiện (detector) cho biết có gì, ở *đâu*, và *bao nhiêu*: từng chiếc xe, từng người đi bộ, từng cột đèn giao thông trong một cảnh đường phố, mỗi thứ một khung (box) riêng. Nhờ đó thị giác máy tính trở thành thứ mà một chương trình có thể hành động dựa vào, từ đếm xe trong ảnh vệ tinh đến lái ô tô. Bài toán phát hiện cũng mang đến những ý tưởng xuất hiện khắp nơi trong thị giác máy tính: anchor, intersection over union, non-maximum suppression, dự đoán tập hợp (set prediction) và mean average precision.
+> **Vì sao quan trọng?** Một bộ phân loại cho biết trong ảnh có *cái gì*; một bộ phát hiện (detector) cho biết có gì, ở *đâu*, và *bao nhiêu*: từng chiếc xe, từng người đi bộ, từng cột đèn giao thông trong một cảnh đường phố, mỗi thứ một khung (box) riêng. Nhờ đó một chương trình có thể hành động dựa trên những gì nó thấy trong ảnh, từ đếm xe trong ảnh vệ tinh đến lái ô tô. Bài này giải thích detector tìm đối tượng ra sao, làm thế nào để không báo cùng một đối tượng hai lần, và kết quả của chúng được chấm điểm thế nào.
 
 **Cần biết trước:** [[Convolutional Neural Networks]] · [[Transfer Learning]] · [[Loss Functions]] · [[Evaluation Metrics]] · [[Transformer]] · [[Attention]]<br>**Đọc tiếp:** [[Image Segmentation]] · [[Vision-Language Models]] · [[Data Quality]]
 {: .nb-path}
 
 ## Detector trả về những gì {#what-a-detector-outputs}
-Một bộ phân loại ảnh ánh xạ một ảnh thành một nhãn. Một detector ánh xạ một ảnh thành một **danh sách có độ dài thay đổi** gồm các phát hiện, mỗi phát hiện là một bộ ba
+Một bộ phân loại ảnh gán cho mỗi ảnh một nhãn. Một detector cho ra một **danh sách** các phát hiện, và danh sách có thể dài ngắn tùy ý. Mỗi phát hiện có ba phần:
 
 $$
-(\, b,\ c,\ s \,), \qquad b = (x_1, y_1, x_2, y_2), \quad c \in \{1, \dots, K\}, \quad s \in [0, 1] ,
+(\, b,\ c,\ s \,), \qquad b = (x_1, y_1, x_2, y_2), \quad c \in \{1, \dots, K\}, \quad s \in [0, 1] .
 $$
 
-gồm một khung $$b$$ (ở đây là góc trên bên trái và góc dưới bên phải, tính bằng pixel), một lớp $$c$$ trong số $$K$$ lớp, và một điểm tin cậy $$s$$. Ảnh một con đường vắng cho danh sách rỗng; một ngã tư đông đúc cho năm mươi phần tử.
+- $$b$$ là một khung (box), ở đây cho bởi góc trên bên trái $$(x_1, y_1)$$ và góc dưới bên phải $$(x_2, y_2)$$, tính bằng pixel. Trong ảnh, $$x$$ tính từ mép trái và $$y$$ tính từ mép trên, nên $$y$$ tăng dần xuống dưới.
+- $$c$$ là lớp, một trong $$K$$ lớp có thể có, ví dụ "car" (ô tô).
+- $$s$$ là một điểm số từ 0 đến 1, cho biết detector chắc chắn đến đâu.
 
-Bài toán này khó hơn phân loại ở ba điểm: số lượng đầu ra không cố định, đối tượng xuất hiện ở mọi kích thước (một chiếc xe chiếm cả khung hình, một người đi bộ cao 20 pixel), và đầu ra trộn lẫn phân loại (lớp nào) với hồi quy (bốn tọa độ).
+Ví dụ, $$((10, 10, 50, 40),\ \text{car},\ 0.95)$$ báo có một ô tô trong khung rộng 40 pixel và cao 30 pixel. Với ảnh một con đường vắng, danh sách phải rỗng, còn với ảnh một ngã tư đông đúc, nó có thể có năm mươi phần tử.
 
-Khung được viết theo nhiều quy ước: hai góc $$(x_1, y_1, x_2, y_2)$$, góc cộng kích thước $$(x, y, w, h)$$ như trong các file nhãn của COCO, hoặc tâm cộng kích thước $$(c_x, c_y, w, h)$$, tính bằng pixel hoặc chuẩn hóa về $$[0, 1]$$. Nhầm lẫn giữa chúng là bug phổ biến nhất trong code phát hiện đối tượng (xem [Những lỗi thường gặp](#pitfalls)).
+Bài toán này khó hơn phân loại ở ba điểm. Số lượng đầu ra không biết trước. Đối tượng có đủ mọi kích thước, từ một chiếc xe chiếm trọn bức ảnh đến một người đi bộ cao 20 pixel. Và detector phải làm hai kiểu dự đoán cùng lúc: chọn một lớp, và dự đoán bốn con số cho khung (hồi quy).
+
+Có nhiều cách viết một khung bằng bốn con số: hai góc $$(x_1, y_1, x_2, y_2)$$; góc trên bên trái cộng chiều rộng và chiều cao $$(x, y, w, h)$$, như trong các file nhãn của COCO, một tập dữ liệu phát hiện được dùng rộng rãi với 80 lớp vật thể đời thường; hoặc tâm cộng chiều rộng và chiều cao $$(c_x, c_y, w, h)$$. Các con số có thể là pixel, hoặc là tỉ lệ so với kích thước ảnh, từ 0 đến 1. Nhầm lẫn giữa các cách này là bug rất phổ biến trong code phát hiện đối tượng (xem [Những lỗi thường gặp](#pitfalls)).
 
 ## Intersection over union {#intersection-over-union}
-Để nói một khung dự đoán có "trúng" một đối tượng hay không, ta cần một thước đo độ chồng lấn giữa hai khung. Thước đo chuẩn là **intersection over union** (IoU, còn gọi là chỉ số Jaccard): diện tích phần chung chia cho diện tích mà hai khung phủ cộng lại.
+Một khung dự đoán hầu như không bao giờ khớp chính xác với khung thật của đối tượng. Để nói nó đã đủ gần hay chưa, ta cần một thước đo độ chồng lấn giữa hai khung. Thước đo chuẩn là **intersection over union** (IoU, còn gọi là chỉ số Jaccard): diện tích phần chung chia cho diện tích của toàn bộ vùng mà hai khung phủ cộng lại. Dưới đây, $$A \cap B$$ là phần chung (phần giao), $$A \cup B$$ là mọi chỗ được ít nhất một khung phủ (phần hợp), và các gạch đứng nghĩa là "diện tích của". Phần hợp bằng tổng hai diện tích trừ đi phần chung, vì nếu không thì phần chung bị tính hai lần:
 
 $$
 \mathrm{IoU}(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{|A \cap B|}{|A| + |B| - |A \cap B|} .
 $$
 
-IoU bằng 1 khi hai khung trùng nhau và bằng 0 khi chúng rời nhau, và nó không phụ thuộc kích thước ảnh: lệch 10 pixel là rất nhiều với một khung nhỏ nhưng chẳng đáng kể với một khung lớn. Với các khung song song với trục, phần giao cũng là một khung, có chiều rộng $$\max(0, \min(x_2, x_2') - \max(x_1, x_1'))$$, chiều cao tính tương tự.
+IoU bằng 1 khi hai khung trùng nhau và bằng 0 khi chúng không chồng lên nhau. Nó đánh giá sai số tương đối so với kích thước của khung. Nếu một khung dự đoán có đúng kích thước nhưng lệch sang phải 10 pixel, IoU là $$10/30 = 0.33$$ với một đối tượng rộng 20 pixel và $$190/210 = 0.90$$ với một đối tượng rộng 200 pixel.
 
-**Tính tay.** Lấy $$A = (0, 0, 4, 4)$$ và dịch một bản sao sang phải nửa chiều rộng: $$B = (2, 0, 6, 4)$$. Phần giao là $$2 \times 4 = 8$$, phần hợp là $$16 + 16 - 8 = 24$$, nên $$\mathrm{IoU} = 8/24 = 0.33$$. Một khung lệch nửa chiều rộng chỉ được một phần ba, dưới ngưỡng "trúng" thường dùng là 0.5. IoU là một thước đo khắt khe.
+**Tính tay.** Lấy $$A = (0, 0, 4, 4)$$, một hình vuông cạnh 4, và một bản sao dịch sang phải nửa chiều rộng, $$B = (2, 0, 6, 4)$$. Phần chung cũng là một khung. Cạnh trái của nó là số lớn hơn trong hai cạnh trái, $$\max(0, 2) = 2$$, và cạnh phải là số nhỏ hơn trong hai cạnh phải, $$\min(4, 6) = 4$$, nên nó rộng 2. Theo chiều cao, cả hai khung chạy từ 0 đến 4, nên nó cao 4. Phần giao là $$2 \times 4 = 8$$ và phần hợp là $$16 + 16 - 8 = 24$$, nên $$\mathrm{IoU} = 8/24 = 0.33$$. Một khung dự đoán thường được tính là trúng khi IoU từ 0.5 trở lên, nên khung này, lệch nửa chiều rộng, là trượt.
 
-IoU cũng được dùng làm loss, $$1 - \mathrm{IoU}$$, nhưng nó không cho gradient khi hai khung không chồng nhau. **Generalized IoU** sửa điều đó bằng cách trừ đi phần của khung bao nhỏ nhất $$C$$ mà không khung nào phủ: $$\mathrm{GIoU} = \mathrm{IoU} - \lvert C \setminus (A \cup B) \rvert / \lvert C \rvert$$. Với $$(0, 0, 2, 2)$$ và $$(3, 0, 5, 2)$$, IoU bằng 0, $$C$$ là $$5 \times 2 = 10$$ và phần hợp là 8, nên $$\mathrm{GIoU} = -0.2$$; đưa hai khung lại gần nhau sẽ làm nó tăng ngay cả trước khi chúng chạm nhau.
+Tổng quát, với hai khung có các góc $$(x_1, y_1, x_2, y_2)$$ và $$(x_1', y_1', x_2', y_2')$$, phần chung có chiều rộng $$\max(0, \min(x_2, x_2') - \max(x_1, x_1'))$$. Phép max bên ngoài cho ra 0 khi hai khung không chồng nhau. Chiều cao được tính tương tự từ các giá trị $$y$$.
+
+**Dùng làm loss.** Ta cũng có thể huấn luyện detector để giảm $$1 - \mathrm{IoU}$$. Nhưng chừng nào hai khung chưa chồng nhau, IoU vẫn bằng 0 dù chúng ở đâu, nên gradient bằng 0 và quá trình huấn luyện không biết phải dời khung theo hướng nào. **Generalized IoU** (GIoU) sửa điều này. Vẽ khung nhỏ nhất $$C$$ chứa cả hai khung, rồi lấy IoU trừ đi tỉ lệ diện tích của phần trong $$C$$ mà không khung nào phủ, viết là $$C \setminus (A \cup B)$$:
+
+$$
+\mathrm{GIoU} = \mathrm{IoU} - \frac{\lvert C \setminus (A \cup B) \rvert}{\lvert C \rvert} .
+$$
+
+Lấy hai khung $$(0, 0, 2, 2)$$ và $$(3, 0, 5, 2)$$, giữa chúng có khoảng hở 1. IoU của chúng bằng 0. Khung $$C$$ chạy từ 0 đến 5 và có diện tích $$5 \times 2 = 10$$. Hai khung phủ $$4 + 4 = 8$$ trong đó, nên còn thừa 2 và $$\mathrm{GIoU} = 0 - 2/10 = -0.2$$. Đưa hai khung lại gần nhau làm $$C$$ nhỏ đi và GIoU tăng lên, ngay cả trước khi chúng chạm nhau.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 260" width="640" role="img" aria-label="Hình a: hai khung 4 nhân 4 là A và B chồng lên nhau một nửa chiều rộng, phần chung được tô màu; IoU bằng 8 chia 24, tức 0.33. Hình b: non-maximum suppression; trước, bốn khung ô tô A, B, C, D kèm điểm, ba khung gần như chồng khít lên nhau; sau, chỉ còn A và C.">
@@ -65,42 +77,44 @@ IoU cũng được dùng làm loss, $$1 - \mathrm{IoU}$$, nhưng nó không cho 
 <text class="ts tc" x="510" y="108">A</text><text class="ts tc" x="595" y="116">C</text>
 <text class="ts tc" x="546" y="176">hai xe, mỗi xe một khung</text>
 </svg>
-<figcaption>Hình 1. (a) IoU của một khung và bản sao của nó dịch đi nửa chiều rộng: chỉ 0.33. (b) Non-maximum suppression trên bốn phát hiện "car". A có điểm cao nhất nên được giữ; B và D chồng lên A với IoU trên 0.5 nên bị bỏ; C thuộc về chiếc xe bên cạnh (IoU 0.05 với A) nên còn lại. Các con số được tính chi tiết trong phần về NMS.</figcaption>
+<figcaption>Hình 1. (a) IoU của một khung và bản sao của nó dịch đi nửa chiều rộng: chỉ 0.33. (b) Non-maximum suppression, bước loại bỏ các phát hiện trùng, trên bốn khung "car" kèm điểm số. A có điểm cao nhất nên được giữ. B và D chồng lên A với IoU trên 0.5, nên được coi là cùng một chiếc xe và bị bỏ. C chồng lên A rất ít (IoU 0.05). Nó thuộc về chiếc xe bên cạnh và được giữ. Mục [non-maximum suppression](#non-maximum-suppression) tính các con số này.</figcaption>
 </figure>
 
 ## Từ phân loại đến phát hiện {#from-classification-to-detection}
-Cách làm hiển nhiên nhất là chạy một bộ phân loại trên thật nhiều cửa sổ: trượt một khung với nhiều kích thước và hình dạng khắp bức ảnh, phân loại từng vùng cắt là "car", "person", ..., hay "background", rồi giữ lại những vùng chắc chắn. Cách này chạy được, nhưng mỗi ảnh có hàng trăm nghìn cửa sổ. Mọi detector hiện đại đều là một cách làm cuộc tìm kiếm này cho rẻ, và chúng chia thành hai họ.
+Cách làm hiển nhiên nhất là chạy một bộ phân loại trên thật nhiều cửa sổ: trượt một khung với nhiều kích thước và hình dạng khắp bức ảnh, phân loại từng vùng cắt là "car", "person", ..., hay "background", rồi giữ lại những vùng chắc chắn. Cách này chạy được, nhưng mỗi ảnh có hàng trăm nghìn cửa sổ, và chạy CNN trên từng cái thì quá chậm. Các detector làm cuộc tìm kiếm này theo những cách rẻ hơn.
 
-- Detector **hai giai đoạn** (two-stage) trước hết đề xuất vài trăm đến vài nghìn vùng ứng viên có lẽ chứa *một* đối tượng nào đó, rồi phân loại và tinh chỉnh từng vùng.
-- Detector **một giai đoạn** (one-stage) dự đoán lớp và khung trực tiếp tại mọi vị trí của một feature map, chỉ trong một lượt.
+Hầu hết chạy một CNN hoặc một [[Vision Transformer]], gọi là **backbone**, một lần trên cả bức ảnh. Đầu ra của nó là một **feature map**, một lưới thô có một vector ở mỗi vị trí, mô tả phần ảnh quanh vị trí đó. Có hai họ:
 
-Cả hai đều bắt đầu từ một **backbone** CNN (hoặc [[Vision Transformer]]) đã pretrain cho phân loại ảnh, hoặc gần đây hơn là pretrain không cần nhãn ([[Self-Supervised Learning]]), rồi fine-tune cho phát hiện; tập dữ liệu phát hiện nhỏ hơn nhiều so với tập phân loại, nên [[Transfer Learning]] là lựa chọn mặc định.
+- Detector **hai giai đoạn** (two-stage) trước hết tìm vài trăm đến vài nghìn vùng có lẽ chứa *một* đối tượng nào đó. Sau đó chúng phân loại từng vùng và chỉnh lại khung của nó.
+- Detector **một giai đoạn** (one-stage) dự đoán lớp và khung trực tiếp tại mọi vị trí của feature map, chỉ trong một lượt.
+
+Vẽ khung tốn công hơn nhiều so với gán một nhãn cho mỗi ảnh, nên tập dữ liệu phát hiện nhỏ hơn tập phân loại. Vì vậy backbone thường được pretrain cho phân loại ảnh, hoặc gần đây hơn là pretrain không cần nhãn ([[Self-Supervised Learning]]), rồi được huấn luyện tiếp cho phát hiện ([[Transfer Learning]]).
 
 ## Detector hai giai đoạn {#two-stage-detectors}
-Dòng R-CNN cho thấy thiết kế hội tụ qua ba bước.
+Ba bài báo, bài sau nhanh hơn bài trước, dẫn đến thiết kế vẫn được dùng ngày nay.
 
-1. **R-CNN** (2014) lấy khoảng 2,000 vùng đề xuất từ một thuật toán cổ điển (selective search), co giãn mỗi vùng cắt về một kích thước cố định, chạy CNN trên từng vùng một, rồi phân loại các đặc trưng. Chính xác so với thời đó, nhưng mỗi vùng đề xuất cần một lượt CNN nên mất hàng chục giây cho một ảnh.
-2. **Fast R-CNN** (2015) chạy CNN *một lần* trên cả bức ảnh và cắt từng vùng đề xuất ra khỏi feature map dùng chung bằng **RoI pooling**, phép max-pool một hình chữ nhật bất kỳ của feature map về một lưới cố định (7×7) để một head nhỏ phân loại và hồi quy ra khung chính xác hơn. Lúc này bước đề xuất cổ điển lại thành nút thắt cổ chai.
-3. **Faster R-CNN** (2015) thay bước đó bằng một **region proposal network** (RPN, mạng đề xuất vùng) được học, dùng chung đặc trưng với backbone. Cả detector giờ là một mạng duy nhất, chạy khoảng 5 khung hình mỗi giây trên GPU với backbone VGG-16. Bài báo huấn luyện luân phiên hai phần; các thư viện hiện nay huấn luyện chúng cùng lúc, bằng cách cộng các loss của chúng lại.
+1. **R-CNN** (2014) lấy khoảng 2,000 vùng ứng viên, gọi là các vùng đề xuất (proposal), từ một thuật toán cũ hơn không dùng mạng nơ-ron (selective search gom các pixel cạnh nhau có màu và kết cấu tương tự). Nó cắt từng vùng ra, đổi về một kích thước cố định, chạy CNN trên đó rồi phân loại kết quả. Nó chạy CNN 2,000 lần cho mỗi ảnh, mất hàng chục giây.
+2. **Fast R-CNN** (2015) chạy CNN *một lần* trên cả bức ảnh. Với mỗi vùng đề xuất, nó cắt hình chữ nhật tương ứng ra khỏi feature map. Các hình chữ nhật này có kích thước khác nhau, nên **RoI pooling** (RoI là "region of interest", vùng quan tâm) chia mỗi hình thành lưới 7×7 và giữ giá trị lớn nhất trong từng ô. Sau đó một mạng nhỏ, gọi là head, cho ra lớp và khung đã chỉnh lại. Lúc này phần lớn thời gian nằm ở việc tìm các vùng đề xuất.
+3. **Faster R-CNN** (2015) tìm các vùng đề xuất cũng bằng một mạng nơ-ron nhỏ, gọi là **region proposal network** (RPN, mạng đề xuất vùng), đọc cùng feature map đó. Cả detector giờ là một mạng duy nhất. Với backbone VGG-16, một CNN có 16 lớp, nó xử lý khoảng 5 ảnh mỗi giây trên GPU. Bài báo huấn luyện luân phiên hai phần; các thư viện hiện nay huấn luyện chúng cùng lúc bằng cách cộng các loss của chúng lại.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/object-detection-faster-rcnn.png" alt="Sơ đồ xếp từ dưới lên trên: một ảnh đầu vào chụp con đường có người đi xe đạp, một khối ghi conv layers, một feature map màu đen, một mũi tên tới một tấm màu trắng ghi proposals có ba hình chữ nhật (Region Proposal Network), rồi các mũi tên từ cả proposals lẫn feature map tới một map đen thứ hai ghi RoI pooling với cùng các hình chữ nhật đó, trên cùng là một mũi tên ghi classifier." width="380" loading="lazy">
-<figcaption>Hình 2. Faster R-CNN. Các lớp tích chập dùng chung biến ảnh thành feature map; region proposal network đọc chúng và đề xuất các khung; RoI pooling cắt từng vùng đề xuất ra khỏi cùng feature map đó; một bộ phân loại gán nhãn cho từng vùng và tinh chỉnh khung của nó.
+<figcaption>Hình 2. Faster R-CNN, từ dưới lên trên. Các lớp tích chập biến ảnh thành feature map. Region proposal network đọc chúng và đề xuất các khung. RoI pooling cắt từng vùng đề xuất ra khỏi cùng feature map đó. Trên cùng, một bộ phân loại gán lớp cho mỗi vùng và chỉnh lại khung của nó.
 <span class="nb-credit">Nguồn: Ren, He, Girshick and Sun (2015), <a href="https://arxiv.org/abs/1506.01497">Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks</a>, NeurIPS 2015, Fig. 2.</span></figcaption>
 </figure>
 
 ### Anchor và region proposal network {#anchors-and-the-region-proposal-network}
 Một mạng có số đầu ra cố định, nhưng một bức ảnh có thể chứa bao nhiêu đối tượng cũng được, ở bất cứ đâu. **Anchor** giải quyết việc này. Đó là các khung tham chiếu có kích thước và hình dạng cố định, đặt sẵn tại mọi vị trí của feature map trước khi nhìn vào ảnh. Mỗi anchor là một ô có vị trí và hình dạng biết trước, và mạng trả lời hai câu hỏi về nó: ô này có chứa đối tượng không, và phải dời và đổi kích thước khung thế nào cho khớp?
 
-**Có bao nhiêu ô.** RPN trượt một phép tích chập 3×3 nhỏ trên feature map của backbone. Tại mỗi vị trí, nó xét $$k$$ anchor có tâm ở đó. Trong bài báo, đó là 3 tỉ lệ kích thước (diện tích khung $$128^2$$, $$256^2$$, $$512^2$$ pixel) nhân 3 tỉ lệ khung hình (1:1, 1:2, 2:1), nên $$k = 9$$. Với ảnh 1000×600, feature map stride 16, tức cứ 16 pixel có một vị trí, có kích thước khoảng 60×40. Như vậy có chừng $$60 \cdot 40 \cdot 9 \approx 20{,}000$$ anchor. Với mỗi anchor, RPN cho ra một điểm objectness ("đối tượng hay nền?") và bốn độ lệch.
+**Có bao nhiêu ô.** RPN trượt một phép tích chập 3×3 nhỏ trên feature map của backbone. Tại mỗi vị trí, nó xét $$k$$ anchor có tâm ở đó. Trong bài báo, đó là 3 kích thước (diện tích khung $$128^2$$, $$256^2$$ và $$512^2$$ pixel) nhân 3 hình dạng (rộng so với cao là 1:1, 1:2 và 2:1), nên $$k = 9$$. Feature map có một vị trí cho mỗi 16 pixel của ảnh; khoảng cách này gọi là **stride** của nó. Với ảnh 1000×600 pixel, map có khoảng 60×40 vị trí, vì $$1000/16 \approx 62$$ và $$600/16 \approx 38$$. Như vậy có chừng $$60 \cdot 40 \cdot 9 \approx 20{,}000$$ anchor. Với mỗi anchor, RPN cho ra một điểm số cho câu hỏi "đối tượng hay nền?" và bốn con số, gọi là độ lệch (offset), cho biết phải đổi anchor thế nào để thành khung của đối tượng.
 
 **Ô nào chứa đối tượng.** Nhãn huấn luyện đến từ IoU với các khung thật, tức các khung do người gán nhãn vẽ:
 
 - Một anchor là **dương** nếu IoU của nó với một khung thật nào đó trên 0.7, hoặc nếu nó là anchor tốt nhất cho khung đó.
 - Nó là **âm** nếu IoU với mọi khung đều dưới 0.3.
-- Nó bị bỏ qua trong các trường hợp còn lại.
+- Trong các trường hợp còn lại, nó không được dùng khi huấn luyện, vì không rõ câu trả lời nào mới đúng.
 
-**Các độ lệch nói gì.** Lấy một anchor có tâm $$(100, 100)$$ và kích thước $$128 \times 128$$, và một ô tô có tâm $$(110, 92)$$ và kích thước $$160 \times 128$$. Khung phải dời 10 pixel sang phải, 8 pixel lên trên, và rộng ra 1.25 lần. Dời 10 pixel là nhiều với một anchor nhỏ nhưng ít với một anchor lớn, nên các độ dời được chia cho kích thước của anchor: $$10/128 = 0.078$$ và $$-8/128 = -0.0625$$. Với kích thước, mạng dự đoán logarit của tỉ số: $$\log 1.25 = 0.223$$ cho chiều rộng và $$\log 1 = 0$$ cho chiều cao.
+**Các độ lệch nói gì.** Lấy một anchor có tâm $$(100, 100)$$ và kích thước $$128 \times 128$$, và một ô tô có tâm $$(110, 92)$$ và kích thước $$160 \times 128$$. Khung phải dời 10 pixel sang phải và 8 pixel lên trên (lên trên là số âm, vì $$y$$ tăng dần xuống dưới), và rộng gấp $$160/128 = 1.25$$ lần. Dời 10 pixel là nhiều với một anchor nhỏ nhưng ít với một anchor lớn, nên các độ dời được chia cho kích thước của anchor: $$10/128 = 0.078$$ và $$-8/128 = -0.0625$$. Với kích thước, mạng dự đoán logarit tự nhiên của tỉ số: $$\log 1.25 = 0.223$$ cho chiều rộng và $$\log 1 = 0$$ cho chiều cao, vốn giữ nguyên. Nhờ logarit, 0 nghĩa là "không đổi", và dù mạng dự đoán số nào, chiều rộng vẫn dương khi ta đổi ngược lại bằng $$e^{t}$$.
 
 Tổng quát, với tâm anchor $$(x_a, y_a)$$ và kích thước $$(w_a, h_a)$$, mục tiêu cho một khung thật $$(x, y, w, h)$$ (tâm và kích thước) là
 
@@ -108,65 +122,71 @@ $$
 t_x = \frac{x - x_a}{w_a}, \qquad t_y = \frac{y - y_a}{h_a}, \qquad t_w = \log \frac{w}{w_a}, \qquad t_h = \log \frac{h}{h_a} .
 $$
 
-Chúng là các số nhỏ, gần không, bất kể ảnh lớn hay nhỏ, và những mục tiêu như vậy dễ học cho một head hồi quy.
+Vì mỗi độ dời và kích thước được đo tương đối so với anchor, các con số này nằm trong khoảng giá trị gần như nhau với vật nhỏ và vật lớn, nên mạng có thể học chúng cùng nhau.
 
-Các vùng đề xuất của RPN được lọc bằng non-maximum suppression (ở dưới) còn khoảng 300 lúc test; giai đoạn hai sau đó phân loại từng vùng vào $$K$$ lớp cộng nền và hồi quy ra khung cuối cùng. Cả hai giai đoạn dùng cùng một kiểu loss, một số hạng phân loại cộng một số hạng khung chỉ tính cho các khung tiền cảnh:
+Nhiều vùng đề xuất phủ cùng một đối tượng. Lúc test, non-maximum suppression, [giải thích ở phần dưới](#non-maximum-suppression), giảm chúng còn khoảng 300. Giai đoạn hai gán cho mỗi vùng một trong $$K$$ lớp hoặc "background" (nền), và dự đoán lại bốn độ lệch để chỉnh khung. Cả hai giai đoạn được huấn luyện bằng cùng một kiểu loss, một phần cho lớp và một phần cho khung:
 
 $$
-\mathcal{L} = \mathcal{L}_{\text{cls}}(p, c^\ast) + \lambda\, [c^\ast \ge 1]\, \mathcal{L}_{\text{box}}(t, t^\ast) ,
+\mathcal{L} = \mathcal{L}_{\text{cls}}(p, c^\ast) + \lambda\, [c^\ast \ge 1]\, \mathcal{L}_{\text{box}}(t, t^\ast) .
 $$
 
-với [[Cross-Entropy and KL Divergence|cross-entropy]] cho $$\mathcal{L}_{\text{cls}}$$ và loss **smooth L1** ($$0.5\,x^2$$ khi $$\lvert x \rvert < 1$$, $$\lvert x \rvert - 0.5$$ trong trường hợp còn lại) trên từng độ lệch cho $$\mathcal{L}_{\text{box}}$$: bậc hai gần không, tuyến tính khi sai số lớn, để vài khung tệ không lấn át tất cả (xem [[Loss Functions]]).
+Ở đây $$p$$ chứa các xác suất lớp được dự đoán và $$c^\ast$$ là lớp đúng, với 0 là nền. $$t$$ là bốn độ lệch được dự đoán và $$t^\ast$$ là bốn độ lệch đúng. Dấu ngoặc $$[c^\ast \ge 1]$$ bằng 1 nếu có đối tượng và bằng 0 nếu không, vì nền không có khung nào để so. Số $$\lambda$$ quyết định phần khung được tính nặng đến đâu.
 
-Đối tượng có kích thước rất khác nhau được xử lý bằng **feature pyramid network** (FPN): các feature map sâu, thô nhưng giàu ngữ nghĩa của backbone được phóng to rồi cộng vào các map nông hơn, mịn hơn, và mỗi đối tượng được phát hiện ở tầng có độ phân giải hợp với nó.
+$$\mathcal{L}_{\text{cls}}$$ là [[Cross-Entropy and KL Divergence|cross-entropy]]. $$\mathcal{L}_{\text{box}}$$ là loss **smooth L1**, cộng lại trên cả bốn độ lệch. Với sai số $$x = t - t^\ast$$, nó bằng $$0.5\,x^2$$ khi $$\lvert x \rvert < 1$$ và $$\lvert x \rvert - 0.5$$ trong trường hợp còn lại. Vì vậy một sai số bằng 10 tốn 9.5, trong khi bản bình phương $$0.5\,x^2$$ sẽ cho 50, nên vài khung sai nặng không lấn át tất cả các khung khác (xem [[Loss Functions]]).
+
+Một feature map không hợp với mọi kích thước đối tượng. Các lớp sâu của backbone biết rõ nhất trong ảnh có *cái gì*, nhưng map của chúng thô, và một vật nhỏ có thể lọt vào giữa hai vị trí. **Feature pyramid network** (FPN) kết hợp cả hai: nó phóng to các map sâu, thô rồi cộng vào các map mịn hơn của những lớp trước đó. Khi đó vật nhỏ được phát hiện trên các map mịn và vật lớn trên các map thô.
 
 ## Detector một giai đoạn {#one-stage-detectors}
-Một detector một giai đoạn bỏ bước đề xuất và lấy chính dự đoán dày đặc kiểu RPN làm câu trả lời cuối: tại mỗi vị trí trên feature map và mỗi anchor, dự đoán $$K$$ điểm lớp và bốn độ lệch.
+Một detector một giai đoạn không có bước đề xuất riêng. Nó hoạt động như một RPN cho ngay câu trả lời cuối: tại mỗi vị trí của feature map, với mỗi anchor ở đó, nó dự đoán $$K$$ điểm lớp và bốn độ lệch.
 
-- **YOLO** (2016, "You Only Look Once") chia ảnh thành lưới 7×7; mỗi ô dự đoán 2 khung kèm độ tin cậy và một phân phối trên 20 lớp của PASCAL, tức một tensor đầu ra $$7 \times 7 \times 30$$. Nó chạy 45 khung hình mỗi giây, nhanh hơn Faster R-CNN rất nhiều, nhưng định vị kém chính xác hơn và bỏ sót các vật nhỏ đứng thành nhóm, vì mỗi ô chỉ chứa được vài khung. Các phiên bản sau thêm anchor, đặc trưng đa tỉ lệ và nhiều mẹo huấn luyện.
-- **SSD** (2016) dự đoán từ các anchor ("default box") trên nhiều feature map có độ phân giải giảm dần, nên vật nhỏ được tìm trên map mịn còn vật lớn trên map thô.
+- **YOLO** (2016, "You Only Look Once") chia ảnh thành lưới 7×7. Mỗi ô dự đoán 2 khung, mỗi khung gồm bốn tọa độ và một độ tin cậy, cùng xác suất của 20 lớp (các lớp của PASCAL VOC, một tập dữ liệu phát hiện cũ hơn). Như vậy mỗi ô có $$2 \cdot 5 + 20 = 30$$ con số, tức đầu ra có kích thước $$7 \times 7 \times 30$$. YOLO xử lý 45 ảnh mỗi giây, so với khoảng 5 của Faster R-CNN. Nhưng khung của nó kém chính xác hơn, và nó bỏ sót những vật nhỏ ở sát nhau, như chim trong một đàn, vì mỗi ô chỉ có hai khung và một lớp. Các phiên bản sau thêm anchor và dùng feature map ở nhiều độ phân giải.
+- **SSD** (2016, "Single Shot Detector") dự đoán từ các anchor trên nhiều feature map, từ mịn đến thô. Vật nhỏ được tìm trên các map mịn còn vật lớn trên các map thô.
 
-Trong vài năm, detector một giai đoạn nhanh hơn nhưng kém chính xác hơn. Lý do, được bài báo **RetinaNet** (2017) chỉ ra, là mất cân bằng lớp. Một detector dày đặc chấm điểm cỡ 100,000 anchor mỗi ảnh, và tất cả trừ một nhúm là nền dễ. Mỗi mẫu âm dễ đóng góp một loss nhỏ, nhưng cộng lại chúng nhấn chìm gradient. **Focal loss** nhân cross-entropy với $$(1 - p_t)^\gamma$$, trong đó $$p_t$$ là xác suất dành cho lớp đúng:
+Trong vài năm, detector một giai đoạn nhanh hơn nhưng kém chính xác hơn. Bài báo **RetinaNet** (2017) tìm ra lý do ở sự mất cân bằng giữa các lớp. Một detector như vậy chấm điểm khoảng 100,000 anchor mỗi ảnh, và gần như tất cả là nền dễ nhận ra. Loss của một anchor nền rất nhỏ, nhưng chúng quá nhiều. Giả sử với mỗi anchor trong 100,000 anchor nền, detector cho câu trả lời đúng xác suất 0.99. Mỗi anchor có cross-entropy $$-\log 0.99 \approx 0.01005$$, cộng lại khoảng 1,005. Mười anchor trên đối tượng thật mà detector sai nặng, chỉ cho lớp đúng xác suất 0.1, có $$-\log 0.1 \approx 2.3$$ mỗi anchor, cộng lại là 23. Vậy việc huấn luyện chủ yếu xoay quanh phần nền, thứ mà detector vốn đã xử lý tốt.
+
+**Focal loss** làm cho các mẫu dễ được tính ít hơn. Gọi $$p_t$$ là xác suất mà detector dành cho câu trả lời đúng. Cross-entropy $$-\log p_t$$ được nhân với $$(1 - p_t)^\gamma$$, vốn gần 0 khi $$p_t$$ gần 1. Số $$\gamma$$ quyết định hiệu ứng này mạnh đến đâu, còn $$\alpha_t$$ là một trọng số cố định, bằng $$\alpha$$ với anchor trên đối tượng và $$1 - \alpha$$ với nền:
 
 $$
 \mathrm{FL}(p_t) = -\alpha_t\, (1 - p_t)^{\gamma} \log p_t, \qquad \gamma = 2,\ \alpha = 0.25 \text{ in the paper.}
 $$
 
-Một anchor nền dễ với $$p_t = 0.99$$ có loss bị nhân với $$0.01^2 = 10^{-4}$$; một anchor khó với $$p_t = 0.5$$ chỉ bị nhân với $$0.25$$. Nhờ đó, một detector một giai đoạn đã bắt kịp độ chính xác của detector hai giai đoạn. [[Data Quality]] bàn về focal loss như một công cụ chung cho dữ liệu mất cân bằng.
+Với $$\gamma = 2$$, các anchor nền dễ ($$p_t = 0.99$$) có loss bị nhân với $$(1 - 0.99)^2 = 0.01^2 = 10^{-4}$$, nên tổng của chúng giảm từ 1,005 xuống 0.1. Mười anchor khó ($$p_t = 0.1$$) bị nhân với $$0.9^2 = 0.81$$ và cộng lại vẫn khoảng 19. (Ở đây bỏ qua trọng số $$\alpha_t$$.) Với loss này, RetinaNet, một detector một giai đoạn, chính xác ngang các detector hai giai đoạn cùng thời. [[Data Quality]] bàn về focal loss cho dữ liệu mất cân bằng nói chung.
 
 ### Có anchor hay không {#anchors-or-no-anchors}
-Anchor kéo theo các siêu tham số (tỉ lệ kích thước, tỉ lệ khung hình, ngưỡng IoU) phải hợp với tập dữ liệu: anchor đặt cho ô tô sẽ bỏ sót những vật rất mảnh hoặc rất nhỏ. Detector **anchor-free** dự đoán khung từ các điểm thay vì từ anchor. FCOS dự đoán, tại mỗi vị trí trên feature map nằm trong một đối tượng, khoảng cách $$(l, t, r, b)$$ tới bốn cạnh của khung; CenterNet dự đoán một heatmap tâm đối tượng cộng chiều rộng và chiều cao tại mỗi đỉnh. Nhiều detector một giai đoạn gần đây, kể cả các phiên bản YOLO mới, là anchor-free.
+Với anchor, ta phải chọn kích thước, hình dạng của chúng và các ngưỡng IoU, và những lựa chọn này phải hợp với tập dữ liệu. Anchor có kích thước dành cho ô tô sẽ bỏ sót những vật rất mảnh hoặc rất nhỏ. Detector **anchor-free** dự đoán khung từ các điểm thay vì từ anchor. FCOS dự đoán, tại mỗi vị trí của feature map nằm trong một đối tượng, khoảng cách $$(l, t, r, b)$$ từ đó tới cạnh trái, trên, phải và dưới của khung. CenterNet dự đoán cho mỗi vị trí khả năng nó là tâm của một đối tượng. Tại những vị trí có giá trị cao nhất, nó dự đoán thêm chiều rộng và chiều cao. Nhiều detector một giai đoạn gần đây, kể cả các phiên bản YOLO mới, là anchor-free.
 
 ## Non-maximum suppression {#non-maximum-suppression}
-Detector dày đặc kích hoạt nhiều lần trên cùng một đối tượng: các anchor lân cận đều chồng lên chiếc xe, và tất cả đều học cách nói "car". **Non-maximum suppression** (NMS) loại bỏ các bản trùng này, riêng cho từng lớp:
+Một detector dự đoán tại mọi vị trí thường báo cùng một đối tượng nhiều lần. Nhiều anchor cạnh nhau cùng chồng lên một chiếc xe, và tất cả đều được huấn luyện để nói "car". **Non-maximum suppression** (NMS) loại bỏ các bản trùng này. Riêng với từng lớp:
 
 1. Sắp xếp các phát hiện theo điểm.
 2. Lấy khung có điểm cao nhất và giữ nó.
 3. Xóa mọi khung còn lại có IoU với nó vượt quá một ngưỡng (thường từ 0.5 đến 0.7).
 4. Lặp lại từ bước 2 với những gì còn lại.
 
-**Tính tay.** Bốn phát hiện "car", tính bằng pixel: A $$(10, 10, 50, 40)$$ điểm 0.95; B $$(12, 12, 52, 42)$$ điểm 0.90; C $$(46, 14, 86, 44)$$ điểm 0.80; D $$(14, 8, 48, 38)$$ điểm 0.60, với ngưỡng 0.5 (Hình 1b).
+**Tính tay.** Lấy bốn khung "car" của Hình 1b, cho bởi các góc $$(x_1, y_1, x_2, y_2)$$ tính bằng pixel: A $$(10, 10, 50, 40)$$ điểm 0.95; B $$(12, 12, 52, 42)$$ điểm 0.90; C $$(46, 14, 86, 44)$$ điểm 0.80; D $$(14, 8, 48, 38)$$ điểm 0.60. Ngưỡng là 0.5.
 
-1. A có điểm cao nhất: giữ. Diện tích của nó là $$40 \times 30 = 1{,}200$$.
-2. B so với A: giao $$38 \times 28 = 1{,}064$$, hợp $$1{,}200 + 1{,}200 - 1{,}064 = 1{,}336$$, IoU $$0.80$$. Bỏ.
-3. C so với A: giao $$4 \times 26 = 104$$, hợp $$2{,}296$$, IoU $$0.05$$. Giữ lại.
-4. D so với A: D có diện tích $$34 \times 30 = 1{,}020$$; giao $$34 \times 28 = 952$$, hợp $$1{,}200 + 1{,}020 - 952 = 1{,}268$$, IoU $$0.75$$. Bỏ.
-5. Trong số còn lại chỉ có C: giữ. Kết quả: A và C, mỗi xe một khung.
+1. A có điểm cao nhất, nên giữ lại. Diện tích của nó là $$40 \times 30 = 1{,}200$$. B và C có cùng diện tích đó.
+2. So B với A. Chúng có chung khung từ $$(12, 12)$$ đến $$(50, 40)$$, diện tích $$38 \times 28 = 1{,}064$$. Phần hợp là $$1{,}200 + 1{,}200 - 1{,}064 = 1{,}336$$ và IoU là $$1{,}064/1{,}336 = 0.80$$. Số này trên 0.5, nên bỏ B.
+3. So C với A. Chúng có chung $$4 \times 26 = 104$$. Phần hợp là $$1{,}200 + 1{,}200 - 104 = 2{,}296$$ và IoU là $$0.05$$, nên C ở lại.
+4. So D với A. D có diện tích $$34 \times 30 = 1{,}020$$, và chúng có chung $$34 \times 28 = 952$$. Phần hợp là $$1{,}200 + 1{,}020 - 952 = 1{,}268$$ và IoU là $$0.75$$, nên bỏ D.
+5. Chỉ còn lại C. Giờ nó là khung có điểm cao nhất, nên giữ lại. Kết quả là A và C, mỗi xe một khung.
 
-NMS là một quy tắc viết tay, không được học, và ngưỡng của nó là một sự đánh đổi. Trong đám đông, hai người thật chồng lên nhau với IoU 0.6 sẽ bị gộp thành một phát hiện ở ngưỡng 0.5; tăng ngưỡng lên thì các bản trùng trên những đối tượng đứng riêng lại sống sót. **Soft-NMS** hạ điểm của các khung chồng lấn thay vì xóa chúng, giúp ích trong cảnh đông đúc.
+Ngưỡng được chọn bằng tay, và không giá trị nào đúng cho mọi cảnh. Trong đám đông, hai người thật có thể chồng lên nhau với IoU 0.6. Với ngưỡng 0.5, một người bị xóa vì bị coi là bản trùng. Với ngưỡng cao hơn, cả hai ở lại, nhưng nhiều bản trùng thật trên các đối tượng khác cũng ở lại. **Soft-NMS** hạ điểm của các khung chồng lấn thay vì xóa chúng, nên người thứ hai trong đám đông vẫn có thể được báo, với điểm thấp hơn.
 
 ## DETR {#detr}
-**DETR** (DEtection TRansformer, 2020) bỏ cả anchor lẫn NMS bằng cách coi phát hiện là dự đoán một *tập hợp*. Một backbone CNN tạo ra feature map; map này được duỗi thành một chuỗi, gắn positional encoding, rồi đi qua một [[Transformer]] encoder. Sau đó một decoder nhận $$N = 100$$ vector học được gọi là **object query**; nhờ [[Attention]] tới đặc trưng ảnh và tới nhau, mỗi query biến thành một dự đoán: một lớp (kể cả lớp đặc biệt "no object" $$\varnothing$$) và một khung. Vì các query attend tới nhau, chúng học cách chia các đối tượng cho nhau, nên hiếm khi hai query dự đoán cùng một đối tượng và không cần NMS.
+**DETR** (DEtection TRansformer, 2020) không cần anchor lẫn NMS. Nó luôn đưa ra 100 dự đoán, và được huấn luyện sao cho mỗi đối tượng được dự đoán đúng một lần.
+
+Một backbone CNN cho ra feature map. Các vị trí của map được xếp thành một chuỗi vector, mỗi vector được cộng thêm mã hóa vị trí của nó, rồi một [[Transformer]] encoder xử lý chúng. Sau đó một decoder nhận $$N = 100$$ vector học được gọi là **object query**. Nhờ [[Attention]], mỗi query đọc các đặc trưng ảnh và đọc cả các query khác, rồi trở thành một dự đoán: một khung và một lớp, hoặc lớp đặc biệt "no object" (không có đối tượng), viết là $$\varnothing$$. Vì các query nhìn thấy nhau, một query có thể nhường một đối tượng cho query khác đã nhận nó.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/object-detection-detr.png" alt="Từ trái sang phải: một khối backbone trong đó CNN tạo ra một tập đặc trưng ảnh, được cộng với positional encoding; một transformer encoder biến một hàng token đặc trưng thành một hàng khác; một transformer decoder nhận bốn object query có màu khác nhau và attend tới đầu ra của encoder; bốn mạng feed-forward làm prediction head, cho ra lớp và khung với hai query và no object với hai query còn lại; một bức ảnh hai con mòng biển trên mỏm đá, với một khung đỏ và một khung vàng." width="680" loading="lazy">
-<figcaption>Hình 3. DETR. Đặc trưng của CNN cộng positional encoding đi qua một transformer encoder; decoder biến một tập cố định các object query học được thành các dự đoán, mỗi dự đoán hoặc là một lớp kèm khung, hoặc là "no object". Ở đây hai trong bốn query tìm ra hai con mòng biển, hai query còn lại dự đoán no object.
+<figcaption>Hình 3. DETR, vẽ với bốn object query. Đặc trưng của CNN, cộng thêm mã hóa vị trí (positional encoding), đi qua một transformer encoder. Decoder biến mỗi object query học được thành một dự đoán, hoặc là một lớp kèm khung, hoặc là "no object". Ở đây hai query tìm ra hai con mòng biển, hai query còn lại dự đoán "no object".
 <span class="nb-credit">Nguồn: Carion et al. (2020), <a href="https://arxiv.org/abs/2005.12872">End-to-End Object Detection with Transformers</a>, ECCV 2020, Fig. 2.</span></figcaption>
 </figure>
 
 **Vấn đề khi huấn luyện.** 100 dự đoán không theo thứ tự nào, vậy mỗi dự đoán nên được so với khung thật nào? Với mỗi ảnh, DETR quyết định lại điều này bằng cách ghép các dự đoán với các đối tượng theo cặp một-một. Cách làm này gọi là **bipartite matching** (ghép cặp hai phía).
 
-**Chi phí của một cặp.** Với mỗi dự đoán $$i$$ và đối tượng thật $$j$$, DETR tính một chi phí ghép. Chi phí này thấp khi dự đoán cho xác suất cao vào lớp của đối tượng và khung của nó ở gần (một khoảng cách L1 cộng một số hạng GIoU). Ba dự đoán và hai đối tượng có thể cho
+**Chi phí của một cặp.** Với mỗi dự đoán $$i$$ và đối tượng thật $$j$$, DETR tính một chi phí ghép. Chi phí này thấp khi dự đoán dành xác suất cao cho lớp của đối tượng và khung của nó gần khung của đối tượng. Độ gần được đo bằng hiệu tuyệt đối của bốn số mô tả khung (khoảng cách L1) và bằng GIoU ở trên. Đây là các chi phí tự đặt ra cho ba dự đoán và hai đối tượng:
 
 $$
 C = \begin{pmatrix} 0.1 & 0.3 \\ 0.2 & 0.9 \\ 0.8 & 0.7 \end{pmatrix} \quad (\text{rows: predictions } 1, 2, 3;\ \text{columns: objects } 1, 2).
@@ -177,21 +197,27 @@ $$
 - *Tham lam (greedy):* lấy ô rẻ nhất trước, dự đoán 1 → đối tượng 1 (0.1). Lựa chọn tốt nhất còn lại cho đối tượng 2 là dự đoán 3 (0.7). Tổng là 0.8.
 - *Tốt nhất về tổng thể:* dự đoán 2 → đối tượng 1 và dự đoán 1 → đối tượng 2. Tổng là $$0.2 + 0.3 = 0.5$$.
 
-Ghép tham lam có thể chốt một cặp rẻ mà chặn mất một phép gán tổng thể tốt hơn. **Thuật toán Hungarian** tìm phép gán $$\hat\sigma$$ có tổng chi phí nhỏ nhất mà không cần thử hết mọi cách.
+Lấy cặp rẻ nhất trước có thể chặn mất một lời giải tốt hơn về tổng thể. **Thuật toán Hungarian** tìm các cặp có tổng chi phí nhỏ nhất mà không cần thử hết mọi cách ghép.
 
-**Loss.** Các dự đoán không được ghép, ở đây là dự đoán 3, được huấn luyện về "no object". Các cặp đã ghép nhận loss phân loại cộng loss khung thông thường. Vì mỗi đối tượng chỉ được ghép với đúng một dự đoán, dự đoán thứ hai của cùng đối tượng đó luôn không được ghép. Nó bị phạt cho tới khi học được cách nói "no object", và đó là lý do DETR không cần NMS.
+**Loss.** Các dự đoán không được ghép, ở đây là dự đoán 3, được huấn luyện về "no object". Các cặp đã ghép nhận một loss cho lớp và một loss cho khung, như ở các detector trên. Vì mỗi đối tượng chỉ được ghép với đúng một dự đoán, dự đoán thứ hai của cùng đối tượng đó luôn không được ghép. Nó bị phạt cho tới khi học được cách nói "no object", và đó là lý do DETR không cần NMS.
 
-Với backbone ResNet-50, DETR ngang bằng một Faster R-CNN đã được tinh chỉnh kỹ trên COCO (khoảng 42 AP) với một pipeline đơn giản hơn nhiều, nhưng cần khoảng 500 epoch huấn luyện và yếu hơn với vật nhỏ. Các hậu duệ như Deformable DETR, chỉ attend tới vài điểm lấy mẫu quanh mỗi query, hội tụ nhanh hơn nhiều, và các detector kiểu DETR nay thuộc nhóm chính xác nhất. Phép ghép một-một cũng đã đi vào các detector dày đặc: YOLOv10 (2024) và YOLO26 (2026) huấn luyện thêm một head ghép mỗi đối tượng với đúng một dự đoán, bên cạnh head quen thuộc ghép mỗi đối tượng với nhiều dự đoán, nên chúng có thể chạy không cần NMS, đổi lại độ chính xác giảm nhẹ.
+Với backbone ResNet-50 (một CNN có 50 lớp), DETR ngang bằng một Faster R-CNN đã được tinh chỉnh kỹ trên COCO. Cả hai đạt khoảng 42 AP, một điểm số từ 0 đến 100 được giải thích ở [mục sau](#mean-average-precision). Nhưng DETR cần khoảng 500 lượt đi qua dữ liệu huấn luyện (epoch) và yếu hơn với vật nhỏ. Trong Deformable DETR, một mô hình kế tiếp, mỗi query chỉ attend tới vài điểm của ảnh thay vì mọi vị trí, và việc huấn luyện cần ít epoch hơn nhiều. Các detector kiểu DETR nay thuộc nhóm chính xác nhất. Phép ghép một-một cũng được dùng trong một số detector một giai đoạn. YOLOv10 (2024) và YOLO26 (2026) có hai phần đầu ra khi huấn luyện: phần quen thuộc, ghép nhiều dự đoán với mỗi đối tượng, và một phần ghép đúng một dự đoán với mỗi đối tượng. Chỉ dùng phần thứ hai, chúng chạy được mà không cần NMS, đổi lại độ chính xác thấp hơn một chút.
 
 ## Mean average precision {#mean-average-precision}
-Một phát hiện được tính là **true positive** nếu IoU của nó với một khung thật cùng lớp đạt ngưỡng và khung đó chưa bị một phát hiện điểm cao hơn nhận trước; ngược lại nó là **false positive** (một bản trùng của đối tượng đã được tìm thấy là false positive). Các khung thật không bao giờ được ghép là **false negative**. Không có true negative nào để đếm, nên accuracy và đường ROC không có nghĩa ở đây; bài toán phát hiện dùng precision và recall ([[Evaluation Metrics]]).
+Để chấm điểm một detector, các phát hiện của nó được so với các khung thật, tức các khung do người gán nhãn vẽ:
 
-Một detector với ngưỡng điểm thấp tìm được nhiều đối tượng hơn nhưng cũng mắc nhiều lỗi hơn. Để đánh giá nó ở mọi ngưỡng cùng lúc, lấy một lớp, sắp xếp mọi phát hiện của lớp đó trên tập test theo điểm, rồi đi dần xuống danh sách. Sau mỗi phát hiện, tính hai con số:
+- Một phát hiện là **true positive** (TP) nếu IoU của nó với một khung thật cùng lớp đạt một ngưỡng, ví dụ 0.5, và chưa có phát hiện nào điểm cao hơn được ghép với khung đó.
+- Ngược lại, nó là **false positive** (FP). Phát hiện thứ hai của cùng một đối tượng cũng thuộc loại này.
+- Một khung thật không được phát hiện nào ghép với là **false negative**.
+
+True negative sẽ là một chỗ không có đối tượng và detector cũng không báo gì, tức là nó làm đúng. Có vô số chỗ như vậy, nên chúng không được đếm, và những thước đo cần đến chúng, như accuracy (tỉ lệ câu trả lời đúng), không dùng được. Bài toán phát hiện dùng precision và recall ([[Evaluation Metrics]]).
+
+Khi sử dụng, detector chỉ báo những phát hiện có điểm trên một ngưỡng nào đó. Với ngưỡng thấp, nó tìm được nhiều đối tượng hơn nhưng cũng mắc nhiều lỗi hơn. Để đánh giá nó ở mọi ngưỡng cùng lúc, lấy một lớp, sắp xếp mọi phát hiện của lớp đó trong tập test theo điểm, rồi đi dần xuống danh sách. Mỗi bước giống như hạ ngưỡng xuống một chút. Sau mỗi phát hiện, tính hai con số:
 
 - **precision**: tỉ lệ các phát hiện tới lúc đó là đúng;
 - **recall**: tỉ lệ đối tượng thật đã được tìm thấy tới lúc đó.
 
-**Tính tay.** Một lớp, 3 đối tượng thật, 5 phát hiện sắp theo điểm: TP, TP, FP, TP, FP.
+**Tính tay.** Giả sử một lớp có 3 đối tượng thật trong tập test và detector đưa ra 5 phát hiện. Sắp theo điểm, chúng là TP, TP, FP, TP, FP. Chẳng hạn ở thứ hạng 4, có 3 trong 4 phát hiện tới lúc đó là đúng (precision 3/4), và cả 3 đối tượng đã được tìm thấy (recall 3/3):
 
 | thứ hạng | điểm | khớp | precision | recall |
 |---|---|---|---|---|
@@ -233,57 +259,57 @@ Lấy trung bình AP qua mọi lớp được **mean average precision**, mAP.
 <text class="ts" x="340" y="136">vùng tô màu: average precision</text>
 <text class="ts" x="340" y="151">= 1/3 · 1 + 1/3 · 1 + 1/3 · 0.75</text>
 </svg>
-<figcaption>Hình 4. Đường precision–recall của ví dụ tính tay (tính toán). False positive ở thứ hạng 3 làm đường thô bị lõm xuống; phép nội suy nâng chỗ lõm lên 0.75, mức precision đạt được về sau ở recall đầy đủ. AP là diện tích dưới đường bậc thang.</figcaption>
+<figcaption>Hình 4. Đường precision–recall của ví dụ tính tay. False positive ở thứ hạng 3 làm đường thô tụt xuống 0.67. Phép nội suy nâng chỗ tụt này lên 0.75, mức precision đạt được ở thứ hạng 4, khi mọi đối tượng đã được tìm thấy. AP là diện tích dưới các bậc thang màu xanh.</figcaption>
 </figure>
 
-Có hai quy ước chiếm ưu thế:
+Kết quả phụ thuộc vào việc IoU từ bao nhiêu thì một phát hiện được tính là đúng. Có hai quy ước phổ biến, đặt tên theo các tập dữ liệu đã đưa ra chúng:
 
-- **PASCAL VOC: AP@0.5.** Một ngưỡng IoU duy nhất, 0.5 (benchmark năm 2007 lấy mẫu đường cong tại 11 mức recall; các năm sau dùng toàn bộ diện tích). Một khung nằm đại khái đúng chỗ là được tính.
-- **COCO: AP@[.5:.95].** AP được tính tại mười ngưỡng IoU, 0.50, 0.55, ..., 0.95, rồi lấy trung bình, sau đó lấy trung bình qua 80 lớp (COCO gọi con số này đơn giản là "AP"). Một khung phải thật khít mới được điểm cao ở các ngưỡng cao. COCO cũng báo cáo AP50, AP75 và AP cho vật nhỏ, vừa và lớn (diện tích dưới $$32^2$$ pixel, giữa $$32^2$$ và $$96^2$$, trên $$96^2$$), với tối đa 100 phát hiện mỗi ảnh.
+- **PASCAL VOC: AP@0.5.** Chỉ có một ngưỡng IoU, 0.5, nên một khung nằm đại khái đúng chỗ là được tính. (Benchmark năm 2007 không lấy toàn bộ diện tích mà lấy trung bình precision tại 11 mức recall, 0, 0.1, ..., 1. Các năm sau dùng toàn bộ diện tích.)
+- **COCO: AP@[.5:.95].** AP được tính mười lần, với các ngưỡng IoU 0.50, 0.55, ..., 0.95, rồi lấy trung bình, sau đó lấy trung bình qua 80 lớp. COCO gọi con số này đơn giản là "AP". Ở các ngưỡng cao, chỉ những khung rất chính xác mới được tính. COCO còn báo cáo kết quả tại riêng ngưỡng 0.5 và 0.75 (AP50 và AP75), và các giá trị riêng cho vật nhỏ, vừa và lớn (diện tích dưới $$32^2$$ pixel, giữa $$32^2$$ và $$96^2$$, trên $$96^2$$). Mỗi ảnh chỉ xét tối đa 100 phát hiện.
 
-Cùng một detector có thể đạt 0.60 theo AP@0.5 và 0.40 theo AP của COCO, nên luôn nói rõ một con số thuộc loại nào. So một AP@0.5 của bài báo này với một AP của COCO ở bài báo khác là lỗi hay gặp.
+Ví dụ, cùng một detector có thể đạt 0.60 theo AP@0.5 và 0.40 theo AP của COCO, nên luôn nói rõ một con số thuộc loại nào. Các giá trị này cũng hay được viết nhân với 100, nên 0.40 và 40 AP là như nhau. So một AP@0.5 của bài báo này với một AP của COCO ở bài báo khác là lỗi hay gặp.
 
 ## Phát hiện open-vocabulary {#open-vocabulary-detection}
-Mọi detector cho tới đây chỉ biết một danh sách cố định gồm $$K$$ lớp; thêm một lớp mới nghĩa là phải gán nhãn thêm khung và huấn luyện tiếp. Một detector **open-vocabulary** (từ vựng mở) thì nhận tên các lớp dưới dạng văn bản ngay lúc chạy. Trọng số của bộ phân loại $$K$$ lớp được thay bằng embedding văn bản của các tên đó, nên mỗi khung được chấm điểm theo mức độ khớp giữa đặc trưng của nó và từng tên: chính là bộ phân loại zero-shot của [[CLIP]], áp dụng cho từng khung thay vì cả bức ảnh. OWL-ViT (2022) làm điều này với một mô hình ảnh–văn bản được pretrain theo kiểu contrastive, giống CLIP. Grounding DINO (2023) đưa văn bản vào một detector kiểu DETR (chữ DINO ở đây là một biến thể của DETR, không phải phương pháp self-supervised cùng tên) và đạt 52.5 AP trên COCO mà không dùng dữ liệu huấn luyện nào của COCO.
+Mọi detector cho tới đây chỉ biết một danh sách cố định gồm $$K$$ lớp; thêm một lớp mới nghĩa là phải gán nhãn thêm khung và huấn luyện tiếp. Một detector **open-vocabulary** (từ vựng mở) thì nhận tên các lớp dưới dạng văn bản ngay lúc chạy. Một text encoder biến mỗi tên thành một vector. Detector tính một vector cho mỗi khung, và khung được chấm điểm với từng tên theo mức giống nhau giữa hai vector. [[CLIP]] phân loại cả bức ảnh theo cách này; ở đây ý tưởng đó được áp dụng cho từng khung. OWL-ViT (2022) bắt đầu từ một mô hình ảnh–văn bản được huấn luyện giống CLIP, để ảnh và văn bản khớp nhau có vector giống nhau. Grounding DINO (2023) đưa văn bản vào một detector kiểu DETR. (Tên của nó lấy từ một biến thể DETR gọi là DINO, không phải phương pháp tự giám sát (self-supervised) cùng tên.) Nó đạt 52.5 AP trên COCO dù không được huấn luyện trên COCO.
 
-Các mô hình này hữu ích nhất khi chưa có nhãn: gõ tên lớp, nhận về các khung, rồi sửa khung thay vì vẽ từ đầu. Tuy vậy, chúng chủ yếu mạnh với các vật thông thường. Trên [Roboflow100-VL](https://arxiv.org/abs/2505.20612), gồm 100 tập dữ liệu với nhiều lớp lạ, Grounding DINO đạt 16 mAP khi chỉ được cho tên lớp, còn YOLO cỡ nhỏ nhất, huấn luyện trên các khung của từng tập, đạt 55. Khi danh sách lớp đã cố định và đã có khung gán nhãn, hãy huấn luyện trên các khung đó.
+Các mô hình này hữu ích nhất khi chưa có nhãn: bạn gõ tên lớp, nhận về các khung, rồi sửa lại thay vì tự vẽ tất cả. Nhưng chúng chủ yếu mạnh với các vật thông thường. [Roboflow100-VL](https://arxiv.org/abs/2505.20612) là một bộ sưu tập 100 tập dữ liệu với nhiều lớp lạ. Ở đó Grounding DINO đạt 16 mAP khi chỉ được cho tên lớp, còn mô hình YOLO nhỏ nhất, huấn luyện trên các khung của từng tập, đạt 55. Vậy khi danh sách lớp đã cố định và đã có khung gán nhãn, hãy huấn luyện một detector trên các khung đó.
 
 ## Những lỗi thường gặp {#pitfalls}
-- **Định dạng khung.** Hai góc hay chiều rộng–chiều cao, tâm hay góc, pixel hay chuẩn hóa, $$(x, y)$$ hay $$(\text{row}, \text{col})$$: một chỗ lệch cho mAP gần bằng không, hoặc tệ hơn, một con số trông hợp lý nhưng sai. Hãy vẽ vài khung dự đoán và khung thật lên ảnh trước khi tin bất kỳ con số nào.
-- **Phép tăng cường dữ liệu phải dịch chuyển cả khung.** Lật, cắt hay đổi kích thước ảnh mà không áp cùng phép biến đổi cho các khung của nó sẽ âm thầm làm hỏng nhãn; khung bị cắt ngang phải được cắt gọn hoặc bỏ đi.
-- **Vật nhỏ.** Ở stride 16 hay 32, một vật 20 pixel chỉ phủ một hai ô của feature map. Hãy dùng độ phân giải đầu vào cao hơn, một feature pyramid, hoặc chia ảnh lớn thành các ô (ảnh hàng không và ảnh vệ tinh thường cần chia ô, kèm NMS qua đường biên giữa các ô).
-- **Anchor không hợp với dữ liệu.** Kích thước và tỉ lệ anchor mặc định đến từ COCO; những vật rất mảnh (cột điện, dòng chữ) hay rất nhỏ (xe cộ trong ảnh vệ tinh) có thể không khớp anchor nào trên ngưỡng dương và không bao giờ được học.
-- **Ngưỡng NMS** đánh đổi giữa bản trùng và hàng xóm bị gộp; hãy tinh chỉnh nó trên dữ liệu validation cho các cảnh đông đúc.
-- **mAP không phải là một thiết lập triển khai.** mAP tích phân qua mọi ngưỡng điểm, dùng cả những phát hiện có điểm rất thấp. Một hệ thống triển khai cần một ngưỡng điểm duy nhất, chọn trên dữ liệu validation theo mức precision hay recall mà ứng dụng cần.
-- **Tính nhất quán của nhãn.** Một chiếc xe bị che một nửa có được gán khung không, và khung được vẽ khít đến đâu, mỗi người gán nhãn làm một khác; ở các ngưỡng IoU khắt khe của COCO, nhiễu này giới hạn mức AP có thể đạt. [[Data Quality]] bàn về nhiễu nhãn nói chung.
+- **Định dạng khung.** Code có thể cần hai góc hoặc một góc cộng chiều rộng và chiều cao, tâm hoặc góc, pixel hoặc tỉ lệ so với ảnh, $$(x, y)$$ hoặc $$(\text{row}, \text{col})$$. Nếu hai phần của chương trình không thống nhất, mAP sẽ gần bằng không, hoặc tệ hơn, sai mà trông vẫn hợp lý. Hãy vẽ vài khung dự đoán và khung thật lên ảnh trước khi tin bất kỳ con số nào.
+- **Phép tăng cường dữ liệu (augmentation) phải biến đổi cả khung.** Nếu một ảnh bị lật, cắt hay đổi kích thước để huấn luyện, các khung của nó phải được biến đổi theo cùng cách. Nếu không, nhãn sẽ sai mà không có thông báo lỗi nào. Một khung bị cắt ngang phải được thu gọn về phần còn nhìn thấy hoặc bỏ đi.
+- **Vật nhỏ.** Trong một feature map cứ 16 hay 32 pixel có một vị trí, một vật 20 pixel chỉ phủ một hai vị trí. Hãy dùng ảnh đầu vào lớn hơn hoặc một feature pyramid, hoặc cắt ảnh lớn thành các ô. Ảnh hàng không và ảnh vệ tinh thường cần chia ô. Khi đó một vật nằm ở biên giữa hai ô chồng nhau sẽ được tìm thấy hai lần, nên hãy chạy NMS trên phát hiện của tất cả các ô gộp lại.
+- **Anchor không hợp với dữ liệu.** Kích thước và hình dạng mặc định trong hầu hết thư viện được chọn cho ảnh đời thường như của COCO. Những vật rất mảnh (cột điện, dòng chữ) hay rất nhỏ (xe cộ trong ảnh vệ tinh) có thể chồng lên mọi anchor quá ít để được tính là khớp tốt, và detector học chúng rất kém.
+- **Ngưỡng NMS.** Giá trị quá cao để sót bản trùng, giá trị quá thấp xóa mất những vật thật đứng cạnh nhau. Hãy chọn nó trên các ảnh validation đông đúc như những ảnh mà bạn sẽ dùng detector.
+- **mAP không chọn giúp bạn ngưỡng điểm.** Nó gộp kết quả ở mọi ngưỡng, kể cả những phát hiện có điểm rất thấp. Khi sử dụng, hệ thống cần một ngưỡng duy nhất. Hãy chọn nó trên dữ liệu validation theo mức precision hay recall bạn cần.
+- **Nhãn khác nhau giữa những người gán.** Người này vẽ khung quanh một chiếc xe bị che một nửa, người kia thì không, và có người vẽ khung khít hơn người khác. Khi đó, ở các ngưỡng IoU cao của COCO, ngay cả một detector hoàn hảo cũng mất điểm. [[Data Quality]] bàn về lỗi trong nhãn nói chung.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tính IoU của $$A = (0, 0, 4, 4)$$ và $$B = (1, 1, 5, 5)$$. $$B$$ có được tính là trúng ở ngưỡng 0.5 không?</summary>
 
-Phần giao là $$(1, 1, 4, 4)$$, diện tích $$3 \times 3 = 9$$. Phần hợp là $$16 + 16 - 9 = 23$$, nên $$\mathrm{IoU} = 9/23 = 0.39$$. Dưới 0.5, nên không trúng, dù $$B$$ chỉ lệch một đơn vị theo mỗi chiều.
+Hai khung có chung vùng từ $$(1, 1)$$ đến $$(4, 4)$$, diện tích $$3 \times 3 = 9$$. Mỗi khung có diện tích $$4 \times 4 = 16$$, nên phần hợp là $$16 + 16 - 9 = 23$$ và $$\mathrm{IoU} = 9/23 = 0.39$$. Số này dưới 0.5, nên $$B$$ không trúng, dù nó chỉ lệch một phần tư cạnh theo mỗi chiều.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong ví dụ NMS, điều gì thay đổi nếu ngưỡng IoU là 0.78 thay vì 0.5?</summary>
 
-B có IoU 0.80 với A, vẫn trên 0.78, nên bị bỏ. D có IoU 0.75 với A, giờ dưới ngưỡng, nên còn lại; sau đó nó được so với C (IoU 0.02) và được giữ. Kết quả là A, C và D: chiếc xe bên trái bị phát hiện hai lần, và bản trùng D trở thành một false positive khi tính mAP.
+B có IoU 0.80 với A, vẫn trên 0.78, nên bị bỏ. D có IoU 0.75 với A, giờ dưới ngưỡng, nên còn lại; sau đó nó được so với C, khung mà nó hầu như không chồng lên (IoU 0.02), và được giữ. Kết quả là A, C và D: chiếc xe bên trái bị phát hiện hai lần, và bản trùng D trở thành một false positive khi tính mAP.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao detector một giai đoạn thua detector hai giai đoạn cho tới khi có focal loss, và focal loss thay đổi điều gì?</summary>
 
-Một detector dày đặc chấm điểm cỡ 100,000 anchor mỗi ảnh, gần như tất cả là nền dễ. Rất nhiều loss cross-entropy nhỏ của chúng lấn át gradient, nên quá trình huấn luyện dồn công sức vào những mẫu nó đã làm đúng. Detector hai giai đoạn tránh được điều này vì giai đoạn đề xuất đã loại bỏ phần lớn nền từ trước. Focal loss nhân mỗi số hạng với $$(1 - p_t)^\gamma$$, thu nhỏ loss của các mẫu đã phân loại tốt (nhân $$10^{-4}$$ tại $$p_t = 0.99$$ với $$\gamma = 2$$), nên các mẫu khó dẫn dắt việc học.
+Một detector một giai đoạn chấm điểm khoảng 100,000 anchor mỗi ảnh, và gần như tất cả là nền dễ nhận ra. Mỗi anchor nền có loss cross-entropy nhỏ, nhưng cộng lại chúng lớn hơn loss của số ít đối tượng, nên việc huấn luyện chủ yếu xoay quanh những mẫu mà detector đã làm đúng. Ở detector hai giai đoạn, giai đoạn đề xuất đã loại bỏ phần lớn nền trước khi bộ phân loại chạy. Focal loss nhân mỗi loss với $$(1 - p_t)^\gamma$$, trong đó $$p_t$$ là xác suất dành cho câu trả lời đúng. Với $$\gamma = 2$$ và $$p_t = 0.99$$, hệ số này là $$0.01^2 = 10^{-4}$$, nên các mẫu dễ gần như không còn được tính và các mẫu khó quyết định những gì được học.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">DETR không dùng NMS. Điều gì trong quá trình huấn luyện ngăn nó dự đoán cùng một đối tượng hai lần?</summary>
 
-Phép ghép Hungarian một-một. Mỗi đối tượng thật được ghép với đúng một dự đoán; dự đoán thứ hai của cùng đối tượng không được ghép và bị huấn luyện về "no object", nên bản trùng bị phạt trực tiếp. Self-attention giữa các object query cho phép chúng phối hợp xem query nào nhận đối tượng nào.
+Phép ghép một-một. Với mỗi ảnh huấn luyện, thuật toán Hungarian ghép mỗi đối tượng thật với đúng một dự đoán. Dự đoán thứ hai của cùng đối tượng không được ghép và được huấn luyện về "no object", nên bản trùng bị phạt trực tiếp. Các object query tránh được bản trùng vì chúng attend tới nhau và có thể tính đến những gì các query khác dự đoán.
 
 </details>
 
@@ -295,8 +321,8 @@ Không thể biết. 0.62 có thể là AP@0.5 (kiểu PASCAL), còn AP của CO
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
-- [Ren et al., Faster R-CNN](https://arxiv.org/abs/1506.01497): region proposal network, anchor và cách tham số hóa khung được dùng trong bài này.
-- [Redmon et al., You Only Look Once](https://arxiv.org/abs/1506.02640): YOLO đầu tiên, một trình bày ngắn gọn, dễ đọc về phát hiện một giai đoạn.
+- [Ren et al., Faster R-CNN](https://arxiv.org/abs/1506.01497): region proposal network, anchor và bốn độ lệch của khung được dùng trong bài này.
+- [Redmon et al., You Only Look Once](https://arxiv.org/abs/1506.02640): YOLO đầu tiên, một bài viết ngắn gọn, dễ đọc về phát hiện một giai đoạn.
 - [Lin et al., Focal Loss for Dense Object Detection](https://arxiv.org/abs/1708.02002): RetinaNet và lập luận về mất cân bằng lớp.
 - [Carion et al., End-to-End Object Detection with Transformers](https://arxiv.org/abs/2005.12872): DETR, dự đoán tập hợp và ghép cặp Hungarian.
 - [Liu et al., Grounding DINO](https://arxiv.org/abs/2303.05499): một detector kiểu DETR nhận tên lớp hoặc cụm từ dưới dạng văn bản.

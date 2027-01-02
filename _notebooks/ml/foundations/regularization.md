@@ -1,49 +1,49 @@
 ---
 title: Regularization
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
 ---
 
-> **Why it matters.** Regularization is any change that makes a model generalize better without simply getting more data, most often a penalty that keeps the weights small. It is the main lever against overfitting, from ridge regression to weight decay in LLM training, and dropout is its best-known form in neural networks.
+> **Why it matters.** A flexible model can fit the accidents of its training examples and then do badly on new data (overfitting). Regularization is any change that reduces this without collecting more data. The most common form adds a penalty that keeps the weights small. It goes by different names: ridge regression for linear models, weight decay for neural networks. Another form, dropout, switches off random parts of a neural network during training.
 
 **Builds on:** [[Overfitting and Generalization]] · [[Loss Functions]] · [[Dot Product and Norms]] · [[MAP Estimation]] · [[Expectation and Variance]]<br>**Leads to:** [[Linear Regression]] · [[Neural Networks]] · [[Momentum and Adam]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
 
 ## A penalty on complexity
 
-A degree-9 polynomial through ten noisy points has huge coefficients that cancel each other to pass through every point (Figure 1 below, with λ = 0). Nothing in the training loss says "prefer a calmer curve", so we add a term that does. The **penalized objective** is
+Figure 1 below fits ten noisy points with a polynomial of degree 9, $$b + w_1 x + w_2 x^2 + \dots + w_9 x^9$$. Its weights $$w_1, \dots, w_9$$ can be chosen so that the curve passes through every point, but they then become huge, with opposite signs that nearly cancel at the points. Between the points they do not cancel, and the curve swings wildly. The training loss only looks at the points, so it does not mind. We therefore add a second term that prefers small weights. The **penalized objective**, the quantity we now minimize, is
 
 $$
-J(\theta) = \hat{R}(\theta) + \lambda\, \Omega(\theta),
+J(\theta) = \hat{R}(\theta) + \lambda\, \Omega(\theta) .
 $$
 
-where $$\hat{R}(\theta)$$ is the training loss (the average loss over the $$n$$ training examples, see [[Loss Functions]]), $$\Omega(\theta) \ge 0$$ measures how complex the parameters are, and $$\lambda \ge 0$$ sets the exchange rate between fitting the data and staying simple. $$\lambda = 0$$ is plain empirical risk minimization; $$\lambda \to \infty$$ forces $$\Omega(\theta) \to 0$$ whatever the data say.
+Here $$\theta$$ stands for all the parameters of the model. $$\hat{R}(\theta)$$ is the training loss, the average loss over the $$n$$ training examples (see [[Loss Functions]]). $$\Omega(\theta) \ge 0$$ (capital omega) is the penalty: a number that grows with the size of the parameters. $$\lambda \ge 0$$ (lambda) says how much the penalty counts. With $$\lambda = 0$$ there is no penalty, and we are back to minimizing the training loss alone. With a very large $$\lambda$$ the penalty outweighs the loss, and the best choice is to make $$\Omega(\theta)$$ almost zero, whatever the data say.
 
-The two standard penalties use the [[Dot Product and Norms|norms]] of the weight vector $$w$$:
+The two standard penalties use [[Dot Product and Norms|norms]] of the weight vector $$w$$, which are two ways to measure its size. Take $$w = (3, -1)$$ as an example:
 
-- **L2** (ridge regression, "weight decay"): $$\Omega(w) = \lVert w \rVert_2^2 = \sum_j w_j^2$$.
-- **L1** (the lasso): $$\Omega(w) = \lVert w \rVert_1 = \sum_j \lvert w_j \rvert$$.
+- **L2** (ridge regression, "weight decay"): $$\Omega(w) = \lVert w \rVert_2^2 = \sum_j w_j^2$$, the sum of the squares. For the example it is $$9 + 1 = 10$$.
+- **L1** (the lasso): $$\Omega(w) = \lVert w \rVert_1 = \sum_j \lvert w_j \rvert$$, the sum of the sizes without their signs. For the example it is $$3 + 1 = 4$$.
 
-The bias $$b$$ is usually not penalized: shifting all predictions by a constant does not make the function more wiggly. In neural networks, biases and normalization gains are typically excluded from weight decay for the same reason.
+The constant $$b$$ that the model adds to every prediction, also called the bias, is usually not penalized: it moves the whole curve up or down and does not make it swing more. For a similar reason, neural networks usually leave their biases out of weight decay, together with the scaling numbers inside their normalization layers ([[Initialization and Normalization]]).
 
-In terms of [[Overfitting and Generalization|bias and variance]], a penalty lowers the variance a lot and raises the bias a little: the fitted model no longer chases every noisy point, at the cost of being pulled slightly toward zero.
+The word bias has a second meaning, from [[Overfitting and Generalization]]: there it is the error of a model that is off on average, while variance is the scatter of its predictions from one training set to the next. A penalty lowers the variance, because the model no longer follows every noisy point. It raises the bias, because all weights are pulled toward zero. With a well-chosen $$\lambda$$ the variance falls by more than the bias rises, and the error on new data goes down.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="regression" data-config='{"degree":9,"test":true,"ridge":true,"lambda":0}'></div>
-<figcaption>Figure 1. Try it: a degree-9 polynomial through ten noisy points of sin(2πx) passes through every one of them and misses the held-out points badly. Raise the ridge penalty λ: at λ ≈ 0.0001 the wiggles vanish and the held-out error drops about eightfold; keep raising it and the curve flattens toward a constant (underfitting). The best λ is the one with the lowest held-out error, which is exactly what a validation set is for.</figcaption>
+<figcaption>Figure 1. Try it: a degree-9 polynomial through ten noisy points of sin(2πx) passes through every one of them and misses the held-out points badly. Raise the ridge penalty λ: at λ ≈ 0.0001 the wiggles vanish and the held-out error drops about eightfold; keep raising it and the curve flattens toward a constant (underfitting). The best λ is the one with the lowest held-out error, and finding it is the job of a validation set, examples kept out of training for such choices.</figcaption>
 </figure>
 
 ## Ridge regression in closed form
 
-Take [[Linear Regression]], which predicts each target as a weighted sum of the features. Put the features of the $$n$$ examples in the rows of a matrix $$X \in \mathbb{R}^{n \times d}$$ (the design matrix) and the targets in $$y \in \mathbb{R}^n$$. The predictions are then $$Xw$$, and the ridge objective is
+Take [[Linear Regression]], which predicts each target as a weighted sum of the features. Put the features of the $$n$$ examples in the rows of a matrix $$X \in \mathbb{R}^{n \times d}$$ (the design matrix) and the targets in $$y \in \mathbb{R}^n$$. The predictions are then $$Xw$$, one per example. Here we add up the squared errors instead of averaging them, which only changes the scale of $$\lambda$$. The ridge objective is the sum of squared errors plus the L2 penalty:
 
 $$
 J(w) = \lVert y - Xw \rVert_2^2 + \lambda \lVert w \rVert_2^2 .
 $$
 
-Set its gradient to zero, one step per line:
+At the minimum the gradient is zero, and for this objective we can solve for $$w$$ directly, without small training steps (a **closed form**). One step per line, with $$I$$ the identity matrix, which has ones on its diagonal and zeros elsewhere:
 
 $$
 \nabla_w J = -2 X^\top (y - Xw) + 2 \lambda w = 0
@@ -57,11 +57,11 @@ $$
 \hat w_{\text{ridge}} = (X^\top X + \lambda I)^{-1} X^\top y .
 $$
 
-Compare ordinary least squares, $$(X^\top X)^{-1} X^\top y$$. The only change is $$\lambda$$ added to the diagonal. That has a second benefit: $$X^\top X$$ is singular when features are collinear or when $$d > n$$, but $$X^\top X + \lambda I$$ is always invertible for $$\lambda > 0$$, because its eigenvalues are those of $$X^\top X$$ (all $$\ge 0$$) plus $$\lambda$$.
+Ordinary least squares, the same model without a penalty, has the solution $$(X^\top X)^{-1} X^\top y$$. The only change is $$\lambda$$ added to each diagonal entry of $$X^\top X$$. That has a second benefit. Least squares needs the inverse of $$X^\top X$$, and this inverse does not exist when one feature can be computed from the others (the same length in metres and in feet, for example) or when there are more features than examples, $$d > n$$. Ridge always has an inverse: the eigenvalues of $$X^\top X + \lambda I$$ are those of $$X^\top X$$, which are never negative, plus $$\lambda$$. So they are all positive, and a symmetric matrix with only positive eigenvalues can be inverted.
 
 ### What ridge does, direction by direction
 
-Ridge does not shrink every direction in weight space by the same amount. Call $$s$$ how much the data vary along a direction. Ridge multiplies the least-squares coefficient in that direction by $$s/(s + \lambda)$$. With $$\lambda = 1$$:
+Ridge does not shrink all weights by the same amount. What matters is how much the data vary. If a feature (or a combination of features) hardly changes from one example to the next, the data say little about its weight. Take one such combination, a direction, and let $$s$$ be the sum of its squared values over the examples. Least squares gives it some coefficient, and ridge multiplies this coefficient by $$s/(s + \lambda)$$. With $$\lambda = 1$$:
 
 | $$s$$ | Factor $$s/(s + 1)$$ | Effect |
 |---|---|---|
@@ -69,9 +69,9 @@ Ridge does not shrink every direction in weight space by the same amount. Call $
 | 1 | 0.5 | halved |
 | 0.01 | 0.0099 | almost zero |
 
-So ridge shrinks most where the data vary least. That is where the least-squares estimate is unreliable: it divides by $$s$$, and dividing by a tiny $$s$$ blows up the noise.
+So ridge shrinks most where the data vary least. That is where the least-squares estimate is unreliable: it divides by $$s$$ (shown below), and dividing by 0.01 makes any noise in the targets 100 times larger.
 
-**Where the factor comes from.** Write the eigendecomposition $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): orthonormal directions $$u_j$$ in weight space, with $$s_j \ge 0$$ measuring how much the data vary along $$u_j$$. The matrix $$X^\top X + \lambda I$$ has the same eigenvectors and eigenvalues $$s_j + \lambda$$, so
+**Where the factor comes from.** Write the eigendecomposition $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): the eigenvectors $$u_j$$ are directions of length 1 that are perpendicular to each other, and the eigenvalue $$s_j \ge 0$$ measures how much the data vary along $$u_j$$. To invert a symmetric matrix, keep its eigenvectors and replace each eigenvalue by one over it. The matrix $$X^\top X + \lambda I$$ has the same eigenvectors and eigenvalues $$s_j + \lambda$$. So the ridge and the ordinary least squares (OLS) solutions are
 
 $$
 \hat w_{\text{ridge}} = \sum_j \frac{u_j^\top X^\top y}{s_j + \lambda}\, u_j, \qquad \hat w_{\text{OLS}} = \sum_j \frac{u_j^\top X^\top y}{s_j}\, u_j .
@@ -83,11 +83,11 @@ $$
 \frac{s_j}{s_j + \lambda} .
 $$
 
-Directions with $$s_j \gg \lambda$$ are almost untouched, and directions with $$s_j \ll \lambda$$ are shrunk almost to zero. Ridge is a soft version of "keep only the top principal components", the directions along which the data vary the most ([[Principal Component Analysis]]).
+If $$s_j$$ is much larger than $$\lambda$$ ($$s_j \gg \lambda$$), this factor is close to 1 and the direction is almost untouched. If $$s_j$$ is much smaller than $$\lambda$$ ($$s_j \ll \lambda$$), it is close to 0. This resembles a method called [[Principal Component Analysis]], which keeps only the few directions along which the data vary the most and drops the others. Ridge does not drop them but shrinks them.
 
 ### Two nearly identical features, by hand
 
-Take two features that are almost copies of each other, with
+Take two features that are almost copies of each other, for example the same room temperature read from two thermometers. The entries of $$X^\top X$$ are dot products between the columns of features, and those of $$X^\top y$$ are dot products of each feature with the targets. Suppose the features are scaled so that each has dot product 1 with itself. Near-copies then also have a dot product close to 1 with each other, here 0.99:
 
 $$
 X^\top X = \begin{pmatrix} 1 & 0.99 \\ 0.99 & 1 \end{pmatrix}, \qquad X^\top y = \begin{pmatrix} 1 \\ 0.98 \end{pmatrix}.
@@ -95,36 +95,39 @@ $$
 
 The eigenvectors are $$u_1 = (1, 1)/\sqrt 2$$ with $$s_1 = 1.99$$ (the shared direction) and $$u_2 = (1, -1)/\sqrt 2$$ with $$s_2 = 0.01$$ (the difference between the features, which the data barely determine). The projections of $$X^\top y$$ are $$u_1^\top X^\top y = 1.98/\sqrt 2 = 1.400$$ and $$u_2^\top X^\top y = 0.02/\sqrt 2 = 0.0141$$.
 
-- **Least squares** ($$\lambda = 0$$): coefficients $$1.400 / 1.99 = 0.704$$ along $$u_1$$ and $$0.0141 / 0.01 = 1.414$$ along $$u_2$$, so $$w = (1.497, -0.503)$$. A tiny difference between the features in $$X^\top y$$ became large opposite-sign weights.
-- **Ridge, $$\lambda = 0.1$$**: shrink factors $$1.99 / 2.09 = 0.95$$ and $$0.01 / 0.11 = 0.09$$; coefficients $$0.670$$ and $$0.129$$, so $$w = (0.565, 0.383)$$.
-- **Ridge, $$\lambda = 1$$**: $$w = (0.341, 0.321)$$: almost equal weights, overall smaller.
+- **Least squares** ($$\lambda = 0$$): coefficients $$1.400 / 1.99 = 0.704$$ along $$u_1$$ and $$0.0141 / 0.01 = 1.414$$ along $$u_2$$. Add the two directions back together: $$w = 0.704\,u_1 + 1.414\,u_2$$, whose entries are $$(0.704 + 1.414)/\sqrt 2 = 1.497$$ and $$(0.704 - 1.414)/\sqrt 2 = -0.503$$ (computed before rounding). The two features differ by only 0.02 in $$X^\top y$$, yet their weights came out as 1.5 and −0.5.
+- **Ridge, $$\lambda = 0.1$$**: the factors $$s/(s + \lambda)$$ are $$1.99 / 2.09 = 0.95$$ and $$0.01 / 0.11 = 0.09$$. Multiplied by them, the coefficients become $$0.670$$ and $$0.129$$, so $$w = (0.565, 0.383)$$.
+- **Ridge, $$\lambda = 1$$**: the factors are $$1.99 / 2.99 = 0.67$$ and $$0.01 / 1.01 = 0.01$$, so $$w = (0.341, 0.321)$$. The weights are almost equal, and both are smaller.
 
-As $$\lambda$$ grows, ridge first kills the unstable difference direction, then slowly shrinks the shared one. Two near-copies of a feature end up sharing the credit, which is usually the sensible answer.
+As $$\lambda$$ grows, ridge first removes the difference direction, which the data barely determine, and then slowly shrinks the shared one. The two near-copies end up with almost the same weight. That makes sense, because they carry almost the same information.
 
 ## The Bayesian view of penalties
 
-[[MAP Estimation]] gives the penalty a meaning. Take a Gaussian likelihood $$y_i \sim \mathcal{N}(w^\top x_i, \sigma^2)$$ and a prior on the weights. MAP maximizes $$\log p(y \mid X, w) + \log p(w)$$, or equivalently minimizes the negative.
+A penalty can also be read as a belief about the weights that we hold before seeing the data, called a **prior**. Two assumptions go in:
 
-With a **Gaussian prior** $$w_j \sim \mathcal{N}(0, \tau^2)$$:
+- **The data.** Each target $$y_i$$ is the prediction $$w^\top x_i$$ plus bell-shaped noise with standard deviation $$\sigma$$, written $$y_i \sim \mathcal{N}(w^\top x_i, \sigma^2)$$.
+- **The prior.** Each weight is probably small: it follows a bell curve around 0 with standard deviation $$\tau$$, written $$w_j \sim \mathcal{N}(0, \tau^2)$$.
+
+[[MAP Estimation]] picks the weights that are most probable given both. That means making $$\log p(y \mid X, w) + \log p(w)$$ as large as possible, or its negative as small as possible. With this **Gaussian prior** the negative is
 
 $$
 -\log p(y \mid X, w) - \log p(w) = \frac{1}{2\sigma^2} \sum_i (y_i - w^\top x_i)^2 + \frac{1}{2\tau^2} \sum_j w_j^2 + \text{const}.
 $$
 
-Multiply by $$2\sigma^2$$: this is ridge with $$\lambda = \sigma^2 / \tau^2$$. A tight prior (small $$\tau$$) or noisy data (large $$\sigma$$) means a strong penalty.
+Multiply everything by $$2\sigma^2$$, which does not move the minimum. The first term becomes the sum of squared errors and the second becomes $$\frac{\sigma^2}{\tau^2} \sum_j w_j^2$$. This is ridge with $$\lambda = \sigma^2 / \tau^2$$. So the penalty is strong when we firmly believe in small weights (small $$\tau$$) or when the data are noisy and deserve less trust (large $$\sigma$$).
 
-With a **Laplace prior** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, the log-prior is $$-\sum_j \lvert w_j \rvert / b$$, which gives the lasso. The Laplace density has a sharp peak at zero and heavier tails than the Gaussian: it says "most weights are close to zero, a few can be large". The prior itself never makes a weight exactly zero. The lasso's exact zeros come from taking the single most probable $$w$$, as the next section shows.
+With a **Laplace prior** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, where $$b > 0$$ sets the width (it is not the constant $$b$$ from above) and $$\propto$$ means "proportional to", the log-prior is $$-\sum_j \lvert w_j \rvert / b$$ plus a constant. Its negative is an L1 penalty, which gives the lasso. Compared with the bell curve, the Laplace density has a sharp peak at zero and gives more probability to large values. It says "most weights are close to zero, a few can be large". The prior itself never makes a weight exactly zero. The lasso's exact zeros come from taking the single most probable $$w$$, as the next section shows.
 
 ## Why L1 gives exactly zero weights
 
-**The one-dimensional case shows the mechanism.** Suppose the loss alone would give a weight the value $$z$$. Model the loss as a squared distance to $$z$$ and add a penalty that pulls the weight toward 0. With $$\lambda = 1$$ the best weights are:
+**The one-dimensional case shows the mechanism.** Suppose the loss alone would give a weight the value $$z$$. Model the loss as half the squared distance to $$z$$, $$\tfrac12 (w - z)^2$$, and add a penalty that pulls the weight toward 0: $$\tfrac{\lambda}{2} w^2$$ for L2 or $$\lambda \lvert w \rvert$$ for L1. (The halves only make the derivatives shorter.) With $$\lambda = 1$$ the best weights are:
 
 | $$z$$ | Weight with L2 | Weight with L1 |
 |---|---|---|
 | 3 | 1.5 | 2 |
 | 0.6 | 0.3 | 0 |
 
-L2 divides $$z$$ by 2. L1 subtracts 1 and stops at 0.
+L2 divides $$z$$ by $$1 + \lambda = 2$$. L1 subtracts $$\lambda = 1$$ and stops at 0, so 0.6 becomes 0 and not −0.4. Here is where the two rules come from.
 
 **L2.** Set the derivative to zero:
 
@@ -134,13 +137,13 @@ $$
 
 The weight shrinks by a constant factor but is never exactly zero unless $$z$$ is.
 
-**L1.** Minimize $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$. The penalty has a kink at 0, so there are three cases:
+**L1.** Minimize $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$. The penalty $$\lvert w \rvert$$ has a sharp corner at 0, where it has no derivative, so there are three cases:
 
 1. For $$w > 0$$ the derivative is $$w - z + \lambda$$, which is zero at $$w = z - \lambda$$. This is positive only if $$z > \lambda$$.
 2. For $$w < 0$$, by symmetry, $$w = z + \lambda$$. This is negative only if $$z < -\lambda$$.
-3. Otherwise, when $$\lvert z \rvert \le \lambda$$, the minimum sits at the kink, $$w = 0$$.
+3. Otherwise, when $$\lvert z \rvert \le \lambda$$, neither side has a minimum of its own, so the minimum sits at the corner, $$w = 0$$.
 
-Together they give the **soft-thresholding** rule:
+Together they give the **soft-thresholding** rule: make $$z$$ smaller by $$\lambda$$ without letting it cross zero, and keep its sign ($$\operatorname{sign}(z)$$ is +1 or −1):
 
 $$
 w = \operatorname{sign}(z)\, \max(\lvert z \rvert - \lambda, 0).
@@ -148,7 +151,7 @@ $$
 
 The reason for the difference is in the penalty's slope: the L2 penalty's pull, $$\lambda w$$, fades as $$w$$ approaches zero, while the L1 pull stays $$\lambda$$ all the way down, enough to hold a weak weight at exactly zero.
 
-**The geometry shows it in several dimensions.** Penalized minimization is equivalent to minimizing the loss inside a ball $$\Omega(w) \le t$$ (each $$\lambda$$ corresponds to some radius $$t$$, by [[Lagrange Multipliers]]). The solution is where the smallest loss contour first touches the ball.
+**The geometry shows it in several dimensions.** Adding a penalty has the same effect as setting a limit: minimize the loss, but only among weights with $$\Omega(w) \le t$$. Each $$\lambda$$ corresponds to some limit $$t$$ ([[Lagrange Multipliers]]). With two weights, the allowed region is a diamond for L1 and a disc for L2. Both are called balls. A **contour** is a curve on which the loss has the same value everywhere. Start at the lowest loss and let the contours grow: the first point where one touches the allowed region is the solution.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 250" width="580" role="img" aria-label="L1 diamond and L2 circle constraint regions touching elliptical loss contours; the L1 solution lands on a corner where w2 = 0">
@@ -178,13 +181,13 @@ The reason for the difference is in the penalty's slope: the L2 penalty's pull, 
 <figcaption>Figure 2. The same quadratic loss (orange contours, unpenalized minimum ŵ = (2, 0.4)) constrained to an L1 ball (left) and an L2 ball (right) of radius 1. The constrained solution (green) is where the contours first touch the ball. The diamond's corners stick out toward the contours, so the L1 solution lands on the corner (1, 0) with w₂ exactly zero; the circle has no corners, and the L2 solution (0.94, 0.35) keeps both weights.</figcaption>
 </figure>
 
-In $$d$$ dimensions the L1 ball has $$2d$$ corners, all on the coordinate axes, and edges and faces where many coordinates are zero. A generic ellipse is much more likely to touch one of those than the interior of a face. That is why the lasso performs **feature selection**: it returns a model that uses only some of the features, which is useful when $$d$$ is large and you believe few features matter. The price: when features are correlated, the lasso tends to pick one of them somewhat arbitrarily, where ridge would share the weight. The **elastic net**, $$\lambda_1 \lVert w \rVert_1 + \lambda_2 \lVert w \rVert_2^2$$, combines both behaviours.
+With $$d$$ weights the L1 ball has $$2d$$ corners, all on the coordinate axes, where every weight but one is zero. On its edges, too, many weights are zero. These corners and edges stick out, so the growing contours usually touch one of them first. That is why the lasso performs **feature selection**: it returns a model that uses only some of the features. This is useful when there are many features and you believe that few of them matter. It has a price. When two features carry nearly the same information, the lasso tends to keep one and drop the other, and small changes in the data can decide which, while ridge would share the weight. The **elastic net** uses both penalties, $$\lambda_1 \lVert w \rVert_1 + \lambda_2 \lVert w \rVert_2^2$$: it still sets weights to zero, but tends to keep similar features together.
 
 ## Choosing λ
 
-$$\lambda$$ is a hyperparameter, so it is chosen on held-out data ([[Train, Validation and Test Sets]]), never on the training loss (which always prefers $$\lambda = 0$$). Search on a logarithmic grid, for example $$10^{-6}, 10^{-5}, \dots, 10^{2}$$, because the useful range spans orders of magnitude; then refine near the best value. Figure 1 shows the pattern: validation error falls as $$\lambda$$ tames the wiggles, bottoms out, then rises as the model underfits.
+$$\lambda$$ is a **hyperparameter**, a setting you choose yourself instead of letting training find it. The training loss cannot be used to choose it, because without a penalty the training loss is always lowest. So train one model for each candidate $$\lambda$$ and keep the one with the lowest error on validation data, examples not used for training ([[Train, Validation and Test Sets]]). The best value can be 0.0001 in one problem and 10 in another, so try values that grow by a factor of ten, for example $$10^{-6}, 10^{-5}, \dots, 10^{2}$$, and then try a few more near the best one. Figure 1 shows what to expect: as $$\lambda$$ grows, the held-out error first falls, because the curve stops swinging, and then rises, because the curve becomes too flat to follow the wave.
 
-The same knob works for classifiers. Figure 3 keeps a network's size fixed and changes only $$\lambda$$: a weak penalty lets the decision boundary carve out small islands around single points, and a strong one leaves a smooth boundary that ignores them. This is why it is usually better to pick a large enough model and regularize it than to shrink the model.
+The same works for models that predict a class. Figure 3 shows a small neural network that separates red from green points. Its **decision boundary** is the line where its answer changes from one class to the other. The size of the network stays the same and only $$\lambda$$ changes. With a weak penalty the boundary draws small islands around single points, and with a strong one it is smooth and ignores them. So you can limit a model without making it smaller. This is usually the better way, because $$\lambda$$ can be adjusted in fine steps, while a network that is too small cannot learn a complicated pattern even when the data support it.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/regularization-decision-regions-lambda.png" alt="Three panels of the same two-class data set of red and green points, each showing the decision regions of a neural network with 20 hidden neurons. With lambda = 0.001 the regions have thin fingers and islands around individual points; with lambda = 0.01 the boundary is a single curved line; with lambda = 0.1 it is almost straight." width="640" loading="lazy">
@@ -192,11 +195,11 @@ The same knob works for classifiers. Figure 3 keeps a network's size fixed and c
 <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
 </figure>
 
-Two practical points. Standardize the features first: the penalty treats all weights alike, so a feature measured in millimetres (large values, small weight) would be penalized less than the same feature in metres. And the right $$\lambda$$ depends on $$n$$. When the loss is an average, as in the first formula of this note, the best $$\lambda$$ for L2 shrinks roughly like $$1/n$$: with more data the loss carries more information. (For the lasso with few useful features it shrinks more slowly, roughly like $$1/\sqrt{n}$$.) In the summed ridge objective the best value stays near $$\sigma^2/\tau^2$$, and the data term grows instead. Libraries use both forms (in scikit-learn, `Ridge` sums and `Lasso` averages), so check which one you have before copying a value.
+Two practical points. First, standardize the features: subtract the mean of each one and divide by its standard deviation. The penalty treats all weights alike, but the size of a weight depends on the unit. A length of 2 m is 2000 mm, so in millimetres its weight is 1000 times smaller, and it would hardly be penalized. Second, the right $$\lambda$$ depends on the number of examples $$n$$. When the loss is an average, as in the first formula of this note, the best $$\lambda$$ for L2 shrinks roughly like $$1/n$$: with more data the average loss is a more reliable guide, and the prior belief in small weights should count less. (For the lasso with few useful features it shrinks more slowly, roughly like $$1/\sqrt{n}$$.) When the loss is a sum, as in the ridge formula, the best value stays near the $$\sigma^2/\tau^2$$ of the Bayesian view, because the sum itself grows with every new example. Libraries use both forms (in scikit-learn, `Ridge` sums and `Lasso` averages), so check which one you have before copying a value.
 
 ## Regularization without a penalty term
 
-In deep learning, much of the regularization is implicit: it comes from how you train rather than a term in the loss.
+In deep learning, the training of neural networks with many layers, much of the regularization comes from how you train, not from a term in the loss.
 
 **Weight decay.** Training moves the weights in small steps against the gradient, and the learning rate $$\eta$$ sets the size of a step ([[Gradient Descent]]). One such step on $$\hat{R}(w) + \frac{\lambda}{2} \lVert w \rVert^2$$ is
 
@@ -204,21 +207,21 @@ $$
 w \leftarrow w - \eta \big(\nabla \hat{R}(w) + \lambda w\big) = (1 - \eta\lambda)\, w - \eta \nabla \hat{R}(w),
 $$
 
-so every step first shrinks ("decays") the weights by a factor $$1 - \eta\lambda$$. For plain gradient steps (SGD), L2 penalty and weight decay are the same thing.
+so every step first shrinks ("decays") the weights by a factor $$1 - \eta\lambda$$. With $$\eta = 0.1$$ and $$\lambda = 0.01$$ the factor is 0.999: each step takes 0.1% off every weight. For this plain kind of step, the L2 penalty and weight decay are the same thing.
 
-For adaptive optimizers such as [[Momentum and Adam|Adam]] they are not. Adam divides each weight's step by the typical size of that weight's past gradients. An L2 term in the loss is divided by this scale too, so weights with large gradients get much less decay than intended. **AdamW** decouples the two and applies the decay $$-\eta \lambda w$$ directly, outside the adaptive update. AdamW, often with a weight decay around 0.1, is a common default for training [[Transformer|Transformers]], including large language models.
+For [[Momentum and Adam|Adam]], another common training method, they are not. Adam divides each weight's step by the typical size of that weight's past gradients. An L2 term in the loss adds $$\lambda w$$ to the gradient, so it is divided too, and weights with large gradients get much less decay than intended. **AdamW** separates the two: it applies the decay $$-\eta \lambda w$$ directly, without dividing it. AdamW, often with $$\lambda$$ around 0.1, is a common default for training [[Transformer|Transformers]], the type of network behind large language models.
 
-**Early stopping.** Train while watching the validation loss and keep the checkpoint where it was lowest. Starting from small weights, gradient descent fits the directions where the data barely vary (small $$s_j$$) last, so stopping early leaves them near zero, like ridge. For a quadratic loss the two are approximately equivalent, with $$\lambda$$ roughly $$1/(\eta t)$$ after $$t$$ steps (Deep Learning book, section 7.8). The number of epochs is a hyperparameter like any other.
+**Early stopping.** Measure the validation loss regularly during training, save the model each time (a checkpoint), and keep the one where it was lowest. This works much like ridge. Training starts from small weights, and the directions in which the data barely vary (small $$s_j$$) have small gradients, so their weights grow last. Stopping early leaves them near zero. For a loss that is quadratic in the weights the two are approximately equivalent, with $$\lambda$$ roughly $$1/(\eta t)$$ after $$t$$ steps: more training acts like a weaker penalty (Deep Learning book, section 7.8). The number of steps is then a hyperparameter like $$\lambda$$.
 
-**Data augmentation.** Train on random crops, flips, colour jitter, or noise added to inputs. This encodes known invariances ("a flipped cat is still a cat") and enlarges the effective dataset. It is often the most effective regularizer in vision, and it is central to [[Contrastive Learning]].
+**Data augmentation.** Train on altered copies of the examples: for images, random crops, mirror images, shifted colours or a little noise. The label stays the same, because a mirrored cat is still a cat. This tells the model which changes should not matter, and it sees many more different images than were collected. For image models it is often the most effective way to regularize. [[Contrastive Learning]], which learns from images without labels, is built on it.
 
-**Label smoothing** ([[Softmax]]) stops the logits from growing without bound, and the noise of [[Stochastic Gradient Descent]] itself is believed to bias training toward flatter, better-generalizing solutions. [[Initialization and Normalization|Normalization layers]] and the architecture also shape which functions are easy to learn. The last big implicit regularizer is dropout.
+**Other sources.** Label smoothing ([[Softmax]]) asks a classifier to predict, say, 0.9 for the correct class instead of 1. A probability of exactly 1 would need an infinitely large score, so this keeps the scores from growing without limit. [[Stochastic Gradient Descent]] computes each step from a small random part of the data, which makes the steps noisy. This noise is believed to lead training to flatter solutions, where small changes of the weights hardly change the loss, and these may do better on new data. The layout of the network and its [[Initialization and Normalization|normalization layers]] also influence which functions it learns easily. The last method, dropout, needs a section of its own.
 
 ## Dropout
 
 ### The rule
 
-A neural network is built from many small **units**. Each one computes a number, its **activation**, and passes it on to the next layer ([[Neural Networks]]). During training, each unit's activation $$a_i$$ is multiplied by an independent random mask $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: with probability $$p$$ (the **dropout rate**) the unit outputs zero for this example, otherwise it passes through. A fresh mask is drawn for every example and every step. At test time all units are used.
+A neural network is built from many small **units**, arranged in layers. Each unit computes a number, its **activation**, and passes it on to the next layer ([[Neural Networks]]). During training, the activation $$a_i$$ of each unit is multiplied by a random number $$m_i$$ that is either 0 or 1. It is 0 with probability $$p$$, the **dropout rate**, and then the unit is switched off for this example. It is 1 with probability $$1 - p$$, and then the activation passes through. This is written $$m_i \sim \mathrm{Bernoulli}(1 - p)$$, and all the $$m_i$$ together are called the **mask**. A fresh mask is drawn for every example and every step. When the trained network is used (at test time), all units are on.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 230" width="560" role="img" aria-label="The same network with two different random dropout masks: crossed-out units and their connections are removed">
@@ -318,7 +321,7 @@ A neural network is built from many small **units**. Each one computes a number,
 
 ### Inverted dropout keeps the expectation
 
-If training sees each unit only a fraction $$1 - p$$ of the time, the next layer gets inputs that are on average smaller during training than at test time. **Inverted dropout**, the version every framework implements, fixes this during training by scaling the kept units:
+If training sees each unit only a fraction $$1 - p$$ of the time, the next layer gets inputs that are on average smaller during training than at test time. **Inverted dropout**, the version built into the common software libraries such as PyTorch, fixes this during training by dividing the kept activations by $$1 - p$$:
 
 $$
 \tilde a_i = \frac{m_i}{1 - p}\, a_i .
@@ -330,9 +333,9 @@ $$
 \mathbb{E}[\tilde a_i] = \frac{\mathbb{E}[m_i]}{1 - p}\, a_i = \frac{1 - p}{1 - p}\, a_i = a_i .
 $$
 
-So the expected training activation equals the test-time activation, and inference needs no correction: switch dropout off (in PyTorch, `model.eval()`) and run the network as is. Forgetting to switch it off is a classic bug: predictions become random and accuracy drops.
+So the expected training activation equals the test-time activation, and nothing needs to be corrected when the network is used: switch dropout off (in PyTorch, `model.eval()`) and run it as is. If you forget to switch it off, random units keep dropping out, so the same input gives a different answer each time and accuracy falls.
 
-**By hand.** Activations $$a = (2, 4, 6, 8)$$, $$p = 0.5$$, so kept units are scaled by $$1 / 0.5 = 2$$. The mask $$(1, 0, 1, 0)$$ gives $$\tilde a = (4, 0, 12, 0)$$. Over all $$2^4 = 16$$ equally likely masks, each entry is $$2 a_i$$ in half of them and $$0$$ in the other half, so its average is $$a_i$$: $$(2, 4, 6, 8)$$ again. The noise is substantial: the variance of each entry is
+**By hand.** Take a layer of four units with activations $$a = (2, 4, 6, 8)$$ and $$p = 0.5$$, so kept activations are multiplied by $$1 / 0.5 = 2$$. If the mask is $$(1, 0, 1, 0)$$, the next layer receives $$\tilde a = (2 \cdot 2,\ 0,\ 2 \cdot 6,\ 0) = (4, 0, 12, 0)$$. Over all $$2^4 = 16$$ equally likely masks, each entry is $$2 a_i$$ in half of them and $$0$$ in the other half, so its average is $$a_i$$: $$(2, 4, 6, 8)$$ again. Only the average is unchanged; single values jump around. The variance of a Bernoulli variable that is 1 with probability $$1 - p$$ is $$p(1 - p)$$, so the variance of each entry is
 
 $$
 \operatorname{Var}[\tilde a_i] = a_i^2\, \frac{\operatorname{Var}[m_i]}{(1 - p)^2} = a_i^2\, \frac{p(1-p)}{(1-p)^2} = a_i^2\, \frac{p}{1 - p},
@@ -342,11 +345,11 @@ which is $$a_i^2$$ at $$p = 0.5$$: a standard deviation as large as the activati
 
 ### Why dropout regularizes
 
-**An ensemble of thinned networks.** A network with $$n$$ droppable units has $$2^n$$ subnetworks, one per mask, all sharing the same weights. In each training step, every example in the mini-batch trains one of them. At test time, using all units with the expectation-preserving scaling approximates averaging the predictions of all $$2^n$$ subnetworks: exactly for a linear layer, approximately after nonlinearities. Averaging many models cuts variance ([[Overfitting and Generalization]]), and dropout gets an exponentially large ensemble for the price of one network.
+**An ensemble of thinned networks.** An ensemble is a group of models whose predictions are averaged. A network with $$n$$ units that can be dropped has $$2^n$$ subnetworks, one per mask, because each unit is either on or off. They all share the same weights, and each training example trains one of them. At test time, the full network gives approximately the average prediction of all $$2^n$$ subnetworks. For a single linear layer this is exact; when nonlinear functions follow, it is an approximation. Averaging many models lowers the variance ([[Overfitting and Generalization]]), and dropout gets this while training only one network.
 
-**No co-adaptation.** A unit cannot rely on a specific other unit being present, so it cannot learn a fragile feature that only works in combination with a few partners. Each unit must be useful in many contexts, which tends to give more robust, redundant features.
+**No co-adaptation.** Co-adaptation means that units only work together, for example one unit that corrects the mistakes of one specific other unit. With dropout the partner is often missing, so each unit has to compute something useful on its own. Several units then tend to learn similar things, and the network does not depend on any single one.
 
-**For a linear model it is an L2 penalty.** Dropping inputs at random makes the prediction noisy, and the noise is larger when the weights are larger. Training to keep the average error low therefore keeps the weights small, just as ridge does.
+**For a linear model it is an L2 penalty.** Dropping inputs at random makes the prediction jump. Dropping an input with weight 5 changes it five times as much as dropping the same input with weight 1, so large weights give noisy predictions and a larger average error. Training to lower the average error therefore keeps the weights small, as ridge does.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The calculation for linear regression</summary>
@@ -367,17 +370,17 @@ using independent masks so the variances add. Summed over the data, dropout mini
 
 ### Dropout in practice
 
-- **Where.** In MLPs, after hidden layers, with $$p$$ around 0.1 to 0.5 (0.5 was the original default for large fully connected layers). Rarely on inputs, and then with small $$p$$. Convolutional networks use it less, since [[Initialization and Normalization|batch normalization]] and augmentation already regularize them.
-- **In the [[Transformer]].** The original Transformer used $$p = 0.1$$ on the output of every sub-layer (before it is added to the residual stream) and on the embeddings; implementations commonly also apply it to the [[Attention]] weights.
-- **In large-scale pretraining.** Many large language models are pretrained with no dropout at all. With a corpus so large that each token is seen about once, there is little to overfit, and dropout's noise only slows learning. Dropout comes back when fine-tuning on small datasets, where overfitting returns.
-- **Uncertainty.** Keeping dropout on at test time and averaging several stochastic forward passes ("Monte Carlo dropout") gives a cheap spread of predictions, sometimes used as a rough uncertainty estimate.
+- **Where.** In plain networks whose layers connect every unit to every unit of the next layer (MLPs), dropout goes after the hidden layers, the ones between input and output, with $$p$$ around 0.1 to 0.5 (0.5 was the original default for large layers). It is rarely used on the inputs, and then with small $$p$$. Networks for images ([[CNN]]) use it less, because data augmentation and [[Initialization and Normalization|batch normalization]], which rescales the activations of each small group of examples, already regularize them.
+- **In the [[Transformer]].** This network, used for text, is a stack of blocks, each made of smaller steps called sub-layers. The original version used $$p = 0.1$$ on the output of every sub-layer and on the [[Embeddings]], the vectors that represent the input words. Implementations commonly also apply it to the [[Attention]] weights, the numbers that say how much each word looks at each other word.
+- **In large language models.** Many of them are trained with no dropout at all. Their first, long training (pretraining) uses so much text that the model sees each passage about once. It can hardly memorize what it does not see again, so there is little overfitting to prevent, and dropout would only slow the learning down. Dropout is used again when such a model is then trained further on a small dataset for a special task (fine-tuning), where the same examples are seen many times.
+- **Uncertainty.** Keep dropout on at test time and run the same input through the network several times. Each run uses another mask, so the predictions differ. This is called "Monte Carlo dropout". If they differ a lot, the network is less sure, so their spread is sometimes used as a rough measure of uncertainty.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">In the one-dimensional problem with $$\lambda = 0.5$$, the unpenalized values are $$z = 2, -0.3, -1$$. What weights do the L1 rule and the L2 rule $$w = z/(1 + \lambda)$$ give?</summary>
 
-L1 (soft-thresholding) subtracts 0.5 from $$\lvert z \rvert$$ and clips at zero: $$1.5, 0, -0.5$$. L2 divides by 1.5: $$1.33, -0.2, -0.67$$. Only L1 sets the weak weight exactly to zero.
+L1 (soft-thresholding) subtracts 0.5 from the size of $$z$$, stops at zero and keeps the sign. The sizes $$2, 0.3, 1$$ become $$1.5, 0, 0.5$$, so the weights are $$1.5, 0, -0.5$$. L2 divides each value by $$1 + 0.5 = 1.5$$: $$1.33, -0.2, -0.67$$. Only L1 sets the weight with the smallest $$z$$ exactly to zero.
 
 </details>
 
@@ -391,7 +394,7 @@ Along each eigendirection of $$X^\top X$$, ridge multiplies the least-squares co
 <details class="nb-check" markdown="1">
 <summary markdown="span">Someone picks $$\lambda$$ by trying a grid of values and keeping the one with the lowest training loss. What will they get?</summary>
 
-Always the smallest $$\lambda$$ on the grid. The penalty only constrains the fit, so the training loss can only get worse as $$\lambda$$ grows. $$\lambda$$ is a hyperparameter and must be chosen on validation data, on a logarithmic grid.
+Always the smallest $$\lambda$$ on the grid. A larger $$\lambda$$ makes the model care less about fitting the training data, so the training loss can only stay equal or get worse as $$\lambda$$ grows. $$\lambda$$ must be chosen on validation data, which was not used for training.
 
 </details>
 
@@ -405,7 +408,7 @@ No. During training the kept units were already divided by $$1 - p = 0.8$$ (an a
 <details class="nb-check" markdown="1">
 <summary markdown="span">You train a Transformer with Adam and add $$\tfrac{\lambda}{2}\lVert w \rVert^2$$ to the loss. Why is this not the same as weight decay, and what is the usual fix?</summary>
 
-The L2 gradient $$\lambda w$$ goes through Adam's per-parameter scaling, so weights with large gradients receive much less decay than intended. AdamW decouples the two and applies $$-\eta\lambda w$$ directly, outside the adaptive update; it is the common default for Transformers.
+The L2 gradient $$\lambda w$$ goes through Adam's per-parameter scaling, so weights with large gradients receive much less decay than intended. AdamW applies the decay $$-\eta\lambda w$$ (with $$\eta$$ the learning rate) directly to the weights, without that scaling. It is the common default for Transformers.
 
 </details>
 

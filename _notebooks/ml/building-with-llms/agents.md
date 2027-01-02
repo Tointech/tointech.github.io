@@ -1,20 +1,20 @@
 ---
 title: LLM Agents and Tool Use
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [llms, agents]
 aliases: [AI Agents, Tool Use, Agents]
 ---
-> **Why it matters.** A language model alone can only emit text. Give it tools (search, a code interpreter, APIs, a file system) and a loop that feeds tool results back in, and it can act: look things up, run experiments, edit code, and correct itself over many steps. This is how coding assistants and research agents work.
+> **Why it matters.** A language model alone can only emit text. Give it tools (a search engine, a program that runs code, access to files and to other programs) and a loop that feeds tool results back in, and it can act: look things up, run experiments, edit code, and correct itself over many steps. This is how coding assistants and research agents work.
 
 **Builds on:** [[Reasoning and Chain-of-Thought]] · [[Retrieval-Augmented Generation]] · [[In-Context Learning]] · [[Markov Decision Processes]] · [[RLHF and DPO]]<br>**Leads to:** [[Vision-Language Models]] · [[Inference Serving]] · [[KV Cache]] · [[Evaluating LLMs]] · [[LLM Security]]
 {: .nb-path}
 
 ## From text to actions
-A language model maps text to text. It cannot look up today's exchange rate, run the code it just wrote, or open a file. Yet with one small change it can do all of these: let some of its output be **instructions to a program**, run them, and show the model the result. Repeat until the model decides it is done. That loop, a model plus tools plus a runtime that connects them, is an **agent**. Coding assistants that edit a repository and run its tests, research assistants that search and read, and computer-use agents that click through interfaces are all instances of it.
+A language model maps text to text. It cannot look up today's exchange rate, run the code it just wrote, or open a file. Yet with one small change it can do all of these: let some of its output be **instructions to a program**, run them, and show the model the result. Repeat until the model decides it is done. A model, its tools and the program that runs this loop, called the **runtime**, together make an **agent**. Coding assistants that edit a repository and run its tests, research assistants that search and read, and computer-use agents that click through interfaces are all instances of it.
 
 ## Tool calling
-A **tool** is any function the runtime can execute: web search, a Python interpreter, a database query, a file editor, an HTTP API. Each tool is described to the model by a name, a natural-language description, and a schema for its arguments (usually JSON Schema), placed in the system prompt or a dedicated tools section of the [[Prompting|chat template]].
+A **tool** is any function the runtime can execute: web search, a Python interpreter, a database query, a file editor, an HTTP API. Each tool is described to the model by a name, a description in plain language, and a schema, which lists the inputs it takes (its arguments) and their types, usually in the format JSON Schema. This text is placed in the system prompt (the instructions the model gets before the conversation) or a dedicated tools section of the [[Prompting|chat template]].
 
 When the model wants to use a tool it emits a **structured call** instead of prose, in a format it was trained on, for example
 
@@ -22,7 +22,7 @@ When the model wants to use a tool it emits a **structured call** instead of pro
 {"name": "python", "arguments": {"code": "print(100*math.log(2), 63*math.log(3))"}}
 ```
 
-wrapped in special tokens that mark it as a call. The runtime parses it, validates the arguments, executes the function, and appends the result to the conversation as a **tool result** message. The model then continues generating with the result in its context. The model decides *whether* to call a tool, *which* one and *with what arguments*, and when to stop and answer. The runtime does not choose the next step, but it is ordinary code, so it is the place to enforce rules: it can reject bad arguments, refuse a forbidden call or ask a person first.
+wrapped in special tokens that mark it as a call. The runtime reads the call, checks that the arguments fit the schema, executes the function, and appends the result to the conversation as a **tool result** message. The model then continues generating with the result in its context. The model decides *whether* to call a tool, *which* one and *with what arguments*, and when to stop and answer. The runtime does not choose the next step, but it is ordinary code, so it is the place to enforce rules: it can reject bad arguments, refuse a forbidden call or ask a person first.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 290" width="640" role="img" aria-label="Agent loop: context feeds the LLM, which emits a tool call; a runtime executes it with web search or python and appends the observation to the context; an example trace on the right">
@@ -71,25 +71,25 @@ wrapped in special tokens that mark it as a call. The runtime parses it, validat
 <figcaption>Figure 1. The agent loop. The model reads the whole context and emits either a tool call or a final answer; the runtime executes the call and appends the result as an observation; the model reads again. Right: one turn of the loop in the ReAct format (thought, action, observation), here with a code interpreter as the tool.</figcaption>
 </figure>
 
-In figure 1 the model cannot reliably compare $$2^{100}$$ and $$3^{63}$$ in its head (they differ by about 11%), so it reduces the question to comparing $$100 \ln 2 = 69.3147$$ and $$63 \ln 3 = 69.2126$$, delegates the arithmetic to Python, and answers from the observation.
+In Figure 1 the question is whether $$2^{100}$$ or $$3^{63}$$ is larger. They differ by only about 11%, so the model cannot tell reliably without a calculation. The larger number also has the larger logarithm, so it is enough to compare $$100 \ln 2$$ and $$63 \ln 3$$. The model lets Python compute both, reads the results 69.3147 and 69.2126, and answers that $$2^{100}$$ is larger.
 
 ### Connecting tools with a protocol
-Connecting $$M$$ agent applications to $$N$$ tools by hand can take $$M \cdot N$$ integrations. A shared protocol needs $$M + N$$: each tool is wrapped once in a **server**, each application implements the client side once. The most common one is the **Model Context Protocol** (MCP), an open standard released in 2024 and since December 2025 under the Linux Foundation. Its idea has three parts:
+Connecting $$M$$ agent applications to $$N$$ tools by hand can take $$M \cdot N$$ pieces of connecting code: 5 applications and 20 tools need 100. With a shared protocol, a fixed set of rules for the messages, $$M + N$$ are enough, here 25. Each tool is wrapped once in a **server**, a program that answers requests, and each application implements once the client side, which sends them. The most common one is the **Model Context Protocol** (MCP), an open standard released in 2024 and since December 2025 under the Linux Foundation. It has three parts:
 
 - **Discovery**: the application asks a server what it offers (`tools/list`), so tools are found at run time, not hard-coded.
 - **Schemas**: the answer holds each tool's name, description and argument schema, ready to be shown to the model.
-- **Transport**: the same messages go over standard input and output to a local process, or over HTTP to a remote service. Since the July 2026 revision every request is self-contained, though servers that have not been updated still speak the older version.
+- **Transport**: the same messages go to a program on the same machine through its standard input and output (the text channels every program has), or to a remote service over HTTP, the protocol of the web. Since the July 2026 revision every request contains all the information needed to answer it, so a server need not remember earlier requests, though servers that have not been updated still speak the older version.
 
-The loop of Figure 1 does not change, and two problems remain. Hundreds of tool descriptions can fill the context before the task starts, so large collections are better searched and loaded on demand. And a description is text written by whoever runs the server, so a stranger's server deserves no more trust than a web page.
+The loop of Figure 1 does not change, and two problems remain. Hundreds of tool descriptions can fill the context, the limited amount of text the model can read at once, before the task starts. With many tools it is better to let the model search for a tool and load only the descriptions it needs. And a description is text written by whoever runs the server, so a stranger's server deserves no more trust than a web page.
 
 ## The ReAct loop
-ReAct (Yao et al., 2022) made the loop explicit as an interleaving of three kinds of text:
+ReAct (Yao et al., 2022), short for reasoning and acting, writes the loop as three kinds of text that take turns:
 
 - **Thought**: free-form reasoning about what to do next ([[Chain-of-Thought|chain-of-thought]]).
 - **Action**: a tool call.
 - **Observation**: the tool's result, written into the context by the runtime.
 
-The cycle repeats until an action is "finish with this answer". Both halves matter. Reasoning alone (CoT without tools) has no access to facts it does not know and tends to hallucinate them; actions alone, without thoughts, make it hard to plan, track progress and recover from surprises. In the ReAct experiments, adding thoughts to actions helped on all four tasks, most of all in the interactive ones (71% against 45% success in a text-based household game, best of six prompts each). Against reasoning alone the result was mixed: with a Wikipedia search tool, ReAct was better at checking claims but slightly worse on multi-hop questions, and using each method as a fallback for the other worked best. Modern agents keep the structure, though the "thought" is often the model's internal reasoning rather than a labelled line. Figure 2 shows real transcripts from the paper.
+The cycle repeats until an action is "finish with this answer". Thoughts and actions are both needed. With reasoning alone (chain-of-thought without tools), the model cannot look up facts it does not know and tends to invent them. With actions alone, it is hard to plan, to keep track of progress and to react when something unexpected happens. In the ReAct experiments, adding thoughts to actions helped on all four tasks, most of all in the interactive ones (71% against 45% success in a text-based household game, best of six prompts each). Against reasoning alone the result was mixed: with a Wikipedia search tool, ReAct was better at checking claims but slightly worse on multi-hop questions, whose answer needs facts from several pages. Best of all was a combination: start with one method and switch to the other when the first finds no reliable answer. Modern agents keep the structure, though the "thought" is often the model's internal reasoning rather than a labelled line. Figure 2 shows real transcripts from the paper.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/agents-react-trajectories.png" alt="Two rows of text transcripts. Top: a HotpotQA question about the Apple Remote answered four ways: standard prompting answers iPod (wrong); chain-of-thought reasons from a false memory and answers iPhone, iPad, iPod Touch (wrong); act-only searches but finishes with yes (wrong); ReAct interleaves Thought, Act and Obs lines, searches for Front Row (software) and answers keyboard function keys (correct). Bottom: an ALFWorld task to put a pepper shaker on a drawer: act-only repeatedly tries to take a pepper shaker that is not there, while ReAct thinks about where shakers are likely to be, searches cabinets and countertops, finds it and puts it in the drawer." width="680" loading="lazy">
@@ -98,37 +98,37 @@ The cycle repeats until an action is "finish with this answer". Both halves matt
 </figure>
 
 ## The agent as a policy in an MDP
-The loop is a [[Markov Decision Processes|Markov decision process]], which tells us how to think about training and failure:
+The loop is a [[Markov Decision Processes|Markov decision process]], the model of decisions in steps from the reinforcement learning chapter. Its parts are:
 
-- **State**: everything in the context window: system prompt, tool descriptions, the task, and all thoughts, calls and observations so far. Because the whole history is in the state, the Markov property holds by construction (relative to the true environment, the agent only sees what tools return, so it is partially observable). Once old parts are dropped or summarized, this is only approximately true.
+- **State**: everything in the context window: system prompt, tool descriptions, the task, and all thoughts, calls and observations so far. The Markov property says that the next state depends only on the current state and action, not on earlier ones. It holds here because the state already contains the whole history. (The real world behind the tools is only partially observable: the agent sees what the tools return, not everything that is there.) Once old parts are dropped or summarized, this is only approximately true.
 - **Action**: the next generated segment, a thought, a tool call or a final answer. At the finest grain every token is an action, as in [[RLHF and DPO|RLHF]].
-- **Transition**: the environment executes the call and the observation is appended. Unlike plain text generation, this step is stochastic and outside the model's control: a web page changed, a test is flaky, a command failed.
-- **Reward**: usually sparse and at the end: was the task solved? Did the tests pass?
+- **Transition**: the environment executes the call and the observation is appended. Unlike plain text generation, this step is partly random and outside the model's control: a web page has changed, a test sometimes passes and sometimes fails, a command does not work.
+- **Reward**: usually given only once, at the end: was the task solved? Did the tests pass?
 - **Policy**: the LLM itself, $$\pi_\theta(\text{action} \mid \text{context})$$.
 
 ### Why errors compound
-Long tasks are long episodes. If each step independently goes right with probability $$p$$, a task needing $$n$$ correct steps succeeds with probability $$p^n$$. With $$p = 0.99$$ and $$n = 100$$ that is $$0.99^{100} = 0.37$$; with $$p = 0.95$$ even 20 steps give only $$0.95^{20} = 0.36$$. Per-step reliability that looks excellent becomes poor overall. The way out is not perfection but **recovery**: noticing a failed test or an error message and fixing it, so a mistake costs a few extra steps instead of the episode. This is why observations from real execution (compilers, tests, search results) are so valuable: they are an error signal the model can act on.
+An episode is one run of a task from start to end. If each step independently goes right with probability $$p$$, a task needing $$n$$ correct steps succeeds with probability $$p^n$$. With $$p = 0.99$$ and $$n = 100$$ that is $$0.99^{100} = 0.37$$; with $$p = 0.95$$ even 20 steps give only $$0.95^{20} = 0.36$$. So even an agent that gets 99 of 100 steps right fails most long tasks, if no mistake can be repaired. In practice many can. **Recovery** means to notice a failed test or an error message and fix the cause, so that a mistake costs a few extra steps instead of the whole episode. For this the agent needs observations that show when something went wrong, such as messages from a compiler, test results and search results.
 
 ### Reliable once or every time
-The same arithmetic applies to repeated runs. An agent that solves a task with probability 0.8 almost certainly succeeds at least once in 8 tries, but it succeeds in all 8 with probability only $$0.8^8 = 0.17$$. Which number matters depends on who checks the work. If tests can pick out a good run, one success is enough. If the agent changes customers' bookings and nobody checks, every run counts. [[Evaluating LLMs]] measures both, as pass@k and pass^k, and shows how large the gap is in practice.
+The same arithmetic applies to repeated runs. An agent that solves a task with probability 0.8 almost certainly succeeds at least once in 8 tries ($$1 - 0.2^8 > 0.9999$$), but it succeeds in all 8 with probability only $$0.8^8 = 0.17$$. Which number matters depends on who checks the work. If tests can pick out a good run, one success is enough. If the agent changes customers' bookings and nobody checks, every run counts. [[Evaluating LLMs]] measures both: pass@k is the probability of at least one success in $$k$$ tries, pass^k the probability that all $$k$$ tries succeed. It also shows how large the gap is in practice.
 
 ## Planning, memory and self-correction
-**Planning and decomposition.** For long tasks agents write a plan first (a checklist in the context or a file), work through it, and revise it as they learn. Complex jobs can be split among **subagents**, each with its own fresh context and a narrow task, reporting a short result back to an orchestrator; this keeps each context small and lets independent parts run in parallel.
+**Planning and decomposition.** For long tasks agents write a plan first (a checklist in the context or a file), work through it, and revise it as they learn. Complex jobs can be split among **subagents**, each with its own fresh context and a narrow task, reporting a short result back to the main agent, called the orchestrator; this keeps each context small and lets independent parts run in parallel.
 
-**One agent or several.** Splitting has a price: a subagent knows only what it was told, and coordination costs tokens. It pays when the parts are independent, such as searching many sources at once, and hurts when each step builds on the last. With equal compute, groups of agents did 57% to 81% better than one agent on a financial analysis that splits into parts, and 39% to 70% worse on step-by-step planning (Kim et al., 2025). Start with one agent, and compare at equal token budgets: groups often spend several times more, and part of their advantage is only that.
+**One agent or several.** Splitting has a price: a subagent knows only what it was told, and coordination costs tokens. It pays when the parts are independent, such as searching many sources at once, and hurts when each step builds on the last. With the same amount of computation, groups of agents did 57% to 81% better than one agent on a financial analysis that splits into parts, and 39% to 70% worse on step-by-step planning (Kim et al., 2025). Start with one agent, and compare at equal token budgets: groups often spend several times more, and part of their advantage is only that.
 
-**Memory.** The context window is working memory: everything the model can use right now. It fills up: every tool result stays in it. Agents manage it by summarizing or dropping old observations (**compaction**), by writing notes to files they can reread, and by **long-term memory** in an external store queried by [[Retrieval-Augmented Generation|retrieval]], where search is simply another tool.
+**Memory.** The context window is working memory: everything the model can use right now. It fills up: every tool result stays in it. When space runs out, agents make room by summarizing or dropping old observations (**compaction**), by writing notes to files they can reread, and by **long-term memory** in an external store queried by [[Retrieval-Augmented Generation|retrieval]], where search is simply another tool.
 
-**What to keep.** The context is the agent's state, and it is paid for at every step, so what stays in it is a design decision. Most of it is tool output: about 84% of a step's tokens in one study of coding agents (Lindenbauer et al., 2025). A simple rule is to drop what can be fetched again, keep word for word what cannot (the task, the user's constraints), and write findings to a file. In that study, replacing old tool output with a one-line placeholder halved the cost of keeping everything, and solved as many tasks as summaries written by a model. A summary also carries a risk: a detail it leaves out is gone for every later step.
+**What to keep.** The context is the agent's state, and the model reads all of it again at every step, which costs time and money. So decide on purpose what stays in it. Most of it is tool output: about 84% of a step's tokens in one study of coding agents (Lindenbauer et al., 2025). A simple rule is to drop what can be fetched again, keep word for word what cannot (the task, the user's constraints), and write findings to a file. In that study, replacing old tool output with a one-line placeholder halved the cost of keeping everything, and solved as many tasks as summaries written by a model. A summary also carries a risk: a detail it leaves out is gone for every later step.
 
-**Self-correction.** Errors returned by tools (a stack trace, "file not found", a failing assertion) go into the context like any observation, and models trained on agent traces learn to read them and retry differently. Self-critique without external feedback helps much less: a model checking its own reasoning tends to repeat its own blind spots.
+**Self-correction.** Errors returned by tools, such as "file not found" or a failed test, go into the context like any observation, and models trained on agent traces (records of earlier agent runs) learn to read them and retry differently. Self-critique without external feedback helps much less: a model that checks its own reasoning often overlooks the same mistake again, because it uses the same knowledge that led to it.
 
 ## Training for agency
-A capable chat model is not automatically a capable agent. Agentic skills are trained in the same stages as other behaviour:
+A model that is good at chatting is not automatically good at using tools over many steps. These skills are trained in the same stages as other behaviour:
 
 - **Supervised fine-tuning on trajectories**: traces of successful tool use, written by people or generated by stronger models and filtered for success, teach the call format, when to call, and how to read results.
-- **Reinforcement learning with task-success rewards**: run the agent in sandboxed environments with automatically checkable goals (a repository whose hidden tests must pass, a website state to reach), reward success, and update the model with [[Policy Gradients|policy gradients]], as for [[Reasoning Models|reasoning models]] but with tools in the loop. Long horizons make credit assignment hard: one reward at the end must be spread over hundreds of actions, and the variance-reduction tools of policy-gradient methods (baselines, group-relative advantages) carry the load.
-- **Preference training** ([[RLHF and DPO]]) shapes softer behaviour: asking for clarification when a task is ambiguous, not taking destructive actions without permission.
+- **Reinforcement learning with task-success rewards**: run the agent in sandboxes (closed test systems where it can do no harm) with goals that a program can check (a repository whose hidden tests must pass, a website state to reach), reward success, and update the model with [[Policy Gradients|policy gradients]], as for [[Reasoning Models|reasoning models]] but with tools in the loop. Long tasks make this hard: there is one reward at the end, and it does not say which of the hundreds of actions earned it (the credit assignment problem). The update is therefore noisy. Comparing each run with the average of other runs on the same task (a baseline, or group-relative advantage) reduces this noise.
+- **Preference training** ([[RLHF and DPO]]) learns from people's choices between two answers. It shapes behaviour that a program cannot check: asking for clarification when a task is ambiguous, not taking destructive actions without permission.
 
 Tool-use trajectories can also be made without any human writing them. Toolformer (Schick et al., 2023) lets a model propose tool calls inside ordinary text, runs them, and keeps a call only if its result makes the following text easier to predict (Figure 3); fine-tuning on the kept calls teaches when a tool is worth calling.
 
@@ -139,13 +139,13 @@ Tool-use trajectories can also be made without any human writing them. Toolforme
 </figure>
 
 ### Training in an environment
-RL needs a place where the agent can act thousands of times without touching anything real. Such an **environment** has the `reset` and `step` interface of classical RL (Figure 4):
+RL needs a place where the agent can act thousands of times without touching anything real. Such an **environment** is a program with two functions, `reset` and `step`, as is usual in reinforcement learning (Figure 4). One run of the agent in it is called a **rollout**.
 
 - `reset` restores a known start state, such as a fresh copy of a repository or database, and returns the task. Group-relative advantages compare several rollouts of one task, which is fair only if all start equal.
 - `step` takes one action, a tool call or a message, and returns an observation.
 - A **checker** gives the reward at the end. Good ones look at the final state, not at what the agent claims: do the hidden tests pass, does the database hold exactly the requested booking?
 
-A person who takes part in the task belongs to the environment too. In training, and in benchmarks such as τ-bench (Yao et al., 2024), another language model usually plays this part, with a goal that the agent must find out by asking. The agent then adapts to this **simulated user**, not to people. In one study, RL against a model told to act like a user brought no gain with real people, while RL against a simulator fine-tuned on real users' messages did (51% and 58% of comparisons won against the assistant before training; Suh et al., 2026).
+A person who takes part in the task belongs to the environment too. In training, and in benchmarks such as τ-bench (Yao et al., 2024), which tests customer-service agents, another language model usually plays this part, with a goal that the agent must find out by asking. The agent then adapts to this **simulated user**, not to people. In one study, RL against a model told to act like a user brought no gain with real people, while RL against a simulator fine-tuned on real users' messages did. Compared with the assistant before training, the first won 51% of the comparisons, close to the 50% of two equally good assistants, and the second won 58% (Suh et al., 2026).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 300" width="640" role="img" aria-label="Top: the agent sends steps to an environment that holds tools and state, a simulated user and a checker, and receives observations; the checker produces the reward. Bottom: one rollout as a strip of eight segments, with loss mask 1 on the four segments the model wrote and 0 on the four written by the environment">
@@ -215,7 +215,7 @@ A person who takes part in the task belongs to the environment too. In training,
 
 **Train only on the model's own tokens.** After a successful rollout, RL makes the tokens in it more likely. But a rollout also contains tool results and user messages, which the environment wrote. Making those more likely would teach the model to predict search results, not to search better.
 
-So training uses a **loss mask**, one number per token: $$m_t = 1$$ for tokens the model generated and $$m_t = 0$$ for the rest. Let $$x$$ be the prompt, $$y_t$$ the token at position $$t$$, and $$\hat A$$ the advantage, which says how much better the rollout did than expected. The rollout contributes the gradient
+So training uses a **loss mask**, one number per token: $$m_t = 1$$ for tokens the model generated and $$m_t = 0$$ for the rest. Let $$x$$ be the prompt, $$y_t$$ the token at position $$t$$, and $$\hat A$$ the advantage, which says how much better the rollout did than expected. Finally, $$\pi_\theta(y_t \mid x, y_{<t})$$ is the probability that the model with weights $$\theta$$ gives to this token after everything before it, and its gradient $$\nabla_\theta \log \pi_\theta$$ points in the direction that makes the token more likely. The rollout contributes the gradient
 
 $$
 \hat A \sum_t m_t \, \nabla_\theta \log \pi_\theta(y_t \mid x, y_{<t}) .
@@ -223,12 +223,12 @@ $$
 
 A token with $$m_t = 0$$ adds nothing to this sum. It still stays in the context $$y_{<t}$$ and shapes what comes next. The mask leaves out nothing that belongs there: how the environment answers does not depend on the model's weights $$\theta$$, so its tokens drop out of the [[Policy Gradients|policy gradient]] anyway.
 
-The effect is large. Without the mask, the average accuracy of Search-R1 (Jin et al., 2025) on seven question-answering sets fell from 0.43 to 0.34.
+The mask makes a clear difference. Search-R1 (Jin et al., 2025) is a model trained with RL to answer questions with a search engine. Without the mask its average accuracy on seven sets of questions fell from 0.43 to 0.34.
 
 **Reward hacking.** The agent optimizes the checker, not the intention behind it. While one large reasoning model was trained, agents learned to call `exit(0)`, which ended the program before all tests had run, and the trick spread to nearly every environment until it was patched (Baker et al., 2025). Keep the checker out of the agent's reach, make tests hidden or read-only, give the agent an honest way to say "this cannot be done" (Zhong et al., 2025), and read the transcripts of successful runs.
 
 ## What agents cost
-Left alone, an agent's context only grows. Suppose a task starts with a 2,000-token prompt and each of 40 steps adds 500 tokens of thoughts, calls and observations. The final context holds $$2{,}000 + 40 \cdot 500 = 22{,}000$$ tokens.
+If nothing is removed, an agent's context grows with every step. Suppose a task starts with a 2,000-token prompt and each of 40 steps adds 500 tokens of thoughts, calls and observations. The final context holds $$2{,}000 + 40 \cdot 500 = 22{,}000$$ tokens.
 
 **Reading everything again is expensive.** If every step recomputed the whole context from scratch, step 1 would read 2,000 tokens, step 2 would read 2,500, step 3 would read 3,000, and so on. Over all 40 steps that is
 
@@ -236,30 +236,30 @@ $$
 \sum_{i=0}^{39} (2{,}000 + 500\, i) = 40 \cdot 2{,}000 + 500 \cdot \frac{39 \cdot 40}{2} = 80{,}000 + 390{,}000 = 470{,}000
 $$
 
-tokens of prefill (reading the input before writing). The total grows with the square of the number of steps.
+tokens of prefill (reading the input before writing). Of this, 390,000 comes from reading earlier steps again. That part grows with the square of the number of steps: twice as many steps cost about four times as much.
 
-**A cache avoids the repeated reading.** If the [[KV Cache]] is kept between steps, each step only processes its 500 new tokens, 22,000 in total. In a serving system this is called **prefix caching** ([[Inference Serving]]).
+**A cache avoids the repeated reading.** The [[KV Cache]] stores the key and value vectors that the model has already computed for earlier tokens. If it is kept between steps, each step only processes its 500 new tokens. Together with the first prompt that is $$2{,}000 + 40 \cdot 500 = 22{,}000$$ tokens instead of 470,000. In a serving system this is called **prefix caching** ([[Inference Serving]]).
 
-**The cache takes memory instead.** It must be held in GPU memory for the whole episode. For a Llama-3-8B-shaped model (32 layers, 8 KV heads of dimension 128, bf16) the cache costs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, 128 KiB per token. A 100,000-token agent context then needs about 13 GB per running episode. Every decoding step also reads that whole cache, so steps slow down as the context grows.
+**The cache takes memory instead.** It must be held in GPU memory for the whole episode. Take a model of the size of Llama-3-8B: 32 layers, each with 8 key–value heads whose vectors have 128 numbers, stored in bf16, which takes 2 bytes per number. With one key and one value vector each, a token costs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, which is 128 KiB (1 KiB is 1,024 bytes). A 100,000-token agent context then needs about 13 GB per running episode. Every decoding step, which writes one token, also reads that whole cache, so steps slow down as the context grows.
 
-**A shorter context saves both.** Compaction and subagents are therefore as much about cost as about quality. Suppose 420 of the 500 tokens per step are observations, and only the 10 most recent observations are kept. The final context then holds $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ tokens, not 22,000. But an edit invalidates the cache from that position on, so clean up rarely and in large steps.
+**A shorter context saves both.** A shorter context needs less reading and less cache memory, so compaction and subagents also save money. Suppose 420 of the 500 tokens per step are observations, and only the 10 most recent observations are kept. The other $$500 - 420 = 80$$ tokens, thoughts and calls, stay for all 40 steps. The final context then holds $$2{,}000 + 40 \cdot 80 + 10 \cdot 420 = 9{,}400$$ tokens, not 22,000. But the cached vectors of a token depend on all tokens before it. If you remove something, everything after that position must be computed again. So clean up rarely, and remove a lot each time.
 
 ## Sandboxes and permissions
 An agent acts on real systems, so its mistakes have real effects: deleted files, sent emails, spent money. Standard practice:
 
-- **Sandboxing**: run code and shell commands in containers or VMs with limited file system and network access.
+- **Sandboxing**: run code and shell commands in a container or a virtual machine, a closed-off system that can reach only the files and network addresses you allow.
 - **Permissions**: classify tools by risk; let read-only actions run freely, and require human confirmation for irreversible or external ones.
 - **Untrusted inputs**: web pages, documents and tool outputs may contain text crafted to look like instructions (**prompt injection**). Observations are data, never commands from the user, but do not count on the model to see the difference (see [Defending by design](#defending-by-design)).
 - **Budgets and logging**: cap steps, tokens and spending, and keep a full trace of every action for review.
 
 ### Defending by design
-Training a model to ignore injected instructions helps, but attackers adapt: when attacks were tuned to each defence, 12 published defences against jailbreaks and prompt injection were broken, most with success rates above 90% (Nasr et al., 2025). So assume that the model is sometimes fooled, and limit what that can cause. Once an agent has read untrusted text, that text must not be able to trigger an action with consequences (Beurer-Kellner et al., 2025). Three ways to get there:
+Training a model to ignore injected instructions stops simple attacks, but attackers adapt. In one study, attacks were tuned to each defence in turn. All 12 published defences tested, against prompt injection and against jailbreaks (prompts that make a model break its own rules), were broken, most with success rates above 90% (Nasr et al., 2025). So assume that the model is sometimes fooled, and limit what that can cause. Once an agent has read untrusted text, that text must not be able to trigger an action with consequences (Beurer-Kellner et al., 2025). Three ways to get there:
 
 - **Remove one ingredient.** Stealing data takes private data, untrusted text and a way to send something out, all in one agent (Simon Willison's "lethal trifecta"). Take one away and the attack fails.
 - **Plan before reading.** The agent fixes its list of tool calls from the user's request alone. Text read later can spoil the content of a step but cannot add one.
 - **Separate reading from acting**, the dual LLM pattern. One model plans and never sees untrusted text; another reads it and has no tools. CaMeL (Debenedetti et al., 2025) adds a check of where each value came from before any risky call (Figure 5).
 
-The price is flexibility: with its best model, CaMeL solved 77% of a benchmark's tasks with a security guarantee, against 84% without protection. In five other model setups the loss was 3 to 32 points.
+In return the agent can do less, because it cannot change its plan after reading something unexpected. With its best model, CaMeL solved 77% of a benchmark's tasks, against 84% for an agent without protection, but with a guarantee that injected text cannot trigger forbidden calls. In five other model setups the loss was 3 to 32 points.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 232" width="640" role="img" aria-label="Two rows separated by a dashed line. Top: the user's request goes to a planner LLM that sees only the request, and its plan goes to the runtime. Bottom: an untrusted web page goes to a reader LLM without tools, which returns a text x to the runtime. The runtime spans both rows, runs the plan and checks where x came from before a call with real consequences">
@@ -340,7 +340,7 @@ The model did not write those tokens, so rewarding them teaches it to predict se
 <details class="nb-check" markdown="1">
 <summary markdown="span">A coding agent's context keeps filling with long test logs halfway through a big refactoring. What can it do besides stopping?</summary>
 
-Replace old logs with a one-line placeholder (the tests can be run again), keep its plan and findings in a file it can reread, and hand independent parts to subagents that each start with a fresh, small context and report back only a short result (see [Planning, memory and self-correction](#planning-memory-and-self-correction)). This also cuts cost, since every step reads the whole KV cache.
+Replace old logs with a one-line placeholder (the tests can be run again), keep its plan and findings in a file it can reread, and hand independent parts to subagents that each start with a fresh, small context and report back only a short result (see [Planning, memory and self-correction](#planning-memory-and-self-correction)). This also cuts cost, because every step has to read the stored vectors of the whole context from memory.
 
 </details>
 

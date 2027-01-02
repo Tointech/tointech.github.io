@@ -1,12 +1,12 @@
 ---
 title: Multiple Instance Learning
 subtitle: "Học đa thể hiện"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 6
 tags: [weak-supervision, vision]
 aliases: [MIL, Whole-Slide Images]
 ---
-> **Vì sao quan trọng?** Nhiều nhãn mô tả cả một tập hợp chứ không mô tả từng phần của nó: một phân tử có hoạt tính nếu một trong các hình dạng của nó gắn được vào đích, một bức ảnh được gắn thẻ "có chim" mà không nói con chim ở đâu, một video giám sát bị đánh dấu vì một sự kiện chỉ kéo dài vài giây, một ảnh quét y khoa hàng tỷ điểm ảnh chỉ mang một chẩn đoán. Multiple instance learning (MIL, học đa thể hiện) xem mỗi mẫu như vậy là một *túi (bag)* gồm nhiều *thể hiện (instance)* với một nhãn chung cho cả túi, và học xem thể hiện nào thực sự quan trọng. Đây là cách chuẩn để huấn luyện với nhãn thô khi gán nhãn cho từng phần quá tốn kém, và cũng là cách thường dùng khi đầu vào quá lớn để xử lý trọn vẹn một lần.
+> **Vì sao quan trọng?** Nhiều nhãn mô tả cả một tập hợp chứ không mô tả từng phần của nó: một bức ảnh được gắn thẻ "có chim" mà không nói con chim ở đâu, một video giám sát bị đánh dấu vì một sự kiện chỉ kéo dài vài giây, một ảnh quét y khoa hàng tỷ điểm ảnh chỉ mang một chẩn đoán. Multiple instance learning (MIL, học đa thể hiện) xem mỗi mẫu như vậy là một *túi (bag)* gồm nhiều *thể hiện (instance)* với một nhãn chung cho cả túi, và học xem thể hiện nào quan trọng. Nó được dùng khi gán nhãn cho từng phần quá tốn kém, và khi một đầu vào quá lớn để mạng xử lý trong một lần.
 
 **Cần biết trước:** [[Attention]] · [[Vision Transformer]] · [[Contrastive Learning]] · [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Weak Supervision]] · [[Evaluation Metrics]] · [[Train, Validation and Test Sets]]<br>**Đọc tiếp:** [[Systems]] · [[Distribution Shift]] · [[Interpretability]]
 {: .nb-path}
@@ -14,51 +14,53 @@ aliases: [MIL, Whole-Slide Images]
 ## Một nhãn cho nhiều phần {#one-label-for-many-parts}
 Supervised learning (học có giám sát) thường giả định mỗi đầu vào có một nhãn. Nhưng nhiều khi nhãn ta có được lại thô hơn đầu vào mà ta muốn học:
 
-- **Hoạt tính thuốc.** MIL bắt đầu từ đây (Dietterich, Lathrop và Lozano-Pérez, 1997). Một phân tử linh động và có thể mang nhiều hình dạng 3D (cấu dạng). Nó có hoạt tính, chẳng hạn có mùi xạ hương, nếu ít nhất một trong các hình dạng của nó gắn được vào đích, nhưng phòng thí nghiệm chỉ đo được cả phân tử, không bao giờ đo được từng hình dạng riêng lẻ.
+- **Hoạt tính thuốc.** MIL bắt đầu từ đây (Dietterich, Lathrop và Lozano-Pérez, 1997). Một phân tử linh động và có thể mang nhiều hình dạng 3D (cấu dạng). Nó có hoạt tính, chẳng hạn có mùi xạ hương, nếu ít nhất một trong các hình dạng của nó khớp vào đích, một protein trong cơ thể, như chìa khóa khớp vào ổ. Nhưng phòng thí nghiệm chỉ đo được phân tử có hoạt tính hay không, chứ không biết hình dạng nào gây ra điều đó.
 - **Ảnh với nhãn yếu.** Một bức ảnh gắn thẻ "chim" hay "bãi biển" không cho biết vùng nào chứa con chim. Xem bức ảnh như một túi các vùng hay các mảnh (patch) giúp mô hình học cách phân loại, thậm chí học cả cách định vị vật thể, chỉ từ thẻ gắn cho cả ảnh.
 - **Video.** Một sự kiện bất thường hay một hành động thường chỉ chiếm vài giây trong một đoạn video dài, trong khi nhãn thuộc về cả đoạn video. Đoạn video là một túi gồm các phân đoạn ngắn.
-- **Văn bản.** Một bài đánh giá là một túi các câu, và điểm đánh giá có thể chỉ phụ thuộc vào một câu trong đó. Trong bài toán trích xuất quan hệ (relation extraction) với distant supervision, mọi câu nhắc đến cùng một cặp thực thể tạo thành một túi, và ta giả định ít nhất một câu trong đó thể hiện quan hệ cần tìm.
-- **Ảnh y khoa.** Một ảnh chụp CT là một túi các lát cắt, và một ảnh tiêu bản toàn phần (whole-slide image) của một lát mô, một ảnh quét hàng tỷ điểm ảnh, quá lớn để bất kỳ mạng nơ-ron nào nhìn được trong một lần, là một túi gồm hàng nghìn mảnh ảnh nhỏ (tile). Chẩn đoán thuộc về cả ảnh quét.
+- **Văn bản.** Một bài đánh giá là một túi các câu, và có khi một câu trong đó quyết định điểm đánh giá. Bài trước, [[Weak Supervision]], có một ví dụ khác: mọi câu nhắc đến cả Paris lẫn Pháp tạo thành một túi, và ta giả định ít nhất một câu trong đó nói rằng Paris là thủ đô của Pháp.
+- **Ảnh y khoa.** Một ảnh chụp CT là một túi các lát cắt, tức các ảnh cắt ngang cơ thể ở những độ cao khác nhau. Một ảnh tiêu bản toàn phần (whole-slide image) là ảnh quét qua kính hiển vi của một lát mô mỏng trên phiến kính. Nó có hàng tỷ điểm ảnh, quá nhiều để mạng nơ-ron nhận vào trong một lần, nên nó trở thành một túi gồm hàng nghìn mảnh ảnh vuông nhỏ (tile). Chẩn đoán thuộc về cả ảnh quét.
 
-Trong mỗi trường hợp, gán nhãn cho từng phần sẽ rất tốn kém hoặc không thể làm được, trong khi nhãn thô thì đã có sẵn. **Multiple instance learning** (MIL) học trực tiếp từ những nhãn đó: nó dự đoán nhãn của túi và, trong quá trình ấy, tự phát hiện ra thể hiện nào mang bằng chứng. Khi túi là một ảnh khổng lồ, MIL còn giải quyết thêm một bài toán thứ hai: nó cho phép mạng nơ-ron xử lý đầu vào từng phần một.
+Trong mỗi trường hợp, gán nhãn cho từng phần sẽ rất tốn kém hoặc không thể làm được, trong khi nhãn thô thì đã có sẵn. **Multiple instance learning** (MIL) học trực tiếp từ những nhãn đó: nó dự đoán nhãn của túi, và qua đó cũng học được nhãn này phụ thuộc vào những thể hiện nào. Nếu đầu vào là một ảnh khổng lồ thì còn một lợi ích thứ hai: mạng nơ-ron có thể xử lý nó từng phần một.
 
 ## Túi và thể hiện {#bags-and-instances}
-Trong MIL, một mẫu huấn luyện là một túi $$X = \{x_1, \dots, x_K\}$$ gồm các thể hiện, với một nhãn $$Y$$. Mỗi thể hiện có nhãn riêng $$y_k$$, nhưng nhãn này không bao giờ được quan sát. Số thể hiện $$K$$ thay đổi từ túi này sang túi khác, và các thể hiện không có thứ tự.
+Trong MIL, một mẫu huấn luyện là một túi $$X = \{x_1, \dots, x_K\}$$ gồm các thể hiện, với một nhãn $$Y$$. Mỗi thể hiện có nhãn riêng $$y_k$$, chẳng hạn bằng 1 nếu mảnh $$k$$ có hình con chim và bằng 0 nếu không, nhưng không ai ghi lại nhãn này. Số thể hiện $$K$$ thay đổi từ túi này sang túi khác, và các thể hiện không có thứ tự.
 
-**Giả định MIL chuẩn** (xuất phát từ bài toán dự đoán hoạt tính thuốc) liên kết hai loại nhãn này trong trường hợp nhị phân:
+**Giả định MIL chuẩn**, xuất phát từ bài toán hoạt tính thuốc, nói hai loại nhãn này liên hệ ra sao khi mỗi nhãn là 0 hoặc 1. Túi là dương tính nếu có ít nhất một thể hiện dương tính (dấu $$\exists$$ nghĩa là "tồn tại", "otherwise" là "trong các trường hợp khác"). Điều này giống như lấy nhãn thể hiện lớn nhất:
 
 $$
 Y = \begin{cases} 1 & \text{if } \exists\, k : y_k = 1 \\ 0 & \text{otherwise} \end{cases} \qquad\text{i.e.}\qquad Y = \max_k y_k .
 $$
 
-Một phân tử có hoạt tính nếu ít nhất một cấu dạng gắn được; một bức ảnh có chim nếu ít nhất một mảnh có hình con chim; một túi âm tính chỉ chứa các thể hiện âm tính. Giả định này hợp với các bài toán phát hiện. Nhưng nhiều câu hỏi ở mức túi không hợp với nó: loại cảnh của một bức ảnh phụ thuộc vào sự pha trộn các vùng của nó, điểm đánh giá phụ thuộc vào nhiều câu cùng lúc, cấp độ của một khối u phụ thuộc vào sự pha trộn các kiểu mô. Những trường hợp đó cần cách gộp (pooling) có thể cân nhắc bằng chứng từ nhiều thể hiện, chứ không chỉ tìm ra một thể hiện, và đó là một lý do khiến pooling được học đã thay thế các quy tắc cố định.
+Vậy một bức ảnh có chim nếu ít nhất một mảnh có hình con chim, và trong một túi âm tính mọi thể hiện đều âm tính. Giả định này hợp khi câu hỏi là một thứ gì đó có mặt hay không. Những câu hỏi khác thì không hợp. Một bức ảnh có chụp bãi biển hay không phụ thuộc vào nhiều vùng cùng lúc, như cát, nước và trời, và điểm của một bài đánh giá có thể phụ thuộc vào nhiều câu. Khi đó mô hình phải kết hợp nhiều thể hiện chứ không chỉ tìm ra một. Việc kết hợp các thể hiện của một túi thành một kết quả gọi là **pooling** (gộp).
 
 ## Pooling không được phụ thuộc thứ tự {#pooling-must-ignore-order}
-Các thể hiện không có thứ tự tự nhiên: đọc các mảnh của một bức ảnh từ trái sang phải hay từ trên xuống dưới đều phải cho cùng một dự đoán. Vì vậy hàm ở mức túi phải **bất biến với hoán vị (permutation invariant)**: $$S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})$$ với mọi hoán vị $$\sigma$$. Một kết quả về hàm trên tập hợp (Zaheer và cộng sự, 2017, "Deep Sets"; Ilse và cộng sự dùng nó để đặt nền cho MIL) nói rằng, với những điều kiện khá nhẹ, các hàm như vậy có thể viết thành
+Các thể hiện không có thứ tự tự nhiên: đọc các mảnh của một bức ảnh từ trái sang phải hay từ trên xuống dưới đều phải cho cùng một dự đoán. Gọi hàm biến một túi thành một dự đoán là $$S$$. Nó phải **bất biến với hoán vị (permutation invariant)**: $$S(x_1, \dots, x_K) = S(x_{\sigma(1)}, \dots, x_{\sigma(K)})$$ với mọi hoán vị $$\sigma$$, tức với mọi cách sắp xếp lại các thể hiện. Phép cộng có tính chất này, vì 2 + 3 + 5 = 5 + 2 + 3. Zaheer và cộng sự (2017, "Deep Sets") chứng minh rằng với những điều kiện khá nhẹ, mọi hàm như vậy đều viết được bằng một tổng:
 
 $$
-S(X) = g\Big( \sum_{k=1}^{K} f(x_k) \Big) ,
+S(X) = g\Big( \sum_{k=1}^{K} f(x_k) \Big) .
 $$
 
-trong đó $$f$$ áp dụng cho từng thể hiện, tiếp theo là một phép gộp đối xứng (tổng, hoặc tương tự là trung bình hay max), và $$g$$ áp dụng cho kết quả đã gộp. Mạng MIL có đúng hình dạng này: $$f$$ là encoder cho thể hiện (có thể thêm một lớp nhỏ huấn luyện được), $$g$$ là bộ phân loại, và câu hỏi thiết kế là phép pooling ở giữa.
+Trước hết áp dụng cùng một hàm $$f$$ cho mọi thể hiện, rồi cộng các kết quả lại, rồi áp dụng một hàm khác $$g$$ cho tổng. Một mạng MIL có dạng này. Ở đây $$f$$ là encoder, một mạng biến một thể hiện thành một vector, và $$g$$ là bộ phân loại. Thay cho tổng, có thể dùng trung bình hoặc giá trị lớn nhất, vốn cũng không phụ thuộc thứ tự. Các phương pháp MIL khác nhau chủ yếu ở bước giữa này, tức phép pooling.
 
-Có hai chỗ để gộp. MIL **mức thể hiện (instance-level)** phân loại từng thể hiện rồi gộp các điểm số của thể hiện. MIL **mức embedding (embedding-level)** gộp các embedding $$h_k = f(x_k)$$ thành một vector túi $$z$$ rồi phân loại $$z$$. Với bộ phân loại tuyến tính, hai cách này trùng nhau khi dùng trung bình có trọng số, vì $$c^\top \sum_k a_k h_k = \sum_k a_k\, (c^\top h_k)$$; với bộ phân loại phi tuyến, cách gộp embedding linh hoạt hơn.
+Ta có thể gộp ở hai chỗ. MIL **mức thể hiện (instance-level)** trước hết cho mỗi thể hiện một điểm số rồi gộp các điểm số. MIL **mức embedding (embedding-level)** gộp các vector $$h_k = f(x_k)$$, tức các embedding, thành một vector $$z$$ cho cả túi, rồi cho $$z$$ một điểm số.
+
+Đôi khi cả hai cho cùng kết quả. Giả sử phép gộp là trung bình với các trọng số $$a_k$$, và điểm số của một vector $$h$$ là $$c^\top h$$ với một vector trọng số $$c$$ (bộ phân loại tuyến tính). Khi đó lấy trung bình trước hay chấm điểm trước đều như nhau: $$c^\top \sum_k a_k h_k = \sum_k a_k\, (c^\top h_k)$$. Với bộ phân loại phi tuyến, hai kết quả khác nhau, và mô hình mức embedding biểu diễn được nhiều hơn, vì bộ phân loại của nó thấy cả túi chứa những gì.
 
 Hình 1 đặt hai cách này cạnh attention pooling ở phần tiếp theo.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/multiple-instance-learning-pooling-architectures.png" alt="Ba hàng sơ đồ mạng, mỗi hàng bắt đầu từ một chồng ảnh thể hiện đi qua các lớp CNN và kết nối đầy đủ để ra một vector đặc trưng cho mỗi thể hiện. (a) Một FCN nữa cho ra một điểm số cho mỗi thể hiện (ô vuông đỏ), và một mũi tên MIL pooling biến chúng thành một đầu ra duy nhất cho túi. (b) Một mũi tên MIL pooling biến các vector thể hiện thành một vector túi (thanh xanh), được một FCN ánh xạ thành đầu ra của túi. (c) Một mạng nhỏ tính các trọng số a1, a2 đến aK từ các vector thể hiện; các vector có trọng số được cộng lại thành vector túi, rồi một FCN ánh xạ nó thành đầu ra." width="640" loading="lazy">
-<figcaption>Hình 1. Ba cách xây một mạng MIL sâu. (a) Mức thể hiện: phân loại từng thể hiện, rồi gộp các điểm số thể hiện. (b) Mức embedding: gộp các embedding của thể hiện thành một vector túi, rồi phân loại vector đó. (c) Dựa trên attention: gộp ở mức embedding với các trọng số a<sub>k</sub> do một mạng nhỏ tính từ từng embedding, nên phép gộp là một trung bình có trọng số được học.
+<figcaption>Hình 1. Ba cách xây một mạng MIL sâu. (a) Mức thể hiện: phân loại từng thể hiện, rồi gộp các điểm số thể hiện. (b) Mức embedding: gộp các embedding của thể hiện thành một vector túi, rồi phân loại vector đó. (c) Dựa trên attention: gộp ở mức embedding với các trọng số a<sub>k</sub> do một mạng nhỏ tính từ từng embedding, nên phép gộp là một trung bình với các trọng số được học. "FC" và "FCN" trong hình là các lớp kết nối đầy đủ.
 <span class="nb-credit">Nguồn: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 6.</span></figcaption>
 </figure>
 
 ## Max pooling, mean pooling, và một thể hiện dương trong năm {#max-and-mean-pooling-and-one-positive-in-five-instances}
-Lấy một túi gồm năm mảnh ảnh có điểm số "chim" (ở mức thể hiện) là $$s = (0.1, 0.1, 0.1, 0.1, 0.9)$$: bốn mảnh nền, một mảnh có chim.
+Lấy một túi gồm năm mảnh ảnh và gộp ở mức thể hiện. Mô hình đã cho mỗi mảnh một điểm số "chim", $$s = (0.1, 0.1, 0.1, 0.1, 0.9)$$: bốn mảnh là nền, một mảnh có chim.
 
-- **Max pooling** cho $$0.9$$: dương tính, khớp với giả định chuẩn. Nhưng gradient của phép max chỉ chảy qua thể hiện đạt giá trị lớn nhất. Mỗi bước chỉ huấn luyện trên một thể hiện của mỗi túi, và ở đầu quá trình huấn luyện, khi điểm số còn ngẫu nhiên, thể hiện đó thường là thể hiện sai.
-- **Mean pooling** cho $$(0.4 + 0.9)/5 = 0.26$$. Mọi thể hiện đều nhận được gradient, nhưng một vật thể nhỏ bị pha loãng. Trong một túi thực tế gồm 1,000 mảnh với chỉ một mảnh dương tính, trung bình là $$(999 \cdot 0.1 + 0.9)/1000 = 0.1008$$, gần như bằng 0.1 của một túi toàn âm tính.
+- **Max pooling** lấy điểm số lớn nhất, $$0.9$$, nên túi là dương tính, đúng như giả định chuẩn. Nhưng kết quả chỉ phụ thuộc vào một mảnh này, nên một bước huấn luyện chỉ học từ mảnh này và bỏ qua bốn mảnh kia. Ở đầu quá trình huấn luyện, khi điểm số còn ngẫu nhiên, mảnh có điểm số lớn nhất thường không phải là con chim.
+- **Mean pooling** cho $$(0.4 + 0.9)/5 = 0.26$$. Giờ mọi mảnh đều tham gia huấn luyện, nhưng một mảnh có chim hầu như không đáng kể giữa các mảnh khác. Trong một túi 1,000 mảnh có một con chim, trung bình là $$(999 \cdot 0.1 + 0.9)/1000 = 0.1008$$. Một túi không có con chim nào cho 0.1, gần như bằng nhau.
 
-Không quy tắc cố định nào đúng cho mọi bài toán. Cách khắc phục là *học* các trọng số.
+Cả hai quy tắc đều là trung bình với các trọng số cố định: max pooling cho một mảnh trọng số 1 và phần còn lại 0, còn mean pooling cho mọi mảnh cùng một trọng số. Phương pháp tiếp theo *học* các trọng số.
 
 ## Attention-based MIL {#attention-based-mil}
 Attention-based MIL (ABMIL, Ilse, Tomczak và Welling, 2018) gộp bằng một trung bình có trọng số, trong đó các trọng số được học. Nó gồm ba bước:
@@ -71,25 +73,27 @@ $$
 e_k = w^\top \tanh(V h_k), \qquad a_k = \frac{\exp(e_k)}{\sum_{j=1}^{K} \exp(e_j)}, \qquad z = \sum_{k=1}^{K} a_k h_k .
 $$
 
-Trong mạng chấm điểm, $$V \in \mathbb{R}^{L \times d}$$ ánh xạ embedding $$h_k \in \mathbb{R}^d$$ sang $$L$$ đơn vị ẩn (chẳng hạn 128), và $$w \in \mathbb{R}^L$$ kết hợp chúng thành điểm số. Thường có thêm một lớp tuyến tính huấn luyện được ở trước để giảm $$d$$. Một bộ phân loại trên $$z$$ cho xác suất của túi $$\hat Y = \sigma(c^\top z + b)$$. Tất cả được huấn luyện bằng [[Cross-Entropy|cross-entropy]] nhị phân trên nhãn túi, nên $$V$$ và $$w$$ học được thể hiện nào quan trọng mà không cần nhãn của từng thể hiện.
+Mạng chấm điểm có hai bộ trọng số được học. Ma trận $$V \in \mathbb{R}^{L \times d}$$ biến embedding $$h_k$$, gồm $$d$$ con số, thành $$L$$ con số (chẳng hạn 128). Hàm $$\tanh$$ ép mỗi số vào khoảng từ −1 đến 1. Sau đó vector $$w \in \mathbb{R}^L$$ kết hợp chúng thành một điểm số.
 
-Đây chính là [[Attention|attention]] của Transformer rút gọn còn một query duy nhất là $$w$$ (được học), với key là $$\tanh(V h_k)$$ và value là $$h_k$$.
+Một bộ phân loại biến $$z$$ thành xác suất túi là dương tính, $$\hat Y = \sigma(c^\top z + b)$$. Ở đây $$\sigma$$ là hàm sigmoid, không còn là hoán vị, còn $$c$$ và $$b$$ được học. Cả mô hình được huấn luyện bằng [[Cross-Entropy|cross-entropy]] nhị phân giữa $$\hat Y$$ và nhãn túi $$Y$$. Nhờ vậy $$V$$ và $$w$$ học được thể hiện nào quan trọng, dù không thể hiện nào có nhãn.
 
-Phép pooling này bất biến với hoán vị: nó là một tổng trên các thể hiện, và mỗi điểm số chỉ phụ thuộc vào nội dung của chính thể hiện đó. Nó cũng nằm giữa hai quy tắc cố định. Điểm số bằng nhau thì cho ra trung bình; một điểm số vượt xa phần còn lại thì tiến gần tới max.
+Cách này rất gần với [[Attention|attention]] trong Transformer. Ở đó, mỗi token có một query được so với key của mọi token. Ở đây chỉ có một query, là vector được học $$w$$. Các key là $$\tanh(V h_k)$$, và các value được lấy trung bình là các $$h_k$$.
 
-**Quay lại năm mảnh ảnh.** Giả sử bộ chấm điểm đã học được $$e = (0, 0, 0, 0, 3)$$. Khi đó $$a_5 = e^3/(4 + e^3) = 20.09/24.09 = 0.834$$ và mỗi mảnh nền nhận 0.042. Với bộ phân loại tuyến tính, điểm số sau khi gộp là $$0.834 \cdot 0.9 + 0.166 \cdot 0.1 = 0.767$$: gần với max, trong khi vẫn dùng đến mọi thể hiện.
+Thứ tự của các thể hiện không quan trọng, vì $$z$$ là một tổng và mỗi $$e_k$$ chỉ được tính từ thể hiện $$k$$. Kết quả cũng có thể đến gần cả hai quy tắc cố định. Nếu mọi điểm số bằng nhau, mọi trọng số là $$1/K$$, và $$z$$ là trung bình. Nếu một điểm số vượt xa phần còn lại, trọng số của nó gần bằng 1, và $$z$$ gần như chính là thể hiện đó, như với max pooling.
 
-**Cùng mảnh dương tính đó trong 1,000 mảnh.** Với cùng điểm số 3 so với 999 điểm số 0, $$a = 20.09 / (999 + 20.09) = 0.020$$, và điểm số sau khi gộp chỉ còn $$0.116$$. Chuẩn hóa softmax cũng gây pha loãng, trừ khi khoảng cách điểm số tăng theo kích thước túi: để mảnh dương tính chiếm một nửa trọng số, nó cần $$e^{e_{\text{pos}}} = 999$$, tức một khoảng cách $$\ln 999 \approx 6.9$$. Khoảng cách điểm số phải tăng theo cỡ $$\log K$$. Mạng có thể học được điều này, nhưng đó là lý do kích thước túi và tỉ lệ thể hiện mang thông tin lại quan trọng trong thực tế.
+**Quay lại năm mảnh ảnh.** Giả sử mạng chấm điểm cho $$e = (0, 0, 0, 0, 3)$$. Các giá trị mũ là 1, 1, 1, 1 và $$e^3 = 20.09$$, nên $$a_5 = e^3/(4 + e^3) = 20.09/24.09 = 0.834$$, và mỗi mảnh nền nhận 1/24.09 = 0.042, tổng cộng 0.166. Các mảnh có điểm số "chim" 0.9 và 0.1 như trước. Với bộ phân loại tuyến tính, ta được lấy trung bình trực tiếp các điểm số này, và điểm số sau khi gộp là $$0.834 \cdot 0.9 + 0.166 \cdot 0.1 = 0.767$$: gần với max, trong khi vẫn dùng đến mọi thể hiện.
+
+**Cùng mảnh dương tính đó trong 1,000 mảnh.** Với cùng điểm số 3 so với 999 điểm số 0, $$a = 20.09 / (999 + 20.09) = 0.020$$, và điểm số sau khi gộp chỉ còn 0.020 · 0.9 + 0.980 · 0.1 = $$0.116$$. Vậy ở đây, một mảnh có chim cũng gần như biến mất giữa rất nhiều mảnh khác. Để chiếm một nửa trọng số, điểm số $$e_{\text{pos}}$$ của nó phải thỏa $$e^{e_{\text{pos}}} = 999$$, tức phải cao hơn các mảnh khác $$\ln 999 \approx 6.9$$. Nói chung khoảng cách này phải tăng theo cỡ $$\log K$$. Mạng có thể học được những khoảng cách như vậy, nhưng các túi lớn có rất ít thể hiện quan trọng thì khó học hơn.
 
 ### Các điểm attention học như thế nào {#how-the-attention-scores-learn}
 Chỉ có túi được gán nhãn, vậy làm sao mô hình biết những thể hiện nào đáng được trọng số cao?
 
 **Quay lại năm mảnh ảnh, lúc mới bắt đầu huấn luyện.** Mọi điểm số bằng nhau, nên mỗi mảnh có trọng số 0.2 và điểm số sau khi gộp là trung bình, 0.26. Túi này dương tính, nên loss giảm nếu điểm số sau khi gộp tăng. Điều gì xảy ra nếu ta tăng nhẹ điểm attention của một mảnh?
 
-- Tăng cho mảnh có chim, ở mức 0.9. Nó cao hơn 0.26 hiện tại, nên thêm trọng số cho nó sẽ kéo điểm số sau khi gộp lên. Cứ mỗi đơn vị điểm attention của nó, điểm số sau khi gộp thay đổi $$0.2 \cdot (0.9 - 0.26) = +0.128$$.
+- Tăng cho mảnh có chim, ở mức 0.9. Nó cao hơn 0.26 hiện tại, nên thêm trọng số cho nó sẽ kéo điểm số sau khi gộp lên. Với một thay đổi nhỏ của điểm attention của nó, điểm số sau khi gộp thay đổi $$0.2 \cdot (0.9 - 0.26) = +0.128$$ lần thay đổi đó. Công thức cho điều này có ở bên dưới.
 - Tăng cho một mảnh nền, ở mức 0.1. Nó thấp hơn 0.26, nên điểm số sau khi gộp giảm, với mức $$0.2 \cdot (0.1 - 0.26) = -0.032$$.
 
-Vì vậy gradient làm tăng điểm attention của mảnh có chim và làm giảm điểm của các mảnh khác, dù không ai nói cho mô hình biết mảnh nào có con chim.
+Vì vậy một bước huấn luyện làm tăng điểm attention của mảnh có chim và làm giảm điểm của các mảnh khác, dù không ai nói cho mô hình biết mảnh nào có con chim. Điều này xảy ra được vì các điểm số "chim" đã hơi khác nhau. Chúng được học cùng lúc, từ nhiều túi: những mảnh như mảnh này xuất hiện trong các túi dương tính mà không xuất hiện trong các túi âm tính.
 
 **Trong trường hợp tổng quát**, lấy đạo hàm của $$z$$ theo một điểm số $$e_k$$. Dùng đạo hàm của softmax $$\partial a_j / \partial e_k = a_j (\delta_{jk} - a_k)$$, trong đó $$\delta_{jk}$$ bằng 1 nếu $$j = k$$ và bằng 0 nếu không:
 
@@ -97,49 +101,57 @@ $$
 \frac{\partial z}{\partial e_k} = \sum_j a_j (\delta_{jk} - a_k)\, h_j = a_k h_k - a_k \sum_j a_j h_j = a_k\, (h_k - z) .
 $$
 
-Tăng điểm số của thể hiện $$k$$ sẽ kéo $$z$$ về phía $$h_k$$. Những thể hiện khác với trung bình hiện tại theo một hướng có ích sẽ được tăng trọng số; những thể hiện trông giống mức trung bình thì nhận được rất ít tín hiệu. Khác với max pooling, mọi thể hiện đều nhận được một phần gradient, tỉ lệ với trọng số hiện tại của nó.
+Vậy tăng điểm số của thể hiện $$k$$ sẽ kéo $$z$$ về phía $$h_k$$. Nếu điều đó làm loss giảm, thể hiện này được tăng trọng số; nếu làm loss tăng, nó bị giảm trọng số. Một thể hiện gần như bằng trung bình $$z$$ thì thay đổi rất ít theo cả hai hướng. Thừa số $$a_k$$ còn cho thấy một điều nữa. Khác với max pooling, mọi thể hiện đều tham gia huấn luyện, nhưng một thể hiện có trọng số đã gần 0 thì chỉ học rất chậm.
 
 ### Biến thể gated {#the-gated-variant}
-Ilse và cộng sự nhận thấy $$\tanh$$ gần như tuyến tính khi đầu vào nhỏ, điều này có thể hạn chế độ phức tạp của hàm chấm điểm mà một lớp duy nhất học được. Phiên bản **gated** (có cổng) nhân từng phần tử với một cổng sigmoid có trọng số riêng $$U \in \mathbb{R}^{L \times d}$$:
+Với đầu vào nhỏ, $$\tanh$$ gần như là một đường thẳng; chẳng hạn $$\tanh(0.1) = 0.0997$$. Ilse và cộng sự nhận thấy khi đó mạng chấm điểm chỉ học được những quy tắc đơn giản, gần như tuyến tính. Phiên bản **gated** (có cổng) của họ thêm một nhánh thứ hai với trọng số riêng $$U \in \mathbb{R}^{L \times d}$$. Đầu ra của nhánh này đi qua hàm sigmoid (viết là sigm), nên nằm giữa 0 và 1. Dấu $$\odot$$ nghĩa là hai nhánh được nhân với nhau từng số một:
 
 $$
 e_k = w^\top \big( \tanh(V h_k) \odot \operatorname{sigm}(U h_k) \big) .
 $$
 
-Cổng cho phép mỗi đơn vị ẩn tự bật hoặc tắt tùy theo thể hiện, và tích của hai nhánh tạo ra một hàm phi tuyến phong phú hơn mà gần như không tốn thêm chi phí. Gated attention là lựa chọn mặc định trong nhiều mô hình MIL sau này.
+Nhánh thứ hai hoạt động như một cái cổng. Ở chỗ nó gần 0, con số từ nhánh thứ nhất bị tắt đối với thể hiện này; ở chỗ nó gần 1, con số đó đi qua. Nhờ vậy mạng chấm điểm học được những quy tắc phức tạp hơn, và chi phí thêm chỉ là một ma trận $$U$$. Nhiều mô hình MIL sau này dùng gated attention.
 
 ### Trọng số attention dưới dạng heatmap {#attention-weights-as-a-heatmap}
-Khi các thể hiện có vị trí (mảnh của một bức ảnh, phân đoạn của một video, câu của một văn bản), tô mỗi trọng số $$a_k$$ trở lại đúng vị trí của thể hiện tương ứng sẽ cho một heatmap (bản đồ nhiệt) về những chỗ mô hình đã nhìn vào, như ở Hình 3 bên dưới. Hình 2 cho thấy các trọng số trên một túi đơn giản không hề có vị trí. Trên các túi dương tính trong bài toán phát hiện, những điểm nóng thường trùng với vật thể, khiến ABMIL trở thành một bộ định vị vật thể học bằng weak supervision: nó học được phần nào về nhãn của thể hiện chỉ từ nhãn của túi. Có hai điều cần thận trọng. Attention cao nghĩa là "thể hiện này đã ảnh hưởng đến vector sau khi gộp", chứ không phải "thể hiện này dương tính": mô hình có thể chú ý vào phần nền vì nó giúp quyết định một túi là *âm tính*, hoặc vào những artefact (nhiễu ảnh) có tương quan với nhãn. Và attention không phải là một lời giải thích đáng tin cậy sẵn; hãy đối chiếu heatmap với annotation (vùng do chuyên gia đánh dấu) trên một tập held-out trước khi gán ý nghĩa cho nó ([[Interpretability]]).
+Khi các thể hiện có vị trí (mảnh của một bức ảnh, phân đoạn của một video, câu của một văn bản), ta có thể tô màu mỗi vị trí theo trọng số $$a_k$$ của thể hiện ở đó. Ta được một heatmap (bản đồ nhiệt) cho thấy những phần nào được tính nhiều nhất, như ở Hình 3 bên dưới. Hình 2 cho thấy các trọng số của một túi đơn giản không có vị trí.
+
+Trong một túi dương tính, các thể hiện có trọng số lớn nhất thường chính là những thể hiện cho thấy vật thể. Vậy mô hình chỉ ra được vật thể dù chỉ được huấn luyện bằng nhãn của cả túi. Nhưng hãy cẩn thận khi đọc một bản đồ như vậy. Trọng số lớn nghĩa là thể hiện đó ảnh hưởng nhiều đến $$z$$, chứ không có nghĩa nó là dương tính. Mô hình cũng có thể dùng phần nền cho nó biết một túi là *âm tính*, hoặc một vết đánh dấu trên ảnh tình cờ xuất hiện cùng với nhãn. Vì vậy trước hết hãy so heatmap với những phần do con người đánh dấu, trên các mẫu không dùng khi huấn luyện ([[Interpretability]]).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/multiple-instance-learning-mnist-bag-attention.png" alt="Một túi gồm 13 ảnh chữ số MNIST xếp thành hai hàng: 1, 9, 6, 5, 4, 9, 5 và 7, 9, 2, 0, 5, 9, mỗi ảnh có trọng số attention in bên dưới. Bốn ảnh chữ số 9 được viền đỏ và có trọng số từ 0.23 đến 0.28; mọi chữ số khác có trọng số dưới 0.0001." width="520" loading="lazy">
-<figcaption>Hình 2. Trọng số attention a<sub>k</sub> cho một túi chữ số MNIST, với nhãn dương tính nếu túi chứa chữ số 9. Mô hình chỉ được huấn luyện bằng nhãn túi, vậy mà nó dồn gần như toàn bộ trọng số vào bốn chữ số 9 (ô đỏ), mỗi chữ số khoảng một phần tư, và gần như không đặt trọng số nào lên các chữ số khác.
+<figcaption>Hình 2. Trọng số attention a<sub>k</sub> cho một túi ảnh MNIST (chữ số viết tay). Một túi là dương tính nếu nó chứa chữ số 9. Mô hình chỉ được huấn luyện bằng nhãn túi, vậy mà nó dồn gần như toàn bộ trọng số vào bốn chữ số 9 (ô đỏ), mỗi chữ số khoảng một phần tư, và gần như không đặt trọng số nào lên các chữ số khác.
 <span class="nb-credit">Nguồn: Ilse, Tomczak &amp; Welling (2018), <a href="https://arxiv.org/abs/1802.04712">Attention-based Deep Multiple Instance Learning</a>, Fig. 4.</span></figcaption>
 </figure>
 
 ## Vượt ra ngoài các thể hiện độc lập {#beyond-independent-instances}
-ABMIL chấm điểm từng thể hiện một cách riêng lẻ: nó không biểu diễn được những quan hệ như "quả bóng ở cạnh chân cầu thủ" hay cách sắp xếp các phần theo không gian hoặc thời gian. Các bộ tổng hợp (aggregator) ra đời sau, nhiều bộ trong số đó được phát triển đầu tiên cho ảnh tiêu bản toàn phần, bổ sung các tương tác này:
+ABMIL chấm điểm từng thể hiện một cách riêng lẻ. Vì vậy nó không dùng được quan hệ giữa các thể hiện, như "quả bóng ở cạnh chân cầu thủ", hay phần nào của video đến trước. Hai phương pháp ra đời sau, cả hai đều được phát triển đầu tiên cho ảnh tiêu bản toàn phần, thay đổi cách học các điểm số hoặc cho các thể hiện tương tác với nhau:
 
-- **CLAM** (Lu và cộng sự, 2021) giữ attention pooling, dùng một nhánh attention cho mỗi lớp, và thêm một loss phân cụm ở mức thể hiện, đẩy những thể hiện được chú ý nhiều nhất và ít nhất về phía các nhãn giả, giúp đặc trưng của thể hiện được giám sát trực tiếp hơn.
-- **Các bộ tổng hợp dạng Transformer** như TransMIL chạy các lớp [[Transformer]] trên các embedding của thể hiện, để các thể hiện có thể chú ý đến nhau trước khi gộp. Với hàng chục nghìn thể hiện, self-attention đầy đủ rất tốn kém (bậc hai theo $$K$$), nên các mô hình này dùng các phép xấp xỉ attention hiệu quả, gom nhóm theo vùng, hoặc cấu trúc phân cấp (từ mảnh lên vùng lên toàn bộ ảnh).
+- **CLAM** (Lu và cộng sự, 2021) giữ attention pooling, nhưng có các trọng số attention riêng cho mỗi lớp. Nó còn tự gán nhãn cho một số thể hiện. Những thể hiện có trọng số lớn nhất được gán nhãn là ví dụ của lớp đó, những thể hiện có trọng số nhỏ nhất được gán nhãn là không thuộc lớp đó, và một bộ phân loại nhỏ học cách tách chúng. Nhờ vậy đặc trưng của từng thể hiện cũng được huấn luyện, chứ không chỉ $$z$$.
+- **Các bộ tổng hợp dạng Transformer** như TransMIL chạy các lớp [[Transformer]] trên các embedding của thể hiện, để mỗi thể hiện lấy được thông tin từ mọi thể hiện khác trước khi gộp. Attention đầy đủ so mỗi thể hiện với mọi thể hiện khác. Với 46,000 thể hiện, đó là 46,000² ≈ 2.1 tỷ phép so sánh ở mỗi lớp. Vì vậy các mô hình này dùng attention xấp xỉ nhanh hơn, hoặc làm theo từng bước: trước hết kết hợp các mảnh trong mỗi vùng, rồi kết hợp các vùng của cả ảnh.
 
 ## Ứng dụng cho ảnh tiêu bản toàn phần {#application-to-whole-slide-images}
-Ứng dụng hiện đại nổi tiếng nhất của MIL là phân loại ảnh tiêu bản toàn phần (whole-slide image, WSI) trong giải phẫu bệnh số (computational pathology). Ứng dụng này dùng đến mọi thành phần của phương pháp ở quy mô thật, nên rất đáng để đi qua từng bước.
+Một ứng dụng nổi tiếng của MIL là phân loại ảnh tiêu bản toàn phần (whole-slide image, WSI). Bác sĩ giải phẫu bệnh xem các lát mô mỏng dưới kính hiển vi để tìm những bệnh như ung thư, và các phiến kính (slide) ngày nay thường được quét thành ảnh. Ví dụ này cho thấy MIL hoạt động ra sao khi một túi có hàng chục nghìn thể hiện.
 
 ### Một nhãn cho một ảnh hàng tỷ điểm ảnh {#one-label-for-a-gigapixel-image}
-Một phiếu kết quả giải phẫu bệnh ghi "ung thư biểu mô xâm lấn, có" cho một tiêu bản (slide). Đâu đó trên slide đó có thể có một vùng khối u rộng vài milimét, xung quanh là mô lành, mỡ và kính trống. Nhãn này đúng với *cả slide*; nó không cho biết phần nào là khối u. Vẽ đường viền ở mức điểm ảnh cho hàng nghìn slide sẽ tốn của các chuyên gia nhiều năm trời, trong khi nhãn ở mức slide đã có sẵn trong hồ sơ thường quy.
+Phiếu kết quả của một slide ghi "ung thư biểu mô xâm lấn, có", nghĩa là đã tìm thấy ung thư đang lan vào mô xung quanh nó. Đâu đó trên slide đó có thể có một vùng khối u rộng vài milimét, xung quanh là mô lành, mỡ và kính trống. Nhãn này đúng với *cả slide*; nó không cho biết phần nào là khối u. Các chuyên gia sẽ cần nhiều năm để vẽ chính xác đường viền khối u trên hàng nghìn slide. Nhưng nhãn cho cả slide thì đã có sẵn, vì bệnh nhân nào cũng có phiếu kết quả.
 
-Ảnh này cũng quá lớn đối với một mạng nơ-ron. Quét ở độ phóng đại 40×, khoảng 0.25 µm mỗi điểm ảnh, một vùng mô 25 mm × 25 mm có $$100{,}000 \times 100{,}000 = 10^{10}$$ điểm ảnh, tức 30 GB ở dạng RGB thô. Một [[Vision Transformer]] xử lý ảnh 224×224 thành 196 token sẽ phải đối mặt với hàng triệu token. MIL giải quyết cả hai vấn đề cùng lúc: cắt slide thành các tile, xem nó là một túi gồm các thể hiện tile với một nhãn túi duy nhất, rồi học xem tile nào quan trọng. Giả định chuẩn hợp với các bài toán phát hiện như tìm ổ di căn trong hạch bạch huyết; còn phân độ, phân loại phân nhóm và dự đoán tiên lượng thì cần cách gộp cân nhắc nhiều tile.
+Ảnh này cũng quá lớn đối với một mạng nơ-ron. Quét ở độ phóng đại 40×, khoảng 0.25 µm mỗi điểm ảnh, một vùng mô 25 mm × 25 mm rộng 25,000 µm / 0.25 µm = 100,000 điểm ảnh và cao cũng bằng vậy. Đó là $$100{,}000 \times 100{,}000 = 10^{10}$$ điểm ảnh, tức 30 GB với 3 byte mỗi điểm ảnh cho đỏ, lục và lam. Một [[Vision Transformer]] cắt ảnh thành các mảnh 16×16 điểm ảnh, mỗi mảnh một token. Một ảnh 224×224 cho 14 · 14 = 196 token, nhưng slide này sẽ cho (100,000/16)² ≈ 39 triệu.
+
+MIL giải quyết cả hai vấn đề: cắt slide thành các tile, xem nó là một túi tile với một nhãn, rồi học xem tile nào quan trọng. Giả định chuẩn hợp với một câu hỏi như "trên slide này có khối u nào không?", vì chỉ cần một tile có khối u là đủ. Nó không hợp khi câu trả lời phụ thuộc vào toàn bộ mô, chẳng hạn khối u ác tính đến mức nào hay thuộc loại nào. Khi đó phép pooling phải kết hợp nhiều tile.
 
 ### Từ slide thành túi {#from-slide-to-bag}
-Pipeline chuẩn có bốn giai đoạn, và giai đoạn tốn kém nhất chỉ chạy một lần.
+Cách làm thông thường có bốn bước. Bước chậm nhất, bước 2, chỉ chạy một lần.
 
-1. **Phát hiện mô và cắt tile.** Đặt ngưỡng trên một ảnh thu nhỏ độ phân giải thấp (chẳng hạn theo độ bão hòa màu) để tìm vùng có mô, rồi cắt vùng mô thành các tile không chồng lên nhau, thường là 224×224 hoặc 256×256 điểm ảnh ở 20× hoặc 40×. Ví dụ 25 mm × 25 mm ở trên cho $$(100{,}000/256)^2 \approx 152{,}600$$ tile ở 40×; nếu 30% diện tích là mô thì còn khoảng 46,000 tile.
-2. **Trích xuất đặc trưng bằng một encoder đóng băng.** Mỗi tile đi qua một encoder ảnh đã pretraining, cho ra một embedding $$h_k \in \mathbb{R}^d$$. Các nghiên cứu ban đầu dùng một [[CNN|CNN]] huấn luyện trên ImageNet như ResNet-50 đã cắt bớt; ngày nay người ta dùng các foundation model (mô hình nền tảng) chuyên ngành, phần lớn là các [[Vision Transformer|ViT]] được huấn luyện bằng [[Self-Supervised Learning|self-supervised learning]] trên ít nhất 100 triệu tile chưa gán nhãn (UNI, Virchow và Prov-GigaPath là vài ví dụ), hoặc các mô hình ảnh–văn bản được huấn luyện trên ảnh giải phẫu bệnh kèm chú thích theo kiểu [[CLIP]] (CONCH là một ví dụ).
-3. **Lưu cache.** Đặc trưng được tính một lần rồi lưu lại. Với $$d = 1024$$ ở fp16, 46,000 tile chiếm $$46{,}000 \cdot 1024 \cdot 2 \approx 94$$ MB mỗi slide thay vì hàng chục gigabyte điểm ảnh.
+1. **Phát hiện mô và cắt tile.** Tìm vùng có mô trên một phiên bản thu nhỏ của slide. Mô đã nhuộm có màu còn kính trống gần như trắng, nên thường chỉ cần đặt một ngưỡng cho độ đậm màu là đủ. Sau đó cắt vùng mô thành các tile không chồng lên nhau, thường là 224×224 hoặc 256×256 điểm ảnh ở 20× hoặc 40×. Ví dụ 25 mm × 25 mm ở trên cho $$(100{,}000/256)^2 \approx 152{,}600$$ tile ở 40×; nếu 30% diện tích là mô thì còn khoảng 46,000 tile.
+2. **Trích xuất đặc trưng bằng một encoder đóng băng.** Mỗi tile đi qua một encoder ảnh đã pretrain, cho ra một embedding $$h_k \in \mathbb{R}^d$$. **Đóng băng** nghĩa là các trọng số của nó không được huấn luyện nữa. Các nghiên cứu ban đầu dùng một [[CNN|CNN]] huấn luyện trên ảnh thông thường (ImageNet), như ResNet-50 bỏ đi các lớp cuối. Ngày nay phần lớn người ta dùng các mô hình đã pretrain trên ảnh mô. Nhiều mô hình là [[Vision Transformer|ViT]] được huấn luyện bằng [[Self-Supervised Learning|self-supervised learning]] trên ít nhất 100 triệu tile chưa gán nhãn, như UNI, Virchow và Prov-GigaPath. Những mô hình khác, như CONCH, học từ ảnh mô kèm chú thích, theo kiểu [[CLIP]].
+3. **Lưu cache.** Các embedding được tính một lần rồi lưu lại. Với $$d = 1024$$ con số mỗi tile và 2 byte mỗi số (định dạng fp16), 46,000 tile chiếm $$46{,}000 \cdot 1024 \cdot 2 \approx 94$$ triệu byte, tức 94 MB. Các điểm ảnh của cả slide là 30 GB.
 4. **Tổng hợp và phân loại.** Một mạng MIL nhỏ huấn luyện được (ABMIL, CLAM hoặc một bộ tổng hợp dạng Transformer) gộp túi embedding thành một vector slide $$z$$ và dự đoán nhãn.
 
-Vì sao phải đóng băng encoder? Vì chi phí. Một ViT-L có khoảng 300 triệu tham số, nên một lần forward pass trên một tile 197 token tốn khoảng $$2 \cdot 3 \times 10^8 \cdot 197 \approx 1.2 \times 10^{11}$$ FLOP, và một slide 46,000 tile tốn khoảng $$5 \times 10^{15}$$. Làm việc đó một lần cho mỗi slide thì không sao; còn làm lại, kèm backpropagation, ở mọi epoch cho hàng nghìn slide thì không khả thi, và dù sao thì activation của 46,000 tile cũng không vừa bộ nhớ GPU. Đóng băng biến một bài toán hàng tỷ điểm ảnh thành một bài toán nhỏ: huấn luyện bộ tổng hợp trên đặc trưng đã cache chạy nhanh trên một GPU duy nhất, mỗi batch một túi. Cái giá phải trả là đặc trưng không được fine-tuning cho bài toán cụ thể, và đó là lý do chất lượng của encoder đã pretraining lại quan trọng đến vậy. Cùng thiết kế "đóng băng rồi cache" này áp dụng được cho mọi bài toán MIL có túi lớn, chẳng hạn video dài.
+Vì sao phải đóng băng encoder? Vì huấn luyện nó sẽ tốn quá nhiều tính toán. Lấy ViT-L, một Vision Transformer lớn có khoảng 300 triệu tham số. Một tile 224×224 cho 197 token, gồm 196 mảnh và một token thêm cho cả tile. Với mỗi token, mỗi tham số được dùng trong khoảng một phép nhân và một phép cộng. Vậy một tile tốn khoảng $$2 \cdot 3 \times 10^8 \cdot 197 \approx 1.2 \times 10^{11}$$ phép tính, và một slide 46,000 tile tốn khoảng $$5 \times 10^{15}$$.
+
+Làm việc này một lần cho mỗi slide thì được. Để huấn luyện encoder, ta sẽ phải làm lại ở mọi epoch cho hàng nghìn slide, và còn phải tính gradient. Các kết quả trung gian của 46,000 tile, vốn cần cho gradient, cũng không vừa bộ nhớ của một GPU.
+
+Với các embedding đã lưu, chỉ còn mạng MIL nhỏ cần huấn luyện. Việc này chạy nhanh trên một GPU duy nhất, thường mỗi bước huấn luyện một túi. Nhược điểm là các embedding không được điều chỉnh cho bài toán. Nếu encoder bỏ sót điều gì quan trọng, mạng MIL không thể lấy lại được. Vì vậy việc chọn encoder đã pretrain rất quan trọng. Cách làm này cũng dùng được cho các túi lớn khác, chẳng hạn video dài.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 262" width="640" role="img" aria-label="Ảnh tiêu bản toàn phần được cắt thành các tile, mã hóa bằng một encoder đóng băng, gộp bằng attention thành một vector slide để phân loại, với trọng số attention vẽ thành heatmap trên slide">
@@ -187,24 +199,26 @@ Vì sao phải đóng băng encoder? Vì chi phí. Một ViT-L có khoảng 300 
 <polygon class="f1" points="482,150 473.1,150.3 476.4,143"/>
 <text class="ts" x="486" y="250">trọng số aₖ vẽ trên slide</text>
 </svg>
-<figcaption>Hình 3. Attention-based MIL trên một ảnh tiêu bản toàn phần. Các tile chứa mô tạo thành túi; một encoder đóng băng biến mỗi tile thành một vector đặc trưng, chỉ một lần; một mô-đun attention chấm điểm từng tile, gộp các đặc trưng thành một vector slide z với trọng số softmax, và một bộ phân loại dự đoán nhãn của slide. Chính các trọng số đó, khi tô ngược lên lưới tile, cho thấy mô hình đã nhìn vào đâu (ở đây là một điểm nóng giả định).</figcaption>
+<figcaption>Hình 3. Attention-based MIL trên một ảnh tiêu bản toàn phần. Các tile chứa mô tạo thành túi; một encoder đóng băng biến mỗi tile thành một vector đặc trưng, chỉ một lần; một mô-đun attention chấm điểm từng tile, gộp các đặc trưng thành một vector slide z với trọng số softmax, và một bộ phân loại dự đoán nhãn của slide. Chính các trọng số đó, khi vẽ thành màu trên các tile, cho thấy những tile nào được tính nhiều nhất (chấm đậm ở đây là giả định).</figcaption>
 </figure>
 
 ### Ứng dụng và đánh giá {#uses-and-evaluation}
-Vì nhãn đến từ chẩn đoán và hồ sơ thường quy, weak supervision mở rộng được tới hàng nghìn slide mà không cần chú thích ở mức điểm ảnh. Các mô hình MIL mức slide được dùng để phát hiện và phân loại phân nhóm, phân độ, dự đoán dấu ấn sinh học phân tử từ hình thái mô, và dự đoán thời gian sống còn (với survival loss, tức loss cho phân tích sống còn, trên $$z$$ thay vì cross-entropy). **Các foundation model mức slide** tiến thêm một bước: chúng pretraining chính bộ tổng hợp trên rất nhiều slide chưa gán nhãn, tạo ra một embedding slide đa dụng. Embedding slide $$z$$ cũng có thể được đưa cho một mô hình ngôn ngữ dưới dạng vài token; đó là cách xây dựng các [[Vision-Language Models|vision-language model]] mức slide để sinh báo cáo và trả lời câu hỏi.
+Vì nhãn đến từ các phiếu kết quả có sẵn, những mô hình như vậy huấn luyện được trên hàng nghìn slide mà không cần vẽ đường viền nào. Chúng được dùng để tìm khối u, cho biết khối u thuộc loại nào và ác tính đến mức nào, dự đoán những thay đổi trong gene của khối u từ vẻ ngoài của mô, và dự đoán bệnh nhân sống được bao lâu. Với thời gian sống, cross-entropy được thay bằng một loss dành cho thời gian tới một sự kiện.
 
-Việc đánh giá cần cẩn thận như với mọi bài toán MIL khác, chỉ là ở quy mô lớn hơn:
+Cho đến giờ chỉ có encoder tile được pretrain. **Các foundation model mức slide** (mô hình nền tảng) còn pretrain cả mạng MIL, trên rất nhiều slide chưa gán nhãn, để $$z$$ hữu ích cho nhiều bài toán. Vector $$z$$ cũng có thể được biến thành vài token và đưa cho một mô hình ngôn ngữ, mô hình này sau đó viết báo cáo hoặc trả lời câu hỏi về slide ([[Vision-Language Models]]).
 
-- **Thước đo.** Các bài toán mức túi thường mất cân bằng, nên hãy báo cáo AUC và balanced accuracy ([[Evaluation Metrics]]) thay vì chỉ accuracy, kèm khoảng tin cậy; các tập test vài trăm túi sẽ cho khoảng tin cậy rộng.
-- **Chia theo nguồn gốc của túi.** Một bệnh nhân thường có nhiều slide (và mỗi slide có hàng nghìn tile), cũng như một người dùng tải lên nhiều ảnh hay một camera ghi nhiều đoạn video. Hãy chia tập huấn luyện, validation và test theo nguồn gốc đó (ở đây là **theo bệnh nhân**), không bao giờ chia theo tile hay theo slide; nếu không, nội dung gần trùng lặp từ cùng một nguồn sẽ rơi vào cả hai phía và kết quả bị thổi phồng ([[Train, Validation and Test Sets]]). Các fold của cross-validation cũng phải tuân theo cùng quy tắc này.
-- **Ảnh hưởng của cơ sở và thiết bị.** Cách nhuộm, loại máy quét và cách chuẩn bị mô khác nhau giữa các phòng xét nghiệm, và mô hình có thể học chúng như những lối tắt (shortcut) khi tỉ lệ nhãn khác nhau giữa các cơ sở ([[Distribution Shift]]). Hãy kiểm tra trên một tập bên ngoài từ cơ sở khác, chứ không chỉ trên một phần chia ngẫu nhiên của dữ liệu huấn luyện.
+Có ba điều quan trọng khi đo xem một mô hình MIL tốt đến đâu:
+
+- **Thước đo.** Thường một lớp phổ biến hơn nhiều so với lớp kia. Nếu 95% số túi là âm tính, một mô hình luôn nói "âm tính" có accuracy 95%. Vì vậy hãy báo cáo thêm balanced accuracy, trung bình các accuracy của hai lớp (ở đây là 50%), và AUC, xác suất một túi dương tính nhận điểm cao hơn một túi âm tính ([[Evaluation Metrics]]). Hãy kèm khoảng tin cậy, vì chỉ với vài trăm túi test, các con số này còn bất định.
+- **Chia theo nguồn gốc của túi.** Một bệnh nhân thường có nhiều slide (và mỗi slide có hàng nghìn tile), cũng như một người dùng tải lên nhiều ảnh hay một camera ghi nhiều đoạn video. Hãy chia tập huấn luyện, validation và test theo nguồn gốc đó (ở đây là **theo bệnh nhân**), không bao giờ chia theo tile hay theo slide; nếu không, tập test sẽ chứa những ảnh gần giống hệt ảnh huấn luyện, và accuracy đo được sẽ quá cao ([[Train, Validation and Test Sets]]). Điều này cũng đúng với các fold của cross-validation.
+- **Ảnh hưởng của cơ sở và thiết bị.** Màu nhuộm, máy quét và cách chuẩn bị mô khác nhau giữa các phòng xét nghiệm. Giả sử phần lớn slide dương tính đến từ một bệnh viện. Khi đó mô hình có thể học cách nhận ra màu sắc của bệnh viện đó chứ không phải căn bệnh ([[Distribution Shift]]). Hãy kiểm tra trên một tập bên ngoài từ cơ sở khác, chứ không chỉ trên một phần chia ngẫu nhiên của dữ liệu huấn luyện.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một túi có điểm của các thể hiện là $$s = (0.2, 0.2, 0.8)$$ và logit attention là $$e = (0, 0, \ln 4)$$. Hãy tính điểm sau max pooling, mean pooling và attention pooling (với đầu phân loại tuyến tính).</summary>
 
-Max cho $$0.8$$, mean cho $$1.2/3 = 0.4$$. Trọng số softmax tỉ lệ với $$(1, 1, 4)$$, nên $$a = (1/6, 1/6, 2/3)$$, và điểm sau attention pooling là $$0.2/6 + 0.2/6 + 0.8 \cdot 2/3 = 0.067 + 0.533 = 0.6$$: nằm giữa mean và max, gần max hơn.
+Max cho $$0.8$$, mean cho $$1.2/3 = 0.4$$. Để có trọng số attention, lấy hàm mũ của $$e$$: hai lần $$e^0 = 1$$ và $$e^{\ln 4} = 4$$. Chia cho tổng 6 được các trọng số, nên $$a = (1/6, 1/6, 2/3)$$, và điểm sau attention pooling là $$0.2/6 + 0.2/6 + 0.8 \cdot 2/3 = 0.067 + 0.533 = 0.6$$: nằm giữa mean và max, gần max hơn.
 
 </details>
 
@@ -218,26 +232,26 @@ Các thể hiện trong túi không có thứ tự tự nhiên: đọc các patc
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một mô hình ABMIL dồn attention cao vào vài thể hiện của một túi. Có thể kết luận các thể hiện đó là dương không?</summary>
 
-Không. Attention cao nghĩa là thể hiện đó ảnh hưởng nhiều đến vector sau pooling, chứ không có nghĩa nó là dương: mô hình có thể chú ý vào nền vì nền giúp nó kết luận túi là âm, hoặc vào những nhiễu tình cờ tương quan với nhãn. Hãy đối chiếu trọng số với chú thích ở mức thể hiện trên một tập giữ riêng trước khi coi chúng là kết quả định vị (xem [Trọng số attention dưới dạng heatmap](#attention-weights-as-a-heatmap)).
+Không. Attention cao nghĩa là thể hiện đó ảnh hưởng nhiều đến vector $$z$$, chứ không có nghĩa nó là dương. Mô hình có thể dùng phần nền cho nó biết túi là âm, hoặc một vết đánh dấu tình cờ xuất hiện cùng với nhãn. Trước hết hãy so các trọng số với những thể hiện đã được con người gán nhãn, trên các túi không dùng khi huấn luyện (xem [Trọng số attention dưới dạng heatmap](#attention-weights-as-a-heatmap)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong một túi có 101 thể hiện, 100 thể hiện có điểm attention bằng 0. Thể hiện mang thông tin duy nhất cần điểm bao nhiêu để nhận một nửa trọng số, và so với túi 5 thể hiện thì sao?</summary>
 
-Cần $$e^{e_{\text{pos}}} = 100$$, tức $$e_{\text{pos}} = \ln 100 \approx 4.6$$. Với túi 5 thể hiện, điều kiện tương tự là $$e^{e_{\text{pos}}} = 4$$, chỉ cần chênh $$\ln 4 \approx 1.4$$. Khoảng chênh cần có tăng theo $$\log K$$, nên túi lớn mà ít thể hiện mang thông tin sẽ khó học hơn.
+Mỗi thể hiện trong 100 thể hiện kia có $$e^0 = 1$$, tổng cộng 100. Để nhận một nửa trọng số, thể hiện mang thông tin cần bằng tất cả chúng cộng lại: $$e^{e_{\text{pos}}} = 100$$, tức $$e_{\text{pos}} = \ln 100 \approx 4.6$$. Với túi 5 thể hiện, điều kiện tương tự là $$e^{e_{\text{pos}}} = 4$$, chỉ cần chênh $$\ln 4 \approx 1.4$$. Khoảng chênh cần có tăng theo $$\log K$$, nên túi lớn mà ít thể hiện mang thông tin sẽ khó học hơn.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn huấn luyện MIL trên các đoạn video được gán nhãn theo sự kiện, mỗi camera có nhiều đoạn. Nên chia tập huấn luyện và tập test thế nào?</summary>
 
-Chia theo camera, tức theo nguồn gốc của túi, chứ không chia theo đoạn video hay theo phân đoạn. Các đoạn từ cùng một camera có chung khung nền và ánh sáng, nên chia ngẫu nhiên sẽ đặt những mẫu gần trùng lặp ở cả hai phía và thổi phồng điểm test ([[Train, Validation and Test Sets]]). Các fold của cross-validation cũng phải chia theo nhóm như vậy.
+Chia theo camera, tức theo nguồn gốc của túi, chứ không chia theo đoạn video hay theo phân đoạn. Các đoạn từ cùng một camera có chung khung nền và ánh sáng. Nếu chia ngẫu nhiên, tập test sẽ chứa những đoạn trông gần giống hệt các đoạn huấn luyện, và điểm test sẽ quá cao ([[Train, Validation and Test Sets]]). Các fold của cross-validation cũng phải chia theo nhóm như vậy.
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 - Dietterich, Lathrop and Lozano-Pérez, "Solving the multiple instance problem with axis-parallel rectangles" (Artificial Intelligence, 1997): cách phát biểu MIL ban đầu, cho bài toán dự đoán hoạt tính thuốc.
 - [Ilse, Tomczak and Welling, Attention-based Deep Multiple Instance Learning](https://arxiv.org/abs/1802.04712): cách phát biểu MIL, pooling bất biến với hoán vị, và các toán tử attention và gated attention.
-- [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): loại công thức self-supervised được dùng để pretraining encoder cho thể hiện, chẳng hạn encoder tile cho ảnh tiêu bản toàn phần, trên dữ liệu chưa gán nhãn.
+- [Chen et al., SimCLR](https://arxiv.org/abs/2002.05709): loại công thức self-supervised được dùng để pretrain encoder cho thể hiện, chẳng hạn encoder tile cho ảnh tiêu bản toàn phần, trên dữ liệu chưa gán nhãn.
 - [Dive into Deep Learning](https://d2l.ai/): mục "Queries, Keys, and Values" trong chương Attention, giải thích attention như một trung bình có trọng số được học.

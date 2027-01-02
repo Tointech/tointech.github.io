@@ -1,20 +1,20 @@
 ---
 title: Euclidean Distance
 subtitle: "Khoảng cách Euclid"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
 
-> **Vì sao quan trọng?** Khoảng cách Euclid (Euclidean distance) là khoảng cách bạn đo được bằng thước kẻ, và nhiều phương pháp học máy dùng nó. Phương pháp bình phương tối thiểu cực tiểu hóa nó, k-means và k-nearest neighbours (kNN) được xây dựng trên nó, còn hàm mật độ Gauss và kernel RBF đều là hàm của nó. Nắm được hai điểm yếu của nó (thang đo của đặc trưng và số chiều cao) sẽ giúp bạn đỡ tốn rất nhiều công debug.
+> **Vì sao quan trọng?** Khoảng cách Euclid (Euclidean distance) là khoảng cách bạn đo được bằng thước kẻ, và nhiều phương pháp học máy dùng nó. [[Linear Regression]] làm cho dự đoán gần giá trị thật nhất có thể theo khoảng cách này, còn [[k-Nearest Neighbors]] và [[k-Means Clustering]] dùng nó để quyết định điểm nào gần nhau. Nó có thể gây hiểu nhầm trong hai trường hợp: khi các đặc trưng có đơn vị khác nhau, và khi vector có rất nhiều thành phần. Bài này cho thấy cả hai.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Đọc tiếp:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
 
 ## Định lý Pythagoras trong d chiều {#pythagoras-in-d-dimensions}
 
-Đó là độ dài đoạn thẳng nối hai điểm, tính bằng định lý Pythagoras áp dụng cho từng tọa độ: lấy phần chênh lệch theo mỗi trục, bình phương lên, cộng lại, rồi lấy căn bậc hai. Mọi tọa độ đều được tính ngang nhau, và chênh lệch lớn ảnh hưởng nhiều hơn chênh lệch nhỏ vì đã được bình phương.
+Khoảng cách Euclid là độ dài đoạn thẳng nối hai điểm. Để tính nó, lấy chênh lệch giữa hai điểm theo mỗi trục, bình phương các chênh lệch, cộng lại, rồi lấy căn bậc hai. Mọi thành phần của vector đều được xử lý như nhau. Chênh lệch lớn ảnh hưởng nhiều hơn chênh lệch nhỏ vì đã được bình phương: chênh lệch 10 thêm 100 vào tổng, còn chênh lệch 1 chỉ thêm 1.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/euclidean-distance.svg" alt="" width="120" height="84">
@@ -32,17 +32,17 @@ parents: [Distance Measures]
 
 Bạn thấy gì?
 
-- **Đường thẳng ngắn hơn quãng đường đi bộ.** Là 5, không phải 3 + 4 = 7.
+- **Đường thẳng ngắn hơn quãng đường đi bộ.** Nó dài 5, còn quãng đường đi bộ là 3 + 4 = 7.
 - **Các bình phương cộng lại được, còn độ dài thì không.** 3² + 4² = 9 + 16 = 25 = 5².
-- **Thêm chiều thì thêm cạnh.** Có 100 tọa độ thì có 100 cạnh, và quy tắc vẫn như cũ.
+- **Thêm chiều thì thêm cạnh.** Có 100 thành phần thì có 100 chênh lệch để bình phương và cộng lại, và quy tắc vẫn như cũ.
 
-Với $$x, y \in \mathbb{R}^d$$,
+Với hai vector $$x$$ và $$y$$, mỗi vector có $$d$$ thành phần, trong đó $$x_i$$ và $$y_i$$ là thành phần thứ $$i$$ của chúng,
 
 $$
 d(x, y) = \lVert x - y \rVert_2 = \sqrt{\sum_{i=1}^{d} (x_i - y_i)^2}.
 $$
 
-Đây là một metric thật sự (không âm, đối xứng, thỏa bất đẳng thức tam giác), và nó chính là [[Dot Product and Norms|chuẩn]] L2 của vector hiệu.
+Ở đây $$d(x, y)$$ là khoảng cách, còn $$d$$ đứng một mình là số thành phần. Công thức này là [[Dot Product and Norms|chuẩn]] L2, tức độ dài thông thường, của hiệu $$x - y$$. Nó là một metric theo nghĩa trong bài [[Distance Measures]]: nó không bao giờ âm và chỉ bằng 0 khi hai điểm trùng nhau, hai chiều như nhau, và đi vòng không bao giờ ngắn hơn.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 268" width="600" role="img" aria-label="Trái: khoảng cách Euclid là cạnh huyền của một tam giác vuông. Phải: độ chênh tương đối giữa láng giềng gần nhất và xa nhất giảm dần theo số chiều">
@@ -117,107 +117,117 @@ $$
 <text class="t tc" x="470" y="262">số chiều d (thang log)</text>
 <text class="tb tc" x="470" y="20">(xa nhất − gần nhất) / gần nhất</text>
 </svg>
-<figcaption>Hình 1. Trái: trong 2D, khoảng cách Euclid là cạnh huyền, √(3² + 4²) = 5; trong d chiều bạn chỉ cần cộng thêm bình phương của các cạnh khác. Phải: với 1000 điểm ngẫu nhiên phân bố đều trong hình lập phương đơn vị, khoảng chênh giữa điểm xa nhất và điểm gần nhất (so với điểm gần nhất, lấy trung bình trên các điểm truy vấn ngẫu nhiên) giảm từ khoảng 100 trong 2D xuống còn khoảng 0.12 trong 1000D, nên khái niệm "gần nhất" ngày càng ít ý nghĩa.</figcaption>
+<figcaption>Hình 1. Trái: trong 2D, khoảng cách Euclid là cạnh huyền của một tam giác vuông, √(3² + 4²) = 5; trong d chiều bạn cộng thêm bình phương của các chênh lệch khác. Phải: lấy 1000 điểm có tọa độ là các số ngẫu nhiên giữa 0 và 1. Từ một điểm truy vấn ngẫu nhiên, đo khoảng cách tới điểm gần nhất và điểm xa nhất trong số đó. Đường cong cho thấy khoảng chênh giữa hai khoảng cách này, chia cho khoảng cách gần nhất và lấy trung bình trên nhiều điểm truy vấn. Trong 2D nó vào khoảng 100: điểm xa nhất cách xa gấp khoảng 100 lần điểm gần nhất. Trong 1000D nó vào khoảng 0.12: điểm xa nhất chỉ xa hơn điểm gần nhất 12%. Cả hai trục đều là trục log, nên mỗi nấc trên trục dọc là gấp 10 lần.</figcaption>
 </figure>
 
-Ví dụ, $$x = (1, 2)$$ và $$y = (4, 6)$$ chênh nhau $$3$$ và $$4$$, nên $$d = \sqrt{9 + 16} = 5$$.
+Với hai điểm ở bên trái Hình 1, $$x = (1, 2)$$ và $$y = (4, 6)$$, các chênh lệch là $$4 - 1 = 3$$ và $$6 - 2 = 4$$, nên khoảng cách là $$\sqrt{9 + 16} = 5$$.
 
 ## Liên hệ với tích vô hướng và cosine {#links-to-the-dot-product-and-cosine}
 
-Khai triển bình phương, ta viết được khoảng cách theo các độ dài và một tích vô hướng:
+Bình phương khoảng cách viết được bằng hai độ dài và một tích vô hướng (bài [[Dot Product and Norms]] chứng minh điều này):
 
 $$
-\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
+\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y .
 $$
 
-Kiểm tra trên ví dụ ở trên: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, nên $$5 + 52 - 32 = 25 = 5^2$$.
+Hãy kiểm tra với $$x = (1, 2)$$ và $$y = (4, 6)$$. Ta có $$\lVert x \rVert^2 = 1 + 4 = 5$$, $$\lVert y \rVert^2 = 16 + 36 = 52$$ và $$x^\top y = 1 \cdot 4 + 2 \cdot 6 = 16$$. Vậy bình phương khoảng cách là $$5 + 52 - 2 \cdot 16 = 25 = 5^2$$, đúng như trên.
 
 Đẳng thức này hữu ích ở hai điểm.
 
-- **Tốc độ.** Để tìm khoảng cách giữa mọi cặp điểm, thư viện cần mọi tích vô hướng $$x^\top y$$. Khi các điểm được lưu thành các hàng của $$X$$, một phép nhân ma trận $$XX^\top$$ chứa tất cả chúng.
-- **Liên hệ với cosine.** Với các vector đơn vị, cả hai bình phương độ dài đều bằng 1 và tích vô hướng chính là cosine, nên $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$. Cosine càng lớn thì khoảng cách càng nhỏ, nên cả hai cho ra cùng các láng giềng gần nhất ([[Cosine Similarity]]).
+- **Tốc độ.** Để tìm khoảng cách giữa mọi cặp điểm, chương trình cần các độ dài và mọi tích vô hướng $$x^\top y$$. Hãy viết các điểm thành các hàng của một bảng $$X$$. Khi đó một phép nhân ma trận, $$XX^\top$$, tính mọi tích vô hướng này cùng lúc ([[Matrices]]), và máy tính nhân ma trận rất nhanh.
+- **Liên hệ với cosine.** Nếu cả hai vector đều dài 1, cả hai bình phương độ dài đều bằng 1 và tích vô hướng chính là cosin của góc, nên $$\lVert x - y \rVert^2 = 1 + 1 - 2\cos(x, y) = 2 - 2\cos(x, y)$$. Cosine càng lớn thì khoảng cách càng nhỏ, nên cả hai cho ra cùng các láng giềng gần nhất ([[Cosine Similarity]]).
 
 ## Có bình phương hay không {#squared-or-not-squared}
 
-Đại lượng thường được cực tiểu hóa là khoảng cách **bình phương** (nó trơn và gradient của nó đơn giản là $$2(x - y)$$); lấy căn bậc hai không làm thay đổi điểm nào là gần nhất. Dù vậy, hãy phân biệt rõ hai đại lượng: k-means cực tiểu hóa khoảng cách bình phương, và $$d^2$$ không phải là metric (nó vi phạm bất đẳng thức tam giác).
+Nhiều phương pháp bỏ căn bậc hai đi và làm việc với khoảng cách **bình phương**. Có hai điều khiến việc này thuận tiện. Thứ nhất, căn bậc hai không làm thay đổi điểm nào là gần nhất: nếu $$25 < 36$$ thì cũng có $$5 < 6$$. Thứ hai, khoảng cách bình phương có đạo hàm đơn giản. Với một thành phần, đạo hàm của $$(x - y)^2$$ theo $$x$$ là $$2(x - y)$$. Với nhiều thành phần, gom đạo hàm theo mọi thành phần lại ta được vector $$2(x - y)$$, gọi là gradient ([[Partial Derivatives and Gradients]]).
+
+Tuy vậy, hai đại lượng này không thay thế được cho nhau. Khoảng cách bình phương không phải là metric, vì nó vi phạm bất đẳng thức tam giác. Hãy lấy các điểm 0, 1 và 2 trên một đường thẳng. Khoảng cách bình phương từ 0 đến 2 là 4, nhưng đi qua 1 chỉ có $$1 + 1 = 2$$. Và khi cộng các khoảng cách bình phương lại, như [[k-Means Clustering]] làm, các điểm ở xa có ảnh hưởng lớn hơn so với khi cộng các khoảng cách.
 
 ## Các đặc trưng có đơn vị khác nhau {#features-with-different-units}
 
 **Mét hay xentimét.** Chỉ cần ghi chiều cao bằng mét thay vì xentimét, bạn có thể làm thay đổi người "gần" mình nhất không?
 
-Mỗi tọa độ được tính theo đơn vị riêng của nó, nên một đặc trưng đo bằng những con số lớn sẽ lấn át các đặc trưng khác. Cách khắc phục: chuẩn hóa từng đặc trưng, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, trước khi tính khoảng cách. (Khoảng cách Mahalanobis còn đi xa hơn và loại bỏ cả tương quan giữa các đặc trưng.)
+Có. Hãy lấy ba người được mô tả bằng chiều cao và thu nhập tính bằng nghìn €: A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Ai gần A nhất?
 
-Ba người được mô tả bằng (chiều cao, thu nhập tính bằng nghìn €): A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Ai gần A nhất?
+Giữa A và B, chênh lệch là 20 cm và 1 nghìn €. Giữa A và C, chênh lệch là 1 cm và 10 nghìn €.
 
-- Chiều cao tính bằng centimet: $$d(A, B) = \sqrt{20^2 + 1^2} = 20.02$$, $$d(A, C) = \sqrt{1^2 + 10^2} = 10.05$$. Đáp án: C.
-- Chiều cao tính bằng mét, (1.70, 50), v.v.: $$d(A, B) = \sqrt{0.2^2 + 1^2} = 1.02$$, $$d(A, C) = \sqrt{0.01^2 + 10^2} = 10.00$$. Đáp án: B.
+- Chiều cao tính bằng centimet: $$d(A, B) = \sqrt{20^2 + 1^2} = 20.02$$, $$d(A, C) = \sqrt{1^2 + 10^2} = 10.05$$. C gần nhất.
+- Chiều cao tính bằng mét, khi đó A = (1.70, 50) và các chênh lệch chiều cao là 0.2 và 0.01: $$d(A, B) = \sqrt{0.2^2 + 1^2} = 1.02$$, $$d(A, C) = \sqrt{0.01^2 + 10^2} = 10.00$$. B gần nhất.
 
-Bản thân ba người không hề thay đổi, chỉ có đơn vị đo thay đổi. Chuẩn hóa sẽ loại bỏ sự tùy tiện này.
+Ba người vẫn như cũ; chỉ có đơn vị đo thay đổi. Tính bằng xentimét, chênh lệch chiều cao là những con số lớn và quyết định kết quả; tính bằng mét thì thu nhập quyết định.
+
+Cách khắc phục thường dùng là **chuẩn hóa** (standardize) từng đặc trưng trước khi tính khoảng cách. Trừ đi trung bình của đặc trưng rồi chia cho độ lệch chuẩn của nó, con số cho biết các giá trị thường nằm cách trung bình bao xa:
+
+$$
+x_i \leftarrow \frac{x_i - \mu_i}{\sigma_i} .
+$$
+
+Ở đây $$\mu_i$$ (mu) là trung bình của đặc trưng $$i$$, $$\sigma_i$$ (sigma) là độ lệch chuẩn của nó, và mũi tên nghĩa là "thay bằng". Khi tính bằng mét, cả chênh lệch lẫn độ lệch chuẩn đều nhỏ hơn 100 lần so với khi tính bằng xentimét, nên tỉ số của chúng, và do đó khoảng cách, không còn phụ thuộc vào đơn vị. Khoảng cách Mahalanobis ([[Distance Measures]]) còn tính đến việc các đặc trưng như chiều cao và cân nặng thường cùng tăng cùng giảm.
 
 ## Khoảng cách trong không gian nhiều chiều {#distances-in-high-dimensions}
 
-Với dữ liệu ngẫu nhiên trong không gian nhiều chiều, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau (Hình 1, bên phải).
+Với các điểm ngẫu nhiên có nhiều thành phần, láng giềng gần nhất và xa nhất cuối cùng có khoảng cách gần như bằng nhau, như bên phải Hình 1 cho thấy.
 
-Lý do là bình phương khoảng cách là một tổng, mỗi tọa độ góp một số hạng. Khi có ít tọa độ, một cặp điểm có thể tình cờ gần nhau ở mọi tọa độ và nằm rất sát nhau. Khi có nhiều tọa độ, các số hạng lớn và nhỏ bù trừ cho nhau, và cặp nào cũng có tổng gần như nhau. Với hai điểm ngẫu nhiên phân bố đều trong hình lập phương đơn vị, bình phương khoảng cách vào khoảng
+Lý do là bình phương khoảng cách là một tổng, mỗi thành phần góp một số hạng. Với 2 thành phần, cả hai số hạng có thể tình cờ đều nhỏ, và hai điểm nằm rất sát nhau. Với 1000 thành phần, hầu như không bao giờ có chuyện gần như mọi số hạng đều nhỏ. Các số hạng lớn và nhỏ bù trừ cho nhau, và cặp nào cũng có tổng gần như nhau. Lấy hai điểm có các thành phần là số ngẫu nhiên giữa 0 và 1. Bình phương khoảng cách của chúng trung bình là
 
-- $$0.33 \pm 0.28$$ trong 2 chiều: độ dao động bằng 84% giá trị trung bình;
-- $$167 \pm 6$$ trong 1000 chiều: độ dao động chỉ bằng 4% giá trị trung bình.
+- $$0.33$$ trong 2 chiều, với độ lệch chuẩn $$0.28$$, bằng 84% giá trị trung bình;
+- $$167$$ trong 1000 chiều, với độ lệch chuẩn $$6$$, chỉ bằng 4% giá trị trung bình.
 
-(Số sau dấu ± là độ lệch chuẩn.) Khi mọi khoảng cách gần như bằng nhau, việc là điểm "gần nhất" không nói lên nhiều, nên các phương pháp láng giềng gần nhất trên đầu vào thô nhiều chiều trở nên kém tin cậy. Các biểu diễn ít chiều học từ dữ liệu ([[Principal Component Analysis]], [[Embeddings]]) giúp ích trong trường hợp này.
+Khi mọi khoảng cách gần như bằng nhau, một xáo trộn nhỏ trong dữ liệu có thể làm đổi điểm gần nhất. Khi đó các phương pháp dựa vào láng giềng gần nhất trở nên kém tin cậy. Một cách khắc phục là trước hết mô tả mỗi đầu vào bằng ít con số hơn nhưng giàu thông tin hơn. [[Principal Component Analysis]] và [[Embeddings]] làm việc này.
 
-Dữ liệu thật thường ít cực đoan hơn, vì các tọa độ của chúng phụ thuộc lẫn nhau. Với 1797 ảnh chữ số trong bài [[Vectors]], mỗi ảnh 64 điểm ảnh, khoảng chênh tương đối, định nghĩa như trong Hình 1, vào khoảng 3.1 (lần lượt lấy từng ảnh làm điểm truy vấn, rồi lấy trung vị); với 1797 điểm ngẫu nhiên phân bố đều trong 64 chiều, nó chỉ khoảng 0.6. Và với 98.8% số ảnh, ảnh gần nhất là cùng một chữ số. Điều quyết định là dữ liệu thật sự biến thiên theo bao nhiêu hướng, chứ không phải chúng có bao nhiêu tọa độ.
+Dữ liệu thật thường ít cực đoan hơn, vì các thành phần của chúng phụ thuộc lẫn nhau. Trong một bức ảnh chẳng hạn, các điểm ảnh cạnh nhau thường có giá trị gần nhau. Lấy 1797 ảnh chữ số viết tay trong bài [[Vectors]], mỗi ảnh là một vector gồm 64 giá trị điểm ảnh, và tính khoảng chênh của Hình 1, (xa nhất − gần nhất) / gần nhất, lần lượt với từng ảnh làm điểm truy vấn. Giá trị ở giữa (trung vị) vào khoảng 3.1, tức ảnh xa nhất cách xa gấp khoảng 4 lần ảnh gần nhất. Với 1797 điểm ngẫu nhiên có 64 thành phần giữa 0 và 1, khoảng chênh chỉ khoảng 0.6. Các láng giềng cũng có ý nghĩa: với 98.8% số ảnh, ảnh gần nhất là cùng một chữ số. Điều quyết định là dữ liệu thật sự biến thiên theo bao nhiêu hướng, chứ không phải vector có bao nhiêu thành phần.
 
-Điểm ảnh thô còn cho thấy một vấn đề thứ hai: khoảng cách giữa hai đầu vào không nhất thiết phản ánh điều ta hiểu là "giống nhau". Hình 2 cho thấy một bức ảnh và ba bản chỉnh sửa của nó, cả ba đều cách ảnh gốc cùng một khoảng cách Euclid, khi coi mỗi ảnh là một vector dài gồm các giá trị điểm ảnh.
+Điểm ảnh thô còn có một vấn đề thứ hai: hai bức ảnh có thể gần hoặc xa nhau về giá trị điểm ảnh mà với mắt ta lại không hề giống hoặc khác nhau tương ứng. Hình 2 cho thấy một bức ảnh và ba bản đã bị thay đổi. Nếu coi mỗi ảnh là một vector dài gồm các giá trị điểm ảnh, cả ba bản đều cách ảnh gốc cùng một khoảng cách Euclid.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/euclidean-distance-same-l2-distance.jpg" alt="Bốn phiên bản của một bức chân dung phụ nữ dựng bằng máy tính, ghi nhãn original (gốc), shifted (dịch chuyển), messed up (bị phá) và darkened (làm tối). Bản dịch chuyển bị dời đi vài điểm ảnh, bản bị phá có các hình chữ nhật đen che hai mắt và miệng, còn bản làm tối thì tối đều toàn bộ." width="680" loading="lazy">
-<figcaption>Hình 2. Một bức ảnh (trái) và ba bản đã bị thay đổi: dịch đi vài điểm ảnh, bị bôi đen mắt và miệng, và bị làm tối đều. Cả ba đều có cùng khoảng cách L2 tính theo điểm ảnh so với ảnh gốc, dù một người sẽ nói bản dịch chuyển và bản làm tối gần như giống hệt ảnh gốc, còn bản bị bôi đen thì khác hẳn. Khoảng cách giữa các đầu vào thô đo mức trùng khớp điểm ảnh, chứ không đo nội dung.
+<figcaption>Hình 2. Một bức ảnh (trái) và ba bản đã bị thay đổi: dịch đi vài điểm ảnh, bị bôi đen mắt và miệng, và bị làm tối đều. Cả ba đều có cùng khoảng cách Euclid (L2) so với ảnh gốc, dù một người sẽ nói bản dịch chuyển và bản làm tối gần như giống hệt ảnh gốc, còn bản bị bôi đen thì khác hẳn. Khoảng cách này so sánh điểm ảnh ở từng vị trí; nó không biết bức ảnh vẽ gì.
 <span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/classification/">CS231n: Image Classification</a>, Stanford. Giấy phép MIT.</span></figcaption>
 </figure>
 
 ## Khoảng cách Euclid trong học máy {#euclidean-distance-inside-ml}
 
-Nhiều phương pháp tối thiểu hóa hoặc so sánh bình phương khoảng cách Euclid, thường mà không nói ra.
+Nhiều phương pháp cực tiểu hóa hoặc so sánh bình phương khoảng cách Euclid, kể cả khi phần mô tả của chúng không nhắc đến khoảng cách. Mỗi phương pháp có bài riêng ở phần sau của sách.
 
-- [[Linear Regression]]: phương pháp bình phương tối thiểu cực tiểu hóa bình phương độ dài Euclid của vector phần dư $$\lVert y - X\theta \rVert^2$$.
-- [[Principal Component Analysis]] tìm không gian con làm cực tiểu sai số tái tạo theo bình phương khoảng cách Euclid.
-- [[Support Vector Machines]] với kernel RBF dùng $$\exp(-\gamma \lVert x - y \rVert^2)$$; lề (margin) cũng là một khoảng cách Euclid.
-- [[Gaussian Mixture Models and EM]]: một hàm mật độ Gauss đẳng hướng chỉ phụ thuộc vào $$x$$ thông qua $$\lVert x - \mu \rVert^2$$.
+- [[Linear Regression]] dự đoán các con số, chẳng hạn giá nhà. Xếp mọi giá trị thật vào một vector $$y$$ và mọi dự đoán vào một vector khác, $$X\theta$$, trong đó $$X$$ chứa dữ liệu và $$\theta$$ chứa các trọng số. Huấn luyện là tìm các trọng số cho bình phương khoảng cách $$\lVert y - X\theta \rVert^2$$ nhỏ nhất. Cách này gọi là **bình phương tối thiểu** (least squares).
+- [[Principal Component Analysis]] mô tả mỗi điểm bằng vài con số rồi dựng lại điểm đó từ chúng. Nó chọn cách mô tả sao cho tổng bình phương khoảng cách giữa các điểm gốc và các điểm dựng lại là nhỏ nhất.
+- [[Support Vector Machines]] tách hai lớp bằng một ranh giới nằm xa nhất có thể, theo khoảng cách Euclid, so với các điểm gần nó nhất của cả hai lớp. Chúng cũng có thể dùng độ tương đồng $$\exp(-\gamma \lVert x - y \rVert^2)$$, giảm từ 1 về 0 khi khoảng cách tăng; số dương $$\gamma$$ quyết định nó giảm nhanh đến đâu.
+- [[Gaussian Mixture Models and EM]] dùng các phân phối hình chuông. Nếu một quả chuông như vậy rộng như nhau theo mọi hướng, độ cao của nó tại điểm $$x$$ chỉ phụ thuộc vào bình phương khoảng cách $$\lVert x - \mu \rVert^2$$ tới tâm $$\mu$$ của nó.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tính khoảng cách Euclid giữa $$x = (1, 2, 2)$$ và $$y = (4, 6, 2)$$.</summary>
 
-Hiệu hai vector là $$(3, 4, 0)$$, nên $$d = \sqrt{9 + 16 + 0} = 5$$. Tọa độ thứ ba trùng nhau nên không đóng góp gì.
+Hiệu hai vector là $$(3, 4, 0)$$, nên $$d = \sqrt{9 + 16 + 0} = 5$$. Hai thành phần thứ ba bằng nhau nên không đóng góp gì.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">k-nearest neighbors chỉ cần xếp hạng các khoảng cách. Dùng $$d$$ hay $$d^2$$ có khác gì không?</summary>
+<summary markdown="span">Để tìm k láng giềng gần nhất của một điểm, bạn chỉ cần xếp hạng các khoảng cách. Dùng khoảng cách $$d$$ hay bình phương $$d^2$$ của nó có khác gì không?</summary>
 
-Không. Với số không âm, bình phương là hàm tăng, nên thứ tự các khoảng cách giữ nguyên và ta lấy ra đúng những láng giềng đó. Dùng $$d^2$$ còn bớt được một phép khai căn cho mỗi lần so sánh. Nhưng khi khoảng cách được cộng lại hoặc dùng làm trọng số, như trong hàm mục tiêu của k-means hay kernel RBF, thì có khác (xem [Có bình phương hay không](#squared-or-not-squared)).
+Không. Với các số không âm, số lớn hơn có bình phương lớn hơn, nên thứ tự các khoảng cách giữ nguyên và ta lấy ra đúng những láng giềng đó. Dùng $$d^2$$ còn bớt được một phép khai căn cho mỗi lần so sánh. Nhưng khi các khoảng cách được cộng lại, như trong k-means, thì có khác, vì bình phương làm cho các khoảng cách lớn có ảnh hưởng nhiều hơn (xem [Có bình phương hay không](#squared-or-not-squared)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Có hai đặc trưng: thu nhập tính bằng đô la (dao động khoảng 100,000) và tuổi tính bằng năm (dao động khoảng 60). Đặc trưng nào quyết định ai là láng giềng gần nhất, và sửa thế nào?</summary>
 
-Thu nhập. Chênh vài nghìn đô la đã lấn át mọi chênh lệch về tuổi, vì mỗi tọa độ được tính theo đơn vị riêng của nó. Hãy chuẩn hóa từng đặc trưng, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, trước khi tính khoảng cách.
+Thu nhập. Chênh 5,000 đô la thêm $$5{,}000^2 = 25{,}000{,}000$$ vào bình phương khoảng cách, còn chênh lệch tuổi lớn nhất có thể chỉ thêm $$60^2 = 3{,}600$$. Hãy chuẩn hóa từng đặc trưng trước khi tính khoảng cách: trừ đi trung bình rồi chia cho độ lệch chuẩn của nó, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Với hai vector đơn vị $$\lVert x \rVert = \lVert y \rVert = 1$$, hãy viết $$\lVert x - y \rVert^2$$ theo độ tương đồng cosine.</summary>
 
-$$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x \cdot y = 2 - 2\cos\theta$$. Trên các embedding đã chuẩn hóa, xếp hạng theo khoảng cách Euclid và theo [[Cosine Similarity|độ tương đồng cosine]] cho cùng một thứ tự.
+$$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x^\top y = 1 + 1 - 2\cos\theta = 2 - 2\cos\theta$$, trong đó $$\theta$$ là góc giữa chúng. Vậy với các vector dài 1, xếp hạng theo khoảng cách Euclid và theo [[Cosine Similarity|độ tương đồng cosine]] cho cùng một thứ tự.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao tìm láng giềng gần nhất trên pixel thô không phải cách tốt để tìm các ảnh giống nhau?</summary>
 
-Chủ yếu vì khoảng cách pixel đo mức trùng khớp của pixel chứ không đo nội dung: một bản sao dịch đi vài pixel có thể xa ảnh gốc ngang với bản bị bôi đen mắt (Hình 2). Số chiều cao gây thêm vấn đề thứ hai: ảnh biến thiên theo càng nhiều hướng độc lập thì khoảng cách tới điểm gần nhất và tới điểm xa nhất càng sát nhau. Những ảnh nhỏ, căn giữa như các chữ số trong bài [[Vectors]] là trường hợp pixel thô vẫn dùng được. Nói chung, hãy so sánh trên các [[Embeddings|embedding]] đã học thay vì pixel.
+Chủ yếu vì khoảng cách so sánh pixel theo từng vị trí và không biết bức ảnh vẽ gì: một bản sao dịch đi vài pixel có thể xa ảnh gốc ngang với bản bị bôi đen mắt (Hình 2). Số thành phần lớn gây thêm vấn đề thứ hai: ảnh biến thiên theo càng nhiều hướng độc lập thì khoảng cách tới điểm gần nhất và tới điểm xa nhất càng sát nhau. Những ảnh nhỏ, căn giữa như các chữ số trong bài [[Vectors]] là trường hợp pixel thô vẫn dùng được. Nói chung, hãy so sánh bằng các [[Embeddings|embedding]], tức những vector mà mô hình đã học sao cho các ảnh có nội dung giống nhau nằm gần nhau.
 
 </details>
 

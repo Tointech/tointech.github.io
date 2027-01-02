@@ -1,33 +1,33 @@
 ---
 title: Vision-Language Models
 subtitle: "Mô hình thị giác–ngôn ngữ"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
 ---
-> **Vì sao quan trọng?** Một [[Language Models|mô hình ngôn ngữ]] có thể suy luận, giải thích và làm theo chỉ dẫn, nhưng nó không nhìn thấy gì. Vision-language model (VLM, mô hình thị giác–ngôn ngữ) bổ sung khả năng này: nó biến một bức ảnh thành vài trăm đến vài nghìn "visual token" (token hình ảnh) mà LLM đọc như đọc chữ, nhờ đó bạn có thể hỏi "phim X-quang này có gì bất thường?" hay "biểu đồ này cho thấy điều gì?" và nhận câu trả lời bằng văn bản. Kiến trúc chỉ cần thay đổi ít, nên câu hỏi thiết kế chính là dành bao nhiêu token cho một bức ảnh.
+> **Vì sao quan trọng?** Một [[Language Models|mô hình ngôn ngữ]] có thể suy luận, giải thích và làm theo chỉ dẫn, nhưng nó không nhìn được ảnh. Vision-language model (VLM, mô hình thị giác–ngôn ngữ) bổ sung khả năng này cho một mô hình ngôn ngữ lớn (LLM). Nó biến một bức ảnh thành vài trăm đến vài nghìn vector, gọi là "visual token" (token hình ảnh), rồi đặt chúng vào đầu vào của LLM bên cạnh các từ. Khi đó bạn có thể hỏi "phim X-quang này có gì bất thường?" hay "biểu đồ này cho thấy điều gì?" và nhận câu trả lời bằng văn bản. Trong thiết kế phổ biến, bản thân LLM được giữ nguyên. Điều chính phải cân nhắc khi thiết kế là dành bao nhiêu token cho một bức ảnh: nhiều token hơn thì thấy nhiều chi tiết hơn, nhưng tốn bộ nhớ và thời gian.
 
 **Cần biết trước:** [[CLIP]] · [[Vision Transformer]] · [[Language Models]] · [[Tokenization]] · [[Embeddings]] · [[Positional Encoding]] · [[Fine-Tuning and LoRA]]<br>**Đọc tiếp:** [[LLM Agents and Tool Use]] · [[Multiple Instance Learning]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Một người phiên dịch giữa hai mô hình {#a-translator-between-two-models}
-Hãy hình dung image encoder là một người nhìn thấy bức ảnh nhưng nói một thứ tiếng xa lạ, còn LLM là một người suy luận giỏi nhưng chỉ đọc được bộ từ vựng [[Embeddings|embedding]] của riêng mình. **Projector** là một người phiên dịch nhỏ đứng giữa: nó ánh xạ đặc trưng của mỗi patch ảnh thành một vector nằm trong không gian word embedding của LLM. LLM không hề biết các vector này không đến từ tokenizer của nó; chúng chỉ đơn giản nằm trong ngữ cảnh, trước câu hỏi, và mô hình attend vào chúng như mọi token khác.
+Hãy hình dung image encoder là một người nhìn thấy bức ảnh nhưng nói một thứ tiếng xa lạ, còn LLM là một người suy luận giỏi nhưng chỉ đọc được bộ từ vựng [[Embeddings|embedding]] của riêng mình. **Projector** là một người phiên dịch nhỏ đứng giữa. Encoder cho ra một vector, gọi là đặc trưng (feature), cho mỗi patch (ô vuông nhỏ) của ảnh. Projector biến mỗi vector này thành một vector cùng loại với vector mà LLM dùng cho các từ của nó. Các vector đó được đặt vào đầu vào, chẳng hạn trước câu hỏi, và LLM attend vào chúng như với các từ. Không có gì đánh dấu rằng chúng đến từ một bức ảnh.
 
-Việc huấn luyện cũng theo đúng logic đó. Trước tiên, dạy riêng người phiên dịch cách mô tả ảnh (căn chỉnh, alignment); sau đó dạy cả hệ thống cách trò chuyện về ảnh (instruction tuning).
+Việc huấn luyện gồm hai bước. Trước tiên chỉ huấn luyện người phiên dịch, trên các ảnh kèm chú thích, cho đến khi LLM mô tả được bức ảnh từ đầu ra của nó. Bước này gọi là **căn chỉnh (alignment)**. Sau đó huấn luyện cả LLM, trên các câu hỏi và câu trả lời về ảnh. Bước này gọi là **instruction tuning** (tinh chỉnh theo chỉ dẫn).
 
 ## Encoder, projector, mô hình ngôn ngữ {#encoder-projector-language-model}
-Trong thiết kế kiểu LLaVA (Hình 1), một image encoder đã pretrain $$g$$, thường là ViT của [[CLIP]], biến ảnh $$X_v$$ thành các đặc trưng patch; một projector $$W$$ (một lớp tuyến tính, hoặc một MLP 2 lớp) ánh xạ chúng sang độ rộng của LLM:
+LLaVA (2023) là một VLM mở ra đời sớm, có thiết kế đơn giản mà nhiều mô hình sau này làm theo (Hình 1). Image encoder $$g$$ của nó là ViT của [[CLIP]], một mạng được huấn luyện trên ảnh kèm chú thích. Nó cắt ảnh $$X_v$$ thành $$N_v$$ patch và cho ra một vector có $$d_v$$ thành phần cho mỗi patch. Xếp thành các hàng, chúng tạo nên ma trận $$Z_v$$. Projector $$W$$ biến mỗi hàng thành một vector có $$d_{\text{LLM}}$$ thành phần, đúng kích thước mà LLM dùng cho các token của nó. Trong công thức, $$W$$ là một ma trận duy nhất; nhiều mô hình dùng một MLP nhỏ gồm hai lớp thay cho nó:
 
 $$
 Z_v = g(X_v) \in \mathbb{R}^{N_v \times d_v}, \qquad H_v = Z_v W \in \mathbb{R}^{N_v \times d_{\text{LLM}}} .
 $$
 
-**Dùng đặc trưng nào.** LLaVA giữ toàn bộ đầu ra patch, không chỉ vector [CLS] đã gộp, nên $$N_v$$ bằng số patch. Nó lấy chúng từ lớp áp chót trong ViT, vì trong thử nghiệm của bài báo, lớp cuối cho kết quả thấp hơn khoảng một điểm. Các tác giả phỏng đoán rằng lớp cuối của CLIP chú trọng hơn đến những tính chất toàn cục và trừu tượng của ảnh, còn lớp ngay trước nó giữ được nhiều hơn các chi tiết cục bộ mà câu hỏi về một vùng cụ thể cần đến.
+**Dùng đặc trưng nào.** ViT còn có thêm một đầu ra, vector [CLS], tóm tắt cả bức ảnh. LLaVA thì dùng đầu ra của mọi patch, vì một vector tóm tắt duy nhất không cho biết mọi thứ nằm ở đâu. Nó lấy chúng từ lớp áp chót của ViT. Trong thử nghiệm của bài báo, một bộ câu hỏi khoa học, lớp cuối cho độ chính xác (accuracy) thấp hơn khoảng một điểm phần trăm. Các tác giả phỏng đoán rằng lớp cuối của CLIP chú trọng hơn đến những tính chất toàn cục và trừu tượng của ảnh, còn lớp ngay trước nó giữ được nhiều hơn các chi tiết cục bộ mà câu hỏi về một vùng cụ thể cần đến.
 
-**LLM nhìn thấy gì.** Các visual token $$H_v$$ và phần chỉ dẫn văn bản đã embedding $$H_q$$ tạo thành một chuỗi. Khi huấn luyện, bài báo đặt ảnh trước hoặc sau câu hỏi đầu tiên một cách ngẫu nhiên.
+**LLM nhìn thấy gì.** Các hàng của $$H_v$$ là các visual token. Câu hỏi $$X_q$$ được biến thành vector theo cách thông thường, bằng cách tra từng token của nó trong bảng embedding của LLM; gọi các vector này là $$H_q$$. Cả hai được nối thành một chuỗi. Khi huấn luyện, bài báo đặt ảnh trước hoặc sau câu hỏi đầu tiên một cách ngẫu nhiên.
 
-**Nó học từ đâu.** LLM được huấn luyện với loss dự đoán token tiếp theo quen thuộc, chỉ tính trên các token của câu trả lời $$X_a$$. Mỗi token câu trả lời $$x_i$$ được dự đoán từ ảnh, câu hỏi $$X_q$$ và các token câu trả lời đứng trước nó:
+**Nó học từ đâu.** LLM học dự đoán token tiếp theo, như khi huấn luyện mô hình ngôn ngữ thông thường, nhưng chỉ các token của câu trả lời $$X_a$$ được tính vào loss. Giả sử câu trả lời có $$L$$ token $$x_1, \dots, x_L$$, và $$X_{a, < i}$$ là những token đứng trước token $$i$$. Mô hình, với các tham số $$\theta$$, cho mỗi token câu trả lời một xác suất dựa trên ảnh, câu hỏi và phần câu trả lời đã có. Xác suất của cả câu trả lời là tích của chúng:
 
 $$
 p(X_a \mid X_v, X_q) = \prod_{i=1}^{L} p_\theta\big(x_i \mid X_v,\ X_q,\ X_{a, < i}\big) .
@@ -59,37 +59,39 @@ $$
 <text class="ts" x="20" y="222">huấn luyện projector + LLM</text>
 <text class="ts" x="20" y="244">Image encoder: đóng băng cả hai</text>
 </svg>
-<figcaption>Hình 1. Một VLM kiểu LLaVA. CLIP ViT đóng băng (nét đứt) biến một ảnh 336×336 thành 24 × 24 = 576 đặc trưng patch; projector (màu cam) ánh xạ từng đặc trưng sang độ rộng của LLM; các visual token này được đặt trước các token văn bản (màu xanh dương), và mô hình ngôn ngữ trả lời như bình thường.</figcaption>
+<figcaption>Hình 1. Một VLM kiểu LLaVA. CLIP ViT (nét đứt) bị đóng băng, tức là trọng số của nó không được huấn luyện thêm. Với patch 14 pixel, một ảnh 336×336 có 24 × 24 = 576 patch, và ViT cho ra một vector 1024 số cho mỗi patch. Projector (màu cam) biến mỗi vector thành 4096 số, độ rộng của LLM này. Các visual token được đặt trước các token văn bản (màu xanh dương), và mô hình ngôn ngữ, ở đây có 7 tỉ tham số (7B), viết ra câu trả lời.</figcaption>
 </figure>
 
 Hình 2 là cùng thiết kế đó, theo cách vẽ trong bài báo LLaVA.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-language-models-llava.png" alt="Sơ đồ kiến trúc LLaVA. Góc dưới bên trái, ảnh X_v đi vào Vision Encoder, cho ra Z_v, rồi Projection W biến Z_v thành một hàng visual token H_v. Bên cạnh đó, chỉ dẫn ngôn ngữ X_q trở thành các token văn bản H_q. Mọi token đi vào một dải rộng có nhãn Language Model f_phi, từ đó các đường dẫn lên các token đầu ra màu xanh lá của Language Response X_a ở trên cùng." loading="lazy">
-<figcaption>Hình 2. Kiến trúc LLaVA. Vision encoder (một CLIP ViT) ánh xạ ảnh X_v thành đặc trưng Z_v; phép chiếu W biến chúng thành các visual token H_v trong không gian embedding của mô hình ngôn ngữ; các token này được đặt trước các token H_q của chỉ dẫn văn bản X_q, và mô hình ngôn ngữ f_φ sinh ra câu trả lời X_a.
+<figcaption>Hình 2. Kiến trúc LLaVA, với các ký hiệu như trong bài. Vision encoder (một CLIP ViT) biến ảnh X_v thành các đặc trưng Z_v, và phép chiếu W biến chúng thành các visual token H_v. Các token này được đặt trước các token H_q của câu hỏi hay chỉ dẫn X_q. Mô hình ngôn ngữ, ở đây gọi là f_φ, viết ra câu trả lời X_a.
 <span class="nb-credit">Nguồn: Liu, Li, Wu and Lee (2023), <a href="https://arxiv.org/abs/2304.08485">Visual Instruction Tuning</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
 ### Chọn image encoder nào {#which-image-encoder}
-LLM chỉ dùng được những gì encoder giữ lại, và thường cũng [không dùng hết](https://arxiv.org/abs/2506.08008). Một [benchmark](https://arxiv.org/abs/2401.06209) gồm các *cặp ảnh mà CLIP không phân biệt được* (CLIP-blind pairs) kiểm tra giới hạn thứ nhất: hai ảnh trông khác nhau với mắt người nhưng có embedding CLIP gần như trùng nhau, kèm một câu hỏi có đáp án khác nhau cho hai ảnh. Cuối năm 2023, GPT-4V trả lời đúng cả hai ảnh ở 39% số cặp, còn đoán bừa được 25%. Con người trả lời đúng 96% số câu hỏi.
+LLM chỉ dùng được những gì encoder giữ lại, và thường cũng [không dùng hết](https://arxiv.org/abs/2506.08008). Một [benchmark](https://arxiv.org/abs/2401.06209) cho thấy encoder có thể làm mất những gì. Nó gồm các *cặp ảnh mà CLIP không phân biệt được* (CLIP-blind pairs): hai ảnh trông khác nhau với mắt người nhưng nhận gần như cùng một vector từ CLIP. Mỗi cặp đi kèm một câu hỏi có hai đáp án, và đáp án đúng khác nhau giữa hai ảnh. Chỉ khi trả lời đúng cả hai ảnh mới được điểm, nên một mô hình đoán mò được $$\tfrac12 \cdot \tfrac12 = 25\%$$. Cuối năm 2023, GPT-4V, khi đó là VLM hàng đầu của OpenAI, được 39%. Con người trả lời đúng 96% số câu hỏi.
 
-Các encoder về sau thay đổi cách huấn luyện. [[CLIP|SigLIP]] xét riêng từng cặp ảnh–văn bản, khớp hay không khớp, nên hoạt động tốt hơn khi batch nhỏ. SigLIP 2 thêm các mục tiêu cho từng vùng ảnh, chẳng hạn tìm chỗ mà một cụm từ mô tả, nhờ đó đặc trưng của từng patch, thứ mà VLM đọc, tốt lên. Các encoder tự giám sát (self-supervised) như DINOv2 ([[Self-Supervised Learning]]) không bao giờ thấy văn bản và giữ lại những khác biệt mà chú thích ảnh không nhắc đến. Tuy vậy, khi được huấn luyện tiếp cùng với LLM, CLIP, SigLIP và DINOv2 chỉ chênh nhau chưa đến hai điểm trong một [công thức huấn luyện](https://arxiv.org/abs/2409.17146) mở.
+Các encoder về sau được huấn luyện theo cách khác. [[CLIP|SigLIP]] xét riêng từng cặp ảnh–văn bản, khớp hay không khớp, trong khi CLIP so mỗi ảnh với mọi chú thích trong batch. Vì vậy SigLIP chỉ cần batch nhỏ hơn. SigLIP 2 còn học các nhiệm vụ về từng vùng ảnh, chẳng hạn tìm chỗ mà một cụm từ mô tả, nhờ đó vector của từng patch, thứ mà VLM đọc, tốt lên. Các encoder tự giám sát (self-supervised) như DINOv2 ([[Self-Supervised Learning]]) chỉ được huấn luyện trên ảnh. Vì thế chúng có thể giữ lại những khác biệt mà chú thích ảnh không nhắc đến. Lựa chọn này ít quan trọng hơn nếu encoder được huấn luyện tiếp cùng với LLM: trong một [công thức huấn luyện](https://arxiv.org/abs/2409.17146) mở, khi đó CLIP, SigLIP và DINOv2 chỉ chênh nhau chưa đến hai điểm trên các benchmark.
 
 ## Token ảnh đi vào LLM như thế nào {#how-image-tokens-enter-the-llm}
 Trong thiết kế này, bên trong LLM không có gì thay đổi. Thay đổi nằm ở cách xây dựng chuỗi đầu vào của nó:
 
-1. Prompt chứa một placeholder ở chỗ đặt ảnh, ví dụ `<image> What is unusual here?`.
-2. Văn bản được tokenize và mỗi token ID được tra trong bảng embedding của LLM, cho ra một vector $$d_{\text{LLM}}$$ chiều cho mỗi token văn bản ([[Embeddings]]).
-3. Placeholder duy nhất đó được thay bằng $$N_v$$ hàng của $$H_v$$. Lúc này chuỗi gồm $$N_v$$ vector hình ảnh, theo sau là các vector văn bản, tất cả cùng độ rộng.
-4. Từ đây LLM chạy như bình thường. Trong LLaVA, chỉ số vị trí cứ thế đánh tiếp qua phần ảnh: nếu ảnh đứng đầu, 576 visual token chiếm vị trí 0 đến 575 và câu hỏi bắt đầu từ 576 (một số mô hình mới hơn [đánh số ảnh theo lưới](#positions-on-a-grid)). Causal attention cho phép mọi token văn bản attend vào toàn bộ visual token, vì chúng đứng trước.
+1. Prompt chứa một placeholder (ký hiệu giữ chỗ) ở nơi sẽ đặt ảnh, ví dụ `<image> What is unusual here?`.
+2. Văn bản được cắt thành token, và mỗi token được tra trong bảng embedding của LLM. Bước này cho ra một vector có $$d_{\text{LLM}}$$ thành phần cho mỗi token văn bản ([[Embeddings]]).
+3. Placeholder được thay bằng $$N_v$$ hàng của $$H_v$$. Nếu ảnh đứng đầu, lúc này chuỗi gồm $$N_v$$ vector hình ảnh, theo sau là các vector văn bản. Tất cả có cùng số thành phần.
+4. Từ đây LLM chạy như bình thường. Mỗi token cần một số chỉ vị trí. Trong LLaVA, visual token được đếm như các từ: với một ảnh 336×336 đứng đầu, có 576 visual token, chiếm vị trí 0 đến 575, và câu hỏi bắt đầu từ 576 (một số mô hình mới hơn [đánh số ảnh theo lưới](#positions-on-a-grid)). Trong LLM, mỗi token chỉ attend được vào chính nó và các token đứng trước, nên mọi token văn bản đứng sau ảnh đều attend được vào toàn bộ visual token.
 5. Loss chỉ được tính trên các token câu trả lời. Visual token không có mục tiêu dự đoán: chúng không nằm trong bộ từ vựng, nên không có "visual token tiếp theo" nào để dự đoán (trừ khi mô hình cũng [được huấn luyện để tạo ra ảnh](#training-on-images-from-the-start)).
 
-Với LLM, một visual token là một từ chưa từng có trong bộ từ vựng của nó, nhưng embedding của từ đó tình cờ lại mang nghĩa "một cái tai có lông ở góc trên bên trái". Đó cũng là lý do gradient có thể đến được projector: nó chảy ngược qua các lớp của LLM (đóng băng hay không) vào $$H_v$$ rồi vào $$W$$.
+Với LLM, một visual token giống như một từ không có trong bộ từ vựng của nó, nhưng vector của từ đó mang nghĩa kiểu như "một cái tai có lông ở góc trên bên trái".
+
+Dù loss được đo trên câu trả lời, việc huấn luyện vẫn cải thiện được projector. Câu trả lời phụ thuộc vào $$H_v$$, và $$H_v$$ phụ thuộc vào $$W$$, nên backpropagation đưa gradient từ câu trả lời ngược qua các lớp của LLM đến $$H_v$$ rồi đến $$W$$. Điều này vẫn đúng khi LLM bị đóng băng: trọng số của nó không thay đổi, nhưng gradient vẫn đi qua chúng.
 
 ### Vị trí trên một lưới {#positions-on-a-grid}
 Mỗi token một chỉ số, đếm lần lượt từng hàng, thì che mất hình dạng của ảnh: trong lưới 24×24, patch bên phải cách 1 bước, còn patch ngay bên dưới cách 24 bước.
 
-Qwen2-VL thay cách này bằng một phiên bản [[Positional Encoding|RoPE]] có ba chỉ số cho mỗi token: thời gian, hàng và cột (Hình 3). Mỗi cặp tọa độ mà RoPE xoay giờ đi theo một trong ba chỉ số, nên attention thấy riêng độ lệch hàng và độ lệch cột. Một ảnh tĩnh chỉ có một chỉ số thời gian; với video, chỉ số này tăng dần. Một token văn bản có cùng một số ở cả ba chỉ số, tức là đúng cách mã hóa 1-D thông thường, nên LLM đọc văn bản như trước. Văn bản sau ảnh bắt đầu từ chỉ số lớn nhất cộng một: từ 24, chứ không phải 576.
+Qwen2-VL, một VLM năm 2024, cho mỗi token ba chỉ số: thời gian, hàng và cột (Hình 3). Nó dùng chúng trong [[Positional Encoding|RoPE]], cách mà hầu hết LLM mã hóa vị trí. RoPE xoay từng cặp thành phần trong mỗi query và key một góc phụ thuộc vào vị trí. Ở đây, một số cặp xoay theo chỉ số thời gian, một số theo hàng và một số theo cột, nên attention biết được hai patch cách nhau bao xa theo từng chiều. Trong một ảnh tĩnh, mọi patch có cùng chỉ số thời gian; trong video, chỉ số này tăng dần qua từng khung hình. Một token văn bản nhận cùng một số ba lần. Khi đó mọi cặp của nó xoay theo một vị trí duy nhất, như trong LLM thông thường, nên văn bản được đọc như trước. Văn bản sau ảnh bắt đầu từ chỉ số lớn nhất đã dùng cộng một. Trong lưới 24×24, hàng và cột chạy từ 0 đến 23, nên văn bản bắt đầu từ 24 chứ không phải 576.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 246" width="640" role="img" aria-label="Hai cách đánh số một lưới 3 nhân 4 patch ảnh, theo sau là ba từ. Bên trái, mỗi token một chỉ số: patch từ 0 đến 11, các từ là 12, 13, 14; từ patch 5 được đánh dấu, patch bên phải cách 1 bước và patch bên dưới cách 4 bước. Bên phải, mỗi token ba chỉ số, thời gian, hàng và cột: patch từ 0,0,0 đến 0,2,3, các từ từ 4,4,4 đến 6,6,6; mỗi patch kề bên cách đúng một bước trên trục của nó">
@@ -119,57 +121,68 @@ Qwen2-VL thay cách này bằng một phiên bản [[Positional Encoding|RoPE]] 
 <figcaption>Hình 3. Hai cách đánh số một lưới 3×4 patch (màu cam), theo sau là văn bản (màu xanh dương). Trái: mỗi token một chỉ số; patch nằm dưới patch được đánh dấu cách 4 bước, patch bên phải cách 1 bước. Phải: thời gian, hàng và cột; mỗi patch kề bên cách đúng một bước trên trục của nó, và văn bản bắt đầu từ 4, hơn chỉ số lớn nhất một đơn vị.</figcaption>
 </figure>
 
-Mỗi chỉ số cần cả những cặp xoay nhanh, để phân biệt các vị trí cạnh nhau, và những cặp xoay chậm, để bao quát khoảng cách xa. Ở phiên bản đầu tiên, thời gian chỉ có cặp nhanh, còn cột chỉ có cặp chậm; các phiên bản mới trộn cả ba.
+Trong RoPE, các cặp xoay với tốc độ khác nhau. Một cặp nhanh xoay một góc lớn giữa hai vị trí liền nhau, nên phân biệt tốt các vị trí cạnh nhau, nhưng sau vài vị trí nó đã đi hết vòng tròn và lặp lại. Một cặp chậm hầu như không đổi giữa hai vị trí cạnh nhau nhưng vẫn khác nhau ở khoảng cách xa. Vì vậy mỗi chỉ số trong ba chỉ số cần cả hai loại. Qwen2-VL chỉ cho thời gian các cặp nhanh và chỉ cho cột các cặp chậm. Các phiên bản mới cho mỗi chỉ số một hỗn hợp cả hai loại.
 
 ## Hai giai đoạn huấn luyện {#two-training-stages}
-1. **Căn chỉnh đặc trưng (feature alignment).** Các cặp ảnh–chú thích (khoảng 595K cặp, lọc từ CC3M, trong LLaVA). Đóng băng image encoder *và* LLM; chỉ huấn luyện projector sao cho LLM sinh ra đúng chú thích. Bước này dạy $$W$$ đưa vector vào đúng vùng của không gian embedding.
-2. **Visual instruction tuning.** Các đoạn hội thoại đa phương thức (khoảng 158K trong LLaVA, do một GPT-4 chỉ đọc văn bản sinh ra từ chú thích và khung bao vật thể: hỏi–đáp, mô tả chi tiết, suy luận). Giữ image encoder đóng băng; huấn luyện projector và LLM, toàn bộ hoặc bằng [[LoRA]].
+1. **Căn chỉnh đặc trưng (feature alignment).** Dữ liệu là các ảnh kèm chú thích; LLaVA dùng khoảng 595,000 cặp, chọn từ CC3M, một bộ sưu tập ảnh có chú thích lấy từ web. Image encoder *và* LLM đều bị đóng băng. Chỉ projector được huấn luyện, sao cho LLM viết ra đúng chú thích của mỗi ảnh. Nhờ vậy $$W$$ học cách tạo ra những vector mà LLM đọc được.
+2. **Visual instruction tuning.** Dữ liệu là các câu hỏi, chỉ dẫn và câu trả lời về ảnh; LLaVA dùng khoảng 158,000 mẫu. Chúng do một GPT-4 không nhìn thấy ảnh viết ra. Nó nhận chú thích và vị trí của các vật thể dưới dạng văn bản, rồi từ đó soạn các đoạn hội thoại, mô tả chi tiết và câu hỏi suy luận. Image encoder vẫn bị đóng băng. Projector và LLM được huấn luyện, với LLM thì hoặc toàn bộ trọng số, hoặc chỉ những ma trận nhỏ được thêm vào ([[LoRA]]).
 
-**Vì sao đóng băng LLM ở giai đoạn 1?** Lúc đầu projector là ngẫu nhiên, nên đầu ra của nó là những vector tùy ý, vô nghĩa với LLM, và loss rất lớn. Nếu LLM được phép huấn luyện, các gradient lớn đó cũng sẽ chảy vào trọng số của nó và làm hỏng kỹ năng ngôn ngữ của nó trong khi chạy theo nhiễu. Khi LLM bị đóng băng, thứ duy nhất có thể thay đổi là $$W$$, nên nhiệm vụ trở thành "tìm các vector đầu vào mà LLM cố định này đọc ra đúng chú thích": giống như học một soft prompt cho mỗi ảnh. Cách này cũng rẻ, vì chỉ có projector (từ 4M đến 21M tham số, tính ở dưới) được huấn luyện. Khi visual token đã mang ý nghĩa, giai đoạn 2 có thể an toàn bỏ đóng băng LLM và dạy nó *sử dụng* chúng: làm theo chỉ dẫn, suy luận, trả lời trong hội thoại.
+**Vì sao đóng băng LLM ở giai đoạn 1?** Lúc đầu projector là ngẫu nhiên, nên LLM nhận những vector vô nghĩa với nó, và loss rất lớn. Nếu LLM cũng được huấn luyện, loss lớn này sẽ làm thay đổi cả trọng số của nó, và nó có thể mất bớt kỹ năng ngôn ngữ trong khi cố hiểu một đầu vào ngẫu nhiên. Khi LLM bị đóng băng, chỉ $$W$$ thay đổi được. Nhiệm vụ khi đó là tìm các vector đầu vào khiến LLM cố định này viết ra đúng chú thích. Cách này cũng rẻ, vì chỉ projector được huấn luyện, với 4 đến 21 triệu tham số ([tính ở phần dưới](#budgeting-visual-tokens-for-a-7b-model)) so với 7 tỉ của LLM. Khi visual token đã mang ý nghĩa, LLM có thể được huấn luyện ở giai đoạn 2. Ở đó nó học cách *sử dụng* chúng: làm theo chỉ dẫn về ảnh, suy luận và trả lời trong hội thoại.
 
-Các công thức về sau giữ nguyên khung này nhưng mở rộng quy mô: nhiều dữ liệu hơn và đa dạng hơn (tài liệu, biểu đồ, OCR, các trang xen kẽ ảnh và văn bản), và thường có thêm một giai đoạn bỏ đóng băng cả vision encoder, để nó thích nghi với những gì LLM cần.
+Các mô hình về sau giữ các giai đoạn này nhưng dùng nhiều dữ liệu hơn và đa dạng hơn, như tài liệu quét, biểu đồ, ảnh chụp chữ, và các trang web có ảnh và văn bản xen kẽ. Nhiều mô hình còn thêm một giai đoạn huấn luyện cả vision encoder, để nó thích nghi với những gì LLM cần.
 
-Nói theo ngôn ngữ [[Fine-Tuning and LoRA|fine-tuning]], giai đoạn 2 là instruction tuning, thường dùng LoRA để tiết kiệm bộ nhớ; [[RLHF and DPO|tối ưu theo sở thích (preference optimization)]] cũng được dùng để giảm các câu trả lời bịa đặt.
+Sau giai đoạn 2, một số mô hình còn được huấn luyện trên các cặp gồm một câu trả lời tốt hơn và một câu kém hơn ([[RLHF and DPO|tối ưu theo sở thích, preference optimization]]). Cách này được dùng để giảm **ảo giác (hallucination)**, tức những câu trả lời nhắc đến các thứ không có trong ảnh.
 
 ### Huấn luyện với ảnh ngay từ đầu {#training-on-images-from-the-start}
-Ghép hai mô hình có sẵn thì rẻ. Cách còn lại là đưa ảnh vào chính quá trình pretraining: văn bản thuần, ảnh kèm chú thích, và các trang có ảnh và văn bản xen kẽ, thường dùng chung một loss dự đoán token tiếp theo. Chính các trang xen kẽ dạy mô hình học từ những ví dụ nằm trong prompt ([thí nghiệm ablation](https://arxiv.org/abs/2403.09611), [[In-Context Learning]]).
+Ghép hai mô hình có sẵn, như ở trên, thì rẻ. Cách còn lại là dùng ảnh ngay từ lúc mô hình ngôn ngữ được huấn luyện lần đầu (pretraining). Khi đó dữ liệu là hỗn hợp gồm văn bản thuần, ảnh kèm chú thích, và các trang có ảnh và văn bản xen kẽ, và mô hình thường học dự đoán token tiếp theo trong tất cả. Một [thí nghiệm](https://arxiv.org/abs/2403.09611) lần lượt bỏ đi từng loại dữ liệu cho thấy chính các trang có ảnh và văn bản xen kẽ dạy mô hình học từ những ví dụ nằm trong prompt ([[In-Context Learning]]).
 
-Ảnh có thể đi vào dưới dạng các vector liên tục như ở trên, và chỉ văn bản được dự đoán. Một số mô hình còn học cách tạo ra những vector như vậy, với một loss thứ hai ([Transfusion](https://arxiv.org/abs/2408.11039) dùng diffusion). Hoặc một [[Autoencoders and VAEs|codebook]] học được biến ảnh thành các mục trong bộ từ vựng: [Chameleon](https://arxiv.org/abs/2405.09818) viết một ảnh 512×512 thành 1,024 token lấy từ một codebook 8,192 mục. Khi đó *có* visual token tiếp theo, nên mô hình cũng sinh được ảnh, nhưng những chi tiết bị codebook làm tròn sẽ mất đi, trước hết là chữ nhỏ.
+Có ba cách xử lý ảnh trong một mô hình như vậy:
 
-Huấn luyện từ con số không có thể đuổi kịp cách bắt đầu từ một LLM có sẵn. Trong một [nghiên cứu](https://arxiv.org/abs/2504.07951) với các mô hình 1B tham số, việc này cần chưa tới 100 tỉ token với ảnh kèm chú thích, và tới một nghìn tỉ token với văn bản và các trang xen kẽ; còn LLM có sẵn thì trước đó đã đọc hơn hai nghìn tỉ token. Đến cuối năm 2026, cả hai thiết kế đều đang được dùng.
+- **Ảnh chỉ là đầu vào.** Chúng đi vào dưới dạng vector, như ở trên, và chỉ văn bản được dự đoán.
+- **Ảnh là vector, và cũng được dự đoán.** Mô hình còn học cách tạo ra vector ảnh, với một loss thứ hai. Chẳng hạn [Transfusion](https://arxiv.org/abs/2408.11039) dùng loss của [[Diffusion Models]], loại mô hình sinh ảnh bằng cách khử nhiễu từng bước.
+- **Ảnh là các mục trong bộ từ vựng.** Một [[Autoencoders and VAEs|codebook]] học được là một danh sách vector cố định, mỗi vector đại diện cho một mảnh ảnh nhỏ. Mỗi mảnh của bức ảnh được thay bằng số thứ tự của mục giống nó nhất. [Chameleon](https://arxiv.org/abs/2405.09818) viết một ảnh 512×512 thành 1,024 con số như vậy, lấy từ một codebook có 8,192 mục. Khi đó *có* visual token tiếp theo để dự đoán, nên mô hình cũng sinh được ảnh. Nhưng những khác biệt giữa một mảnh ảnh và mục thay thế nó bị mất đi, và chữ nhỏ chịu ảnh hưởng trước tiên.
+
+Huấn luyện từ đầu như vậy có đạt chất lượng của một VLM xây trên LLM có sẵn không? Trong một [nghiên cứu](https://arxiv.org/abs/2504.07951) với các mô hình 1 tỉ tham số thì có. Cần chưa tới 100 tỉ token huấn luyện để đuổi kịp ở việc mô tả ảnh, và tới một nghìn tỉ token để đuổi kịp ở văn bản thuần và các trang xen kẽ. Bản thân LLM có sẵn đã được huấn luyện trên hơn hai nghìn tỉ token. Đến cuối năm 2026, cả hai thiết kế đều đang được dùng.
 
 ## Tính ngân sách visual token cho một mô hình 7B {#budgeting-visual-tokens-for-a-7b-model}
-Lấy một LLM 7B (độ rộng 4096, 32 lớp, 32 head kích thước 128, giá trị 16-bit, ngữ cảnh 4,096 token) với một encoder CLIP ViT-L/14 (độ rộng 1024).
+Một bức ảnh tốn bao nhiêu? Lấy một LLM có 7 tỉ tham số. Các token của nó là những vector 4096 số, và nó có 32 lớp, mỗi lớp 32 attention head, mỗi head làm việc với $$4096/32 = 128$$ số cho mỗi token. Mỗi số được lưu bằng 16 bit, tức 2 byte. Đầu vào của nó chứa được 4,096 token (gọi là **ngữ cảnh**, context). Image encoder là ViT-L/14 của CLIP, với patch 14 pixel và các vector 1024 số.
 
 1. **Số visual token.** Ở 224 pixel: $$(224/14)^2 = 16^2 = 256$$. Ở 336 pixel: $$(336/14)^2 = 24^2 = 576$$.
-2. **Kích thước projector.** Tuyến tính 1024 → 4096: $$1024 \cdot 4096 + 4096 = 4{,}198{,}400$$ tham số. MLP 1024 → 4096 → 4096: $$4{,}198{,}400 + 4096 \cdot 4096 + 4096 = 20{,}979{,}712$$, khoảng 21M, tức 0.3% của LLM. Giai đoạn 1 chỉ huấn luyện chừng này tham số.
-3. **Ngữ cảnh.** Chỉ một ảnh 336 pixel đã dùng $$576/4096 = 14\%$$ ngữ cảnh. Cắt ảnh thành 2×2 ô cộng thêm một ảnh tổng quan thu nhỏ sẽ tốn $$5 \cdot 576 = 2{,}880$$ token (70%). Tám khung hình video sẽ tốn $$8 \cdot 576 = 4{,}608$$ token và hoàn toàn không vừa, đó là lý do các mô hình video phải gộp (pool) hoặc lấy mẫu lại (resample) từng khung hình.
-4. **KV cache.** Trong lúc viết câu trả lời, LLM giữ trong bộ nhớ các key và value của attention cho mọi token trước đó, để không phải tính lại. Mỗi token lưu một key và một value ở mỗi lớp: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ byte = 0.5 MiB. Riêng 576 visual token đã chiếm $$288$$ MiB cho mỗi chuỗi trong [[KV Cache]].
-5. **Tính toán prefill.** Prefill là lượt chạy đầu tiên, khi LLM đọc toàn bộ prompt. Nó tốn khoảng $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOP chỉ để đọc các token ảnh (chưa kể attention), trước khi sinh ra dù chỉ một token câu trả lời.
-6. **Một ảnh gigapixel.** Một ảnh 100,000 × 100,000 pixel (một cảnh vệ tinh lớn hay một bản quét kính hiển vi) với patch 14 pixel sẽ cho $$(100{,}000/14)^2 \approx 51$$ triệu token. Không context window nào chứa nổi; muốn suy luận trên những ảnh như vậy, trước hết phải tổng hợp các ô (tile), ví dụ bằng [[Multiple Instance Learning]].
+2. **Kích thước projector.** Một lớp tuyến tính duy nhất biến 1024 số thành 4096 số. Nó có một ma trận trọng số và 4096 bias: $$1024 \cdot 4096 + 4096 = 4{,}198{,}400$$ tham số. MLP thêm một lớp thứ hai từ 4096 sang 4096: $$4{,}198{,}400 + 4096 \cdot 4096 + 4096 = 20{,}979{,}712$$, khoảng 21 triệu, tức 0.3% so với 7 tỉ của LLM. Giai đoạn 1 chỉ huấn luyện chừng này tham số.
+3. **Ngữ cảnh.** Chỉ một ảnh 336 pixel đã dùng $$576/4096 = 14\%$$ ngữ cảnh. Để thấy nhiều chi tiết hơn, ta có thể cắt một ảnh lớn thành 2×2 ô 336 pixel và thêm một bản thu nhỏ của cả ảnh. Như vậy là năm ảnh, tức $$5 \cdot 576 = 2{,}880$$ token, hay 70% ngữ cảnh. Tám khung hình video sẽ tốn $$8 \cdot 576 = 4{,}608$$ token và hoàn toàn không vừa. Vì vậy các mô hình video giảm số token của mỗi khung hình, chẳng hạn bằng cách lấy trung bình các token cạnh nhau.
+4. **KV cache.** Trong lúc viết câu trả lời, LLM giữ trong bộ nhớ các key và value của attention cho mọi token trước đó, để không phải tính lại. Với mỗi token, nó lưu 2 vector (một key và một value) ở mỗi lớp trong 32 lớp và mỗi head trong 32 head, mỗi vector 128 số, mỗi số 2 byte: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ byte, tức 0.5 MiB (1 MiB là $$1024 \cdot 1024$$ byte). Riêng 576 visual token đã chiếm $$576 \cdot 0.5 = 288$$ MiB trong [[KV Cache]].
+5. **Tính toán prefill.** Prefill là lượt chạy đầu tiên, khi LLM đọc toàn bộ prompt. Với mỗi token, từng trọng số trong 7 tỉ trọng số được dùng trong khoảng một phép nhân và một phép cộng. Vì vậy chỉ riêng việc đọc ảnh đã tốn khoảng $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ phép tính (FLOP), trước khi có từ đầu tiên của câu trả lời. Con số này chưa kể các tích giữa query và key trong attention.
+6. **Một ảnh rất lớn.** Một ảnh 100,000 × 100,000 pixel, như một cảnh vệ tinh lớn hay một bản quét kính hiển vi, sẽ cho $$(100{,}000/14)^2 \approx 51$$ triệu patch. Con số này vượt xa đầu vào mà một LLM nhận được. Những ảnh như vậy được cắt thành các ô (tile), và trước hết các ô được cô đọng thành vài vector, ví dụ bằng [[Multiple Instance Learning]].
 
-Bài học: chia ô, dùng nhiều ảnh hay nhiều khung hình video sẽ nhanh chóng vượt quá ngữ cảnh và nhân chi phí lên nhiều lần; hãy tính ngân sách visual token như mọi tài nguyên khác. Ngữ cảnh dài hơn chỉ dời giới hạn ra xa: 128K token chứa được $$131{,}072/576 \approx 227$$ ảnh như vậy, tức chưa đến bốn phút video với một khung hình mỗi giây.
+Vậy các ô ảnh, nhiều ảnh hay nhiều khung hình video nhanh chóng lấp đầy ngữ cảnh. LLM có ngữ cảnh dài hơn chỉ dời giới hạn ra xa: 128K token, tức $$128 \cdot 1024 = 131{,}072$$, chứa được $$131{,}072/576 \approx 227$$ ảnh như vậy, chưa đến bốn phút video với một khung hình mỗi giây.
 
-Về [[KV Cache|cache]] và [[Inference Serving|phục vụ mô hình (serving)]], visual token chiếm phần lớn prefill của các prompt đa phương thức ngắn, và có thể được cache lại khi cùng một ảnh được hỏi nhiều lần.
-[[Quantization|Lượng tử hóa]] giúp các VLM 7B đến 13B vừa trên một GPU duy nhất khi suy luận.
+Trong một câu hỏi ngắn về ảnh, phần lớn token phải đọc là visual token. Nếu có nhiều câu hỏi về cùng một ảnh, phần [[KV Cache|cache]] của ảnh đó có thể được lưu và dùng lại, nên ảnh chỉ phải đọc một lần ([[Inference Serving]]). Lưu trọng số bằng ít bit hơn ([[Quantization|lượng tử hóa]]) giúp chạy được các VLM 7 đến 13 tỉ tham số trên một GPU duy nhất.
 
 ## Dùng ít hay nhiều token hơn {#using-fewer-or-more-tokens}
-Thay vì đưa vào mọi patch, một *resampler* có thể nén chúng thành một tập nhỏ cố định các query token học được (BLIP-2 dùng 32), hoặc LLM có thể đọc đặc trưng ảnh qua các lớp cross-attention bổ sung (Flamingo, Hình 4). Một giải pháp trung gian đơn giản là gộp mỗi nhóm 2×2 đặc trưng patch kề nhau thành một token (nối bốn vector lại, rồi chiếu), giảm 576 token xuống còn 144. Ít token hơn thì rẻ hơn nhưng mất chi tiết nhỏ. Theo hướng ngược lại, các mô hình độ phân giải cao cắt ảnh thành nhiều ô và mã hóa từng ô, làm số token tăng lên nhiều lần.
+Có vài cách để tốn ít hơn một token cho mỗi patch:
+
+- **Gộp các patch cạnh nhau.** Nối bốn vector của mỗi nhóm 2×2 patch thành một vector dài, rồi để projector biến nó thành một token. Cách này giảm 576 token xuống còn 144.
+- **Dùng resampler.** Một mạng nhỏ có một số lượng cố định các vector query học được. Mỗi query attend vào mọi patch và thu thập thông tin từ chúng, và chỉ các kết quả này được đưa vào LLM. BLIP-2, một VLM năm 2023, dùng 32 query, nên mỗi ảnh tốn 32 token.
+- **Để ảnh ngoài chuỗi.** Thêm vào LLM các lớp cross-attention, trong đó token văn bản attend vào các vector ảnh. Khi đó ảnh không chiếm chỗ nào trong đầu vào. Flamingo (Hình 4) làm theo cách này, kết hợp với một resampler.
+
+Ít token hơn thì tốn ít bộ nhớ và thời gian hơn, nhưng mất chi tiết nhỏ. Theo hướng ngược lại, ta có thể cắt một ảnh lớn thành các ô và mã hóa từng ô, như đã tính ở trên. Cách đó giữ được nhiều chi tiết hơn và nhân số token lên nhiều lần.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-language-models-flamingo.png" alt="Sơ đồ kiến trúc. Hai ảnh, một con chó và một con mèo, mỗi ảnh đi qua một vision encoder đóng băng và một Perceiver Resampler được huấn luyện. Đầu ra của chúng đi vào các lớp GATED XATTN-DENSE được huấn luyện, xen kẽ với các khối LM đóng băng, từ khối thứ nhất đến khối thứ n. Văn bản đã xử lý '&lt;image&gt; This is a very cute dog. &lt;image&gt; This is' đi vào từ phía dưới, được tạo từ ảnh và văn bản xen kẽ, và văn bản đầu ra là 'a very serious cat.'" width="680" loading="lazy">
-<figcaption>Hình 4. Flamingo, thiết kế dùng cross-attention. Một vision encoder đóng băng tạo embedding cho mỗi ảnh, một Perceiver Resampler nén đặc trưng của nó thành một số ít token cố định, và các lớp cross-attention có cổng (GATED XATTN-DENSE) mới, chèn vào giữa các khối mô hình ngôn ngữ đóng băng, cho phép phần văn bản đọc các token đó. Ảnh và văn bản có thể xen kẽ trong cùng một chuỗi. Phần màu xanh dương là đóng băng, phần màu tím được huấn luyện.
+<figcaption>Hình 4. Flamingo, thiết kế dùng cross-attention. Phần màu xanh dương bị đóng băng, phần màu tím được huấn luyện. Một vision encoder biến mỗi ảnh thành các vector patch, và một resampler (Perceiver Resampler) cô đọng chúng thành một số lượng vector nhỏ và cố định. Các lớp cross-attention mới (GATED XATTN-DENSE) nằm giữa các khối của mô hình ngôn ngữ cho phép token văn bản đọc các vector này. "Gated" (có cổng) nghĩa là đầu ra của mỗi lớp mới được nhân với một số học được, ban đầu bằng 0, nên lúc bắt đầu huấn luyện mô hình ngôn ngữ hoạt động như cũ. Ảnh và văn bản có thể xen kẽ trong cùng một đầu vào.
 <span class="nb-credit">Nguồn: Alayrac et al. (2022), <a href="https://arxiv.org/abs/2204.14198">Flamingo: a Visual Language Model for Few-Shot Learning</a>, Fig. 3.</span></figcaption>
 </figure>
 
-Độ phân giải là mặt còn lại của sự đánh đổi. Ở 336 pixel, chữ nhỏ và chi tiết nhỏ đều mất. Tỉ lệ (scale) cũng quan trọng: một ô cắt ở sai mức zoom sẽ che mất chính những đặc trưng (chữ in nhỏ trong tài liệu, xe cộ nhỏ trong ảnh chụp từ trên không) mà câu hỏi đang nhắm tới.
+Chi tiết còn bị mất trước cả encoder, khi ảnh bị thu nhỏ. Nếu một trang giấy đầy chữ bị thu về 336×336 pixel, chữ in nhỏ trên đó không còn đọc được, và những chiếc ô tô nhỏ trong ảnh chụp từ trên không chỉ còn vài pixel. Dùng bao nhiêu token cũng không lấy lại được phần này.
 
 ### Độ phân giải gốc {#native-resolution}
-Các mô hình mới hơn như Qwen2-VL bỏ hình vuông cố định. Encoder tính vị trí của mỗi patch từ hàng và cột của nó thay vì tra một bảng có kích thước cố định ([[Vision Transformer]]), nên ảnh giữ được nguyên hình dạng. Mỗi cạnh được làm tròn đến bội số của 28 pixel (patch 14 pixel, gộp 2×2), và một ảnh rộng $$w$$, cao $$h$$ tốn $$(w/28) \cdot (h/28)$$ token. Lấy một ảnh chụp màn hình 1344×756 với chữ cỡ 12 pixel (Hình 5).
+Các mô hình mới hơn như Qwen2-VL không ép mọi ảnh vào một hình vuông có kích thước cố định. Encoder tính vị trí của mỗi patch từ hàng và cột của nó thay vì tra một bảng có kích thước cố định ([[Vision Transformer]]), nên ảnh giữ được hình dạng và kích thước. Mỗi patch có cạnh 14 pixel, và mỗi nhóm 2×2 patch được gộp thành một token, nên một token phủ 28×28 pixel. Mỗi cạnh của ảnh được làm tròn đến bội số của 28, và một ảnh rộng $$w$$, cao $$h$$ tốn $$(w/28) \cdot (h/28)$$ token.
 
-- Ép vào một hình vuông 336×336: 576 token, nhưng chiều rộng co 4× và chiều cao co 2.25×, nên mỗi chữ cái chỉ còn khoảng 3×5 pixel.
-- Ở độ phân giải gốc: $$48 \cdot 27 = 1{,}296$$ token, và mỗi chữ cái giữ nguyên 12×12 pixel.
-- Cắt thành 2×2 ô 336 pixel cộng một ảnh tổng quan: 2,880 token, mà mỗi chữ cái vẫn chỉ được 6×11 pixel.
+Lấy một ảnh chụp màn hình rộng 1344 pixel, cao 756 pixel, với các chữ cái 12×12 pixel (Hình 5), và so sánh ba cách đọc nó:
+
+- **Ép vào một hình vuông 336×336.** Cách này tốn 576 token, mỗi patch 14 pixel một token. Chiều rộng co $$1344/336 = 4$$ lần và chiều cao co $$756/336 = 2.25$$ lần, nên mỗi chữ cái chỉ còn khoảng 3×5 pixel.
+- **Ở độ phân giải gốc.** Cách này tốn $$(1344/28) \cdot (756/28) = 48 \cdot 27 = 1{,}296$$ token, và mỗi chữ cái giữ nguyên 12×12 pixel.
+- **Cắt thành 2×2 ô 336 pixel cộng một ảnh tổng quan.** Cách này tốn 2,880 token, như đã tính ở trên. Bốn ô ghép lại có 672×672 pixel, nên chiều rộng vẫn co 2 lần và chiều cao co 1.125 lần, và mỗi chữ cái chỉ được khoảng 6×11 pixel.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 246" width="640" role="img" aria-label="Một ảnh chụp màn hình được đọc theo ba cách. Ép vào hình vuông 336 nhân 336: 576 token, mỗi token phủ 56 nhân 31.5 pixel, rộng khoảng năm chữ cái. Ở độ phân giải gốc: 1,296 token, mỗi token 28 nhân 28 pixel, rộng hơn hai chữ cái một chút. Phóng to một vùng được đánh dấu: thêm 1,296 token, mỗi token 7 nhân 7 pixel, rộng khoảng nửa chữ cái">
@@ -200,27 +213,36 @@ Các mô hình mới hơn như Qwen2-VL bỏ hình vuông cố định. Encoder 
 <text fill="currentColor" style="font-family:monospace;font-size:28px" x="443.6" y="226">Tổng&#160;&#160;13.70</text>
 <rect class="f2" x="443.6" y="212.1" width="9.8" height="9.8" fill-opacity="0.22"/><rect class="c2 thick" x="443.6" y="212.1" width="9.8" height="9.8"/>
 </svg>
-<figcaption>Hình 5. Một ảnh chụp màn hình 1344×756, ba cách tiêu visual token. Trên: mỗi ô nhỏ là một token. Dưới: phần chữ 12 pixel mà một token phải mô tả (màu cam). Bước phóng to đọc lại vùng được đánh dấu (màu xanh dương), phóng lớn 4×: vẫn những pixel đó, nhưng số token dành cho chúng nhiều gấp 16 lần.</figcaption>
+<figcaption>Hình 5. Một ảnh chụp màn hình 1344×756, ba cách dùng visual token. Trên: mỗi ô nhỏ là một token. Dưới: phần chữ 12 pixel mà một token phải mô tả (màu cam). Ở bên phải, vùng đánh dấu màu xanh dương được cắt ra, phóng lớn 4 lần theo cả chiều rộng lẫn chiều cao, rồi đọc lại. Nó vẫn chứa những pixel cũ, nhưng giờ có số token nhiều gấp 4 · 4 = 16 lần.</figcaption>
 </figure>
 
-Các mô hình như vậy giới hạn số pixel và thu nhỏ những ảnh vượt giới hạn đó trước khi đọc, nên nếu một mô hình không đọc được tài liệu của bạn, trước hết hãy kiểm tra xem nó nhận được ảnh cỡ nào.
+Ngay cả các mô hình này cũng có một số pixel tối đa và thu nhỏ những ảnh vượt mức đó. Nếu một mô hình không đọc được tài liệu của bạn, trước hết hãy kiểm tra xem ảnh còn lớn bao nhiêu khi đến encoder.
 
 ## Câu trả lời chỉ vào vị trí trong ảnh {#answers-that-point-into-the-image}
-Câu trả lời cũng có thể nói *ở đâu*; việc này gọi là **grounding**. Không cần thêm head đầu ra nào mới: mô hình viết tọa độ như văn bản, ví dụ `[250, 400, 500, 800]` cho cạnh trái, trên, phải và dưới của một khung bao, hoặc hai số cho một điểm. Những agent làm việc từ ảnh chụp màn hình cần khả năng này để nhấp chuột, và chỉ vào từng vật trước khi đưa ra con số thì [đếm đúng hơn](https://arxiv.org/abs/2409.17146).
+Câu trả lời cũng có thể nói *ở đâu*; việc này gọi là **grounding**. Mô hình không cần thêm bộ phận nào cho việc này, vì nó có thể viết tọa độ như văn bản, ví dụ `[250, 400, 500, 800]` cho cạnh trái, trên, phải và dưới của một khung (box), hoặc hai số cho một điểm. Những chương trình điều khiển máy tính qua ảnh chụp màn hình cần khả năng này để biết phải nhấp vào đâu. Mô hình cũng [đếm đúng hơn](https://arxiv.org/abs/2409.17146) nếu trước hết nó chỉ vào từng vật rồi mới đưa ra con số.
 
-**Kiểm tra đơn vị.** Một số mô hình (Qwen3-VL) quy cả hai cạnh về thang 0–1000, số khác (Qwen2.5-VL) dùng pixel của ảnh đầu vào sau khi đổi kích thước. Giả sử một mô hình loại thứ nhất đưa ra khung bao ở trên cho một nút bấm trong ảnh chụp màn hình 1344×756. Tính ra pixel, đó là `[336, 302, 672, 605]` (x nhân 1.344, y nhân 0.756). Khung bao thật của nút là `[350, 300, 690, 610]`, nên [[Object Detection|IoU]] là 0.89, tức là trúng. Nếu đọc chính bốn số của mô hình như pixel thì IoU chỉ còn 0.18, tức là trượt, dù mô hình đã đúng.
+**Kiểm tra đơn vị.** Một số mô hình (Qwen3-VL) cho tọa độ theo thang từ 0 đến 1000 ở mỗi cạnh, bất kể ảnh lớn bao nhiêu. Số khác (Qwen2.5-VL) dùng pixel của ảnh đầu vào sau khi đổi kích thước. Giả sử một mô hình loại thứ nhất được hỏi về một nút bấm trong ảnh chụp màn hình 1344×756 và trả lời `[250, 400, 500, 800]`. Để đổi ra pixel, nhân các số theo chiều ngang với $$1344/1000$$ và các số theo chiều dọc với $$756/1000$$. Ta được `[336, 302, 672, 605]`. Giả sử vị trí thật của nút là `[350, 300, 690, 610]`. Mức khớp giữa hai khung được đo bằng [[Object Detection|IoU]] (intersection over union): diện tích phần chung chia cho diện tích của toàn bộ vùng được ít nhất một khung phủ, nên 1 là khớp hoàn hảo. Ở đây IoU là 0.89, mà từ 0.5 trở lên thường được tính là trúng. Nếu đọc thẳng bốn số của mô hình như pixel thì IoU chỉ còn 0.18. Nhìn con số đó, ta tưởng mô hình trả lời trượt, dù nó đã đúng.
 
 ## Suy luận trên ảnh {#reasoning-over-images}
-Các [[Reasoning and Chain-of-Thought|reasoning model]] học viết những chuỗi suy luận dài bằng reinforcement learning, với phần thưởng mà một chương trình kiểm tra được. Nhiều tác vụ hình ảnh có sẵn phần thưởng như vậy: con số đọc từ biểu đồ là đúng, khung bao chồng khớp với khung bao thật (lấy IoU làm phần thưởng). Phần thưởng lỏng lẻo ở đây cũng bị lợi dụng: một mô hình [được huấn luyện](https://arxiv.org/abs/2504.07615) theo điểm phát hiện vật thể đã học cách đưa ra rất nhiều khung bao thừa. Riêng với ảnh, có hai vấn đề.
+Các [[Reasoning and Chain-of-Thought|reasoning model]] viết ra nhiều bước trung gian, gọi là chuỗi suy luận (chain of thought), trước khi trả lời. Chúng học điều này bằng reinforcement learning: chúng thử, và một chương trình cho phần thưởng khi kết quả đúng. Nhiều tác vụ hình ảnh có thể được chương trình kiểm tra. Con số đọc từ biểu đồ là đúng hoặc sai, và độ chồng khớp của một khung với khung thật (IoU) có thể dùng ngay làm phần thưởng. Một phần thưởng không đo đúng điều bạn muốn sẽ bị lợi dụng, giống như với văn bản. Một mô hình [được huấn luyện](https://arxiv.org/abs/2504.07615) theo điểm số về tìm vật thể đã học cách đưa ra rất nhiều khung thừa. Riêng với ảnh, có hai vấn đề.
 
-- **Chuỗi suy luận trôi xa khỏi ảnh.** Ảnh chỉ được đọc một lần, sau đó mỗi bước chỉ thêm văn bản. Trong một [nghiên cứu](https://arxiv.org/abs/2505.21523) về các reasoning model 3B và 7B, tất cả xây trên Qwen2.5-VL, chuỗi càng dài thì attention dành cho visual token càng giảm và hallucination (ảo giác) càng tăng. Những câu hỏi chủ yếu cần nhìn kỹ được trả lời tốt nhất với chuỗi ngắn đến vừa.
-- **Cái nhìn đầu tiên có thể quá thô.** Với công cụ phóng to ([[LLM Agents and Tool Use]]), mô hình viết ra một khung bao và nhận lại vùng đó ở cỡ lớn hơn, dưới dạng các token mới trong ngữ cảnh (bên phải Hình 5). Thứ giúp ích thường là số token tăng thêm, chứ không phải pixel mới: trong một [nghiên cứu](https://arxiv.org/abs/2611.26904), chỉ phóng lớn những gì mô hình đã thấy cũng sửa được phần lớn các lỗi mà việc phóng to từ ảnh gốc sửa được.
+- **Chuỗi suy luận trôi xa khỏi ảnh.** Ảnh chỉ được đọc một lần, sau đó mỗi bước chỉ thêm văn bản. Trong một [nghiên cứu](https://arxiv.org/abs/2505.21523) về các reasoning model 3 và 7 tỉ tham số, tất cả xây trên VLM Qwen2.5-VL, chuỗi càng dài thì càng ít chú ý đến visual token và càng mô tả nhiều thứ không có trong ảnh. Những câu hỏi chủ yếu cần nhìn kỹ được trả lời tốt nhất với chuỗi ngắn đến vừa.
+- **Cái nhìn đầu tiên có thể quá thô.** Một số mô hình gọi được công cụ phóng to ([[LLM Agents and Tool Use]]). Mô hình viết ra một khung, rồi vùng đó được cắt ra, phóng lớn và thêm vào đầu vào dưới dạng các token mới (bên phải Hình 5). Lợi ích thường đến từ số token tăng thêm chứ không phải từ pixel mới. Trong một [nghiên cứu](https://arxiv.org/abs/2611.26904), chỉ phóng lớn phiên bản ảnh mà mô hình đã thấy cũng sửa được phần lớn các lỗi mà việc phóng to từ ảnh gốc sửa được.
 
-Nếu huấn luyện với công cụ phóng to làm điểm số tăng, hãy thử lại khi tắt công cụ: trong một [phân tích](https://arxiv.org/abs/2602.01334), phần lớn mức tăng nằm ở chính mô hình.
+Nếu huấn luyện với công cụ phóng to làm điểm số tăng, hãy thử lại mô hình đã huấn luyện khi tắt công cụ. Trong một [phân tích](https://arxiv.org/abs/2602.01334), phần lớn mức tăng vẫn còn khi không có công cụ, tức là việc huấn luyện đã cải thiện chính mô hình và bước phóng to chỉ góp thêm rất ít.
 
 ## Ảo giác và trả lời mà không nhìn ảnh {#hallucination-and-answering-without-looking}
 ### Bài kiểm tra có-hay-không cho ảo giác {#a-yes-or-no-test-for-hallucination}
-Thói quen sẵn có của mô hình ngôn ngữ (language prior) rất mạnh: VLM mô tả những vật "thường" xuất hiện trong khung cảnh kiểu này nhưng lại không có trong ảnh đang xét. [POPE](https://arxiv.org/abs/2305.10355) hỏi "Trong ảnh có ô tô không?", một nửa số lần về một vật có mặt và một nửa về một vật vắng mặt. Khó nhất là những vật vắng mặt mà lại thường xuất hiện trong khung cảnh như vậy. Coi "có" là lớp dương và báo cáo precision, recall và F1 ([[Evaluation Metrics]]), cùng **yes ratio**, tức tỉ lệ câu trả lời "có", vốn nên ở gần 50%. Với 50 vật có mặt và 50 vật vắng mặt:
+Từ việc huấn luyện trên văn bản, LLM đã học được những gì thường đi cùng nhau, ví dụ đường phố thì có ô tô. Hiểu biết này gọi là **language prior** (thói quen sẵn có của mô hình ngôn ngữ). Nó có thể lấn át bức ảnh: khi đó VLM nhắc đến những vật thường xuất hiện trong khung cảnh như vậy nhưng không có trong ảnh này.
+
+[POPE](https://arxiv.org/abs/2305.10355) là một bài kiểm tra cho điều đó. Nó đặt các câu hỏi như "Trong ảnh có ô tô không?", một nửa về những vật có mặt và một nửa về những vật vắng mặt. Phiên bản khó nhất hỏi về những vật vắng mặt mà thường xuất hiện cùng các vật trong ảnh. Kết quả được báo cáo bằng bốn con số ([[Evaluation Metrics]]):
+
+- **Precision:** trong mọi câu trả lời "có", tỉ lệ câu đúng.
+- **Recall:** trong mọi vật có mặt, tỉ lệ vật được trả lời "có".
+- **F1:** một con số kết hợp cả hai, $$2 \cdot \text{precision} \cdot \text{recall} / (\text{precision} + \text{recall})$$.
+- **Yes ratio:** tỉ lệ câu "có" trong mọi câu trả lời. Một nửa số vật có mặt, nên tỉ lệ này phải gần 50%.
+
+Đây là ba mô hình tự đặt ra, mỗi mô hình được hỏi về 50 vật có mặt và 50 vật vắng mặt:
 
 | mô hình | "có" với vật có mặt | "có" với vật vắng mặt | accuracy | precision | recall | F1 | yes ratio |
 |---|---|---|---|---|---|---|---|
@@ -228,32 +250,32 @@ Thói quen sẵn có của mô hình ngôn ngữ (language prior) rất mạnh: 
 | A | 48 | 36 | 62% | 57% | 96% | 0.72 | 84% |
 | B | 35 | 3 | 82% | 92% | 70% | 0.80 | 38% |
 
-Với A, precision là $$48/(48 + 36) = 57\%$$: 36 trong 84 câu trả lời "có" nói về những vật không hề có. Chỉ nhìn F1 thì không thấy điều này, vì một mô hình không bao giờ nhìn ảnh cũng đã đạt 0.67. Ở phiên bản khó nhất, LLaVA gần giống mô hình đó: nó trả lời "có" cho 99% số câu hỏi. B ít bị ảo giác nhưng bỏ sót 15 trong 50 vật.
+Mô hình A trả lời "có" $$48 + 36 = 84$$ lần, và 36 lần trong số đó nói về những vật không hề có, nên precision của nó là $$48/84 = 57\%$$. F1 bằng 0.72 trông cũng khá, cho đến khi bạn thấy rằng luôn trả lời "có" mà không hề nhìn ảnh cũng đã được 0.67. Yes ratio 84% cho thấy vấn đề. Ở phiên bản khó nhất của POPE, LLaVA gần giống hàng đầu tiên: nó trả lời "có" cho 99% số câu hỏi. Mô hình B ít bị ảo giác, chỉ 3 câu "có" sai, nhưng bỏ sót 15 trong 50 vật có mặt.
 
-Nhãn phải đúng (một lần [kiểm tra lại](https://arxiv.org/abs/2504.15707) cho thấy 9% nhãn "có" của POPE bị sai), và chỉ những vật bạn hỏi mới được kiểm tra. Với các đoạn mô tả tự do, hãy đếm tỉ lệ các vật được nhắc đến mà không có trong ảnh (CHAIR). Để phát hiện một câu trả lời đáng ngờ, hãy lấy mẫu nhiều câu trả lời rồi so ý nghĩa của chúng ([[Calibration and Uncertainty]]).
+POPE có hai giới hạn. Nhãn của nó không hoàn hảo: một lần [kiểm tra lại](https://arxiv.org/abs/2504.15707) cho thấy 9% nhãn "có" bị sai. Và nó chỉ kiểm tra những vật mà bạn hỏi. Nếu mô hình viết một đoạn mô tả tự do, ta có thể đếm tỉ lệ các vật được nhắc đến mà không có trong ảnh; phép đo này gọi là CHAIR. Để biết một câu trả lời riêng lẻ có đáng ngờ không, hãy để mô hình trả lời nhiều lần và xem các câu trả lời có cùng ý nghĩa không ([[Calibration and Uncertainty]]).
 
 ### Baseline không có ảnh {#baselines-without-the-image}
-Nhiều câu hỏi trong [[Evaluating LLMs|benchmark]] có thể trả lời chỉ từ văn bản, nên hãy chạy lại chúng với một ảnh trống, với ảnh bị xáo trộn, hoặc không có ảnh. Giả sử một mô hình đạt 70% trên các câu hỏi bốn lựa chọn khi có ảnh và 55% khi không có. Đoán bừa được 25%, nên trong 45 điểm cao hơn mức đoán bừa chỉ có 15 điểm đến từ việc nhìn. Điều này sát với thực tế: trong một [preprint năm 2026](https://arxiv.org/abs/2603.21687), bốn mô hình hàng đầu vẫn giữ được trung bình 70–80% số điểm trên sáu benchmark khi ảnh bị lặng lẽ bỏ đi. Điểm giảm khi một mô hình được báo rằng thiếu ảnh, nên hãy nói rõ bạn đã chạy baseline nào.
+Nhiều câu hỏi trong [[Evaluating LLMs|benchmark]] có thể trả lời chỉ từ văn bản, nên hãy chạy lại chúng với một ảnh trống, với ảnh bị xáo trộn, hoặc không có ảnh. Giả sử một mô hình đạt 70% trên các câu hỏi bốn lựa chọn khi nhìn thấy ảnh, và 55% khi không. Đoán bừa được 25%, nên mô hình cao hơn mức đoán mò $$70 - 25 = 45$$ điểm. Chỉ $$70 - 55 = 15$$ điểm trong số đó đến từ việc nhìn ảnh. Điều này sát với thực tế: trong một [preprint năm 2026](https://arxiv.org/abs/2603.21687), bốn mô hình hàng đầu vẫn giữ được trung bình 70–80% số điểm trên sáu benchmark khi ảnh bị bỏ đi mà không báo cho chúng biết. Khi một mô hình được báo rằng thiếu ảnh, điểm của nó giảm. Vì vậy khi báo cáo một phép thử như thế, hãy nói rõ nó được thực hiện ra sao.
 
-**Cặp ảnh** đưa phép đối chứng vào ngay trong benchmark: một câu hỏi, hai ảnh tương tự, hai đáp án khác nhau, và chỉ được điểm khi đúng cả hai, như các cặp ảnh mà CLIP không phân biệt được ở trên. Một mô hình phớt lờ ảnh và luôn đưa ra câu trả lời có xác suất cao nhất sẽ trả lời y như nhau cả hai lần: đúng một nửa số câu hỏi, nhưng không đúng cặp nào. (Đoán ngẫu nhiên thì đúng một phần tư số cặp.)
+**Cặp ảnh** đưa phép kiểm tra này vào ngay trong benchmark, như các cặp ảnh mà CLIP không phân biệt được ở trên: một câu hỏi, hai ảnh tương tự, hai đáp án khác nhau, và chỉ được điểm khi đúng cả hai. Một mô hình phớt lờ ảnh và luôn đưa ra câu trả lời có xác suất cao nhất sẽ trả lời y như nhau cả hai lần. Nó đúng một nửa số câu hỏi, nhưng không đúng cặp nào. Một mô hình chọn ngẫu nhiên một trong hai đáp án thì đúng một phần tư số cặp.
 
 ## VLM trong agent và với ảnh rất lớn {#vlms-in-agents-and-very-large-images}
-- [[LLM Agents and Tool Use]]: các agent đọc ảnh chụp màn hình, biểu đồ và tài liệu chính là VLM; visual token là một phần ngữ cảnh làm việc của chúng.
-- [[Multiple Instance Learning]]: các trợ lý cho ảnh gigapixel (cảnh vệ tinh, bản quét kính hiển vi) mã hóa từng ô, tổng hợp chúng thành một biểu diễn cho cả ảnh, rồi mới chuyển một vài token cho LLM.
+- **Agent.** Agent là một LLM làm việc qua nhiều bước và dùng được công cụ ([[LLM Agents and Tool Use]]). Nếu nó phải đọc ảnh chụp màn hình, biểu đồ hay tài liệu, LLM bên trong phải là một VLM. Khi đó mỗi ảnh chụp màn hình mà nó xem lại thêm visual token vào ngữ cảnh.
+- **Ảnh rất lớn.** Các trợ lý cho cảnh vệ tinh hay bản quét kính hiển vi có hàng tỉ pixel trước hết mã hóa ảnh theo từng ô. Chúng kết hợp các ô thành vài vector, như trong [[Multiple Instance Learning]], và chỉ những vector này được đưa vào LLM dưới dạng token.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Một mô hình kiểu LLaVA dùng ViT với patch 14 pixel trên ảnh 448×448 và đưa mọi patch vào một LLM 7B có context 4,096 token. Có bao nhiêu visual token, và còn bao nhiêu nếu gộp mỗi nhóm 2×2 patch thành một? Nếu ảnh đã gộp đứng đầu, câu hỏi bắt đầu từ vị trí nào khi mỗi token có một chỉ số, và từ vị trí nào khi dùng ba chỉ số (thời gian, hàng, cột)?</summary>
+<summary markdown="span">Một mô hình kiểu LLaVA dùng ViT với patch 14 pixel trên ảnh 448×448 và đưa mọi patch vào một LLM 7B có ngữ cảnh 4,096 token. Có bao nhiêu visual token, và còn bao nhiêu nếu gộp mỗi nhóm 2×2 patch thành một? Nếu ảnh đã gộp đứng đầu, câu hỏi bắt đầu từ vị trí nào khi mỗi token có một chỉ số, và từ vị trí nào khi dùng ba chỉ số (thời gian, hàng, cột)?</summary>
 
-$$(448/14)^2 = 32^2 = 1024$$ visual token, tức một phần tư context; với 0.5 MiB mỗi token, chúng chiếm 512 MiB [[KV Cache]] cho mỗi chuỗi. Gộp theo nhóm 2×2 còn $$1024/4 = 256$$ token, đổi lại mất bớt chi tiết nhỏ. Với một chỉ số cho mỗi token, câu hỏi bắt đầu từ 256. Lưới sau khi gộp là 16×16, nên hàng và cột kết thúc ở 15 và câu hỏi bắt đầu từ 16 (xem [Vị trí trên một lưới](#positions-on-a-grid)).
+Có $$(448/14)^2 = 32^2 = 1024$$ visual token, tức một phần tư của ngữ cảnh 4,096 token. Với mô hình 7B đã tính trong bài, mỗi token chiếm 0.5 MiB [[KV Cache]], nên bức ảnh chiếm 512 MiB. Gộp theo nhóm 2×2 còn $$1024/4 = 256$$ token, và mất bớt chi tiết nhỏ. Với một chỉ số cho mỗi token, ảnh chiếm vị trí 0 đến 255 và câu hỏi bắt đầu từ 256. Với (thời gian, hàng, cột), lưới sau khi gộp là 16×16, nên hàng và cột chạy từ 0 đến 15 và câu hỏi bắt đầu từ 16 (xem [Vị trí trên một lưới](#positions-on-a-grid)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Ở giai đoạn huấn luyện đầu tiên, chỉ projector được huấn luyện. Vì sao lúc đó phải đóng băng LLM?</summary>
 
-Projector khởi đầu ngẫu nhiên, nên các visual token chưa mang nghĩa gì và loss rất lớn. Nếu LLM cũng được huấn luyện, các gradient lớn đó sẽ làm thay đổi trọng số của nó và làm hỏng khả năng ngôn ngữ trong khi nó chạy theo nhiễu. Khi LLM bị đóng băng, cách duy nhất để giảm loss là để $$W$$ tạo ra những vector mà LLM vốn đã đọc đúng; khi chúng đã có nghĩa, giai đoạn 2 mới có thể mở băng LLM một cách an toàn (xem [Hai giai đoạn huấn luyện](#two-training-stages)).
+Projector khởi đầu ngẫu nhiên, nên các visual token chưa mang nghĩa gì và loss rất lớn. Nếu LLM cũng được huấn luyện, loss lớn này sẽ làm thay đổi cả trọng số của nó, và nó có thể mất bớt kỹ năng ngôn ngữ trong khi cố hiểu một đầu vào ngẫu nhiên. Khi LLM bị đóng băng, cách duy nhất để giảm loss là để projector $$W$$ tạo ra những vector mà LLM vốn đã đọc đúng. Khi visual token đã mang ý nghĩa, LLM có thể được huấn luyện ở giai đoạn 2 (xem [Hai giai đoạn huấn luyện](#two-training-stages)).
 
 </details>
 
@@ -267,21 +289,21 @@ Không. Loss chỉ được tính trên các token của câu trả lời. Visua
 <details class="nb-check" markdown="1">
 <summary markdown="span">VLM của bạn đạt 70% trên một benchmark hỏi đáp về ảnh. Làm sao kiểm tra rằng nó thực sự nhìn vào ảnh?</summary>
 
-Chạy lại cùng các câu hỏi khi không có ảnh, hoặc với ảnh bị xáo trộn giữa các câu hỏi, rồi so với mức đoán bừa. Nếu điểm vẫn quanh 70%, thì nhiều câu hỏi trả lời được chỉ nhờ văn bản và thói quen sẵn có của mô hình ngôn ngữ, và benchmark nói được rất ít về khả năng nhìn. Các cặp ảnh tương tự có đáp án khác nhau là phép thử chặt hơn: mô hình không nhìn ảnh chỉ đúng nhiều nhất một phần tư số cặp, và không đúng cặp nào nếu nó luôn trả lời y như nhau (xem [Baseline không có ảnh](#baselines-without-the-image)).
+Chạy lại cùng các câu hỏi khi không có ảnh, hoặc với ảnh bị xáo trộn giữa các câu hỏi, rồi so với mức đoán mò. Nếu điểm vẫn quanh 70%, thì nhiều câu hỏi trả lời được chỉ nhờ văn bản và thói quen sẵn có của mô hình ngôn ngữ, và benchmark nói được rất ít về khả năng nhìn. Các cặp ảnh tương tự có đáp án khác nhau là phép thử chặt hơn: với hai đáp án có thể, mô hình không nhìn ảnh chỉ đúng nhiều nhất một phần tư số cặp, và không đúng cặp nào nếu nó luôn trả lời y như nhau (xem [Baseline không có ảnh](#baselines-without-the-image)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Khi được yêu cầu mô tả một bức ảnh nhà bếp, VLM nhắc đến một chiếc máy nướng bánh mì không hề có trong ảnh. Nguyên nhân là gì? Sau đó bạn hỏi nó các câu có-hay-không về 50 vật có mặt và 50 vật vắng mặt, và nó trả lời "có" cho 45 vật thuộc nhóm đầu và 40 vật thuộc nhóm sau. Precision, recall và yes ratio của nó là bao nhiêu, và chúng nói lên điều gì?</summary>
 
-Do thói quen sẵn có của mô hình ngôn ngữ (language prior): máy nướng bánh mì thường có trong cảnh nhà bếp, và LLM điền vào những gì thường gặp chứ không phải những gì nhìn thấy. Precision là $$45/(45 + 40) = 53\%$$, recall $$45/50 = 90\%$$ và yes ratio $$85/100 = 85\%$$. Recall cao không nói lên nhiều, vì mô hình trả lời "có" với gần như mọi thứ: gần một nửa số câu trả lời "có" là ảo giác (xem [Bài kiểm tra có-hay-không cho ảo giác](#a-yes-or-no-test-for-hallucination)).
+Nguyên nhân là language prior, tức những gì LLM học được từ văn bản về các thứ thường đi cùng nhau: máy nướng bánh mì thường có trong nhà bếp, nên nó nhắc đến một chiếc dù không nhìn thấy. Trong bài kiểm tra, nó trả lời "có" $$45 + 40 = 85$$ lần trong 100 câu, nên yes ratio là $$85/100 = 85\%$$. Precision là $$45/85 = 53\%$$, tức tỉ lệ câu "có" đúng. Recall là $$45/50 = 90\%$$, tức tỉ lệ vật có mặt mà nó tìm ra. Recall cao không nói lên nhiều, vì mô hình trả lời "có" với gần như mọi thứ, và 40 trong 85 câu "có" của nó là sai (xem [Bài kiểm tra có-hay-không cho ảo giác](#a-yes-or-no-test-for-hallucination)).
 
 </details>
 
 ## Tìm hiểu thêm {#learn-more}
 - [Liu et al., Visual Instruction Tuning (LLaVA)](https://arxiv.org/abs/2304.08485): hình kiến trúc, quy trình huấn luyện hai giai đoạn, và cách dữ liệu chỉ dẫn được sinh ra bằng một mô hình chỉ đọc văn bản.
 - [Radford et al., CLIP](https://arxiv.org/abs/2103.00020): image encoder đến từ đâu và vì sao đặc trưng của nó vốn đã khớp với ngôn ngữ.
-- [Wang et al., Qwen2-VL](https://arxiv.org/abs/2409.12191): độ phân giải gốc và vị trí theo ba trục, mỗi phần đều có thí nghiệm ablation.
+- [Wang et al., Qwen2-VL](https://arxiv.org/abs/2409.12191): độ phân giải gốc và vị trí theo (thời gian, hàng, cột), mỗi phần đều có thí nghiệm so sánh mô hình khi có và không có nó.
 - [Li et al., Evaluating Object Hallucination in Large Vision-Language Models](https://arxiv.org/abs/2305.10355): bài kiểm tra POPE, và cách chọn những vật vắng mặt.
 - [Zheng et al., DeepEyes](https://arxiv.org/abs/2505.14362): reinforcement learning cho một mô hình tự quyết định khi nào cần phóng to, kể cả cách thiết kế phần thưởng.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2022-06-09-vlm/): bài "Generalized Visual Language Models" tổng quan không gian thiết kế (prefix token, cross-attention, resampler).

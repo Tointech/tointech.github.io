@@ -1,107 +1,107 @@
 ---
 title: Momentum and Adam
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
 ---
 
-> **Why it matters.** Plain [[SGD]] zig-zags across narrow valleys and crawls along flat ones, and a single learning rate cannot suit parameters whose gradients differ by orders of magnitude. Momentum fixes the first problem by averaging past gradients; Adam adds a per-parameter step size. AdamW, Adam with decoupled weight decay, is the default optimizer for training a [[Transformer]].
+> **Why it matters.** In a narrow valley of the loss, plain [[SGD]] jumps from side to side and moves only slowly along the bottom. And it uses one learning rate for all parameters, even if the gradient of one is thousands of times larger than that of another. **Momentum** helps with the first problem: each step also continues the earlier steps. **Adam** also gives every parameter its own step size. A variant of it, AdamW, is the usual method for training a [[Transformer]], the kind of network behind today's language models. A method that turns gradients into steps, like these, is called an **optimizer**.
 
 **Builds on:** [[Gradient Descent]] · [[Stochastic Gradient Descent]] · [[Expectation and Variance]]<br>**Leads to:** [[Neural Networks]] · [[Transformer]]
 {: .nb-path}
 
 ## One step size in a narrow valley
 
-Recall the elongated bowl from [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Gradient descent multiplies the error along each direction by $$1 - \eta\lambda$$ per step, where $$\lambda$$ is that direction's curvature. This makes the bowl slow:
+Recall the elongated bowl from [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, with curvature (second derivative) 1 along $$x$$ and 10 along $$y$$ and its lowest point at $$(0, 0)$$. In a direction with curvature $$\lambda$$, each step of gradient descent multiplies the distance to the lowest point, the error, by $$1 - \eta\lambda$$, where $$\eta$$ is the learning rate. This makes the bowl slow:
 
-1. The steep direction limits the step. To stay stable it needs $$\eta < 2/10$$.
-2. The shallow direction has to use the same $$\eta$$. Even at the limit, its error is still multiplied by $$1 - 0.2 = 0.8$$ at every step.
-3. In practice $$\eta$$ is smaller, to avoid zig-zag. At $$\eta = 0.03$$ the factor is 0.97, and after 20 steps more than half of the error is still there ($$0.97^{20} \approx 0.54$$).
+1. The steep direction $$y$$ limits the step. For $$\eta$$ above $$2/10$$ its error grows at every step.
+2. The flat direction $$x$$ has to use the same $$\eta$$. Even at the limit $$\eta = 0.2$$, its error is still multiplied by $$1 - 0.2 = 0.8$$ at every step.
+3. For $$\eta$$ above $$1/10$$, the steps along $$y$$ jump from side to side. To avoid this, take a smaller value such as $$\eta = 0.03$$. Then the factor along $$x$$ is 0.97, and after 20 steps more than half of the error is still there ($$0.97^{20} \approx 0.54$$).
 
-The gap between the curvatures, the condition number $$\kappa = \lambda_{\max}/\lambda_{\min}$$, sets the cost: about $$\kappa$$ steps to shrink the error by a factor $$e \approx 2.7$$ ([[Convexity]]).
+The cost depends on the ratio of the largest to the smallest curvature, the condition number $$\kappa = \lambda_{\max}/\lambda_{\min}$$. With $$\eta = 1/\lambda_{\max}$$ it takes about $$\kappa$$ steps to make the error $$e \approx 2.7$$ times smaller ([[Convexity]]).
 
-Real losses are far worse. $$\kappa$$ can be in the thousands, and the gradients of different parameters can have wildly different sizes. In a language model, an embedding row (the numbers that stand for one word) may be used once per batch, while the gain of a normalization layer (one scaling factor) is used at every position ([[Initialization and Normalization]]). Two ideas help, and Adam combines them.
+In this bowl $$\kappa$$ is only 10. In real problems it can be in the thousands, and the gradients of different parameters can have very different sizes. In a language model, for example, some numbers stand for one rare word and get a gradient only when this word appears. Others scale the signal at every word of the text and get a gradient from all of them. Two ideas help, and Adam combines them:
 
-- Use the **history** of gradients: directions where the gradient keeps pointing the same way deserve bigger steps, directions where it flips sign deserve smaller ones. That is momentum.
-- Use a **per-coordinate scale**: divide each parameter's step by the typical size of its own gradients. That is RMSProp.
+- Use the **earlier gradients** too. If the gradient in some direction keeps the same sign, take larger steps there; if it keeps changing sign, take smaller ones. This is momentum.
+- Use a **separate scale for each parameter**: divide its step by the typical size of its own gradients. This is RMSProp.
 
 ## Momentum
 
-Keep a velocity $$v$$, a running sum of past gradients, and step along it:
+Gradient descent forgets each gradient after its step. Momentum keeps a vector $$v$$, the **velocity**, with one number per parameter. At every step it keeps a part $$\beta$$ of the old velocity, adds the new gradient, and moves along the result:
 
 $$
-v_{t} = \beta\, v_{t-1} + g_t, \qquad \theta_{t} = \theta_{t-1} - \eta\, v_{t} ,
+v_{t} = \beta\, v_{t-1} + g_t, \qquad \theta_{t} = \theta_{t-1} - \eta\, v_{t} .
 $$
 
-with $$g_t = \nabla L(\theta_{t-1})$$ (or a mini-batch estimate), $$v_0 = 0$$, learning rate $$\eta$$ and momentum coefficient $$\beta \in [0, 1)$$, typically $$0.9$$. The picture is a heavy ball rolling in the loss landscape: the gradient is a force, $$\beta$$ is one minus the friction. With $$\beta = 0$$ this is plain gradient descent.
+Here $$g_t = \nabla L(\theta_{t-1})$$ is the gradient at the current point (or its estimate from a mini-batch), and the velocity starts at $$v_0 = 0$$. The number $$\beta$$ (beta), between 0 and 1, is chosen by us; $$0.9$$ is common. Think of a heavy ball rolling through the valley. The slope speeds it up, and it does not stop at once when the slope changes. The factor $$\beta$$ plays the role of friction: with $$\beta = 0.9$$ the ball loses 10% of its velocity at each step. With $$\beta = 0$$ nothing is kept, and this is plain gradient descent.
 
 ### Consistent gradients add up, oscillating ones cancel
 
-Unroll the recursion:
+Put the formula for $$v_{t-1}$$ into the one for $$v_t$$, then the one for $$v_{t-2}$$, and so on. This shows what the velocity contains:
 
 $$
 v_t = g_t + \beta\, g_{t-1} + \beta^2 g_{t-2} + \dots = \sum_{k=0}^{t-1} \beta^k\, g_{t-k} .
 $$
 
-The velocity is a weighted sum of all past gradients, with weights decaying geometrically. Two cases show what that does.
+It is a weighted sum of all past gradients. With $$\beta = 0.9$$ the weights are 1, 0.9, 0.81, 0.729 and so on, so old gradients count less and less. Two cases show what that does.
 
-- **A constant gradient** $$g$$ (a long gentle slope). The sum approaches $$g\,(1 + \beta + \beta^2 + \dots) = g/(1 - \beta)$$. With $$\beta = 0.9$$ the step becomes **10 times** larger than plain gradient descent would take. Flat, consistent directions speed up.
-- **An alternating gradient** $$+g, -g, +g, \dots$$ (bouncing across a valley). The sum approaches $$g\,(1 - \beta + \beta^2 - \dots) = g/(1 + \beta)$$, about $$0.53\,g$$ for $$\beta = 0.9$$. Oscillating directions are damped.
+- **The gradient stays the same**, $$g$$ at every step, as on a long gentle slope. The velocity is $$g$$, then $$1.9\,g$$, then $$2.71\,g$$, and it approaches $$g\,(1 + \beta + \beta^2 + \dots) = g/(1 - \beta)$$. With $$\beta = 0.9$$ this is $$10\,g$$, so the steps become **10 times** larger than those of plain gradient descent.
+- **The gradient changes sign at every step**, $$+g, -g, +g, \dots$$, as when jumping across a valley. New and old gradients now partly cancel. The velocity also changes sign, and its size approaches $$g\,(1 - \beta + \beta^2 - \dots) = g/(1 + \beta)$$. This is about $$0.53\,g$$ for $$\beta = 0.9$$, so the steps become about half as large.
 
-In the narrow valley this is exactly what is needed: the shallow $$x$$ direction gets a consistent push and accelerates, while the $$y$$ direction, whose gradient flips sign as the iterate crosses the valley, is calmed.
+Both effects help in the narrow valley. Along the flat direction $$x$$ the gradient keeps its sign, so the steps grow. Along $$y$$ the gradient changes sign whenever the path crosses the valley, so the steps shrink.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.03,"momentum":0.7,"steps":40}'></div>
-<figcaption>Try it: the elongated bowl L = ½(x² + 10y²) from [[Gradient Descent]], with η = 0.03 and 40 steps. With momentum β = 0.7 the loss ends near 5·10⁻⁶; set β to 0 and plain gradient descent is still at 0.7, crawling along the shallow x-direction. Push β to 0.9 and the path overshoots and spirals, ending at 0.3: too much momentum. Momentum also tolerates larger steps: heavy-ball is stable up to η = 2(1 + β)/10, which is 0.34 for β = 0.7, against 0.2 for plain gradient descent.</figcaption>
+<figcaption>Try it: the elongated bowl L = ½(x² + 10y²) from [[Gradient Descent]], with η = 0.03 and 40 steps. With momentum β = 0.7 the loss ends near 5·10⁻⁶; set β to 0 and plain gradient descent is still at 0.7, moving slowly along the flat x-direction. With β = 0.9 the ball rolls past the lowest point and circles around it, and the loss after 40 steps is 0.3: too much momentum. Momentum also allows larger learning rates. It is stable up to η = 2(1 + β)/10, where 10 is the largest curvature. For β = 0.7 this is 0.34, against 0.2 for plain gradient descent.</figcaption>
 </figure>
 
 ### How much momentum helps
 
-Momentum helps most when the valley is narrow. With the best settings, the number of steps grows with $$\sqrt\kappa$$ instead of $$\kappa$$. For $$\kappa = 100$$:
+Momentum helps most when the valley is narrow. On a bowl, with the best values of $$\eta$$ and $$\beta$$, the number of steps grows with $$\sqrt\kappa$$ instead of $$\kappa$$. For $$\kappa = 100$$ that is 10 instead of 100. The middle column of the table gives the factor by which each step multiplies the error; its formulas are below. The last column is the number of steps $$t$$ after which this factor to the power $$t$$ is $$10^{-6}$$:
 
 | Method | Error factor per step | Steps to cut the error by $$10^6$$ |
 |---|---|---|
 | best plain gradient descent | 0.980 | 691 |
 | best momentum | 0.818 | 69 |
 
-These step counts use the long-run rates alone. An actual run with momentum from rest takes about 90 steps, because the first steps are slower.
+In a real run, momentum needs about 90 steps and not 69. The velocity starts at 0, so the first steps are smaller, and the factor 0.818 holds only after a while.
 
-**Where these rates come from.** On a quadratic, the analysis can be done exactly (Polyak's heavy-ball method). Along an eigen-direction with curvature $$\lambda$$, the pair (error now, error before) evolves by a fixed $$2 \times 2$$ matrix, and the method converges when the eigenvalues of this matrix are smaller than 1 in size. That gives the stability range quoted in the widget caption, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum tolerates larger steps. The best choices are
+**Where these rates come from.** On a bowl everything can be calculated exactly. (This form of momentum is also called the **heavy-ball method**, and the analysis is due to Polyak.) Look at one direction with curvature $$\lambda$$. The next error depends on the last two errors, because the velocity comes from the last move. So each step multiplies the pair (error now, error before) by a fixed $$2 \times 2$$ matrix. The errors shrink if both eigenvalues of this matrix are smaller than 1 in size. This gives the limit quoted under the figure above, $$\eta < 2(1 + \beta)/\lambda_{\max}$$. The fastest choice is
 
 $$
 \eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 .
 $$
 
-With them the error shrinks in the long run by a factor $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ per step in every direction, against $$(\kappa - 1)/(\kappa + 1)$$ for the best plain gradient descent.
+With these values, each step in the long run multiplies the error by $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$. For $$\kappa = 100$$ this is $$9/11 = 0.818$$. The best plain gradient descent has $$(\kappa - 1)/(\kappa + 1) = 99/101 = 0.980$$.
 
-For $$\kappa = 100$$ the optimal $$\beta$$ is $$0.67$$. With noisy mini-batch gradients the theory is less clean, and $$0.9$$ is the standard default.
+The best $$\beta$$ for $$\kappa = 100$$ is $$(9/11)^2 = 0.67$$. For a neural network we know neither $$\kappa$$ nor the exact gradient, so these formulas cannot be used directly. People usually start with $$\beta = 0.9$$ and adjust $$\eta$$.
 
 ### Nesterov momentum
 
-A small change evaluates the gradient where the ball is about to be rather than where it is:
+Before computing the gradient at step $$t$$, we already know a part of the coming move: the old velocity will carry the ball by $$-\eta\beta\, v_{t-1}$$. Nesterov's variant computes the gradient there, at the point where the ball is about to be:
 
 $$
 v_t = \beta\, v_{t-1} + \nabla L\big(\theta_{t-1} - \eta\beta\, v_{t-1}\big), \qquad \theta_t = \theta_{t-1} - \eta\, v_t .
 $$
 
-If momentum is about to carry the iterate past the valley floor, the look-ahead gradient already points back and brakes earlier. For smooth convex functions Nesterov's method achieves the optimal rate among first-order methods; in deep learning the difference from heavy-ball momentum is usually small.
+If the old velocity is about to carry the ball past the bottom of the valley, the gradient there already points back, so the ball slows down one step earlier. For convex losses with limited curvature, one can prove that no method using only gradients has a better worst-case rate, up to a constant factor (with suitable $$\eta$$ and $$\beta$$). In the training of neural networks the difference from ordinary momentum is usually small.
 
-**A note on conventions.** Many papers write momentum as an average, $$m_t = \beta m_{t-1} + (1 - \beta) g_t$$. That is the same method with the velocity scaled by $$1 - \beta$$, so the learning rate must be $$1/(1 - \beta)$$ times larger (10× for $$\beta = 0.9$$) to match. PyTorch's SGD uses the sum form above.
+**A note on notation.** Many papers write momentum as an average and not as a sum: $$m_t = \beta m_{t-1} + (1 - \beta) g_t$$. Then $$m_t$$ is the velocity above multiplied by $$1 - \beta$$. To make the same steps, the learning rate must be $$1/(1 - \beta)$$ times larger, which is 10 times for $$\beta = 0.9$$. The SGD in the library PyTorch uses the sum.
 
 ## RMSProp
 
-Momentum still uses one learning rate for all parameters. But on the bowl the gradient along $$y$$ is $$10y$$ and along $$x$$ it is $$x$$: each coordinate's gradient carries its own curvature as a scale. Divide it out. Keep a running average of the **squared** gradient of each coordinate, and divide by its square root:
+Momentum still uses one learning rate for all parameters. But in the bowl the gradient along $$y$$ is $$10y$$ and along $$x$$ it is $$x$$, so at the same distance from the minimum it is 10 times larger along $$y$$. RMSProp removes this difference. For each parameter it keeps a running average $$s$$ of its **squared** gradients, and it divides the gradient by the square root of this average:
 
 $$
-s_t = \rho\, s_{t-1} + (1 - \rho)\, g_t^2, \qquad \theta_t = \theta_{t-1} - \eta\, \frac{g_t}{\sqrt{s_t} + \epsilon} ,
+s_t = \rho\, s_{t-1} + (1 - \rho)\, g_t^2, \qquad \theta_t = \theta_{t-1} - \eta\, \frac{g_t}{\sqrt{s_t} + \epsilon} .
 $$
 
-where squares, roots and division are elementwise, $$\rho$$ is around 0.9 to 0.99, and $$\epsilon$$ (e.g. $$10^{-8}$$) avoids division by zero. $$\sqrt{s_t}$$ is the root-mean-square (RMS) of recent gradients, hence the name.
+The square, the square root and the division are done separately for each parameter. The number $$\rho$$ (rho), between about 0.9 and 0.99, says how much of the old average is kept. The tiny number $$\epsilon$$ (epsilon), for example $$10^{-8}$$, prevents a division by zero. The square root of a mean of squares is called a root mean square (RMS), which gives the method its name. It measures the typical size of the recent gradients, whatever their sign.
 
-What this does: a coordinate whose gradients are consistently large gets its steps shrunk; one whose gradients are tiny gets them enlarged. The ratio $$g_t/\sqrt{s_t}$$ is of order 1 for every coordinate, so all parameters move by roughly $$\eta$$ per step. Its predecessor **Adagrad** divided by the square root of the *sum* of all past squared gradients, which keeps shrinking the steps; this suits sparse convex problems but stalls long deep-learning runs, which RMSProp's exponential forgetting avoids.
+Suppose one parameter always has a gradient of 100 and another one of 0.01. Then $$\sqrt{s_t}$$ approaches 100 for the first and 0.01 for the second, and the ratio $$g_t/\sqrt{s_t}$$ is 1 for both. So both move by about $$\eta$$ per step, although their gradients differ by a factor of 10,000. An earlier method, **Adagrad**, divides by the square root of the *sum* of all past squared gradients. This sum only grows, so the steps become smaller and smaller, and in long training runs of neural networks they become too small to make progress. The average in RMSProp forgets old gradients and avoids this.
 
-The cost of this rescaling: dividing by a per-coordinate magnitude is a crude diagonal approximation of dividing by curvature ([[Taylor Series]]). It handles coordinates with different scales, but not a valley that is narrow along a diagonal direction, which mixes coordinates.
+RMSProp has a limit. It can only stretch or shrink the steps along the axes of the parameters. If a valley is narrow along $$y$$, it helps. If a valley runs diagonally, both parameters have gradients of similar size, so dividing each by its own size changes little, and the valley stays narrow. The Muon method below deals with this case.
 
 ## Adam
 
@@ -110,16 +110,16 @@ Adam combines the two ideas. For every parameter it keeps two running averages:
 - $$m_t$$, the average of recent gradients (the first moment). It says which way the gradient has been pointing, as in momentum.
 - $$v_t$$, the average of recent squared gradients (the second moment). Its square root says how large the gradient usually is, as in RMSProp. This $$v$$ is not the velocity of the momentum section.
 
-In symbols,
+As formulas, where $$\beta_1$$ and $$\beta_2$$ say how much of each old average is kept:
 
 $$
-m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 ,
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 .
 $$
 
-Both averages start at zero, so at first they are too small. Adam corrects this by dividing (explained [below](#why-bias-correction)):
+Both averages start at zero, so at first they are too small. Adam corrects this by a division (explained [below](#why-bias-correction)). Here $$\beta_1^t$$ is $$\beta_1$$ to the power $$t$$:
 
 $$
-\hat m_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat v_t = \frac{v_t}{1 - \beta_2^t} ,
+\hat m_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat v_t = \frac{v_t}{1 - \beta_2^t} .
 $$
 
 Then each parameter steps along its average gradient, divided by the usual size of its gradient:
@@ -128,21 +128,21 @@ $$
 \theta_t = \theta_{t-1} - \eta\, \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} .
 $$
 
-The defaults from the paper are $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$, $$\epsilon = 10^{-8}$$. $$\hat m_t$$ estimates the mean gradient $$\mathbb{E}[g]$$ and $$\hat v_t$$ the mean squared gradient $$\mathbb{E}[g^2]$$ ([[Expectation and Variance]]), each over roughly the last $$1/(1 - \beta)$$ steps: 10 steps for $$\beta_1$$, 1000 for $$\beta_2$$.
+The paper that introduced Adam recommends $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$ and $$\epsilon = 10^{-8}$$. So $$\hat m_t$$ estimates the mean gradient $$\mathbb{E}[g]$$, and $$\hat v_t$$ the mean squared gradient $$\mathbb{E}[g^2]$$ ([[Expectation and Variance]]). An average that keeps the part $$\beta$$ at each step covers roughly the last $$1/(1 - \beta)$$ steps. This is $$1/0.1 = 10$$ steps for $$\beta_1$$ and $$1/0.001 = 1000$$ for $$\beta_2$$.
 
 ### Why bias correction
 
-Both averages start at 0, so early on they are too small. If the gradient were constant, $$g_t = g$$, then
+Suppose the gradient is the same at every step, $$g_t = g$$. A correct average would then be $$g$$. But after the first step $$m_1 = 0.9 \cdot 0 + 0.1\, g = 0.1\,g$$, because 90% of the weight is on the starting value 0. After $$t$$ steps,
 
 $$
 m_t = (1 - \beta_1)\big(g + \beta_1 g + \dots + \beta_1^{t-1} g\big) = (1 - \beta_1^t)\, g .
 $$
 
-The same holds in expectation for stationary random gradients. Dividing by $$1 - \beta_1^t$$ removes exactly this shrinkage. It matters most for $$v$$: with $$\beta_2 = 0.999$$, after 10 steps $$1 - \beta_2^{10} \approx 0.01$$, so the uncorrected $$v_t$$ is 100 times too small and the step $$\hat m/\sqrt{v}$$ about 10 times too large. As $$t$$ grows the corrections tend to 1 and disappear.
+Dividing by $$1 - \beta_1^t$$ gives back exactly $$g$$. For gradients that vary at random around a fixed mean, the same holds on average. The correction matters most for $$v$$, whose average is slower. With $$\beta_2 = 0.999$$, after 10 steps $$1 - \beta_2^{10} \approx 0.01$$. So without the correction $$v_t$$ would be about 100 times too small, its square root 10 times too small, and the step $$\hat m/\sqrt{v}$$ about 10 times too large. As $$t$$ grows, $$\beta^t$$ goes to 0, both divisors go to 1, and the correction has no more effect.
 
 ### What the update means
 
-Ignore $$\epsilon$$. The step for each coordinate is $$\eta$$ times
+Leave out the tiny $$\epsilon$$. Then the step of each parameter is $$\eta$$ times the ratio
 
 $$
 \frac{\hat m_t}{\sqrt{\hat v_t}} \approx \frac{\mathbb{E}[g]}{\sqrt{\mathbb{E}[g^2]}} .
@@ -155,15 +155,15 @@ Two examples show what this ratio does:
 | 1, 1, 1, 1 | 1 | 1 | 1 |
 | 3, −1, 3, −1 | 1 | 5 | 0.45 |
 
-Both have the same average gradient. The second keeps changing direction, so its parameter takes steps less than half as long.
+In the second row the mean of the squares is $$(9 + 1 + 9 + 1)/4 = 5$$, and the ratio is $$1/\sqrt5 = 0.45$$. Both rows have the same average gradient. The second gradient keeps changing its sign, so its parameter takes steps less than half as long.
 
-In general, $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, so this ratio has magnitude at most about 1, and it is near 1 only when the gradient is consistent across steps (mean large compared with the noise). When the gradient is mostly noise, the mean is small relative to the RMS and the step shrinks. So:
+In general, $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$. The denominator is therefore never smaller than the size of the numerator, and the ratio lies between −1 and 1. It is near 1 or −1 when the gradient is nearly the same at every step. It is near 0 when the gradient is mostly noise. Three things follow, as long as the gradients do not change too quickly for the running averages:
 
-- each parameter moves at most about $$\eta$$ per step, so $$\eta$$ is a step length in **parameter units**, not a multiplier of the gradient;
-- the update is **invariant to rescaling the loss**: multiply $$L$$ by 100 and $$m$$ grows 100-fold, $$\sqrt v$$ too, and the step is unchanged;
-- noisy coordinates are automatically damped, a signal-to-noise ratio built into the step.
+- Each parameter moves by at most about $$\eta$$ per step. So $$\eta$$ is the length of a step, measured in the same units as the parameter. In gradient descent, $$\eta$$ is a factor by which the gradient is multiplied.
+- Multiplying the whole loss by 100 changes nothing. Then $$m$$ becomes 100 times larger, $$\sqrt v$$ does too, and their ratio stays the same.
+- A parameter whose gradient is mostly noise takes small steps.
 
-Figure 1 shows the consequence on the bowl. Because every coordinate moves by about $$\eta$$, Adam's first steps head diagonally, at the same speed in $$x$$ and $$y$$, rather than straight down the steep side. It reaches the bottom region quickly, but then, with a fixed $$\eta$$, it keeps taking steps of order $$\eta$$ and circles around the minimum. That is why Adam is usually run with a learning-rate schedule that decays $$\eta$$ ([[Stochastic Gradient Descent]]).
+Figure 1 shows this on the bowl. At first both parameters move by about $$\eta$$ per step, so Adam goes diagonally, while gradient descent goes down the steep side first. Adam gets near the bottom quickly. But with a fixed $$\eta$$ its steps do not become short there, and it circles around the minimum. That is one reason why Adam is usually used with a schedule that lowers $$\eta$$ during training ([[Stochastic Gradient Descent]]).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 260" width="560" role="img" aria-label="Paths of gradient descent, momentum and Adam on the elongated bowl one half of x squared plus 10 y squared, 40 steps each">
@@ -181,106 +181,106 @@ Figure 1 shows the consequence on the bowl. Because every coordinate moves by ab
 <line class="c3 thick" x1="306" y1="46" x2="330" y2="46"/><text class="t" x="336" y="50">momentum, η = 0.03, β = 0.7</text>
 <line class="c2 thick" x1="306" y1="64" x2="330" y2="64"/><text class="t" x="336" y="68">Adam, η = 0.3</text>
 </svg>
-<figcaption>Figure 1. Forty steps of three optimizers on L = ½(x² + 10y²) from (−4, 2.5). Gradient descent (blue) drops down the steep y-direction first and then crawls along x, ending at loss 0.70. Momentum (green) overshoots in y but speeds along x and ends near 5·10⁻⁶. Adam (orange) moves both coordinates at about the same rate, so it heads diagonally; with a constant η = 0.3 it then circles the minimum and ends at loss 0.14.</figcaption>
+<figcaption>Figure 1. Forty steps of three optimizers on L = ½(x² + 10y²) from (−4, 2.5). Gradient descent (blue, η = 0.03) goes down the steep y-direction first, then moves slowly along x, and ends at loss 0.70. Momentum (green, η = 0.03, β = 0.7) goes too far in y at first, but moves quickly along x and ends near 5·10⁻⁶. Adam (orange, η = 0.3) moves x and y at about the same rate, so it goes diagonally; then it circles around the minimum and ends at loss 0.14.</figcaption>
 </figure>
 
-The bowl is a toy. Figure 2 runs the same three optimizers on a real problem that is badly conditioned only because of its measurement units: logistic regression on penguin measurements recorded in millimetres and grams.
+Figure 2 runs the same three optimizers on real data: [[Logistic Regression]] that predicts the sex of a penguin from four measurements. Lengths are in millimetres and the body mass is in grams. Only because of these units, the condition number is very large, so the loss is an extremely narrow valley.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/momentum-adam-penguins.png" alt="Three panels for logistic regression predicting penguin sex from bill length, bill depth, flipper length and body mass, full-batch, from zero weights. a: loss gap on a log scale over 2000 steps with the raw features; gradient descent (blue) and momentum (green) flatten out near the starting gap of about 0.45 after a brief initial drop, while Adam (orange) keeps falling to about 0.12 with small spikes. b: the same with standardized features over 300 steps; all three fall by many orders of magnitude, momentum fastest, then gradient descent, then Adam. c: loss gap after 2000 steps against learning rate from 10 to the minus 9 to 1, raw features; gradient descent and momentum barely improve below about 3 times 10 to the minus 7 and blow up just above it, while Adam improves over a wide range of learning rates up to 10 to the minus 2, with its best value near 3 times 10 to the minus 3." loading="lazy">
-<figcaption>Figure 2. Three optimizers on a real problem, each with its best learning rate: predicting the sex of 333 penguins from four measurements. (a) Features in their raw units, some in thousands and some in tens: gradient descent and momentum barely move, Adam gets much further but does not converge. (b) After standardizing the features all three converge, momentum first (45 steps). (c) With raw features only Adam has a wide range of usable learning rates. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. Three optimizers on a real problem, each with its best learning rate: predicting the sex of 333 penguins from four measurements. The loss gap is the loss minus its lowest possible value. (a) Features in their raw units, some in the thousands and some in the tens: the gap starts at 0.45, and after 2000 steps gradient descent is at 0.43, momentum at 0.35 and Adam at 0.12, so none has reached the minimum. (b) After standardizing the features (mean 0, standard deviation 1) all three reach the minimum, momentum first: its gap is below one millionth after 45 steps. (c) With raw features only Adam has a wide range of learning rates that improve the loss clearly. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## Two steps of Adam by hand
 
-Minimize $$L(w) = (w - 3)^2$$ from $$w_0 = 0$$ with $$\eta = 0.1$$, $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$. The gradient is $$L'(w) = 2(w - 3)$$.
+Take the valley $$L(w) = (w - 3)^2$$ from [[Gradient Descent]], with one parameter and its lowest point at $$w = 3$$. Its gradient is $$L'(w) = 2(w - 3)$$. Start at $$w_0 = 0$$ with $$m_0 = v_0 = 0$$ and choose $$\eta = 0.1$$, with the usual $$\beta_1 = 0.9$$ and $$\beta_2 = 0.999$$.
 
 **Step 1.**
 
 1. Gradient: $$g_1 = 2(0 - 3) = -6$$.
-2. Moments: $$m_1 = 0.1 \cdot (-6) = -0.6$$; $$v_1 = 0.001 \cdot 36 = 0.036$$.
+2. Averages: $$m_1 = 0.1 \cdot (-6) = -0.6$$, where 0.1 is $$1 - \beta_1$$, and $$v_1 = 0.001 \cdot 36 = 0.036$$, where 0.001 is $$1 - \beta_2$$ and 36 is $$g_1^2$$.
 3. Bias correction: $$\hat m_1 = -0.6/0.1 = -6$$; $$\hat v_1 = 0.036/0.001 = 36$$.
-4. Step: $$\eta\, \hat m_1/\sqrt{\hat v_1} = 0.1 \cdot (-6)/6 = -0.1$$, so $$w_1 = 0.1$$.
+4. Step: $$\eta\, \hat m_1/\sqrt{\hat v_1} = 0.1 \cdot (-6)/6 = -0.1$$. This is subtracted from $$w_0 = 0$$, so $$w_1 = 0.1$$.
 
-The first step is exactly $$\eta$$ times the sign of the gradient: $$\hat m_1/\sqrt{\hat v_1} = g_1/\lvert g_1 \rvert$$. Without bias correction it would be $$0.1 \cdot 0.6/\sqrt{0.036} = 0.316$$, more than three times larger, and the more so the larger $$\beta_2$$ is.
+In the first step the ratio is always $$\hat m_1/\sqrt{\hat v_1} = g_1/\lvert g_1 \rvert$$, which is 1 or −1. So the first step has length exactly $$\eta$$, whatever the gradient is. Without the bias correction its length would be $$0.1 \cdot 0.6/\sqrt{0.036} = 0.316$$, more than three times larger.
 
 **Step 2.**
 
 1. Gradient: $$g_2 = 2(0.1 - 3) = -5.8$$.
-2. Moments: $$m_2 = 0.9 \cdot (-0.6) + 0.1 \cdot (-5.8) = -1.12$$; $$v_2 = 0.999 \cdot 0.036 + 0.001 \cdot 33.64 = 0.069604$$.
-3. Bias correction: $$\hat m_2 = -1.12/(1 - 0.81) = -5.895$$; $$\hat v_2 = 0.069604/(1 - 0.998001) = 34.82$$, so $$\sqrt{\hat v_2} = 5.901$$.
+2. Averages: $$m_2 = 0.9 \cdot (-0.6) + 0.1 \cdot (-5.8) = -1.12$$; $$v_2 = 0.999 \cdot 0.036 + 0.001 \cdot 33.64 = 0.069604$$, where $$33.64 = 5.8^2$$.
+3. Bias correction, with $$0.9^2 = 0.81$$ and $$0.999^2 = 0.998001$$: $$\hat m_2 = -1.12/(1 - 0.81) = -5.895$$; $$\hat v_2 = 0.069604/(1 - 0.998001) = 34.82$$, so $$\sqrt{\hat v_2} = 5.901$$.
 4. Step: $$0.1 \cdot (-5.895)/5.901 = -0.0999$$, so $$w_2 = 0.1999$$.
 
-Now redo it for $$L(w) = 100(w - 3)^2$$: every gradient is 100 times larger ($$g_1 = -600$$), $$m$$ grows 100-fold and $$\sqrt{v}$$ too, and the iterates are exactly the same, $$0.1$$ then $$0.1999$$. Gradient descent with $$\eta = 0.1$$ would instead jump to $$w_1 = 0.6$$ on the first loss and to $$w_1 = 60$$ on the second. Adam is insensitive to the scale of the gradient; the price is that it moves only about $$\eta$$ per step even when far from the minimum (here it needs about 40 steps to first reach $$w = 3$$, and then overshoots).
+Now repeat this for $$L(w) = 100(w - 3)^2$$. Every gradient is 100 times larger, for example $$g_1 = -600$$. Both $$m$$ and $$\sqrt{v}$$ become 100 times larger too, and Adam goes through exactly the same points, $$0.1$$ and then $$0.1999$$. Gradient descent with $$\eta = 0.1$$ would jump to $$w_1 = 0.1 \cdot 6 = 0.6$$ on the first loss and to $$w_1 = 0.1 \cdot 600 = 60$$ on the second. So with Adam the learning rate need not be changed when the loss is scaled. But Adam also moves only about $$\eta$$ per step when the minimum is far away. Here it needs about 40 steps to reach $$w = 3$$ for the first time, and then it goes past it, because $$m$$ still contains the earlier gradients.
 
 ## AdamW
 
-[[Regularization|L2 regularization]] adds $$\tfrac{\lambda}{2}\lVert\theta\rVert^2$$ to the loss, which adds $$\lambda\theta$$ to the gradient. For plain SGD that is the same as **weight decay**, shrinking the weights by a constant factor each step:
+[[Regularization|L2 regularization]] keeps the weights small by adding $$\tfrac{\lambda}{2}\lVert\theta\rVert^2$$ to the loss. (Here $$\lambda$$ is the strength of this penalty, not a curvature.) Its derivative is $$\lambda\theta$$, so this is added to the gradient. With plain SGD the result is the same as **weight decay**: at every step, first multiply all weights by a number slightly below 1, then make the usual step:
 
 $$
 \theta_t = \theta_{t-1} - \eta\,(g_t + \lambda\theta_{t-1}) = (1 - \eta\lambda)\,\theta_{t-1} - \eta\, g_t .
 $$
 
-Under Adam the two are no longer the same. If $$\lambda\theta$$ is added to the gradient, it goes into $$m$$ and $$v$$ and is divided by $$\sqrt{\hat v}$$ like everything else. A parameter with large gradients has a large $$\sqrt{\hat v}$$, so its decay is divided down and it is barely regularized; a parameter with tiny gradients is decayed strongly. The regularization strength ends up depending on gradient statistics, which is not what anyone intended.
+With Adam the two are no longer the same. If $$\lambda\theta$$ is added to the gradient, it goes into $$m$$ and $$v$$ and is divided by $$\sqrt{\hat v}$$ like the rest. Take two parameters with the same value, one with typical gradients of size 10 and one of size 0.1. The decay of the first is divided by about 10 and that of the second by about 0.1, so the second shrinks about 100 times as strongly. This was not the purpose of the penalty, which should treat both alike.
 
-**AdamW** (Loshchilov and Hutter, "Decoupled Weight Decay Regularization") applies the decay directly to the weights, outside the adaptive scaling:
+**AdamW** (Loshchilov and Hutter, "Decoupled Weight Decay Regularization") keeps the decay separate from the gradient ("decoupled"). It is applied directly to the weights and not divided by $$\sqrt{\hat v_t}$$:
 
 $$
-\theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) ,
+\theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) .
 $$
 
-with $$m$$ and $$v$$ computed from the loss gradient alone. Every weight now shrinks by the same factor $$1 - \eta\lambda$$ per step. Empirically this generalizes better and makes the learning rate and the decay easier to tune separately; it is the standard optimizer for Transformers and for most large-scale training, although several of the largest recent language models use [Muon](#muon) for their weight matrices.
+Here $$m$$ and $$v$$ are computed from the gradient of the loss without the penalty. Now the decay multiplies every weight by the same factor $$1 - \eta\lambda$$ per step. In the experiments of the paper this gave lower errors on test data, and good values of $$\eta$$ and $$\lambda$$ could be chosen more independently of each other. AdamW became the usual optimizer for Transformers and for most large training runs. Several of the largest recent language models, however, use [Muon](#muon) for their weight matrices.
 
 ## Muon
 
-Adam treats a weight matrix as a list of separate numbers, so it cannot fix a valley that is narrow along a diagonal direction (see [RMSProp](#rmsprop)). **Muon** ([Jordan et al., 2024](https://kellerjordan.github.io/posts/muon/)) rescales the whole matrix at once:
+Most weights of a neural network are arranged in matrices, one or more per layer. Adam treats such a matrix as a list of separate numbers, so it cannot correct a valley that runs diagonally (see [RMSProp](#rmsprop)). **Muon** ([Jordan et al., 2024](https://kellerjordan.github.io/posts/muon/)) treats the matrix $$W$$ as a whole. At each step:
 
-1. Keep the momentum of the gradient, as a matrix $$M$$.
+1. Compute the velocity as in momentum. It has one number per weight, so it is a matrix $$M$$ of the same shape as $$W$$.
 2. Take its SVD, $$M = U \Sigma V^\top$$ ([[Singular Value Decomposition]]). $$U$$ and $$V$$ hold the directions in which $$M$$ acts, and the singular values in $$\Sigma$$ say how strongly it acts along each one.
-3. Drop $$\Sigma$$ and step:
+3. Leave out $$\Sigma$$ and make the step with the rest:
 
 $$
 W_t = W_{t-1} - \eta\, U V^\top .
 $$
 
-Dropping $$\Sigma$$ sets every singular value to 1. The directions stay, and the step is equally strong along all of them.
+Leaving out $$\Sigma$$ is the same as setting every singular value to 1. The directions stay as they were, but the step is equally strong along all of them. RMSProp makes the steps of all parameters similar in size; Muon does this for the directions of the matrix.
 
-**By hand.** Tilt the bowl. Give every column $$w$$ of a $$2 \times 2$$ matrix $$W$$ the loss $$\tfrac12 w^\top A w$$ with
+**By hand.** Take a small case with a diagonal valley. $$W$$ is a $$2 \times 2$$ matrix. The loss is the sum over its two columns $$w$$ of $$\tfrac12 w^\top A w$$, with
 
 $$
 A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} .
 $$
 
-The curvature is 3 along $$(1, 1)/\sqrt2$$ and 1 along $$(1, -1)/\sqrt2$$, both diagonal directions. The gradient is $$AW$$ and the minimum is $$W = 0$$. Start at $$W_0 = I$$, where the gradient is $$A$$ itself.
+The curvatures are the eigenvalues of $$A$$: 3 along $$(1, 1)/\sqrt2$$ and 1 along $$(1, -1)/\sqrt2$$. Both directions are diagonal. The gradient is $$AW$$, and the loss is lowest at $$W = 0$$. Start at the identity matrix, $$W_0 = I$$, where the gradient is $$A$$ itself, and make the first step:
 
-- Gradient descent steps along $$A$$: three times as far in the steep direction as in the shallow one.
-- Adam's first step is $$\eta$$ times the sign of each entry, here a matrix of ones. Its singular values are 2 and 0, so the shallow direction gets no step at all.
-- Muon's first step has $$UV^\top = I$$, so $$W_1 = (1 - \eta)\, I$$: from this start it heads straight for the minimum.
+- Gradient descent moves by $$-\eta A$$. This is three times as far in the steep direction as in the flat one.
+- Adam's first step has length $$\eta$$ for every entry, with the sign of its gradient. All entries of $$A$$ are positive, so the step is $$-\eta$$ times a matrix of ones. Its singular values are 2, along the steep direction, and 0, along the flat one. So nothing moves in the flat direction.
+- For Muon, the matrix is symmetric with positive eigenvalues, so $$U$$ and $$V$$ are equal and $$UV^\top = I$$. The step leads to $$W_1 = (1 - \eta)\, I$$, straight toward the minimum $$W = 0$$.
 
-**Avoiding the SVD.** An SVD at every step would be slow on a GPU, so Muon approximates $$UV^\top$$ using matrix products only, with the **Newton–Schulz iteration**. Scale $$M$$ so that its singular values are at most 1, then repeat $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Each pass keeps $$U$$ and $$V$$ and maps every singular value $$s$$ to $$\tfrac32 s - \tfrac12 s^3$$, which pushes it towards 1: 0.5 becomes 0.688, then 0.869, 0.975 and 0.999. Muon uses a tuned fifth-degree version and stops after about five passes, with singular values only roughly equal to 1. It stores one extra matrix per weight matrix, where Adam stores two.
+**Avoiding the SVD.** Computing an SVD at every step would be slow on graphics processors (GPUs), which are fastest at multiplying matrices. So Muon approximates $$UV^\top$$ with matrix products only, by the **Newton–Schulz iteration**. First divide $$M$$ by a number so that its singular values are at most 1, and call the result $$X$$. Then replace $$X$$ several times by $$\tfrac32 X - \tfrac12 X X^\top X$$. Each pass keeps $$U$$ and $$V$$ and changes every singular value $$s$$ to $$\tfrac32 s - \tfrac12 s^3$$, which is closer to 1. For example, 0.5 becomes 0.688, then 0.869, 0.975 and 0.999. Muon uses a similar formula with a fifth power, adjusted so that small values grow faster. It stops after about five passes, when the singular values are only roughly 1. Muon stores one extra matrix for each weight matrix, and Adam stores two.
 
-**Related optimizers.** Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) and SOAP ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)) also rescale the whole matrix. They accumulate $$GG^\top$$ and $$G^\top G$$ over the steps, where $$G$$ is the gradient matrix: a matrix version of Adam's $$v$$. Muon keeps only the momentum.
+**Related optimizers.** Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) and SOAP ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)) also treat the matrix as a whole. They collect the products $$GG^\top$$ and $$G^\top G$$ over the steps, where $$G$$ is the gradient matrix. These play the role of Adam's average of squared gradients. Muon does not store them.
 
-**Where it is used.** Muon is meant for the weight matrices of hidden layers. Embeddings, the output layer, biases and normalization gains usually stay with AdamW, so one training run uses both. By the end of 2026, several of the largest open language models had been pretrained with Muon or a close variant: Kimi K2 and GLM-4.5 in 2025, GLM-5 and DeepSeek-V4 in 2026. Others stay with AdamW, for example Nemotron 3 Super (2026).
+**Where it is used.** Muon is used for the weight matrices inside the network. The matrices at the input and at the output, and parameters that are not matrices, usually stay with AdamW, so one training run uses both. By the end of 2026, several of the largest language models with freely available weights had been trained with Muon or a close variant: Kimi K2 and GLM-4.5 in 2025, GLM-5 and DeepSeek-V4 in 2026. Others stay with AdamW, for example Nemotron 3 Super (2026).
 
-**How much it saves** is less settled. The study that scaled it up, by adding AdamW-style weight decay and rescaling each update ([Liu et al., 2025](https://arxiv.org/abs/2502.16982)), reports about twice the compute efficiency of AdamW. A comparison that tuned every optimizer ([Wen et al., 2025](https://arxiv.org/abs/2509.02046)) finds a speedup of 1.4 times at 0.1 billion parameters and only 1.1 times at 1.2 billion.
+**How much it saves** is less clear. One study adapted it for large models, by adding weight decay as in AdamW and adjusting the size of each step ([Liu et al., 2025](https://arxiv.org/abs/2502.16982)). It reports that Muon needs about half the computing of AdamW for the same result. Another study chose the best settings for every optimizer before comparing ([Wen et al., 2025](https://arxiv.org/abs/2509.02046)). It finds that Muon is 1.4 times faster for a model with 0.1 billion parameters and only 1.1 times faster at 1.2 billion.
 
 ## Adam in practice
 
-- **LLM settings.** Large language model pretraining commonly uses AdamW with $$\beta_1 = 0.9$$ and $$\beta_2 = 0.95$$ rather than 0.999; GPT-3, for example, used $$\beta_2 = 0.95$$ and weight decay 0.1. A shorter memory for $$v$$ lets the step size react faster when gradient magnitudes change suddenly, which helps against loss spikes.
-- **Warmup.** In the first steps $$\hat v$$ is estimated from very few gradients, and large early updates can destabilize training. A learning-rate warmup over the first few hundred or thousand steps, followed by cosine or linear decay, is standard ([[Stochastic Gradient Descent]]).
-- **What not to decay.** Weight decay is usually not applied to biases and normalization gains, which have no reason to be pulled toward zero.
-- **ε matters at low precision.** $$\epsilon$$ sets a floor on the denominator. If gradients are tiny, as can happen in [[Mixed-Precision Training|mixed precision]], $$\epsilon = 10^{-8}$$ can dominate $$\sqrt{\hat v}$$ and silently turn Adam into SGD for those parameters; some codebases tune it.
-- **Memory.** Adam stores two extra numbers per parameter. With mixed-precision training the usual accounting is 16 bytes per parameter: 2 for bf16 weights, 2 for bf16 gradients, and 12 for the fp32 master weights, $$m$$ and $$v$$. For a 7-billion-parameter model that is 112 GB before any activations, which is why optimizer state is the first thing sharded across GPUs ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
-- **SGD still has a place.** For convolutional networks such as ResNets, well-tuned SGD with momentum often matches or beats Adam on test accuracy. Vision Transformers are different: in the ablation of the DeiT paper ([Touvron et al., 2020](https://arxiv.org/abs/2012.12877)), one trained from scratch on ImageNet reaches 81.8% top-1 accuracy with AdamW and 74.5% with SGD. Adam's advantage is robustness: it works across very different layers (embeddings, attention, normalization) with one learning rate, which is why it dominates for Transformers.
+- **Settings for language models.** Large language models are commonly trained using AdamW with $$\beta_1 = 0.9$$ and $$\beta_2 = 0.95$$. GPT-3, for example, a language model from 2020, used these values and a weight decay of 0.1. With $$\beta_2 = 0.95$$ the average $$v$$ covers only about the last $$1/0.05 = 20$$ steps instead of 1000. So if the gradients suddenly become larger, $$v$$ grows quickly and the steps do not become too long. This helps to avoid sudden jumps of the loss.
+- **Warmup.** In the first steps $$\hat v$$ is estimated from very few gradients, so it can be far from the typical size, and some steps can be much too large. The usual remedy is to raise the learning rate slowly over the first few hundred or thousand steps, and to lower it later along a cosine or a straight line ([[Stochastic Gradient Descent]]).
+- **What not to decay.** Weight decay is usually applied only to weight matrices. It is left out for the constants that a layer adds (biases) and for scaling factors whose neutral value is 1, because there is no reason to pull these toward 0.
+- **The choice of ε can matter.** If the gradients of a parameter are much smaller than $$\epsilon$$, then $$\epsilon$$ is the larger part of $$\sqrt{\hat v} + \epsilon$$. The division is then by a nearly constant number, and the step is proportional to the gradient again, as in SGD with momentum. This can happen with very small gradients or with numbers stored in few bits ([[Mixed-Precision Training|mixed precision]]). Some training programs therefore use another value than $$10^{-8}$$.
+- **Memory.** Adam stores two extra numbers, $$m$$ and $$v$$, for each parameter. Large models are usually trained in mixed precision. Most calculations use short numbers of 2 bytes, while a more exact copy of the weights, $$m$$ and $$v$$ are kept as long numbers of 4 bytes. Per parameter this gives 2 bytes for the weight, 2 for the gradient, and $$3 \times 4 = 12$$ for the exact copy, $$m$$ and $$v$$: together 16. For a model with 7 billion parameters that is 112 GB, before storing any intermediate results. A GPU with 80 GB of memory cannot hold this alone, so $$m$$, $$v$$ and the exact weights are often the first things to be divided among several GPUs ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
+- **SGD is still used.** For convolutional networks, a common type for images, SGD with momentum and carefully chosen settings often has the same accuracy on test data as Adam or a better one. For Transformers on images the result is different. In an experiment of the DeiT paper ([Touvron et al., 2020](https://arxiv.org/abs/2012.12877)), such a network was trained on ImageNet, a set of photos in 1000 classes. With AdamW it classified 81.8% of the test images correctly, and with SGD 74.5%. One explanation is that a Transformer contains very different kinds of layers, whose gradients differ in size, and Adam adjusts the step for each parameter.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">With momentum $$\beta = 0.5$$ and a constant gradient $$g = 2$$, compute the velocity for the first three steps. What does it approach, and how far has the parameter moved after three steps with $$\eta = 0.1$$?</summary>
 
-$$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$, approaching $$g/(1 - \beta) = 4$$. The parameter has moved $$0.1 \times (2 + 3 + 3.5) = 0.85$$, against $$0.6$$ for plain gradient descent.
+Each new velocity is half of the old one plus the gradient: $$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$. It approaches $$g/(1 - \beta) = 2/0.5 = 4$$. The parameter has moved $$0.1 \times (2 + 3 + 3.5) = 0.85$$. Plain gradient descent would have moved $$3 \times 0.1 \times 2 = 0.6$$.
 
 </details>
 
@@ -294,7 +294,7 @@ With bias correction $$\hat m_1 = g_1$$ and $$\sqrt{\hat v_1} = \lvert g_1 \rver
 <details class="nb-check" markdown="1">
 <summary markdown="span">Using the usual 16-bytes-per-parameter accounting for mixed-precision AdamW, how much memory do the weights, gradients and optimizer state of a 13-billion-parameter model need?</summary>
 
-$$13 \times 10^9 \times 16$$ bytes $$= 208$$ GB, before any activations: more than two 80 GB GPUs hold. Of the 16 bytes, 12 are fp32 master weights, $$m$$ and $$v$$, which is why optimizer state is sharded first.
+$$13 \times 10^9 \times 16$$ bytes $$= 208$$ GB, before storing any intermediate results. Two GPUs with 80 GB each hold only 160 GB. Of the 16 bytes, 12 are for the exact copy of the weights, $$m$$ and $$v$$, so dividing these among several GPUs saves the most memory.
 
 </details>
 
@@ -307,12 +307,12 @@ $$13 \times 10^9 \times 16$$ bytes $$= 208$$ GB, before any activations: more th
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Figure 2: all the numbers.** Gradient descent, heavy-ball momentum and Adam on logistic regression predicting the sex of 333 penguins from four measurements (full batch, starting from θ = 0). Each optimizer gets its best learning rate from a grid of half-decade steps, and momentum also its best β from 0.5, 0.7 and 0.9.
+**Figure 2: all the numbers.** Gradient descent, heavy-ball momentum and Adam on logistic regression predicting the sex of 333 penguins from four measurements (full batch, starting from θ = 0). Each optimizer gets its best learning rate from a grid in which neighbouring values differ by a factor of about 3, and momentum also its best β from 0.5, 0.7 and 0.9.
 
 (a) Features as recorded: body mass in grams is in the thousands, bill depth in the tens, and with the intercept column the condition number of XᵀX is about 2 × 10¹⁰. Gradient descent and momentum must use η ≈ 3 × 10⁻⁷ to survive the body-mass direction and then barely move in the others: after 2000 steps the loss gap is still 0.43 and 0.35, against 0.45 at the start. Adam, which rescales each coordinate by its own gradient size, gets down to 0.12 (with small spikes from its fixed step), but it does not converge either.
 
 (b) After standardizing, κ drops to 25 and all three converge: the loss gap falls below 10⁻⁶ in 45 steps with momentum (β = 0.7), 76 with gradient descent and 104 with Adam.
 
-(c) With raw features, gradient descent and momentum have no usable learning rate: anything above about 10⁻⁶ ends worse than the start. Adam improves on the start for every η from 10⁻⁹ to 10⁻², by far the most between 10⁻⁴ and 10⁻²: its η is a step length in parameter units, not a multiplier of wildly scaled gradients. Per-coordinate scaling helps a lot, but it is a diagonal fix; standardizing the inputs first helps every optimizer more.
+(c) With raw features, gradient descent and momentum have no usable learning rate: anything above about 10⁻⁶ ends worse than the start. Adam improves on the start for every η from 10⁻⁹ to 10⁻², by far the most between 10⁻⁴ and 10⁻²: its η is a step length in parameter units, not a multiplier of wildly scaled gradients. Scaling each parameter separately helps a lot, but it cannot correct a valley that runs diagonally; standardizing the inputs first helps every optimizer more.
 
 </div>

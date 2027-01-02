@@ -1,11 +1,11 @@
 ---
 title: Vectors
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [linear-algebra]
 ---
 
-> **Why it matters.** Every input a model sees, every parameter it learns and every hidden state it computes is stored as a vector, which is a list of numbers. Images, sentences and user profiles are all turned into vectors before any learning happens. Similar things usually end up as vectors that are close to each other.
+> **Why it matters.** Every input a model sees, every number it learns and every result it computes along the way is stored in vectors. A vector is a list of numbers. Images, sentences and user profiles are all turned into vectors before any learning happens. Similar things usually end up as vectors that are close to each other.
 
 **Builds on:** nothing — start here<br>**Leads to:** [[Dot Product and Norms]] · [[Matrices]] · [[Embeddings]]
 {: .nb-path}
@@ -15,7 +15,7 @@ tags: [linear-algebra]
 You can think of a vector as an arrow or as a list of numbers. Both views are common in ML.
 
 - **An arrow.** A vector in the plane is an arrow from the origin to a point. It has a direction and a length. Adding vectors means walking along one arrow and then the other.
-- **A list of features.** A house can be described by (floor area 120 m², 3 bedrooms, 15 years old). That is a vector with 3 entries. We cannot draw an arrow in 768 dimensions, but the arithmetic is the same as in 2-D.
+- **A list of features.** A house can be described by (floor area 120 m², 3 bedrooms, 15 years old). That is a vector with 3 numbers, called its **entries**. Vectors in ML are often much longer. The language model BERT, for example, describes each piece of text, about one word, by 768 numbers. Nobody can draw an arrow with 768 entries, but we add and scale such vectors in the same way as short ones.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/vectors.svg" alt="" width="120" height="84">
@@ -35,9 +35,9 @@ What to notice:
 
 - **The order does not matter.** Along a then b, or along b then a: the dashed lines meet at the same point.
 - **The numbers simply add.** 3 + 1 = 4 steps east, 1 + 2 = 3 steps north.
-- **A detour is never shorter.** ‖a + b‖ never exceeds ‖a‖ + ‖b‖. The two are equal only when the arrows point the same way.
+- **A detour is never shorter.** The straight arrow from the start to the end is never longer than the two walks together. It is equally long only when both walks go in the same direction.
 
-Most of what you learn from 2-D arrows still holds in 768 dimensions, because lengths, angles and projections use the same formulas. Some things do look different in high dimensions. For example, two random directions in 768 dimensions are almost perpendicular ([[Dot Product and Norms]]), and random points are all about equally far apart ([[Euclidean Distance]]).
+Arrows in the plane have 2 entries, so we say they have 2 **dimensions**. Most of what you learn from them still holds for vectors with 768 dimensions, because the formulas for lengths and angles are the same. Some things do look different there. For example, two arrows that point in random directions are almost always nearly perpendicular ([[Dot Product and Norms]]), and random points are all about equally far apart ([[Euclidean Distance]]).
 
 ## Writing a vector down
 
@@ -47,26 +47,74 @@ $$
 \mathbf{x} = (x_1, x_2, \dots, x_n) \in \mathbb{R}^n .
 $$
 
-$$n$$ is the **dimension**, $$x_i$$ is the $$i$$-th **component**. In ML code a vector is a 1-D array; by convention in math it is a **column**, and $$\mathbf{x}^\top$$ (transpose) is the same numbers as a row.
+Read it piece by piece, with the walk $$(3, 1)$$ as the example:
 
-**Shape bugs.** A length-3 array, a 3×1 column and a 1×3 row are different objects in NumPy/PyTorch; broadcasting can silently turn a bug into a 3×3 matrix.
+- $$\mathbf{x}$$, in bold, is the name of the whole vector.
+- $$x_1$$ is its first entry, here 3, and $$x_2$$ its second, here 1. Entries are also called **components**.
+- $$n$$ is the number of entries, here 2. It is the dimension of the vector.
+- $$\mathbb{R}$$ stands for the real numbers, the ordinary numbers such as 3, −1 or 0.5. So $$\in \mathbb{R}^n$$ means "is a list of $$n$$ real numbers".
+
+The entries can be written below each other or next to each other. In math a vector is normally a **column**, and the same numbers as a row are written $$\mathbf{x}^\top$$, called the **transpose**:
+
+$$
+\mathbf{x} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}, \qquad \mathbf{x}^\top = \begin{bmatrix} 3 & 1 \end{bmatrix} .
+$$
+
+This only starts to matter when vectors are multiplied with [[Matrices]].
+
+**In code.** NumPy and PyTorch tell three cases apart by their **shape**: a plain list of 2 numbers has shape `(2,)`, a column `(2, 1)` and a row `(1, 2)`. Mixing them gives wrong results without an error. Suppose you want $$(3, 1) - (1, 2) = (2, -1)$$, but the second vector is stored as a column. NumPy then subtracts every entry of the second from every entry of the first, and you get four numbers instead of two:
+
+$$
+\begin{bmatrix} 3 - 1 & 1 - 1 \\ 3 - 2 & 1 - 2 \end{bmatrix} = \begin{bmatrix} 2 & 0 \\ 1 & -1 \end{bmatrix} .
+$$
+
+This automatic stretching of shapes is called **broadcasting**. It is useful when you want it, so check the shapes when a result looks odd.
 
 ## Adding and scaling
 
-In ML, two basic operations on vectors are used most of the time:
+In ML, two basic operations on vectors are used most of the time. Take the two walks from the figure again, $$\mathbf{a} = (3, 1)$$ and $$\mathbf{b} = (1, 2)$$.
 
-- **Addition**, component by component: $$\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n)$$. Geometrically: head to tail.
-- **Scalar multiplication**: $$c\,\mathbf{a} = (c a_1, \dots, c a_n)$$. Stretches the arrow by $$c$$ (and flips it if $$c < 0$$).
+**Addition.** Add the first entries, then the second entries:
 
-With $$\mathbf{a} = (3, 1)$$ and $$\mathbf{b} = (1, 2)$$, as in the widget: $$\mathbf{a} + \mathbf{b} = (4, 3)$$, $$2\mathbf{a} = (6, 2)$$, and $$2\mathbf{a} - \mathbf{b} = (6 - 1,\ 2 - 2) = (5, 0)$$.
+$$
+\mathbf{a} + \mathbf{b} = (3 + 1,\ 1 + 2) = (4, 3) .
+$$
 
-**Points vs. directions.** The same numbers can mean a location (a data point) or a displacement (a gradient step). Adding two locations rarely makes sense; adding a step to a location does.
+As arrows, this means to put the start of $$\mathbf{b}$$ at the tip of $$\mathbf{a}$$. Only vectors with the same number of entries can be added.
+
+**Multiplying by a number.** Multiply every entry by it:
+
+$$
+2\mathbf{a} = (2 \cdot 3,\ 2 \cdot 1) = (6, 2) .
+$$
+
+The arrow keeps its direction and becomes twice as long. A negative number also turns it around: $$-1 \cdot \mathbf{a} = (-3, -1)$$ points the opposite way. The number is called a **scalar**, because it scales the arrow.
+
+**Both together.** To compute $$2\mathbf{a} - \mathbf{b}$$, first double $$\mathbf{a}$$, then subtract $$\mathbf{b}$$ entry by entry: $$(6, 2) - (1, 2) = (5, 0)$$.
+
+For vectors with $$n$$ entries and a number $$c$$ the rules are the same:
+
+$$
+\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n), \qquad c\,\mathbf{a} = (c\,a_1, \dots, c\,a_n) .
+$$
+
+**Points and steps.** The same numbers can mean two things. $$(3, 1)$$ can be a place, "3 east and 1 north of the station", or a step, "go 3 east and 1 north from where you are". Adding a step to a place gives a new place. Adding two places, such as the positions of two houses, usually means nothing.
 
 ## Linear combinations
 
-If you scale some vectors and then add them, you get a **linear combination**, such as $$c_1 \mathbf{a} + c_2 \mathbf{b}$$. Linear combinations appear everywhere in ML: weighted averages and gradient steps are two examples.
+If you multiply some vectors by numbers and then add the results, you get a **linear combination**. You have just computed one: $$2\mathbf{a} - \mathbf{b}$$ multiplies $$\mathbf{a}$$ by 2 and $$\mathbf{b}$$ by −1. In general it looks like $$c_1 \mathbf{a} + c_2 \mathbf{b}$$, where $$c_1$$ and $$c_2$$ are any two numbers.
 
-A neuron also computes one, using its weights to scale the input entries. With weights $$\mathbf{w} = (0.5, -1)$$, the linear combination $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ is what one neuron would compute on input $$\mathbf{a}$$ (before its activation).
+An average is also a linear combination. The average of the two walks is $$0.5\,\mathbf{a} + 0.5\,\mathbf{b} = (1.5, 0.5) + (0.5, 1) = (2, 1.5)$$.
+
+**A neuron** does the same kind of calculation. A neuron is the basic unit of a [[Neural Networks|neural network]]. It receives a list of numbers, multiplies each one by its own number, called a **weight**, and adds the results. Suppose it receives $$\mathbf{a} = (3, 1)$$ and its weights are $$\mathbf{w} = (0.5, -1)$$:
+
+| Input | Weight | Input times weight |
+| --- | --- | --- |
+| 3 | 0.5 | 1.5 |
+| 1 | −1 | −1 |
+| | **Sum** | **0.5** |
+
+The weights say how much each input counts, and in which direction. Here the first input pushes the sum up and the second pulls it down. Afterwards the neuron usually passes the sum through one more function, explained in [[Activation Functions]].
 
 The same operations work unchanged on vectors far too long to draw. Figure 1 treats small images of handwritten digits as vectors with 64 entries each.
 
@@ -78,20 +126,37 @@ The same operations work unchanged on vectors far too long to draw. Figure 1 tre
 
 ## Length and the triangle inequality
 
-The **length** (Euclidean norm) comes from Pythagoras:
+How long is the arrow $$\mathbf{a} = (3, 1)$$? Walking 3 steps east and 1 step north makes the two short sides of a right triangle, and the arrow is its long side. Pythagoras gives the length:
+
+$$
+\lVert \mathbf{a} \rVert = \sqrt{3^2 + 1^2} = \sqrt{10} \approx 3.16 .
+$$
+
+The double bars mean "the length of". The length is also called the **Euclidean norm**. With $$n$$ entries, square all of them, add, and take the square root:
 
 $$
 \lVert \mathbf{x} \rVert = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2}.
 $$
 
-Lengths: $$\lVert \mathbf{a} \rVert = \sqrt{9 + 1} = \sqrt{10} \approx 3.16$$ and $$\lVert \mathbf{a} + \mathbf{b} \rVert = \sqrt{16 + 9} = 5$$, which is less than $$\lVert \mathbf{a} \rVert + \lVert \mathbf{b} \rVert = 3.16 + 2.24 = 5.40$$. This is the **triangle inequality**: a detour is never shorter.
+Now the detour from the figure can be checked with numbers:
+
+- The first walk has length $$\lVert \mathbf{a} \rVert \approx 3.16$$.
+- The second walk, $$\mathbf{b} = (1, 2)$$, has length $$\sqrt{1^2 + 2^2} = \sqrt{5} \approx 2.24$$.
+- Together that is $$3.16 + 2.24 = 5.40$$ steps.
+- The straight way, $$\mathbf{a} + \mathbf{b} = (4, 3)$$, has length $$\sqrt{4^2 + 3^2} = \sqrt{25} = 5$$, which is shorter.
+
+This holds for any two vectors and is called the **triangle inequality**:
+
+$$
+\lVert \mathbf{a} + \mathbf{b} \rVert \le \lVert \mathbf{a} \rVert + \lVert \mathbf{b} \rVert .
+$$
 
 ## Vectors in the rest of the book
 
-- [[Embeddings]] turn words, tokens and items into vectors, so that items with similar meanings are close together.
+- [[Embeddings]] turn words, tokens and items into vectors, so that items with similar meanings get vectors that are close together.
 - [[Dot Product and Norms]] measure how aligned two vectors are and how long they are; [[Euclidean Distance]] and [[Cosine Similarity]] build on them.
 - [[Linear Regression]] stores the input features and the weights as vectors and predicts with a linear combination.
-- [[Gradient Descent]] updates the parameter vector by adding a scaled vector: $$\boldsymbol{\theta} - \eta\, \nabla L$$.
+- [[Gradient Descent]] trains a model. It keeps all the numbers the model learns in one long vector, and improves them by adding a small scaled vector again and again.
 
 ## Check yourself
 

@@ -1,74 +1,74 @@
 ---
 title: Inference Serving
 subtitle: "Phục vụ mô hình khi suy luận"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 11
 tags: [scaling, inference]
 aliases: [Continuous Batching, Speculative Decoding]
 ---
 
-> **Vì sao quan trọng?** Một mô hình đã huấn luyện chỉ có ích khi nó trả lời nhanh và rẻ. Phục vụ (serving) một LLM là bài toán cân bằng giữa độ trễ (latency) cho từng người dùng và thông lượng (throughput) của GPU: bước decode bị giới hạn bởi bộ nhớ, request đến ngẫu nhiên với độ dài rất khác nhau, còn [[KV Cache]] thì chiếm đầy bộ nhớ. Batching, continuous batching (lập lịch liên tục), paged cache (cache phân trang) và speculative decoding có thể đưa một GPU từ 140 token mỗi giây lên hàng nghìn token mỗi giây, nhờ đó các mô hình chat có giá chấp nhận được.
+> **Vì sao quan trọng?** Một mô hình đã huấn luyện chỉ có ích khi nó trả lời nhanh và rẻ. Phục vụ (serving) nghĩa là chạy mô hình cho nhiều người dùng cùng lúc. Mỗi người dùng muốn có câu trả lời nhanh (độ trễ, latency, thấp), còn người vận hành muốn mỗi GPU cho ra càng nhiều token mỗi giây càng tốt (thông lượng, throughput, cao). Việc này khó: khi mô hình viết, GPU chủ yếu phải chờ bộ nhớ, request đến ngẫu nhiên với độ dài rất khác nhau, còn [[KV Cache]] thì chiếm đầy bộ nhớ. Xử lý nhiều request cùng lúc, theo những cách mà bài này giải thích, đưa một GPU từ 140 token mỗi giây lên hàng nghìn với một mô hình 7 tỉ tham số, và khiến mỗi token rẻ đi khoảng 20 lần.
 
 **Cần biết trước:** [[Decoding and Sampling]] · [[Quantization]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[KV Cache]]<br>**Đọc tiếp:** [[Collective Communication]]
 {: .nb-path}
 
 ## Một server được đánh giá bằng gì {#what-a-server-is-judged-on}
 
-Người dùng gửi một prompt rồi xem câu trả lời hiện ra dần. Bốn con số mô tả trải nghiệm của họ và hóa đơn của bạn:
+Người dùng gửi một prompt rồi xem câu trả lời hiện ra từng token một. Server trước hết đưa cả prompt qua mô hình và lưu key và value của nó (**prefill**), rồi viết câu trả lời, mỗi bước một token (**decode**). Bốn con số cho biết việc này nhanh đến đâu với người dùng và tốn bao nhiêu:
 
-- **Thời gian đến token đầu tiên (time to first token, TTFT):** tính từ lúc request đến cho tới khi có token output đầu tiên. Nó gồm thời gian xếp hàng cộng với bước **prefill** của prompt ([[KV Cache#Prefill and decode|Prefill và decode]]). Prefill bị giới hạn bởi tính toán và tăng theo độ dài prompt.
-- **Thời gian cho mỗi token output (time per output token, TPOT)**, còn gọi là độ trễ giữa các token: khoảng cách giữa hai token liên tiếp được stream ra, do thời gian của một bước **decode** quyết định. Người đọc chỉ đọc được vài token mỗi giây, nên TPOT thấp hơn hẳn 100 ms là đã thấy mượt.
+- **Thời gian đến token đầu tiên (time to first token, TTFT):** tính từ lúc request đến cho tới khi có token output đầu tiên. Nó gồm thời gian xếp hàng chờ cộng với thời gian prefill ([[KV Cache#Prefill and decode|Prefill và decode]]). Prefill bị giới hạn bởi tính toán (chứ không phải bởi bộ nhớ), và prompt càng dài thì càng lâu.
+- **Thời gian cho mỗi token output (time per output token, TPOT)**, còn gọi là độ trễ giữa các token: khoảng cách giữa hai token liên tiếp của câu trả lời, tức thời gian của một bước decode. Người ta đọc được vài token mỗi giây. Với 100 ms mỗi token, câu trả lời đã hiện ra 10 token mỗi giây, nên TPOT thấp hơn mức đó là thấy mượt.
 - **Thông lượng:** số token output mỗi giây trên mỗi GPU, cộng cho mọi người dùng.
 - **Chi phí cho mỗi triệu token:** giá GPU mỗi giờ chia cho số token sinh ra mỗi giờ.
 
-Độ trễ và thông lượng kéo về hai phía ngược nhau, và cái khó của serving là chọn điểm cân bằng giữa hai bên. Con số chi phí cho thấy rõ cái được mất ở đây lớn đến đâu. Giả sử thuê GPU giá 2 đô-la mỗi giờ. Một GPU sinh 140 token/s làm ra khoảng 0.5 triệu token mỗi giờ, tức khoảng 4 đô-la cho mỗi triệu token. Ở 3000 token/s, nó làm ra 10.8 triệu token mỗi giờ, chưa tới 20 xu cho mỗi triệu token. Chênh lệch 20 lần này gần như hoàn toàn đến từ batching.
+Độ trễ và thông lượng không thể cùng lúc đạt mức tốt nhất. Nếu GPU xử lý nhiều request hơn cùng lúc (batch lớn hơn), nó cho ra nhiều token hơn mỗi giây, nhưng mỗi người dùng phải chờ token tiếp theo lâu hơn. Chi phí cho thấy điều này quan trọng đến đâu. Giả sử một GPU giá 2 đô-la mỗi giờ. Ở 140 token/s, nó làm ra $$140 \times 3600 \approx 0.5$$ triệu token mỗi giờ, tức khoảng 4 đô-la cho mỗi triệu token. Ở 3,000 token/s, nó làm ra 10.8 triệu token mỗi giờ, chưa tới 20 xu cho mỗi triệu token. Ở phần sau của bài, riêng việc tăng batch đã cho mức chênh khoảng 20 lần này.
 
-Hình 1 cho thấy sự đánh đổi này, đo trên các mô hình thật.
+Hình 1 cho thấy chi phí theo độ trễ, đo trên các mô hình thật.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/inference-serving-latency-cost.svg" alt="Đồ thị log-log của chi phí, tính bằng chip-mili giây cho mỗi token, theo độ trễ cho mỗi token sinh ra, tính bằng mili giây, với PaLM 8B, 62B và 540B, mỗi mô hình ở bf16 và int8. Mỗi mô hình vẽ thành một đường đi từ độ trễ thấp, chi phí cao ở góc trên bên trái xuống độ trễ cao, chi phí thấp ở góc dưới bên phải; các điểm được ghi số chip C và kích thước batch B, ví dụ C:16, B:32 và C:8, B:1024 với PaLM 8B." width="520" loading="lazy">
-<figcaption>Hình 1. Chi phí theo độ trễ khi decode với các mô hình PaLM 8B, 62B và 540B tham số trên chip TPU v4. Mỗi điểm là một cấu hình gồm số chip C và kích thước batch B; mỗi đường là biên của những cấu hình tốt nhất. Đi sang phải dọc một đường, batch lớn hơn giảm chi phí mỗi token đi vài lần, đổi lại token được stream ra chậm hơn; thêm chip thì dịch sang trái nhưng tốn hơn. Các phiên bản int8 (màu nhạt hơn) đạt độ trễ thấp hơn vì chỉ phải đọc một nửa số byte trọng số.
+<figcaption>Hình 1. Chi phí theo độ trễ khi decode với các mô hình PaLM của Google, có 8, 62 và 540 tỉ tham số, trên chip TPU v4 của Google. Chi phí là thời gian chip dùng cho mỗi token (số chip nhân với số mili giây). Mỗi điểm là một cách chọn số chip C và kích thước batch B; mỗi đường nối những cách chọn tốt nhất. Càng sang phải trên một đường, batch lớn hơn làm mỗi token rẻ đi vài lần, nhưng token của mỗi người dùng ra chậm hơn. Với nhiều chip hơn, các điểm nằm lệch sang trái (nhanh hơn) nhưng cao hơn (đắt hơn). Các phiên bản int8 (màu nhạt hơn) đạt độ trễ thấp hơn vì mỗi trọng số chỉ chiếm 1 byte thay vì 2 byte như bf16, nên số byte phải đọc chỉ bằng một nửa.
 <span class="nb-credit">Nguồn: Pope et al. (2022), <a href="https://arxiv.org/abs/2211.05102">Efficiently Scaling Transformer Inference</a>, Fig. 1 (trái). CC BY 4.0.</span></figcaption>
 </figure>
 
 ## Vì sao batching gần như miễn phí khi decode {#why-batching-is-nearly-free-in-decode}
 
-Với batch size 1, mỗi bước decode phải đọc toàn bộ trọng số từ HBM chỉ để sinh ra một token. Với mô hình 7B ở bf16, đó là 14 GB đọc với tốc độ khoảng 2.0 TB/s trên A100 80GB, mất khoảng 7 ms ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|Mô hình 7B "nói" nhanh đến đâu?]]). Tensor Core ngồi không hơn 99% thời gian.
+Với batch size 1, mỗi bước decode phải đọc toàn bộ trọng số từ bộ nhớ chính của GPU (HBM) để sinh ra một token. Một mô hình 7 tỉ tham số (7B) ở bf16 có 14 GB trọng số. Một A100 80GB đọc khoảng 2.0 TB/s, nên việc này mất khoảng 7 ms ([[Memory Hierarchy and Bandwidth#How fast can a 7B model talk?|Mô hình 7B "nói" nhanh đến đâu?]]). Phép tính, 2 FLOP cho mỗi trọng số, chỉ mất khoảng 0.04 ms ở mức đỉnh 312 TFLOP/s của A100. Vì vậy các đơn vị làm phép tính, tức Tensor Core, ngồi không hơn 99% thời gian.
 
-Bây giờ hãy decode $$B$$ chuỗi trong cùng một bước. Mỗi ma trận trọng số được nhân với một khối $$B \times d$$ thay vì một vector duy nhất: trọng số chỉ đọc một lần nhưng được dùng $$B$$ lần. Chỉ có KV cache là phải đọc riêng cho từng chuỗi. Giả sử mỗi cache nặng 0.27 GB:
+Bây giờ hãy decode $$B$$ chuỗi trong cùng một bước, mỗi chuỗi một token mới. Trọng số chỉ đọc một lần nhưng được dùng $$B$$ lần. Chỉ có KV cache là phải đọc riêng cho từng chuỗi. Giả sử mỗi cache nặng 0.27 GB, tức 512 token với 0.5 MiB mỗi token:
 
 - **Một chuỗi** đọc $$14 + 0.27 = 14.27$$ GB, mất 7.1 ms.
 - **32 chuỗi** đọc $$14 + 32 \cdot 0.27 \approx 22.6$$ GB, mất 11.3 ms.
 
 Bước này lâu hơn 1.6 lần nhưng sinh ra số token gấp 32 lần.
 
-Tổng quát, một bước cần thời gian để tính toán và thời gian để đọc bộ nhớ, và hai việc này chồng lên nhau. Theo mô hình [[Arithmetic Intensity and the Roofline Model|roofline]], thời gian một bước là giá trị lớn hơn trong hai giá trị đó:
+Tổng quát, một bước cần thời gian để tính toán và thời gian để đọc bộ nhớ, và GPU làm cả hai cùng lúc. Vì vậy, như trong [[Arithmetic Intensity and the Roofline Model|mô hình roofline]], một bước lâu bằng việc chậm hơn trong hai việc đó:
 
 $$
-T_{\text{step}}(B) \approx \max\!\left( \frac{2NB}{\pi},\ \frac{2N + B \cdot c}{\beta} \right) ,
+T_{\text{step}}(B) \approx \max\!\left( \frac{2NB}{\pi},\ \frac{2N + B \cdot c}{\beta} \right) .
 $$
 
-trong đó $$N$$ là số tham số, $$\pi$$ là FLOP/s đỉnh, $$\beta$$ là băng thông HBM, $$2N$$ là số byte của trọng số bf16 và $$c$$ là số byte KV cache của một chuỗi. Chừng nào số hạng bộ nhớ còn lấn át, và trong đó trọng số còn chiếm phần lớn, thì $$T_{\text{step}}$$ gần như không đổi khi $$B$$ tăng, nên thông lượng $$B / T_{\text{step}}$$ tăng gần như tuyến tính.
+Ở đây $$N$$ là số tham số, $$\pi$$ là FLOP/s đỉnh của GPU (không phải số 3.14), $$\beta$$ là băng thông HBM và $$c$$ là số byte KV cache của một chuỗi. Số hạng thứ nhất là thời gian tính toán: 2 FLOP cho mỗi trọng số, với mỗi token trong $$B$$ token. Số hạng thứ hai là thời gian bộ nhớ: $$2N$$ byte trọng số bf16 cộng với $$B$$ cache. Chừng nào việc đọc trọng số còn chiếm phần lớn thời gian, $$T_{\text{step}}$$ gần như không đổi khi $$B$$ tăng, và thông lượng $$B / T_{\text{step}}$$ tăng gần như tỉ lệ thuận với $$B$$. Nếu hoàn toàn không có cache ($$c = 0$$), hai số hạng bằng nhau tại $$B = \pi / \beta = 312 / 2.0 = 156$$, ridge point của A100.
 
 ### Mô hình 7B với batch từ 1 đến 128 {#a-7b-model-at-batch-1-to-128}
 
-Lấy mô hình 7B trên A100 (khoảng 312 TFLOP/s, 2.0 TB/s), dùng multi-head attention đầy đủ (0.5 MiB cache cho mỗi token), và mọi chuỗi đều có ngữ cảnh 512 token, nên $$c \approx 0.27$$ GB:
+Lấy mô hình 7B trên A100 (khoảng 312 TFLOP/s, 2.0 TB/s), dùng multi-head attention đầy đủ, trong đó mỗi head có key và value riêng (0.5 MiB cache cho mỗi token). Mọi chuỗi đều có 512 token, nên $$c \approx 0.27$$ GB. Với batch 32, thời gian bộ nhớ là 11.3 ms đã tính ở trên, lâu hơn thời gian tính toán 1.4 ms, nên thông lượng là $$32 / 0.0113 \approx 2{,}830$$ token/s. Các hàng khác tính tương tự:
 
 | batch $$B$$ | cache phải đọc | thời gian bộ nhớ | thời gian tính toán | token/s |
 |---|---|---|---|---|
 | 1 | 0.3 GB | 7.1 ms | 0.04 ms | 140 |
 | 8 | 2.1 GB | 8.1 ms | 0.36 ms | 990 |
-| 32 | 8.6 GB | 11.3 ms | 1.4 ms | 2830 |
-| 64 | 17.2 GB | 15.6 ms | 2.9 ms | 4100 |
-| 128 | 34.4 GB | 24.2 ms | 5.7 ms | 5290 |
+| 32 | 8.6 GB | 11.3 ms | 1.4 ms | 2,830 |
+| 64 | 17.2 GB | 15.6 ms | 2.9 ms | 4,100 |
+| 128 | 34.4 GB | 24.2 ms | 5.7 ms | 5,290 |
 
-Có ba điều nên đọc ra từ bảng này:
+Bảng này cho thấy ba điều:
 
 - **Batch 32 cho thông lượng gấp 20 lần batch 1**, trong khi TPOT của mỗi người dùng chỉ tăng từ 7 lên 11 ms.
-- **Phần cache dần đuổi kịp.** Trọng số được dùng chung cho cả batch, còn cache thì không. Đến batch 64, cache đã lớn bằng trọng số và thông lượng tăng chậm hơn tuyến tính. Với ngữ cảnh dài hơn, điều này xảy ra sớm hơn; đây chính là lúc [[Attention#Sharing keys and values with MQA and GQA|GQA]] và cache fp8 phát huy tác dụng.
+- **Cache chiếm phần thời gian ngày càng lớn.** Mọi chuỗi dùng chung trọng số, nhưng mỗi chuỗi có cache riêng. Ở batch 64, các cache đã lớn hơn trọng số (17.2 so với 14 GB), và tăng gấp đôi batch lên 128 chỉ nâng thông lượng từ 4,100 lên 5,290. Với ngữ cảnh dài hơn, điều này xảy ra ở batch nhỏ hơn. Khi đó cache nhỏ hơn sẽ có ích: grouped-query attention ([[Attention#Sharing keys and values with MQA and GQA|GQA]]), trong đó nhiều head dùng chung key và value, hoặc cache lưu ở fp8, 1 byte mỗi số.
 - **Phần tính toán không bao giờ đuổi kịp.** Nếu chỉ có trọng số, mỗi bước sẽ chuyển sang bị giới hạn bởi tính toán ở gần $$B \approx 156$$, chính là ridge point của A100. Khi có cache thì điều đó không bao giờ xảy ra: mỗi chuỗi thêm vào tốn thêm 0.13 ms đọc cache nhưng chỉ 0.045 ms tính toán. Thứ chặn đà tăng là dung lượng bộ nhớ. 66 GB còn lại bên cạnh trọng số chứa được khoảng 245 chuỗi 512 token, nhưng chỉ 30 chuỗi 4096 token.
 
-Hình 2 cho thấy trường hợp chỉ có trọng số, đo trên TPU với một lớp thử nghiệm chỉ gồm hai phép nhân ma trận (khoảng 600 triệu tham số; không có attention nên không phải đọc cache): thông lượng tăng gần như tuyến tính theo batch, rồi đi ngang khi bước tính trở nên bị giới hạn bởi tính toán. Điểm gãy nằm gần batch 240, là ridge point của chip đó; trên A100, điểm tương ứng nằm gần 156.
+Hình 2 cho thấy trường hợp không có cache, đo trên TPU. Lớp thử nghiệm chỉ gồm hai phép nhân ma trận (khoảng 600 triệu tham số) và không có attention, nên không phải đọc cache. Thông lượng tăng gần như tỉ lệ thuận với batch, rồi đi ngang khi phép tính lâu hơn việc đọc trọng số. Điều này xảy ra gần batch 240, là ridge point của chip đó; trên A100, nó sẽ nằm gần 156.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/inference-serving-batch-throughput.png" alt="Đồ thị đường có tiêu đề thông lượng theo lớp cho một lớp Transformer 600 triệu tham số: thông lượng của lớp tính bằng token mỗi micro giây theo batch size từ 0 đến 1000. Thông lượng tăng nhanh và gần như tuyến tính từ khoảng 0.03 ở batch 16 lên khoảng 0.26 ở batch 256, rồi đi ngang ở khoảng 0.265 cho đến batch 1024." width="520" loading="lazy">
@@ -76,13 +76,13 @@ Hình 2 cho thấy trường hợp chỉ có trọng số, đo trên TPU với m
 <span class="nb-credit">Nguồn: Austin et al. (2025), <a href="https://jax-ml.github.io/scaling-book/inference/">How to Scale Your Model</a>, "All About Transformer Inference", Appendix A. MIT.</span></figcaption>
 </figure>
 
-Vậy mục tiêu của server rất dễ phát biểu: nhét càng nhiều chuỗi vào mỗi bước decode càng tốt, trong giới hạn bộ nhớ, mà không để người dùng nào phải chờ quá lâu.
+Vậy server nên giữ trong mỗi bước decode càng nhiều chuỗi càng tốt, trong giới hạn bộ nhớ, miễn là không người dùng nào phải chờ quá lâu.
 
 ## Static batching và continuous batching {#static-versus-continuous-batching}
 
-Request không đến theo từng nhóm gọn gàng, và output của chúng dài ngắn rất khác nhau: câu trả lời này 20 token, câu kia 2000 token. Server đơn giản nhất, **static batching** (batching tĩnh), gom một batch, chạy cho đến khi *mọi* chuỗi đều xong, rồi mới lấy batch tiếp theo. Những request ngắn xong sớm, và slot của chúng bị bỏ trống, chỉ chứa padding, cho đến khi request dài nhất kết thúc. Request mới đến phải đứng chờ bên ngoài dù vẫn còn chỗ.
+Các request đến vào những lúc khác nhau, và câu trả lời của chúng dài ngắn rất khác nhau: câu này 20 token, câu kia 2,000 token. Cách đơn giản nhất, **static batching** (batching tĩnh), gom một batch, chạy cho đến khi *mọi* chuỗi đều xong, rồi mới lấy batch tiếp theo. Mỗi chuỗi có một chỗ trong batch, gọi là slot. Một câu trả lời ngắn xong sớm, và sau đó slot của nó không làm việc gì có ích cho đến khi câu trả lời dài nhất xong. Trong lúc đó, request mới vẫn phải chờ, dù có slot trống.
 
-**Continuous batching** (batching liên tục, còn gọi là iteration-level scheduling, do hệ thống Orca giới thiệu) thì ra quyết định lập lịch ở từng bước decode. Chuỗi nào xong sẽ rời batch ngay, giải phóng slot và cache của nó; một request đang chờ sẽ vào batch ở bước kế tiếp. Batch lúc này là một dòng chảy các chuỗi đang ở những vị trí khác nhau, chứ không phải một khối cố định.
+**Continuous batching** (batching liên tục), do hệ thống phục vụ Orca giới thiệu dưới tên iteration-level scheduling, quyết định ở từng bước decode xem những chuỗi nào nằm trong batch. Chuỗi nào xong sẽ rời đi ngay, trả lại slot và cache của nó, và một request đang chờ nhận slot đó ở bước kế tiếp. Vì vậy các chuỗi trong một batch thường đang ở những chỗ khác nhau của câu trả lời: chuỗi này ở token thứ ba, chuỗi kia ở token thứ một trăm.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 290" width="640" role="img" aria-label="Tám request trên bốn slot của batch: static batching chờ request dài nhất, continuous batching lấp lại slot ngay khi nó trống">
@@ -124,7 +124,7 @@ Request không đến theo từng nhóm gọn gàng, và output của chúng dà
 <text class="ts" x="336" y="218">10 bước</text>
 <text class="ts" x="70" y="282">xám = slot trống (decode lãng phí); mỗi bước = một forward pass của cả batch</text>
 </svg>
-<figcaption>Hình 3. Tám request (dài 6, 3, 8, 4, 5, 3, 4, 2 bước decode) trên bốn slot của batch. Static batching cần 13 bước, vì batch đầu phải chờ C (8 bước) và batch sau phải chờ E; chỉ 35 trong 52 slot-bước làm việc thật. Continuous batching bắt đầu E ngay khi B xong, và cứ thế tiếp tục: 10 bước, 35 trong 40 slot-bước bận rộn, và mọi request đang chờ đều được bắt đầu sớm hơn.</figcaption>
+<figcaption>Hình 3. Tám request (dài 6, 3, 8, 4, 5, 3, 4, 2 bước decode) trên bốn slot của batch. Static batching cần 13 bước, vì batch đầu phải chờ C (8 bước) và batch sau phải chờ E (5 bước). Một slot trong một bước là một slot-bước; trong 4 × 13 = 52 slot-bước, chỉ 35 làm việc thật, bằng tổng tám độ dài. Continuous batching bắt đầu E ngay khi B xong, F ngay khi D xong, và cứ thế tiếp tục. Nó cần 10 bước, 35 trong 40 slot-bước làm việc thật, và mọi request đang chờ đều được bắt đầu sớm hơn.</figcaption>
 </figure>
 
 <figure class="nb-fig">
@@ -134,13 +134,13 @@ Request không đến theo từng nhóm gọn gàng, và output của chúng dà
 
 Ba điều giúp continuous batching chạy được trong thực tế:
 
-- **Batch không đều (ragged batch).** Các chuỗi trong cùng một bước có độ dài khác nhau, nên attention không thể là một phép nhân ma trận hình chữ nhật duy nhất. Các kernel như PagedAttention nhận vào một danh sách chuỗi, mỗi chuỗi có độ dài cache riêng; còn các phép nhân với ma trận trọng số chỉ việc xếp chồng $$B$$ token hiện tại, bất kể chúng đang ở vị trí nào.
-- **Bộ nhớ KV phân trang.** Chuỗi đến và đi ở mỗi bước, nên cache của chúng được cấp phát theo từng khối nhỏ có kích thước cố định ([[KV Cache#Paged memory|Bộ nhớ phân trang]]), thay vì những vùng nhớ liền mạch dài bằng độ dài tối đa. Mỗi chuỗi lãng phí chưa tới một khối, nên batch nhét vừa bộ nhớ cũng lớn lên tương ứng. Khi hết bộ nhớ, bộ lập lịch sẽ tạm dừng (preempt) một chuỗi: chuyển các khối của nó sang bộ nhớ của CPU (host), hoặc bỏ chúng đi để tính lại sau (mặc định của vLLM).
-- **Trộn prefill với decode.** Một request mới cần prefill, vốn dài và bị giới hạn bởi tính toán, trong khi các request đang chạy cần những bước decode ngắn và bị giới hạn bởi bộ nhớ. Nếu chạy riêng một prefill dài, dòng token của mọi người dùng sẽ khựng lại (TPOT tăng vọt). **Chunked prefill** chia prompt thành nhiều mảnh và ghép một mảnh vào mỗi bước decode, tận dụng phần tính toán mà decode bỏ trống; vLLM mặc định làm như vậy. Các hệ thống lớn còn đi xa hơn và **tách rời (disaggregate)** hai pha: GPU riêng làm prefill, GPU riêng làm decode, và KV cache được chuyển từ bên này sang bên kia.
+- **Các chuỗi dài ngắn khác nhau.** Trong một bước, chuỗi này có thể có 50 token trong cache còn chuỗi kia 3,000, nên không thể tính attention của chúng bằng một phép nhân ma trận có một kích thước chung. Các chương trình GPU như PagedAttention nhận vào một danh sách chuỗi, mỗi chuỗi có độ dài cache riêng. Phép nhân với trọng số thì không có vấn đề gì: ở đó mỗi chuỗi chỉ có một token, và $$B$$ token ghép thành một ma trận, bất kể chúng đang ở vị trí nào.
+- **Bộ nhớ KV phân trang.** Chuỗi đến và đi ở mỗi bước, nên cache của chúng được cấp phát theo từng khối nhỏ có kích thước cố định ([[KV Cache#Paged memory|Bộ nhớ phân trang]]), thay vì một vùng dài đủ cho độ dài tối đa. Mỗi chuỗi lãng phí chưa tới một khối, nên bộ nhớ chứa được nhiều chuỗi hơn. Nếu hết bộ nhớ, server tạm dừng một chuỗi (preemption). Nó hoặc chuyển các khối của chuỗi đó sang bộ nhớ CPU, hoặc xóa chúng rồi tính lại sau, là mặc định trong phần mềm phục vụ vLLM.
+- **Trộn prefill với decode.** Một request mới cần prefill, vốn dài và bị giới hạn bởi tính toán, trong khi các request đang chạy cần những bước decode ngắn và bị giới hạn bởi bộ nhớ. Nếu một prefill dài chạy riêng, mọi người dùng khác không nhận được token nào cho đến khi nó xong, và TPOT của họ tăng vọt. **Chunked prefill** chia prompt thành nhiều mảnh và ghép một mảnh vào mỗi bước decode. Mảnh này dùng các Tensor Core, vốn gần như ngồi không khi decode; vLLM mặc định làm như vậy. Các dịch vụ lớn thường dùng GPU riêng cho prefill và GPU riêng cho decode (**tách rời, disaggregation**), rồi gửi KV cache từ bên này sang bên kia.
 
 ## Speculative decoding {#speculative-decoding}
 
-Batching tăng thông lượng, nhưng token của một người dùng vẫn ra từng cái một, mỗi cái một forward pass. Vì bước decode bị giới hạn bởi bộ nhớ, kiểm tra nhiều token trong một lần chạy tốn gần bằng sinh một token: dù thế nào thì trọng số cũng chỉ đọc một lần. **Speculative decoding** (decode phỏng đoán) khai thác đúng điều này. Một mô hình nhỏ, nhanh đoán vài token tiếp theo, rồi mô hình lớn kiểm tra mọi phỏng đoán trong một lần chạy duy nhất.
+Batching tăng thông lượng, nhưng token của một người dùng vẫn ra từng cái một, mỗi cái một forward pass. Một bước decode dành phần lớn thời gian để đọc trọng số. Nếu đưa nhiều token qua mô hình trong một lần chạy, trọng số vẫn chỉ đọc một lần, nên lần chạy đó lâu gần bằng khi chỉ có một token. Nhưng các token tiếp theo thì chưa biết. Vì vậy **speculative decoding** (decode phỏng đoán) để một mô hình nhỏ, nhanh đoán vài token tiếp theo, rồi mô hình lớn kiểm tra mọi phỏng đoán trong một lần chạy duy nhất.
 
 **Một ví dụ.** Văn bản đến lúc này là "The cat sat", và mô hình nhỏ đoán "on the red mat". Mô hình lớn đọc cả bốn từ này cùng lúc và cho biết, ở mỗi vị trí, chính nó sẽ viết gì. Nó đồng ý với "on" và "the", nhưng ở vị trí thứ ba nó sẽ viết "warm". Vậy ta giữ "on the", thay "red" bằng "warm" và bỏ "mat", vì đó là phỏng đoán về từ đứng sau "red". Một lần chạy mô hình lớn cho ra ba từ thay vì một.
 
@@ -148,17 +148,17 @@ Batching tăng thông lượng, nhưng token của một người dùng vẫn ra
 
 Quy trình đầy đủ:
 
-1. Một **mô hình nháp (draft model)** $$q$$ rẻ tiền (một mô hình nhỏ hơn nhiều cùng họ, hoặc vài head dự đoán thêm) đề xuất $$k$$ token theo kiểu tự hồi quy: $$\tilde x_1, \dots, \tilde x_k$$.
-2. **Mô hình đích (target model)** $$p$$ lớn chạy một forward pass trên prefix cộng với cả $$k$$ token nháp, cho ra phân phối riêng $$p(\cdot)$$ tại mỗi vị trí trong $$k + 1$$ vị trí.
-3. Duyệt các token nháp theo thứ tự. Chấp nhận $$\tilde x_i$$ với xác suất $$\min\!\big(1, p(\tilde x_i) / q(\tilde x_i)\big)$$. Ở lần từ chối đầu tiên, lấy mẫu một token thay thế từ phân phối phần dư
+1. Một **mô hình nháp (draft model)** $$q$$ chạy rẻ (một mô hình nhỏ hơn nhiều cùng họ, hoặc vài lớp output gắn thêm vào mô hình lớn để dự đoán các token phía sau) lần lượt đề xuất $$k$$ token, $$\tilde x_1, \dots, \tilde x_k$$. Viết $$q(x)$$ cho xác suất mà nó gán cho token $$x$$ ở một vị trí.
+2. **Mô hình đích (target model)** $$p$$ lớn chạy một forward pass trên văn bản đã có cộng với cả $$k$$ token nháp. Việc này cho ra xác suất $$p(x)$$ của riêng nó tại $$k + 1$$ vị trí: mỗi token nháp một vị trí, và thêm một vị trí cho token đứng sau token nháp cuối cùng.
+3. Duyệt các token nháp theo thứ tự. Chấp nhận $$\tilde x_i$$ với xác suất $$\min\!\big(1, p(\tilde x_i) / q(\tilde x_i)\big)$$. Ở lần từ chối đầu tiên, lấy mẫu một token thay thế từ phân phối phần dư, chỉ gồm những token mà mô hình nháp đã cho quá ít xác suất, mỗi token tỉ lệ với phần còn thiếu của nó (tổng trên mọi token $$y$$ giúp tổng xác suất bằng 1):
 
 $$
 r(x) = \frac{\max\big(0,\ p(x) - q(x)\big)}{\sum_y \max\big(0,\ p(y) - q(y)\big)}
 $$
 
-rồi dừng. Nếu cả $$k$$ token đều được chấp nhận, lấy mẫu thêm một token thưởng từ phân phối của mô hình đích ở vị trí $$k + 1$$.
+Rồi dừng lại: các token nháp phía sau là phỏng đoán cho một văn bản giờ đã khác. Nếu cả $$k$$ token đều được chấp nhận, lấy mẫu thêm một token từ xác suất của mô hình đích ở vị trí $$k + 1$$.
 
-Mỗi lần chạy mô hình đích cho ra từ 1 đến $$k + 1$$ token.
+Vậy mỗi lần chạy mô hình đích cho ra ít nhất 1 token (token thay cho token nháp đầu tiên) và nhiều nhất $$k + 1$$ token.
 
 ### Vì sao phân phối output đúng bằng phân phối của mô hình đích {#why-the-output-distribution-is-exactly-the-targets}
 
@@ -191,19 +191,19 @@ Bước cuối đúng bất kể số nào trong $$p(x), q(x)$$ lớn hơn.
 
 </details>
 
-**Kiểm tra với ba token.** Cho $$p = (0.5, 0.3, 0.2)$$ và $$q = (0.2, 0.6, 0.2)$$. Xác suất chấp nhận lần lượt là $$1$$, $$0.3/0.6 = 0.5$$ và $$1$$. Chỉ bị từ chối khi nháp ra token 2 và bị từ chối: $$0.6 \cdot 0.5 = 0.3$$. Phần dư là $$\max(0, p - q) = (0.3, 0, 0)$$, chuẩn hóa thành $$(1, 0, 0)$$. Xác suất output: token 1 là $$0.2 + 0.3 = 0.5$$; token 2 là $$0.6 \cdot 0.5 = 0.3$$; token 3 là $$0.2$$. Đúng bằng $$p$$.
+**Kiểm tra với ba token.** Lấy một bộ từ vựng có ba token, với xác suất của mô hình đích $$p = (0.5, 0.3, 0.2)$$ và của mô hình nháp $$q = (0.2, 0.6, 0.2)$$. Ba token được chấp nhận với xác suất lần lượt là $$1$$ (vì $$0.5 > 0.2$$), $$0.3/0.6 = 0.5$$ và $$1$$. Vậy chỉ có từ chối khi token 2 được nháp ra rồi bị loại, với xác suất $$0.6 \cdot 0.5 = 0.3$$. Các hiệu $$p - q$$ là $$(0.3, -0.3, 0)$$, nên $$\max(0, p - q) = (0.3, 0, 0)$$, và chia cho tổng 0.3 ta được $$r = (1, 0, 0)$$: token thay thế luôn là token 1. Xác suất output: token 1 là $$0.2 + 0.3 = 0.5$$; token 2 là $$0.6 \cdot 0.5 = 0.3$$; token 3 là $$0.2$$. Đó đúng là các xác suất $$p$$ của mô hình đích.
 
 ### Nhanh hơn bao nhiêu {#how-much-faster}
 
-Giả sử mỗi token nháp được chấp nhận với xác suất $$\alpha$$, độc lập với nhau (đây là một giả định đơn giản hóa; $$\alpha$$ cao khi mô hình nháp đồng ý với mô hình đích). Một lần chạy cho ra $$j + 1$$ token nếu $$j$$ token nháp đầu tiên được chấp nhận, nên kỳ vọng số token mỗi lần chạy mô hình đích là
+Giả sử mỗi token nháp được chấp nhận với xác suất $$\alpha$$, độc lập với nhau (đây là một giả định đơn giản hóa; $$\alpha$$ cao khi mô hình nháp đồng ý với mô hình đích). Mỗi lần chạy chắc chắn cho 1 token: token thay thế hoặc token lấy thêm. Nó cho token thứ hai nếu token nháp đầu được chấp nhận, với xác suất $$\alpha$$, cho token thứ ba nếu token nháp thứ hai cũng được chấp nhận, với xác suất $$\alpha^2$$, cứ thế đến $$\alpha^k$$. Kỳ vọng số token mỗi lần chạy mô hình đích là tổng của các số này:
 
 $$
 1 + \alpha + \alpha^2 + \dots + \alpha^k = \frac{1 - \alpha^{k+1}}{1 - \alpha} .
 $$
 
-Với $$\alpha = 0.8$$ và $$k = 4$$: $$(1 - 0.8^5)/0.2 \approx 3.36$$ token mỗi lần chạy. Nếu mỗi token nháp tốn 10% một bước của mô hình đích, một vòng tốn $$1 + 4 \cdot 0.1 = 1.4$$ bước của mô hình đích, nên tăng tốc khoảng $$3.36 / 1.4 \approx 2.4\times$$. Với mô hình nháp kém khớp, $$\alpha = 0.6$$, số token mỗi lần chạy giảm còn khoảng 2.3 và tăng tốc còn khoảng 1.6 lần. Speculative decoding có lợi nhất khi batch nhỏ, lúc bước tính của mô hình đích nằm sâu trong vùng bị giới hạn bởi bộ nhớ; khi batch lớn, các vị trí được kiểm tra thêm bắt đầu tốn tính toán thật sự.
+Với $$\alpha = 0.8$$ và $$k = 4$$: $$(1 - 0.8^5)/0.2 \approx 3.36$$ token mỗi lần chạy. Giả sử mô hình nháp cần 10% thời gian một bước của mô hình đích cho mỗi token nó đề xuất. Khi đó một vòng, gồm 4 token nháp và một lần chạy mô hình đích, mất $$1 + 4 \cdot 0.1 = 1.4$$ bước của mô hình đích. Không có token nháp thì 1.4 bước chỉ cho 1.4 token, nên tăng tốc khoảng $$3.36 / 1.4 \approx 2.4\times$$. Nếu mô hình nháp ít đồng ý hơn, $$\alpha = 0.6$$, một vòng cho khoảng 2.3 token và tăng tốc khoảng 1.6 lần. Speculative decoding có lợi nhất khi batch nhỏ, lúc các Tensor Core gần như ngồi không và việc kiểm tra thêm token hầu như không mất thêm thời gian. Khi batch lớn, chúng bận hơn, nên các token thêm này lấy mất thời gian của người dùng khác.
 
-Hình 4 cho thấy các hiệu ứng này, đo trên mô hình đích 70B với mô hình nháp 4B.
+Hình 4 cho thấy kết quả đo với mô hình đích 70 tỉ tham số và mô hình nháp 4 tỉ tham số.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/inference-serving-speculative-k.svg" alt="Ba ô đồ thị theo số token nháp K từ 0 đến 7. Trái: thời gian trung bình để lấy mẫu 128 token bắt đầu ở 1800 ms với K = 0; XSum đạt mức thấp nhất, khoảng 940 ms, ở K = 3 rồi tăng nhẹ, còn HumanEval tiếp tục giảm, xuống khoảng 680 ms ở K = 7. Giữa: tỉ lệ chấp nhận giảm từ 1.0 xuống khoảng 0.68 với HumanEval và 0.46 với XSum ở K = 7. Phải: thời gian mỗi vòng lặp tăng tuyến tính từ 14 lên 28 ms." width="680" loading="lazy">
@@ -213,24 +213,24 @@ Hình 4 cho thấy các hiệu ứng này, đo trên mô hình đích 70B với 
 
 ## Những đòn bẩy khác {#other-levers}
 
-- **[[Quantization|Lượng tử hóa (quantization)]].** Lượng tử hóa riêng trọng số xuống int4 giảm 14 GB của mô hình 7B xuống khoảng 3.5 GB, nên một bước với batch 1 chỉ đọc một phần tư số byte và chạy nhanh hơn tới khoảng 4 lần; cache int8 hoặc fp8 giúp batch vừa trong bộ nhớ lớn gấp đôi. Vì decode bị giới hạn bởi bộ nhớ, bớt byte gần như tỉ lệ thuận với tăng tốc.
-- **Tensor parallelism** ([[Tensor and Pipeline Parallelism]]). 140 GB trọng số bf16 của mô hình 70B không vừa một GPU 80 GB. Chia mỗi lớp lên 8 GPU trong một server sẽ chia số byte mỗi GPU phải đọc mỗi bước cho 8, giúp giảm TPOT. Đổi lại, mỗi lớp phải làm hai phép all-reduce nhỏ cho mỗi token, và các phép này bị giới hạn bởi độ trễ ([[Collective Communication#Which strategy uses which collective|Collective Communication]]).
-- **Prefix caching.** Nhiều request dùng chung một system prompt hay tài liệu dài. Giữ lại các khối KV của phần đó giúp những request sau bỏ qua phần prefill tương ứng, giảm TTFT và lượng tính toán.
-- **Chính sách nhận request và lập lịch.** Nên chạy gì khi bộ nhớ đầy (tạm dừng request mới nhất, hay request dài nhất?), và đánh đổi TTFT với TPOT ra sao theo các mục tiêu chất lượng dịch vụ (service-level target): đây là chỗ các server trong thực tế như vLLM, SGLang và TensorRT-LLM khác nhau nhiều nhất.
+- **[[Quantization|Lượng tử hóa (quantization)]]**, tức lưu các số bằng ít bit hơn. Với trọng số ở int4 (nửa byte thay vì 2 byte), 14 GB của mô hình 7B còn khoảng 3.5 GB. Khi đó một bước với batch 1 chỉ đọc khoảng một phần tư số byte và chạy nhanh hơn tới khoảng 4 lần, vì khi decode thời gian nằm ở việc đọc. Với KV cache ở int8 hoặc fp8 (1 byte thay vì 2), bộ nhớ chứa được số chuỗi gấp đôi.
+- **Tensor parallelism** ([[Tensor and Pipeline Parallelism]]). 140 GB trọng số bf16 của mô hình 70B không vừa một GPU 80 GB. Nếu chia mỗi lớp cho 8 GPU trong một server, mỗi GPU chỉ phải đọc một phần tám số byte ở mỗi bước, nhờ đó TPOT ngắn lại. Đổi lại, ở mỗi bước các GPU phải cộng các kết quả riêng phần với nhau hai lần mỗi lớp (hai phép all-reduce). Các thông điệp này nhỏ, nên phần lớn thời gian của chúng là độ trễ cố định khi bắt đầu một thông điệp, không phải việc gửi các byte ([[Collective Communication#Which strategy uses which collective|Collective Communication]]).
+- **Prefix caching.** Nhiều request bắt đầu bằng cùng một đoạn văn bản dài, như một tài liệu hay phần chỉ dẫn mà một dịch vụ đặt trước mọi tin nhắn (system prompt). Nếu server giữ lại các khối KV của đoạn này, những request sau bỏ qua được phần prefill tương ứng, nhờ đó bớt tính toán và TTFT ngắn lại.
+- **Quy tắc chọn request nào được chạy.** Khi bộ nhớ đầy, server nên tạm dừng request mới nhất hay request dài nhất? Nên bắt đầu request mới thật nhanh (TTFT ngắn) hay giữ cho các request đang chạy được nhanh (TPOT ngắn)? Các dịch vụ thường cam kết giới hạn cho cả hai. Các phần mềm phục vụ như vLLM, SGLang và TensorRT-LLM khác nhau nhiều nhất ở những quy tắc này.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Lấy mô hình 7B trên A100 như trong bài, nhưng mỗi chuỗi có context 4096 token (mỗi chuỗi 2 GiB cache). Với batch 16, thời gian mỗi bước và thông lượng là bao nhiêu?</summary>
 
-Lượng cache phải đọc là $$16 \times 2.15 \approx 34.4$$ GB, cộng thêm 14 GB trọng số, nên thời gian bộ nhớ là $$48.4 / 2000$$ s $$\approx 24$$ ms, trong khi phần tính toán chỉ $$2 \cdot 7 \times 10^9 \cdot 16 / 312 \times 10^{12} \approx 0.7$$ ms. Thông lượng là $$16 / 24.2\ \text{ms} \approx 660$$ token/s, so với khoảng 1,750 khi context là 512 token: ở context dài, chính cache chứ không phải trọng số quyết định thời gian mỗi bước.
+2 GiB là 2.15 GB, nên lượng cache phải đọc là $$16 \times 2.15 \approx 34.4$$ GB, cộng thêm 14 GB trọng số, nên thời gian bộ nhớ là $$48.4 / 2000$$ s $$\approx 24$$ ms, trong khi phần tính toán chỉ $$2 \cdot 7 \times 10^9 \cdot 16 / 312 \times 10^{12} \approx 0.7$$ ms. Thông lượng là $$16 / 24.2\ \text{ms} \approx 660$$ token/s, so với khoảng 1,750 khi context là 512 token: ở context dài, chính cache chứ không phải trọng số quyết định thời gian mỗi bước.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao tăng từ batch 1 lên batch 32 làm thông lượng của server decode tăng khoảng 20 lần, trong khi luồng của mỗi người dùng chỉ chậm đi từ 7 lên 11 ms mỗi token?</summary>
 
-Một bước decode bị giới hạn bởi bộ nhớ: thời gian của nó chủ yếu là đọc trọng số, mà trọng số được đọc một lần mỗi bước dù batch lớn bao nhiêu, rồi dùng cho mọi chuỗi trong batch. Thêm chuỗi chỉ thêm phần đọc cache của chính chuỗi đó và một chút tính toán, nên thời gian mỗi bước tăng chậm trong khi số token mỗi bước tăng tuyến tính ([Vì sao batching gần như miễn phí khi decode](#why-batching-is-nearly-free-in-decode)).
+Một bước decode bị giới hạn bởi bộ nhớ: thời gian của nó chủ yếu là đọc trọng số, mà trọng số được đọc một lần mỗi bước dù batch lớn bao nhiêu, rồi dùng cho mọi chuỗi trong batch. Thêm chuỗi chỉ thêm phần đọc cache của chính chuỗi đó và một chút tính toán, nên với số token mỗi bước gấp 32 lần, một bước chỉ lâu hơn 1.6 lần ([Vì sao batching gần như miễn phí khi decode](#why-batching-is-nearly-free-in-decode)).
 
 </details>
 
@@ -251,7 +251,7 @@ Không. Chấp nhận với xác suất $$\min(1, p/q)$$ và lấy mẫu lại n
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trên một server dùng continuous batching, luồng của mọi người dùng đều khựng lại một lúc mỗi khi có ai đó gửi một tài liệu dài. Chuyện gì đang xảy ra, và sửa bằng cách nào?</summary>
 
-Prefill của request mới vừa dài vừa bị giới hạn bởi tính toán, và nếu chạy liền một mạch thì nó chiếm GPU trong khi các chuỗi đang chạy phải chờ bước decode kế tiếp, gây ra một đỉnh TPOT. Chunked prefill chia prompt thành từng mẩu và ghép một mẩu vào mỗi bước decode, tận dụng phần tính toán mà decode để trống; các hệ thống lớn thì đặt prefill và decode trên các GPU riêng.
+Prefill của request mới vừa dài vừa bị giới hạn bởi tính toán, và nếu chạy liền một mạch thì nó chiếm GPU trong khi các chuỗi đang chạy phải chờ bước decode kế tiếp. Chunked prefill chia prompt thành từng mảnh và ghép một mảnh vào mỗi bước decode, khi các Tensor Core gần như ngồi không; các dịch vụ lớn thường đặt prefill và decode trên các GPU riêng.
 
 </details>
 
@@ -261,4 +261,4 @@ Prefill của request mới vừa dài vừa bị giới hạn bởi tính toán
 - [Efficiently Scaling Transformer Inference (Pope et al.)](https://arxiv.org/abs/2211.05102): các đánh đổi giữa độ trễ, thông lượng và chi phí khi phục vụ mô hình lớn trên nhiều chip.
 - [How to Scale Your Model](https://jax-ml.github.io/scaling-book/): các chương về suy luận và serving với Transformer.
 - [Fast Inference from Transformers via Speculative Decoding (Leviathan et al.)](https://arxiv.org/abs/2211.17192): cùng ý tưởng với Chen et al. (Hình 4), được tìm ra độc lập vào khoảng cùng thời gian.
-- [Lilian Weng, Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/): tổng quan về các cách làm cho chính mô hình rẻ hơn khi chạy: distillation, lượng tử hóa, pruning (cắt tỉa), tính thưa và attention hiệu quả.
+- [Lilian Weng, Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/): tổng quan về các cách làm cho chính mô hình rẻ hơn khi chạy: huấn luyện một mô hình nhỏ bắt chước mô hình lớn (distillation), lượng tử hóa, bỏ bớt trọng số (pruning và tính thưa) và các dạng attention rẻ hơn.

@@ -1,21 +1,21 @@
 ---
 title: Taylor Series
-updated: 2027-01-01
+updated: 2027-01-02
 order: 5
 tags: [calculus]
 aliases: [Taylor Expansion]
 ---
 
-> **Why it matters.** Near any point, a smooth function looks like a polynomial: a constant, then a line (the gradient), then a parabola (the curvature). Almost every argument about why an optimizer works, which learning rate is safe, or why Newton's method converges so fast is an argument about the first two or three terms of this polynomial.
+> **Why it matters.** Close to any point, a smooth function is almost the same as a polynomial, a sum of a constant, a multiple of $$x$$, a multiple of $$x^2$$ and so on. The constant gives the height, the $$x$$ term the slope and the $$x^2$$ term the curvature. In machine learning the function is usually the loss. Its first two or three terms tell us why gradient descent lowers it, how long a step may be, and why Newton's method needs so few steps.
 
 **Builds on:** [[Derivatives]] · [[Partial Derivatives and Gradients]] · [[Jacobian, Hessian and Matrix Calculus]]<br>**Leads to:** [[Gradient Descent]] · [[Convexity]] · [[Momentum and Adam]]
 {: .nb-path}
 
 ## A polynomial that copies the function at one point
 
-A calculator cannot bend a wire into a cosine. It can only add and multiply. So how does it get $$\cos 2$$?
+Adding and multiplying are easy for a computer. But how could it get $$\cos 2$$ with only these two operations?
 
-The answer is a polynomial: a constant, plus a multiple of $$x$$, plus a multiple of $$x^2$$, and so on. It needs only adding and multiplying. With the right multiples it copies the cosine closely, and the more terms you add, the further the copy reaches.
+One way is a **polynomial**: a constant, plus a multiple of $$x$$, plus a multiple of $$x^2$$, and so on. Computing it needs only adding and multiplying. With the right multiples, called **coefficients**, it is very close to the cosine near one chosen point. The more terms you add, the farther from that point it stays close. The highest power that is used is called the **order**.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/taylor-series.svg" alt="" width="120" height="84">
@@ -28,78 +28,76 @@ The answer is a polynomial: a constant, plus a multiple of $$x$$, plus a multipl
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="taylor" data-config='{"fn":"cos","order":0}'></div>
-<figcaption>Press the button to add one term at a time. The orange curve is the polynomial; the green band shows where it is within 0.1 of cos x. Then try eˣ, and ln(1 + x), which has a surprise.</figcaption>
+<figcaption>Press the button to add one term at a time. The orange curve is the polynomial; the green band shows where it differs from cos x by at most 0.1. Then choose eˣ, and after that ln(1 + x), where the band stops growing. A later section explains why.</figcaption>
 </figure>
 
 What to notice:
 
-- **Order 0** only gets the height right: a flat line at 1.
-- **Order 2** also gets the bend right. The parabola $$1 - x^2/2$$ is good for $$x$$ between −1 and 1: at 1 it gives 0.5, and $$\cos 1 = 0.540$$.
-- **Order 4** repairs the parabola where it falls too fast, and stays close out to $$x = \pm 2$$ (−0.333 against $$\cos 2 = -0.416$$).
-- **Each new term leaves the match at 0 untouched** and makes the good region wider.
+- **Order 0** is a constant. It only gets the height at 0 right: $$\cos 0 = 1$$, so it is a flat line at 1.
+- **Order 2** also gets the bend right. The parabola $$1 - x^2/2$$ is close for $$x$$ between −1 and 1: at 1 it gives 0.5, and $$\cos 1 = 0.540$$.
+- **Order 4** is $$1 - x^2/2 + x^4/24$$. The new term lifts the curve where the parabola falls too fast. It stays close out to $$x = \pm 2$$, where it gives $$1 - 2 + 0.667 = -0.333$$, and $$\cos 2 = -0.416$$.
+- **Each new term changes nothing at 0 itself.** The height, slope and bend that were already right stay right, and the green band gets wider.
 
-The idea is to match the function at one point: first its height, then its slope, then its bend, and so on. What remains is to find the right coefficients.
+So the polynomial copies the function at one point: first its height, then its slope, then its bend, and so on. What remains is to find the coefficients.
 
-How would you compute $$e^{0.1}$$ with only multiplication and addition? You know everything about $$e^x$$ at $$x = 0$$: its value is 1, and so is every derivative. So look for a polynomial $$p(h) = c_0 + c_1 h + c_2 h^2 + \dots$$ that agrees with the function at $$0$$ in value, slope, curvature, and so on.
+Take $$e^x$$ as the example, and suppose we want $$e^{0.1}$$. At $$x = 0$$ we know everything about this function. Its value is $$e^0 = 1$$, and since $$e^x$$ is its own derivative, all its derivatives are 1 there too. So look for a polynomial $$p(h) = c_0 + c_1 h + c_2 h^2 + \dots$$ whose value and derivatives at $$h = 0$$ are all 1. Here $$h$$ is the distance from 0, and $$c_0, c_1, \dots$$ are the coefficients we need.
 
-Each coefficient controls exactly one derivative at $$h = 0$$, so they can be chosen one at a time without disturbing each other. That is why adding a term in the animation never spoils the match at 0.
+Each coefficient decides exactly one of these numbers, so we can find them one at a time:
 
-Do this for $$e^h$$, where the value and every derivative at 0 must be 1:
+1. **Value.** At $$h = 0$$ all terms with $$h$$ are 0, and only $$c_0$$ is left. So $$c_0 = 1$$.
+2. **Slope.** $$p'(h) = c_1 + 2c_2 h + 3c_3 h^2 + \dots$$, which is $$c_1$$ at $$h = 0$$. It must be 1, so $$c_1 = 1$$.
+3. **Second derivative.** $$p''(h) = 2c_2 + 6c_3 h + \dots$$, which is $$2c_2$$ at $$h = 0$$. It must be 1, so $$c_2 = \tfrac12$$.
+4. **Third derivative.** $$p^{(3)}(h) = 6c_3 + \dots$$, which is $$6c_3$$ at $$h = 0$$. It must be 1, so $$c_3 = \tfrac16$$.
 
-1. **Value.** At $$h = 0$$ only $$c_0$$ is left of $$p$$, so $$c_0 = 1$$.
-2. **Slope.** $$p'(h) = c_1 + 2c_2 h + 3c_3 h^2 + \dots$$, which is $$c_1$$ at $$h = 0$$. So $$c_1 = 1$$.
-3. **Second derivative.** $$p''(h) = 2c_2 + 6c_3 h + \dots$$, which is $$2c_2$$ at $$h = 0$$. So $$c_2 = \tfrac12$$.
-4. **Third derivative.** $$p^{(3)}(h) = 6c_3 + \dots$$, which is $$6c_3$$ at $$h = 0$$. So $$c_3 = \tfrac16$$.
+With these four terms and $$h = 0.1$$: $$e^{0.1} \approx 1 + 0.1 + \tfrac12 \cdot 0.01 + \tfrac16 \cdot 0.001 = 1 + 0.1 + 0.005 + 0.000167 = 1.105167$$. The true value is $$1.105171$$.
 
-With these four terms, $$e^{0.1} \approx 1 + 0.1 + 0.005 + 0.000167 = 1.105167$$. The true value is $$1.105171$$.
-
-The pattern holds for every $$k$$. Differentiating $$h^k$$ exactly $$k$$ times brings down the factors $$k, k-1, \dots, 1$$ and leaves the constant $$k!$$. All lower powers have become 0 by then, and all higher powers still contain $$h$$, so they are 0 at $$h = 0$$. What is left is
+The same works for every power $$k$$. Each derivative brings the current exponent down as a factor, so differentiating $$h^k$$ exactly $$k$$ times gives $$k \cdot (k-1) \cdots 1$$, a number called "$$k$$ factorial" and written $$k!$$. For example, $$3! = 3 \cdot 2 \cdot 1 = 6$$. After these $$k$$ steps the lower powers have become 0, and the higher powers still contain $$h$$, so they are 0 at $$h = 0$$. Writing $$p^{(k)}$$ for the $$k$$-th derivative, what is left is
 
 $$
 p^{(k)}(0) = k!\, c_k .
 $$
 
-Matching the $$k$$-th derivative of $$f$$ at a point $$a$$ gives $$c_k = f^{(k)}(a)/k!$$. This is the **Taylor series** of $$f$$ around $$a$$:
+Now take any smooth function $$f$$ and any point $$a$$. The polynomial should have the same $$k$$-th derivative at distance 0 as $$f$$ has at $$a$$, so $$k!\, c_k = f^{(k)}(a)$$, which gives $$c_k = f^{(k)}(a)/k!$$. The sum with these coefficients is the **Taylor series** of $$f$$ around $$a$$:
 
 $$
 f(a + h) = f(a) + f'(a)\, h + \frac{f''(a)}{2}\, h^2 + \frac{f'''(a)}{6}\, h^3 + \dots = \sum_{k=0}^{\infty} \frac{f^{(k)}(a)}{k!}\, h^k .
 $$
 
-Here $$h$$ is the displacement from $$a$$, and $$f^{(k)}$$ is the $$k$$-th [[Derivatives|derivative]]. Stopping after the $$h^n$$ term gives the **order-$$n$$ Taylor polynomial**. The $$k!$$ is not a convention: it undoes the $$k!$$ that differentiation creates.
+Here $$h$$ is the distance from $$a$$, and the sum sign with $$\infty$$ means that the terms go on without end. In practice we stop after some term. Stopping after the $$h^n$$ term gives the **order-$$n$$ Taylor polynomial**. The $$k!$$ in the denominator cancels the $$k!$$ that appears when $$h^k$$ is differentiated $$k$$ times.
 
 ## Value, slope, curvature
 
-Each of the first three terms has a meaning you can see.
+Each of the first three terms describes something you can see in the curve:
 
-- $$f(a)$$: where you are. The order-0 approximation says "nothing changes".
-- $$f'(a)\, h$$: the tangent line. It is the best linear guess, and its error shrinks like $$h^2$$.
-- $$\tfrac12 f''(a)\, h^2$$: the bend. If $$f''(a) > 0$$ the function curves up away from the tangent; if $$f''(a) < 0$$ it curves down.
+- $$f(a)$$ is the height at $$a$$. With only this term, the approximation says that the function does not change.
+- $$f'(a)\, h$$ adds the slope. The result is the tangent line from [[Derivatives]], and its error shrinks like $$h^2$$.
+- $$\tfrac12 f''(a)\, h^2$$ adds the bend. If $$f''(a) > 0$$ the curve lies above its tangent near $$a$$; if $$f''(a) < 0$$ it lies below.
 
-The terms after that matter less and less for small $$h$$, because $$h^3, h^4, \dots$$ shrink faster than $$h^2$$. That is the whole reason the expansion is useful: locally, a function is its first few terms.
+For small $$h$$ the later terms matter less and less, because $$h^3, h^4, \dots$$ are much smaller than $$h^2$$. For $$h = 0.1$$ the powers are $$0.01$$, $$0.001$$ and $$0.0001$$. This is why the first few terms are enough close to $$a$$.
 
-Take $$\cos x$$ around $$0$$. Its derivatives at 0 cycle through $$1, 0, -1, 0, 1, \dots$$, so
+Now we can find the terms of the widget. Take $$f(x) = \cos x$$ and $$a = 0$$, so that $$h = x$$. The derivatives of $$\cos x$$ are $$-\sin x$$, $$-\cos x$$, $$\sin x$$, and then $$\cos x$$ again. At 0 they are $$0, -1, 0, 1$$, and this repeats. Dividing by $$k!$$ gives
 
 $$
 \cos x = 1 - \frac{x^2}{2} + \frac{x^4}{24} - \frac{x^6}{720} + \dots
 $$
 
-These are the terms the animation adds: the flat line, the bend down, the correction back up. The odd powers are missing because $$\cos x$$ is symmetric around 0.
+These are the terms that the widget adds: the flat line, the bend down, and the correction back up. The odd powers are missing because $$\cos x$$ has the same value at $$x$$ and $$-x$$, and odd powers do not.
 
 ## How many terms do you need?
 
-A good rule of thumb: **the error is about as big as the first term you dropped.** The two examples below show this in numbers.
+For small $$h$$ there is a simple rule: **the error is about as big as the first term you left out.** The table below shows this in numbers.
 
-The exact statement looks almost the same. After the order-$$n$$ term, the error equals the next term with one change: its derivative is taken at some point $$\xi$$ between $$a$$ and $$a + h$$, instead of at $$a$$ itself:
+The exact statement looks almost the same. If you stop after the term of order $$n$$, the error equals the next term with one change. Its derivative is not taken at $$a$$, but at some point $$\xi$$ (the Greek letter xi) between $$a$$ and $$a + h$$:
 
 $$
 f(a + h) - \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\, h^k = \frac{f^{(n+1)}(\xi)}{(n+1)!}\, h^{n+1} .
 $$
 
-You do not know $$\xi$$, but for a small $$h$$ it is close to $$a$$. The error is then close to the next term of the series, which is the rule of thumb.
+The left side is the function minus its Taylor polynomial, which is the error. The formula does not say where $$\xi$$ is. But for a small $$h$$ it is close to $$a$$, so the derivative at $$\xi$$ is close to the derivative at $$a$$. The error is then close to the next term of the series, as the rule says.
 
 ### e to the 0.1
 
-For $$e^x$$ every derivative is $$e^x$$, so $$e^{h} = 1 + h + h^2/2 + h^3/6 + \dots$$. At $$h = 0.1$$:
+Around 0, the series of $$e^h$$ is $$e^{h} = 1 + h + h^2/2 + h^3/6 + \dots$$, as found above. This table shows the first orders at $$h = 0.1$$, where the true value is 1.1051709:
 
 | order | approximation | error |
 |---|---|---|
@@ -108,48 +106,57 @@ For $$e^x$$ every derivative is $$e^x$$, so $$e^{h} = 1 + h + h^2/2 + h^3/6 + \d
 | 3 | 1.1051667 | 4.3·10⁻⁶ |
 | 4 | 1.1051708 | 8.5·10⁻⁸ |
 
-Each extra term gains a factor of 30 to 50 in accuracy, and each error is close to the next term ($$0.1^2/2 = 5 \cdot 10^{-3}$$, $$0.1^3/6 = 1.7 \cdot 10^{-4}$$). At $$h = 1$$ the terms shrink only through the factorial: to get $$e$$ to within $$10^{-6}$$ you need order 9 (error $$3 \cdot 10^{-7}$$). The farther you go from the expansion point, the more terms you pay for.
+Each extra term makes the error 30 to 50 times smaller. And each error is close to the first term left out: for order 1 that is $$0.1^2/2 = 5 \cdot 10^{-3}$$, for order 2 it is $$0.1^3/6 = 1.7 \cdot 10^{-4}$$.
+
+Farther away from 0 you need more terms. At $$h = 1$$ all powers $$h^k$$ are 1, so the terms shrink only because of the $$k!$$ in the denominator. To get $$e^1 = e$$ with an error below $$10^{-6}$$ you need order 9, which has an error of $$3 \cdot 10^{-7}$$.
 
 ### log(1 + x) is about x, but only nearby
 
-The derivatives of $$\ln(1 + x)$$ at $$0$$ give
+The first four derivatives of $$\ln(1 + x)$$ are $$(1 + x)^{-1}$$, $$-(1 + x)^{-2}$$, $$2(1 + x)^{-3}$$ and $$-6(1 + x)^{-4}$$. At $$0$$ the function is $$\ln 1 = 0$$ and these are $$1, -1, 2, -6$$. Dividing by $$1!, 2!, 3!, 4!$$, that is by $$1, 2, 6, 24$$, gives
 
 $$
 \ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \dots
 $$
 
-For small $$x$$ the first term is enough: $$\ln(1.1) = 0.0953$$ against $$0.1$$, and with the square term $$0.095$$. This is why a small relative change $$x$$ is the same as a change of $$x$$ in log space, and why libraries provide `log1p(x)`, which computes $$\ln(1 + x)$$ accurately when $$x$$ is tiny and $$1 + x$$ would round to 1 in [[Floating-Point Numbers|floating point]].
+For small $$x$$ the first term is already close: at $$x = 0.1$$ it gives $$0.1$$, the first two give $$0.1 - 0.005 = 0.095$$, and the true value is $$\ln(1.1) = 0.0953$$.
 
-Now choose ln(1 + x) in the animation at the top and add terms. The green band grows, reaches $$x = 1$$ and stops there. This series has a **radius of convergence** of 1. At $$x = 1.5$$ the partial sums go $$1.5, 0.375, 1.5, 0.23, 1.75, -0.15, 2.30, \dots$$ and swing wider forever, while $$\ln 2.5 = 0.916$$. The function is perfectly smooth at $$1.5$$; the series fails because $$\ln(1 + x)$$ blows up at $$x = -1$$, at distance 1 from the expansion point. A Taylor approximation is a local statement, and "local" has a size.
+This has two practical uses. First, a change by a few percent can be read off from logarithms. If a price rises by 5%, it is multiplied by 1.05, and its logarithm rises by $$\ln 1.05 \approx 0.049$$, almost 0.05. Second, it solves a rounding problem. A computer stores only about 16 digits of a number, so $$1 + 10^{-17}$$ is rounded to 1, and its logarithm comes out as 0 instead of $$10^{-17}$$ ([[Floating-Point Numbers]]). Libraries therefore offer a function `log1p(x)`, which computes $$\ln(1 + x)$$ without first adding 1.
 
-Figure 1 computes both effects: the partial sums of $$\ln(1 + x)$$ on either side of the radius, and the error of the polynomials for $$e^h$$ as the step $$h$$ shrinks. Its third panel anticipates the gradient-descent section below.
+Now choose ln(1 + x) in the widget at the top and add terms. The green band grows, but it never gets past $$x = 1$$. At $$x = 1.5$$ the results after 1, 2, 3, … terms are $$1.5, 0.375, 1.5, 0.23, 1.75, -0.15, 2.30, \dots$$. They swing more and more widely, while the true value is $$\ln 2.5 = 0.916$$.
+
+The function itself has no problem at $$1.5$$. The problem is on the other side: at $$x = -1$$ the function is $$\ln 0$$, which does not exist, and close to it the values go to $$-\infty$$. This point is at distance 1 from 0, where we built the series. The series then only works up to distance 1, on both sides. This distance is called its **radius of convergence**. So for some functions, adding more terms helps only within a fixed distance. For $$e^x$$ and $$\cos x$$ there is no such limit.
+
+Figure 1 shows both effects: what happens to $$\ln(1 + x)$$ on either side of $$x = 1$$, and how the error for $$e^h$$ falls as $$h$$ gets smaller. Its third panel belongs to the section on gradient descent below.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/taylor-series-convergence.png" alt="Three panels. a: ln(1 + x) in black with its Taylor polynomials of order 2, 5, 10 and 25 around 0; all hug the curve between −1 and 1, and beyond the dashed line at x = 1 the higher orders shoot off upward or downward. b: log–log plot of the error of the order-1 to order-4 polynomials of e to the h against h from 0.001 to 1; four straight lines of slope 2, 3, 4 and 5, with dots at h = 0.1. c: a logistic-regression loss on penguin data along the negative gradient as a function of the learning rate, in black, with the order-1 tangent line falling straight down and the order-2 parabola almost on top of the true curve; dotted lines mark the parabola's minimum η* and twice it, where the loss is back near its starting value." loading="lazy">
-<figcaption>Figure 1. (a) Inside x = 1 more terms help; beyond it every extra term makes things worse. (b) For e^h, each order gives a straight line on log–log axes: the higher the order, the faster the error falls as h shrinks. (c) A real loss (black) and its order-2 parabola are almost the same curve, all the way past the best step η*. <a href="#figure-1-numbers">All the numbers</a>
+<figcaption>Figure 1. (a) ln(1 + x) in black and its polynomials of order 2, 5, 10 and 25. Up to x = 1 more terms help. Beyond it, higher orders are farther off. (b) The error for e^h at orders 1 to 4. On both axes each mark is 10 times the one before. Each order gives a straight line, and the higher the order, the faster the error falls as h shrinks. (c) The loss of a real model after one gradient step, for different learning rates η (black). The order-2 parabola is almost the same curve, also beyond the best step η*. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
 ## Taylor series in many variables
 
-A loss depends on millions of parameters, but the picture stays the same. Stand at $$\mathbf{x}$$, pick a direction $$\mathbf{h}$$ and walk in a straight line. Along that walk the height is an ordinary curve, with a slope and a bend:
+A loss can depend on millions of parameters, but the same idea works. Stand at the point $$\mathbf{x}$$, choose a step $$\mathbf{h}$$ and walk along it in a straight line. The height along this walk is a function of one variable, with a slope and a bend. That gives the formula known from [[Jacobian, Hessian and Matrix Calculus]]:
 
 $$
 f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \mathbf{h} + \frac12\, \mathbf{h}^\top H(\mathbf{x})\, \mathbf{h} .
 $$
 
-The [[Gradient]] $$\nabla f$$ plays the role of $$f'$$: a dot product with the step gives the linear change. The [[Hessian]] $$H$$, the matrix of second partial derivatives, plays the role of $$f''$$: the quadratic form $$\mathbf{h}^\top H \mathbf{h}$$ is the curvature along $$\mathbf{h}$$, times $$\lVert \mathbf{h} \rVert^2$$.
+The three terms are again height, slope and bend:
+
+- The [[Gradient]] $$\nabla f$$, the vector of partial derivatives, takes the place of $$f'$$. Its dot product with the step is the change predicted by the slope.
+- The [[Hessian]] $$H$$, the matrix of second partial derivatives, takes the place of $$f''$$. The number $$\mathbf{h}^\top H \mathbf{h}$$ is the curvature in the direction of $$\mathbf{h}$$ times the squared length $$\lVert \mathbf{h} \rVert^2$$, just as $$f''$$ was multiplied by $$h^2$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The derivation: reduce it to one variable</summary>
 
-Walk along the straight line from $$\mathbf{x}$$ in direction $$\mathbf{h}$$ and record the height:
+Walk along the straight line from $$\mathbf{x}$$ to $$\mathbf{x} + \mathbf{h}$$. Let $$t$$ be the part of the way you have done, from 0 to 1, and $$g(t)$$ the height there:
 
 $$
 g(t) = f(\mathbf{x} + t\,\mathbf{h}), \qquad g(0) = f(\mathbf{x}), \qquad g(1) = f(\mathbf{x} + \mathbf{h}) .
 $$
 
-By the multivariable [[Chain Rule]], the first two derivatives of $$g$$ at $$t = 0$$ are
+When $$t$$ grows, every coordinate $$x_i$$ changes at the rate $$h_i$$. So by the [[Chain Rule]], adding up the paths through all coordinates, the first two derivatives of $$g$$ at $$t = 0$$ are
 
 $$
 g'(0) = \sum_i \frac{\partial f}{\partial x_i}\, h_i = \nabla f(\mathbf{x})^\top \mathbf{h},
@@ -159,40 +166,40 @@ $$
 g''(0) = \sum_i \sum_j \frac{\partial^2 f}{\partial x_i\, \partial x_j}\, h_i h_j = \mathbf{h}^\top H(\mathbf{x})\, \mathbf{h} .
 $$
 
-Plug them into the one-variable series $$g(1) \approx g(0) + g'(0) + \tfrac12 g''(0)$$, and you get the formula above.
+The Taylor series of $$g$$ around 0, for a step of length 1, is $$g(1) \approx g(0) + g'(0) + \tfrac12 g''(0)$$. Insert the two derivatives, and you get the formula above.
 
 </details>
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Try it: how close does the formula get for $$\log(e^{x_1} + e^{x_2})$$ near $$(0, 0)$$?</summary>
 
-Take $$f(\mathbf{x}) = \log(e^{x_1} + e^{x_2})$$, the smooth max behind [[Softmax]], at $$\mathbf{x} = (0, 0)$$. There $$f = \log 2 = 0.6931$$, the gradient is the softmax $$p = (\tfrac12, \tfrac12)$$, and the Hessian is $$\operatorname{diag}(p) - p\,p^\top$$, whose entries are $$\pm\tfrac14$$. For the step $$\mathbf{h} = (0.2, -0.1)$$:
+Here $$\log$$ is the natural logarithm. At $$\mathbf{x} = (0, 0)$$ the function is $$\log(1 + 1) = \log 2 = 0.6931$$. Its partial derivatives are $$e^{x_i}/(e^{x_1} + e^{x_2})$$, which is the [[Softmax|softmax]] function. So at $$(0, 0)$$ the gradient is $$p = (\tfrac12, \tfrac12)$$. The Hessian is the Jacobian of softmax from the previous note, $$\operatorname{diag}(p) - p\,p^\top$$. Its diagonal entries are $$\tfrac12 - \tfrac14 = \tfrac14$$ and the others $$-\tfrac14$$. Take the step $$\mathbf{h} = (0.2, -0.1)$$:
 
-1. Linear term: $$p^\top \mathbf{h} = 0.1 - 0.05 = 0.05$$, so order 1 gives $$0.7431$$.
-2. Quadratic term: $$\mathbf{h}^\top H \mathbf{h} = \tfrac14 (h_1 - h_2)^2 = \tfrac14 \cdot 0.09 = 0.0225$$; half of it is $$0.01125$$, so order 2 gives $$0.75440$$.
-3. Exact: $$\log(e^{0.2} + e^{-0.1}) = 0.75436$$.
+1. The slope term is $$p^\top \mathbf{h} = \tfrac12 \cdot 0.2 - \tfrac12 \cdot 0.1 = 0.05$$, so order 1 gives $$0.6931 + 0.05 = 0.7431$$.
+2. For the bend, multiplying out gives $$\mathbf{h}^\top H \mathbf{h} = \tfrac14 (h_1 - h_2)^2 = \tfrac14 \cdot 0.3^2 = 0.0225$$. Half of it is $$0.01125$$, so order 2 gives $$0.75440$$.
+3. The exact value is $$\log(e^{0.2} + e^{-0.1}) = 0.75436$$.
 
-The linear guess is off by $$0.011$$, the quadratic one by $$0.00004$$.
+The error is $$0.011$$ for order 1 and $$0.00004$$ for order 2.
 
 </details>
 
 ## Why gradient descent works, and how far it may step
 
-**Downhill in fog.** You stand on a hillside in fog and can feel only the slope under your feet. How far dare you step downhill before you might end up higher?
+**Downhill in fog.** You stand on a hillside in fog and can feel only the slope under your feet. How far can you step downhill before you might end up higher than you were?
 
-[[Gradient Descent]] moves from $$\theta$$ to $$\theta - \eta g$$, where $$g = \nabla L(\theta)$$ and $$\eta > 0$$ is the learning rate. Put $$\mathbf{h} = -\eta g$$ in the expansion, first to order 1:
+[[Gradient Descent]] has the same problem. Let $$\theta$$ (the Greek letter theta) be the vector of all parameters of the model, $$L(\theta)$$ the loss and $$g = \nabla L(\theta)$$ its gradient. One step moves from $$\theta$$ to $$\theta - \eta g$$, where $$\eta > 0$$ is the learning rate. So the step is $$\mathbf{h} = -\eta g$$. Put it into the Taylor formula, first without the Hessian term:
 
 $$
 L(\theta - \eta g) \approx L(\theta) - \eta\, g^\top g = L(\theta) - \eta\, \lVert g \rVert^2 .
 $$
 
-The change is negative whenever $$g \neq 0$$. So a small enough step against the gradient always lowers the loss. "Small enough" is exactly the condition for dropping the quadratic term. Keep it:
+The squared length $$\lVert g \rVert^2$$ is positive unless the gradient is zero. So the predicted change $$-\eta\, \lVert g \rVert^2$$ is negative, and the loss goes down. But the prediction leaves out the Hessian term, so it holds only if the step is small enough. To see how small, keep that term:
 
 $$
 L(\theta - \eta g) \approx L(\theta) - \eta\, \lVert g \rVert^2 + \frac{\eta^2}{2}\, g^\top H g .
 $$
 
-**An example.** Take $$L(w) = (w - 3)^2$$ at $$w = 1$$. The loss is 4, the gradient is $$g = -4$$ and the second derivative is 2, so the formula gives $$4 - 16\eta + 16\eta^2$$:
+**An example.** Take a loss with one parameter, $$L(w) = (w - 3)^2$$, at $$w = 1$$. The loss is $$(1 - 3)^2 = 4$$, the gradient is $$g = 2(1 - 3) = -4$$ and the second derivative is $$H = 2$$. So $$\lVert g \rVert^2 = 16$$ and $$g^\top H g = 2 \cdot 16 = 32$$, and the formula gives $$4 - 16\eta + 16\eta^2$$:
 
 | $$\eta$$ | Loss after one step |
 | --- | --- |
@@ -202,29 +209,29 @@ $$
 | 1 | 4 |
 | 1.25 | 9 |
 
-The loss falls until $$\eta = 0.5$$, then rises. At $$\eta = 1$$ it is back where it started, and beyond that the step makes things worse.
+The loss gets lower as $$\eta$$ grows to $$0.5$$, and then higher again. At $$\eta = 1$$ it is back at 4, where it started. For a larger $$\eta$$ the step ends at a higher loss than before.
 
-The general formula behaves the same way. It is a parabola in $$\eta$$: the linear part pulls the loss down, and the quadratic part (if $$g^\top H g > 0$$) pushes it back up. Three facts follow:
+The general formula works the same way. As a function of $$\eta$$ it is a parabola. The term with $$\eta$$ lowers the loss, and the term with $$\eta^2$$ raises it if $$g^\top H g > 0$$, that is, if the loss curves upward in the direction of the step. Three facts follow:
 
-- The best step along $$-g$$ minimizes the parabola: $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$. In the example, $$16/32 = 0.5$$.
-- The loss goes *up* once $$\eta > 2\lVert g \rVert^2 / (g^\top H g)$$, twice the best step.
-- Any $$\eta < 2/\lambda_{\max}$$ is safe whatever the direction of $$g$$. Here $$\lambda_{\max}$$ is the largest [[Eigenvalues|eigenvalue]] of $$H$$, the strongest curvature in any direction, so $$g^\top H g \le \lambda_{\max} \lVert g \rVert^2$$. The limit in the previous point is therefore never smaller than $$2/\lambda_{\max}$$.
+- **The best learning rate** is where the parabola is lowest. There its derivative $$-\lVert g \rVert^2 + \eta\, g^\top H g$$ is zero, so $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g)$$. In the example this is $$16/32 = 0.5$$.
+- **The loss goes up** once $$\eta > 2\lVert g \rVert^2 / (g^\top H g)$$, which is twice the best learning rate. In the example this is 1.
+- **Any $$\eta < 2/\lambda_{\max}$$ lowers the loss**, whatever the direction of $$g$$. Here $$\lambda_{\max}$$ is the largest [[Eigenvalues|eigenvalue]] of $$H$$, the strongest curvature in any direction. So $$g^\top H g$$ is at most $$\lambda_{\max} \lVert g \rVert^2$$, and the limit in the previous point is at least $$2/\lambda_{\max}$$.
 
-Figure 1c shows the parabola on a real logistic-regression loss: it tracks the true loss closely from $$\eta = 0$$ to past $$2\eta^\ast$$.
+Figure 1c shows this parabola for the loss of a real model. It stays close to the true loss for all learning rates from $$\eta = 0$$ to beyond $$2\eta^\ast$$.
 
-On a quadratic loss the expansion is exact, and the last point is the familiar rule $$\eta < 2/\lambda_{\max}$$. In the example the curvature is $$2$$, so any $$\eta$$ below $$1$$ converges and $$\eta = 0.5$$ lands on the minimum in one step, as [[Gradient Descent]] shows. On a non-quadratic loss the same reasoning holds as long as the curvature stays bounded, which is the descent lemma in that note.
+If the loss contains only terms up to second order, as in the example, the formula is exact and has no error. Then the limit $$\eta < 2/\lambda_{\max}$$ holds at every step. In the example the curvature is $$2$$ everywhere, so gradient descent reaches the minimum for any $$\eta$$ below $$1$$, and $$\eta = 0.5$$ gets there in one step. For other losses the curvature changes from point to point. The same argument still works if the curvature never exceeds a fixed number, which is then used in place of $$\lambda_{\max}$$. This result is called the descent lemma, and [[Gradient Descent]] explains it.
 
-The largest curvature limits the step, but the directions with small curvature would need a larger one. The ratio $$\lambda_{\max} / \lambda_{\min}$$, the condition number, then decides how slowly these flat directions converge; [[Momentum and Adam]] are attempts to fix that.
+The direction with the strongest curvature limits the learning rate. In directions with small curvature the slope is small, and with this learning rate the steps there are short. How slow they are depends on the ratio $$\lambda_{\max} / \lambda_{\min}$$, the condition number. [[Momentum and Adam]] are two methods that speed up these directions.
 
 ## Newton's method
 
-Gradient descent uses only the linear term and then guesses a step size. If you trust the quadratic term too, you can do better: minimize the quadratic model directly. In one variable, the model $$f(x) + f'(x) h + \tfrac12 f''(x) h^2$$ has its minimum where its derivative in $$h$$ is zero:
+Gradient descent uses only the slope term, and we have to choose the learning rate ourselves. Newton's method also uses the bend. It takes the first three terms of the Taylor series, which form a parabola, and goes directly to its lowest point. In one variable the parabola is $$f(x) + f'(x) h + \tfrac12 f''(x) h^2$$. If $$f''(x) > 0$$, it is lowest where its derivative with respect to $$h$$ is zero:
 
 $$
 f'(x) + f''(x)\, h = 0 \quad \Rightarrow \quad h = -\frac{f'(x)}{f''(x)} .
 $$
 
-In many variables the same computation, with the gradient of the quadratic model set to zero, gives the **Newton step**
+In many variables, the gradient of the three terms with respect to $$\mathbf{h}$$ is $$\nabla f(\mathbf{x}) + H\mathbf{h}$$. Setting it to zero gives the **Newton step**
 
 $$
 \mathbf{h} = -H^{-1} \nabla f(\mathbf{x}) .
@@ -232,7 +239,7 @@ $$
 
 ### Newton on e^x − 2x
 
-Minimize $$f(x) = e^x - 2x$$. Its minimum is at $$e^x = 2$$, i.e. $$x^\ast = \ln 2 = 0.693147$$. With $$f'(x) = e^x - 2$$ and $$f''(x) = e^x$$, the update is $$x \leftarrow x - (e^x - 2)/e^x = x - 1 + 2e^{-x}$$. From $$x_0 = 0$$:
+Find the minimum of $$f(x) = e^x - 2x$$. The derivatives are $$f'(x) = e^x - 2$$ and $$f''(x) = e^x$$. The minimum is where $$e^x = 2$$, at $$x^\ast = \ln 2 = 0.693147$$, so we can check the method. One Newton step replaces $$x$$ by $$x - (e^x - 2)/e^x = x - 1 + 2e^{-x}$$. Start from $$x_0 = 0$$. The first step gives $$0 - 1 + 2 = 1$$, and so on:
 
 | step | x | error x − ln 2 |
 |---|---|---|
@@ -242,63 +249,65 @@ Minimize $$f(x) = e^x - 2x$$. Its minimum is at $$e^x = 2$$, i.e. $$x^\ast = \ln
 | 4 | 0.6931476 | 4.0·10⁻⁷ |
 | 5 | 0.6931472 | 8·10⁻¹⁴ |
 
-Near the answer the error roughly **squares** each step (quadratic convergence): $$10^{-2}$$ becomes $$10^{-4}$$, then $$10^{-7}$$, then $$10^{-14}$$. The reason is Taylor again: the quadratic model is wrong only by the cubic term, so the step is wrong by an amount proportional to the error squared.
+Close to the minimum, each error is about half the **square** of the one before: $$(4.3 \cdot 10^{-2})^2 / 2 \approx 9 \cdot 10^{-4}$$. So the number of correct digits roughly doubles at every step. This is called quadratic convergence. The reason is again the first term left out. The parabola ignores the term with $$h^3$$, whose derivative is proportional to $$h^2$$. So the place where the derivative is zero is wrong by an amount proportional to the square of the distance from the minimum.
 
 ### Why Newton's method is not used to train networks
 
-For a large network, the curvature matrix is too big to compute and its estimates are noisy. The point Newton's method jumps to can also be a maximum instead of a minimum.
+If the loss contains only terms up to second order, Newton's method reaches the minimum in one step, whatever the condition number. It divides the step in each eigenvector direction of $$H$$ by the curvature in that direction. For deep networks three things prevent its use:
 
-On an exactly quadratic loss Newton lands on the minimum in one step, whatever the condition number, because it rescales every eigen-direction of $$H$$ by its own curvature. Three things stand in the way for deep learning:
+- **Cost.** With $$n$$ parameters, $$H$$ has $$n^2$$ entries, and solving the equations for the step takes about $$n^3$$ operations. For $$n = 10^9$$ that is $$10^{18}$$ entries and $$10^{27}$$ operations.
+- **The step can lead to the wrong kind of point.** Newton's method goes to the place where the gradient of the approximation is zero. If $$H$$ has negative eigenvalues, this is not a minimum but a maximum or a saddle point, where the function goes up in some directions and down in others. The loss of a neural network has many points where $$H$$ has negative eigenvalues.
+- **Noise.** In training, the gradient and $$H$$ are estimated from a small random part of the data, a [[Stochastic Gradient Descent|mini-batch]], so both contain random errors. Newton's method divides by the curvature. Where the curvature is small, this makes the random errors large.
 
-- **Cost.** $$H$$ has $$n^2$$ entries and solving with it costs about $$n^3$$ operations; for $$n = 10^9$$ parameters that is out of reach ([[Jacobian, Hessian and Matrix Calculus]]).
-- **Non-convexity.** Newton jumps to the stationary point of the quadratic model, which is a maximum or saddle when $$H$$ has negative eigenvalues. In a neural network it would happily walk to saddle points.
-- **Noise.** With [[Stochastic Gradient Descent|mini-batches]], both $$\nabla f$$ and $$H$$ are noisy estimates, and $$H^{-1}$$ amplifies the noise in low-curvature directions.
+In practice, cheaper methods are used that replace $$H$$ by something simpler:
 
-What survives are cheap stand-ins: quasi-Newton methods such as L-BFGS build a low-rank curvature estimate from recent gradients, and Adam divides each coordinate by a running scale of its gradients, a diagonal and very rough relative of $$H^{-1}$$. In between sit K-FAC ([Martens and Grosse, 2015](https://arxiv.org/abs/1503.05671)) and Shampoo ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)): for each $$m \times n$$ weight matrix they rescale the gradient with two small matrices, one $$m \times m$$ and one $$n \times n$$, instead of one $$mn \times mn$$ matrix.
+- **L-BFGS** never computes $$H$$. It estimates the curvature from how the gradient changed over the last few steps.
+- **Adam** divides each coordinate of the step by the typical size of its recent gradients. This is like replacing $$H$$ by a matrix that has entries only on the diagonal, and it is a very rough replacement.
+- **K-FAC** ([Martens and Grosse, 2015](https://arxiv.org/abs/1503.05671)) and **Shampoo** ([Gupta et al., 2018](https://arxiv.org/abs/1802.09568)) lie in between. A weight matrix of size $$m \times n$$ has $$mn$$ weights, so its part of the Hessian would be an $$mn \times mn$$ matrix. They use two small matrices instead, one $$m \times m$$ and one $$n \times n$$.
 
 ## Other places the expansion appears
 
-Keeping only the first two or three terms is useful in many other parts of ML. These examples use ideas from later notes, so you can skip them on a first reading.
+Keeping only the first two or three terms is useful in many other parts of ML. The examples below use ideas from later notes, so you can skip them on a first reading.
 
-- **Propagating uncertainty (the delta method).** If $$X$$ has mean $$\mu$$ and small spread, $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$, so $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). For $$X$$ with mean 10 and standard deviation 1, $$\ln X$$ has standard deviation about $$1/10 = 0.1$$.
-- **KL divergence is locally quadratic.** KL measures how far one distribution is from another. Expanding $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta})$$ to second order in $$\delta$$ gives $$\tfrac12\, \delta^\top F \delta$$, where $$F$$ is the Fisher information matrix (the zeroth- and first-order terms vanish because KL is 0 and minimal at $$\delta = 0$$). For a coin with $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$, so moving to $$p = 0.6$$ costs about $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$ nats; the exact value is $$0.0204$$. This is the basis of natural-gradient methods and of trust regions in [[Policy Gradients]] ([[Cross-Entropy and KL Divergence]]).
-- **Linearizing a network.** A network $$f(x; \theta)$$ expanded to first order in its weights around $$\theta_0$$ is linear in $$\theta - \theta_0$$. When very wide networks barely move their weights during training, this linear model describes training well (the neural tangent kernel view); real networks usually move far enough that it breaks down.
-- **Where it fails.** ReLU networks are only piecewise smooth, so the expansion holds within one linear region, and the loss of a deep network can change curvature within a single step. Learning-rate warmup and gradient clipping are used partly because the quadratic model is reliable only close to the current point.
+- **How uncertainty passes through a function (the delta method).** Let $$X$$ be a random quantity with mean $$\mu$$ whose values stay close to $$\mu$$. Then $$f(X) \approx f(\mu) + f'(\mu)(X - \mu)$$: deviations from the mean are multiplied by the slope $$f'(\mu)$$. The variance is the average squared deviation, so $$\mathrm{Var}[f(X)] \approx f'(\mu)^2\, \mathrm{Var}[X]$$ ([[Expectation and Variance]]). For example, let $$X$$ have mean 10 and standard deviation 1. The slope of $$\ln x$$ at 10 is $$1/10$$, so $$\ln X$$ has a standard deviation of about $$0.1 \cdot 1 = 0.1$$.
+- **Small changes of a probability distribution.** The KL divergence is a number that measures how far one distribution is from another ([[Cross-Entropy and KL Divergence]]). Let $$p_\theta$$ be a distribution with parameters $$\theta$$, and change them by a small $$\delta$$. The KL divergence between the old and the new one is 0 at $$\delta = 0$$ and never negative, so 0 is its minimum. The height term and the slope term are therefore 0, and the bend is the first term left: $$\mathrm{KL}(p_\theta \,\Vert\, p_{\theta + \delta}) \approx \tfrac12\, \delta^\top F \delta$$. The matrix of second derivatives $$F$$ is called the Fisher information matrix. For a coin that shows heads with probability $$p = 0.5$$, $$F = 1/(p(1 - p)) = 4$$. Changing $$p$$ to $$0.6$$ gives about $$\tfrac12 \cdot 4 \cdot 0.1^2 = 0.020$$, and the exact value is $$0.0204$$. Some training methods in [[Policy Gradients]] use this to keep each update of a model small.
+- **Replacing a network by a linear model.** The output of a network $$f(x; \theta)$$ depends on its input $$x$$ and its weights $$\theta$$. Keep the terms up to first order around the starting weights $$\theta_0$$, and the output depends linearly on the change $$\theta - \theta_0$$. In very wide networks, with very many neurons per layer, the weights can move so little during training that this linear model describes the training well. This is the idea of the neural tangent kernel. In networks used in practice the weights usually move too far for it.
+- **Where the approximation fails.** A network with ReLU has kinks, points where the slope jumps. The Taylor formula holds only between two kinks. Also, the curvature of the loss of a deep network can change within a single training step. So the approximation can be trusted only close to the current point. This is one reason for two common precautions: starting with a small learning rate and raising it slowly (**warmup**), and shortening gradients that are too long (**gradient clipping**).
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Use the order-2 Taylor polynomial of $$\sqrt{x}$$ around $$a = 4$$ to estimate $$\sqrt{4.2}$$.</summary>
 
-$$f(4) = 2$$, $$f'(x) = \tfrac12 x^{-1/2}$$ gives $$\tfrac14$$, and $$f''(x) = -\tfrac14 x^{-3/2}$$ gives $$-\tfrac1{32}$$. With $$h = 0.2$$: $$2 + 0.05 - \tfrac1{64} \cdot 0.04 = 2.049375$$. The true value is $$2.0493902$$, an error of about $$1.5 \cdot 10^{-5}$$, close to the size of the dropped cubic term.
+The function is $$f(x) = \sqrt{x} = x^{1/2}$$ with $$f(4) = 2$$. Its derivatives are $$f'(x) = \tfrac12 x^{-1/2}$$, which is $$\tfrac14$$ at 4, and $$f''(x) = -\tfrac14 x^{-3/2}$$, which is $$-\tfrac1{32}$$ at 4. With $$h = 0.2$$: $$2 + \tfrac14 \cdot 0.2 - \tfrac12 \cdot \tfrac1{32} \cdot 0.04 = 2 + 0.05 - 0.000625 = 2.049375$$. The true value is $$2.0493902$$. The error is about $$1.5 \cdot 10^{-5}$$, close to the first term left out, the one with $$h^3$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">$$\ln(1 + x)$$ is perfectly smooth at $$x = 1.5$$. Why does its Taylor series around 0 not converge there?</summary>
+<summary markdown="span">$$\ln(1 + x)$$ has no jump and no kink at $$x = 1.5$$. Why does adding more terms of its Taylor series around 0 not bring you closer to the true value there?</summary>
 
-The series has radius of convergence 1, set by the blow-up of $$\ln(1 + x)$$ at $$x = -1$$, at distance 1 from the expansion point. Beyond that distance the partial sums swing wider and wider, however smooth the function is at the point itself. A Taylor approximation is a local statement, and "local" has a size (see [log(1 + x) is about x, but only nearby](#log1--x-is-about-x-but-only-nearby)).
+Because of what happens at $$x = -1$$. There the function is $$\ln 0$$, which does not exist, and close to it the values go to $$-\infty$$. This point is at distance 1 from 0, so the series works only up to distance 1, on both sides. At 1.5 the results swing more and more widely as you add terms (see [log(1 + x) is about x, but only nearby](#log1--x-is-about-x-but-only-nearby)).
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">At the current point the gradient is $$g = (2, 1)$$ and the Hessian is $$H = \mathrm{diag}(1, 4)$$. According to the quadratic model, what is the best step size along $$-g$$, and from which step size does the loss go up?</summary>
+<summary markdown="span">At the current point the gradient is $$g = (2, 1)$$ and the Hessian is $$H = \mathrm{diag}(1, 4)$$. According to the Taylor formula with the Hessian term, which learning rate lowers the loss most in one step, and above which one does the loss go up?</summary>
 
-$$\lVert g \rVert^2 = 5$$ and $$g^\top H g = 4 + 4 = 8$$, so $$\eta^\ast = 5/8 = 0.625$$. The loss rises above its current value once $$\eta > 2\eta^\ast = 1.25$$.
+$$\lVert g \rVert^2 = 2^2 + 1^2 = 5$$ and $$g^\top H g = 1 \cdot 2^2 + 4 \cdot 1^2 = 8$$. So the best learning rate is $$\eta^\ast = \lVert g \rVert^2 / (g^\top H g) = 5/8 = 0.625$$. The loss goes up for $$\eta > 2\eta^\ast = 1.25$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You apply Newton's method to minimize $$\cos x$$, starting at $$x = 0.5$$. Where does the first step go, and why is that bad?</summary>
 
-$$f' = -\sin x$$ and $$f'' = -\cos x$$, so the step is $$h = -f'/f'' = -\tan 0.5 \approx -0.546$$, landing at $$x \approx -0.046$$, next to the maximum at 0. Newton jumps to the stationary point of the quadratic model, and with negative curvature that point is a maximum. The same happens along negative-eigenvalue directions of a network's Hessian.
+With $$f'(x) = -\sin x$$ and $$f''(x) = -\cos x$$ the step is $$h = -f'/f'' = -\sin x/\cos x = -\tan x$$. At 0.5 this is $$-\tan 0.5 \approx -0.546$$, so you land at $$x \approx -0.046$$. That is next to 0, where $$\cos x$$ has its maximum, not a minimum. The reason is that $$f''(0.5)$$ is negative, so the approximating parabola opens downward, and the point where its slope is zero is its highest point.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A measured quantity $$X$$ has mean 4 and standard deviation 0.2. About how large is the standard deviation of $$\sqrt{X}$$?</summary>
 
-To first order, $$\sqrt{X} \approx \sqrt{\mu} + f'(\mu)(X - \mu)$$ with $$f'(4) = \tfrac14$$, so the standard deviation is about $$\tfrac14 \cdot 0.2 = 0.05$$. This is the delta method from [Other places the expansion appears](#other-places-the-expansion-appears).
+Keep only the slope term: $$\sqrt{X} \approx \sqrt{\mu} + f'(\mu)(X - \mu)$$ with $$\mu = 4$$. The slope of $$\sqrt{x}$$ is $$\tfrac12 x^{-1/2}$$, which is $$\tfrac14$$ at 4. Deviations from the mean are multiplied by this slope, so the standard deviation is about $$\tfrac14 \cdot 0.2 = 0.05$$. This is the delta method from [Other places the expansion appears](#other-places-the-expansion-appears).
 
 </details>
 
@@ -306,14 +315,14 @@ To first order, $$\sqrt{X} \approx \sqrt{\mu} + f'(\mu)(X - \mu)$$ with $$f'(4) 
 
 - [3Blue1Brown, Essence of Calculus](https://www.3blue1brown.com/topics/calculus): the chapter "Taylor series".
 - [Mathematics for Machine Learning](https://mml-book.github.io/): chapter 5, the sections on Taylor series and on linearization and multivariate Taylor series.
-- [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3.1 (the second-order Taylor argument for step sizes).
+- [Deep Learning book](https://www.deeplearningbook.org/): chapter 4, section 4.3.1 (the Taylor formula with the Hessian, used to choose the learning rate).
 
 <div class="nb-fignote" id="figure-1-numbers" markdown="1">
 
-**Figure 1: all the numbers.** (a) Inside the radius of convergence, adding terms helps: at x = 0.5 the order-25 polynomial is off by 4·10⁻¹⁰. Beyond x = 1 adding terms makes things worse, since every order swings away from ln(1 + x) in its own direction.
+**Figure 1: all the numbers.** (a) For x between −1 and 1, adding terms helps: at x = 0.5 the polynomial of order 25 has an error of 4·10⁻¹⁰. Beyond x = 1 adding terms makes the error larger. Some orders go up, others down.
 
-(b) For e^h the order-n error falls like h^(n+1), a straight line of slope n + 1 on log–log axes; the dots at h = 0.1 are the errors in the table (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸).
+(b) For e^h the order-n error falls like h^(n+1), which is a straight line of slope n + 1 when both axes are logarithmic; the dots at h = 0.1 are the errors in the table (5.2·10⁻³, 1.7·10⁻⁴, 4.3·10⁻⁶, 8.5·10⁻⁸).
 
-(c) A real, non-quadratic loss: logistic regression predicting sex from standardized body mass and bill depth for 333 penguins, from a starting point away from the optimum, walked along −g. The order-2 model puts the best step at η* = ‖g‖²/(gᵀHg) = 8.6, where the true loss falls from 0.574 to 0.249 (the model predicts 0.242). At 2η* the loss is back up to 0.542, close to where it started, as the parabola predicts.
+(c) The loss of a logistic regression, a model that predicts the probability of one of two classes. Here it predicts the sex of 333 penguins from their standardized body mass and bill depth. We start at weights that are not the best ones and take one step along −g with learning rate η. The Taylor formula with the Hessian term puts the best learning rate at η* = ‖g‖²/(gᵀHg) = 8.6, where the true loss falls from 0.574 to 0.249 (the formula predicts 0.242). At 2η* the loss is back up to 0.542, close to where it started, as the parabola predicts.
 
 </div>

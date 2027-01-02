@@ -1,32 +1,32 @@
 ---
 title: Vision-Language Models
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [multimodal, llm]
 aliases: [VLM, VLMs, LLaVA]
 ---
-> **Why it matters.** A [[Language Models|language model]] can reason, explain and follow instructions, but it cannot see images. A vision-language model adds this ability: it turns an image into a few hundred to a few thousand "visual tokens" that the LLM reads like words, so you can ask "what is unusual in this X-ray?" or "what does this chart show?" and get an answer in text. The architecture needs only small changes, so the main design question is how many tokens to spend on an image.
+> **Why it matters.** A [[Language Models|language model]] can reason, explain and follow instructions, but it cannot see images. A vision-language model (VLM) adds this ability to a large language model (LLM). It turns an image into a few hundred to a few thousand vectors, called "visual tokens", and puts them into the input of the LLM next to the words. You can then ask "what is unusual in this X-ray?" or "what does this chart show?" and get an answer in text. In the common design the LLM itself stays as it is. The main design question is how many tokens to spend on an image: more tokens show more detail, but they cost memory and time.
 
 **Builds on:** [[CLIP]] · [[Vision Transformer]] · [[Language Models]] · [[Tokenization]] · [[Embeddings]] · [[Positional Encoding]] · [[Fine-Tuning and LoRA]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[Multiple Instance Learning]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
 
 ## A translator between two models
-Think of the image encoder as someone who sees the picture but speaks a foreign language, and the LLM as someone who reasons well but only reads its own vocabulary of word [[Embeddings]]. The **projector** is a small translator between them: it maps each image patch feature into a vector that lives in the LLM's word-embedding space. The LLM never knows these vectors did not come from its tokenizer; they simply sit in the context before the question, and the model attends to them like any other tokens.
+Think of the image encoder as someone who sees the picture but speaks a foreign language, and the LLM as someone who reasons well but only reads its own vocabulary of word [[Embeddings]]. The **projector** is a small translator between them. The encoder gives one vector, a feature, for each patch (small square) of the image. The projector turns each of these into a vector of the kind the LLM uses for its words. These vectors are placed in the input, for example before the question, and the LLM attends to them as it does to words. Nothing marks them as coming from an image.
 
-Training follows the same logic. First teach the translator alone to describe images (alignment); then teach the whole system to hold a conversation about images (instruction tuning).
+Training has two steps. First only the translator is trained, on images with captions, until the LLM can describe an image from its output. This is called **alignment**. Then the LLM is trained as well, on questions and answers about images. This is called **instruction tuning**.
 
 ## Encoder, projector, language model
-In the LLaVA-style design (Figure 1), a pre-trained image encoder $$g$$, usually the ViT from [[CLIP]], turns an image $$X_v$$ into patch features; a projector $$W$$ (a linear layer, or a 2-layer MLP) maps them to the LLM width:
+LLaVA (2023) is an early open VLM with a simple design that many later models follow (Figure 1). Its image encoder $$g$$ is the ViT of [[CLIP]], a network trained on images with captions. It cuts the image $$X_v$$ into $$N_v$$ patches and gives one vector with $$d_v$$ entries for each. Stacked as rows, these form the matrix $$Z_v$$. The projector $$W$$ turns every row into a vector with $$d_{\text{LLM}}$$ entries, the size the LLM uses for its tokens. In the formula $$W$$ is a single matrix; many models use a small MLP with two layers instead:
 
 $$
 Z_v = g(X_v) \in \mathbb{R}^{N_v \times d_v}, \qquad H_v = Z_v W \in \mathbb{R}^{N_v \times d_{\text{LLM}}} .
 $$
 
-**Which features.** LLaVA keeps all patch outputs, not just the pooled [CLS] vector, so $$N_v$$ equals the number of patches. It takes them from the second-to-last ViT layer, because the last layer scored about one point lower in the paper's test. The authors' guess is that CLIP's last layer focuses more on global and abstract properties of the image, while the layer before it keeps more of the local detail that questions about specific regions need.
+**Which features.** A ViT also has one extra output, the [CLS] vector, which summarizes the whole image. LLaVA uses the outputs of all patches instead, because one summary vector would not say where things are. It takes them from the second-to-last layer of the ViT. In the paper's test, a set of science questions, the last layer gave about one percentage point less accuracy. The authors' guess is that CLIP's last layer focuses more on global and abstract properties of the image, while the layer before it keeps more of the local detail that questions about specific regions need.
 
-**What the LLM sees.** The visual tokens $$H_v$$ and the embedded text instruction $$H_q$$ form one sequence. In training, the paper puts the image before or after the first question at random.
+**What the LLM sees.** The rows of $$H_v$$ are the visual tokens. The question $$X_q$$ is turned into vectors in the usual way, by looking up each of its tokens in the LLM's embedding table; call these $$H_q$$. Both are joined into one sequence. In training, the paper puts the image before or after the first question at random.
 
-**What it learns from.** The LLM is trained with the usual next-token loss, counted only on the tokens of the answer $$X_a$$. Each answer token $$x_i$$ is predicted from the image, the question $$X_q$$ and the answer tokens before it:
+**What it learns from.** The LLM learns to predict the next token, as in ordinary language-model training, but only the tokens of the answer $$X_a$$ count in the loss. Let the answer have $$L$$ tokens $$x_1, \dots, x_L$$, and let $$X_{a, < i}$$ be the ones before token $$i$$. The model, with parameters $$\theta$$, gives each answer token a probability based on the image, the question and the answer so far. The probability of the whole answer is the product of these:
 
 $$
 p(X_a \mid X_v, X_q) = \prod_{i=1}^{L} p_\theta\big(x_i \mid X_v,\ X_q,\ X_{a, < i}\big) .
@@ -58,37 +58,39 @@ $$
 <text class="ts" x="20" y="222">train projector + LLM</text>
 <text class="ts" x="20" y="244">Image encoder: frozen in both</text>
 </svg>
-<figcaption>Figure 1. A LLaVA-style VLM. The frozen CLIP ViT (dashed) turns a 336×336 image into 24 × 24 = 576 patch features; the projector (orange) maps each to the LLM's width; these visual tokens are prepended to the text tokens (blue), and the language model answers as usual.</figcaption>
+<figcaption>Figure 1. A LLaVA-style VLM. The CLIP ViT (dashed) is frozen, which means its weights are not trained further. With 14-pixel patches, a 336×336 image has 24 × 24 = 576 of them, and the ViT gives a vector of 1024 numbers for each. The projector (orange) turns each into 4096 numbers, the width of this LLM. The visual tokens are put in front of the text tokens (blue), and the language model, here one with 7 billion parameters (7B), writes the answer.</figcaption>
 </figure>
 
 Figure 2 is the same design as drawn in the LLaVA paper.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-language-models-llava.png" alt="LLaVA architecture diagram. Bottom left, an image X_v enters a Vision Encoder, giving Z_v, which a Projection W turns into a row of visual tokens H_v. Next to them, a language instruction X_q becomes text tokens H_q. All tokens feed into a wide band labelled Language Model f_phi, whose lines lead to the green output tokens of the Language Response X_a at the top." loading="lazy">
-<figcaption>Figure 2. The LLaVA architecture. The vision encoder (a CLIP ViT) maps the image X_v to features Z_v; the projection W turns them into visual tokens H_v in the language model's embedding space; these are placed in front of the tokens H_q of the text instruction X_q, and the language model f_φ generates the response X_a.
+<figcaption>Figure 2. The LLaVA architecture, with the same symbols as in the text. The vision encoder (a CLIP ViT) turns the image X_v into the features Z_v, and the projection W turns those into the visual tokens H_v. They are placed in front of the tokens H_q of the question or instruction X_q. The language model, called f_φ here, writes the response X_a.
 <span class="nb-credit">Source: Liu, Li, Wu and Lee (2023), <a href="https://arxiv.org/abs/2304.08485">Visual Instruction Tuning</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
 ### Which image encoder
-The LLM can only use what the encoder keeps, and it often does not [use all of that](https://arxiv.org/abs/2506.08008). A [benchmark](https://arxiv.org/abs/2401.06209) of *CLIP-blind pairs* tests the first limit: two images that look different to people but have almost the same CLIP embedding, and a question whose answer differs between them. In late 2023, GPT-4V got both images right for 39% of the pairs, and guessing gives 25%. People answered 96% of the questions correctly.
+The LLM can only use what the encoder keeps, and it often does not [use all of that](https://arxiv.org/abs/2506.08008). A [benchmark](https://arxiv.org/abs/2401.06209) shows what the encoder can lose. It consists of *CLIP-blind pairs*: two images that look different to people but get almost the same vector from CLIP. Each pair comes with a question that has two possible answers, and the right one differs between the two images. A point is given only if both images are answered correctly, so a model that guesses gets $$\tfrac12 \cdot \tfrac12 = 25\%$$. In late 2023, GPT-4V, then OpenAI's leading VLM, got 39%. People answered 96% of the questions correctly.
 
-Later encoders change the training. [[CLIP|SigLIP]] judges each image–text pair on its own, match or no match, which works better with small batches. SigLIP 2 adds goals for single regions, such as finding what a phrase describes, which improves the per-patch features a VLM reads. Self-supervised encoders such as DINOv2 ([[Self-Supervised Learning]]) never see text and keep differences that captions do not mention. Trained further together with the LLM, though, CLIP, SigLIP and DINOv2 ended within two points of each other in one open [recipe](https://arxiv.org/abs/2409.17146).
+Later encoders are trained differently. [[CLIP|SigLIP]] judges each image–text pair on its own, match or no match, while CLIP compares each image with all captions in the batch. SigLIP needs smaller batches for this reason. SigLIP 2 also learns tasks about single regions, such as finding the place that a phrase describes, which improves the vectors of the single patches that a VLM reads. Self-supervised encoders such as DINOv2 ([[Self-Supervised Learning]]) are trained on images only. They can therefore keep differences that captions do not mention. The choice matters less if the encoder is trained further together with the LLM: in one open [recipe](https://arxiv.org/abs/2409.17146), CLIP, SigLIP and DINOv2 then ended within two points of each other on the benchmarks.
 
 ## How image tokens enter the LLM
 In this design nothing inside the LLM changes. The change is in how its input sequence is built:
 
 1. The prompt contains a placeholder where the image goes, e.g. `<image> What is unusual here?`.
-2. The text is tokenized and each token ID is looked up in the LLM's embedding table, giving one $$d_{\text{LLM}}$$-dimensional vector per text token ([[Embeddings]]).
-3. The single placeholder is replaced by the $$N_v$$ rows of $$H_v$$. The sequence is now $$N_v$$ visual vectors followed by the text vectors, all of the same width.
-4. From here the LLM runs as usual. In LLaVA the position indices simply continue across the image: if the image comes first, the 576 visual tokens take positions 0 to 575 and the question starts at 576 (some newer models [number the image as a grid](#positions-on-a-grid)). Causal attention lets every text token attend to all visual tokens, since they come earlier.
+2. The text is cut into tokens, and each token is looked up in the LLM's embedding table. This gives one vector with $$d_{\text{LLM}}$$ entries per text token ([[Embeddings]]).
+3. The placeholder is replaced by the $$N_v$$ rows of $$H_v$$. If the image comes first, the sequence is now $$N_v$$ visual vectors followed by the text vectors. All have the same number of entries.
+4. From here the LLM runs as usual. Every token needs a position number. In LLaVA the visual tokens are counted like words: with a 336×336 image in front there are 576 of them, which take positions 0 to 575, and the question starts at 576 (some newer models [number the image as a grid](#positions-on-a-grid)). In an LLM each token can attend only to itself and earlier tokens, so every text token after the image can attend to all visual tokens.
 5. The loss is computed only on answer tokens. Visual tokens have no prediction target: they are not in the vocabulary, so there is no "next visual token" to predict (unless the model is also [trained to produce images](#training-on-images-from-the-start)).
 
-To the LLM, a visual token is a word it has never seen in its vocabulary but whose embedding happens to mean "a furry ear in the top-left". That is also why the gradient can reach the projector: it flows backward through the (frozen or not) LLM layers into $$H_v$$ and then into $$W$$.
+To the LLM, a visual token is like a word that is not in its vocabulary, but whose vector means something like "a furry ear in the top-left".
+
+Although the loss is measured on the answer, training can still improve the projector. The answer depends on $$H_v$$, and $$H_v$$ depends on $$W$$, so backpropagation carries the gradient from the answer back through the LLM layers to $$H_v$$ and then to $$W$$. This also works when the LLM is frozen: its weights are not changed, but the gradient still passes through them.
 
 ### Positions on a grid
 One index per token, counted row by row, hides the shape of the image: in a 24×24 grid the patch to the right is 1 step away, the patch below 24.
 
-Qwen2-VL replaces this with a version of [[Positional Encoding|RoPE]] that has three indices per token: time, row and column (Figure 3). Each coordinate pair that RoPE rotates now follows one of the three, so attention sees row and column offsets separately. A still image has one time index; a video counts it up. A text token has the same number in all three, which is exactly the ordinary 1-D encoding, so the LLM reads text as before. Text after the image continues one above the largest index: at 24, not at 576.
+Qwen2-VL, a VLM from 2024, gives each token three indices instead: time, row and column (Figure 3). It uses them in [[Positional Encoding|RoPE]], the method by which most LLMs encode positions. RoPE rotates pairs of entries in each query and key by an angle that depends on the position. Here some pairs rotate with the time index, some with the row and some with the column, so attention can tell how far apart two patches are in each direction. In a still image all patches have the same time index; in a video it goes up from frame to frame. A text token gets the same number three times. All its pairs then rotate by one position, as in an ordinary LLM, so text is read as before. Text after the image continues one above the largest index used so far. In a 24×24 grid, rows and columns run from 0 to 23, so the text starts at 24 and not at 576.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 246" width="640" role="img" aria-label="Two ways to number a grid of 3 by 4 image patches followed by three words. Left, one index per token: patches 0 to 11, words 12, 13, 14; from the marked patch 5 the right neighbour is 1 step away and the patch below 4 steps. Right, three indices per token, time, row and column: patches 0,0,0 to 0,2,3, words 4,4,4 to 6,6,6; each neighbour is one step away on its own axis">
@@ -118,57 +120,68 @@ Qwen2-VL replaces this with a version of [[Positional Encoding|RoPE]] that has t
 <figcaption>Figure 3. Two ways to number a 3×4 grid of patches (orange) followed by text (blue). Left: one index per token; the patch below the marked one is 4 steps away, the patch to its right 1 step. Right: time, row and column; each neighbour is one step away on its own axis, and the text continues at 4, one above the largest index.</figcaption>
 </figure>
 
-Each index needs pairs that rotate fast, to separate neighbours, and pairs that rotate slowly, to cover long distances. The first version gave time only fast pairs and columns only slow ones; newer versions mix the three.
+In RoPE the pairs rotate at different speeds. A fast pair turns by a large angle from one position to the next, so it separates neighbours well, but after a few positions it has gone round the circle and repeats. A slow pair hardly changes between neighbours but still differs over long distances. Each of the three indices therefore needs both kinds. Qwen2-VL gave only fast pairs to time and only slow ones to columns. Newer versions give each index a mix.
 
 ## Two training stages
-1. **Feature alignment.** Image–caption pairs (about 595K, filtered from CC3M, in LLaVA). Freeze the image encoder *and* the LLM; train only the projector to make the LLM produce the caption. This teaches $$W$$ to land in the right part of the embedding space.
-2. **Visual instruction tuning.** Multimodal conversations (about 158K in LLaVA, generated by a text-only GPT-4 from captions and object boxes: Q&A, detailed descriptions, reasoning). Keep the image encoder frozen; train the projector and the LLM, fully or with [[LoRA]].
+1. **Feature alignment.** The data are images with captions; LLaVA used about 595,000 pairs, selected from CC3M, a collection of captioned web images. The image encoder *and* the LLM are frozen. Only the projector is trained, so that the LLM writes the right caption for each image. In this way $$W$$ learns to produce vectors that the LLM can read.
+2. **Visual instruction tuning.** The data are questions, instructions and answers about images; LLaVA used about 158,000. They were written by a GPT-4 that could not see the images. It was given captions and the positions of the objects as text, and made conversations, detailed descriptions and reasoning questions from them. The image encoder stays frozen. The projector and the LLM are trained, either all weights of the LLM or only small added matrices ([[LoRA]]).
 
-**Why freeze the LLM in stage 1?** At the start the projector is random, so its outputs are arbitrary vectors that mean nothing to the LLM, and the loss is large. If the LLM were trainable, those large gradients would also flow into its weights and degrade its language skills while chasing noise. With the LLM frozen, the only thing that can change is $$W$$, so the task becomes "find input vectors that this fixed LLM reads as the right caption": like learning a soft prompt per image. It is also cheap, since only the projector (4M to 21M parameters, counted below) is trained. Once the visual tokens carry meaning, stage 2 can unfreeze the LLM safely and teach it to *use* them: follow instructions, reason, answer in dialogue.
+**Why freeze the LLM in stage 1?** At the start the projector is random, so the LLM receives vectors that mean nothing to it, and the loss is large. If the LLM were trained too, this large loss would also change its weights, and it could lose language skills while it tries to make sense of random input. With the LLM frozen, only $$W$$ can change. The task is then to find input vectors that this fixed LLM reads as the right caption. It is also cheap, because only the projector is trained, with 4 to 21 million parameters ([counted below](#budgeting-visual-tokens-for-a-7b-model)) against 7 billion in the LLM. Once the visual tokens carry meaning, the LLM can be trained in stage 2. There it learns to *use* them: to follow instructions about an image, to reason and to answer in a conversation.
 
-Later recipes keep this shape but scale it up: more and more varied data (documents, charts, OCR, interleaved image–text pages) and often a stage in which the vision encoder is unfrozen too, so it can adapt to what the LLM needs.
+Later models keep these stages but use more data of more kinds, such as scanned documents, charts, photos of text, and web pages in which images and text alternate. Many also add a stage in which the vision encoder is trained too, so that it can adapt to what the LLM needs.
 
-In [[Fine-Tuning and LoRA|fine-tuning]] terms, stage 2 is instruction tuning, often with LoRA to keep memory low; [[RLHF and DPO|preference optimization]] is also used to reduce hallucinated answers.
+After stage 2, some models are also trained on pairs of a better and a worse answer ([[RLHF and DPO|preference optimization]]). This is used to reduce **hallucination**, answers that mention things which are not in the image.
 
 ### Training on images from the start
-Gluing two finished models together is cheap. The alternative puts images into pre-training itself: plain text, captioned images, and pages where images and text alternate, usually with one next-token loss. The alternating pages are what teaches a model to learn from examples in the prompt ([ablation](https://arxiv.org/abs/2403.09611), [[In-Context Learning]]).
+Joining two finished models, as above, is cheap. The alternative is to use images already when the language model is first trained (pre-training). The data are then a mix of plain text, captioned images, and pages where images and text alternate, and the model usually learns to predict the next token in all of them. An [experiment](https://arxiv.org/abs/2403.09611) that left out one kind of data at a time found that the pages with alternating images and text teach the model to learn from examples in the prompt ([[In-Context Learning]]).
 
-Images can enter as continuous vectors, as above, and only text is predicted. Some models also learn to produce such vectors, with a second loss ([Transfusion](https://arxiv.org/abs/2408.11039) uses diffusion). Or a learned [[Autoencoders and VAEs|codebook]] turns images into entries of the vocabulary: [Chameleon](https://arxiv.org/abs/2405.09818) writes a 512×512 image as 1,024 tokens from a codebook of 8,192. Then there *is* a next visual token, so the model can also generate images, but detail that the codebook rounds away is lost, small text first.
+There are three ways to handle the images in such a model:
 
-Training from scratch can catch up with starting from a trained LLM. In a [study](https://arxiv.org/abs/2504.07951) with 1B-parameter models, this took under 100 billion tokens on captions and up to a trillion on text and mixed pages; the trained LLM had already seen more than two trillion. At the end of 2026 both designs are in use.
+- **Images only as input.** They enter as vectors, as above, and only text is predicted.
+- **Images as vectors, also predicted.** The model also learns to produce image vectors, with a second loss. [Transfusion](https://arxiv.org/abs/2408.11039), for example, uses the loss of [[Diffusion Models]], which generate an image by removing noise step by step.
+- **Images as entries of the vocabulary.** A learned [[Autoencoders and VAEs|codebook]] is a fixed list of vectors, each standing for a small piece of image. Every piece of the image is replaced by the number of the most similar entry. [Chameleon](https://arxiv.org/abs/2405.09818) writes a 512×512 image as 1,024 such numbers from a codebook with 8,192 entries. Now there *is* a next visual token to predict, so the model can also generate images. But differences between a piece and its codebook entry are lost, and small text suffers first.
+
+Does such training from scratch reach the quality of a VLM built on a finished LLM? In a [study](https://arxiv.org/abs/2504.07951) with models of 1 billion parameters it did. It took under 100 billion training tokens to catch up on describing images, and up to a trillion to catch up on plain text and mixed pages. The finished LLM had itself been trained on more than two trillion tokens. At the end of 2026 both designs are in use.
 
 ## Budgeting visual tokens for a 7B model
-Take a 7B LLM (width 4096, 32 layers, 32 heads of size 128, 16-bit values, 4,096-token context) with a CLIP ViT-L/14 encoder (width 1024).
+How much does an image cost? Take an LLM with 7 billion parameters. Its tokens are vectors of 4096 numbers, and it has 32 layers with 32 attention heads each, where every head works with $$4096/32 = 128$$ numbers per token. Each number is stored in 16 bits, which is 2 bytes. Its input can hold 4,096 tokens (its **context**). The image encoder is CLIP's ViT-L/14, with 14-pixel patches and vectors of 1024 numbers.
 
 1. **Visual tokens.** At 224 pixels: $$(224/14)^2 = 16^2 = 256$$. At 336 pixels: $$(336/14)^2 = 24^2 = 576$$.
-2. **Projector size.** Linear 1024 → 4096: $$1024 \cdot 4096 + 4096 = 4{,}198{,}400$$ parameters. MLP 1024 → 4096 → 4096: $$4{,}198{,}400 + 4096 \cdot 4096 + 4096 = 20{,}979{,}712$$, about 21M, i.e. 0.3% of the LLM. Stage 1 trains only these.
-3. **Context.** One 336-pixel image already uses $$576/4096 = 14\%$$ of the context. Tiling it as 2×2 crops plus one downsized overview costs $$5 \cdot 576 = 2{,}880$$ tokens (70%). Eight video frames would cost $$8 \cdot 576 = 4{,}608$$ tokens and not fit at all, which is why video models pool or resample per frame.
-4. **KV cache.** While it writes the answer, the LLM keeps the attention keys and values of all earlier tokens in memory, so that it does not compute them again. Each token stores a key and a value per layer: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ bytes = 0.5 MiB. The 576 visual tokens alone take $$288$$ MiB per sequence in the [[KV Cache]].
-5. **Prefill compute.** Prefill is the first pass, in which the LLM reads the whole prompt. It takes about $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ FLOPs just to read the image tokens (ignoring attention), before a single answer token is generated.
-6. **A gigapixel image.** A 100,000 × 100,000-pixel image (a large satellite scene or a microscopy scan) at 14-pixel patches would be $$(100{,}000/14)^2 \approx 51$$ million tokens. No context window holds that; reasoning over such images first aggregates tiles, for example with [[Multiple Instance Learning]].
+2. **Projector size.** A single linear layer turns 1024 numbers into 4096. It has a matrix of weights and 4096 biases: $$1024 \cdot 4096 + 4096 = 4{,}198{,}400$$ parameters. An MLP adds a second layer from 4096 to 4096: $$4{,}198{,}400 + 4096 \cdot 4096 + 4096 = 20{,}979{,}712$$, about 21 million, or 0.3% of the LLM's 7 billion. Stage 1 trains only these.
+3. **Context.** One 336-pixel image already uses $$576/4096 = 14\%$$ of the context. To see more detail, one can cut a large image into 2×2 tiles of 336 pixels and add a small version of the whole image. That is five images, so $$5 \cdot 576 = 2{,}880$$ tokens, or 70% of the context. Eight video frames would cost $$8 \cdot 576 = 4{,}608$$ tokens and would not fit at all. Video models therefore reduce the number of tokens per frame, for example by averaging neighbouring ones.
+4. **KV cache.** While it writes the answer, the LLM keeps the attention keys and values of all earlier tokens in memory, so that it does not compute them again. For each token it stores 2 vectors (a key and a value) in each of 32 layers and 32 heads, with 128 numbers of 2 bytes: $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 \text{ bytes} = 524{,}288$$ bytes, which is 0.5 MiB (1 MiB is $$1024 \cdot 1024$$ bytes). The 576 visual tokens alone take $$576 \cdot 0.5 = 288$$ MiB in the [[KV Cache]].
+5. **Prefill compute.** Prefill is the first pass, in which the LLM reads the whole prompt. For each token, every one of the 7 billion weights is used in about one multiplication and one addition. Reading the image alone therefore takes about $$2 \times 7 \times 10^9 \times 576 \approx 8.1 \times 10^{12}$$ operations (FLOPs), before the first word of the answer. This leaves out the products of queries with keys in attention.
+6. **A very large image.** An image of 100,000 × 100,000 pixels, such as a large satellite scene or a microscope scan, would give $$(100{,}000/14)^2 \approx 51$$ million patches. That is far more than an LLM can take as input. Such images are cut into tiles, and the tiles are first condensed into a few vectors, for example with [[Multiple Instance Learning]].
 
-The lesson: tiling, many images or video frames quickly exceed the context and multiply cost; budget visual tokens like any other resource. Longer contexts only move the limit: 128K tokens hold $$131{,}072/576 \approx 227$$ such images, under four minutes of video at one frame per second.
+So tiles, several images or video frames fill the context quickly. LLMs with a longer context only move the limit: 128K tokens, that is $$128 \cdot 1024 = 131{,}072$$, hold $$131{,}072/576 \approx 227$$ such images, which is under four minutes of video at one frame per second.
 
-For [[KV Cache|caching]] and [[Inference Serving|serving]], visual tokens dominate the prefill of short multimodal prompts and can be cached when the same image is asked about repeatedly.
-[[Quantization]] makes 7B to 13B VLMs fit on a single GPU for inference.
+In a short question about an image, most of the tokens to be read are visual tokens. If many questions are asked about the same image, its part of the [[KV Cache|cache]] can be stored and used again, so the image is read only once ([[Inference Serving]]). Storing the weights with fewer bits ([[Quantization]]) makes it possible to run VLMs of 7 to 13 billion parameters on a single GPU.
 
 ## Using fewer or more tokens
-Instead of feeding every patch, a *resampler* can compress them into a fixed small set of learned query tokens (BLIP-2 uses 32), or the LLM can read image features through extra cross-attention layers (Flamingo, Figure 4). A simple middle ground merges each 2×2 group of neighbouring patch features into one token (concatenate the four vectors, then project), cutting 576 tokens to 144. Fewer tokens are cheaper but lose fine detail. In the other direction, high-resolution models cut the image into tiles and encode each one, multiplying the token count.
+There are several ways to spend fewer tokens than one per patch:
+
+- **Merge neighbours.** Join the four vectors of each 2×2 group of patches into one long vector, and let the projector turn it into one token. This cuts 576 tokens to 144.
+- **Use a resampler.** A small network has a fixed number of learned query vectors. Each attends to all patches and collects information from them, and only the results go to the LLM. BLIP-2, a VLM from 2023, uses 32 queries, so every image costs 32 tokens.
+- **Keep the image out of the sequence.** Extra cross-attention layers are added to the LLM, in which the text tokens attend to the image vectors. The image then takes no place in the input. Flamingo (Figure 4) works like this, together with a resampler.
+
+Fewer tokens cost less memory and time, but fine detail is lost. In the other direction, one can cut a large image into tiles and encode each one, as counted above. That keeps more detail and multiplies the number of tokens.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vision-language-models-flamingo.png" alt="Architecture diagram. Two images, a dog and a cat, each go through a frozen vision encoder and a trained Perceiver Resampler. Their outputs feed trained GATED XATTN-DENSE layers interleaved with frozen LM blocks, from the first to the n-th. The processed text '&lt;image&gt; This is a very cute dog. &lt;image&gt; This is' enters at the bottom, built from interleaved images and text, and the output text is 'a very serious cat.'" width="680" loading="lazy">
-<figcaption>Figure 4. Flamingo, the cross-attention design. A frozen vision encoder embeds each image, a Perceiver Resampler compresses its features to a fixed small number of tokens, and new gated cross-attention layers (GATED XATTN-DENSE), inserted between the frozen language-model blocks, let the text read them. Images and text can be interleaved in one sequence. Blue parts are frozen, purple parts trained.
+<figcaption>Figure 4. Flamingo, the cross-attention design. Blue parts are frozen, purple parts are trained. A vision encoder turns each image into patch vectors, and a resampler (Perceiver Resampler) condenses them into a small fixed number of vectors. New cross-attention layers (GATED XATTN-DENSE) between the blocks of the language model let the text tokens read these vectors. "Gated" means that the output of each new layer is multiplied by a learned number that starts at 0, so at the beginning of training the language model works as before. Images and text can alternate in one input.
 <span class="nb-credit">Source: Alayrac et al. (2022), <a href="https://arxiv.org/abs/2204.14198">Flamingo: a Visual Language Model for Few-Shot Learning</a>, Fig. 3.</span></figcaption>
 </figure>
 
-Resolution is the other side of the trade-off. At 336 pixels, small text and fine detail are gone. Scale matters too: a crop at the wrong zoom level hides the very features (small print in a document, small vehicles in an aerial photo) the question is about.
+Detail is also lost before the encoder, when the image is made smaller. If a full page is shrunk to 336×336 pixels, its small print can no longer be read, and small cars in an aerial photo become a few pixels each. No number of tokens brings this back.
 
 ### Native resolution
-Newer models such as Qwen2-VL drop the fixed square. The encoder computes each patch's position from its row and column instead of looking it up in a table of fixed size ([[Vision Transformer]]), so the image can keep its shape. Each side is rounded to a multiple of 28 pixels (14-pixel patches, merged 2×2), and an image of width $$w$$ and height $$h$$ costs $$(w/28) \cdot (h/28)$$ tokens. Take a 1344×756 screenshot with 12-pixel letters (Figure 5).
+Newer models such as Qwen2-VL do not force every image into a square of fixed size. The encoder computes each patch's position from its row and column instead of looking it up in a table of fixed size ([[Vision Transformer]]), so the image can keep its shape and size. The patches have 14 pixels, and each 2×2 group is merged into one token, so a token covers 28×28 pixels. Each side of the image is rounded to a multiple of 28, and an image of width $$w$$ and height $$h$$ costs $$(w/28) \cdot (h/28)$$ tokens.
 
-- Squeezed into a 336×336 square: 576 tokens, but the width shrinks 4× and the height 2.25×, which leaves about 3×5 pixels per letter.
-- At native resolution: $$48 \cdot 27 = 1{,}296$$ tokens, and a letter keeps its 12×12 pixels.
-- In 2×2 tiles of 336 pixels plus an overview: 2,880 tokens, and a letter still gets only 6×11 pixels.
+Take a screenshot that is 1344 pixels wide and 756 high, with letters of 12×12 pixels (Figure 5), and compare three ways to read it:
+
+- **Squeezed into a 336×336 square.** This costs 576 tokens with one token per 14-pixel patch. The width shrinks $$1344/336 = 4$$ times and the height $$756/336 = 2.25$$ times, so a letter has only about 3×5 pixels left.
+- **At native resolution.** This costs $$(1344/28) \cdot (756/28) = 48 \cdot 27 = 1{,}296$$ tokens, and a letter keeps its 12×12 pixels.
+- **In 2×2 tiles of 336 pixels plus an overview.** This costs 2,880 tokens, as counted above. The four tiles together have 672×672 pixels, so the width still shrinks 2 times and the height 1.125 times, and a letter gets only about 6×11 pixels.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 246" width="640" role="img" aria-label="One screenshot read in three ways. Squeezed into a 336 by 336 square: 576 tokens, one token covers 56 by 31.5 pixels, about five letters wide. At native resolution: 1,296 tokens of 28 by 28 pixels, a little over two letters wide. Zoomed into one marked region: 1,296 more tokens of 7 by 7 pixels, about half a letter wide">
@@ -199,27 +212,36 @@ Newer models such as Qwen2-VL drop the fixed square. The encoder computes each p
 <text fill="currentColor" style="font-family:monospace;font-size:28px" x="443.6" y="226">Total&#160;13.70</text>
 <rect class="f2" x="443.6" y="212.1" width="9.8" height="9.8" fill-opacity="0.22"/><rect class="c2 thick" x="443.6" y="212.1" width="9.8" height="9.8"/>
 </svg>
-<figcaption>Figure 5. One 1344×756 screenshot, three ways to spend visual tokens. Top: each small cell is one token. Bottom: how much of the 12-pixel letters one token has to describe (orange). The zoom reads the marked region (blue) again, enlarged 4×: the same pixels, but 16 times as many tokens for them.</figcaption>
+<figcaption>Figure 5. One 1344×756 screenshot, three ways to spend visual tokens. Top: each small cell is one token. Bottom: how much of the 12-pixel letters one token has to describe (orange). On the right, the region marked in blue is cut out, enlarged 4 times in width and height, and read again. It contains the same pixels as before, but now has 4 · 4 = 16 times as many tokens.</figcaption>
 </figure>
 
-Such models cap the number of pixels and shrink larger images before reading them, so if one cannot read your document, first check what size it was given.
+Even these models have a maximum number of pixels and shrink larger images to it. If a model cannot read your document, first check how large the image was when it reached the encoder.
 
 ## Answers that point into the image
-An answer can also say *where*; this is called **grounding**. No new output head is needed: the model writes coordinates as text, for example `[250, 400, 500, 800]` for the left, top, right and bottom of a box, or two numbers for a point. Agents that work from screenshots need this to click, and pointing at every object before giving a number [improves counting](https://arxiv.org/abs/2409.17146).
+An answer can also say *where*; this is called **grounding**. The model needs no extra parts for this, because it can write coordinates as text, for example `[250, 400, 500, 800]` for the left, top, right and bottom edge of a box, or two numbers for a point. Programs that operate a computer from screenshots need this to know where to click. It also [improves counting](https://arxiv.org/abs/2409.17146) if the model first points at every object and then gives the number.
 
-**Check the units.** Some models (Qwen3-VL) scale both sides to 0–1000, others (Qwen2.5-VL) use the pixels of the resized input. Say a model of the first kind gives the box above for a button in the 1344×756 screenshot. In pixels that is `[336, 302, 672, 605]` (x times 1.344, y times 0.756). The true box is `[350, 300, 690, 610]`, so the [[Object Detection|IoU]] is 0.89, a hit. Read the model's own four numbers as pixels and it is 0.18, a miss, although the model was right.
+**Check the units.** Some models (Qwen3-VL) give coordinates on a scale from 0 to 1000 for each side, whatever the size of the image. Others (Qwen2.5-VL) use the pixels of the resized input. Say a model of the first kind is asked for a button in the 1344×756 screenshot and answers `[250, 400, 500, 800]`. To get pixels, multiply the horizontal numbers by $$1344/1000$$ and the vertical ones by $$756/1000$$. This gives `[336, 302, 672, 605]`. Suppose the button really is at `[350, 300, 690, 610]`. How well two boxes match is measured by the [[Object Detection|IoU]] (intersection over union): the area they share, divided by the area they cover together, so 1 is a perfect match. Here it is 0.89, and 0.5 or more is usually counted as a hit. If you read the model's four numbers directly as pixels, the IoU is only 0.18. That looks like a miss, although the model was right.
 
 ## Reasoning over images
-[[Reasoning and Chain-of-Thought|Reasoning models]] learn long chains of thought by reinforcement learning on rewards that a program can check. Many visual tasks offer them: the number read from a chart is right, the box overlaps the true one (IoU as the reward). Loose rewards are exploited here too: a model [trained](https://arxiv.org/abs/2504.07615) on a detection score learned to output many redundant boxes. Two problems are special to images.
+[[Reasoning and Chain-of-Thought|Reasoning models]] write out many intermediate steps, a chain of thought, before they answer. They learn this by reinforcement learning: they try, and a program gives a reward when the result is right. Many visual tasks can be checked by a program. The number read from a chart is right or wrong, and the overlap of a box with the true one (the IoU) can itself be the reward. A reward that does not measure exactly what you want gets exploited, as with text. A model [trained](https://arxiv.org/abs/2504.07615) on a score for finding objects learned to output many superfluous boxes. Two problems are special to images.
 
-- **The chain drifts away from the image.** The image is read once, then every step adds only text. In a [study](https://arxiv.org/abs/2505.21523) of 3B and 7B reasoning models, all built on Qwen2.5-VL, longer chains gave less attention to the visual tokens and more hallucination. Questions that mainly need a good look did best with short to moderate chains.
-- **The first look may be too coarse.** With a zoom tool ([[LLM Agents and Tool Use]]), the model writes a box and gets that region back enlarged, as new tokens in its context (right side of Figure 5). Often the extra tokens help, not new pixels: in one [study](https://arxiv.org/abs/2611.26904), enlarging only what the model had already seen repaired most of the failures that a zoom into the original image repaired.
+- **The chain drifts away from the image.** The image is read once, and then every step adds only text. In a [study](https://arxiv.org/abs/2505.21523) of reasoning models with 3 and 7 billion parameters, all built on the VLM Qwen2.5-VL, longer chains paid less attention to the visual tokens and described more things that were not there. Questions that mainly need a careful look were answered best with short to medium chains.
+- **The first look may be too coarse.** Some models can call a zoom tool ([[LLM Agents and Tool Use]]). The model writes a box, and that region is cut out, enlarged and added to its input as new tokens (right side of Figure 5). The gain often comes from the extra tokens and not from new pixels. In one [study](https://arxiv.org/abs/2611.26904), enlarging only the version of the image that the model had already seen repaired most of the errors that a zoom into the original image repaired.
 
-If training with a zoom tool raises the score, test again with the tool off: in one [analysis](https://arxiv.org/abs/2602.01334) most of the gain was in the model itself.
+If training with a zoom tool raises the score, test the trained model again with the tool switched off. In one [analysis](https://arxiv.org/abs/2602.01334) most of the gain remained without it, so the training had improved the model itself and the zoom added little.
 
 ## Hallucination and answering without looking
 ### A yes-or-no test for hallucination
-The language prior is strong: VLMs describe objects that "usually" appear in such scenes but are not in this image. [POPE](https://arxiv.org/abs/2305.10355) asks "Is there a car in the image?", half the time about a present object and half about an absent one. Absent objects that usually appear in such scenes are the hardest. Count "yes" as the positive class and report precision, recall and F1 ([[Evaluation Metrics]]), plus the **yes ratio**, the share of "yes" answers, which should be near 50%. With 50 present and 50 absent objects:
+From its text training, an LLM has learned what usually goes together, for example that a street has cars. This knowledge is called its **language prior**. It can win over the image: the VLM then mentions objects that usually appear in such scenes but are not in this one.
+
+[POPE](https://arxiv.org/abs/2305.10355) is a test for this. It asks questions such as "Is there a car in the image?", half of them about objects that are present and half about absent ones. The hardest version asks about absent objects that often appear together with those in the image. The result is reported with four numbers ([[Evaluation Metrics]]):
+
+- **Precision:** of all "yes" answers, the share that is right.
+- **Recall:** of all present objects, the share that gets a "yes".
+- **F1:** one number that combines the two, $$2 \cdot \text{precision} \cdot \text{recall} / (\text{precision} + \text{recall})$$.
+- **Yes ratio:** the share of "yes" among all answers. Half of the objects are present, so it should be near 50%.
+
+Here are three made-up models, each asked about 50 present and 50 absent objects:
 
 | model | yes to present | yes to absent | accuracy | precision | recall | F1 | yes ratio |
 |---|---|---|---|---|---|---|---|
@@ -227,32 +249,32 @@ The language prior is strong: VLMs describe objects that "usually" appear in suc
 | A | 48 | 36 | 62% | 57% | 96% | 0.72 | 84% |
 | B | 35 | 3 | 82% | 92% | 70% | 0.80 | 38% |
 
-For A, precision is $$48/(48 + 36) = 57\%$$: 36 of its 84 yes answers name things that are not there. F1 alone hides this, because a model that never looks already gets 0.67. On the hardest version, LLaVA was close to that model: it said yes to 99% of the questions. B hallucinates little but misses 15 of the 50 objects.
+Model A says "yes" $$48 + 36 = 84$$ times, and 36 of these name things that are not there, so its precision is $$48/84 = 57\%$$. Its F1 of 0.72 looks decent until you see that always answering "yes", without looking at all, already gives 0.67. The yes ratio of 84% shows the problem. On the hardest version of POPE, LLaVA was close to the first row: it said "yes" to 99% of the questions. Model B hallucinates little, with 3 wrong "yes" answers, but misses 15 of the 50 present objects.
 
-The labels must be right (a [second look](https://arxiv.org/abs/2504.15707) found 9% of POPE's "yes" labels wrong), and only the objects you ask about are tested. For free descriptions, count the share of mentioned objects that are not in the image (CHAIR). To flag a single doubtful answer, sample several and compare their meanings ([[Calibration and Uncertainty]]).
+POPE has two limits. Its labels are not perfect: a [second look](https://arxiv.org/abs/2504.15707) found that 9% of its "yes" labels are wrong. And it tests only the objects you ask about. If the model writes a free description instead, one can count the share of mentioned objects that are not in the image; this measure is called CHAIR. To find out whether a single answer is doubtful, let the model answer several times and see whether the answers mean the same ([[Calibration and Uncertainty]]).
 
 ### Baselines without the image
-Many [[Evaluating LLMs|benchmark]] questions can be answered from text alone, so run them again with a blank or shuffled image, or with none. Suppose a model scores 70% on four-choice questions with images and 55% without. Guessing gives 25%, so only 15 of its 45 points above chance come from seeing. That is realistic: in a [2026 preprint](https://arxiv.org/abs/2603.21687), four leading models kept on average 70–80% of their score on six benchmarks when the image was silently left out. Scores fell when a model was told that the image was missing, so say which baseline you ran.
+Many [[Evaluating LLMs|benchmark]] questions can be answered from text alone, so run them again with a blank or shuffled image, or with none. Suppose a model scores 70% on questions with four choices when it sees the images, and 55% when it does not. Guessing gives 25%, so the model is $$70 - 25 = 45$$ points above guessing. Only $$70 - 55 = 15$$ of them come from seeing the image. That is realistic: in a [2026 preprint](https://arxiv.org/abs/2603.21687), four leading models kept on average 70–80% of their score on six benchmarks when the image was left out without telling them. When a model was told that the image was missing, its score fell. So when you report such a test, say how it was done.
 
-**Paired images** build the control into the benchmark: one question, two similar images, two different answers, and a point only if both are right, as in the CLIP-blind pairs above. A model that ignores the image and always gives its most likely answer says the same thing twice: half of the questions right, but none of the pairs. (Random guessing gets a quarter of them.)
+**Paired images** build this check into the benchmark, as the CLIP-blind pairs above do: one question, two similar images, two different answers, and a point only if both are right. A model that ignores the image and always gives its most likely answer says the same thing twice. It gets half of the questions right, but none of the pairs. A model that picks one of two answers at random gets a quarter of the pairs.
 
 ## VLMs in agents and very large images
-- [[LLM Agents and Tool Use]]: agents that read screenshots, charts and documents are VLMs; the visual tokens are part of their working context.
-- [[Multiple Instance Learning]]: assistants for gigapixel images (satellite scenes, microscopy scans) encode tiles, aggregate them into one image representation, and only then hand a few tokens to the LLM.
+- **Agents.** An agent is an LLM that works in several steps and can use tools ([[LLM Agents and Tool Use]]). If it has to read screenshots, charts or documents, the LLM in it must be a VLM. Every screenshot it looks at then adds its visual tokens to the context.
+- **Very large images.** Assistants for satellite scenes or microscope scans with billions of pixels first encode the image tile by tile. They combine the tiles into a few vectors, as in [[Multiple Instance Learning]], and only these go to the LLM as tokens.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A LLaVA-style model uses a ViT with 14-pixel patches on 448×448 images and feeds every patch to a 7B LLM with a 4,096-token context. How many visual tokens is that, and how many after merging each 2×2 group of patches? If the merged image comes first, where does the question start with one position per token, and where with (time, row, column) positions?</summary>
 
-$$(448/14)^2 = 32^2 = 1024$$ visual tokens, a quarter of the context, and at 0.5 MiB per token they take 512 MiB of [[KV Cache]] per sequence. Merging 2×2 groups gives $$1024/4 = 256$$ tokens, at the cost of fine detail. With one position per token the question starts at 256. The merged grid is 16×16, so rows and columns end at 15 and the question starts at 16 (see [Positions on a grid](#positions-on-a-grid)).
+There are $$(448/14)^2 = 32^2 = 1024$$ visual tokens, a quarter of the 4,096-token context. For the 7B model counted in this note, each token takes 0.5 MiB of [[KV Cache]], so the image takes 512 MiB. Merging 2×2 groups gives $$1024/4 = 256$$ tokens, and some fine detail is lost. With one position per token, the image takes positions 0 to 255 and the question starts at 256. With (time, row, column), the merged grid is 16×16, so rows and columns run from 0 to 15 and the question starts at 16 (see [Positions on a grid](#positions-on-a-grid)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">In the first training stage only the projector is trained. Why keep the LLM frozen then?</summary>
 
-The projector starts random, so the visual tokens are meaningless and the loss is large. If the LLM were trainable, those large gradients would also change its weights and damage its language skills while it chases noise. With the LLM frozen, the only way to lower the loss is to make $$W$$ produce vectors the LLM already reads correctly; once they carry meaning, stage 2 can unfreeze the LLM safely (see [Two training stages](#two-training-stages)).
+The projector starts random, so the visual tokens are meaningless and the loss is large. If the LLM were trained too, this large loss would also change its weights, and it could lose language skills while it tries to make sense of random input. With the LLM frozen, the only way to lower the loss is to make the projector $$W$$ produce vectors that the LLM already reads correctly. Once the visual tokens carry meaning, the LLM can be trained in stage 2 (see [Two training stages](#two-training-stages)).
 
 </details>
 
@@ -266,21 +288,21 @@ No. The loss is computed only on the answer tokens. Visual tokens are not in the
 <details class="nb-check" markdown="1">
 <summary markdown="span">Your VLM scores 70% on a visual question-answering benchmark. How do you check that it actually looks at the images?</summary>
 
-Run the same questions without the image, or with the images shuffled between questions, and compare with guessing. If the score stays near 70%, many questions can be answered from the text and the language prior alone, and the benchmark says little about vision. Pairs of similar images with different answers are a stricter test: a model that does not look gets at most a quarter of the pairs, and none if it always gives the same answer (see [Baselines without the image](#baselines-without-the-image)).
+Run the same questions without the image, or with the images shuffled between questions, and compare with guessing. If the score stays near 70%, many questions can be answered from the text and the language prior alone, and the benchmark says little about vision. Pairs of similar images with different answers are a stricter test: with two possible answers, a model that does not look gets at most a quarter of the pairs, and none if it always gives the same answer (see [Baselines without the image](#baselines-without-the-image)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Asked to describe a kitchen photo, a VLM mentions a toaster that is not in the picture. What causes this? You then ask it yes-or-no questions about 50 present and 50 absent objects, and it says yes to 45 of the first and 40 of the second. What are its precision, recall and yes ratio, and what do they tell you?</summary>
 
-The language prior: toasters often appear in kitchen scenes, and the LLM fills in what is usual rather than what is visible. Precision is $$45/(45 + 40) = 53\%$$, recall $$45/50 = 90\%$$ and the yes ratio $$85/100 = 85\%$$. The high recall means little, because the model says yes to almost everything: nearly half of its yes answers are hallucinated (see [A yes-or-no test for hallucination](#a-yes-or-no-test-for-hallucination)).
+The cause is the language prior, what the LLM learned from text about things that usually go together: toasters often appear in kitchens, so it mentions one without seeing it. In the test it says "yes" $$45 + 40 = 85$$ times out of 100, so the yes ratio is $$85/100 = 85\%$$. Precision is $$45/85 = 53\%$$, the share of "yes" answers that are right. Recall is $$45/50 = 90\%$$, the share of present objects it found. The high recall means little, because the model says "yes" to almost everything, and 40 of its 85 "yes" answers are wrong (see [A yes-or-no test for hallucination](#a-yes-or-no-test-for-hallucination)).
 
 </details>
 
 ## Learn more
 - [Liu et al., Visual Instruction Tuning (LLaVA)](https://arxiv.org/abs/2304.08485): the architecture figure, the two-stage training procedure, and how the instruction data was generated with a text-only model.
 - [Radford et al., CLIP](https://arxiv.org/abs/2103.00020): where the image encoder comes from and why its features already align with language.
-- [Wang et al., Qwen2-VL](https://arxiv.org/abs/2409.12191): native resolution and three-axis positions, each with an ablation.
+- [Wang et al., Qwen2-VL](https://arxiv.org/abs/2409.12191): native resolution and the (time, row, column) positions, each with an experiment that compares the model with and without it.
 - [Li et al., Evaluating Object Hallucination in Large Vision-Language Models](https://arxiv.org/abs/2305.10355): the POPE test, and how the absent objects are chosen.
 - [Zheng et al., DeepEyes](https://arxiv.org/abs/2505.14362): reinforcement learning for a model that decides itself when to zoom, including the design of the reward.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2022-06-09-vlm/): the post "Generalized Visual Language Models" surveys the design space (prefix tokens, cross-attention, resamplers).

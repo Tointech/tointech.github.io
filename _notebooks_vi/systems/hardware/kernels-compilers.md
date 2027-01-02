@@ -1,67 +1,67 @@
 ---
 title: Kernels and Compilers
 subtitle: "Kernel và trình biên dịch"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [hardware, compilers]
 aliases: [Triton, torch.compile, Kernel Fusion, CUDA Kernels]
 ---
-> **Vì sao quan trọng?** Một dòng PyTorch như `y = torch.softmax(x, -1)` sẽ trở thành một hay nhiều *kernel*, tức các chương trình chạy trên GPU. Cách chia các kernel đó quyết định mô hình chạy ở 5% hay 60% hiệu năng đỉnh của phần cứng: quá nhiều kernel nhỏ thì GPU phải chờ CPU, quá nhiều kernel theo phần tử chạy riêng rẽ thì GPU phải chờ bộ nhớ. Gộp kernel (kernel fusion), Triton và `torch.compile` là những công cụ sửa được điều này mà không cần viết CUDA bằng tay, và chúng đứng sau phần lớn tốc độ của các hệ thống huấn luyện và phục vụ mô hình hiện đại.
+> **Vì sao quan trọng?** Một dòng PyTorch như `y = torch.softmax(x, -1)` sẽ trở thành một hay nhiều *kernel*, tức các chương trình chạy trên GPU. Cách chia công việc thành các kernel có thể quyết định một mô hình chạy ở 5% hay 60% tốc độ đỉnh của GPU. Nếu có rất nhiều kernel nhỏ, GPU phải chờ CPU, vì CPU phải khởi động từng kernel một. Nếu có nhiều kernel riêng rẽ mà mỗi kernel chỉ tính rất ít trên mỗi con số, GPU phải chờ bộ nhớ của nó. Bài này giải thích các cách chữa. Gộp kernel (kernel fusion) ghép vài kernel thành một. Triton là ngôn ngữ để viết kernel bằng Python, không cần CUDA, ngôn ngữ C++ của chính NVIDIA cho GPU. `torch.compile` là trình biên dịch của PyTorch, tự động viết và ghép các kernel.
 
 **Cần biết trước:** [[How a GPU Works]] · [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]]<br>**Đọc tiếp:** [[Activation Checkpointing]] · [[FlashAttention]] · [[Inference Serving]]
 {: .nb-path}
 
 ## Từ một dòng Python đến các kernel trên GPU {#from-a-line-of-python-to-kernels-on-the-gpu}
-Hãy chạy `y = torch.nn.functional.gelu(x @ W + b)` trong PyTorch thông thường (chế độ *eager*). Mỗi lần dòng này chạy, ba việc lần lượt xảy ra:
+Hãy chạy `y = torch.nn.functional.gelu(x @ W + b)` trong PyTorch thông thường. Dòng này nhân tensor `x` với ma trận trọng số `W`, cộng bias `b` rồi áp hàm kích hoạt GELU, đúng như một lớp của MLP. PyTorch thông thường được gọi là *eager* (háo hức), vì nó chạy mọi phép toán ngay lập tức mà không nhìn xem phía sau còn gì. Mỗi lần dòng này chạy, ba việc lần lượt xảy ra:
 
-1. Trình thông dịch Python gọi `matmul`. Bộ điều phối (dispatcher) của PyTorch kiểm tra kiểu dữ liệu, thiết bị và kích thước, cấp phát bộ nhớ cho đầu ra, rồi yêu cầu driver CUDA **khởi chạy (launch)** một kernel nhân ma trận của cuBLAS. Lời gọi trả về ngay khi lệnh khởi chạy được xếp vào hàng đợi; GPU sẽ chạy nó sau.
-2. Với `+ b` cũng vậy: thêm một lần điều phối, thêm một lần khởi chạy, một kernel theo phần tử đọc kết quả nhân ma trận từ HBM và ghi ra một tensor mới.
+1. Trình thông dịch Python gọi `matmul`. Bộ điều phối (dispatcher), phần của PyTorch chuyên chọn kernel phù hợp, kiểm tra định dạng số, kích thước và nơi chứa các tensor, rồi dành sẵn bộ nhớ cho đầu ra. Sau đó nó yêu cầu driver CUDA, phần mềm chuyển lệnh tới GPU, **khởi chạy (launch)** một kernel nhân ma trận của cuBLAS, thư viện kernel ma trận làm sẵn của NVIDIA. Lệnh khởi chạy chỉ được xếp vào hàng đợi và Python đi tiếp ngay; GPU sẽ chạy kernel đó sau.
+2. Với `+ b` cũng vậy: thêm một lần điều phối, thêm một lần khởi chạy, một kernel theo phần tử (xử lý riêng từng con số) đọc kết quả nhân ma trận từ HBM, bộ nhớ chính của GPU, và ghi một tensor mới vào đó.
 3. Với `gelu` cũng vậy: một kernel thứ ba đọc tensor đó và ghi ra `y`.
 
-Như trong [[How a GPU Works#Kernels, warps and blocks|How a GPU Works]], một **kernel** là một hàm được một grid gồm các thread block chạy trên GPU. PyTorch eager ánh xạ (đại khái) mỗi toán tử thành một kernel. Cách này đơn giản và linh hoạt, vì mọi luồng điều khiển Python đều dùng được, nhưng phải trả hai cái giá. Mỗi kernel tốn một chi phí khởi chạy cố định ở phía CPU, và mỗi ranh giới giữa hai kernel là một chuyến đi qua HBM: kernel tạo ra dữ liệu ghi đầu ra vào bộ nhớ, kernel dùng dữ liệu lại đọc nó lên.
+Như trong [[How a GPU Works#Kernels, warps and blocks|How a GPU Works]], một **kernel** là một hàm mà nhiều thread cùng chạy trên GPU, mỗi thread trên dữ liệu riêng. PyTorch eager biến (đại khái) mỗi phép toán thành một kernel. Cách này đơn giản và linh hoạt, vì giữa các phép toán, chương trình có thể dùng bất kỳ code Python nào, như vòng lặp và câu lệnh `if`. Nhưng phải trả hai cái giá. Mỗi lần khởi chạy tốn của CPU một khoảng thời gian cố định, dù kernel nhỏ đến đâu. Và giữa hai kernel, dữ liệu phải đi vòng qua HBM: kernel đầu ghi kết quả ra bộ nhớ, kernel sau lại đọc nó lên.
 
 ### Ba kiểu chậm {#three-ways-to-be-slow}
-Bài "Making Deep Learning Go Brrrr" của Horace He chia thời gian của một bước vào ba nhóm, còn roofline cho ta công thức. Với một kernel làm $$F$$ FLOP và di chuyển $$B$$ byte trên một GPU có năng lực tính toán đỉnh $$\pi$$ và băng thông $$\beta$$:
+Bài "Making Deep Learning Go Brrrr" của Horace He nêu ra ba thứ có thể quyết định thời gian của một bước (một lượt huấn luyện, hoặc một token được sinh ra). [[Arithmetic Intensity and the Roofline Model|Mô hình Roofline]] cho công thức của hai thứ đầu. Một kernel làm $$F$$ FLOP và di chuyển $$B$$ byte, trên một GPU mỗi giây làm được tối đa $$\pi$$ FLOP và chuyển được tối đa $$\beta$$ byte, mất khoảng
 
 $$
 T_{\text{kernel}} \approx \max\!\left(\frac{F}{\pi}, \frac{B}{\beta}\right) ,
 $$
 
-và GPU chỉ chạy được kernel đó nếu CPU đã khởi chạy nó kịp lúc. Vì vậy một bước có thể:
+vì GPU vừa tính vừa di chuyển dữ liệu cùng lúc, nên chỉ việc nào chậm hơn mới tính. Ngoài ra, GPU chỉ bắt đầu được một kernel sau khi CPU đã khởi chạy nó. Vì vậy một bước có thể:
 
-- **compute-bound** (bị giới hạn bởi tính toán): $$F/\pi$$ chiếm ưu thế. Đó là các phép nhân ma trận lớn; cách chữa là kernel tốt hơn và độ chính xác thấp hơn.
-- **memory-bound** (bị giới hạn bởi bộ nhớ): $$B/\beta$$ chiếm ưu thế. Đó là các phép toán theo phần tử, chuẩn hóa, rút gọn (reduction); cách chữa là **gộp kernel**, để di chuyển ít byte hơn.
-- **overhead-bound** (bị giới hạn bởi chi phí phụ): CPU không phát kernel kịp tốc độ GPU chạy xong chúng. Đó là tensor nhỏ, rất nhiều phép toán tí hon, decode với batch 1; cách chữa là bớt số lần khởi chạy, dùng **CUDA graph**, hoặc tăng batch.
+- **compute-bound** (bị giới hạn bởi tính toán): $$F/\pi$$ là số hạng lớn hơn. Đó là trường hợp của các phép nhân ma trận lớn. Kernel chạy sát tốc độ đỉnh hơn, hoặc định dạng số ít bit hơn, sẽ làm chúng nhanh lên.
+- **memory-bound** (bị giới hạn bởi bộ nhớ): $$B/\beta$$ là số hạng lớn hơn. Đó là trường hợp của các phép toán theo phần tử, các phép chuẩn hóa và rút gọn (reduction, biến nhiều số thành một, như tổng hay giá trị lớn nhất). Ở đây **gộp kernel** có ích, vì nó di chuyển ít byte hơn.
+- **overhead-bound** (bị giới hạn bởi chi phí phụ): CPU khởi chạy kernel chậm hơn GPU chạy xong chúng. Điều này xảy ra với tensor nhỏ, với rất nhiều phép toán tí hon, và khi LLM sinh văn bản cho một người dùng duy nhất. Cách chữa là bớt số lần khởi chạy, dùng **CUDA graph** (nhiều lần khởi chạy được ghi lại thành một, giải thích [bên dưới](#cuda-graphs)), hoặc tăng batch để mỗi kernel chạy lâu hơn.
 
-[[Arithmetic Intensity and the Roofline Model|Mô hình Roofline]] xử lý hai trường hợp đầu. Bài này chủ yếu nói về trường hợp thứ hai và thứ ba, nơi trình biên dịch thực sự phát huy tác dụng.
+Bài này chủ yếu nói về trường hợp thứ hai và thứ ba, vì đó là chỗ trình biên dịch giúp được.
 
 ### Khi nào chi phí phụ trở nên đáng kể? {#when-does-overhead-matter}
-Giả sử PyTorch eager tốn khoảng 10 µs thời gian CPU cho mỗi toán tử (gồm cả Python, dispatcher và driver; con số thật tùy máy và tùy toán tử, nên hãy đo bằng profiler). Một phép GELU trên tensor $$2^{20}$$ phần tử bf16 đọc 2 MiB và ghi 2 MiB. Trên A100 80GB với băng thông HBM khoảng 2.0 TB/s:
+Giả sử PyTorch eager tốn khoảng 10 µs thời gian CPU cho mỗi phép toán (gồm cả Python, dispatcher và driver). Con số thật tùy máy và tùy phép toán; profiler của PyTorch, công cụ ghi lại thời điểm mỗi kernel được khởi chạy và được chạy, sẽ cho biết nó. Xét một phép GELU trên tensor $$2^{20}$$ (khoảng một triệu) phần tử ở bf16, mỗi phần tử 2 byte. Nó đọc $$2 \times 2^{20}$$ byte và ghi cũng chừng ấy. A100 80GB, GPU ví dụ của các ghi chú này, có băng thông HBM khoảng 2.0 TB/s, nên
 
 $$
 T_{\text{GELU}} \approx \frac{4 \times 2^{20} \text{ bytes}}{2.0 \times 10^{12} \text{ bytes/s}} \approx 2.1\ \mu\text{s} .
 $$
 
-GPU chạy xong kernel nhanh gấp năm lần thời gian CPU cần để khởi chạy kernel tiếp theo, nên GPU để không (idle) khoảng 80% thời gian. Quy tắc nhẩm: khi một kernel điển hình chạy trên GPU mất ít thời gian hơn việc khởi chạy nó trên CPU, bạn đang overhead-bound, và không kernel nhanh hơn nào giúp được. Đó là lý do các mô hình nhỏ, batch nhỏ và việc decode từng token thường bị Python giới hạn, chứ không phải GPU.
+GPU cần 2.1 µs cho kernel này, còn CPU cần 10 µs để khởi chạy kernel tiếp theo. Nếu các kernel như vậy nối tiếp nhau, cứ 10 µs thì GPU chỉ làm việc 2.1 µs và ngồi không khoảng 80% thời gian. Vậy khi phần lớn kernel chạy trên GPU mất ít thời gian hơn một lần khởi chạy trên CPU, bước đó là overhead-bound, và kernel nhanh hơn cũng không giúp được. Đó là lý do các mô hình nhỏ, batch nhỏ và việc sinh văn bản từng token thường bị Python giới hạn, chứ không phải GPU.
 
 ## Gộp kernel {#kernel-fusion}
-Các phép toán theo phần tử và phép rút gọn có cường độ số học thấp hơn rất nhiều so với điểm gãy khoảng 156 FLOP mỗi byte của A100, nên thời gian của chúng chính là thời gian di chuyển byte. Gộp một chuỗi các phép đó vào một kernel giúp giữ các giá trị trung gian trong register hoặc shared memory, và chỉ ghi ra kết quả cuối cùng.
+A100 cần khoảng 156 FLOP cho mỗi byte được di chuyển thì các đơn vị tính toán mới luôn bận (điểm gãy của [roofline](#three-ways-to-be-slow)). Các phép toán theo phần tử và phép rút gọn chỉ làm vài FLOP mỗi byte, nên thời gian của chúng chính là thời gian di chuyển byte. Gộp một chuỗi các phép đó vào một kernel giúp giữ các giá trị trung gian trong register hoặc shared memory, những bộ nhớ nhỏ và nhanh trên chip, và chỉ ghi kết quả cuối cùng ra HBM.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"layernorm","size":16777216}'></div>
-<figcaption>Thử xem: LayerNorm làm khoảng 7 FLOP mỗi phần tử trong khi đọc và ghi mỗi chiều 2 byte, tức khoảng 1.75 FLOP mỗi byte, nằm bên trái điểm gãy tới hai bậc độ lớn. Tăng kích thước không bao giờ đẩy nó lên cao hơn trên đường dốc; chỉ có di chuyển ít byte hơn mới làm được, và đó chính là việc của gộp kernel.</figcaption>
+<figcaption>Thử xem: LayerNorm làm khoảng 7 FLOP mỗi phần tử, đọc 2 byte và ghi 2 byte, tức 7 / 4 = 1.75 FLOP mỗi byte, ít hơn khoảng 90 lần so với mức 156 ở điểm gãy. Tensor lớn hơn không làm thay đổi tỉ số này, vì số FLOP và số byte cùng tăng. Chỉ có di chuyển ít byte hơn mới làm được, và đó chính là mục đích của gộp kernel.</figcaption>
 </figure>
 
-Hình 1 cho thấy cái giá đó trong một mô hình thật, một lớp encoder BERT viết bằng PyTorch: các phép chuẩn hóa (softmax, LayerNorm) và các phép toán theo phần tử (bias, dropout, hàm kích hoạt) chiếm khoảng 0.2% số FLOP nhưng gần 40% thời gian chạy, và toàn bộ thời gian đó là để di chuyển byte.
+Hình 1 cho thấy cái giá đó trong một mô hình thật: một lớp của BERT, một Transformer dùng để đọc văn bản, được huấn luyện trong PyTorch. Các phép chuẩn hóa (softmax, LayerNorm) và các phép toán theo phần tử (cộng bias, dropout, hàm kích hoạt) chỉ làm khoảng 0.2% số FLOP nhưng chiếm gần 40% thời gian chạy, và gần như toàn bộ thời gian đó là để di chuyển byte.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/kernels-compilers-bert-flops-runtime.png" alt="Bảng gồm các cột loại toán tử, phần trăm FLOP và phần trăm thời gian chạy. Phép co tensor (tensor contraction): 99.80 phần trăm FLOP, 61.0 phần trăm thời gian chạy. Chuẩn hóa thống kê: 0.17 và 25.5. Theo phần tử: 0.03 và 13.5." width="420" loading="lazy">
-<figcaption>Hình 1. Tỉ lệ FLOP và tỉ lệ thời gian chạy theo loại toán tử khi huấn luyện một lớp encoder BERT-large trong PyTorch. Phép nhân ma trận làm gần như toàn bộ phần tính toán nhưng chỉ chiếm 61% thời gian; các phép chuẩn hóa và phép toán theo phần tử, vốn memory-bound, chiếm 39% còn lại, và đó là phần thời gian mà gộp kernel có thể giành lại.
+<figcaption>Hình 1. Tỉ lệ FLOP và tỉ lệ thời gian chạy theo loại toán tử khi huấn luyện một lớp encoder BERT-large trong PyTorch. Phép nhân ma trận ("tensor contraction" trong bảng) làm gần như toàn bộ phần tính toán nhưng chỉ chiếm 61% thời gian; các phép chuẩn hóa và phép toán theo phần tử, vốn memory-bound, chiếm 39% còn lại, và đó là phần thời gian mà gộp kernel có thể giành lại.
 <span class="nb-credit">Nguồn: Ivanov et al. (2021), <a href="https://arxiv.org/abs/2007.00072">Data Movement Is All You Need: A Case Study on Optimizing Transformers</a>, Table 1.</span></figcaption>
 </figure>
 
 ### Softmax, từng kernel một {#softmax-kernel-by-kernel}
-Xét [[Softmax]] theo hàng của một tensor bf16 có $$M$$ phần tử, viết theo cách ổn định số học của [[Numerical Stability|Log-Sum-Exp]]: trừ đi giá trị lớn nhất của hàng, lấy mũ, rồi chia cho tổng của hàng. Ở chế độ eager, đó là năm kernel. Hãy đếm số byte HBM của từng kernel (mỗi phần tử 2 byte; giá trị lớn nhất và tổng của mỗi hàng rất nhỏ nên bỏ qua):
+Xét [[Softmax]] theo từng hàng của một tensor bf16 `x` có tổng cộng $$M$$ phần tử. Ta viết nó ra từng bước: trừ đi giá trị lớn nhất của hàng để hàm mũ không bị tràn ([[Numerical Stability]]), lấy mũ, rồi chia cho tổng của hàng. Ở chế độ eager, đó là năm kernel. Hãy đếm số byte mà mỗi kernel di chuyển giữa HBM và chip, với 2 byte mỗi phần tử. Giá trị lớn nhất và tổng chỉ là một số cho mỗi hàng, nên ta bỏ qua số byte của chúng:
 
 | kernel | đọc | ghi | số byte |
 |---|---|---|---|
@@ -71,13 +71,13 @@ Xét [[Softmax]] theo hàng của một tensor bf16 có $$M$$ phần tử, viế
 | `s = e.sum(-1)` | $$e$$ | (một số cho mỗi hàng) | $$2M$$ |
 | `y = e / s` | $$e$$ | $$y$$ | $$4M$$ |
 
-Tổng cộng là $$16M$$ byte. Một kernel đã gộp, trong đó mỗi chương trình nạp cả một hàng vào SRAM, tính max, exp, tổng và phép chia ngay tại đó, rồi ghi hàng ra một lần, chỉ di chuyển
+Tổng cộng là $$16M$$ byte. Trong một kernel đã gộp, một block thread nạp cả một hàng vào bộ nhớ nhanh trên chip (SRAM), tính giá trị lớn nhất, các hàm mũ, tổng và phép chia ngay tại đó, rồi ghi hàng ra một lần. Nó chỉ di chuyển
 
 $$
 \underbrace{2M}_{\text{read } x} + \underbrace{2M}_{\text{write } y} = 4M \text{ bytes},
 $$
 
-tức một phần tư lưu lượng, nên nhanh hơn khoảng 4 lần với cùng số FLOP. Nó cũng không bao giờ phải cấp phát $$t$$ và $$e$$.
+tức một phần tư lưu lượng, nên nhanh hơn khoảng 4 lần với cùng số FLOP. Nó cũng không cần chỗ trong HBM cho các tensor trung gian $$t$$ và $$e$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 170" width="600" role="img" aria-label="Lưu lượng HBM của softmax: năm kernel eager di chuyển 16M byte, một kernel gộp di chuyển 4M byte">
@@ -116,44 +116,46 @@ tức một phần tư lưu lượng, nên nhanh hơn khoảng 4 lần với cù
 <line class="ax" x1="420" y1="150" x2="420" y2="154"/><text class="ts tc" x="420" y="166">12M</text>
 <line class="ax" x1="520" y1="150" x2="520" y2="154"/><text class="ts tc" x="520" y="166">16M</text>
 </svg>
-<figcaption>Hình 2. Lưu lượng HBM của softmax theo hàng trên M phần tử bf16. Năm kernel eager, mỗi kernel đọc và ghi toàn bộ tensor (tổng cộng 16M byte); một kernel gộp chỉ đọc x một lần và ghi y một lần (4M byte).</figcaption>
+<figcaption>Hình 2. Lưu lượng HBM của softmax theo hàng trên M phần tử bf16. Mỗi kernel trong năm kernel eager đọc toàn bộ tensor, và ba kernel trong số đó còn ghi nó ra (tổng cộng 16M byte); một kernel gộp chỉ đọc x một lần và ghi y một lần (4M byte).</figcaption>
 </figure>
 
-Khi một hàng quá dài để vừa SRAM, muốn ghi ra softmax thì phải đi qua hàng đó hai lượt: một lượt để tìm tổng, và một lượt để chia cho tổng. Nhưng attention không cần bản thân softmax, mà chỉ cần một tổng có trọng số tính từ nó. Để tính tổng này, một lượt là đủ nhờ mẹo online softmax: giữ một giá trị max tạm thời (running max) và một tổng tạm thời, tổng này được điều chỉnh lại theo tỉ lệ mỗi khi max thay đổi. Đó chính là bước giúp [[FlashAttention]] gộp cả một lớp attention vào một kernel.
+Khi một hàng quá dài để vừa SRAM, muốn ghi ra softmax thì phải đi qua hàng đó hai lượt: một lượt để tìm tổng, và một lượt để chia cho tổng. Nhưng attention không cần bản thân softmax, mà chỉ cần một tổng có trọng số tính từ nó. Để tính tổng này, một lượt là đủ nhờ mẹo online softmax: giữ giá trị lớn nhất gặp được cho đến lúc này và tổng tính theo nó, và mỗi khi gặp giá trị lớn hơn thì nhân tổng với một hệ số hiệu chỉnh ([[Numerical Stability]] có một ví dụ tính đầy đủ). Chính mẹo này giúp [[FlashAttention]] gộp cả một lớp attention vào một kernel.
 
 ### Gộp vào phần epilogue của phép nhân ma trận {#fusing-into-a-matmuls-epilogue}
-Phép nhân ma trận là compute-bound, nhưng *đầu ra* của nó vẫn phải đi qua HBM, và một phép toán theo phần tử ngay sau đó lại đọc đầu ra này lên. Việc đó tốn bao nhiêu? Xét lớp MLP đầu tiên của một mô hình cỡ 7B: $$m = 8192$$ token, $$d = 4096$$, ma trận trọng số $$d \times 4d$$, rồi đến bias và GELU.
+Thời gian của một phép nhân ma trận lớn do phần tính quyết định, nhưng *đầu ra* của nó vẫn phải ghi ra HBM, và một phép toán theo phần tử ngay sau đó lại đọc đầu ra này lên. Việc đó tốn bao nhiêu? Xét lớp đầu tiên trong MLP của một Transformer có khoảng 7 tỷ tham số. Nó nhân $$m = 8192$$ token, tức các vector dài $$d = 4096$$, với ma trận trọng số $$d \times 4d$$, rồi cộng bias và áp GELU.
 
 1. Đầu ra của phép nhân ma trận có $$m \times 4d = 8192 \times 16{,}384 \approx 1.34 \times 10^8$$ số. Ở bf16 đó là khoảng 0.27 GB.
-2. Ở chế độ eager, tensor này đi qua HBM thêm bốn lần: phép cộng bias đọc nó rồi ghi ra, sau đó GELU đọc nó rồi ghi ra.
+2. Ở chế độ eager, một tensor cỡ này bị di chuyển thêm bốn lần: phép cộng bias đọc nó rồi ghi ra, sau đó GELU đọc nó rồi ghi ra.
 
-Thừa số 2 ở đầu là 2 byte cho mỗi số, và mỗi số hạng trong ngoặc là một lần đọc và một lần ghi:
+Trong công thức, số 2 ở đầu là 2 byte cho mỗi số. Mỗi số hạng trong ngoặc là một lần đọc và một lần ghi $$4md$$ số, số hạng đầu cho bias, số hạng sau cho GELU:
 
 $$
 \text{extra bytes} = 2 \times (2 \cdot 4md + 2 \cdot 4md) = 32\,md \approx 1.07 \text{ GB} .
 $$
 
-Ở 2 TB/s, lượng này mất khoảng 0.54 ms. Bản thân phép nhân ma trận là $$2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}$$ FLOP, khoảng 3.5 ms ở mức đỉnh 312 TFLOP/s, và gần 5 ms ở mức thực tế 70%. Như vậy hai phép toán theo phần tử tưởng "miễn phí" làm lớp này chậm thêm 10–15%.
+Ở 2 TB/s, lượng này mất khoảng 0.54 ms. Bản thân phép nhân ma trận làm $$2 \cdot m \cdot d \cdot 4d \approx 1.1 \times 10^{12}$$ FLOP. Việc đó mất khoảng 3.5 ms ở mức đỉnh 312 TFLOP/s của A100, và khoảng 5 ms ở 70% mức đỉnh, là mức các phép nhân ma trận thật đạt được. Như vậy hai phép toán theo phần tử, dù gần như không tính toán gì, làm lớp này chậm thêm 10–15% ($$0.54 / 5$$ và $$0.54 / 3.5$$).
 
-Một **epilogue** (phần kết) được gộp sẽ tránh được điều này. Đó là một phần việc thêm ở cuối kernel nhân ma trận: kernel áp bias và GELU lên tile tích lũy khi tile còn nằm trong register, rồi mới ghi nó ra. Nhờ vậy lưu lượng thừa biến mất.
+Một **epilogue** (phần kết) được gộp sẽ tránh được điều này. Đó là một phần việc thêm ở cuối kernel nhân ma trận. Kernel tính đầu ra theo từng tile vuông nhỏ mà nó giữ trong register. Trước khi ghi một tile đã xong ra HBM, nó cộng bias và áp GELU lên tile đó. Bốn lượt đi qua HBM thừa ra biến mất.
 
 ### Gộp kernel làm được gì và không làm được gì {#what-fusion-can-and-cannot-do}
-Gộp kernel có ích khi có một bên tạo ra và một bên dùng cùng một tensor, và bên dùng là memory-bound: chuỗi các phép toán từng điểm (pointwise), một phép pointwise dẫn vào một phép rút gọn (như trong softmax hay LayerNorm), và phần epilogue hoặc prologue (phần mở đầu) của phép nhân ma trận. Nó không giúp được một phép toán đơn lẻ vốn đã memory-bound (một phép toán theo phần tử lớn đọc hai đầu vào), và không gộp được qua một điểm mà ở đó cả một phép rút gọn phải hoàn tất trước khi làm tiếp, trừ khi có một mẹo đại số như online softmax gỡ bỏ sự phụ thuộc đó. Việc tìm ra những mẹo như vậy phần lớn vẫn là việc của con người.
+Gộp kernel có ích khi một phép toán tạo ra một tensor, phép tiếp theo dùng nó, và phép thứ hai là memory-bound. Có ba trường hợp thường gặp: một chuỗi các phép toán theo phần tử (còn gọi là pointwise); một phép theo phần tử rồi đến một phép rút gọn, như trong softmax hay LayerNorm; và các phép theo phần tử ngay trước phép nhân ma trận (prologue, phần mở đầu) hoặc ngay sau nó (epilogue).
 
-Khi huấn luyện còn một vướng mắc nữa. Lượt backward cần một số giá trị trung gian của lượt forward. Một kernel forward đã gộp, không bao giờ ghi $$t$$ hay $$e$$ ra bộ nhớ, thì hoặc vẫn phải lưu lại thứ gì đó cho lượt backward, hoặc phải tính lại ở lượt backward. Trình biên dịch quyết định điều này cho từng tensor, và đây là chỗ gộp kernel gắn với [[Activation Checkpointing]].
+Gộp kernel không giúp được một phép toán đơn lẻ, chẳng hạn một phép cộng hai tensor lớn, vì không có kết quả trung gian nào để tiết kiệm. Nó cũng phải dừng ở chỗ một phép rút gọn trên toàn bộ dữ liệu phải xong thì bước sau mới bắt đầu được: softmax của một hàng rất dài cần có tổng đầy đủ trước phép chia đầu tiên. Đôi khi một mẹo toán học như online softmax gỡ được vướng mắc này, nhưng việc tìm ra những mẹo như vậy phần lớn vẫn là việc của con người.
+
+Khi huấn luyện còn một khó khăn nữa. Lượt backward cần một số giá trị trung gian của lượt forward, mà một kernel forward đã gộp không bao giờ ghi $$t$$ hay $$e$$ ra bộ nhớ. Hoặc nó vẫn phải ghi các giá trị cần thiết ra, hoặc lượt backward phải tính lại chúng. Trình biên dịch quyết định điều này cho từng tensor; tính lại các giá trị để tiết kiệm bộ nhớ chính là ý tưởng của [[Activation Checkpointing]].
 
 ## Viết kernel bằng Triton {#writing-kernels-in-triton}
-CUDA C++ bắt bạn lập trình từng thread: bạn chọn thread nào nạp phần tử nào, tự tay đưa các tile vào shared memory, đồng bộ hóa, tránh bank conflict, và sắp xếp để các lệnh đọc được coalesced. **Triton**, một ngôn ngữ nhúng trong Python kèm trình biên dịch do OpenAI phát triển, nâng đơn vị lập trình từ một thread lên một **block**. Bạn viết một *chương trình* (program) làm việc trên cả tile (vector hoặc ma trận nhỏ) cùng lúc, khởi chạy một grid gồm các bản thể (instance) của chương trình, và trình biên dịch tự quyết định thread, warp, register và shared memory sẽ thực hiện mỗi phép toán trên tile như thế nào.
+Với CUDA C++, bạn phải nói rõ từng thread làm gì. Bạn chọn thread nào nạp phần tử nào, tự chép từng mảnh dữ liệu vào shared memory, bắt các thread chờ nhau ở chỗ cần thiết, và sắp xếp các lần đọc sao cho những thread cạnh nhau đọc những số cạnh nhau ([[Memory Hierarchy and Bandwidth#Access patterns and coalescing|coalescing]]). **Triton**, một ngôn ngữ kèm trình biên dịch của OpenAI, dùng ngay trong Python, làm việc ở mức cao hơn: bạn nói cả một **block** thread làm gì. Bạn viết một *chương trình* (program) làm việc trên cả tile (ở đây là vector hoặc ma trận nhỏ) cùng lúc, rồi khởi chạy nhiều bản sao của nó, mỗi bản cho một mảnh dữ liệu. Trình biên dịch quyết định các thread, register và shared memory thực hiện mỗi phép toán trên tile như thế nào.
 
 ### Mô hình lập trình theo block {#the-block-program-model}
 Một kernel Triton là một hàm Python được gắn decorator `@triton.jit`. Bên trong hàm:
 
-- `tl.program_id(axis)` cho biết đây là bản thể nào trong grid, giống `blockIdx` trong CUDA;
-- `tl.arange(0, BLOCK)` tạo một vector các độ lệch (offset), nhờ đó một chương trình xử lý `BLOCK` phần tử;
-- `tl.load(ptr + offsets, mask=...)` và `tl.store(...)` di chuyển cả tile giữa HBM và bộ nhớ trên chip; mask xử lý phần rìa bị lẻ;
-- các phép số học, `tl.max`, `tl.sum`, `tl.exp` và `tl.dot` tác động lên cả tile.
+- `tl.program_id(axis)` cho số thứ tự của bản sao chương trình này (0, 1, 2, ...), để mỗi bản sao làm việc trên phần dữ liệu riêng;
+- `tl.arange(0, BLOCK)` tạo vector 0, 1, 2, ..., `BLOCK` − 1. Đó là vị trí của `BLOCK` phần tử mà một chương trình xử lý;
+- `tl.load(ptr + offsets, mask=...)` và `tl.store(...)` di chuyển cả tile giữa HBM và chip. Ở đây `ptr` là địa chỉ bắt đầu của tensor. Mask đánh dấu những vị trí thật sự tồn tại, phòng khi dữ liệu kết thúc ở giữa một tile;
+- các phép số học, `tl.max`, `tl.sum`, `tl.exp` và `tl.dot` (phép nhân ma trận) tác động lên cả tile.
 
-Đây là phép softmax đã gộp ở Hình 2, mỗi hàng một chương trình:
+Đây là phép softmax đã gộp ở Hình 2, mỗi hàng một chương trình. Một hàng có `n_cols` phần tử, và `row_stride` là khoảng cách trong bộ nhớ từ hàng này đến hàng sau. `BLOCK` là `n_cols` làm tròn lên thành một lũy thừa của hai, vì Triton yêu cầu như vậy với kích thước tile:
 
 ```python
 import triton
@@ -175,10 +177,10 @@ def softmax_kernel(y_ptr, x_ptr, n_cols, row_stride, BLOCK: tl.constexpr):
 # softmax_kernel[(n_rows,)](y, x, n_cols, x.stride(0), BLOCK=triton.next_power_of_2(n_cols))
 ```
 
-Trong đó không có chỗ nào nhắc đến thread hay warp. Trình biên dịch chia vector rộng `BLOCK` cho các thread của chương trình, làm cho các lệnh đọc được coalesced, và cài đặt `tl.max` cùng `tl.sum` thành các phép rút gọn qua những thread đó. Các làn bị mask che đi sẽ nạp `-inf`, mà hàm mũ biến thành 0, nên phần đệm không làm thay đổi tổng.
+Trong đó không có chỗ nào nhắc đến từng thread. Trình biên dịch chia vector `BLOCK` phần tử cho các thread của chương trình, cho các thread cạnh nhau đọc những phần tử cạnh nhau, và bắt các thread ghép kết quả của mình lại cho `tl.max` và `tl.sum`. Những vị trí vượt quá cuối hàng được điền `-inf`. Hàm mũ biến chúng thành 0, nên chúng không làm thay đổi tổng.
 
 ### Nhân ma trận chia tile chỉ trong vài dòng {#a-tiled-matmul-in-a-few-lines}
-[[How a GPU Works#How a matmul reuses data|Phép nhân ma trận chia tile]] là nơi mô hình lập trình theo block phát huy rõ nhất. Mỗi chương trình tính một tile $$B_M \times B_N$$ của $$C = AB$$ và đi dọc theo $$K$$ theo từng bước $$B_K$$ (bản phác thảo này bỏ qua mask, nên giả định các kích thước chia hết):
+[[How a GPU Works#How a matmul reuses data|Phép nhân ma trận chia tile]] cần hàng trăm dòng trong CUDA mà chỉ vài dòng trong Triton. Với $$C = AB$$, trong đó $$A$$ là $$M \times K$$ và $$B$$ là $$K \times N$$, mỗi chương trình tính một tile $$B_M \times B_N$$ của $$C$$. Nó đi dọc theo $$K$$ theo từng bước $$B_K$$, nạp các mảnh tương ứng của $$A$$ và $$B$$, rồi cộng tích của chúng vào tile. Trong code, `s_am` là khoảng cách trong bộ nhớ giữa hai hàng kề nhau của $$A$$, `s_ak` là khoảng cách giữa hai cột kề nhau, và bốn biến còn lại cũng tương tự. Để cho ngắn, code không có mask, nên $$M$$, $$N$$ và $$K$$ phải là bội của các kích thước tile:
 
 ```python
 @triton.jit
@@ -199,58 +201,58 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
     tl.store(c_ptr + rm[:, None] * s_cm + rn[None, :] * s_cn, acc.to(tl.bfloat16))
 ```
 
-Hãy đếm mức dùng lại. Mỗi vòng lặp nạp $$B_M B_K + B_K B_N$$ số và làm $$2 B_M B_N B_K$$ FLOP. Với $$B_M = B_N = 128$$:
+Mỗi số được nạp vào được dùng bao nhiêu lần? Mỗi vòng lặp nạp $$B_M B_K + B_K B_N$$ số và làm $$2 B_M B_N B_K$$ FLOP. Với $$B_M = B_N = 128$$:
 
 $$
 \frac{2 \cdot 128 \cdot 128 \cdot B_K}{128 B_K + 128 B_K} = 128 \text{ FLOPs per number} = 64 \text{ FLOPs per byte in bf16},
 $$
 
-đúng bằng cường độ của kernel CUDA chia tile bằng tay trong [[How a GPU Works]], vì đây là cùng một thuật toán. Điều Triton thêm vào là: `tl.dot` được ánh xạ thành các lệnh Tensor Core, trình biên dịch tự xếp việc nạp lát $$B_K$$ tiếp theo chạy song song (pipeline) với `tl.dot` hiện tại, và dòng chú thích epilogue ở trên chính là chỗ đặt bias hay GELU được gộp vào.
+đúng bằng cường độ của kernel CUDA chia tile bằng tay trong [[How a GPU Works]], vì đây là cùng một thuật toán. Nhưng Triton lo thay bạn những phần khó. Nó biến `tl.dot` thành các lệnh cho Tensor Core, đơn vị nhân ma trận của GPU, và nạp sẵn lát $$B_K$$ cột tiếp theo trong khi `tl.dot` hiện tại còn đang chạy. Dòng có chú thích "epilogue" là chỗ đặt bias hay GELU được gộp vào.
 
 ### Tự động dò cấu hình (autotuning) {#autotuning}
-Giá trị tốt nhất của $$B_M, B_N, B_K$$, số warp mỗi chương trình và độ sâu pipeline đều tùy thuộc vào GPU và kích thước dữ liệu: tile lớn hơn nghĩa là dùng lại nhiều hơn nhưng có ít chương trình hơn để chia cho các SM, và tile phải vừa register lẫn shared memory. Decorator `@triton.autotune` của Triton nhận một danh sách cấu hình, đo thời gian từng cấu hình ở lần gọi đầu tiên với một kích thước cho trước, rồi lưu lại cấu hình nhanh nhất. Các bài hướng dẫn của Triton còn sắp xếp lại thứ tự các chương trình để những chương trình chạy cùng lúc dùng chung các hàng của $$A$$ và các cột của $$B$$ trong cache L2, nhờ đó tiết kiệm thêm lưu lượng HBM với các phép nhân ma trận lớn.
+Kích thước tile $$B_M, B_N, B_K$$ nào nhanh nhất còn tùy vào GPU và kích thước của các ma trận. Tile lớn hơn thì mỗi số nạp vào được dùng nhiều lần hơn. Nhưng nó phải vừa register và shared memory, và khi đó có ít chương trình hơn, có thể không đủ để mọi SM (những bộ xử lý nhỏ của GPU) luôn bận. Số thread mỗi chương trình và số lát được nạp trước cũng ảnh hưởng. Vì vậy người ta thử trực tiếp: `@triton.autotune` của Triton nhận một danh sách các thiết lập, đo từng thiết lập khi kernel được gọi lần đầu với một kích thước cho trước, rồi nhớ thiết lập nhanh nhất. Các bài hướng dẫn của Triton còn đổi thứ tự các chương trình, để những chương trình chạy cùng lúc cần cùng những hàng của $$A$$ và cột của $$B$$ và tìm thấy chúng trong cache L2 mà mọi SM dùng chung. Với các phép nhân ma trận lớn, cách này bớt thêm được các lần đọc từ HBM.
 
-Với phép nhân ma trận, một kernel Triton được tinh chỉnh tốt thường gần bằng cuBLAS. Giá trị thật của Triton nằm ở mọi thứ xung quanh: chuẩn hóa đã gộp, các biến thể attention đã gộp, phép nhân ma trận lượng tử hóa với bước giải lượng tử nằm trong prologue, optimizer tự viết. Đó là những kernel không thư viện nào có sẵn, được viết bằng vài chục dòng Python thay vì hàng trăm dòng CUDA.
+Với phép nhân ma trận thông thường, một kernel Triton được tinh chỉnh tốt thường nhanh gần bằng cuBLAS, nên ít có lý do để tự viết. Triton có ích cho những kernel mà không thư viện nào có sẵn: các phép chuẩn hóa đã gộp, các biến thể attention mới, phép nhân ma trận với trọng số được lưu ở 4 hoặc 8 bit và được đổi trở lại ngay trước khi nhân (trong prologue), hay một optimizer mới. Chúng chỉ cần vài chục dòng Python, trong khi CUDA cần hàng trăm dòng.
 
 ## torch.compile {#torchcompile}
-Viết kernel bằng tay cho từng mô hình là cách làm không scale được. Một **trình biên dịch** (compiler) nhìn vào toàn bộ phép tính, tìm các nhóm có thể gộp, và tự sinh ra kernel. `torch.compile(model)` trong PyTorch 2 làm việc này qua ba giai đoạn.
+Viết kernel bằng tay cho từng mô hình thì quá tốn công. Một **trình biên dịch** (compiler) nhìn vào toàn bộ phép tính, tìm các nhóm phép toán có thể gộp, và tự viết ra kernel. `torch.compile(model)` trong PyTorch 2 làm việc này qua ba giai đoạn: TorchDynamo ghi lại các phép toán, AOTAutograd chuẩn bị lượt backward, và TorchInductor viết các kernel.
 
 ### Thu đồ thị bằng TorchDynamo {#graph-capture-with-torchdynamo}
 Để tối ưu xuyên qua nhiều toán tử, trình biên dịch trước hết cần nhìn thấy chúng cùng lúc, dưới dạng một *đồ thị* (graph): bản ghi cho biết những phép toán nào được chạy và đầu ra nào đi vào đầu vào nào. Với `gelu(x @ W + b)`, đồ thị là matmul → add → GELU, và nhìn vào đó trình biên dịch thấy rằng phép cộng và GELU có thể gộp lại. PyTorch eager không có đồ thị như vậy: nó chỉ chạy Python, hết dòng này đến dòng khác.
 
 **TorchDynamo** dựng đồ thị ngay khi hàm của bạn được gọi:
 
-1. Nó chen vào ngay trước khi Python chạy hàm, qua một điểm móc (hook) mà CPython cung cấp (API PEP 523), rồi đọc bytecode của hàm, tức các lệnh cấp thấp mà Python sẽ thực thi.
-2. Nó đi qua các lệnh này ở dạng ký hiệu (symbolic), dùng các ký hiệu giữ chỗ thay cho tensor thật, và ghi mọi phép toán tensor vào một đồ thị FX, định dạng của PyTorch cho loại đồ thị này.
-3. Phần Python thông thường (vòng lặp qua các lớp, tra cứu thuộc tính, câu lệnh if trên các cờ cấu hình) được thực thi ngay lúc đó, gọi là lúc trace, và biến mất khỏi đồ thị. Chẳng hạn một vòng lặp qua 32 lớp để lại trong đồ thị các phép toán của 32 lớp, còn vòng lặp thì không còn.
+1. Nó chen vào ngay trước khi Python chạy hàm, tại một chỗ mà trình thông dịch Python tiêu chuẩn dành sẵn cho việc này (định nghĩa trong tài liệu PEP 523), rồi đọc bytecode của hàm, tức các lệnh cấp thấp mà Python sẽ thực thi.
+2. Nó đi qua các lệnh này mà không tính gì cả: thay cho tensor thật, nó dùng các ký hiệu giữ chỗ chỉ biết kích thước và định dạng số. Mọi phép toán trên tensor đều được ghi vào đồ thị (định dạng của PyTorch cho nó tên là FX).
+3. Phần Python thông thường (vòng lặp qua các lớp, tra cứu thuộc tính, câu lệnh if trên các cờ cấu hình) được thực thi ngay lúc đó, và chỉ kết quả của nó được tính. Việc ghi lại các phép toán theo cách này gọi là trace. Chẳng hạn một vòng lặp qua 32 lớp để lại trong đồ thị các phép toán của 32 lớp, còn vòng lặp thì không còn.
 
-Có hai cơ chế giúp cách làm này an toàn:
+Đồ thị đã ghi được dùng lại ở các lần gọi sau. Có hai cơ chế bảo đảm kết quả vẫn đúng:
 
-- **Guard (điều kiện kiểm tra).** Đồ thị chỉ đúng với những gì đã được giả định khi trace: kiểu dữ liệu của tensor, thiết bị, kích thước (hoặc chiều nào là động), giá trị của các cờ Python mà nó đã rẽ nhánh theo. Dynamo ghi lại những điều này thành guard và kiểm tra chúng ở mỗi lần gọi. Nếu một guard thất bại, chẳng hạn khi gặp độ dài chuỗi mới, nó sẽ trace và biên dịch lại. Biên dịch lại quá thường xuyên là một bug hiệu năng phổ biến; đánh dấu các chiều là động sẽ tránh được nó.
-- **Graph break (đứt đồ thị).** Đoạn code mà Dynamo không trace được, chẳng hạn rẽ nhánh theo *giá trị* của một tensor (`if loss.item() > 0:`), một lệnh print, hay một lời gọi vào thư viện không được hỗ trợ, sẽ kết thúc đồ thị hiện tại. Đoạn code đó chạy bằng Python thông thường và một đồ thị mới bắt đầu sau nó. Chương trình vẫn đúng, nhưng gộp kernel không vượt qua được chỗ đứt, nên mô hình có nhiều graph break sẽ tăng tốc rất ít. `torch._dynamo.explain` và log biên dịch liệt kê các chỗ đứt này.
+- **Guard (điều kiện kiểm tra).** Đồ thị chỉ đúng với những gì đúng vào lúc trace: định dạng số của các tensor, thiết bị chứa chúng, kích thước của chúng, và giá trị của các cờ Python được dùng trong một lệnh `if`. Dynamo ghi lại các điều kiện này thành guard và kiểm tra chúng ở mỗi lần gọi. Nếu một guard không còn đúng, chẳng hạn vì một chuỗi có độ dài mới, Dynamo sẽ trace và biên dịch lại. Việc đó mất vài giây hoặc lâu hơn, nên chương trình nào hay gây ra nó sẽ chạy chậm. Cách chữa là đánh dấu chiều đó là động (dynamic), để trình biên dịch biết kích thước của nó có thể thay đổi.
+- **Graph break (đứt đồ thị).** Có những đoạn code không trace được. Một ví dụ là lệnh `if` phụ thuộc vào *giá trị* của một tensor (`if loss.item() > 0:`), vì ký hiệu giữ chỗ không có giá trị; các ví dụ khác là một lệnh print hay một lời gọi vào thư viện mà Dynamo không biết. Đoạn code như vậy kết thúc đồ thị hiện tại, chạy bằng Python thông thường, và một đồ thị mới bắt đầu sau nó. Kết quả vẫn đúng, nhưng các phép toán ở trước và sau chỗ đứt không gộp được với nhau, nên mô hình có nhiều graph break chỉ nhanh lên rất ít. `torch._dynamo.explain` và log biên dịch liệt kê các chỗ đứt này.
 
 ### Lượt backward với AOTAutograd {#the-backward-pass-with-aotautograd}
-Khi huấn luyện, lượt backward cũng phải được biên dịch. **AOTAutograd** trace trước phần backward của autograd ứng với đồ thị forward đã thu, tạo ra một đồ thị chung cho cả forward và backward. Sau đó một bộ phân hoạch (*partitioner*) tách nó thành một đồ thị forward và một đồ thị backward.
+Khi huấn luyện, lượt backward cũng phải được biên dịch. Ở chế độ eager, autograd dựng lượt backward trong lúc chương trình chạy. **AOTAutograd** ("ahead-of-time autograd", tức autograd làm trước) làm việc này trước khi chạy: nó lấy đồ thị forward đã ghi, thêm các phép toán của lượt backward và được một đồ thị chung. Sau đó một chương trình gọi là bộ phân hoạch (*partitioner*) tách nó thành một đồ thị forward và một đồ thị backward.
 
 Việc tách này phải giải quyết một câu hỏi. Lượt backward cần một số giá trị trung gian của lượt forward. Chẳng hạn với $$y = e^x$$, đạo hàm lại chính là $$e^x$$. Với mỗi giá trị như vậy có hai lựa chọn:
 
 - lượt forward lưu tensor đó lại, tốn bộ nhớ;
 - lượt backward tính lại nó, tốn FLOP.
 
-Bộ phân hoạch coi lựa chọn này là một bài toán lát cắt cực tiểu (min-cut): nó tìm chỗ cắt đôi đồ thị chung sao cho các tensor đi qua lát cắt, tức những tensor phải lưu, có kích thước nhỏ nhất. Các kết quả pointwise rẻ thường được tính lại ngay trong các kernel backward đã gộp thay vì được lưu. Đây chính là [[Activation Checkpointing]] (tiết kiệm bộ nhớ bằng cách tính lại activation) được làm tự động, ở mức chi tiết từng toán tử.
+Bộ phân hoạch tìm chỗ cắt đôi đồ thị chung sao cho các tensor đi qua lát cắt có tổng kích thước nhỏ nhất. Đó là những tensor phải lưu. (Đây là một bài toán nổi tiếng trên đồ thị, gọi là lát cắt cực tiểu, min-cut.) Những kết quả chỉ tốn vài FLOP mỗi phần tử, như hàm mũ ở trên, thường được tính lại ngay trong các kernel backward đã gộp chứ không được lưu. Đây chính là [[Activation Checkpointing]] (tiết kiệm bộ nhớ bằng cách tính lại activation), được làm tự động cho từng phép toán.
 
 ### Sinh code bằng TorchInductor {#code-generation-with-torchinductor}
-**TorchInductor** chuyển (lower) các đồ thị xuống thành kernel. Nó nhóm các phép pointwise và các phép rút gọn thành kernel gộp, rồi xuất chúng ra dưới dạng code Triton trên GPU (và C++ với OpenMP trên CPU). Phép nhân ma trận và tích chập thường được giao cho cuBLAS hoặc cuDNN, còn các phép pointwise đứng trước và sau chúng có thể được gộp vào các kernel lân cận. Trong thực tế có hai chế độ đáng chú ý:
+**TorchInductor** biến các đồ thị thành kernel. Nó nhóm các phép theo phần tử và các phép rút gọn thành kernel gộp, rồi viết chúng ra dưới dạng code Triton cho GPU (và code C++ cho CPU). Phép nhân ma trận và tích chập thường được giao cho các thư viện làm sẵn của NVIDIA là cuBLAS và cuDNN, còn các phép theo phần tử đứng trước và sau chúng được gộp với những phép lân cận khác. Có hai chế độ nên biết:
 
-- `mode="max-autotune"` còn đo hiệu năng các khuôn mẫu (template) nhân ma trận của Triton so với kernel của thư viện, rồi chọn cái nhanh nhất cho từng kích thước; chế độ này biên dịch lâu hơn, và trên GPU nó cũng bật CUDA graph, trừ khi bạn dùng `"max-autotune-no-cudagraphs"`;
+- `mode="max-autotune"` còn viết vài kernel Triton cho mỗi phép nhân ma trận, đo chúng so với kernel của thư viện rồi giữ cái nhanh nhất cho từng kích thước, nên biên dịch lâu hơn; trên GPU nó cũng bật CUDA graph, trừ khi bạn dùng `"max-autotune-no-cudagraphs"`;
 - `mode="reduce-overhead"` bọc code đã biên dịch trong **CUDA graph** (xem bên dưới) để cắt giảm chi phí khởi chạy.
 
-Kết quả điển hình là tăng tốc vừa phải với việc huấn luyện các mô hình lớn mà phép nhân ma trận chiếm ưu thế (vì các phép nhân ma trận vốn đã nhanh), và tăng tốc lớn hơn nhiều với các mô hình có nhiều phép toán nhỏ hoặc theo phần tử. JAX mặc định đi theo đúng hướng này: `jax.jit` trace cả một hàm thành biểu diễn trung gian của XLA, rồi trình biên dịch XLA gộp và lập lịch cho nó, trên cả TPU lẫn GPU.
+Mô hình nhanh lên bao nhiêu còn tùy trước đó thời gian của nó nằm ở đâu. Khi huấn luyện một mô hình lớn, phần lớn thời gian dành cho các phép nhân ma trận vốn đã nhanh, nên lợi ích nhỏ. Các mô hình có nhiều phép toán nhỏ hoặc theo phần tử được lợi nhiều hơn hẳn. JAX, thư viện học máy của Google, cũng làm như vậy: `jax.jit` trace cả một hàm, rồi trình biên dịch XLA gộp các phép toán và sắp thứ tự cho chúng, cho cả GPU lẫn TPU, loại chip riêng của Google.
 
 ## CUDA graph {#cuda-graphs}
-Gộp kernel làm giảm số kernel. Nó không xóa được những kernel còn lại, và một bước decode của LLM vẫn chạy hàng trăm kernel: với mỗi lớp trong 32 lớp, có các phép nhân ma trận, attention, chuẩn hóa và phép cộng.
+Gộp kernel làm giảm số kernel, nhưng vẫn còn lại nhiều. Một LLM sinh ra một token (một bước decode) vẫn chạy hàng trăm kernel: với mỗi lớp trong, chẳng hạn, 32 lớp, có các phép nhân ma trận, attention, chuẩn hóa và phép cộng.
 
-Một **CUDA graph** ghi lại một chuỗi các lần khởi chạy kernel một lần duy nhất, kèm theo đối số của chúng, rồi cho phép bạn phát lại (replay) cả chuỗi chỉ với một lần khởi chạy. Chi phí CPU của lần phát lại xấp xỉ một lần khởi chạy, và GPU chạy các kernel nối tiếp nhau không nghỉ. Trong PyTorch, bạn thu graph bằng `torch.cuda.graph(g)` bao quanh một lần gọi chạy thử, rồi sau đó gọi `g.replay()`.
+Một **CUDA graph** ghi lại một chuỗi các lần khởi chạy kernel một lần duy nhất, kèm theo đối số của chúng (địa chỉ bộ nhớ và kích thước giao cho mỗi kernel), rồi bắt đầu cả chuỗi chỉ với một lần khởi chạy, gọi là phát lại (replay). Chi phí CPU của lần phát lại xấp xỉ một lần khởi chạy, và GPU chạy các kernel nối tiếp nhau không nghỉ. Trong PyTorch, bạn chạy đoạn code một lần bên trong `with torch.cuda.graph(g):` để ghi lại nó, rồi sau đó gọi `g.replay()`.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 230" width="600" role="img" aria-label="Dòng thời gian: ở chế độ eager, GPU phải chờ từng lần khởi chạy kernel; một CUDA graph khởi chạy mọi kernel cùng lúc">
@@ -330,10 +332,10 @@ Một **CUDA graph** ghi lại một chuỗi các lần khởi chạy kernel m�
 <line class="ax" x1="550" y1="200" x2="550" y2="204"/><text class="ts tc" x="550" y="216">70</text>
 <text class="ts" x="546" y="228" text-anchor="end">µs</text>
 </svg>
-<figcaption>Hình 3. Sáu kernel nhỏ, mỗi kernel 4 µs, với 10 µs thời gian CPU cho mỗi lần khởi chạy (số liệu minh họa). Ở chế độ eager, mỗi kernel chỉ bắt đầu khi CPU đã khởi chạy nó, nên GPU chỉ bận 24 µs trên tổng 64 µs. Một CUDA graph khởi chạy cả sáu kernel bằng một lần replay, và GPU chạy chúng nối tiếp nhau không nghỉ.</figcaption>
+<figcaption>Hình 3. Sáu kernel nhỏ, mỗi kernel 4 µs, với 10 µs thời gian CPU cho mỗi lần khởi chạy (số liệu minh họa). Ở chế độ eager, mỗi kernel chỉ bắt đầu khi CPU đã khởi chạy nó, nên GPU chỉ bận 6 × 4 = 24 µs trên tổng 64 µs. Một CUDA graph khởi chạy cả sáu kernel bằng một lần replay mất 10 µs, và GPU chạy chúng liền một mạch, nên xong sau 10 + 24 = 34 µs.</figcaption>
 </figure>
 
-Hình 4 cho thấy cùng hiện tượng đó trong một bản trace thật của PyTorch profiler, cùng với trường hợp ngược lại, khi các kernel đủ lớn để CPU luôn đi trước.
+Hình 4 cho thấy cùng hiện tượng đó trong một bản ghi thật (trace) của PyTorch profiler, cùng với trường hợp ngược lại, khi các kernel đủ lớn để CPU luôn đi trước.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/kernels-compilers-overhead-trace.png" alt="Hai dòng thời gian của PyTorch profiler. Trên: một hàng CPU gồm các lời gọi aten::cos, mỗi lời gọi được nối bằng mũi tên tới một kernel GPU rất nhỏ ở hàng bên dưới, giữa các kernel là những khoảng trống dài. Dưới: vẫn các lời gọi aten::cos đó trên CPU, nhưng hàng GPU được lấp kín bởi các kernel theo phần tử dài nối tiếp nhau, với các mũi tên chỉ xa về phía sau theo thời gian." width="680" loading="lazy">
@@ -341,43 +343,43 @@ Hình 4 cho thấy cùng hiện tượng đó trong một bản trace thật c�
 <span class="nb-credit">Nguồn: Horace He (2022), <a href="https://horace.io/brrr_intro.html">Making Deep Learning Go Brrrr From First Principles</a>.</span></figcaption>
 </figure>
 
-Cái giá phải trả là sự cứng nhắc. Một graph phát lại đúng y những gì đã được ghi:
+Cái giá phải trả là không được thay đổi gì. Một graph phát lại đúng y những gì đã được ghi:
 
-- **Kích thước cố định**, vì đối số của kernel, kích thước grid và lựa chọn kernel đều bị đóng băng. Các server thu một graph cho mỗi kích thước batch trong một tập (ví dụ 1, 2, 4, 8, ...) và đệm mỗi batch lên kích thước đã thu gần nhất. vLLM làm như vậy cho bước decode.
-- **Địa chỉ bộ nhớ cố định.** Đầu vào phải được chép vào cùng các bộ đệm tĩnh trước mỗi lần phát lại, và đầu ra sẽ bị lần phát lại tiếp theo ghi đè.
-- **Không có việc của CPU ở bên trong**: không rẽ nhánh Python theo giá trị tensor, không đồng bộ giữa host và device, không cấp phát bộ nhớ nào mà graph chưa thấy lúc thu.
+- **Kích thước cố định**, vì kích thước giao cho mỗi kernel, số thread và lựa chọn kernel cũng đã được ghi lại. Vì vậy một server LLM ghi sẵn một graph cho mỗi kích thước batch trong vài kích thước, ví dụ 1, 2, 4, 8, và thêm các phần tử giả (đệm, padding) để lấp mỗi batch cho đủ kích thước đã ghi kế tiếp. vLLM, một chương trình phục vụ LLM được dùng rộng rãi, làm như vậy cho bước decode.
+- **Địa chỉ bộ nhớ cố định.** Các kernel lần nào cũng đọc và ghi cùng những địa chỉ. Vì vậy đầu vào mới phải được chép vào đúng chỗ đã ghi trước mỗi lần phát lại, và lần phát lại tiếp theo sẽ ghi đè lên đầu ra.
+- **Không có việc của CPU ở bên trong**: không có lệnh `if` nào của Python phụ thuộc vào giá trị của tensor, không có chỗ nào CPU chờ GPU, và không cần thêm bộ nhớ mới nào chưa được dành sẵn lúc ghi.
 
-Điều đó gần như khớp hoàn hảo với vòng lặp decode trong [[Inference Serving]]: cùng những kernel nhỏ, cùng kích thước, lặp lại hàng nghìn lần mỗi giây.
+Vòng lặp decode trong [[Inference Serving]] đáp ứng tốt các điều kiện này, vì với mỗi token nó chạy cùng những kernel nhỏ với cùng kích thước.
 
 ### Bước decode có bị overhead-bound không? {#is-decoding-overhead-bound}
-Xét việc decode với batch 1 cho mô hình 7B ở bf16 trên A100 80GB. Mỗi bước phải đọc toàn bộ 14 GB trọng số, nên thời gian GPU tối thiểu là $$14 \text{ GB} / 2.0 \text{ TB/s} = 7$$ ms ([[KV Cache]]). Giả sử mỗi lớp có khoảng 15 kernel, tức 480 kernel cho 32 lớp. Khi đó trung bình mỗi kernel chạy khoảng $$7 \text{ ms} / 480 \approx 15\ \mu\text{s}$$ trên GPU, nên với 10 µs mỗi lần khởi chạy, CPU vẫn theo kịp, nhưng chỉ vừa sát.
+Cho một mô hình 7 tỷ tham số (7B) ở bf16 sinh văn bản cho một người dùng duy nhất trên A100 80GB. Mỗi bước phải đọc toàn bộ 14 GB trọng số, nên thời gian GPU tối thiểu là $$14 \text{ GB} / 2.0 \text{ TB/s} = 7$$ ms ([[KV Cache]]). Giả sử mỗi lớp có khoảng 15 kernel, tức 480 kernel cho 32 lớp. Khi đó trung bình mỗi kernel chạy khoảng $$7 \text{ ms} / 480 \approx 15\ \mu\text{s}$$ trên GPU. Một lần khởi chạy mất 10 µs như đã giả định ở trên, nên CPU chỉ vừa đủ nhanh.
 
-Giờ xét một mô hình 1B với 16 lớp. Trọng số là 2 GB, mỗi bước tốn ít nhất 1 ms, và 240 kernel trung bình mỗi cái chạy khoảng 4 µs. CPU không thể khởi chạy 240 kernel trong 1 ms với 10 µs mỗi kernel; nó cần 2.4 ms, nên bước decode tốn ít nhất chừng đó và GPU để không hơn một nửa thời gian. CUDA graph đưa bước này về lại khoảng 1 ms do băng thông quyết định. Mô hình càng nhỏ thì *càng* overhead-bound, chứ không phải ngược lại, và đó là lý do các hệ thống phục vụ mô hình ưu tiên biên dịch và thu graph cho chúng trước tiên.
+Giờ xét một mô hình 1 tỷ tham số với 16 lớp. Đọc 2 GB trọng số của nó mất ít nhất 1 ms, và $$16 \times 15 = 240$$ kernel của nó chạy khoảng 4 µs mỗi cái. Nhưng khởi chạy 240 kernel với 10 µs mỗi cái khiến CPU mất 2.4 ms. Vì vậy bước này mất ít nhất 2.4 ms, và GPU ngồi không hơn một nửa thời gian. Với CUDA graph, việc khởi chạy gần như không tốn gì, và bước này trở về khoảng 1 ms do băng thông quyết định. Vậy mô hình càng nhỏ thì càng bị chi phí phụ giới hạn, và càng được lợi nhiều từ CUDA graph.
 
 ## Bắt đầu từ đâu trong thực tế {#where-to-start-in-practice}
-1. **Profile trước khi tối ưu.** `torch.profiler` (hoặc Nsight Systems) cho thấy dòng thời gian của các lần khởi chạy trên CPU và các kernel trên GPU. Khoảng trống giữa các kernel ở hàng GPU nghĩa là có chi phí phụ; nhiều kernel theo phần tử ngắn nghĩa là thiếu gộp kernel; một phép nhân ma trận đạt thấp hơn hẳn số TFLOP/s mong đợi nghĩa là kích thước không tốt (các chiều không phải bội của khoảng 64) hoặc dùng sai độ chính xác.
-2. **Thử `torch.compile`** trên mô hình hoặc trên hàm chạy nhiều nhất, kiểm tra graph break và việc biên dịch lại, rồi thử `mode="reduce-overhead"` cho suy luận và batch nhỏ.
+1. **Profile trước khi tối ưu.** Profile nghĩa là ghi lại việc gì mất bao lâu. `torch.profiler` (hoặc Nsight Systems của NVIDIA) cho thấy dòng thời gian của các lần khởi chạy trên CPU và các kernel trên GPU, như Hình 4. Khoảng trống giữa các kernel ở hàng GPU nghĩa là có chi phí phụ. Nhiều kernel theo phần tử ngắn nối tiếp nhau nghĩa là còn chỗ để gộp. Một phép nhân ma trận đạt thấp hơn hẳn 70% số TFLOP/s đỉnh của GPU thường có nghĩa là các chiều không phù hợp (không phải bội của khoảng 64), hoặc dùng fp32 ở chỗ đáng lẽ là bf16.
+2. **Thử `torch.compile`** trên mô hình hoặc trên hàm chiếm nhiều thời gian nhất, kiểm tra graph break và việc biên dịch lại, rồi thử `mode="reduce-overhead"` cho suy luận và batch nhỏ.
 3. **Dùng kernel của thư viện cho những phần khó**: attention đã gộp ([[FlashAttention]], qua `scaled_dot_product_attention`), optimizer đã gộp, cross-entropy đã gộp.
-4. **Chỉ viết kernel Triton** khi profiling cho thấy có một chỗ gộp kernel mà trình biên dịch bỏ sót và chỗ đó thực sự đáng kể.
+4. **Chỉ viết kernel Triton** khi kết quả profile cho thấy có một nhóm kernel mà trình biên dịch chưa gộp và nhóm đó chiếm một phần thời gian đáng kể.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Ba phép theo phần tử (nhân hệ số, cộng bias, GELU) chạy nối tiếp trên một tensor bf16 gồm $$10^9$$ phần tử trên A100 (2.0 TB/s). Chúng mất bao lâu khi là ba kernel eager, và khi gộp thành một kernel?</summary>
 
-Mỗi kernel eager đọc và ghi toàn bộ tensor, tức $$4 \times 10^9$$ byte, nên ba kernel di chuyển 12 GB: khoảng 6 ms. Kernel đã gộp đọc $$x$$ một lần và ghi kết quả một lần, 4 GB: khoảng 2 ms. Cùng số FLOP mà thời gian chỉ còn một phần ba, vì thời gian của các phép này chính là số byte của chúng.
+Mỗi kernel eager đọc toàn bộ tensor (2 GB) và ghi nó ra (2 GB), tức $$4 \times 10^9$$ byte, nên ba kernel di chuyển 12 GB: khoảng 6 ms. Kernel đã gộp đọc $$x$$ một lần và ghi kết quả một lần, 4 GB: khoảng 2 ms. Cùng số FLOP mà thời gian chỉ còn một phần ba, vì thời gian của các phép này chính là thời gian di chuyển byte.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một trace của profiler cho thấy các kernel ngắn trên hàng GPU, xen giữa là những khoảng trống dài, và GPU chỉ bận khoảng 20% thời gian. Một GPU nhanh hơn có giúp được không?</summary>
 
-Không. GPU đang chờ CPU khởi chạy kernel tiếp theo: bước này bị overhead-bound, và GPU nhanh hơn chỉ làm các khoảng trống dài ra một cách tương đối. Cách sửa là giảm số lần khởi chạy hoặc để mỗi lần làm nhiều việc hơn: gộp kernel, CUDA graph (`mode="reduce-overhead"`) hoặc batch lớn hơn ([Khi nào chi phí phụ trở nên đáng kể?](#when-does-overhead-matter)).
+Không. GPU đang chờ CPU khởi chạy kernel tiếp theo: bước này là overhead-bound. Một GPU nhanh hơn sẽ xong mỗi kernel sớm hơn rồi lại chờ lần khởi chạy tiếp theo lâu hơn. Cách sửa là giảm số lần khởi chạy hoặc để mỗi lần làm nhiều việc hơn: gộp kernel, CUDA graph (`mode="reduce-overhead"`) hoặc batch lớn hơn ([Khi nào chi phí phụ trở nên đáng kể?](#when-does-overhead-matter)).
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Bài đã tính rằng decode batch size 1 mô hình 7B trên A100 chỉ vừa đủ theo kịp chi phí khởi chạy 10 µs với 480 kernel. Cũng mô hình đó trên H100 (3.35 TB/s) có bị overhead-bound không?</summary>
+<summary markdown="span">Trong bài, một mô hình 7B ở bf16 sinh văn bản cho một người dùng trên A100 với 480 kernel mỗi token, và CPU, với 10 µs mỗi lần khởi chạy, chỉ vừa đủ nhanh. Cũng mô hình đó trên H100, thế hệ GPU tiếp theo với 3.35 TB/s, có bị overhead-bound không?</summary>
 
 Có. Đọc 14 GB trọng số mất $$14 / 3.35 \approx 4.2$$ ms, nên 480 kernel trung bình mỗi cái chạy khoảng 8.7 µs, ít hơn 10 µs khởi chạy. CPU cần $$480 \times 10\ \mu\text{s} = 4.8$$ ms để khởi chạy hết, nên bộ nhớ nhanh hơn bị phí, trừ khi bước decode được thu vào một CUDA graph.
 
@@ -393,7 +395,7 @@ Các guard của Dynamo ghi lại kích thước lúc trace đồ thị; độ d
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao một server dùng CUDA graph để decode lại thu mỗi batch size một graph (1, 2, 4, 8, ...) và đệm từng batch lên cho vừa?</summary>
 
-CUDA graph phát lại đúng những gì đã ghi, kể cả tham số kernel, kích thước grid và việc chọn kernel nào, nên kích thước bị cố định. Một batch 5 không có graph riêng; đệm nó lên 8 cho phép server phát lại graph cỡ 8, tốn thêm một ít việc thừa nhưng rẻ hơn nhiều so với khởi chạy hàng trăm kernel từ Python.
+CUDA graph phát lại đúng những gì đã ghi, kể cả kích thước giao cho mỗi kernel và việc chọn kernel nào, nên kích thước không thay đổi được. Một batch 5 không có graph riêng; đệm nó lên 8 cho phép server phát lại graph cỡ 8, tốn thêm một ít việc thừa nhưng rẻ hơn nhiều so với khởi chạy hàng trăm kernel từ Python.
 
 </details>
 

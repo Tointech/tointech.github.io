@@ -1,59 +1,61 @@
 ---
 title: Generative Adversarial Networks
 subtitle: "Mạng đối nghịch tạo sinh"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [generative-models, deep-learning]
 aliases: [GAN]
 ---
 
-> **Vì sao quan trọng?** GAN học cách sinh dữ liệu mà không cần viết ra hàm likelihood: một generator cố đánh lừa một discriminator, còn discriminator cố không bị lừa. Trò chơi hai người này đã tạo ra những khuôn mặt nhân tạo giống ảnh chụp thật đầu tiên, và adversarial loss (loss đối kháng) đến nay vẫn được dùng để làm nét ảnh trong các autoencoder cho ảnh, mô hình super-resolution (siêu phân giải) và các mô hình sinh nhanh chỉ cần vài bước. Những khó khăn khi huấn luyện GAN cũng là bài học giải thích vì sao lĩnh vực này chuyển sang [[Diffusion Models]].
+> **Vì sao quan trọng?** Generative adversarial network (GAN) học cách sinh dữ liệu bằng hai mạng. Generator tạo ra các mẫu, còn discriminator cố phân biệt chúng với dữ liệu thật. Generator không bao giờ tính một điểm dữ liệu có xác suất bao nhiêu (likelihood). Nó chỉ học cách đánh lừa discriminator. GAN là những mạng đầu tiên sinh ra được khuôn mặt trông như ảnh chụp. Ngày nay phần lớn các mô hình sinh ảnh là [[Diffusion Models]], một phần vì GAN khó huấn luyện, nhưng discriminator vẫn được dùng bên trong các mô hình khác để làm ảnh của chúng sắc nét.
 
 **Cần biết trước:** [[Neural Networks]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Autoencoders and VAEs]]<br>**Đọc tiếp:** [[Diffusion Models]]
 {: .nb-path}
 
 ## Kẻ làm giả và thám tử {#a-forger-and-a-detective}
 
-Một [[VAE]] sinh ra ảnh nhòe vì tín hiệu huấn luyện của nó là likelihood tính theo từng điểm ảnh: khi có nhiều ảnh sắc nét cùng hợp lý, trung bình của chúng lại được điểm cao nhất. Vậy nếu tín hiệu huấn luyện không đến từ một công thức cố định mà từ một *bộ chấm điểm được học* (learned critic), chuyên đánh giá xem một bức ảnh trông có thật hay không, thì sao? Đó là ý tưởng của **Generative Adversarial Network** (GAN, Goodfellow và cộng sự, 2014).
+Một [[VAE]] sinh ra ảnh nhòe vì loss của nó so sánh các ảnh theo từng pixel. Nếu có nhiều ảnh sắc nét đều là câu trả lời đúng, trung bình nhòe của chúng lại có sai số bình phương nhỏ nhất. Con người thì thấy ngay rằng trung bình đó không phải ảnh thật. Vậy thay cho một công thức cố định, ta có thể dùng một mạng thứ hai *học* cách đánh giá xem một bức ảnh trông có thật hay không. Đó là ý tưởng của **Generative Adversarial Network** (GAN, Goodfellow và cộng sự, 2014).
 
-Hai mạng nơ-ron đấu với nhau:
+Hai mạng được huấn luyện để đấu với nhau:
 
-- **Generator** $$G_\theta$$ ánh xạ một vector nhiễu $$z \sim p(z) = \mathcal{N}(0, I)$$ thành một mẫu $$G_\theta(z)$$, chẳng hạn một bức ảnh. Các mẫu của nó tạo thành một phân phối $$p_g$$: ta lấy mẫu được từ phân phối này nhưng không bao giờ tính mật độ của nó.
-- **Discriminator** $$D_\psi$$ ánh xạ một mẫu $$x$$ thành một số $$D_\psi(x) \in (0, 1)$$, là ước lượng của nó về xác suất $$x$$ là dữ liệu thật. Đây là một bộ phân loại nhị phân: một mạng nơ-ron kết thúc bằng hàm [[Sigmoid|sigmoid]], y hệt [[Logistic Regression]] trên các đặc trưng được học.
+- **Generator** $$G_\theta$$, với các trọng số $$\theta$$, nhận một vector $$z$$ gồm các số ngẫu nhiên, rút từ phân phối Gauss chuẩn $$p(z) = \mathcal{N}(0, I)$$, và biến nó thành một mẫu $$G_\theta(z)$$, chẳng hạn một bức ảnh. Các $$z$$ khác nhau cho ra các ảnh khác nhau, nên generator xác định một phân phối trên các ảnh, mà ta gọi là $$p_g$$. Ta lấy mẫu được từ phân phối này, nhưng không có công thức nào cho xác suất của một ảnh cho trước.
+- **Discriminator** $$D_\psi$$, với các trọng số $$\psi$$, nhận một mẫu $$x$$ và cho ra một số $$D_\psi(x)$$ nằm giữa 0 và 1, là ước lượng của nó về xác suất $$x$$ là dữ liệu thật. Đây là một bộ phân loại hai lớp, thật và giả. Bước cuối của nó là hàm [[Sigmoid|sigmoid]], như trong [[Logistic Regression]], nhưng các đặc trưng trước đó do mạng tự học.
 
-Discriminator được huấn luyện để phân biệt dữ liệu thật với mẫu sinh ra; generator được huấn luyện để làm discriminator đoán sai. Giống như kẻ làm giả và thám tử cùng giúp nhau giỏi lên, người ta hy vọng trò chơi kết thúc khi đồ giả không còn phân biệt được với đồ thật.
+Discriminator được huấn luyện để phân biệt dữ liệu thật với mẫu sinh ra, còn generator được huấn luyện để làm discriminator đoán sai. Chúng giống như một kẻ làm giả và một thám tử, cả hai đều giỏi lên nhờ người kia. Ta hy vọng rằng cuối cùng thám tử không còn phân biệt được đồ giả với đồ thật.
 
 ## Mục tiêu minimax {#the-minimax-objective}
 
-Gán nhãn 1 cho dữ liệu thật và 0 cho dữ liệu sinh ra. Loss tự nhiên của discriminator là [[Cross-Entropy|cross-entropy]] nhị phân; viết thành một đại lượng cần *cực đại hóa*, giá trị của nó là
+Gán nhãn 1 cho dữ liệu thật và nhãn 0 cho dữ liệu sinh ra. Loss thường dùng cho bộ phân loại hai lớp là [[Cross-Entropy|cross-entropy]] nhị phân, bằng $$-\log D(x)$$ với một mẫu thật và $$-\log(1 - D(x))$$ với một mẫu giả. Bỏ các dấu trừ đi, ta được một đại lượng mà discriminator cần *cực đại hóa*. Để ngắn gọn, ta không viết các trọng số $$\theta$$ và $$\psi$$, và dùng $$p_{\text{data}}$$ cho phân phối của dữ liệu thật, $$\mathbb{E}$$ cho trung bình trên các mẫu:
 
 $$
 V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}} \big[ \log D(x) \big] + \mathbb{E}_{z \sim p(z)} \big[ \log \big(1 - D(G(z))\big) \big] .
 $$
 
-Số hạng đầu thưởng cho $$D(x) \to 1$$ trên dữ liệu thật, số hạng thứ hai thưởng cho $$D(G(z)) \to 0$$ trên đồ giả. Generator chỉ xuất hiện trong số hạng thứ hai và muốn nó *nhỏ* nhất có thể. Trò chơi GAN là
+Số hạng đầu lớn nhất, tức bằng 0, khi $$D(x) = 1$$ với mọi dữ liệu thật. Số hạng thứ hai lớn nhất khi $$D(G(z)) = 0$$ với mọi mẫu giả. Chẳng hạn, một discriminator cho ảnh thật 0.9 và mẫu giả 0.2 đạt $$V = \log 0.9 + \log 0.8 \approx -0.33$$. Một discriminator lúc nào cũng trả lời 0.5 chỉ đạt $$2 \log 0.5 \approx -1.39$$.
+
+Generator chỉ xuất hiện trong số hạng thứ hai. Nó muốn $$D(G(z))$$ lớn, điều này làm số hạng đó *nhỏ*. Vậy discriminator cực đại hóa $$V$$ còn generator cực tiểu hóa nó, gọi là một trò chơi **minimax**:
 
 $$
 \min_G \, \max_D \; V(D, G) .
 $$
 
-Trong thực tế, hai mạng được huấn luyện bằng các bước gradient xen kẽ trên mini-batch: một (hoặc vài) bước tăng theo gradient cho $$\psi$$ với các mẫu thật và giả, rồi một bước giảm cho $$\theta$$, với backpropagation đi qua $$D$$ vào $$G$$. Generator không bao giờ nhìn thấy một ảnh thật nào; mọi thứ nó học được về dữ liệu đều đến qua gradient của discriminator $$\nabla_x D(x)$$, cho biết phải sửa một mẫu thế nào để nó trông thật hơn.
+Trong thực tế, hai mạng thay phiên nhau. Trước hết discriminator được cập nhật một hoặc vài bước gradient trên một mini-batch gồm các mẫu thật và giả, theo hướng làm $$V$$ tăng. Sau đó generator được cập nhật một bước theo hướng làm $$V$$ giảm. Ở bước này, backpropagation đi từ đầu ra của $$D$$ ngược qua $$D$$ đến ảnh sinh ra rồi vào $$G$$. Generator không bao giờ nhìn thấy một ảnh thật nào. Mọi thứ nó học được về dữ liệu đều đến từ gradient $$\nabla_x D(x)$$, cho biết phải thay đổi từng pixel của một mẫu $$x$$ thế nào để discriminator thấy nó thật hơn.
 
 ## Trò chơi này tối ưu cái gì {#what-the-game-optimizes}
 
-Để thấy trò chơi đạt được gì, ta giải chính xác bài toán cực đại hóa bên trong, với $$G$$ cố định và một discriminator có thể là bất kỳ hàm nào.
+Trò chơi này có dẫn đến các mẫu tốt không? Để biết điều đó, trước hết ta giữ generator $$G$$ cố định và tìm discriminator tốt nhất có thể, như thể $$D$$ có thể là bất kỳ hàm nào chứ không chỉ những gì một mạng tính được. Sau đó ta hỏi generator cực tiểu hóa cái gì khi nó đấu với discriminator này.
 
 ### Discriminator tối ưu {#the-optimal-discriminator}
 
 Hãy bắt đầu với một chỗ $$x$$ và đếm. Giả sử cứ 4 mẫu rơi gần $$x$$ thì 3 mẫu là thật và 1 mẫu là giả. Điều tốt nhất discriminator làm được ở đó là nói "thật với xác suất $$3/4$$". Nói chung, câu trả lời tốt nhất của nó là tỉ lệ mẫu thật tại chỗ đó. Phép tính dưới đây xác nhận điều này.
 
-Viết cả hai kỳ vọng thành tích phân theo $$x$$ (kỳ vọng thứ hai lấy theo phân phối của generator $$p_g$$):
+Viết cả hai trung bình thành tích phân theo $$x$$, trong đó mỗi $$x$$ được tính theo mức thường xuyên mà nó xuất hiện. Các mẫu thật tuân theo $$p_{\text{data}}$$, còn các mẫu sinh ra $$x = G(z)$$ tuân theo $$p_g$$:
 
 $$
 V(D, G) = \int \Big( p_{\text{data}}(x) \log D(x) + p_g(x) \log\big(1 - D(x)\big) \Big) \, dx .
 $$
 
-$$D$$ có thể được chọn riêng tại từng điểm $$x$$, nên ta có thể làm cho biểu thức dưới dấu tích phân lớn nhất tại từng điểm một. Với $$a = p_{\text{data}}(x)$$, $$b = p_g(x)$$ và $$y = D(x)$$, hàm $$a \log y + b \log(1 - y)$$ có đạo hàm
+$$D$$ có thể được chọn riêng tại từng điểm $$x$$, nên ta có thể làm cho biểu thức dưới dấu tích phân lớn nhất tại từng điểm một. Tại một điểm, viết $$a = p_{\text{data}}(x)$$, $$b = p_g(x)$$ và $$y = D(x)$$. Ta tìm $$y$$ làm cho $$a \log y + b \log(1 - y)$$ lớn nhất. Hàm này lõm (ở đâu cũng cong xuống), nên nó đạt cực đại ở chỗ đạo hàm bằng 0:
 
 $$
 \frac{a}{y} - \frac{b}{1 - y} = 0 \quad \Longrightarrow \quad a(1 - y) = b y \quad \Longrightarrow \quad y = \frac{a}{a + b} .
@@ -65,11 +67,11 @@ $$
 D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)} .
 $$
 
-Đó là xác suất $$x$$ đến từ dữ liệu, nếu mẫu thật và mẫu giả xuất hiện nhiều như nhau. Ở chỗ mật độ dữ liệu là 0.3 và mật độ mô hình là 0.1 thì $$D^* = 0.3 / 0.4 = 0.75$$. Ở chỗ hai mật độ bằng nhau thì $$D^* = 1/2$$: discriminator không phân biệt được.
+Đó là xác suất để $$x$$ là thật, nếu discriminator thấy số mẫu thật và mẫu giả bằng nhau. Nếu mật độ của dữ liệu tại $$x$$ là 0.3 và mật độ của generator là 0.1 thì $$D^* = 0.3 / 0.4 = 0.75$$, giống như trong ví dụ đếm mẫu. Ở chỗ hai mật độ bằng nhau thì $$D^* = 1/2$$, và discriminator không làm gì tốt hơn đoán mò được.
 
 ### Generator cực tiểu hóa một độ phân kỳ Jensen–Shannon {#the-generator-minimizes-a-jensenshannon-divergence}
 
-Giờ thay $$D^*$$ trở lại vào $$V$$. Phần còn lại đo xem hai phân phối cách nhau bao xa. Thước đo này là **độ phân kỳ Jensen–Shannon (Jensen–Shannon divergence, JSD)**, họ hàng của [[KL Divergence]], và được dựng qua hai bước:
+Giờ thay $$D^*$$ trở lại vào $$V$$. Kết quả đo xem hai phân phối khác nhau bao nhiêu. Nó chứa **độ phân kỳ Jensen–Shannon (Jensen–Shannon divergence, JSD)**, được dựng từ [[KL Divergence]] qua hai bước. Với hai phân phối $$p$$ và $$q$$:
 
 1. Trộn hai phân phối theo tỉ lệ nửa nửa: $$m = \tfrac12(p + q)$$.
 2. Lấy trung bình các độ phân kỳ KL từ mỗi phân phối tới hỗn hợp đó:
@@ -78,13 +80,13 @@ $$
 \mathrm{JSD}(p \,\Vert\, q) = \tfrac12 \mathrm{KL}(p \,\Vert\, m) + \tfrac12 \mathrm{KL}(q \,\Vert\, m) .
 $$
 
-Nó đối xứng, nằm giữa 0 và $$\log 2$$, và chỉ bằng 0 khi $$p = q$$. Dùng nó, giá trị mà generator cực tiểu hóa là
+Khác với KL divergence, nó đối xứng: có thể đổi chỗ $$p$$ và $$q$$. Nó chỉ bằng 0 khi $$p = q$$, và giá trị lớn nhất của nó là $$\log 2 \approx 0.69$$, đạt được khi hai phân phối không bao giờ sinh ra cùng một điểm. Khi đó $$m = \tfrac12 p$$ ở mọi chỗ $$p$$ có mẫu, nên mỗi KL divergence bằng $$\log 2$$. Dùng JSD, giá trị mà generator cực tiểu hóa là
 
 $$
 V(D^*, G) = 2 \, \mathrm{JSD}(p_{\text{data}} \,\Vert\, p_g) - \log 4 .
 $$
 
-Hãy kiểm tra hai trường hợp ở hai đầu. Nếu hai phân phối bằng nhau, JSD bằng 0 và $$V = -\log 4 \approx -1.39$$, giá trị thấp nhất có thể. Nếu chúng hoàn toàn không chồng lên nhau, JSD bằng $$\log 2$$ và $$V = 0$$: discriminator không bao giờ sai.
+Hãy kiểm tra hai trường hợp ở hai đầu. Nếu hai phân phối bằng nhau, JSD bằng 0 và $$V = -\log 4 \approx -1.39$$, giá trị thấp nhất có thể. Nếu chúng hoàn toàn không chồng lên nhau, JSD bằng $$\log 2$$ và $$V = 2 \log 2 - \log 4 = 0$$, vì $$\log 4 = 2 \log 2$$. Đây là giá trị của một discriminator không bao giờ sai: nó cho mọi dữ liệu thật 1 và mọi mẫu giả 0, và $$\log 1 + \log 1 = 0$$.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Phép thay, từng dòng một</summary>
@@ -109,7 +111,7 @@ $$
 
 </details>
 
-Vậy *nếu* discriminator được huấn luyện tới tối ưu ở mọi bước, generator sẽ cực tiểu hóa JSD tới dữ liệu. Điểm tối ưu toàn cục duy nhất là $$p_g = p_{\text{data}}$$, khi đó $$D^* = 1/2$$ ở mọi nơi và $$V = -\log 4$$. Hình 1 minh họa điều này trong một chiều.
+Vậy *nếu* discriminator luôn là discriminator tốt nhất có thể ở mọi bước, generator sẽ cực tiểu hóa JSD giữa các mẫu của nó và dữ liệu. Giá trị nhỏ nhất chỉ đạt được khi $$p_g = p_{\text{data}}$$: lúc đó generator tạo ra đúng phân phối của dữ liệu thật, và $$D^* = 1/2$$ ở mọi nơi. Hình 1 cho một ví dụ với dữ liệu một chiều.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 230" width="600" role="img" aria-label="Hai ô: ở đầu quá trình huấn luyện, mật độ sinh ra còn xa mật độ dữ liệu và discriminator tối ưu gần 0 hoặc 1; ở cuối quá trình huấn luyện, hai mật độ gần khớp nhau và discriminator gần bằng một nửa">
@@ -133,21 +135,21 @@ Vậy *nếu* discriminator được huấn luyện tới tối ưu ở mọi b�
 <line class="c2 thick" x1="250" y1="216" x2="275" y2="216"/><text class="ts" x="280" y="220">generator p_g</text>
 <line class="c3 dash" x1="390" y1="216" x2="415" y2="216"/><text class="ts" x="420" y="220">D*(x) tối ưu</text>
 </svg>
-<figcaption>Hình 1. Một ví dụ 1 chiều đơn giản. Dữ liệu N(1, 0.6²) màu xanh dương, generator màu cam, và discriminator tối ưu D* = p_data / (p_data + p_g) là đường nét đứt màu xanh lá (thang từ 0 đến 1 ở bên phải). Lúc đầu, D* gần 0 ở vùng đồ giả và gần 1 ở vùng dữ liệu: rất dễ phân biệt. Khi generator đã gần khớp dữ liệu, D* xấp xỉ ½ ở những chỗ có mẫu; nó chỉ bằng đúng ½ ở mọi nơi khi p_g = p_data.</figcaption>
+<figcaption>Hình 1. Một ví dụ trong đó mỗi mẫu là một con số. Dữ liệu (màu xanh dương) tuân theo phân phối Gauss với trung bình 1 và độ lệch chuẩn 0.6, mẫu của generator màu cam, và discriminator tốt nhất D* = p_data / (p_data + p_g) là đường nét đứt màu xanh lá (thang từ 0 đến 1 ở bên phải). Đầu quá trình huấn luyện, D* gần 0 ở chỗ có mẫu giả và gần 1 ở chỗ có dữ liệu, nên dễ phân biệt hai bên. Khi generator gần khớp với dữ liệu, D* xấp xỉ ½ ở những chỗ có mẫu. Nó chỉ bằng đúng ½ ở mọi nơi khi p_g = p_data.</figcaption>
 </figure>
 
-Hãy so sánh với ước lượng hợp lý cực đại (maximum likelihood), vốn cực tiểu hóa $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). Hai cách này phạt những lỗi khác nhau:
+Ước lượng hợp lý cực đại (maximum likelihood), mục tiêu đứng sau VAE, cực tiểu hóa một đại lượng khác, $$\mathrm{KL}(p_{\text{data}} \,\Vert\, p_g)$$ ([[Cross-Entropy and KL Divergence]]). Hai đại lượng này phạt những lỗi khác nhau:
 
-- **Bỏ sót dữ liệu.** KL này phạt rất nặng một mô hình đặt ít khối lượng xác suất ở nơi có dữ liệu. Vì vậy các mô hình likelihood rải khối lượng rộng ra để phủ mọi thứ, kể cả những ảnh nhòe nằm lưng chừng.
-- **Bịa ra dữ liệu.** Các độ phân kỳ như JSD còn phạt cả việc đặt khối lượng ở nơi *không có* dữ liệu. Điều này ưu tiên những mẫu sắc nét, chân thực, nhưng lại có nguy cơ bỏ sót một phần dữ liệu (xem bên dưới).
+- **Bỏ sót dữ liệu.** KL divergence này trở nên rất lớn nếu mô hình cho một thứ có trong dữ liệu xác suất gần bằng 0. Vì vậy các mô hình được huấn luyện với nó rải xác suất rộng ra, và một phần rơi vào những ảnh nằm giữa các ảnh thật, trông bị nhòe.
+- **Bịa ra dữ liệu.** JSD còn phạt cả xác suất đặt ở nơi *không có* dữ liệu, và mức phạt của nó cho việc bỏ sót dữ liệu bị giới hạn, vì nó không bao giờ vượt quá $$\log 2$$. Điều này ưu tiên các mẫu trông như thật, nhưng generator có thể bỏ qua một phần dữ liệu.
 
-Điều này cùng lắm chỉ giải thích được một phần những gì ta thấy. GAN được huấn luyện để xấp xỉ KL của maximum likelihood vẫn cho mẫu sắc nét và vẫn bỏ sót cả những nhóm dữ liệu, gọi là mode ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). Điều đó cho thấy nguyên nhân làm mất mode là quy trình huấn luyện; còn vì sao mẫu lại sắc nét thì chưa thật rõ.
+Điều này chỉ giải thích được một phần những gì ta thấy trong thực tế. Cũng có thể huấn luyện GAN để cực tiểu hóa xấp xỉ chính KL divergence của maximum likelihood. Mẫu của chúng vẫn sắc nét, và chúng vẫn bỏ sót cả những nhóm dữ liệu ([Goodfellow, 2016](https://arxiv.org/abs/1701.00160)). Một nhóm như vậy, chẳng hạn mọi ảnh của một chữ số, gọi là một **mode**. Vậy việc mất mode có vẻ đến từ cách huấn luyện GAN chứ không phải từ JSD. Còn vì sao mẫu lại sắc nét thì người ta chưa hiểu hết.
 
 ## Loss non-saturating cho generator {#the-non-saturating-generator-loss}
 
-Lý thuyết nói generator nên cực tiểu hóa $$\mathbb{E}_z \log(1 - D(G(z)))$$. Trong thực tế cách này thất bại ở đầu quá trình huấn luyện, và lý do nằm ở một đạo hàm.
+Trong trò chơi minimax, generator cực tiểu hóa $$\mathbb{E}_z \log(1 - D(G(z)))$$. Ở đầu quá trình huấn luyện, loss này gần như không cho generator gradient nào. Đạo hàm của nó cho thấy lý do.
 
-Viết đầu ra của discriminator trên một mẫu giả là $$D = \sigma(a)$$, trong đó $$a$$ là logit. Lúc đầu, đồ giả lộ rõ là giả, nên $$a$$ rất âm và $$D \approx 0$$. Lấy đạo hàm của cả hai ứng viên loss cho generator theo $$a$$:
+Viết đầu ra của discriminator với một mẫu giả là $$D = \sigma(a)$$, trong đó $$a$$ là con số trước hàm sigmoid, gọi là logit. Đầu quá trình huấn luyện, mẫu giả rất dễ nhận ra, nên $$a$$ là một số âm có độ lớn đáng kể và $$D$$ gần bằng 0. Giờ lấy đạo hàm theo $$a$$ của loss này và của một loss khác cũng dùng được, $$-\log D$$:
 
 $$
 \frac{d}{da} \log\big(1 - \sigma(a)\big) = -\sigma(a) = -D ,
@@ -157,105 +159,118 @@ $$
 \frac{d}{da} \Big( -\log \sigma(a) \Big) = -\big(1 - \sigma(a)\big) = -(1 - D) .
 $$
 
-Với $$D = 0.01$$, loss ban đầu (minimax) cho gradient có độ lớn $$0.01$$: loss gần như phẳng, tức là **bão hòa (saturated)**, đúng vào lúc generator tệ nhất và cần tín hiệu nhất. Loss thay thế, loss **non-saturating** $$-\log D(G(z))$$ ("cực đại hóa xác suất đồ giả bị coi là thật"), cho $$0.99$$, mạnh hơn khoảng 99 lần. Cả hai loss đều đẩy theo cùng một hướng và có cùng điểm cân bằng, nên GAN trong thực tế huấn luyện generator với
+Lấy một mẫu giả có $$D = 0.01$$. Loss minimax có đạo hàm với độ lớn chỉ $$0.01$$. Đồ thị của nó gần như phẳng ở đó, gọi là **bão hòa (saturated)**, và điều này xảy ra đúng lúc mẫu giả còn tệ và generator còn phải học nhiều nhất. Loss thứ hai, $$-\log D(G(z))$$, có đạo hàm với độ lớn $$0.99$$, lớn hơn 99 lần. Nó được gọi là loss **non-saturating**, và cực tiểu hóa nó nghĩa là cực đại hóa xác suất để discriminator coi mẫu giả là thật. Cả hai đạo hàm đều âm, nên cả hai loss đều đẩy $$a$$ lên, về phía "thật". Vì vậy trong thực tế, GAN huấn luyện generator với
 
 $$
 L_G = -\mathbb{E}_{z} \big[ \log D(G(z)) \big] .
 $$
 
-Đây cũng chính là phép triệt tiêu đã gặp trong [[Logistic Regression]]: log của hàm sigmoid có gradient không biến mất khi dự đoán sai một cách tự tin.
+[[Logistic Regression]] cũng dùng tính chất này: gradient của $$-\log \sigma(a)$$ vẫn có độ lớn gần 1 khi dự đoán tự tin nhưng sai.
 
 ## Vì sao GAN khó huấn luyện {#why-gans-are-hard-to-train}
 
-Phần chứng minh ở trên giả sử discriminator tối ưu và generator di chuyển trong không gian của mọi phân phối. Huấn luyện thật thì xen kẽ những bước nhỏ trên hai mạng hữu hạn, và gặp phải ba vấn đề.
+Phép tính ở trên giả sử có discriminator tốt nhất có thể và một generator tạo được mọi phân phối. Khi huấn luyện thật, hai mạng có kích thước giới hạn thay phiên nhau đi những bước nhỏ. Từ đó sinh ra ba vấn đề.
 
-**Support (giá) rời nhau.** Support của một phân phối là tập những điểm mà nó có thể sinh ra. Ảnh tự nhiên chỉ chiếm một tập mỏng, ít chiều trong không gian điểm ảnh, và đầu ra của generator cũng vậy (chúng là một vector nhiễu $$k$$ chiều được đẩy qua một mạng nơ-ron). Hai tập như thế thường gần như không chồng lên nhau.
+**Hai tập ảnh gần như không chồng lên nhau.** Tập những điểm mà một phân phối có thể sinh ra được gọi là **support** (giá) của nó. Phần lớn các tổ hợp giá trị pixel là nhiễu, nên ảnh thật chỉ lấp một phần rất nhỏ của không gian mọi ảnh. Ảnh của generator cũng vậy: tất cả đều đến từ một vector nhiễu gồm, chẳng hạn, 100 con số, nên chúng tạo thành một mặt 100 chiều trong một không gian hàng nghìn chiều. Hai tập mỏng như thế thường gần như không có điểm chung, giống như hai đường cong trong không gian.
 
 Để thấy vì sao đây là một vấn đề, hãy thu mỗi tập lại thành một điểm trên một đường thẳng. Mọi dữ liệu thật nằm ở 0, còn mọi mẫu giả nằm ở 10. Discriminator tách chúng hoàn hảo, và JSD đạt giá trị cực đại $$\log 2$$. Giờ dời các mẫu giả tới 1, gần dữ liệu hơn nhiều. Chúng vẫn không chồng lên nhau, nên JSD vẫn là $$\log 2$$. Generator đã tiến bộ rất nhiều, nhưng loss không đổi, nên gradient của nó chẳng cho biết phải đi hướng nào.
 
-Ảnh thật cũng gần như vậy: khi ít chồng lên nhau, JSD cứ nằm sát giá trị cực đại dù hai tập gần nhau đến đâu. Trong thực tế, phải ngăn không cho discriminator thắng quá dễ dàng.
+Với ảnh thì gần như cũng vậy: nếu hai tập hầu như không chồng lên nhau, JSD cứ nằm sát giá trị cực đại, dù hai tập gần nhau đến đâu. Khi đó một discriminator rất giỏi gần như không cho generator gradient nào (Hình 2).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-vanishing-gradients.png" alt="Đồ thị đường, thang log từ 10 mũ trừ 8 đến 10, biểu diễn gradient của loss generator theo số vòng lặp huấn luyện discriminator từ 0 đến 4000, cho các generator đã huấn luyện 1, 10 và 25 epoch. Cả ba đường đều bắt đầu gần đỉnh và giảm đi nhiều bậc độ lớn; đường 25 epoch giảm nhanh nhất và kết thúc thấp nhất." width="420" loading="lazy">
-<figcaption>Hình 2. Gradient biến mất, đo thực tế. Một DCGAN được huấn luyện 1, 10 hoặc 25 epoch; sau đó generator được đóng băng và một discriminator được huấn luyện để đấu với nó, trong khi độ lớn gradient của generator theo loss minimax ban đầu được ghi lại (lưu ý thang log). Khi discriminator giỏi lên, gradient giảm đi vài bậc độ lớn: một discriminator thắng quá dễ khiến generator gần như không còn tín hiệu nào. Với loss non-saturating, cùng bài báo này thấy vấn đề ngược lại: gradient lớn dần và nhiễu hơn.
+<figcaption>Hình 2. Một phép đo gradient biến mất. Một GAN tích chập (DCGAN) được huấn luyện 1, 10 hoặc 25 epoch (lượt đi qua dữ liệu huấn luyện). Sau đó generator của nó được giữ cố định, và chỉ discriminator được huấn luyện tiếp. Các đường cong cho thấy độ lớn của gradient mà generator sẽ nhận được từ loss minimax. Trục dọc theo thang log, nên các khoảng bằng nhau ứng với các hệ số nhân bằng nhau. Khi discriminator giỏi lên, gradient nhỏ đi rất nhiều lần, và generator khó học được gì từ nó. Với loss non-saturating, cùng bài báo này thấy một vấn đề khác: gradient lớn dần và nhiễu hơn.
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.7, phỏng theo Arjovsky và Bottou (2017), <a href="https://arxiv.org/abs/1701.04862">Towards Principled Methods for Training Generative Adversarial Networks</a>; CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-**Mode collapse (sụp đổ mode).** Generator được thưởng khi tạo ra mẫu đánh lừa được discriminator *hiện tại*, chứ không phải khi phủ hết dữ liệu. Nó có thể tìm ra vài đầu ra hiệu quả rồi chỉ sinh đúng những thứ đó: một khuôn mặt, một chữ số, một kiểu vân. Discriminator sau đó học cách loại bỏ chúng, generator nhảy sang một mode khác, và hai bên có thể đuổi nhau vòng quanh thay vì hội tụ. Trong phần lớn các trường hợp thực tế, collapse chỉ xảy ra một phần: độ đa dạng giảm đi, chứ không đến mức chỉ còn đúng một đầu ra.
+**Mode collapse (sụp đổ mode).** Loss của generator nhỏ nếu các mẫu của nó đánh lừa được discriminator *hiện tại*. Loss này không hỏi các mẫu có đa dạng như dữ liệu hay không. Vì vậy generator có thể tìm ra vài ảnh hiệu quả rồi chỉ sinh đúng những ảnh đó, chẳng hạn chỉ một chữ số. Discriminator sau đó học cách loại chữ số này, generator chuyển sang một chữ số khác, và cứ thế có thể kéo dài mãi. Thường thì collapse chỉ xảy ra một phần: các mẫu kém đa dạng hơn dữ liệu, nhưng không phải tất cả đều giống nhau.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-mode-collapse.jpg" alt="Hai hàng, mỗi hàng tám ảnh nhỏ, mờ, do mô hình sinh ra, chụp các căn phòng trong nhà. Vài ảnh gần như là bản sao của cùng một cảnh màu nhạt có một khối màu vàng ở bên phải và các dải màu ở phía dưới." width="640" loading="lazy">
-<figcaption>Hình 3. Mode collapse trong thực tế: các mẫu từ một GAN có generator gồm các lớp kết nối đầy đủ, huấn luyện trên ảnh phòng ngủ của LSUN. Chất lượng thấp, và vài mẫu gần như là bản sao của cùng một cảnh (màu nhạt, có một khối vàng), nên generator chỉ phủ được vài mode của dữ liệu.
+<figcaption>Hình 3. Mode collapse trong thực tế: các mẫu từ một GAN có generator chỉ gồm các lớp kết nối đầy đủ, huấn luyện trên ảnh chụp phòng ngủ (bộ dữ liệu LSUN). Chất lượng thấp, và vài mẫu gần như là bản sao của cùng một cảnh (màu nhạt, có một khối vàng), dù các ảnh trong bộ dữ liệu chụp nhiều căn phòng khác nhau.
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.5, phỏng theo Arjovsky, Chintala và Bottou (2017), <a href="https://arxiv.org/abs/1701.07875">Wasserstein GAN</a>; CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-**Không đảm bảo hội tụ và không có likelihood.** Gradient descent trên một trò chơi minimax không đảm bảo hội tụ; nó có thể dao động. Ví dụ đơn giản: với $$\min_x \max_y \, xy$$, các bước gradient đồng thời xoắn ốc ra xa khỏi điểm cân bằng tại $$(0, 0)$$. Và vì mô hình không có likelihood, giá trị loss hầu như không nói lên chất lượng mẫu; GAN được đánh giá bằng các thước đo dựa trên mẫu như Fréchet Inception Distance (FID), vốn so sánh các thống kê của đặc trưng trích từ ảnh thật và ảnh sinh ra.
+**Việc huấn luyện có thể không ổn định lại, và loss không cho thấy tiến bộ.** Khi một mạng cực tiểu hóa còn mạng kia cực đại hóa cùng một đại lượng, các bước gradient không nhất thiết dừng lại. Một ví dụ đơn giản là trò chơi với hai con số, trong đó một người thay đổi $$x$$ để làm tích $$xy$$ nhỏ đi, còn người kia thay đổi $$y$$ để làm nó lớn lên. Tại $$(0, 0)$$ cả hai gradient đều bằng 0, nên không ai di chuyển. Bắt đầu tại $$(1, 0)$$ với kích thước bước 0.1. Gradient theo $$x$$ là $$y = 0$$, nên $$x$$ vẫn là 1, còn gradient theo $$y$$ là $$x = 1$$, nên $$y$$ thành 0.1. Khoảng cách đến $$(0, 0)$$ đã tăng từ 1 lên $$\sqrt{1.01} \approx 1.005$$. Ở mỗi bước nó đều tăng theo hệ số này, nên hai con số chạy quanh $$(0, 0)$$ theo một đường xoắn ốc ngày càng rộng.
 
-**Cách tính FID.** Đưa ảnh thật và ảnh sinh ra qua một mạng Inception cố định rồi khớp một phân phối Gauss cho mỗi tập đặc trưng, với kỳ vọng $$\mu_r, \mu_g$$ và ma trận hiệp phương sai $$\Sigma_r, \Sigma_g$$. FID (Heusel và cộng sự, 2017) là bình phương khoảng cách Fréchet (Wasserstein-2) giữa hai phân phối Gauss này:
+Giá trị của loss cũng không giúp gì: nó chỉ cho biết hai mạng so với nhau ra sao ở thời điểm này. Vì vậy GAN được đánh giá qua các mẫu của nó. Thước đo phổ biến nhất là Fréchet Inception Distance (FID).
+
+**Cách tính FID.** Đưa ảnh thật và ảnh sinh ra qua Inception, một mạng đã được huấn luyện để phân loại ảnh chụp và không thay đổi nữa, rồi lấy các đặc trưng từ một trong những lớp cuối của nó. Với đặc trưng của các ảnh thật, tính vector trung bình $$\mu_r$$ và ma trận hiệp phương sai $$\Sigma_r$$, và làm tương tự với các ảnh sinh ra, được $$\mu_g$$ và $$\Sigma_g$$. FID (Heusel và cộng sự, 2017) coi cả hai tập đặc trưng là phân phối Gauss và là bình phương khoảng cách giữa hai phân phối Gauss này (khoảng cách Fréchet, còn gọi là Wasserstein-2):
 
 $$
 \mathrm{FID} = \lVert \mu_r - \mu_g \rVert^2 + \mathrm{Tr}\big( \Sigma_r + \Sigma_g - 2 \, (\Sigma_r \Sigma_g)^{1/2} \big) .
 $$
 
-Càng thấp càng tốt. Khi chỉ có một đặc trưng, nó bằng $$(\mu_r - \mu_g)^2 + (\sigma_r - \sigma_g)^2$$: một generator có kỳ vọng đúng nhưng độ trải chỉ bằng một nửa, $$\sigma_g = 1$$ so với $$\sigma_r = 2$$, vẫn có FID bằng 1, nên mất đa dạng cũng bị phạt, chứ không chỉ ảnh xấu. Ước lượng này bị chệch với mọi số ảnh hữu hạn, và chệch nhiều nhất khi có ít ảnh, nên chỉ so sánh các FID tính trên cùng số ảnh (thường là 50,000). Ngay cả khi đó, chênh lệch nhỏ vẫn có thể chỉ là độ chệch, vì độ lớn của nó phụ thuộc vào mô hình ([Chong và Forsyth, 2020](https://arxiv.org/abs/1911.07023)).
+Phần thứ nhất so sánh các trung bình. Trong phần thứ hai, $$\mathrm{Tr}$$ là vết (trace), tức tổng các phần tử trên đường chéo, và $$(\cdot)^{1/2}$$ là căn bậc hai của ma trận, tức ma trận cho ra $$\Sigma_r \Sigma_g$$ khi nhân với chính nó. Phần này so sánh độ trải. Nếu chỉ có một đặc trưng, công thức trở thành $$(\mu_r - \mu_g)^2 + (\sigma_r - \sigma_g)^2$$, với các độ lệch chuẩn $$\sigma_r$$ và $$\sigma_g$$.
+
+Càng thấp càng tốt, và 0 nghĩa là các trung bình và hiệp phương sai trùng nhau. Giả sử một generator có trung bình đúng nhưng độ trải chỉ bằng một nửa, $$\sigma_g = 1$$ so với $$\sigma_r = 2$$. FID của nó là $$0 + (2 - 1)^2 = 1$$. Vậy FID cũng phạt các mẫu không đủ đa dạng, chứ không chỉ các mẫu trông xấu.
+
+FID tính từ một số ảnh giới hạn bị sai lệch ngay cả khi lấy trung bình (gọi là chệch, biased), và càng ít ảnh thì sai lệch càng lớn. Vì vậy chỉ so sánh các FID tính trên cùng số ảnh, thường là 50,000. Ngay cả khi đó, một chênh lệch nhỏ giữa hai mô hình vẫn có thể do sai lệch này, vì độ lớn của nó phụ thuộc vào mô hình ([Chong và Forsyth, 2020](https://arxiv.org/abs/1911.07023)).
 
 ## Những cải tiến giúp GAN hoạt động {#fixes-that-made-gans-work}
 
-- **Wasserstein GAN.** Thay JSD bằng khoảng cách Wasserstein (earth mover's distance, Hình 4), đo xem phải dời khối lượng đi bao xa để biến $$p_g$$ thành $$p_{\text{data}}$$. Trong ví dụ ở trên, với dữ liệu ở 0, khoảng cách này là 10 khi mẫu giả nằm ở 10 và là 1 khi chúng nằm ở 1. Vậy nó giảm dần một cách trơn tru khi mẫu giả tiến lại gần dữ liệu, kể cả khi không chồng lên nhau, và cho gradient hữu ích ở những chỗ JSD phẳng lì.
-- **Critic.** Để tính khoảng cách này, một *critic* cho mỗi mẫu một điểm số: số nào cũng được, không có sigmoid. Khoảng cách chính là độ chênh lớn nhất có thể giữa điểm trung bình của mẫu thật và điểm trung bình của mẫu giả. Nếu không có giới hạn, critic có thể làm độ chênh lớn tùy ý bằng cách nhân mọi điểm số lên. Vì vậy nó phải 1-Lipschitz: khi đầu vào dịch đi một khoảng, điểm số chỉ được thay đổi nhiều nhất bằng khoảng đó. Phiên bản đầu đảm bảo điều này bằng cách cắt (clip) trọng số, phiên bản sau dùng một số hạng phạt trên chuẩn gradient của critic.
-- **Spectral normalization** (chuẩn hóa phổ). Chia mỗi ma trận trọng số của discriminator cho giá trị kỳ dị lớn nhất của nó (ước lượng rẻ bằng power iteration, tức phương pháp lặp lũy thừa). Khi đó mỗi lớp tuyến tính có hằng số Lipschitz bằng 1, và với các hàm kích hoạt 1-Lipschitz như ReLU thì cả discriminator cũng vậy, giúp gradient của nó luôn được kiểm soát tốt.
-- **Kiến trúc và conditioning.** GAN tích chập (DCGAN, Hình 5) đặt ra những lựa chọn kiến trúc mặc định ổn định; StyleGAN đưa latent vào ở mọi độ phân giải của generator và tạo ra những khuôn mặt giống ảnh thật đã làm GAN nổi tiếng. Conditional GAN (GAN có điều kiện) đưa thêm một nhãn hoặc một ảnh đầu vào cho cả hai mạng (chuyển ảnh sang ảnh, super-resolution).
+- **Wasserstein GAN.** Thay JSD bằng khoảng cách Wasserstein, còn gọi là earth mover's distance (khoảng cách của người dời đất, Hình 4). Hãy hình dung một phân phối là một đống đất phải được dời đi cho đến khi có hình dạng của phân phối kia. Khoảng cách bằng lượng đất nhân với quãng đường dời nó. Trong ví dụ ở trên, với dữ liệu ở 0, nó là 10 khi mẫu giả nằm ở 10, và là 1 khi chúng nằm ở 1. Vậy nó nhỏ dần khi mẫu giả tiến lại gần dữ liệu, kể cả khi hai bên không chồng lên nhau, và gradient của nó cho generator biết phải đi hướng nào.
+- **Critic.** Để tính khoảng cách này, discriminator được thay bằng một *critic*, cho mỗi mẫu một điểm số. Điểm số có thể là bất kỳ số nào, nên không có sigmoid. Khoảng cách chính là độ chênh lớn nhất có thể giữa điểm trung bình của mẫu thật và điểm trung bình của mẫu giả. Nếu không có giới hạn, critic có thể làm độ chênh này lớn tùy ý, chẳng hạn bằng cách nhân mọi điểm số với 100. Vì vậy có một quy tắc: khi đầu vào dịch đi một khoảng, điểm số chỉ được thay đổi nhiều nhất bằng khoảng đó. Một hàm như vậy gọi là 1-Lipschitz. Trong ví dụ trên, điểm số ở 0 và ở 10 khi đó chỉ chênh nhau nhiều nhất 10, đúng bằng khoảng cách. Phiên bản đầu đảm bảo quy tắc này bằng cách giữ mọi trọng số của critic trong một khoảng nhỏ (weight clipping). Phiên bản sau thêm vào loss một khoản phạt khi độ dài gradient của critic khác 1.
+- **Spectral normalization** (chuẩn hóa phổ). Đây là một cách khác để tuân theo cùng quy tắc đó. Giá trị kỳ dị lớn nhất của một ma trận cho biết nó kéo dài một vector nhiều nhất bao nhiêu lần. Chia mỗi ma trận trọng số của discriminator cho con số này, thì không lớp nào còn kéo dài được một khoảng cách nữa. ReLU cũng không kéo dài khoảng cách, nên cả discriminator là 1-Lipschitz, và gradient của nó theo đầu vào không bao giờ dài hơn 1. Giá trị kỳ dị này được ước lượng bằng power iteration (phương pháp lặp lũy thừa), nhân lặp đi lặp lại một vector với ma trận. Mỗi bước huấn luyện chỉ cần nhân một lần, vì các trọng số thay đổi chậm.
+- **Kiến trúc.** DCGAN (Hình 5) là một GAN dựng từ các phép tích chập, và các lựa chọn thiết kế của nó làm cho việc huấn luyện ổn định hơn. StyleGAN dùng thông tin từ vector nhiễu ở mọi lớp của generator, từ những ảnh nhỏ ban đầu đến những ảnh lớn cuối cùng, chứ không chỉ ở đầu vào. Nó đã sinh ra những khuôn mặt làm GAN được biết đến.
+- **Điều kiện.** Conditional GAN (GAN có điều kiện) đưa thêm một đầu vào cho cả hai mạng. Với một nhãn lớp, ta có thể yêu cầu một chữ số nhất định. Với một bức ảnh làm đầu vào thêm, generator có thể biến một bản phác thảo thành ảnh chụp, hoặc một ảnh nhỏ thành một ảnh lớn sắc nét (super-resolution, siêu phân giải).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-wasserstein-distance.png" alt="Bốn ô. (a) Một biểu đồ tần suất Pr(x = i) trên mười cột. (b) Một biểu đồ tần suất thứ hai q(x = j). (c) Một ma trận kế hoạch vận chuyển P cỡ 10 nhân 10 vẽ giữa hai biểu đồ, phần lớn khối lượng nằm gần đường chéo và một ô được tô nổi tại i = 5, j = 4. (d) Một ma trận khoảng cách |i − j| cỡ 10 nhân 10, tối trên đường chéo và sáng ở các góc, kèm công thức: khoảng cách Wasserstein bằng tổng của P nhân |i − j|." width="640" loading="lazy">
-<figcaption>Hình 4. Khoảng cách earth mover giữa hai phân phối rời rạc (a, b). Một kế hoạch vận chuyển P (c) cho biết bao nhiêu khối lượng được chuyển từ cột i sang cột j; tổng theo hàng của nó bằng biểu đồ thứ nhất, tổng theo cột bằng biểu đồ thứ hai. Mỗi lần chuyển tốn chi phí bằng khối lượng nhân khoảng cách |i − j| (d), và khoảng cách Wasserstein là chi phí của kế hoạch rẻ nhất. Khác với JSD, nó tiếp tục tăng đều khi hai phân phối bị kéo ra xa nhau, kể cả khi chúng đã không còn chồng lên nhau.
+<figcaption>Hình 4. Khoảng cách earth mover giữa hai phân phối trên mười cột (a, b). Một kế hoạch P (c) cho biết bao nhiêu xác suất được chuyển từ cột i sang cột j. Tổng theo hàng của nó bằng biểu đồ thứ nhất, tổng theo cột bằng biểu đồ thứ hai. Mỗi lần chuyển tốn chi phí bằng lượng được chuyển nhân khoảng cách |i − j| (d). Khoảng cách Wasserstein là tổng chi phí của kế hoạch rẻ nhất. Khác với JSD, nó tiếp tục tăng khi hai phân phối đã không còn chồng lên nhau bị kéo ra xa nhau thêm.
 <span class="nb-credit">Nguồn: Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 15.8. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gans-dcgan-generator.png" alt="Sơ đồ generator của DCGAN. Một vector z 100 chiều được chiếu và định hình lại thành một khối 4 nhân 4 nhân 1024; bốn tầng tích chập ghi CONV 1 đến CONV 4, mỗi tầng có kernel 5 nhân 5 và bước nhảy 2, lần lượt nâng nó lên 8 nhân 8 nhân 512, 16 nhân 16 nhân 256, 32 nhân 32 nhân 128 và cuối cùng là một ảnh G(z) 64 nhân 64 nhân 3." width="640" loading="lazy">
-<figcaption>Hình 5. Generator của DCGAN cho ảnh 64×64. Một vector nhiễu z 100 chiều được chiếu và định hình lại thành một tensor 4×4×1024; bốn lớp tích chập chuyển vị (transposed convolution) với kernel 5×5 và bước nhảy (stride) 2, mỗi lớp nhân đôi độ phân giải, còn số kênh lần lượt là 1024, 512, 256, 128 và cuối cùng là 3, tức ba kênh màu của ảnh 64×64 G(z). Không có pooling và không có lớp ẩn kết nối đầy đủ; generator dùng BatchNorm và ReLU, với tanh ở đầu ra.
+<figcaption>Hình 5. Generator của DCGAN cho ảnh 64×64 pixel. Một vector nhiễu z gồm 100 con số được nhân với một ma trận trọng số rồi xếp thành một lưới 4×4 vị trí với 1024 kênh. Sau đó bốn lớp tích chập chuyển vị (transposed convolution, loại lớp làm lưới lớn lên thay vì nhỏ đi) với kernel 5×5, mỗi lớp nhân đôi chiều cao và chiều rộng. Số kênh đi từ 1024 xuống 512, 256, 128 và cuối cùng là 3, tức ba màu của ảnh G(z). Không có pooling và không có lớp ẩn kết nối đầy đủ. Generator dùng BatchNorm và ReLU, với tanh ở đầu ra để giữ các giá trị pixel nằm giữa −1 và 1.
 <span class="nb-credit">Nguồn: Radford, Metz và Chintala (2015), <a href="https://arxiv.org/abs/1511.06434">Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ## Huấn luyện đối kháng ngày nay nằm ở đâu {#where-adversarial-training-lives-today}
 
-Với bài toán sinh ảnh tổng quát, [[Diffusion Models]] phần lớn đã thay thế GAN: chúng huấn luyện bằng một loss hồi quy ổn định, phủ phân phối dữ liệu tốt hơn và mở rộng quy mô dễ dự đoán hơn. Ý tưởng đối kháng vẫn tồn tại như một thành phần trong các hệ khác. Các autoencoder của latent diffusion được huấn luyện với adversarial loss để ảnh giải mã ra được sắc nét ([[Autoencoders and VAEs]]); các mô hình super-resolution và vocoder âm thanh dùng discriminator vì cùng lý do đó; và một số phương pháp distill một diffusion model nhiều bước thành một generator chỉ cần một hoặc vài bước, nhờ adversarial loss. Bài học rút ra cũng vẫn đúng: một critic được học có thể mang lại tín hiệu huấn luyện mà một hàm likelihood cố định không làm được.
+Với việc sinh ảnh thuộc mọi thể loại, [[Diffusion Models]] phần lớn đã thay thế GAN. Loss của chúng là một sai số bình phương do một mạng cực tiểu hóa, nên không có trò chơi giữa hai mạng, và chúng bỏ sót ít phần của dữ liệu hơn. Nhưng loss đến từ một discriminator, gọi là **adversarial loss** (loss đối kháng), vẫn được dùng như một bộ phận của các mô hình khác:
+
+- Các autoencoder của latent diffusion dùng nó để làm ảnh giải mã ra được sắc nét ([[Autoencoders and VAEs]]).
+- Các mô hình phóng to ảnh (super-resolution) dùng nó vì cùng lý do đó, và các vocoder, những mô hình biến một bản mô tả âm thanh thành chính âm thanh đó, cũng vậy.
+- Một mô hình diffusion cần nhiều bước để tạo một ảnh. Một số phương pháp dùng adversarial loss để huấn luyện từ nó một mô hình nhanh hơn, chỉ cần một hoặc vài bước.
+
+Trong mọi trường hợp này, discriminator học cách nhận ra những lỗi, chẳng hạn ảnh nhòe, mà một công thức cố định như sai số bình phương hầu như không phạt.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tại một điểm $$x$$, mật độ dữ liệu là 0.2 còn mật độ của generator là 0.6. Discriminator tối ưu cho ra bao nhiêu ở đó, và nếu hai mật độ bằng nhau thì nó cho ra bao nhiêu?</summary>
 
-$$D^*(x) = 0.2/(0.2 + 0.6) = 0.25$$: điểm này nhiều khả năng là đồ giả hơn. Khi hai mật độ bằng nhau, $$D^* = 1/2$$, và discriminator không phân biệt được thật hay giả.
+$$D^*(x) = 0.2/(0.2 + 0.6) = 0.25$$. Cứ 4 mẫu gần điểm này thì 1 mẫu là thật và 3 mẫu là giả. Khi hai mật độ bằng nhau, $$D^* = 1/2$$, và discriminator không phân biệt được thật hay giả.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Đầu quá trình huấn luyện, discriminator cho một mẫu giả $$D(G(z)) = 0.02$$. Gradient theo logit lớn bao nhiêu với loss minimax $$\log(1 - D)$$, và với loss non-saturating $$-\log D$$?</summary>
 
-Minimax: độ lớn $$D = 0.02$$. Non-saturating: độ lớn $$1 - D = 0.98$$, mạnh hơn 49 lần. Cả hai đẩy cùng một hướng, nhưng chỉ loss thứ hai cho generator một tín hiệu dùng được đúng lúc nó tệ nhất (xem [Loss non-saturating cho generator](#the-non-saturating-generator-loss)).
+Với loss minimax, độ lớn của nó là $$D = 0.02$$. Với loss non-saturating, độ lớn là $$1 - D = 0.98$$, lớn hơn 49 lần. Cả hai đẩy logit theo cùng một hướng, nhưng chỉ loss thứ hai đủ lớn để generator học được nhiều khi mẫu giả của nó còn dễ nhận ra (xem [Loss non-saturating cho generator](#the-non-saturating-generator-loss)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Loss của generator trong GAN của bạn giảm đều suốt nhiều giờ. Có thể kết luận là mẫu sinh ra đang tốt lên không?</summary>
 
-Không. Loss chỉ đo generator lừa được discriminator hiện tại đến đâu, mà bản thân discriminator cũng đang thay đổi, và GAN không có likelihood nào để báo cáo. Hãy nhìn vào các mẫu và dùng một thước đo dựa trên mẫu như FID.
+Không. Loss chỉ đo generator lừa được discriminator hiện tại đến đâu, mà discriminator cũng thay đổi. Loss cũng giảm nếu discriminator kém đi trong khi các mẫu vẫn như cũ. Hãy nhìn vào các mẫu, và dùng một thước đo được tính từ các mẫu, chẳng hạn FID.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một GAN huấn luyện trên chữ số viết tay sinh ra những chữ 1 và 7 sắc nét, giống thật, nhưng không bao giờ sinh ra chữ số nào khác. Chuyện gì đang xảy ra, và vì sao loss huấn luyện không ngăn được điều đó?</summary>
 
-Đó là mode collapse. Generator được thưởng khi mẫu của nó lừa được discriminator hiện tại, chứ không phải khi nó phủ hết dữ liệu, nên chỉ cần vài đầu ra thuyết phục là đủ. Khi discriminator học được cách loại chúng, generator có thể nhảy sang mode khác thay vì trải đều ra mọi mode.
+Đó là mode collapse. Loss của generator nhỏ nếu các mẫu của nó lừa được discriminator hiện tại, và loss này không đòi hỏi đủ mười chữ số. Vì vậy chỉ cần vài chữ số thuyết phục là đủ. Khi discriminator học được cách loại chúng, generator có thể chuyển sang các chữ số khác thay vì sinh ra tất cả.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao một discriminator gần như hoàn hảo lại có thể làm việc huấn luyện generator bị đình trệ?</summary>
 
-Ảnh thật và ảnh sinh ra nằm trên những tập mỏng gần như không chồng lên nhau, nên một discriminator mạnh tách chúng ra gần như hoàn toàn. Khi đó độ phân kỳ Jensen–Shannon nằm ở giá trị lớn nhất $$\log 2$$ dù hai tập gần nhau đến đâu, và gradient của loss minimax đến được generator trở nên rất nhỏ. Loss Wasserstein và spectral normalization giữ cho tín hiệu còn dùng được (xem [Vì sao GAN khó huấn luyện](#why-gans-are-hard-to-train)).
+Ảnh thật và ảnh sinh ra tạo thành hai tập mỏng gần như không chồng lên nhau, nên một discriminator mạnh có thể tách chúng ra gần như hoàn toàn. Khi đó độ phân kỳ Jensen–Shannon ở gần giá trị lớn nhất $$\log 2$$, dù hai tập gần nhau đến đâu, và gradient của loss minimax đến được generator trở nên rất nhỏ. Khoảng cách Wasserstein vẫn thay đổi khi hai tập tiến lại gần nhau, còn spectral normalization giới hạn mức độ gắt mà discriminator có thể tách chúng (xem [Vì sao GAN khó huấn luyện](#why-gans-are-hard-to-train)).
 
 </details>
 

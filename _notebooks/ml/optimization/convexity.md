@@ -1,21 +1,21 @@
 ---
 title: Convexity
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [optimization]
 aliases: [Convex]
 ---
 
-> **Why it matters.** For a convex loss every local minimum is a global minimum, so [[Gradient Descent]] provably finds the best answer, at a rate you can predict. Linear regression, logistic regression and SVMs are convex; neural networks are not. Knowing the difference tells you which guarantees you can count on and why deep learning works without them.
+> **Why it matters.** Training a model means finding the parameters with the lowest loss. A **convex** loss has the shape of a single valley, so a method that walks downhill with suitable steps, such as [[Gradient Descent]], approaches the lowest value, and we can say in advance how many steps are enough. Linear regression, logistic regression and SVMs have convex losses; neural networks do not. This note shows how to recognize a convex loss, what it guarantees, and what is known about training without that guarantee.
 
 **Builds on:** [[Gradient Descent]] · [[Hessian]] · [[Eigenvalues]] · [[Linear Regression]] · [[Logistic Regression]]<br>**Leads to:** [[Neural Networks]] · [[Backpropagation]]
 {: .nb-path}
 
 ## One valley or many?
 
-[[Gradient Descent]], the subject of the next note, looks for the lowest point of a loss by taking small steps downhill. It only sees the slope where it stands. On the right-hand curve of Figure 1 it can roll into the shallow valley on the right and stop there, with no local signal that a deeper valley exists. On the left-hand curve that cannot happen: there is one valley, and wherever you start, downhill leads to it.
+[[Gradient Descent]], the subject of the next note, looks for the lowest point of a loss by taking small steps downhill. It only uses the slope at the point where it is. On the right-hand curve of Figure 1 it can walk into the shallow valley on the right and stop there. The slope at the bottom is 0, and nothing at that point tells it that a deeper valley exists further left. The bottom of the shallow valley is a **local minimum**: lower than all points near it. The lowest point of the whole curve is the **global minimum**. On the left-hand curve there is only one valley, and wherever you start, downhill leads to its bottom.
 
-The property that separates the two is about chords. Pick any two points on the graph and join them by a straight segment. On the left the segment always lies above the graph. On the right the segment between the two minima dips below the hump between them. Functions of the first kind are **convex**, and that single geometric condition is what makes optimization easy.
+What is the difference between the two curves? Pick any two points on the graph and join them by a straight segment, a **chord**. On the left the chord never goes below the graph, whichever two points you pick. On the right the chord between the two minima passes below the hump between them. Functions of the first kind are called **convex**. The rest of this note shows why this one condition rules out false valleys.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 260" width="600" role="img" aria-label="Left: a convex function with a chord lying above the graph. Right: a non-convex function with two local minima and a chord that dips below the graph">
@@ -40,29 +40,31 @@ The property that separates the two is about chords. Pick any two points on the 
 
 ## Convex sets and convex functions
 
-A set $$C$$ is **convex** if the segment between any two of its points stays inside it: for $$x, y \in C$$ and $$0 \le \lambda \le 1$$, the point $$\lambda x + (1 - \lambda) y$$ is in $$C$$. Balls, half-spaces $$\{x : a^\top x \le b\}$$, the probability simplex and every subspace are convex. A ring (annulus) or a crescent is not. Intersections of convex sets are convex, so a set described by many linear inequality constraints is convex: the feasible sets of [[Constrained Optimization and Lagrange Multipliers|constrained problems]] often are.
+First we need a way to write "a point between $$x$$ and $$y$$". It is $$\lambda x + (1 - \lambda) y$$ with a number $$\lambda$$ (lambda) from 0 to 1. For $$\lambda = 1$$ it is $$x$$, for $$\lambda = 0$$ it is $$y$$, and for $$\lambda = \tfrac12$$ it is the midpoint.
 
-A function $$f$$ (defined on a convex set) is **convex** if every chord lies above the graph:
+A set $$C$$ is **convex** if the segment between any two of its points stays inside it: for $$x, y \in C$$ and $$0 \le \lambda \le 1$$, the point $$\lambda x + (1 - \lambda) y$$ is in $$C$$. A full disc is convex. So is everything on one side of a line or plane, a **half-space** $$\{x : a^\top x \le b\}$$, and so is the set of all probability vectors (entries at least 0 that sum to 1). A ring is not convex, because the segment between two opposite points crosses the hole. If a point has to lie in several convex sets at once, the allowed points again form a convex set. So a set described by many linear inequalities, each of them a half-space, is convex. The sets of allowed points in [[Constrained Optimization and Lagrange Multipliers|constrained problems]] are often of this kind.
+
+A function $$f$$ (defined on a convex set, so that it has a value everywhere between two points) is **convex** if no chord goes below the graph:
 
 $$
 f\big(\lambda x + (1 - \lambda) y\big) \le \lambda f(x) + (1 - \lambda) f(y) \qquad \text{for all } x, y \text{ and } 0 \le \lambda \le 1 .
 $$
 
-The left side is the function at a point between $$x$$ and $$y$$; the right side is the chord at the same point. For $$f(x) = x^2$$, take the points 0 and 2 and $$\lambda = \tfrac12$$. The function at the midpoint is $$f(1) = 1$$, and the chord there has height $$(0 + 4)/2 = 2$$, which is higher.
+The left side is the function at a point between $$x$$ and $$y$$; the right side is the height of the chord at the same point. For $$f(x) = x^2$$, take the points 0 and 2 and $$\lambda = \tfrac12$$. The midpoint is 1, where the function is $$f(1) = 1$$. The chord joins the heights $$f(0) = 0$$ and $$f(2) = 4$$, so halfway it has height $$(0 + 4)/2 = 2$$, which is higher.
 
-The function is **strictly convex** if the inequality is strict for $$x \neq y$$ and $$0 < \lambda < 1$$ (no flat stretches). A function is **concave** if $$-f$$ is convex; maximizing a concave function is the same problem as minimizing a convex one.
+The function is **strictly convex** if the chord lies truly above the graph everywhere between its two ends ($$<$$ instead of $$\le$$ for $$x \neq y$$ and $$0 < \lambda < 1$$). The graph then has no straight pieces: $$x^2$$ is strictly convex, while $$\lvert x \rvert$$ is convex but not strictly. A function $$f$$ is **concave** if $$-f$$ is convex, like a hill instead of a valley. Finding the top of a concave function is the same problem as finding the bottom of a convex one.
 
-Applied to many points with weights instead of two, the definition becomes **Jensen's inequality**, $$f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]$$ for convex $$f$$. That is the step that proves KL divergence is never negative ([[Cross-Entropy and KL Divergence]]) and the step behind the evidence lower bound of [[Autoencoders and VAEs|VAEs]].
+The definition uses two points with weights $$\lambda$$ and $$1 - \lambda$$. The same holds for many points whose weights are probabilities, and is then called **Jensen's inequality**: $$f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]$$ for convex $$f$$. In the example, let $$X$$ be 0 or 2 with probability $$\tfrac12$$ each. The square of the average is 1, and the average of the squares is 2. This inequality was used to prove that the KL divergence is never negative ([[Cross-Entropy and KL Divergence]]).
 
 ## Three equivalent tests
 
-Checking chords directly is awkward. For differentiable functions there are two easier tests.
+The first test is the definition itself. But checking every chord is a lot of work. For functions that have derivatives there are two other tests that give the same answer and are easier.
 
 ### The first-order condition
 
-Draw a tangent line to a convex curve at any point. The curve never drops below it. For $$f(x) = x^2$$ at $$x = 1$$ the slope is 2, so the tangent line has height $$1 + 2(y - 1) = 2y - 1$$ at $$y$$. At $$y = 3$$ the line is at 5 and the curve at 9. The gap is $$y^2 - (2y - 1) = (y - 1)^2$$, which is never negative.
+Draw a tangent line to a convex curve at any point. The curve never drops below it. For $$f(x) = x^2$$ at $$x = 1$$ the slope is 2, so the tangent line has height $$1 + 2(y - 1) = 2y - 1$$ at $$y$$. At $$y = 3$$ the line is at 5 and the curve at 9. At any $$y$$ the gap is $$y^2 - (2y - 1) = (y - 1)^2$$, a square, so it is never negative.
 
-In general, a differentiable $$f$$ is convex if and only if every tangent plane lies below the graph:
+With several inputs, the gradient $$\nabla f(x)$$ takes the place of the slope, and a tangent plane takes the place of the line. A function that has a gradient everywhere is convex if and only if no tangent plane goes above the graph:
 
 $$
 f(y) \ge f(x) + \nabla f(x)^\top (y - x) \qquad \text{for all } x, y .
@@ -74,57 +76,62 @@ $$
 \frac{f\big(x + t(y - x)\big) - f(x)}{t} \le f(y) - f(x) .
 $$
 
-As $$t \to 0$$ the left side becomes the directional derivative $$\nabla f(x)^\top (y - x)$$, and rearranging gives the tangent inequality.
+The left side is the average slope of $$f$$ over a small move from $$x$$ toward $$y$$. As $$t \to 0$$ it becomes the slope at $$x$$ in that direction, $$\nabla f(x)^\top (y - x)$$. Moving $$f(x)$$ back to the other side gives the tangent inequality.
 
-This is the most useful form. It says the local linear approximation ([[Taylor Series]]) is a **global under-estimator**: what the gradient sees at one point gives a guaranteed lower bound everywhere.
+This form is used in most proofs about convex functions. The tangent plane is the best linear approximation near $$x$$ ([[Taylor Series]]), and it is computed only from the value and the gradient at one point. For a general function it says nothing about far away places. For a convex function it gives a value that $$f$$ never falls below, anywhere (a **global lower bound**).
 
 ### The second-order condition
 
-A twice-differentiable $$f$$ is convex if and only if its [[Hessian]] is positive semidefinite everywhere:
+With one input, the second derivative $$f''(x)$$ says how the slope changes. If $$f''(x) \ge 0$$ everywhere, the slope never decreases from left to right, the curve only bends upward, and $$f$$ is convex. For $$x^2$$ it is 2 everywhere. With several inputs the second derivatives form a matrix, the [[Hessian]] $$\nabla^2 f(x)$$, and the curve must not bend downward in any direction $$\mathbf{h}$$. A function with second derivatives is convex if and only if its Hessian is **positive semidefinite** everywhere, which means
 
 $$
-\mathbf{h}^\top \nabla^2 f(x)\, \mathbf{h} \ge 0 \qquad \text{for all } x \text{ and all directions } \mathbf{h},
+\mathbf{h}^\top \nabla^2 f(x)\, \mathbf{h} \ge 0 \qquad \text{for all } x \text{ and all directions } \mathbf{h}.
 $$
 
-equivalently all [[Eigenvalues|eigenvalues]] of $$\nabla^2 f(x)$$ are $$\ge 0$$. In one dimension, $$f''(x) \ge 0$$: the slope never decreases. The idea is that $$\mathbf{h}^\top \nabla^2 f\, \mathbf{h}$$ is the second derivative of $$f$$ along the line through $$x$$ in direction $$\mathbf{h}$$, and a function is convex exactly when it is convex along every line.
+The number $$\mathbf{h}^\top \nabla^2 f\, \mathbf{h}$$ is the second derivative of $$f$$ along the line through $$x$$ in direction $$\mathbf{h}$$. So the condition says that $$f$$ is convex along every line, and every chord lies on some line. An equivalent condition is that all [[Eigenvalues|eigenvalues]] of $$\nabla^2 f(x)$$ are $$\ge 0$$.
 
-Two checks:
+Here is the test on two functions from earlier notes:
 
-- **Softplus** $$f(z) = \log(1 + e^z)$$, the logistic loss when $$z$$ is minus the margin. $$f'(z) = \sigma(z)$$ and $$f''(z) = \sigma(z)(1 - \sigma(z)) > 0$$. Convex.
-- **Log-sum-exp** $$f(z) = \log \sum_k e^{z_k}$$, the normalizer of [[Softmax]]. Its Hessian is $$\operatorname{diag}(p) - p\,p^\top$$ with $$p = \operatorname{softmax}(z)$$. For any $$\mathbf{h}$$,
+- **Softplus**, $$f(z) = \log(1 + e^z)$$. This is the loss of [[Logistic Regression]] for an example with label 0 and score $$z$$. Its derivative is the sigmoid, $$f'(z) = \sigma(z)$$, and the derivative of that is $$f''(z) = \sigma(z)(1 - \sigma(z))$$. Both factors lie between 0 and 1, so the product is positive, and softplus is convex.
+- **Log-sum-exp**, $$f(z) = \log \sum_k e^{z_k}$$, the logarithm of the denominator in [[Softmax]]. Its Hessian is $$\operatorname{diag}(p) - p\,p^\top$$, where $$p = \operatorname{softmax}(z)$$ is the vector of probabilities and $$\operatorname{diag}(p)$$ is the matrix with $$p$$ on the diagonal and 0 elsewhere. For any $$\mathbf{h}$$,
 
 $$
-\mathbf{h}^\top \big(\operatorname{diag}(p) - p\,p^\top\big) \mathbf{h} = \sum_k p_k h_k^2 - \Big(\sum_k p_k h_k\Big)^2 ,
+\mathbf{h}^\top \big(\operatorname{diag}(p) - p\,p^\top\big) \mathbf{h} = \sum_k p_k h_k^2 - \Big(\sum_k p_k h_k\Big)^2 .
 $$
 
-which is the variance of $$h_K$$ when the index $$K$$ is drawn from $$p$$. A variance is $$\ge 0$$, so log-sum-exp is convex.
+This is a variance. Draw an index $$K$$ at random, with $$K = k$$ having probability $$p_k$$, and look at the number $$h_K$$. The first sum is the average of its square, and the second part is the square of its average. A variance is $$\ge 0$$, so log-sum-exp is convex.
 
 ## Why every local minimum is global
 
-Suppose $$x$$ is a local minimum of a convex $$f$$ but some $$y$$ has $$f(y) < f(x)$$. Walk from $$x$$ toward $$y$$. By the chord inequality, at every point $$\lambda x + (1 - \lambda) y$$ with $$\lambda < 1$$,
+Suppose $$x$$ is a local minimum of a convex $$f$$, and suppose that some point $$y$$ far away is lower, $$f(y) < f(x)$$. We show that this is impossible. Walk from $$x$$ toward $$y$$. The chord goes down all the way from $$f(x)$$ to $$f(y)$$, and the graph is not above the chord. So at every point $$\lambda x + (1 - \lambda) y$$ with $$0 \le \lambda < 1$$,
 
 $$
 f\big(\lambda x + (1 - \lambda) y\big) \le \lambda f(x) + (1 - \lambda) f(y) < f(x) .
 $$
 
-Points arbitrarily close to $$x$$ (take $$\lambda$$ near 1) are strictly lower, so $$x$$ was not a local minimum. Contradiction. With the first-order test it is even shorter: if $$\nabla f(x) = 0$$, the tangent inequality reads $$f(y) \ge f(x)$$ for every $$y$$. **A zero gradient is a certificate of global optimality.**
+With $$\lambda$$ close to 1, for example 0.999, such a point is very close to $$x$$ and still lower than $$x$$. But a local minimum is lower than, or equal to, all points near it. So $$x$$ cannot be one, and no lower point $$y$$ can exist.
 
-Two more consequences. The set of minimizers is convex (if two points are optimal, so is the segment between them), so there is either one minimum or a connected flat set of them, never isolated competing valleys. And a strictly convex function has at most one minimizer.
+The tangent test gives another useful fact. If $$\nabla f(x) = 0$$, the tangent inequality becomes $$f(y) \ge f(x)$$ for every $$y$$. So for a convex function, **a point where the gradient is zero is a global minimum**. For other functions it may also be a local minimum, a maximum or neither.
+
+Two more facts follow:
+
+- If two points both have the lowest value, the chord between them is flat, and the graph can be neither above it nor below the lowest value. So every point between them has the lowest value too. The lowest points are therefore either a single point or one connected flat region, never two separate valleys. (A convex function may also have no lowest point: $$e^x$$ falls toward 0 forever and never reaches it.)
+- A strictly convex function has at most one lowest point, because with two of them the function at the midpoint would have to lie below the lowest value.
 
 ## How fast gradient descent converges
 
-Convexity says where gradient descent ends up. How fast it gets there depends on how much the curvature differs between directions. One step of gradient descent is $$\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$$, where the **learning rate** $$\eta$$ sets the size of the step.
+For a convex loss, gradient descent with a small enough step approaches the lowest value. How fast depends on how different the **curvature** (the second derivative) is in different directions. Write $$\theta_t$$ for the parameters after $$t$$ steps. One step of gradient descent is $$\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$$. It moves against the gradient, and the **learning rate** $$\eta$$ (eta) sets the size of the step.
 
-**An example.** Take the bowl $$L(x, y) = \tfrac12(x^2 + 10y^2)$$, with curvature 1 along $$x$$ and 10 along $$y$$. Its gradient is $$(x, 10y)$$, so one step multiplies $$x$$ by $$1 - \eta$$ and $$y$$ by $$1 - 10\eta$$.
+**An example.** Take the bowl $$L(x, y) = \tfrac12(x^2 + 10y^2)$$. Its second derivative is 1 along $$x$$ and 10 along $$y$$, and its lowest point is $$(0, 0)$$. Its gradient is $$(x, 10y)$$. One step changes $$x$$ to $$x - \eta x$$ and $$y$$ to $$y - 10\eta y$$, so it multiplies $$x$$ by $$1 - \eta$$ and $$y$$ by $$1 - 10\eta$$.
 
-1. The steep direction $$y$$ needs a small step. With $$\eta = 1/10$$ it reaches 0 in one step.
-2. The flat direction $$x$$ has to use the same $$\eta$$, so it shrinks only by a factor 0.9 per step.
+1. The steep direction $$y$$ needs a small learning rate. If $$\eta$$ is above $$2/10$$, the factor $$1 - 10\eta$$ is below −1, and $$y$$ grows at every step. With $$\eta = 1/10$$ the factor is 0, and $$y$$ reaches 0 in one step.
+2. The flat direction $$x$$ has to use the same $$\eta$$. With $$\eta = 1/10$$ its factor is 0.9, so after 10 steps $$x$$ is still at $$0.9^{10} = 0.35$$ of its starting value.
 
 The larger the ratio between the two curvatures, here 10, the longer the flat direction takes.
 
-**In general.** Assume the curvature is bounded on both sides: every eigenvalue of the Hessian lies between $$\mu > 0$$ and $$\beta$$. The upper bound is **$$\beta$$-smoothness** (the [[Gradient Descent]] note uses it for the descent lemma); the lower bound is **$$\mu$$-strong convexity**. Their ratio $$\kappa = \beta/\mu$$ is the **condition number**.
+**In general.** Assume that in every direction and at every point the curvature is at least $$\mu > 0$$ (mu) and at most $$\beta$$ (beta). In other words, all eigenvalues of the Hessian lie between these two numbers. The upper limit is called **$$\beta$$-smoothness**, and the lower one **$$\mu$$-strong convexity**. Their ratio $$\kappa = \beta/\mu$$ (kappa) is the **condition number**. In the example, $$\mu = 1$$, $$\beta = 10$$ and $$\kappa = 10$$.
 
-Two facts work together. Each step makes progress in proportion to the squared gradient, and strong convexity makes the gradient large whenever the loss is far above its minimum $$L^\ast$$. With learning rate $$\eta = 1/\beta$$ this gives
+Write $$L^\ast$$ for the lowest value of the loss. Two facts work together. Each step lowers the loss by an amount that grows with the squared length of the gradient. And strong convexity makes the gradient long whenever the loss is far above $$L^\ast$$. With learning rate $$\eta = 1/\beta$$ this gives
 
 $$
 L(\theta_{t+1}) - L^\ast \le \Big(1 - \frac{\mu}{\beta}\Big) \big(L(\theta_t) - L^\ast\big) = \Big(1 - \frac{1}{\kappa}\Big) \big(L(\theta_t) - L^\ast\big) .
@@ -133,13 +140,13 @@ $$
 <details class="nb-more" markdown="1">
 <summary markdown="span">Where the factor comes from, in three steps</summary>
 
-**Step 1: each step makes progress.** With learning rate $$\eta = 1/\beta$$, the descent lemma gives
+**Step 1: each step makes progress.** Because the curvature is at most $$\beta$$, the loss lies below a parabola-shaped bowl of curvature $$\beta$$ that touches it at $$\theta_t$$. The step with $$\eta = 1/\beta$$ goes to the lowest point of this bowl, which is $$\lVert \nabla L(\theta_t) \rVert^2 / (2\beta)$$ below the start. The loss is at least as low there. (The next note derives this, under the name descent lemma.)
 
 $$
 L(\theta_{t+1}) \le L(\theta_t) - \frac{1}{2\beta}\, \lVert \nabla L(\theta_t) \rVert^2 .
 $$
 
-**Step 2: a large gap forces a large gradient.** Strong convexity means the loss lies above a quadratic around any point $$\theta$$, with $$g = \nabla L(\theta)$$:
+**Step 2: a large gap forces a large gradient.** Because the curvature is at least $$\mu$$, the loss also lies above a bowl of curvature $$\mu$$ that touches it at a point $$\theta$$. With $$g = \nabla L(\theta)$$, this holds for every other point $$\theta'$$:
 
 $$
 L(\theta') \ge L(\theta) + g^\top (\theta' - \theta) + \frac{\mu}{2}\, \lVert \theta' - \theta \rVert^2 .
@@ -155,19 +162,23 @@ $$
 
 </details>
 
-The gap to the optimum shrinks by at least a fixed factor every step: **linear convergence** (linear on a log plot). With $$\kappa = 10$$, the factor is $$0.9$$, and cutting the gap by $$10^6$$ takes at most $$\ln(10^6)/(-\ln 0.9) \approx 131$$ steps. With $$\kappa = 1000$$ it takes at most about 13,800. (On a quadratic bowl the gap shrinks by the square of this factor, $$(1 - 1/\kappa)^2$$, so half as many steps are enough; Figure 2 of [[Gradient Descent]] measures that rate.) The condition number, not the dimension, sets the cost; that is why the narrow valleys in [[Gradient Descent]] are slow, and why [[Momentum and Adam|momentum]] (which improves the dependence to $$\sqrt\kappa$$ on quadratics) and preconditioning help.
+So every step multiplies the gap $$L(\theta_t) - L^\ast$$ by at most $$1 - 1/\kappa$$. This is called **linear convergence**, because the gap becomes a straight line when its logarithm is plotted against the number of steps.
 
-Without strong convexity ($$\mu = 0$$, flat directions allowed) gradient descent still converges, but only as $$L(\theta_T) - L^\ast \le \beta\, \lVert \theta_0 - \theta^\ast \rVert^2 / (2T)$$: halving the gap doubles the steps.
+With $$\kappa = 10$$ the factor is $$0.9$$. To make the gap a million times smaller we need $$0.9^T \le 10^{-6}$$, which holds after $$\ln(10^6)/(-\ln 0.9) \approx 131$$ steps. With $$\kappa = 1000$$ the factor is 0.999, and the same formula gives about 13,800 steps. These are upper limits. In the bowl of the example, $$x$$ shrinks by 0.9 per step and the loss contains $$x^2$$, so the gap shrinks by $$0.9^2$$, and half as many steps are enough. (Figure 2 of [[Gradient Descent]] measures this.)
+
+The number of parameters does not appear in this bound, only the condition number. A large $$\kappa$$ means a long narrow valley, and there gradient descent is slow. Two remedies come later. [[Momentum and Adam|Momentum]] remembers earlier steps, and on bowl-shaped losses the number of steps then grows with $$\sqrt\kappa$$ instead of $$\kappa$$. **Preconditioning** uses a different step size in each direction, so that the valley becomes rounder.
+
+If some directions are completely flat ($$\mu = 0$$), gradient descent on a convex loss still approaches the lowest value, if there is a lowest point $$\theta^\ast$$, but more slowly. After $$T$$ steps with $$\eta = 1/\beta$$ the guarantee is $$L(\theta_T) - L^\ast \le \beta\, \lVert \theta_0 - \theta^\ast \rVert^2 / (2T)$$. To halve this bound, $$T$$ must be doubled, so each further halving costs twice as many steps as the one before.
 
 ## Which ML losses are convex
 
-Rather than checking Hessians each time, build convex functions from a few rules:
+We do not have to compute a Hessian for every loss. Three rules build new convex functions from known ones:
 
 - **Nonnegative sums**: if $$f$$ and $$g$$ are convex and $$a, b \ge 0$$, then $$af + bg$$ is convex. A training loss is an average of per-example losses, so it is convex if each one is.
-- **Affine pre-composition**: if $$f$$ is convex, so is $$\theta \mapsto f(A\theta + b)$$. A straight line in $$\theta$$ maps to a straight line in $$A\theta + b$$, so chords are preserved.
-- **Pointwise maximum**: $$\max(f, g)$$ of convex functions is convex. A chord above both graphs is above their maximum.
+- **A linear function inside**: if $$f$$ is convex, then $$f(A\theta + b)$$ is a convex function of $$\theta$$, for any matrix $$A$$ and vector $$b$$. (A function of the form $$A\theta + b$$ is called **affine**.) When $$\theta$$ moves along a straight line, so does $$A\theta + b$$, so a chord of the new function is a chord of $$f$$.
+- **Maximum of two functions**: if $$f$$ and $$g$$ are convex, so is the function that takes the larger of the two values at each point, $$\max(f, g)$$. Its chord is not below the chord of $$f$$ nor that of $$g$$, so it is not below either graph.
 
-Now the classical models follow in one line each. The common pattern: a convex function of a quantity that is **linear in the parameters**.
+With these rules, each model of the earlier notes needs only one line. In every case the model computes a score that is **linear in the parameters**, and the loss is a convex function of that score. In the table, $$x$$ and $$y$$ are the input and target of one example, which are fixed numbers, and $$w$$ or $$W$$ holds the parameters. For logistic regression and the SVM the label $$y$$ is +1 or −1. For softmax $$y$$ is the number of the correct class, so $$z_y$$ is its score.
 
 | model | per-example loss | why convex |
 |---|---|---|
@@ -177,65 +188,69 @@ Now the classical models follow in one line each. The common pattern: a convex f
 | [[Support Vector Machines]] | $$\max(0,\ 1 - y\, w^\top x)$$ | maximum of two affine functions |
 | L2 or L1 [[Regularization]] | $$\lambda \lVert w \rVert_2^2$$ or $$\lambda \lVert w \rVert_1$$ | norms are convex |
 
-Convex is not the same as having a unique minimum. Least squares has Hessian $$2X^\top X$$, which is positive semidefinite always, but positive definite (strictly convex) only if the feature columns are independent ([[Span, Basis and Rank]]). With collinear features the minimizers form a line, as convexity allows. Adding an L2 penalty adds $$2\lambda$$ to every eigenvalue, making the problem strongly convex with $$\mu \ge 2\lambda$$. Similarly, logistic regression on linearly separable data has no minimizer at all: the loss keeps decreasing as $$\lVert w \rVert \to \infty$$.
+A convex loss does not always have exactly one best solution. There may be many. In linear regression with the same length stored twice, once in metres and once in centimetres, many pairs of weights give the same predictions, and they form a line of equally good solutions. In terms of the Hessian: for the sum of squared errors it is $$2X^\top X$$, where $$X$$ is the matrix with one example per row. Its eigenvalues are never negative. They are all positive only if no feature column is a combination of the others ([[Span, Basis and Rank]]), and then the solution is unique. Adding an L2 penalty $$\lambda \lVert w \rVert_2^2$$ adds $$2\lambda$$ to every eigenvalue. Then all curvatures are at least $$2\lambda$$, the loss is strongly convex, and there is exactly one best solution.
 
-A useful corollary for deep learning: training only a linear layer (or a logistic head) on top of **frozen** features is a convex problem. Linear probes, used to evaluate [[Contrastive Learning|self-supervised]] representations, have no bad local minima for that reason; with an L2 penalty the optimum is also unique, so the result is reproducible.
+There may also be none. If a line separates the two classes perfectly, the loss of logistic regression without a penalty keeps falling toward 0 as the weights grow, and no finite weights are best.
+
+Convexity also helps inside deep learning. Suppose we take a neural network that is already trained, keep its weights fixed (**frozen**), use its outputs as features, and train only a linear regression or logistic regression on top. This is called a **linear probe**, and it is used to test how much information the features contain. Since the features are now fixed numbers, the loss is convex in the new weights. Every minimum is global, and with an L2 penalty there is only one, so the result does not depend on the starting point.
 
 ## Neural networks are not convex
 
-The simplest possible "network" already breaks convexity. Take two weights in a chain, predicting $$w_1 w_2 x$$, and fit the single example $$x = 1$$, $$y = 1$$ with squared loss:
+A neural network passes its input through several layers, and each layer multiplies by its own weights. Even the smallest case is not convex. Take two weights one after the other: the input $$x$$ is multiplied by $$w_1$$, and the result by $$w_2$$, so the prediction is $$w_1 w_2 x$$. Train it on a single example with $$x = 1$$ and $$y = 1$$, using the squared loss:
 
 $$
 L(w_1, w_2) = (w_1 w_2 - 1)^2 .
 $$
 
-Both $$(1, 1)$$ and $$(-1, -1)$$ give loss 0. Their midpoint $$(0, 0)$$ gives loss $$1$$, above the chord value 0, so $$L$$ is not convex. At the origin the gradient is zero but the Hessian is $$\begin{bmatrix} 0 & -2 \\ -2 & 0 \end{bmatrix}$$, with eigenvalues $$+2$$ and $$-2$$: a **saddle point**. The minimizers form a hyperbola $$w_1 w_2 = 1$$, which is not a convex set.
+Both $$(1, 1)$$ and $$(-1, -1)$$ give the product 1 and so loss 0. Their midpoint $$(0, 0)$$ gives loss $$(0 - 1)^2 = 1$$, above the chord between them, which has height 0. So $$L$$ is not convex.
 
-Real networks have the same features on a huge scale.
+The point $$(0, 0)$$ is interesting. Its gradient, $$\big(2(w_1 w_2 - 1)\,w_2,\ 2(w_1 w_2 - 1)\,w_1\big)$$, is zero there, but it is not a minimum. If both weights grow to 0.1, the loss falls to $$(0.01 - 1)^2 = 0.980$$. If one becomes 0.1 and the other −0.1, it rises to $$(-0.01 - 1)^2 = 1.020$$. Such a point, lower in some directions and higher in others, is a **saddle point**. In the Hessian this shows as eigenvalues of both signs: here it is $$\begin{bmatrix} 0 & -2 \\ -2 & 0 \end{bmatrix}$$, with eigenvalues $$+2$$ and $$-2$$.
 
-- **Symmetries.** Swap two hidden units of an [[Neural Networks|MLP]] (their incoming and outgoing weights together) and the function is unchanged. A layer with $$n$$ hidden units has $$n!$$ copies of every minimum. Averaging two of them typically mixes unrelated units and gives a bad network, so the loss cannot be convex. ReLU networks have another symmetry: scale a unit's input weights by $$c > 0$$ and its output weights by $$1/c$$.
-- **Saddles.** Points where the gradient vanishes but some Hessian eigenvalues are negative are abundant, especially at high loss.
-- **The product structure.** Composing layers multiplies weights, as in $$w_1 w_2$$ above, and products of parameters are not convex.
+Real networks have the same properties with many more weights.
+
+- **Equal copies of every solution.** Take a layer of a [[Neural Networks|neural network]] and exchange two of its units together with all their incoming and outgoing weights. The network computes the same function, but the weights are a different point. A layer with $$n$$ units can be ordered in $$n!$$ ways, so 10 units already give $$10! = 3{,}628{,}800$$ copies of a solution. If the loss were convex, the average of two copies would be equally good. In practice such an average mixes unrelated units and usually gives a bad network.
+- **Saddle points.** Points where the gradient is zero and some eigenvalues of the Hessian are negative are very common, mostly where the loss is still high.
+- **Products of weights.** Each layer multiplies the result of the one before, so the output contains products such as $$w_1 w_2$$ above, and the output is no longer linear in the parameters. The rule used for the table does not apply.
 
 ## Why gradient descent works anyway
 
-None of the convex guarantees apply, yet SGD trains networks reliably. The full answer is open, but several pieces are well supported.
+So none of the guarantees above hold for neural networks. Still, they are trained every day with [[Stochastic Gradient Descent]] (SGD), which is gradient descent with the gradient estimated from a few examples at a time. Why this works is not fully understood, but several partial answers are well supported.
 
-- **Saddles are unstable.** A saddle has a direction of negative curvature, and along it gradient descent is repelled; with random initialization and the noise of [[Stochastic Gradient Descent|SGD]], iterates do not get stuck at strict saddles in practice, though they can slow down near them.
-- **Bad local minima seem rare in large networks.** Empirical studies of large, over-parameterized networks find that the local minima SGD reaches have similar, low training loss, and that different solutions are often connected by low-loss paths. Many parameter settings fit the data, and they form large connected regions rather than isolated holes.
-- **Locally, it looks convex.** Near a reasonable minimum the loss is approximately quadratic with a positive semidefinite Hessian ([[Taylor Series]]), so the convex analysis above describes the end of training even if not the beginning.
-- **The goal is not the global minimum.** For [[Overfitting and Generalization|generalization]] the exact training optimum does not matter much; which of the many good minima the optimizer finds, shaped by learning rate, batch size and architecture, matters more.
+- **Saddle points do not hold the optimizer.** At a saddle some direction leads down. After a tiny push in that direction, gradient descent moves further and further away. The random start and the noise of SGD provide such a push. So in practice training does not stop at a saddle that has a downward-curving direction, but it can become slow near one.
+- **Bad local minima seem rare in large networks.** Experiments were made with networks that have more parameters than needed to fit the training data (**over-parameterized** networks). Repeated runs of SGD ended with similarly low training loss. Different solutions could often be connected by a path along which the loss stays low. So the good solutions seem to form large connected regions and not separate holes.
+- **Near a minimum the loss looks convex.** Around a minimum, the loss is approximately a bowl, with no negative curvature ([[Taylor Series]]). So the speed analysis above describes the end of training approximately, even if it does not describe the beginning.
+- **The very lowest training loss is not needed.** What counts is the error on new data ([[Overfitting and Generalization]]). Many minima fit the training data, and they can differ in this error. Which one the optimizer reaches depends on the learning rate, on how many examples are used per step, and on the structure of the network.
 
 The slow-down near a saddle is easy to see on a two-dimensional example (Figure 2).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/convexity-optimizers-saddle-point.png" alt="A 3-D saddle surface, curving up along one horizontal axis and down along the other, with optimizer paths drawn on it. Legend: SGD (red), Momentum (green), NAG (magenta), Adagrad (blue), Adadelta (yellow), RMSprop (black). The red path stays at the saddle point, the green and magenta paths have moved a little, the blue and black paths run down the falling side, and the yellow path has left the plotted surface." width="480" loading="lazy">
-<figcaption>Figure 2. Six optimizers started near the saddle point of a surface that curves up in one direction and down in the other, shown part-way through the run. Plain gradient descent (red) barely moves: near the saddle the gradient along the escape direction is tiny. Momentum and Nesterov (green, magenta) build up speed only slowly, while the per-coordinate methods (Adagrad, RMSprop, Adadelta) rescale that small component and head down the negative-curvature side.
+<figcaption>Figure 2. Six optimizers started near the saddle point of a surface that curves up in one direction and down in the other, shown part-way through the run. Plain gradient descent (red, labelled SGD) barely moves, because near the saddle the gradient along the downward direction is tiny. The other five are variants of gradient descent, and most of them are explained in the note Momentum and Adam. Momentum and its variant NAG (green, magenta) add up earlier steps and gain speed only slowly here. Adagrad, RMSprop and Adadelta (blue, black, yellow) adjust the step size for each coordinate separately. They enlarge the step in the direction with the tiny gradient and go down that side.
 <span class="nb-credit">Source: Sebastian Ruder (2016), <a href="https://arxiv.org/abs/1609.04747">An overview of gradient descent optimization algorithms</a>, Fig. 4b (animation frame by Alec Radford).</span></figcaption>
 </figure>
 
-So the practical lesson: for convex models, trust the optimizer and tune for speed; for neural networks, the convex picture explains the local behaviour (step sizes, conditioning, why [[Momentum and Adam]] help), while initialization, normalization and architecture take care of the global landscape.
+In practice, this means the following. If a convex model gives poor results, the optimizer has not stopped in a wrong valley. Either it has not run long enough, or the model or the data are the problem. For a neural network the result can depend on the start and on the settings of the optimizer. The convex theory still helps there to understand what happens over a few steps: which learning rates are too large, why narrow valleys are slow, and why the methods in [[Momentum and Adam]] help. How the weights are first chosen and how the network is built also matter; later chapters cover both.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Is $$f(x, y) = x^2 + 3xy + y^2$$ convex?</summary>
 
-No. Its Hessian is $$\begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}$$, with eigenvalues $$2 \pm 3$$, that is $$5$$ and $$-1$$. Along $$(1, -1)$$ the function curves down: $$f(t, -t) = -t^2$$. A positive diagonal is not enough; all eigenvalues must be non-negative.
+No. Its second derivatives form the Hessian $$\begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}$$, with eigenvalues $$2 \pm 3$$, that is $$5$$ and $$-1$$. One of them is negative. Its eigenvector is $$(1, -1)$$, and along this direction the function curves down: $$f(t, -t) = t^2 - 3t^2 + t^2 = -t^2$$. Along $$x$$ and along $$y$$ alone the function curves up (the 2s on the diagonal), but that is not enough; no direction may curve down.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Gradient descent with $$\eta = 1/\beta$$ on a strongly convex loss with condition number $$\kappa = 100$$: how many steps are enough to cut the gap to the optimum by a factor of $$10^4$$?</summary>
 
-Each step multiplies the gap by at most $$1 - 1/\kappa = 0.99$$. The cut is guaranteed once $$0.99^T \le 10^{-4}$$, that is after $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ steps. It may come sooner: a quadratic needs at most half as many.
+Each step multiplies the gap by at most $$1 - 1/\kappa = 0.99$$. The cut is guaranteed once $$0.99^T \le 10^{-4}$$, that is after $$T \ge \ln(10^4)/(-\ln 0.99) \approx 9.21/0.01005 \approx 917$$ steps. It may come sooner: on a bowl-shaped (quadratic) loss the gap shrinks by at least the square of this factor per step, so at most half as many steps are needed.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">"Least squares is convex, so it always has exactly one best weight vector." Is that right?</summary>
 
-No. Convex guarantees that every minimum is global, not that there is only one. With collinear features $$X^\top X$$ is singular and the minimizers form a whole line or plane. An L2 penalty makes the problem strongly convex and the minimizer unique.
+No. Convexity guarantees that every minimum is global, not that there is only one. If one feature is a combination of the others, for example the same length in metres and in centimetres, different weight vectors give the same predictions. Then $$X^\top X$$ has an eigenvalue 0, and the best weight vectors form a whole line or plane. An L2 penalty makes all eigenvalues positive, and then exactly one weight vector is best.
 
 </details>
 

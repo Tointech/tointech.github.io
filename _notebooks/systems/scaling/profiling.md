@@ -1,18 +1,18 @@
 ---
 title: Profiling and Speeding Up Training
-updated: 2027-01-01
+updated: 2027-01-02
 order: 3
 tags: [scaling, performance]
 aliases: [Profiling, Performance Profiling, PyTorch Profiler, Amdahl's Law]
 ---
-> **Why it matters.** The same model on the same GPU can take 1000 ms per step or 90 ms, with no change to the mathematics. That factor of eleven is the difference between one experiment a week and one or two a day. But most speed tricks do nothing for most jobs, because each one attacks a single bottleneck and yours may be another. This note is about finding the bottleneck first: how to time a GPU correctly, how to know how far from the limit you are, how to read a trace, which fix belongs to which symptom, and when to stop.
+> **Why it matters.** A training step is one batch: forward pass, backward pass and weight update. The same model on the same GPU can take 1000 ms per step or 90 ms, with almost no change to the mathematics (the example of Figure 4 below). That factor of eleven is the difference between one experiment a week and one or two a day. But most speed tricks do nothing for most jobs, because each one speeds up a single slow part (the bottleneck), and yours may be another. This note is about finding the bottleneck first: how to time a GPU correctly, how to know how far from the limit you are, how to read a trace (a timeline of what the CPU and GPU did), which fix belongs to which symptom, and when to stop.
 
 **Builds on:** [[Arithmetic Intensity and the Roofline Model]] · [[Monitoring GPUs]] · [[Kernels and Compilers]] · [[FLOPs and Memory of a Transformer]] · [[Mixed-Precision Training]]<br>**Leads to:** [[Data Loading and Storage]] · [[Data Parallelism]] · [[Activation Checkpointing]] · [[Reimplementing a Paper]]
 {: .nb-path}
 
 ## Diagnose before you treat
 
-A training step can be slow for three reasons on the GPU itself. It is **compute-bound** when the arithmetic units are the limit, **memory-bound** when moving data between GPU memory and the chip is the limit, and **overhead-bound** when the GPU waits for the CPU to launch the next piece of work. He (2022) made this split popular, and [[Kernels and Compilers#Three ways to be slow|Kernels and Compilers]] derives it. In a real job two more waits sit outside the model: waiting for the next batch (a **data stall**) and waiting for other GPUs (**communication**, or a slow partner).
+A training step can be slow for three reasons on the GPU itself. It is **compute-bound** when the arithmetic units are the limit, **memory-bound** when moving data between GPU memory and the chip is the limit, and **overhead-bound** when the GPU waits for the CPU to launch the next piece of work. He (2022) made this split popular, and [[Kernels and Compilers#Three ways to be slow|Kernels and Compilers]] derives it. In a real job two more waits sit outside the model: waiting for the next batch (a **data stall**) and waiting for other GPUs (**communication**, the time to exchange data between GPUs, or another GPU that finishes its own part late).
 
 The distinction matters because the cures do not transfer. A GPU with twice the FLOP/s does not help a job that waits for Python. More data-loader workers do not help a job whose attention runs in the wrong precision. So the work has a fixed order: measure the step, compare it with what the hardware could do, find the largest wait, fix that one thing, and measure again. Figure 1 is the procedure on one page. It goes from outside to inside, because the first questions are cheap and rule out the most.
 
@@ -83,22 +83,24 @@ The distinction matters because the cures do not transfer. A GPU with twice the 
 <text class="ts" x="370" y="359">After every fix: measure again and start from</text>
 <text class="ts" x="370" y="375">question 1. The bottleneck has moved.</text>
 </svg>
-<figcaption>Figure 1. A decision procedure for a slow training job. The first two questions are experiments that take minutes and need no profiler. Only then is it worth opening a trace. After each fix, start again: removing one bottleneck exposes the next. (schematic)</figcaption>
+<figcaption>Figure 1. A decision procedure for a slow training job. The first two questions are experiments that take minutes and need no profiler, the tool that records which operation ran when. Only then is it worth recording and opening a trace. After each fix, start again: removing one bottleneck exposes the next. (schematic)</figcaption>
 </figure>
 
-**Question 1** needs one change: keep a real batch in GPU memory and train on it repeatedly. The loss is meaningless; the step time is not. If the step drops from 200 to 120 ms, 80 ms of every step was the input pipeline, and nothing you do to the model will win it back. [[Data Loading and Storage]] has the cures.
+**Question 1** needs one change: keep a real batch in GPU memory and train on it repeatedly. The model only learns this one batch, so the loss means nothing, but the step time tells you how fast training runs when data never has to be fetched. If the step drops from 200 to 120 ms, the other 80 ms of every step were spent waiting for data, and nothing you do to the model will win it back. [[Data Loading and Storage]] has the cures.
 
-**Overhead has a quick test too.** It does not grow with the batch, while compute and memory traffic do. Double the batch: if the step takes only 10% longer, you were probably overhead-bound (He, 2022).
+**Overhead has a quick test too.** Launching a kernel, one function that runs on the GPU, costs the CPU the same time whether the kernel processes 8 examples or 16. So overhead does not grow with the batch, while compute and memory traffic do. Double the batch: if the step takes only 10% longer, you were probably overhead-bound (He, 2022).
 
 ## Measure correctly
 
-**The clock lies.** A **kernel** is one function that runs on the GPU. When Python calls a PyTorch operation on a GPU tensor, the CPU only puts the kernel in a queue and returns at once. A clock read right afterwards measures how fast you can *queue* work, not how fast it runs. Call `torch.cuda.synchronize()` before every clock read, so that the CPU waits until the queue is empty.
+**Wait for the GPU before you read the clock.** When Python calls a PyTorch operation on a GPU tensor, the CPU only puts the kernel in a queue and returns at once. A clock read right afterwards measures how fast you can *queue* work, not how fast it runs. Call `torch.cuda.synchronize()` before every clock read, so that the CPU waits until the queue is empty.
 
-The mistake has a typical disguise. Time the forward pass, the backward pass and `loss.item()` separately without synchronizing: the first two look nearly free, and `.item()` seems to take 80 ms. Nothing is wrong with `.item()`. It is the first call that needs a result, so the whole wait lands on it.
+The mistake is easy to miss. `loss.item()` copies the value of the loss from the GPU into an ordinary Python number. Time the forward pass, the backward pass and `loss.item()` separately, without synchronizing, in a step that keeps the GPU busy for about 80 ms: the first two look nearly free, and `.item()` seems to take 80 ms. Nothing is wrong with `.item()`. It is the first call that needs a result, so the whole wait lands on it.
 
-**The first steps are not typical.** Memory is allocated for the first time, libraries load, and `torch.compile` may spend minutes compiling. Skip them.
+**The first steps are not typical.** Memory is allocated for the first time, libraries load, and `torch.compile`, which translates the model into faster GPU code when it first runs, may spend minutes on that. Skip them.
 
-**Later steps vary.** A Hugging Face tutorial timed one identical matrix multiplication repeatedly: it usually took about 580 µs, yet the mean of five was 1,084 µs because of a few slow ones (Gosthipaty et al., 2026). Report the median and a high percentile. A median of 100 ms with a 95th percentile of 400 ms means periodic stalls, which is a different problem from a steady 160 ms.
+**Later steps vary.** A Hugging Face tutorial timed one identical matrix multiplication repeatedly: it usually took about 580 µs, yet the mean of five was 1,084 µs because of a few slow ones (Gosthipaty et al., 2026). Report the median, the time that half of the steps stay under, and the 95th percentile, the time that 95% of them stay under. Suppose the median is 100 ms and the 95th percentile 400 ms. Then most steps are fine and a few wait for something, such as the data loader. If every step takes 160 ms, the cause is in the normal work of each step.
+
+The function below runs 20 steps without recording them, then times 100 steps.
 
 ```python
 import time, torch
@@ -122,35 +124,35 @@ Use this for diagnosis only: the synchronizations stop the CPU from working ahea
 
 ### Why 100% utilization proves little
 
-`nvidia-smi` defines GPU utilization as the percentage of time during which *one or more kernels* was executing. It says nothing about how much of the chip that kernel used. A low value is a reliable alarm; a high value proves little ([[Monitoring GPUs]]).
+`nvidia-smi`, the command that shows the state of NVIDIA GPUs, reports a number called GPU utilization. It is defined as the percentage of time during which *one or more kernels* was executing. It says nothing about how much of the chip that kernel used. One small kernel that uses a single core counts as 100%. So a low value tells you for certain that the GPU is waiting, but a high value does not tell you that it is used well ([[Monitoring GPUs]]).
 
-It can even point the wrong way. Hao et al. (2023) profiled the models of TorchBench, a suite of 84 models used to test PyTorch. One text model kept the GPU active 98.0% of the time in training and 44.7% in inference on the same input. The authors traced this to precision: inference used 16-bit numbers, so its kernels finished earlier and the GPU sat idle while the CPU caught up. The *slower* configuration had the better-looking utilization.
+It can even point the wrong way. Hao et al. (2023) profiled the models of TorchBench, a suite of 84 models used to test PyTorch. One text model kept the GPU active 98.0% of the time in training and 44.7% in inference on the same input. The authors traced this to precision: training used 32-bit numbers and inference 16-bit ones. The 16-bit kernels finished earlier, and the GPU then sat idle until the CPU launched the next one. So the setting with the *slower* kernels, 32-bit, showed the higher utilization.
 
-Figure 2 shows the whole suite. Data loading was excluded, so the grey part is mostly overhead: the GPU waiting for Python, the framework, or work done on the CPU. On average the GPU was active only 56.8% of the training time.
+Figure 2 shows all the models of the suite. Data loading was excluded, so the grey part is mostly overhead: the GPU waiting for Python, the framework, or work done on the CPU. On average the GPU was active only 56.8% of the training time.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/profiling-torchbench-breakdown.png" alt="Stacked bars for about 70 models sorted by the share of time the GPU is active. The leftmost models, mostly large Transformers and vgg16, are above 90 percent; the middle ones such as resnet50 are near 50 percent; reinforcement-learning and very small models on the right are near 10 percent. A thin red band for data movement appears in a few bars and the rest is grey idle time." width="680" loading="lazy">
-<figcaption>Figure 2. Share of training time in which the GPU is active (blue), copying between CPU and GPU (red) or idle (grey), for the TorchBench models on one A100 with PyTorch in eager mode. Data loading is excluded. Most language models keep the GPU busy; many detection models and the small reinforcement-learning models do not.
+<figcaption>Figure 2. Share of training time in which the GPU is active (blue), copying between CPU and GPU (red) or idle (grey), for the TorchBench models on one A100 with PyTorch in eager mode (the default, in which each operation is launched on its own as Python reaches it). Data loading is excluded. Most language models keep the GPU busy; many detection models and the small reinforcement-learning models do not.
 <span class="nb-credit">Source: Hao et al. (2023), <a href="https://arxiv.org/abs/2304.14226">TorchBench: Benchmarking PyTorch with High API Surface Coverage</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
 ### Measuring with MFU
 
-**Model FLOPs utilization** (MFU), introduced with PaLM (Chowdhery et al., 2022), divides the FLOPs per second your model needs at its current speed by the peak of the hardware:
+**Model FLOPs utilization** (MFU), introduced with Google's language model PaLM (Chowdhery et al., 2022), divides the FLOPs per second your model needs at its current speed by the peak of the hardware:
 
 $$
 \text{MFU} = \frac{\text{FLOPs per token} \times \text{tokens per second}}{\text{number of GPUs} \times \text{peak FLOP/s}} .
 $$
 
-**Example.** Training a Transformer costs about 6 FLOPs per parameter per token, plus a term for attention ([[FLOPs and Memory of a Transformer]]). For GPT-2 small, with 124 million parameters and 1024 tokens of context, that is 0.86 GFLOP per token. A batch of $$16 \times 1024$$ tokens costs 14.1 TFLOP. An A100 peaks at 312 TFLOP/s in bf16, so no step can take less than $$14.1/312 = 45$$ ms. If you measure 300 ms, MFU is $$45/300 = 15\%$$: a factor of more than six is still on the table, without buying anything.
+**Example.** Training a Transformer costs about 6 FLOPs per parameter per token, plus a term for attention ([[FLOPs and Memory of a Transformer]]). Take GPT-2 small, a language model from 2019 with 124 million parameters, 12 layers of width 768, and 1024 tokens of context. The parameters cost $$6 \times 0.124 = 0.74$$ billion FLOPs (GFLOP) per token. The attention term, 12 × layers × context × width, adds $$12 \cdot 12 \cdot 1024 \cdot 768 \approx 0.11$$ GFLOP. Together that is about 0.86 GFLOP. A batch of 16 sequences has $$16 \times 1024 = 16{,}384$$ tokens and costs $$16{,}384 \times 0.86$$ GFLOP, about 14.1 TFLOP. An A100 peaks at 312 TFLOP/s in bf16, so no step can take less than $$14.1/312 = 0.045$$ s, 45 ms. If you measure 300 ms, MFU is $$45/300 = 15\%$$. The same GPU could in theory run the step more than six times faster.
 
-What is a good value? PaLM 540B reached 46.2% on TPUs, and a carefully tuned 7B model reached 57% on 128 A100s, later 68% with `torch.compile`. Ordinary jobs are far lower. Across a large NVIDIA fleet, LLM training jobs averaged 17.2% on a closely related hardware metric (NVIDIA, 2026). Below 50% is normal, not a fault.
+What is a good value? PaLM 540B reached 46.2% on TPUs, Google's own AI chips, and a carefully tuned 7B model reached 57% on 128 A100s, later 68% with `torch.compile`. Ordinary jobs are far lower. Across many GPUs that NVIDIA monitored, LLM training jobs averaged 17.2% on a closely related number that the GPU measures itself (NVIDIA, 2026). So a value below 50% does not mean that something is broken.
 
-Two cautions. Use the *dense* peak for your precision, not the "with sparsity" figure, which is twice as high. And MFU is a diagnostic, not a goal: a wider model can raise it while training gets slower. The goal is the time to reach a given result.
+Two cautions. Use the *dense* peak for your precision. Data sheets also print a "with sparsity" figure, twice as high, which holds only when half of the weights are zero in a special pattern. And a high MFU is not the goal itself. A wider model has larger matrix multiplications, which use the chip better, so MFU rises, but each step also has more work and may take longer. What counts is the time to reach a given result.
 
 ## Read a trace
 
-A **trace** is a timeline of everything the CPU and the GPU did during a few steps. [[Monitoring GPUs]] has a ready recipe for recording one with `torch.profiler`; open the file at ui.perfetto.dev. Look at the GPU row first, and only at its gaps. Figure 3 shows the shapes that matter.
+A **trace** is a timeline of everything the CPU and the GPU did during a few steps. [[Monitoring GPUs]] has a ready recipe for recording one with `torch.profiler`; open the file at ui.perfetto.dev, a free trace viewer that runs in the browser. Each row is one worker, such as the CPU or the GPU, and each box on it is one operation, as wide as the time it took. Look at the GPU row first, and only at its gaps, because in a gap the GPU is waiting. Figure 3 shows what the common problems look like.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 660 384" width="660" role="img" aria-label="Five schematic traces of one training step: healthy, data stall, overhead, hidden synchronization, straggler">
@@ -293,14 +295,14 @@ A **trace** is a timeline of everything the CPU and the GPU did during a few ste
 <rect class="ax thin" x="625" y="340" width="25" height="18"/>
 <text class="ts" x="150" y="380">time →</text>
 </svg>
-<figcaption>Figure 3. What the usual problems look like in a trace of one step. White boxes are waiting. In the healthy step the CPU finishes launching early and the GPU row has no gaps. In the last pair the two GPUs (called <strong>ranks</strong>) take the same total time, and the culprit is rank 1, the one that waits least. (schematic)</figcaption>
+<figcaption>Figure 3. What the usual problems look like in a trace of one step. White boxes are waiting. In the healthy step the CPU finishes launching early and the GPU row has no gaps. In the last pair the two GPUs (called <strong>ranks</strong>) take the same total time, and the slow one is rank 1, the one that waits least: it arrives last at the point where the two must meet, so the other has to wait for it. (schematic)</figcaption>
 </figure>
 
-A long `cudaDeviceSynchronize` box on the CPU row is not work: the CPU is waiting for the GPU. At the end of a step that is what you want. In the middle of a step it marks a **hidden synchronization**, some line that needs a tensor's value on the CPU: `.item()`, `.cpu()`, `print(loss)`, or an `if` on a tensor. Once per step is harmless. Once per layer is not, because the CPU can never get ahead. Keep statistics as GPU tensors and read them every 50 steps.
+A long `cudaDeviceSynchronize` box on the CPU row is not work: the CPU is waiting for the GPU. At the end of a step that is good: the CPU has launched everything early, and the GPU has work left. In the middle of a step it marks a **hidden synchronization**, some line that needs a tensor's value on the CPU: `.item()`, `.cpu()`, `print(loss)`, or an `if` on a tensor. Once per step is harmless. Once per layer is not, because the CPU must then stop at every layer and cannot launch the next kernels while the GPU works. If you log numbers such as the loss, keep them as GPU tensors and read them every 50 steps.
 
 If the GPU row is full, read the kernel names. On an A100, `s16816gemm` is a 16-bit matrix multiplication on the Tensor Cores, the units built for it; a plain `sgemm` is a 32-bit one on the ordinary cores, many times slower. This catches a wrong precision that no utilization graph shows.
 
-The profiler is the first choice, not the only one:
+The profiler is the first choice, not the only one. Nsight Systems is NVIDIA's own profiler, and py-spy looks into a running Python program (`PID` is the number of its process). The fourth command prints where `torch.compile` had to stop and hand control back to Python (graph breaks), and when it compiled again:
 
 | Question | Tool |
 |---|---|
@@ -312,7 +314,7 @@ The profiler is the first choice, not the only one:
 
 ## The usual fixes, with measured evidence
 
-The best-documented sequence is Karpathy's 2024 lecture that reproduces GPT-2 small on an A100. Figure 4 lists the step times he reports and the MFU they imply.
+The best-documented sequence is Karpathy's 2024 lecture that reproduces GPT-2 small on an A100. It is the model and the batch of the MFU example above, 14.1 TFLOP per step. Figure 4 lists the step times he reports and the MFU they imply. For example, 1000 ms per step is 14.1 TFLOP/s, and $$14.1/312 = 4.5\%$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 650 212" width="650" role="img" aria-label="Bar chart: step time falls from 1000 ms to 90 ms over six changes while MFU rises from 4.5 to 50.2 percent">
@@ -357,26 +359,26 @@ The best-documented sequence is Karpathy's 2024 lecture that reproduces GPT-2 sm
 <figcaption>Figure 4. Training step time of GPT-2 small (124M) on one A100 as six changes are added one after another, and the implied MFU against the 312 TFLOP/s bf16 peak. <span class="nb-credit">Data: step times from the chapter list of A. Karpathy (2024), <a href="https://youtu.be/l8pRSuU81PU">Let's reproduce GPT-2 (124M)</a>; MFU computed here. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-Ask which limit each change attacked, and the numbers explain themselves.
+Each change helped as much as it did because of the limit it removed.
 
-- **FP32 to TF32: 3.0×.** The baseline reaches 14.1 TFLOP/s. That is only 4.5% of the bf16 peak, but 72% of the 19.5 TFLOP/s an A100 offers for 32-bit arithmetic without Tensor Cores. The job was compute-bound *on the wrong units*. One line, `torch.set_float32_matmul_precision("high")`, moves the matrix multiplications to the right ones.
-- **TF32 to bf16: 1.1×.** The peak doubles again, but the step barely moves. Matrix multiplication is no longer the bottleneck. This is what a change of regime looks like from outside. See [[Mixed-Precision Training]].
-- **`torch.compile`: 2.3×.** Now the time sits in memory traffic and kernel launches. The compiler fuses chains of small operations, so there are fewer launches and data crosses GPU memory fewer times.
-- **Fused attention: 1.35×.** `F.scaled_dot_product_attention` replaces several kernels that write and re-read a large score matrix ([[FlashAttention]]).
-- **Vocabulary 50,257 to 50,304, and a fused optimizer: 3% each.** The new size is a multiple of 128, which fits the block sizes that kernels like; `AdamW(..., fused=True)` updates many tensors in one kernel.
+- **FP32 to TF32: 3.0×.** FP32 is the ordinary 32-bit format. TF32 is a mode in which the Tensor Cores take 32-bit inputs but round them to fewer digits before multiplying. The baseline reaches 14.1 TFLOP/s. That is only 4.5% of the bf16 peak, but 72% of the 19.5 TFLOP/s an A100 offers for 32-bit arithmetic without Tensor Cores. The job was compute-bound *on the wrong units*. One line, `torch.set_float32_matmul_precision("high")`, moves the matrix multiplications to the right ones.
+- **TF32 to bf16: 1.1×.** The peak doubles, from 156 TFLOP/s in TF32 to 312 in bf16, but the step gets only 10% faster. So the matrix multiplications are no longer the bottleneck, and something else now takes most of the step. See [[Mixed-Precision Training]].
+- **`torch.compile`: 2.3×.** Now the time sits in memory traffic and kernel launches. The compiler fuses chains of small operations, that is, it turns several kernels into one. So there are fewer launches and data crosses GPU memory fewer times.
+- **Fused attention: 1.35×.** `F.scaled_dot_product_attention` replaces several kernels that write the matrix of attention scores (1024 × 1024 per head here) to memory and read it again ([[FlashAttention]]).
+- **Vocabulary 50,257 to 50,304, and a fused optimizer: 3% each.** The new size adds 47 tokens that are never used, but it is a multiple of 128 ($$393 \times 128$$). Kernels split matrices into blocks whose sides are powers of 2, and now no incomplete block is left over; `AdamW(..., fused=True)` updates many tensors in one kernel.
 
-Do not expect the same factors elsewhere. Across more than 180 models, `torch.compile` gave a geometric mean of 1.41× in training (Ansel et al., 2024). For 7B to 70B models, the PyTorch and IBM teams measured 10% to 23%.
+Do not expect the same factors elsewhere. Across more than 180 models, `torch.compile` made training 1.41× faster on average (a geometric mean, the usual average for ratios; Ansel et al., 2024). For 7B to 70B models, the PyTorch and IBM teams measured gains of 10% to 23%.
 
 Two more fixes matter often.
 
-- **Variable-length sequences.** A batch is as expensive as its longest member. With lengths 100, 120, 130 and 900, padding to 900 means 3,600 positions for 1,250 real tokens: 65% of the work is wasted. Batch similar lengths together (**bucketing**) or put several sequences in one row (**packing**), which doubled the speed of one BERT pretraining phase (Krell et al., 2021).
-- **A larger batch.** It raises throughput until the matrices are large enough. But it also changes the optimization: 30% more images per second is a loss if you then need 40% more epochs.
+- **Variable-length sequences.** A batch is a rectangular tensor, so shorter sequences are filled up with empty tokens (**padding**) to the length of the longest. With lengths 100, 120, 130 and 900, padding to 900 means $$4 \times 900 = 3{,}600$$ positions for 1,250 real tokens, so the other 2,350 positions, 65% of the work, are wasted. Batch similar lengths together (**bucketing**) or put several sequences in one row (**packing**), which doubled the speed of one BERT pretraining phase (Krell et al., 2021).
+- **A larger batch.** It raises throughput, the examples processed per second, until the matrices are large enough to keep the Tensor Cores busy. But with larger batches the model gets fewer weight updates per epoch, so it may need more epochs. If you process 30% more images per second but need 40% more epochs, training takes $$1.4/1.3 \approx 1.08$$ times as long as before.
 
-If the fast configuration does not fit in memory, [[Activation Checkpointing]] trades time for space. Use the least that lets you reach the batch you need.
+If the fast configuration does not fit in memory, [[Activation Checkpointing]] saves memory by throwing intermediate results away and computing them again later, which costs extra time. Apply it to only as many layers as you need to fit your batch.
 
 ## Profiling several GPUs
 
-In synchronous training all GPUs must finish before their gradients can be averaged, so the step time is a *maximum*, not an average. A GPU that holds up the others is a **straggler**.
+In the usual way to train on several GPUs, each GPU computes gradients on its own part of the batch. Then the gradients are averaged, and all GPUs make the same update. The averaging must wait until all GPUs have finished, so the step time is that of the *slowest* GPU, not the average. A GPU that holds up the others is a **straggler**.
 
 Rare pauses add up quickly. Suppose each of 128 GPUs pauses once every 500 steps, at its own moment:
 
@@ -384,13 +386,13 @@ Rare pauses add up quickly. Suppose each of 128 GPUs pauses once every 500 steps
 2. All 128 get through it with probability $$0.998^{128} \approx 0.77$$.
 3. So at least one GPU pauses, and holds up all the others, in $$1 - 0.77 = 23\%$$ of the steps.
 
-Lin et al. (2025) studied 3,079 LLM training jobs at ByteDance, each with at least 128 GPUs. In 42.5% of them stragglers cost at least 10%. Broken hardware was rarely the reason. The common causes were work split unevenly, sequences of unequal length, and Python's garbage collector pausing each process at a different time. Running the collector at the same step everywhere gave 12.6% on one job.
+Lin et al. (2025) studied 3,079 LLM training jobs at ByteDance, each with at least 128 GPUs. In 42.5% of them stragglers made training at least 10% slower. Broken hardware was rarely the reason. The common causes were work split unevenly, sequences of unequal length, and Python's garbage collector, which pauses a program from time to time to free unused memory, at a different time in each process. Running the collector at the same step everywhere made one job 12.6% faster.
 
-To find the straggler, do not compare step times: they are the same everywhere, because everyone waits for the last. Compare the time spent waiting in the all-reduce, the operation that averages the gradients. The GPU with the *shortest* wait is the slow one, because it arrives last. If all are even and the job still scales poorly, communication itself is the limit; see [[Data Parallelism]].
+To find the straggler, do not compare step times: they are the same everywhere, because everyone waits for the last. Compare the time spent waiting in the all-reduce, the operation that averages the gradients. The GPU with the *shortest* wait is the slow one, because it arrives last. If all wait equally long and adding GPUs still brings little speed, communication itself is the limit; see [[Data Parallelism]].
 
 ## Amdahl's law
 
-Making one part of a step faster helps only as much as that part weighs. Take a 200 ms step (invented numbers): 40 ms waiting for data, 100 ms of matrix multiplications, 40 ms of elementwise operations and 20 ms in the optimizer. A GPU with twice the matmul speed halves the 100 ms, and the other 100 ms stay as they are. The table compares this with other fixes.
+How much you gain by making one part of a step faster depends on how much of the step that part takes. Take a 200 ms step (invented numbers): 40 ms waiting for data, 100 ms of matrix multiplications, 40 ms of elementwise operations and 20 ms in the optimizer. A GPU with twice the matmul speed halves the 100 ms, and the other 100 ms stay as they are. The table compares this with other fixes.
 
 | Fix | New step | Speed-up |
 |---|---|---|
@@ -399,9 +401,9 @@ Making one part of a step faster helps only as much as that part weighs. Take a 
 | fusion: elementwise 4× faster | 40 + 100 + 10 + 20 = 170 ms | 1.18× |
 | both of the last two | 0 + 100 + 10 + 20 = 130 ms | 1.54× |
 
-Two cheap software fixes beat the expensive GPU. Make this table before you spend a day on anything.
+The speed-up is the old time divided by the new one, 200/150 = 1.33 in the first row. The two software fixes together (1.54×) beat the new GPU (1.33×), which costs far more. Make this table before you spend a day on anything.
 
-The general rule is **Amdahl's law**. If a fraction $$p$$ of the step becomes $$s$$ times faster and the rest is unchanged, the speed-up is
+The general rule is **Amdahl's law**. Call the old step time 1. A fraction $$p$$ of it becomes $$s$$ times faster and now takes $$p/s$$. The rest, $$1 - p$$, is unchanged. The speed-up $$S$$ is the old time divided by the new one:
 
 $$
 S = \frac{1}{(1-p) + p/s} \;\le\; \frac{1}{1-p} .
@@ -409,20 +411,20 @@ $$
 
 In the first row, $$p = 100/200 = 0.5$$ and $$s = 2$$, so $$S = 1/(0.5 + 0.25) = 1.33$$. The bound on the right is the speed-up when the improved part takes no time at all. However fast the matrix multiplications become, this step can never be more than $$1/(1 - 0.5) = 2$$ times faster.
 
-The law assumes that the parts run one after another. Often they overlap. Suppose the data workers need 150 ms per batch in the background and the GPU needs 200 ms. The loader is invisible in the profile. Halve the GPU time to 100 ms and the step becomes 150 ms, not 100: the loader is the new bottleneck. This is why Figure 1 sends you back to question 1 after every fix.
+The law assumes that the parts run one after another. Often they overlap. Suppose the data workers need 150 ms per batch in the background and the GPU needs 200 ms. Each batch is ready before the GPU asks for it, so the profile shows no waiting. Halve the GPU time to 100 ms, and the step becomes 150 ms, not 100, because the next batch is not ready earlier. The loader is the new bottleneck. This is why Figure 1 sends you back to question 1 after every fix.
 
 ## Check the result, then stop
 
-**A faster run that learns less is not a speed-up.** Compilation, fused kernels and loader settings should give the same numbers up to rounding: run a few hundred steps with the same seed and compare the losses. A jump or a constant offset is a bug. It happens to experts: the PyTorch and IBM teams found that compiled and uncompiled training did not match, and needed days of joint debugging. Changes to batch size, sequence length or data order alter the learning problem itself, so judge them only by the *time to a fixed quality*, over several seeds.
+**A faster run that learns less is not a speed-up.** Compilation, fused kernels and loader settings should give the same numbers up to rounding: run a few hundred steps with the same random seed, so that both runs see the same data and starting weights, and compare the losses. If one curve jumps, or stays above the other by a fixed amount, there is a bug. This also happens to experienced teams: the PyTorch and IBM teams found that compiled and uncompiled training did not match, and needed days of joint debugging. Changes to batch size, sequence length or data order alter the learning problem itself, so judge them only by the *time to a fixed quality*, over several seeds.
 
-**Know the realistic ceiling.** The BLOOM team tuned its 384-GPU setup from under 100 to 150 TFLOP/s per GPU in a few weeks. They knew that about 155 was the best anyone sustained on such hardware at the time, so they stopped and started training (Bekman, 2023).
+**Know the realistic ceiling.** The team that trained BLOOM, an open language model with 176 billion parameters, tuned its 384-GPU setup from under 100 to 150 TFLOP/s per GPU in a few weeks. They knew that about 155 was the best anyone sustained on such hardware at the time, so they stopped and started training (Bekman, 2023).
 
-**Do the arithmetic.** Making a 4-day run 10% shorter saves 9.6 hours, once. If the work takes you two days, it pays only if you repeat the run several times. The first hour of profiling nearly always pays, because a wrong precision or a starved loader costs a factor, not a percentage. The tenth hour rarely does.
+**Do the arithmetic.** Making a 4-day run 10% shorter saves $$0.1 \times 96 = 9.6$$ hours, once. If the work takes you two days, it pays only if you repeat the run several times. The first hour of profiling nearly always pays, because it finds the big mistakes: in Figure 4 the wrong precision alone made training 3 times slower. Later hours find smaller things and rarely pay.
 
 A routine for a new project:
 
 1. Time 100 steady steps and estimate MFU.
-2. Repeat with one cached batch, then with one GPU.
+2. Repeat with one batch kept in GPU memory (does data loading cost time?), then with one GPU (does communication?).
 3. Turn on mixed precision, fused attention, `torch.compile` and the fused optimizer. Time each separately.
 4. Take one trace and explain every large gap.
 5. Check that the loss curve did not change, write the numbers down, and train.
@@ -430,7 +432,7 @@ A routine for a new project:
 ## Check yourself
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">You time the forward pass at 3 ms, the backward pass at 5 ms and `loss.item()` at 110 ms. A colleague suggests removing `loss.item()` to make training 14 times faster. What will happen?</summary>
+<summary markdown="span">You time the forward pass at 3 ms, the backward pass at 5 ms and `loss.item()` at 110 ms. A colleague suggests removing `loss.item()`: the step would then take 8 ms instead of 118, more than 14 times faster. What will happen?</summary>
 
 Almost nothing. The first two numbers are the time to *queue* the kernels; `.item()` is the first call that must wait for them, so the GPU time of the whole step lands on it. Without it the wait moves to the next synchronization, and the step still takes about as long. Put `torch.cuda.synchronize()` before each clock read to get the true split ([Measure correctly](#measure-correctly)).
 
@@ -446,14 +448,14 @@ The job does $$0.86 \times 10^9 \times 9 \times 10^4 = 77$$ TFLOP/s, so MFU is $
 <details class="nb-check" markdown="1">
 <summary markdown="span">On 4 GPUs, the traces show all-reduce times of 45, 44, 6 and 46 ms. All ranks report the same step time. Which rank do you investigate?</summary>
 
-The third, with 6 ms. A collective cannot finish before the last rank arrives, so the ranks that arrive early wait and show long all-reduces, while the straggler finds everyone ready. It loses about 40 ms before the collective: compare its data loading, sequence lengths, clock speed and CPU load with the others.
+The third, with 6 ms. All-reduce is a collective, an operation that all ranks do together. It cannot finish before the last rank arrives, so the ranks that arrive early wait and show long all-reduces, while the straggler finds everyone ready. It loses about 40 ms before the collective: compare its data loading, sequence lengths, clock speed and CPU load with the others.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Attention takes 30% of a step. A new kernel makes it 3 times faster, but the step only gets 8% shorter. What did Amdahl's law predict, and what could explain the difference?</summary>
 
-Amdahl predicts $$1/(0.7 + 0.1) = 1.25$$×, a step 20% shorter. Possible reasons: something that ran in parallel, such as the data loader or communication, is now the longest path; the new kernel applies only in some layers, or falls back to the slow version for some inputs; or the 30% came from a run with profiler overhead. Measure again with a cached batch and look at the kernel names.
+With $$p = 0.3$$ and $$s = 3$$, attention shrinks from 30% of the old step to 10%, and the rest stays 70%. So Amdahl predicts $$1/(0.7 + 0.1) = 1.25$$×, a step 20% shorter. Possible reasons: something that ran in parallel, such as the data loader or communication, is now the longest path; the new kernel applies only in some layers, or falls back to the slow version for some inputs; or the 30% came from a run with profiler overhead. Measure again with a cached batch and look at the kernel names.
 
 </details>
 

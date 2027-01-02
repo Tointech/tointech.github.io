@@ -1,50 +1,50 @@
 ---
 title: Regularization
 subtitle: "Chính quy hóa"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [foundations, regularization]
 aliases: [Dropout]
 ---
 
-> **Vì sao quan trọng?** Chính quy hóa (regularization) là mọi thay đổi giúp mô hình tổng quát hóa tốt hơn mà không cần thêm dữ liệu, thường gặp nhất là một khoản phạt giữ cho các trọng số nhỏ. Đây là cần gạt chính để chống overfitting, từ ridge regression cho đến weight decay khi huấn luyện LLM, và dropout là dạng nổi tiếng nhất của nó trong mạng nơ-ron.
+> **Vì sao quan trọng?** Một mô hình linh hoạt có thể khớp cả những điều ngẫu nhiên trong các ví dụ huấn luyện rồi làm kém trên dữ liệu mới (overfitting). Chính quy hóa (regularization) là mọi thay đổi làm giảm hiện tượng này mà không cần thu thập thêm dữ liệu. Dạng thường gặp nhất là thêm một khoản phạt giữ cho các trọng số nhỏ. Nó có những tên khác nhau: ridge regression với mô hình tuyến tính, weight decay với mạng nơ-ron. Một dạng khác, dropout, tắt ngẫu nhiên một số phần của mạng nơ-ron trong lúc huấn luyện.
 
 **Cần biết trước:** [[Overfitting and Generalization]] · [[Loss Functions]] · [[Dot Product and Norms]] · [[MAP Estimation]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Linear Regression]] · [[Neural Networks]] · [[Momentum and Adam]] · [[Initialization and Normalization]] · [[Transformer]]
 {: .nb-path}
 
 ## Phạt sự phức tạp {#a-penalty-on-complexity}
 
-Một đa thức bậc 9 đi qua mười điểm có nhiễu sẽ có những hệ số khổng lồ, triệt tiêu lẫn nhau để đi qua được mọi điểm (Hình 1 bên dưới, với λ = 0). Loss huấn luyện không có gì nói rằng "hãy ưu tiên một đường cong trơn hơn", nên ta thêm một số hạng để làm việc đó. **Hàm mục tiêu có phạt** là
+Hình 1 bên dưới khớp mười điểm có nhiễu bằng một đa thức bậc 9, $$b + w_1 x + w_2 x^2 + \dots + w_9 x^9$$. Có thể chọn các trọng số $$w_1, \dots, w_9$$ sao cho đường cong đi qua mọi điểm, nhưng khi đó chúng trở nên khổng lồ, với các dấu ngược nhau gần như triệt tiêu nhau tại các điểm. Ở giữa các điểm thì chúng không triệt tiêu, và đường cong dao động rất mạnh. Loss huấn luyện chỉ nhìn vào các điểm, nên nó không bận tâm. Vì vậy ta thêm một số hạng thứ hai, ưu tiên các trọng số nhỏ. **Hàm mục tiêu có phạt**, tức đại lượng mà giờ ta cực tiểu hóa, là
 
 $$
-J(\theta) = \hat{R}(\theta) + \lambda\, \Omega(\theta),
+J(\theta) = \hat{R}(\theta) + \lambda\, \Omega(\theta) .
 $$
 
-trong đó $$\hat{R}(\theta)$$ là loss huấn luyện (loss trung bình trên $$n$$ ví dụ huấn luyện, xem [[Loss Functions]]), $$\Omega(\theta) \ge 0$$ đo độ phức tạp của các tham số, còn $$\lambda \ge 0$$ là "tỉ giá" giữa việc khớp dữ liệu và việc giữ cho mô hình đơn giản. $$\lambda = 0$$ chính là cực tiểu hóa rủi ro thực nghiệm thông thường; $$\lambda \to \infty$$ ép $$\Omega(\theta) \to 0$$ bất kể dữ liệu nói gì.
+Ở đây $$\theta$$ là tất cả tham số của mô hình. $$\hat{R}(\theta)$$ là loss huấn luyện, tức loss trung bình trên $$n$$ ví dụ huấn luyện (xem [[Loss Functions]]). $$\Omega(\theta) \ge 0$$ (omega hoa) là khoản phạt: một con số tăng theo độ lớn của các tham số. $$\lambda \ge 0$$ (lambda) cho biết khoản phạt được tính nặng đến đâu. Với $$\lambda = 0$$ thì không có phạt, và ta trở lại với việc chỉ cực tiểu hóa loss huấn luyện. Với $$\lambda$$ rất lớn, khoản phạt lấn át loss, và cách tốt nhất là làm cho $$\Omega(\theta)$$ gần bằng 0, bất kể dữ liệu nói gì.
 
-Hai khoản phạt chuẩn dùng các [[Dot Product and Norms|chuẩn (norm)]] của vector trọng số $$w$$:
+Hai khoản phạt chuẩn dùng các [[Dot Product and Norms|chuẩn (norm)]] của vector trọng số $$w$$, tức hai cách đo độ lớn của nó. Lấy $$w = (3, -1)$$ làm ví dụ:
 
-- **L2** (ridge regression, "weight decay"): $$\Omega(w) = \lVert w \rVert_2^2 = \sum_j w_j^2$$.
-- **L1** (lasso): $$\Omega(w) = \lVert w \rVert_1 = \sum_j \lvert w_j \rvert$$.
+- **L2** (ridge regression, "weight decay"): $$\Omega(w) = \lVert w \rVert_2^2 = \sum_j w_j^2$$, tức tổng các bình phương. Với ví dụ trên, nó bằng $$9 + 1 = 10$$.
+- **L1** (lasso): $$\Omega(w) = \lVert w \rVert_1 = \sum_j \lvert w_j \rvert$$, tức tổng các độ lớn, bỏ dấu. Với ví dụ trên, nó bằng $$3 + 1 = 4$$.
 
-Hệ số chặn (bias) $$b$$ thường không bị phạt: dịch mọi dự đoán đi một hằng số không làm hàm uốn lượn thêm. Trong mạng nơ-ron, vì cùng lý do đó, các bias và hệ số khuếch đại (gain) của lớp chuẩn hóa thường được loại khỏi weight decay.
+Hằng số $$b$$ mà mô hình cộng vào mọi dự đoán, gọi là hệ số chặn (bias), thường không bị phạt: nó chỉ dịch cả đường cong lên hoặc xuống chứ không làm đường cong dao động thêm. Vì lý do tương tự, mạng nơ-ron thường không áp dụng weight decay cho các hệ số chặn và cho các hệ số co giãn bên trong lớp chuẩn hóa ([[Initialization and Normalization]]).
 
-Xét theo [[Overfitting and Generalization|độ chệch và phương sai]], một khoản phạt làm phương sai giảm nhiều và độ chệch tăng ít: mô hình không còn chạy theo từng điểm nhiễu, đổi lại các trọng số bị kéo nhẹ về phía 0.
+Từ "bias" còn có nghĩa thứ hai, trong bài [[Overfitting and Generalization]]: ở đó nó là độ chệch, tức sai số của một mô hình bị lệch tính theo trung bình, còn phương sai là mức phân tán của các dự đoán khi đổi tập huấn luyện. Một khoản phạt làm phương sai giảm, vì mô hình không còn chạy theo từng điểm nhiễu. Nó làm độ chệch tăng, vì mọi trọng số bị kéo về phía 0. Với $$\lambda$$ được chọn tốt, phương sai giảm nhiều hơn mức độ chệch tăng, và sai số trên dữ liệu mới giảm xuống.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="regression" data-config='{"degree":9,"test":true,"ridge":true,"lambda":0}'></div>
-<figcaption>Hình 1. Thử xem: một đa thức bậc 9 đi qua mười điểm có nhiễu của sin(2πx) chạm đúng vào từng điểm và trượt rất xa các điểm giữ lại. Hãy tăng khoản phạt ridge λ: ở λ ≈ 0.0001 các chỗ uốn lượn biến mất và sai số trên điểm giữ lại giảm khoảng tám lần; tăng tiếp thì đường cong phẳng dần thành một hằng số (underfitting). λ tốt nhất là giá trị cho sai số thấp nhất trên dữ liệu giữ lại, và đó chính là việc của tập validation.</figcaption>
+<figcaption>Hình 1. Thử xem: một đa thức bậc 9 đi qua mười điểm có nhiễu của sin(2πx) chạm đúng vào từng điểm và trượt rất xa các điểm giữ lại. Hãy tăng khoản phạt ridge λ: ở λ ≈ 0.0001 các chỗ uốn lượn biến mất và sai số trên điểm giữ lại giảm khoảng tám lần; tăng tiếp thì đường cong phẳng dần thành một hằng số (underfitting). λ tốt nhất là giá trị cho sai số thấp nhất trên dữ liệu giữ lại, và tìm ra nó là việc của tập validation, tức những ví dụ để riêng, không dùng để huấn luyện, dành cho các lựa chọn như vậy.</figcaption>
 </figure>
 
 ## Ridge regression dạng nghiệm đóng {#ridge-regression-in-closed-form}
 
-Lấy [[Linear Regression|linear regression]], mô hình dự đoán mỗi giá trị đích bằng một tổng có trọng số của các đặc trưng. Xếp các đặc trưng của $$n$$ ví dụ vào các hàng của một ma trận $$X \in \mathbb{R}^{n \times d}$$ (ma trận thiết kế) và các giá trị đích vào $$y \in \mathbb{R}^n$$. Khi đó các dự đoán là $$Xw$$, và hàm mục tiêu ridge là
+Lấy [[Linear Regression|linear regression]], mô hình dự đoán mỗi giá trị đích bằng một tổng có trọng số của các đặc trưng. Xếp các đặc trưng của $$n$$ ví dụ vào các hàng của một ma trận $$X \in \mathbb{R}^{n \times d}$$ (ma trận thiết kế) và các giá trị đích vào $$y \in \mathbb{R}^n$$. Khi đó các dự đoán là $$Xw$$, mỗi ví dụ một dự đoán. Ở đây ta cộng các sai số bình phương thay vì lấy trung bình, điều này chỉ làm đổi thang đo của $$\lambda$$. Hàm mục tiêu ridge là tổng các sai số bình phương cộng với khoản phạt L2:
 
 $$
 J(w) = \lVert y - Xw \rVert_2^2 + \lambda \lVert w \rVert_2^2 .
 $$
 
-Cho gradient của nó bằng 0, mỗi dòng một bước:
+Tại điểm cực tiểu, gradient bằng 0, và với hàm mục tiêu này ta giải ra được $$w$$ trực tiếp, không cần các bước huấn luyện nhỏ (gọi là **nghiệm đóng**). Mỗi dòng là một bước, với $$I$$ là ma trận đơn vị, có số 1 trên đường chéo và 0 ở mọi chỗ khác:
 
 $$
 \nabla_w J = -2 X^\top (y - Xw) + 2 \lambda w = 0
@@ -58,11 +58,11 @@ $$
 \hat w_{\text{ridge}} = (X^\top X + \lambda I)^{-1} X^\top y .
 $$
 
-So với bình phương tối thiểu thông thường (OLS), $$(X^\top X)^{-1} X^\top y$$, thay đổi duy nhất là $$\lambda$$ được cộng vào đường chéo. Điều này còn có lợi ích thứ hai: $$X^\top X$$ suy biến khi các đặc trưng cộng tuyến hoặc khi $$d > n$$, nhưng $$X^\top X + \lambda I$$ luôn khả nghịch với $$\lambda > 0$$, vì các trị riêng của nó bằng trị riêng của $$X^\top X$$ (đều $$\ge 0$$) cộng thêm $$\lambda$$.
+Bình phương tối thiểu thông thường (OLS), tức cùng mô hình này nhưng không có phạt, có nghiệm $$(X^\top X)^{-1} X^\top y$$. Thay đổi duy nhất là $$\lambda$$ được cộng vào mỗi phần tử trên đường chéo của $$X^\top X$$. Điều này còn có lợi ích thứ hai. Bình phương tối thiểu cần nghịch đảo của $$X^\top X$$, và nghịch đảo này không tồn tại khi một đặc trưng tính được từ các đặc trưng khác (chẳng hạn cùng một chiều dài tính theo mét và theo feet) hoặc khi số đặc trưng nhiều hơn số ví dụ, $$d > n$$. Ridge thì luôn có nghịch đảo: các trị riêng của $$X^\top X + \lambda I$$ bằng trị riêng của $$X^\top X$$, vốn không bao giờ âm, cộng thêm $$\lambda$$. Vậy chúng đều dương, và một ma trận đối xứng chỉ có trị riêng dương thì nghịch đảo được.
 
 ### Ridge làm gì, theo từng hướng {#what-ridge-does-direction-by-direction}
 
-Ridge không co mọi hướng trong không gian trọng số như nhau. Gọi $$s$$ là mức dữ liệu biến thiên dọc theo một hướng. Ridge nhân hệ số bình phương tối thiểu theo hướng đó với $$s/(s + \lambda)$$. Với $$\lambda = 1$$:
+Ridge không co mọi trọng số như nhau. Điều quan trọng là dữ liệu biến thiên bao nhiêu. Nếu một đặc trưng (hoặc một tổ hợp của các đặc trưng) hầu như không đổi từ ví dụ này sang ví dụ khác, thì dữ liệu nói rất ít về trọng số của nó. Lấy một tổ hợp như vậy, gọi là một hướng, và gọi $$s$$ là tổng bình phương các giá trị của nó trên các ví dụ. Bình phương tối thiểu cho nó một hệ số nào đó, và ridge nhân hệ số này với $$s/(s + \lambda)$$. Với $$\lambda = 1$$:
 
 | $$s$$ | Hệ số nhân $$s/(s + 1)$$ | Tác dụng |
 |---|---|---|
@@ -70,9 +70,9 @@ Ridge không co mọi hướng trong không gian trọng số như nhau. Gọi $
 | 1 | 0.5 | giảm một nửa |
 | 0.01 | 0.0099 | gần bằng 0 |
 
-Vậy ridge co mạnh nhất ở nơi dữ liệu biến thiên ít nhất. Đó cũng là nơi ước lượng bình phương tối thiểu không đáng tin: nó chia cho $$s$$, và chia cho một $$s$$ rất nhỏ sẽ khuếch đại nhiễu.
+Vậy ridge co mạnh nhất ở nơi dữ liệu biến thiên ít nhất. Đó cũng là nơi ước lượng bình phương tối thiểu không đáng tin: nó chia cho $$s$$ (xem bên dưới), và chia cho 0.01 làm mọi nhiễu trong giá trị đích lớn lên 100 lần.
 
-**Hệ số này từ đâu ra.** Viết phân rã trị riêng $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): các hướng trực chuẩn $$u_j$$ trong không gian trọng số, với $$s_j \ge 0$$ đo mức dữ liệu biến thiên dọc theo $$u_j$$. Ma trận $$X^\top X + \lambda I$$ có cùng các vector riêng và có trị riêng $$s_j + \lambda$$, nên
+**Hệ số này từ đâu ra.** Viết phân rã trị riêng $$X^\top X = \sum_j s_j u_j u_j^\top$$ ([[Eigenvalues and Eigenvectors]]): các vector riêng $$u_j$$ là những hướng có độ dài 1 và vuông góc với nhau, còn trị riêng $$s_j \ge 0$$ đo mức dữ liệu biến thiên dọc theo $$u_j$$. Muốn nghịch đảo một ma trận đối xứng, ta giữ nguyên các vector riêng và thay mỗi trị riêng bằng nghịch đảo của nó. Ma trận $$X^\top X + \lambda I$$ có cùng các vector riêng và có trị riêng $$s_j + \lambda$$. Vậy nghiệm ridge và nghiệm bình phương tối thiểu thông thường (OLS) là
 
 $$
 \hat w_{\text{ridge}} = \sum_j \frac{u_j^\top X^\top y}{s_j + \lambda}\, u_j, \qquad \hat w_{\text{OLS}} = \sum_j \frac{u_j^\top X^\top y}{s_j}\, u_j .
@@ -84,11 +84,11 @@ $$
 \frac{s_j}{s_j + \lambda} .
 $$
 
-Những hướng có $$s_j \gg \lambda$$ gần như giữ nguyên, còn những hướng có $$s_j \ll \lambda$$ bị co gần về 0. Ridge là phiên bản "mềm" của cách "chỉ giữ lại vài thành phần chính đầu tiên", tức những hướng mà dữ liệu biến thiên nhiều nhất ([[Principal Component Analysis]]).
+Nếu $$s_j$$ lớn hơn $$\lambda$$ rất nhiều ($$s_j \gg \lambda$$), hệ số này gần bằng 1 và hướng đó gần như giữ nguyên. Nếu $$s_j$$ nhỏ hơn $$\lambda$$ rất nhiều ($$s_j \ll \lambda$$), nó gần bằng 0. Điều này giống với một phương pháp tên là [[Principal Component Analysis]], chỉ giữ lại vài hướng mà dữ liệu biến thiên nhiều nhất và bỏ các hướng còn lại. Ridge không bỏ chúng mà chỉ co chúng lại.
 
 ### Tính tay với hai đặc trưng gần giống hệt nhau {#two-nearly-identical-features-by-hand}
 
-Lấy hai đặc trưng gần như là bản sao của nhau, với
+Lấy hai đặc trưng gần như là bản sao của nhau, chẳng hạn cùng một nhiệt độ phòng đọc từ hai nhiệt kế. Các phần tử của $$X^\top X$$ là tích vô hướng giữa các cột đặc trưng, còn các phần tử của $$X^\top y$$ là tích vô hướng của mỗi đặc trưng với các giá trị đích. Giả sử các đặc trưng đã được co giãn để tích vô hướng của mỗi đặc trưng với chính nó bằng 1. Khi đó hai bản sao gần giống nhau cũng có tích vô hướng với nhau gần bằng 1, ở đây là 0.99:
 
 $$
 X^\top X = \begin{pmatrix} 1 & 0.99 \\ 0.99 & 1 \end{pmatrix}, \qquad X^\top y = \begin{pmatrix} 1 \\ 0.98 \end{pmatrix}.
@@ -96,36 +96,39 @@ $$
 
 Các vector riêng là $$u_1 = (1, 1)/\sqrt 2$$ với $$s_1 = 1.99$$ (hướng chung) và $$u_2 = (1, -1)/\sqrt 2$$ với $$s_2 = 0.01$$ (hiệu giữa hai đặc trưng, thứ mà dữ liệu hầu như không xác định được). Hình chiếu của $$X^\top y$$ là $$u_1^\top X^\top y = 1.98/\sqrt 2 = 1.400$$ và $$u_2^\top X^\top y = 0.02/\sqrt 2 = 0.0141$$.
 
-- **Bình phương tối thiểu** ($$\lambda = 0$$): hệ số $$1.400 / 1.99 = 0.704$$ theo $$u_1$$ và $$0.0141 / 0.01 = 1.414$$ theo $$u_2$$, nên $$w = (1.497, -0.503)$$. Một khác biệt rất nhỏ giữa hai đặc trưng trong $$X^\top y$$ đã biến thành hai trọng số lớn, ngược dấu nhau.
-- **Ridge, $$\lambda = 0.1$$**: hệ số co là $$1.99 / 2.09 = 0.95$$ và $$0.01 / 0.11 = 0.09$$; các hệ số là $$0.670$$ và $$0.129$$, nên $$w = (0.565, 0.383)$$.
-- **Ridge, $$\lambda = 1$$**: $$w = (0.341, 0.321)$$: hai trọng số gần bằng nhau, và nhỏ hơn về tổng thể.
+- **Bình phương tối thiểu** ($$\lambda = 0$$): hệ số $$1.400 / 1.99 = 0.704$$ theo $$u_1$$ và $$0.0141 / 0.01 = 1.414$$ theo $$u_2$$. Ghép hai hướng lại: $$w = 0.704\,u_1 + 1.414\,u_2$$, có các thành phần $$(0.704 + 1.414)/\sqrt 2 = 1.497$$ và $$(0.704 - 1.414)/\sqrt 2 = -0.503$$ (tính trước khi làm tròn). Hai đặc trưng chỉ khác nhau 0.02 trong $$X^\top y$$, vậy mà trọng số của chúng lại là 1.5 và −0.5.
+- **Ridge, $$\lambda = 0.1$$**: các hệ số nhân $$s/(s + \lambda)$$ là $$1.99 / 2.09 = 0.95$$ và $$0.01 / 0.11 = 0.09$$. Nhân vào, các hệ số trở thành $$0.670$$ và $$0.129$$, nên $$w = (0.565, 0.383)$$.
+- **Ridge, $$\lambda = 1$$**: các hệ số nhân là $$1.99 / 2.99 = 0.67$$ và $$0.01 / 1.01 = 0.01$$, nên $$w = (0.341, 0.321)$$. Hai trọng số gần bằng nhau, và cả hai đều nhỏ hơn.
 
-Khi $$\lambda$$ tăng, ridge trước hết triệt tiêu hướng hiệu số không ổn định, rồi mới từ từ co hướng chung. Hai đặc trưng gần như bản sao của nhau cuối cùng chia đều "công lao", và đó thường là câu trả lời hợp lý.
+Khi $$\lambda$$ tăng, ridge trước hết loại bỏ hướng hiệu số, thứ mà dữ liệu hầu như không xác định được, rồi mới từ từ co hướng chung. Hai bản sao gần giống nhau cuối cùng có trọng số gần bằng nhau. Điều đó hợp lý, vì chúng mang gần như cùng một thông tin.
 
 ## Khoản phạt theo góc nhìn Bayes {#the-bayesian-view-of-penalties}
 
-[[MAP Estimation]] cho khoản phạt một ý nghĩa. Lấy likelihood Gauss $$y_i \sim \mathcal{N}(w^\top x_i, \sigma^2)$$ và một phân phối tiên nghiệm (prior) trên các trọng số. MAP cực đại hóa $$\log p(y \mid X, w) + \log p(w)$$, hay tương đương, cực tiểu hóa số đối của nó.
+Khoản phạt còn có thể hiểu là một niềm tin về các trọng số mà ta có trước khi nhìn thấy dữ liệu, gọi là **prior** (phân phối tiên nghiệm). Ta đưa vào hai giả định:
 
-Với **prior Gauss** $$w_j \sim \mathcal{N}(0, \tau^2)$$:
+- **Dữ liệu.** Mỗi giá trị đích $$y_i$$ bằng dự đoán $$w^\top x_i$$ cộng với nhiễu hình chuông có độ lệch chuẩn $$\sigma$$, viết là $$y_i \sim \mathcal{N}(w^\top x_i, \sigma^2)$$.
+- **Prior.** Mỗi trọng số có lẽ nhỏ: nó tuân theo một đường cong hình chuông quanh 0 với độ lệch chuẩn $$\tau$$, viết là $$w_j \sim \mathcal{N}(0, \tau^2)$$.
+
+[[MAP Estimation]] chọn các trọng số có xác suất cao nhất khi biết cả hai điều đó. Nghĩa là làm cho $$\log p(y \mid X, w) + \log p(w)$$ lớn nhất, hay làm cho số đối của nó nhỏ nhất. Với **prior Gauss** này, số đối đó là
 
 $$
 -\log p(y \mid X, w) - \log p(w) = \frac{1}{2\sigma^2} \sum_i (y_i - w^\top x_i)^2 + \frac{1}{2\tau^2} \sum_j w_j^2 + \text{const}.
 $$
 
-Nhân với $$2\sigma^2$$: đây chính là ridge với $$\lambda = \sigma^2 / \tau^2$$. Prior hẹp ($$\tau$$ nhỏ) hoặc dữ liệu nhiều nhiễu ($$\sigma$$ lớn) đồng nghĩa với khoản phạt mạnh.
+Nhân tất cả với $$2\sigma^2$$, việc này không làm dịch chuyển điểm cực tiểu. Số hạng thứ nhất trở thành tổng các sai số bình phương, số hạng thứ hai trở thành $$\frac{\sigma^2}{\tau^2} \sum_j w_j^2$$. Đây chính là ridge với $$\lambda = \sigma^2 / \tau^2$$. Vậy khoản phạt mạnh khi ta tin chắc rằng các trọng số nhỏ ($$\tau$$ nhỏ), hoặc khi dữ liệu nhiều nhiễu và ít đáng tin hơn ($$\sigma$$ lớn).
 
-Với **prior Laplace** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, log của prior là $$-\sum_j \lvert w_j \rvert / b$$, và ta được lasso. Mật độ Laplace có một đỉnh nhọn tại 0 và đuôi dày hơn Gauss: nó nói rằng "hầu hết trọng số đều gần 0, chỉ một vài trọng số có thể lớn". Bản thân prior không bao giờ làm một trọng số bằng đúng 0. Các trọng số bằng đúng 0 của lasso, tức tính thưa (sparsity), đến từ việc chọn một $$w$$ duy nhất có xác suất cao nhất, như phần tiếp theo cho thấy.
+Với **prior Laplace** $$p(w_j) \propto \exp(-\lvert w_j \rvert / b)$$, trong đó $$b > 0$$ quyết định độ rộng (không phải hằng số $$b$$ ở trên) và $$\propto$$ nghĩa là "tỉ lệ với", log của prior là $$-\sum_j \lvert w_j \rvert / b$$ cộng một hằng số. Số đối của nó là một khoản phạt L1, và ta được lasso. So với đường cong hình chuông, mật độ Laplace có một đỉnh nhọn tại 0 và dành nhiều xác suất hơn cho các giá trị lớn. Nó nói rằng "hầu hết trọng số đều gần 0, chỉ một vài trọng số có thể lớn". Bản thân prior không bao giờ làm một trọng số bằng đúng 0. Các trọng số bằng đúng 0 của lasso, tức tính thưa (sparsity), đến từ việc chọn một $$w$$ duy nhất có xác suất cao nhất, như phần tiếp theo cho thấy.
 
 ## Vì sao L1 cho ra trọng số bằng đúng 0 {#why-l1-gives-exactly-zero-weights}
 
-**Trường hợp một chiều cho thấy cơ chế.** Giả sử chỉ riêng loss thì sẽ chọn giá trị $$z$$ cho một trọng số. Ta mô tả loss bằng bình phương khoảng cách tới $$z$$ và cộng thêm một khoản phạt kéo trọng số về 0. Với $$\lambda = 1$$, các trọng số tốt nhất là:
+**Trường hợp một chiều cho thấy cơ chế.** Giả sử chỉ riêng loss thì sẽ chọn giá trị $$z$$ cho một trọng số. Ta mô tả loss bằng một nửa bình phương khoảng cách tới $$z$$, $$\tfrac12 (w - z)^2$$, và cộng thêm một khoản phạt kéo trọng số về 0: $$\tfrac{\lambda}{2} w^2$$ với L2 hoặc $$\lambda \lvert w \rvert$$ với L1. (Các hệ số một nửa chỉ giúp đạo hàm gọn hơn.) Với $$\lambda = 1$$, các trọng số tốt nhất là:
 
 | $$z$$ | Trọng số với L2 | Trọng số với L1 |
 |---|---|---|
 | 3 | 1.5 | 2 |
 | 0.6 | 0.3 | 0 |
 
-L2 chia $$z$$ cho 2. L1 trừ đi 1 và dừng lại ở 0.
+L2 chia $$z$$ cho $$1 + \lambda = 2$$. L1 trừ đi $$\lambda = 1$$ và dừng lại ở 0, nên 0.6 thành 0 chứ không thành −0.4. Hai quy tắc này có được như sau.
 
 **L2.** Cho đạo hàm bằng 0:
 
@@ -135,13 +138,13 @@ $$
 
 Trọng số bị co theo một hệ số cố định nhưng không bao giờ bằng đúng 0, trừ khi $$z$$ bằng 0.
 
-**L1.** Cực tiểu hóa $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$. Khoản phạt có một điểm gãy tại 0, nên có ba trường hợp:
+**L1.** Cực tiểu hóa $$\tfrac12 (w - z)^2 + \lambda \lvert w \rvert$$. Khoản phạt $$\lvert w \rvert$$ có một góc nhọn tại 0, nơi nó không có đạo hàm, nên có ba trường hợp:
 
 1. Khi $$w > 0$$, đạo hàm là $$w - z + \lambda$$, bằng 0 tại $$w = z - \lambda$$. Giá trị này chỉ dương nếu $$z > \lambda$$.
 2. Khi $$w < 0$$, do đối xứng, $$w = z + \lambda$$. Giá trị này chỉ âm nếu $$z < -\lambda$$.
-3. Còn lại, khi $$\lvert z \rvert \le \lambda$$, cực tiểu nằm ngay tại điểm gãy, $$w = 0$$.
+3. Còn lại, khi $$\lvert z \rvert \le \lambda$$, không phía nào có cực tiểu riêng, nên cực tiểu nằm ngay tại góc, $$w = 0$$.
 
-Gộp lại, ta có quy tắc **ngưỡng mềm (soft-thresholding)**:
+Gộp lại, ta có quy tắc **ngưỡng mềm (soft-thresholding)**: làm $$z$$ nhỏ đi một lượng $$\lambda$$ nhưng không cho nó vượt qua 0, và giữ nguyên dấu ($$\operatorname{sign}(z)$$ bằng +1 hoặc −1):
 
 $$
 w = \operatorname{sign}(z)\, \max(\lvert z \rvert - \lambda, 0).
@@ -149,7 +152,7 @@ $$
 
 Lý do của sự khác biệt nằm ở độ dốc của khoản phạt: lực kéo của phạt L2, $$\lambda w$$, yếu dần khi $$w$$ tiến về 0, còn lực kéo của L1 giữ nguyên bằng $$\lambda$$ cho đến tận cùng, đủ để giữ một trọng số yếu ở đúng 0.
 
-**Hình học cho thấy điều đó trong nhiều chiều.** Cực tiểu hóa có phạt tương đương với cực tiểu hóa loss bên trong một quả cầu $$\Omega(w) \le t$$ (mỗi $$\lambda$$ ứng với một bán kính $$t$$ nào đó, theo [[Lagrange Multipliers]]). Nghiệm là nơi đường đồng mức loss nhỏ nhất chạm vào quả cầu lần đầu tiên.
+**Hình học cho thấy điều đó trong nhiều chiều.** Thêm một khoản phạt có cùng tác dụng với đặt một giới hạn: cực tiểu hóa loss, nhưng chỉ trong các trọng số có $$\Omega(w) \le t$$. Mỗi $$\lambda$$ ứng với một giới hạn $$t$$ nào đó ([[Lagrange Multipliers]]). Với hai trọng số, miền được phép là một hình thoi với L1 và một hình tròn với L2. Cả hai đều được gọi là quả cầu (ball). **Đường đồng mức** là đường cong mà trên đó loss có cùng một giá trị. Bắt đầu từ nơi loss thấp nhất rồi cho các đường đồng mức lớn dần: điểm đầu tiên mà một đường chạm vào miền được phép chính là nghiệm.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 250" width="580" role="img" aria-label="Miền ràng buộc hình thoi L1 và hình tròn L2 chạm vào các đường đồng mức loss hình elip; nghiệm L1 rơi vào một góc, nơi w2 = 0">
@@ -179,13 +182,13 @@ Lý do của sự khác biệt nằm ở độ dốc của khoản phạt: lực
 <figcaption>Hình 2. Cùng một loss bậc hai (các đường đồng mức màu cam, cực tiểu khi không phạt là ŵ = (2, 0.4)) bị ràng buộc trong quả cầu L1 (trái) và quả cầu L2 (phải) bán kính 1. Nghiệm có ràng buộc (màu xanh lá) là nơi các đường đồng mức chạm quả cầu lần đầu. Các góc của hình thoi nhô ra về phía các đường đồng mức, nên nghiệm L1 rơi đúng vào góc (1, 0), với w₂ bằng đúng 0; hình tròn không có góc, nên nghiệm L2 (0.94, 0.35) giữ lại cả hai trọng số.</figcaption>
 </figure>
 
-Trong $$d$$ chiều, quả cầu L1 có $$2d$$ góc, tất cả đều nằm trên các trục tọa độ, cùng các cạnh và mặt nơi nhiều tọa độ bằng 0. Một hình elip bất kỳ có khả năng chạm vào những chỗ đó cao hơn nhiều so với chạm vào phần trong của một mặt. Đó là lý do lasso thực hiện **chọn đặc trưng (feature selection)**: nó trả về một mô hình chỉ dùng một phần các đặc trưng, rất hữu ích khi $$d$$ lớn và bạn tin rằng chỉ ít đặc trưng thực sự quan trọng. Cái giá phải trả: khi các đặc trưng tương quan với nhau, lasso có xu hướng chọn một trong số chúng khá tùy tiện, trong khi ridge sẽ chia đều trọng số. **Elastic net**, $$\lambda_1 \lVert w \rVert_1 + \lambda_2 \lVert w \rVert_2^2$$, kết hợp cả hai hành vi.
+Với $$d$$ trọng số, quả cầu L1 có $$2d$$ góc, tất cả đều nằm trên các trục tọa độ, nơi mọi trọng số trừ một đều bằng 0. Trên các cạnh của nó cũng có nhiều trọng số bằng 0. Các góc và cạnh này nhô ra ngoài, nên các đường đồng mức lớn dần thường chạm vào một trong số chúng trước tiên. Đó là lý do lasso thực hiện **chọn đặc trưng (feature selection)**: nó trả về một mô hình chỉ dùng một phần các đặc trưng. Điều này hữu ích khi có nhiều đặc trưng và bạn tin rằng chỉ ít đặc trưng thực sự quan trọng. Nó cũng có cái giá. Khi hai đặc trưng mang gần như cùng một thông tin, lasso có xu hướng giữ một và bỏ một, và những thay đổi nhỏ trong dữ liệu có thể quyết định giữ cái nào, trong khi ridge sẽ chia đều trọng số. **Elastic net** dùng cả hai khoản phạt, $$\lambda_1 \lVert w \rVert_1 + \lambda_2 \lVert w \rVert_2^2$$: nó vẫn đưa các trọng số về 0, nhưng có xu hướng giữ các đặc trưng giống nhau lại cùng nhau.
 
 ## Chọn λ {#choosing-λ}
 
-$$\lambda$$ là một siêu tham số (hyperparameter), nên nó được chọn trên dữ liệu giữ lại ([[Train, Validation and Test Sets]]), không bao giờ dựa vào loss huấn luyện (loss huấn luyện luôn thích $$\lambda = 0$$). Hãy tìm trên một lưới logarit, ví dụ $$10^{-6}, 10^{-5}, \dots, 10^{2}$$, vì khoảng giá trị hữu ích trải dài nhiều bậc độ lớn; sau đó tinh chỉnh quanh giá trị tốt nhất. Hình 1 cho thấy quy luật: sai số validation giảm khi $$\lambda$$ dập tắt các chỗ uốn lượn, chạm đáy, rồi tăng lên khi mô hình bắt đầu underfit.
+$$\lambda$$ là một **siêu tham số** (hyperparameter), tức một thiết lập do bạn tự chọn chứ không để huấn luyện tìm ra. Không thể dùng loss huấn luyện để chọn nó, vì khi không có phạt thì loss huấn luyện luôn thấp nhất. Vậy hãy huấn luyện một mô hình cho mỗi $$\lambda$$ ứng viên, rồi giữ lại mô hình có sai số thấp nhất trên dữ liệu validation, tức những ví dụ không dùng để huấn luyện ([[Train, Validation and Test Sets]]). Giá trị tốt nhất có thể là 0.0001 ở bài toán này và 10 ở bài toán khác, nên hãy thử các giá trị tăng dần theo từng bậc mười, ví dụ $$10^{-6}, 10^{-5}, \dots, 10^{2}$$, rồi thử thêm vài giá trị quanh giá trị tốt nhất. Hình 1 cho thấy điều sẽ gặp: khi $$\lambda$$ tăng, sai số trên dữ liệu giữ lại trước hết giảm, vì đường cong thôi dao động, rồi tăng, vì đường cong trở nên quá phẳng, không đi theo làn sóng được nữa.
 
-Cần gạt này cũng dùng được cho bộ phân loại. Hình 3 giữ nguyên kích thước mạng và chỉ thay đổi $$\lambda$$: khoản phạt yếu cho phép biên quyết định khoét ra những hòn đảo nhỏ quanh từng điểm đơn lẻ, còn khoản phạt mạnh để lại một đường biên trơn, bỏ qua các điểm đó. Vì vậy, chọn một mô hình đủ lớn rồi chính quy hóa nó thường tốt hơn là thu nhỏ mô hình.
+Cách này cũng dùng được cho các mô hình dự đoán một lớp. Hình 3 cho thấy một mạng nơ-ron nhỏ tách các điểm đỏ khỏi các điểm xanh lá. **Biên quyết định** của nó là đường mà tại đó câu trả lời đổi từ lớp này sang lớp kia. Kích thước của mạng giữ nguyên, chỉ có $$\lambda$$ thay đổi. Với khoản phạt yếu, đường biên vẽ ra những hòn đảo nhỏ quanh từng điểm đơn lẻ, còn với khoản phạt mạnh, nó trơn và bỏ qua các điểm đó. Vậy bạn có thể giới hạn một mô hình mà không cần thu nhỏ nó. Đây thường là cách tốt hơn, vì $$\lambda$$ chỉnh được từng mức nhỏ, còn một mạng quá nhỏ thì không học được quy luật phức tạp ngay cả khi dữ liệu cho phép.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/regularization-decision-regions-lambda.png" alt="Ba hình con của cùng một tập dữ liệu hai lớp gồm các điểm đỏ và xanh lá, mỗi hình cho thấy các miền quyết định của một mạng nơ-ron có 20 nơ-ron ẩn. Với lambda = 0.001, các miền có những ngón tay mảnh và hòn đảo quanh từng điểm; với lambda = 0.01, biên là một đường cong duy nhất; với lambda = 0.1, biên gần như thẳng." width="640" loading="lazy">
@@ -193,11 +196,11 @@ Cần gạt này cũng dùng được cho bộ phân loại. Hình 3 giữ nguy�
 <span class="nb-credit">Nguồn: Andrej Karpathy, <a href="https://cs231n.github.io/neural-networks-1/">CS231n: Neural Networks Part 1</a>, "Setting number of layers and their sizes". MIT.</span></figcaption>
 </figure>
 
-Hai lưu ý thực tế. Thứ nhất, hãy chuẩn hóa các đặc trưng trước: khoản phạt đối xử với mọi trọng số như nhau, nên một đặc trưng đo bằng milimét (giá trị lớn, trọng số nhỏ) sẽ bị phạt ít hơn chính đặc trưng đó đo bằng mét. Thứ hai, $$\lambda$$ phù hợp phụ thuộc vào $$n$$. Khi loss là một trung bình, như trong công thức đầu tiên của bài này, $$\lambda$$ tốt nhất cho L2 giảm gần như theo $$1/n$$: càng nhiều dữ liệu thì loss càng mang nhiều thông tin. (Với lasso, khi chỉ có ít đặc trưng hữu ích, nó giảm chậm hơn, gần như theo $$1/\sqrt{n}$$.) Trong hàm mục tiêu ridge dạng tổng, giá trị tốt nhất vẫn ở quanh $$\sigma^2/\tau^2$$, còn số hạng dữ liệu thì lớn dần lên. Các thư viện dùng cả hai dạng (trong scikit-learn, `Ridge` lấy tổng còn `Lasso` lấy trung bình), nên hãy xem mình đang dùng dạng nào trước khi chép lại một giá trị.
+Hai lưu ý thực tế. Thứ nhất, hãy chuẩn hóa các đặc trưng: trừ đi trung bình của từng đặc trưng rồi chia cho độ lệch chuẩn của nó. Khoản phạt đối xử với mọi trọng số như nhau, nhưng độ lớn của trọng số lại phụ thuộc vào đơn vị. Chiều dài 2 m là 2000 mm, nên khi tính theo milimét thì trọng số của nó nhỏ hơn 1000 lần, và nó hầu như không bị phạt. Thứ hai, $$\lambda$$ phù hợp phụ thuộc vào số ví dụ $$n$$. Khi loss là một trung bình, như trong công thức đầu tiên của bài này, $$\lambda$$ tốt nhất cho L2 giảm gần như theo $$1/n$$: càng nhiều dữ liệu thì loss trung bình càng đáng tin, và niềm tin có sẵn rằng trọng số nhỏ càng nên được tính nhẹ đi. (Với lasso, khi chỉ có ít đặc trưng hữu ích, nó giảm chậm hơn, gần như theo $$1/\sqrt{n}$$.) Khi loss là một tổng, như trong công thức ridge, giá trị tốt nhất vẫn ở quanh $$\sigma^2/\tau^2$$ của góc nhìn Bayes, vì bản thân tổng đó lớn lên theo mỗi ví dụ mới. Các thư viện dùng cả hai dạng (trong scikit-learn, `Ridge` lấy tổng còn `Lasso` lấy trung bình), nên hãy xem mình đang dùng dạng nào trước khi chép lại một giá trị.
 
 ## Chính quy hóa không cần số hạng phạt {#regularization-without-a-penalty-term}
 
-Trong deep learning, phần lớn việc chính quy hóa là ngầm định: nó đến từ cách bạn huấn luyện chứ không phải từ một số hạng trong loss.
+Trong deep learning, tức việc huấn luyện các mạng nơ-ron nhiều tầng, phần lớn việc chính quy hóa đến từ cách bạn huấn luyện chứ không phải từ một số hạng trong loss.
 
 **Weight decay.** Huấn luyện di chuyển các trọng số từng bước nhỏ ngược chiều gradient, và learning rate $$\eta$$ quyết định độ lớn của bước ([[Gradient Descent]]). Một bước như vậy trên $$\hat{R}(w) + \frac{\lambda}{2} \lVert w \rVert^2$$ là
 
@@ -205,21 +208,21 @@ $$
 w \leftarrow w - \eta \big(\nabla \hat{R}(w) + \lambda w\big) = (1 - \eta\lambda)\, w - \eta \nabla \hat{R}(w),
 $$
 
-nên ở mỗi bước, các trọng số trước hết bị co lại ("suy giảm", decay) theo hệ số $$1 - \eta\lambda$$. Với các bước gradient thông thường (SGD thuần), phạt L2 và weight decay là một.
+nên ở mỗi bước, các trọng số trước hết bị co lại ("suy giảm", decay) theo hệ số $$1 - \eta\lambda$$. Với $$\eta = 0.1$$ và $$\lambda = 0.01$$, hệ số này là 0.999: mỗi bước bớt đi 0.1% của mọi trọng số. Với kiểu bước đơn giản này, phạt L2 và weight decay là một.
 
-Với các optimizer thích nghi như [[Momentum and Adam|Adam]] thì không. Adam chia bước của mỗi trọng số cho độ lớn điển hình của các gradient trước đó của chính trọng số ấy. Số hạng L2 trong loss cũng bị chia cho thang đo này, nên các trọng số có gradient lớn bị suy giảm ít hơn nhiều so với dự định. **AdamW** tách hai thứ này ra và áp dụng phần suy giảm $$-\eta \lambda w$$ trực tiếp, bên ngoài bước cập nhật thích nghi. AdamW, thường với weight decay khoảng 0.1, là lựa chọn mặc định phổ biến khi huấn luyện [[Transformer|Transformer]], kể cả các mô hình ngôn ngữ lớn.
+Với [[Momentum and Adam|Adam]], một phương pháp huấn luyện thông dụng khác, thì không. Adam chia bước của mỗi trọng số cho độ lớn điển hình của các gradient trước đó của chính trọng số ấy. Số hạng L2 trong loss cộng thêm $$\lambda w$$ vào gradient, nên phần này cũng bị chia, và các trọng số có gradient lớn bị suy giảm ít hơn nhiều so với dự định. **AdamW** tách hai thứ này ra: nó áp dụng phần suy giảm $$-\eta \lambda w$$ trực tiếp, không chia. AdamW, thường với $$\lambda$$ khoảng 0.1, là lựa chọn mặc định phổ biến khi huấn luyện [[Transformer]], loại mạng đứng sau các mô hình ngôn ngữ lớn.
 
-**Early stopping** (dừng sớm). Vừa huấn luyện vừa theo dõi loss validation, và giữ lại checkpoint tại điểm loss thấp nhất. Xuất phát từ các trọng số nhỏ, gradient descent khớp sau cùng những hướng mà dữ liệu hầu như không biến thiên (các $$s_j$$ nhỏ), nên early stopping sẽ để chúng ở gần 0, giống như ridge. Với loss bậc hai, hai cách này xấp xỉ tương đương, với $$\lambda$$ vào khoảng $$1/(\eta t)$$ sau $$t$$ bước (Deep Learning book, mục 7.8). Số epoch là một siêu tham số như mọi siêu tham số khác.
+**Early stopping** (dừng sớm). Hãy đo loss validation đều đặn trong lúc huấn luyện, mỗi lần đo thì lưu lại mô hình (một checkpoint), và giữ lại bản có loss thấp nhất. Cách này hoạt động rất giống ridge. Huấn luyện bắt đầu từ các trọng số nhỏ, và những hướng mà dữ liệu hầu như không biến thiên ($$s_j$$ nhỏ) có gradient nhỏ, nên trọng số của chúng tăng lên sau cùng. Dừng sớm sẽ để chúng ở gần 0. Với loss là hàm bậc hai của trọng số, hai cách này xấp xỉ tương đương, với $$\lambda$$ vào khoảng $$1/(\eta t)$$ sau $$t$$ bước: huấn luyện lâu hơn có tác dụng như khoản phạt yếu hơn (Deep Learning book, mục 7.8). Khi đó số bước là một siêu tham số giống như $$\lambda$$.
 
-**Data augmentation** (tăng cường dữ liệu). Huấn luyện trên các ảnh bị cắt ngẫu nhiên, lật, xáo trộn màu, hoặc đầu vào được thêm nhiễu. Cách này mã hóa những tính bất biến đã biết ("một con mèo bị lật vẫn là con mèo") và làm tập dữ liệu hiệu dụng lớn hơn. Đây thường là cách chính quy hóa hiệu quả nhất trong thị giác máy tính, và là trọng tâm của [[Contrastive Learning]].
+**Data augmentation** (tăng cường dữ liệu). Huấn luyện trên các bản sao đã biến đổi của ví dụ: với ảnh thì cắt ngẫu nhiên, lật gương, đổi màu hoặc thêm một chút nhiễu. Nhãn giữ nguyên, vì con mèo lật gương vẫn là con mèo. Cách này cho mô hình biết những thay đổi nào không nên ảnh hưởng đến câu trả lời, và mô hình được thấy nhiều ảnh khác nhau hơn hẳn số ảnh đã thu thập. Với các mô hình ảnh, đây thường là cách chính quy hóa hiệu quả nhất. [[Contrastive Learning]], phương pháp học từ ảnh không có nhãn, được xây dựng trên nó.
 
-**Label smoothing** ([[Softmax]]) ngăn các logit tăng vô hạn, và chính nhiễu của [[Stochastic Gradient Descent]] được cho là kéo quá trình huấn luyện về phía các nghiệm phẳng hơn, tổng quát hóa tốt hơn. [[Initialization and Normalization|Các lớp chuẩn hóa]] và kiến trúc mạng cũng định hình việc hàm nào dễ học. Cách chính quy hóa ngầm lớn cuối cùng là dropout.
+**Những nguồn khác.** Label smoothing ([[Softmax]]) yêu cầu bộ phân loại dự đoán, chẳng hạn, 0.9 cho lớp đúng thay vì 1. Xác suất bằng đúng 1 đòi hỏi một điểm số lớn vô hạn, nên cách này ngăn các điểm số tăng mãi không dừng. [[Stochastic Gradient Descent]] tính mỗi bước từ một phần nhỏ ngẫu nhiên của dữ liệu, nên các bước có nhiễu. Nhiễu này được cho là dẫn quá trình huấn luyện đến các nghiệm phẳng hơn, nơi những thay đổi nhỏ của trọng số hầu như không làm đổi loss, và các nghiệm đó có thể làm tốt hơn trên dữ liệu mới. Cách bố trí của mạng và [[Initialization and Normalization|các lớp chuẩn hóa]] của nó cũng ảnh hưởng đến việc mạng dễ học những hàm nào. Phương pháp cuối cùng, dropout, cần một mục riêng.
 
 ## Dropout {#dropout}
 
 ### Quy tắc {#the-rule}
 
-Mạng nơ-ron được ghép từ nhiều **đơn vị (unit)** nhỏ. Mỗi đơn vị tính ra một con số, gọi là **activation**, rồi chuyển nó cho lớp tiếp theo ([[Neural Networks]]). Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nhân với một mặt nạ ngẫu nhiên độc lập $$m_i \sim \mathrm{Bernoulli}(1 - p)$$: với xác suất $$p$$ (**tỉ lệ dropout**), đơn vị đó cho ra 0 với ví dụ này; ngược lại, nó được giữ nguyên. Mỗi ví dụ, ở mỗi bước, dùng một mặt nạ ngẫu nhiên mới. Khi kiểm tra, mọi đơn vị đều được dùng.
+Mạng nơ-ron được ghép từ nhiều **đơn vị (unit)** nhỏ, xếp thành các lớp. Mỗi đơn vị tính ra một con số, gọi là **activation**, rồi chuyển nó cho lớp tiếp theo ([[Neural Networks]]). Trong lúc huấn luyện, activation $$a_i$$ của mỗi đơn vị được nhân với một số ngẫu nhiên $$m_i$$ bằng 0 hoặc 1. Nó bằng 0 với xác suất $$p$$, gọi là **tỉ lệ dropout**, và khi đó đơn vị bị tắt đối với ví dụ này. Nó bằng 1 với xác suất $$1 - p$$, và khi đó activation được giữ nguyên. Ta viết $$m_i \sim \mathrm{Bernoulli}(1 - p)$$, và tất cả các $$m_i$$ gộp lại gọi là **mặt nạ** (mask). Mỗi ví dụ, ở mỗi bước, dùng một mặt nạ ngẫu nhiên mới. Khi dùng mạng đã huấn luyện (lúc kiểm tra), mọi đơn vị đều bật.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 230" width="560" role="img" aria-label="Cùng một mạng với hai mặt nạ dropout ngẫu nhiên khác nhau: các đơn vị bị gạch chéo và các kết nối của chúng bị loại bỏ">
@@ -319,7 +322,7 @@ Mạng nơ-ron được ghép từ nhiều **đơn vị (unit)** nhỏ. Mỗi đ
 
 ### Inverted dropout giữ nguyên kỳ vọng {#inverted-dropout-keeps-the-expectation}
 
-Nếu lúc huấn luyện mỗi đơn vị chỉ có mặt trong một tỉ lệ $$1 - p$$ thời gian, thì lớp tiếp theo nhận đầu vào trung bình nhỏ hơn khi huấn luyện so với khi kiểm tra. **Inverted dropout**, phiên bản mà mọi framework đều cài đặt, sửa điều này ngay trong lúc huấn luyện bằng cách nhân các đơn vị được giữ lại với một hệ số:
+Nếu lúc huấn luyện mỗi đơn vị chỉ có mặt trong một tỉ lệ $$1 - p$$ thời gian, thì lớp tiếp theo nhận đầu vào trung bình nhỏ hơn khi huấn luyện so với khi kiểm tra. **Inverted dropout**, phiên bản có sẵn trong các thư viện phần mềm thông dụng như PyTorch, sửa điều này ngay trong lúc huấn luyện bằng cách chia các activation được giữ lại cho $$1 - p$$:
 
 $$
 \tilde a_i = \frac{m_i}{1 - p}\, a_i .
@@ -331,9 +334,9 @@ $$
 \mathbb{E}[\tilde a_i] = \frac{\mathbb{E}[m_i]}{1 - p}\, a_i = \frac{1 - p}{1 - p}\, a_i = a_i .
 $$
 
-Vậy activation kỳ vọng lúc huấn luyện bằng activation lúc kiểm tra, và khi suy luận không cần hiệu chỉnh gì: chỉ cần tắt dropout (trong PyTorch là `model.eval()`) rồi chạy mạng như bình thường. Quên tắt dropout là một bug kinh điển: dự đoán trở nên ngẫu nhiên và accuracy giảm.
+Vậy activation kỳ vọng lúc huấn luyện bằng activation lúc kiểm tra, và khi dùng mạng không cần hiệu chỉnh gì: chỉ cần tắt dropout (trong PyTorch là `model.eval()`) rồi chạy mạng như bình thường. Nếu quên tắt, các đơn vị vẫn bị bỏ ngẫu nhiên, nên cùng một đầu vào mỗi lần cho một câu trả lời khác và accuracy giảm.
 
-**Tính tay.** Activation $$a = (2, 4, 6, 8)$$, $$p = 0.5$$, nên các đơn vị được giữ lại nhân với $$1 / 0.5 = 2$$. Mặt nạ $$(1, 0, 1, 0)$$ cho $$\tilde a = (4, 0, 12, 0)$$. Trên tất cả $$2^4 = 16$$ mặt nạ đồng khả năng, mỗi phần tử bằng $$2 a_i$$ ở một nửa số mặt nạ và bằng $$0$$ ở nửa còn lại, nên trung bình của nó là $$a_i$$: lại được $$(2, 4, 6, 8)$$. Nhiễu ở đây khá lớn: phương sai của mỗi phần tử là
+**Tính tay.** Lấy một lớp bốn đơn vị có activation $$a = (2, 4, 6, 8)$$ và $$p = 0.5$$, nên các activation được giữ lại nhân với $$1 / 0.5 = 2$$. Nếu mặt nạ là $$(1, 0, 1, 0)$$ thì lớp tiếp theo nhận được $$\tilde a = (2 \cdot 2,\ 0,\ 2 \cdot 6,\ 0) = (4, 0, 12, 0)$$. Trên tất cả $$2^4 = 16$$ mặt nạ đồng khả năng, mỗi phần tử bằng $$2 a_i$$ ở một nửa số mặt nạ và bằng $$0$$ ở nửa còn lại, nên trung bình của nó là $$a_i$$: lại được $$(2, 4, 6, 8)$$. Chỉ có trung bình là không đổi; từng giá trị thì dao động. Phương sai của một biến Bernoulli bằng 1 với xác suất $$1 - p$$ là $$p(1 - p)$$, nên phương sai của mỗi phần tử là
 
 $$
 \operatorname{Var}[\tilde a_i] = a_i^2\, \frac{\operatorname{Var}[m_i]}{(1 - p)^2} = a_i^2\, \frac{p(1-p)}{(1-p)^2} = a_i^2\, \frac{p}{1 - p},
@@ -343,11 +346,11 @@ tức bằng $$a_i^2$$ khi $$p = 0.5$$: độ lệch chuẩn lớn ngang chính 
 
 ### Vì sao dropout có tác dụng chính quy hóa {#why-dropout-regularizes}
 
-**Một ensemble các mạng đã tỉa thưa.** Một mạng có $$n$$ đơn vị có thể bị bỏ thì có $$2^n$$ mạng con, mỗi mạng ứng với một mặt nạ, và tất cả dùng chung trọng số. Trong mỗi bước huấn luyện, mỗi ví dụ trong mini-batch sẽ huấn luyện một mạng con trong số đó. Khi kiểm tra, dùng mọi đơn vị với phép nhân hệ số giữ nguyên kỳ vọng sẽ xấp xỉ việc lấy trung bình dự đoán của cả $$2^n$$ mạng con: chính xác với một lớp tuyến tính, xấp xỉ khi đi qua các hàm phi tuyến. Lấy trung bình nhiều mô hình làm giảm phương sai ([[Overfitting and Generalization]]), và dropout có được một ensemble lớn theo cấp số mũ với chi phí của chỉ một mạng.
+**Một ensemble các mạng đã tỉa thưa.** Ensemble là một nhóm mô hình mà ta lấy trung bình các dự đoán. Một mạng có $$n$$ đơn vị có thể bị bỏ thì có $$2^n$$ mạng con, mỗi mạng ứng với một mặt nạ, vì mỗi đơn vị hoặc bật hoặc tắt. Tất cả dùng chung trọng số, và mỗi ví dụ huấn luyện sẽ huấn luyện một mạng con trong số đó. Khi kiểm tra, mạng đầy đủ cho ra xấp xỉ dự đoán trung bình của cả $$2^n$$ mạng con. Với một lớp tuyến tính duy nhất thì điều này chính xác; khi có các hàm phi tuyến theo sau thì nó là xấp xỉ. Lấy trung bình nhiều mô hình làm giảm phương sai ([[Overfitting and Generalization]]), và dropout có được điều này mà chỉ phải huấn luyện một mạng.
 
-**Không có co-adaptation (đồng thích nghi).** Một đơn vị không thể trông cậy vào việc một đơn vị cụ thể nào khác luôn có mặt, nên nó không thể học một đặc trưng mong manh chỉ hoạt động khi đi cùng vài "đồng đội" nhất định. Mỗi đơn vị phải hữu ích trong nhiều hoàn cảnh, và điều này thường cho ra các đặc trưng bền vững hơn, có tính dư thừa hơn.
+**Không có co-adaptation (đồng thích nghi).** Đồng thích nghi nghĩa là các đơn vị chỉ hoạt động được khi đi cùng nhau, chẳng hạn một đơn vị chuyên sửa lỗi cho đúng một đơn vị khác. Với dropout, đơn vị kia thường xuyên vắng mặt, nên mỗi đơn vị phải tự tính ra một điều hữu ích. Khi đó nhiều đơn vị có xu hướng học những điều giống nhau, và mạng không phụ thuộc vào riêng đơn vị nào.
 
-**Với mô hình tuyến tính, dropout là một khoản phạt L2.** Bỏ ngẫu nhiên các đầu vào làm dự đoán bị nhiễu, và trọng số càng lớn thì nhiễu càng lớn. Vì vậy, huấn luyện để giữ sai số trung bình thấp cũng giữ cho trọng số nhỏ, giống như ridge.
+**Với mô hình tuyến tính, dropout là một khoản phạt L2.** Bỏ ngẫu nhiên các đầu vào làm dự đoán dao động. Bỏ một đầu vào có trọng số 5 làm dự đoán thay đổi gấp năm lần so với bỏ chính đầu vào đó khi trọng số là 1, nên trọng số lớn cho dự đoán nhiễu và sai số trung bình lớn hơn. Vì vậy, huấn luyện để giảm sai số trung bình cũng giữ cho trọng số nhỏ, giống như ridge.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Phép tính cho linear regression</summary>
@@ -368,17 +371,17 @@ với các mặt nạ độc lập nên các phương sai cộng lại được.
 
 ### Dropout trong thực tế {#dropout-in-practice}
 
-- **Đặt ở đâu.** Trong MLP, đặt sau các lớp ẩn, với $$p$$ khoảng 0.1 đến 0.5 (0.5 là giá trị mặc định ban đầu cho các lớp kết nối đầy đủ lớn). Hiếm khi đặt ở đầu vào, và nếu có thì với $$p$$ nhỏ. CNN (mạng tích chập) ít dùng dropout hơn, vì [[Initialization and Normalization|batch normalization]] và data augmentation đã chính quy hóa chúng rồi.
-- **Trong [[Transformer]].** Transformer gốc dùng $$p = 0.1$$ trên đầu ra của mọi lớp con (trước khi cộng vào luồng residual) và trên các embedding; các bản cài đặt thường áp dụng thêm cho trọng số [[Attention]].
-- **Trong pretraining quy mô lớn.** Nhiều mô hình ngôn ngữ lớn được pretrain hoàn toàn không dùng dropout. Với một kho dữ liệu lớn đến mức mỗi token chỉ được thấy khoảng một lần, gần như không có gì để overfit, và nhiễu của dropout chỉ làm chậm việc học. Dropout quay trở lại khi fine-tuning trên các tập dữ liệu nhỏ, nơi overfitting lại xuất hiện.
-- **Độ bất định.** Giữ dropout bật khi kiểm tra và lấy trung bình kết quả của nhiều lần forward pass ngẫu nhiên ("Monte Carlo dropout") cho ra một độ phân tán của dự đoán với chi phí thấp, đôi khi được dùng như một ước lượng thô về độ bất định.
+- **Đặt ở đâu.** Trong các mạng đơn giản mà mỗi đơn vị nối với mọi đơn vị của lớp tiếp theo (MLP), dropout được đặt sau các lớp ẩn, tức các lớp nằm giữa đầu vào và đầu ra, với $$p$$ khoảng 0.1 đến 0.5 (0.5 là giá trị mặc định ban đầu cho các lớp lớn). Hiếm khi đặt ở đầu vào, và nếu có thì với $$p$$ nhỏ. Các mạng cho ảnh ([[CNN]]) ít dùng dropout hơn, vì data augmentation và [[Initialization and Normalization|batch normalization]], phép co giãn lại các activation theo từng nhóm ví dụ nhỏ, đã chính quy hóa chúng rồi.
+- **Trong [[Transformer]].** Mạng này, dùng cho văn bản, là một chồng các khối, mỗi khối gồm những bước nhỏ hơn gọi là lớp con. Bản gốc dùng $$p = 0.1$$ trên đầu ra của mọi lớp con và trên các [[Embeddings|embedding]], tức các vector biểu diễn từ đầu vào. Các bản cài đặt thường áp dụng thêm cho trọng số [[Attention]], tức những con số cho biết mỗi từ nhìn vào từng từ khác nhiều đến đâu.
+- **Trong các mô hình ngôn ngữ lớn.** Nhiều mô hình loại này được huấn luyện hoàn toàn không dùng dropout. Lần huấn luyện đầu tiên, rất dài (pretraining), dùng nhiều văn bản đến mức mô hình chỉ thấy mỗi đoạn khoảng một lần. Nó khó mà học thuộc những gì không gặp lại, nên gần như không có overfitting để ngăn, và dropout chỉ làm chậm việc học. Dropout được dùng trở lại khi một mô hình như vậy được huấn luyện tiếp trên một tập dữ liệu nhỏ cho một nhiệm vụ riêng (fine-tuning), nơi cùng những ví dụ ấy được thấy nhiều lần.
+- **Độ bất định.** Giữ dropout bật khi kiểm tra và cho cùng một đầu vào đi qua mạng nhiều lần. Mỗi lần dùng một mặt nạ khác, nên các dự đoán khác nhau. Cách này gọi là "Monte Carlo dropout". Nếu chúng khác nhau nhiều thì mạng kém chắc chắn hơn, nên độ phân tán của chúng đôi khi được dùng như một ước lượng thô về độ bất định.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong bài toán một chiều với $$\lambda = 0.5$$, các giá trị khi chưa phạt là $$z = 2, -0.3, -1$$. Quy tắc L1 và quy tắc L2 $$w = z/(1 + \lambda)$$ cho ra những trọng số nào?</summary>
 
-L1 (soft-thresholding) trừ 0.5 khỏi $$\lvert z \rvert$$ rồi cắt ở 0: $$1.5, 0, -0.5$$. L2 chia cho 1.5: $$1.33, -0.2, -0.67$$. Chỉ L1 đưa trọng số yếu về đúng 0.
+L1 (soft-thresholding) trừ 0.5 khỏi độ lớn của $$z$$, dừng lại ở 0 và giữ nguyên dấu. Các độ lớn $$2, 0.3, 1$$ thành $$1.5, 0, 0.5$$, nên các trọng số là $$1.5, 0, -0.5$$. L2 chia mỗi giá trị cho $$1 + 0.5 = 1.5$$: $$1.33, -0.2, -0.67$$. Chỉ L1 đưa trọng số có $$z$$ nhỏ nhất về đúng 0.
 
 </details>
 
@@ -392,7 +395,7 @@ Theo mỗi hướng riêng của $$X^\top X$$, ridge nhân hệ số bình phư�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một người chọn $$\lambda$$ bằng cách thử một lưới giá trị và giữ giá trị cho loss huấn luyện thấp nhất. Họ sẽ nhận được gì?</summary>
 
-Luôn là $$\lambda$$ nhỏ nhất trong lưới. Khoản phạt chỉ ràng buộc thêm việc khớp dữ liệu, nên loss huấn luyện chỉ có thể tệ đi khi $$\lambda$$ tăng. $$\lambda$$ là một siêu tham số và phải được chọn trên dữ liệu validation, với lưới theo thang logarit.
+Luôn là $$\lambda$$ nhỏ nhất trong lưới. $$\lambda$$ lớn hơn làm mô hình bớt quan tâm đến việc khớp dữ liệu huấn luyện, nên loss huấn luyện chỉ có thể giữ nguyên hoặc tệ đi khi $$\lambda$$ tăng. $$\lambda$$ phải được chọn trên dữ liệu validation, thứ không dùng để huấn luyện.
 
 </details>
 
@@ -406,7 +409,7 @@ Không. Lúc huấn luyện, các unit được giữ lại đã được chia c
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn huấn luyện một Transformer bằng Adam và cộng $$\tfrac{\lambda}{2}\lVert w \rVert^2$$ vào loss. Vì sao cách này không giống weight decay, và người ta thường sửa thế nào?</summary>
 
-Gradient L2 $$\lambda w$$ đi qua phép co giãn theo từng tham số của Adam, nên các trọng số có gradient lớn bị decay ít hơn nhiều so với dự định. AdamW tách hai việc ra và áp dụng $$-\eta\lambda w$$ trực tiếp, bên ngoài bước cập nhật thích nghi; đó là lựa chọn mặc định phổ biến cho Transformer.
+Gradient L2 $$\lambda w$$ đi qua phép co giãn theo từng tham số của Adam, nên các trọng số có gradient lớn bị decay ít hơn nhiều so với dự định. AdamW áp dụng phần suy giảm $$-\eta\lambda w$$ (với $$\eta$$ là learning rate) trực tiếp lên các trọng số, không qua phép co giãn đó. Đây là lựa chọn mặc định phổ biến cho Transformer.
 
 </details>
 

@@ -1,31 +1,31 @@
 ---
 title: Gaussian Mixture Models and EM
 subtitle: "Mô hình hỗn hợp Gauss và thuật toán EM"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
 ---
 
-> **Vì sao quan trọng?** Gaussian Mixture Model (GMM, mô hình hỗn hợp Gauss) là một phiên bản k-means "mềm" và mang tính xác suất: mỗi điểm thuộc về mỗi cụm với một xác suất nào đó, và các cụm có thể có dạng thuôn dài. Việc khớp mô hình này dẫn ta đến thuật toán EM, khuôn mẫu để học mọi mô hình có biến ẩn, và đến ý tưởng evidence lower bound (ELBO) được dùng trong VAE và diffusion model.
+> **Vì sao quan trọng?** k-means đặt mỗi điểm vào đúng một cụm. Gaussian Mixture Model (GMM, mô hình hỗn hợp Gauss) cho mỗi điểm một xác suất với từng cụm, và các cụm của nó có thể dài và nghiêng. Để khớp mô hình này ta cần thuật toán EM, một phương pháp cho những mô hình có một phần dữ liệu bị ẩn, ở đây là cụm của mỗi điểm. Lập luận đằng sau EM (một cận dưới của hàm hợp lý) sẽ được dùng lại ở các bài sau để huấn luyện các mô hình sinh ảnh.
 
 **Cần biết trước:** [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Bayes' Theorem]] · [[k-Means Clustering]]<br>**Đọc tiếp:** [[Autoencoders and VAEs]] · [[Diffusion Models]]
 {: .nb-path}
 
 ## Một câu chuyện sinh dữ liệu với nhãn ẩn {#a-generative-story-with-a-hidden-label}
 
-k-means gán mỗi điểm cho đúng một cụm và giả định các cụm có dạng tròn. Các cụm trong thực tế thì chồng lấn lên nhau và có hình dạng khác nhau, và một điểm nằm giữa hai cụm nên được phép nói "70% thuộc cụm này, 30% thuộc cụm kia". **Gaussian Mixture Model** (GMM, mô hình hỗn hợp Gauss) làm được điều đó bằng cách kể một câu chuyện về cách mỗi điểm dữ liệu được sinh ra:
+k-means gán mỗi điểm cho đúng một cụm, và các cụm của nó có dạng tròn. Các cụm trong thực tế thì chồng lấn lên nhau. Hãy đo chiều cao của nhiều người lớn: nữ và nam tạo thành hai nhóm, nhưng một người cao 172 cm có thể thuộc nhóm nào cũng được. Với một điểm như vậy, ta muốn có câu trả lời kiểu "70% nhóm này, 30% nhóm kia". **Gaussian Mixture Model** (GMM, mô hình hỗn hợp Gauss) cho câu trả lời này. Nó giả định rằng mỗi điểm dữ liệu được tạo ra qua hai bước:
 
 1. Chọn ngẫu nhiên một thành phần (component) $$z \in \{1, \dots, K\}$$ với các xác suất $$\pi_1, \dots, \pi_K$$ (gọi là các **trọng số trộn** (mixing weight), $$\pi_k \ge 0$$, $$\sum_k \pi_k = 1$$).
-2. Rút $$x$$ từ [[Gaussian Distribution|phân phối Gauss]] của thành phần đó, $$x \sim \mathcal{N}(\mu_z, \Sigma_z)$$.
+2. Rút $$x$$ từ [[Gaussian Distribution|phân phối Gauss]] của thành phần đó, $$x \sim \mathcal{N}(\mu_z, \Sigma_z)$$, với trung bình $$\mu_z$$ và ma trận hiệp phương sai $$\Sigma_z$$ riêng.
 
-Nhãn $$z$$ là **ẩn** (latent): nó là một phần của câu chuyện nhưng ta không bao giờ quan sát được. Cộng theo mọi giá trị có thể của nhãn để loại nó ra, ta được mật độ của $$x$$,
+Trong ví dụ, bước 1 chọn nhóm và bước 2 rút một chiều cao từ đường cong hình chuông của nhóm đó. Các $$\pi_k$$ ở đây là xác suất, không phải số 3.14. Nhãn $$z$$ là **ẩn** (latent): ta thấy chiều cao nhưng không thấy nhóm. Để có mật độ của $$x$$ khi không biết $$z$$, hãy cộng trên mọi thành phần tích của xác suất chọn thành phần đó với mật độ mà nó gán cho $$x$$:
 
 $$
-p(x) = \sum_{k=1}^{K} P(z = k)\, p(x \mid z = k) = \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x \mid \mu_k, \Sigma_k),
+p(x) = \sum_{k=1}^{K} P(z = k)\, p(x \mid z = k) = \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x \mid \mu_k, \Sigma_k) .
 $$
 
-tức là một tổng có trọng số của $$K$$ "quả chuông" Gauss. Với đủ nhiều thành phần, một hỗn hợp có thể xấp xỉ gần như mọi mật độ trơn, nên GMM vừa dùng được để phân cụm, vừa dùng được để ước lượng mật độ. Các tham số là $$\theta = \{\pi_k, \mu_k, \Sigma_k\}_{k=1}^K$$.
+Đây là một tổng có trọng số của $$K$$ "quả chuông" Gauss. Với đủ nhiều quả chuông, nó có thể đến gần hầu như mọi mật độ trơn. Vì vậy GMM dùng được để phân cụm, và cũng dùng được để ước lượng mật độ, tức tìm xem những giá trị nào của $$x$$ hay gặp và những giá trị nào hiếm. Tất cả tham số của nó, gồm các trọng số, trung bình và hiệp phương sai, được viết gộp là $$\theta = \{\pi_k, \mu_k, \Sigma_k\}_{k=1}^K$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 280" width="580" role="img" aria-label="Biểu đồ tần suất của 400 điểm một chiều cùng hai thành phần Gauss được khớp và tổng có trọng số của chúng">
@@ -65,30 +65,30 @@ tức là một tổng có trọng số của $$K$$ "quả chuông" Gauss. Với
 <line class="c3 dash" x1="360" y1="36" x2="384" y2="36"/><text class="ts" x="390" y="40">thành phần 2: π₂ N(x ∣ μ₂, σ₂²)</text>
 <line class="c2 thick" x1="360" y1="52" x2="384" y2="52"/><text class="ts" x="390" y="56">hỗn hợp p(x) = tổng của cả hai</text>
 </svg>
-<figcaption>Hình 1. 400 điểm rút từ 0.6·N(−1, 0.8²) + 0.4·N(2.5, 1.2²) (biểu đồ tần suất màu xám, vẽ dưới dạng mật độ) và GMM hai thành phần được khớp với chúng bằng EM (numpy, seed 3). Các đường nét đứt là các thành phần có trọng số π_k N(x ∣ μ_k, σ_k²); tổng của chúng (màu cam) là mật độ khớp được. EM tìm lại được các trọng số 0.61 và 0.39 cùng các kỳ vọng −0.90 và 2.74 mà không hề biết thành phần nào đã sinh ra điểm nào.</figcaption>
+<figcaption>Hình 1. 400 điểm rút từ 0.6·N(−1, 0.8²) + 0.4·N(2.5, 1.2²) (biểu đồ tần suất màu xám, vẽ dưới dạng mật độ) và GMM hai thành phần được khớp với chúng bằng EM (numpy, seed 3). Các đường nét đứt là các thành phần có trọng số π_k N(x ∣ μ_k, σ_k²); tổng của chúng (màu cam) là mật độ khớp được. EM, thuật toán được giải thích ở dưới, tìm ra các trọng số 0.61 và 0.39 cùng các trung bình −0.90 và 2.74 mà không hề biết thành phần nào đã sinh ra điểm nào. Các giá trị thật là 0.6, 0.4, −1 và 2.5; kết quả không khớp tuyệt đối vì 400 điểm ngẫu nhiên không thể hiện mật độ một cách chính xác.</figcaption>
 </figure>
 
-Khi có nhiều hơn một chiều, mỗi thành phần còn có ma trận hiệp phương sai riêng, nên các quả chuông có thể bị kéo dài và nghiêng đi. Hình 2 cho thấy ba thành phần như vậy trong không gian 2 chiều cùng mật độ hỗn hợp có được khi cộng chúng lại: có nhiều đỉnh, và có một hình dạng mà không phân phối Gauss đơn lẻ nào có được.
+Khi có nhiều hơn một chiều, mỗi thành phần còn có ma trận hiệp phương sai riêng, nên các quả chuông có thể bị kéo dài và nghiêng đi. Hình 2 cho thấy ba thành phần như vậy trong không gian 2 chiều cùng mật độ hỗn hợp có được khi cộng chúng lại. Nó có nhiều đỉnh (mode), trong khi một phân phối Gauss đơn lẻ luôn chỉ có một đỉnh.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-mixtures-2d-mixture.png" alt="Ba ô hình trên hình vuông đơn vị. (a) Đường đồng mức của ba phân phối Gauss hình elip nghiêng, màu đỏ, xanh lá và xanh dương, ghi trọng số trộn 0.5, 0.3 và 0.2. (b) Các đường đồng mức màu đỏ tươi của tổng có trọng số của chúng, một hình dạng bất thường duy nhất với hai đỉnh chính. (c) Cùng mật độ hỗn hợp đó vẽ thành một mặt cong 3 chiều với một đỉnh cao, một bờ vai thấp hơn và một đỉnh thứ ba nhỏ." width="660" loading="lazy">
-<figcaption>Hình 2. Một hỗn hợp ba phân phối Gauss trong hai chiều. (a) Đường đồng mức của từng thành phần, ghi kèm trọng số trộn π_k của nó. (b) Đường đồng mức của mật độ hỗn hợp p(x). (c) Cùng mật độ đó vẽ thành một mặt cong: độ cao của các đỉnh phản ánh các trọng số trộn. Nếu che đi các màu ở (a), ta chỉ còn lại (b), và đó chính là hình ảnh của dữ liệu khi z bị ẩn.
+<figcaption>Hình 2. Một hỗn hợp ba phân phối Gauss trong hai chiều. (a) Đường đồng mức (đường nối các điểm có mật độ bằng nhau) của từng thành phần, ghi kèm trọng số trộn π_k của nó. (b) Đường đồng mức của mật độ hỗn hợp p(x). (c) Cùng mật độ đó vẽ thành một mặt cong: một đỉnh cao hơn khi thành phần của nó có trọng số lớn hơn hoặc hẹp hơn. Nếu che đi các màu ở (a), ta chỉ còn lại (b), và đó chính là hình ảnh của dữ liệu khi z bị ẩn.
 <span class="nb-credit">Nguồn: Christopher M. Bishop (2006), <a href="https://www.microsoft.com/en-us/research/people/cmbishop/prml-book/">Pattern Recognition and Machine Learning</a>, Hình 2.23, qua <a href="https://ermongroup.github.io/cs228-notes/learning/latent/">CS228 notes</a>.</span></figcaption>
 </figure>
 
 ## Vì sao ước lượng hợp lý cực đại lại khó ở đây {#why-maximum-likelihood-is-awkward-here}
 
-[[Maximum Likelihood Estimation|Ước lượng hợp lý cực đại]] cực đại hóa
+[[Maximum Likelihood Estimation|Ước lượng hợp lý cực đại]] tìm các tham số mà với chúng, dữ liệu quan sát được có xác suất cao nhất. Với các điểm độc lập, hàm log biến tích trên các điểm thành một tổng:
 
 $$
 \log p(x_1, \dots, x_n \mid \theta) = \sum_{i=1}^{n} \log \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k) .
 $$
 
-Vấn đề nằm ở tổng bên trong hàm log. Với một phân phối Gauss duy nhất, hàm log triệt tiêu hàm mũ và nghiệm tối ưu là trung bình mẫu và hiệp phương sai mẫu, ở dạng đóng.
+Vấn đề nằm ở tổng bên trong hàm log. Với một phân phối Gauss duy nhất, hàm log triệt tiêu hàm mũ, và ta có ngay các tham số tốt nhất từ một công thức (dạng đóng): trung bình và hiệp phương sai của dữ liệu. Log của một tổng thì không rút gọn được như vậy.
 
-Còn ở đây, phép tính rơi vào một vòng luẩn quẩn. Để tìm $$\mu_k$$ tốt nhất, ta cần biết mỗi điểm thuộc về thành phần $$k$$ bao nhiêu phần. Nhưng tỉ lệ đó lại phụ thuộc vào $$\mu_k$$ và vào mọi tham số khác. Vì vậy không có nghiệm dạng đóng, và hàm mục tiêu có nhiều cực đại cục bộ.
+Còn ở đây, phép tính rơi vào một vòng luẩn quẩn. Để tìm $$\mu_k$$ tốt nhất, ta cần biết mỗi điểm thuộc về thành phần $$k$$ bao nhiêu phần. Nhưng tỉ lệ đó lại phụ thuộc vào $$\mu_k$$ và vào mọi tham số khác. Vì vậy không có nghiệm dạng đóng. Ngoài ra còn có nhiều cực đại cục bộ. Chẳng hạn, đổi tên thành phần 1 và thành phần 2 cho nhau sẽ cho các tham số khác với hàm hợp lý đúng bằng như cũ. Những cực đại khác thì thật sự kém hơn, như với các điểm khởi đầu xấu của k-means.
 
-Nhưng giả sử ta *biết* các nhãn $$z_i$$. Khi đó bài toán tách thành $$K$$ bài toán khớp một phân phối Gauss riêng rẽ: $$\pi_k$$ = tỉ lệ số điểm có nhãn $$k$$, $$\mu_k$$ và $$\Sigma_k$$ = trung bình và hiệp phương sai của các điểm đó. **Thuật toán EM** (expectation–maximization) tận dụng điều này: đoán nhãn một cách "mềm" từ các tham số hiện tại, khớp mô hình như thể những phỏng đoán đó là dữ liệu thật, rồi lặp lại.
+Nhưng giả sử ta *biết* các nhãn $$z_i$$. Khi đó bài toán tách thành $$K$$ bài toán khớp một phân phối Gauss riêng rẽ: $$\pi_k$$ = tỉ lệ số điểm có nhãn $$k$$, $$\mu_k$$ và $$\Sigma_k$$ = trung bình và hiệp phương sai của các điểm đó. **Thuật toán EM** (expectation–maximization) dùng điều này. Bắt đầu với các tham số nào đó. Với chúng, tính cho mỗi điểm xác suất của từng nhãn. Sau đó khớp lại các thành phần như thể những xác suất này chính là nhãn. Lặp lại với các tham số mới.
 
 ## Thuật toán EM cho mô hình hỗn hợp Gauss {#the-em-algorithm-for-gaussian-mixtures}
 
@@ -98,15 +98,15 @@ $$
 r_{ik} = P(z_i = k \mid x_i, \theta) = \frac{\pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k)}{\sum_{j=1}^{K} \pi_j\, \mathcal{N}(x_i \mid \mu_j, \Sigma_j)} .
 $$
 
-Tức là xác suất tiên nghiệm $$\pi_k$$ nhân với hàm hợp lý, rồi chuẩn hóa. Mỗi hàng $$(r_{i1}, \dots, r_{iK})$$ có tổng bằng 1: đó là một phép gán mềm. Mỗi giá trị cho biết thành phần đó "chịu trách nhiệm" bao nhiêu phần về điểm này.
+Tử số là xác suất tiên nghiệm $$\pi_k$$ nhân với mật độ mà thành phần $$k$$ gán cho điểm đó. Mẫu số là tổng của tích này trên mọi thành phần, nên với mỗi điểm, các giá trị $$r_{i1}, \dots, r_{iK}$$ cộng lại bằng 1. Nếu $$r_{i1} = 0.7$$ thì thành phần 1 "chịu trách nhiệm" 70% về điểm $$i$$.
 
-**Bước M (maximization, cực đại hóa): khớp lại từng thành phần với dữ liệu có trọng số.** Đặt $$N_k = \sum_i r_{ik}$$ là số điểm hiệu dụng của thành phần $$k$$. Khi đó
+**Bước M (maximization, cực đại hóa): khớp lại từng thành phần với dữ liệu có trọng số.** Đặt $$N_k = \sum_i r_{ik}$$. Đây là số điểm của thành phần $$k$$ khi mỗi điểm được tính theo phần của nó: ba điểm có phần 0.9, 0.5 và 0.1 được tính là 1.5 điểm. Khi đó
 
 $$
 \pi_k = \frac{N_k}{n}, \qquad \mu_k = \frac{1}{N_k} \sum_{i} r_{ik}\, x_i, \qquad \Sigma_k = \frac{1}{N_k} \sum_{i} r_{ik}\, (x_i - \mu_k)(x_i - \mu_k)^\top .
 $$
 
-Đây đúng là các công thức cho trường hợp biết nhãn, chỉ khác là mỗi điểm được tính một phần vào mọi thành phần.
+Đây là các công thức cho trường hợp biết nhãn (tỉ lệ số điểm, trung bình, hiệp phương sai), chỉ khác là mỗi điểm được tính vào mọi thành phần theo phần $$r_{ik}$$ của nó.
 
 **Bước M từ đâu mà ra.** Nếu biết các nhãn, ta sẽ cực đại hóa log-hợp lý của cả điểm lẫn nhãn, gọi là log-hợp lý của *dữ liệu đầy đủ* (complete-data log-likelihood). Một điểm có nhãn $$k$$ sẽ góp vào đó $$\log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$. Ta không biết nhãn, nên lấy trung bình trên các nhãn có thể có, với trọng số là các responsibility. Một điểm có responsibility 0.8 và 0.2 góp 0.8 lần số hạng của thành phần 1 và 0.2 lần số hạng của thành phần 2. Cộng trên mọi điểm, ta được log-hợp lý *kỳ vọng* của dữ liệu đầy đủ:
 
@@ -114,19 +114,19 @@ $$
 Q(\theta) = \sum_i \sum_k r_{ik} \big( \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) \big) .
 $$
 
-Giờ hàm log nằm trực tiếp trên từng phân phối Gauss, nên bài toán tách rời ra được, và có thể giải riêng cho từng tham số. Với trung bình của thành phần, chỉ có $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ phụ thuộc vào $$\mu_k$$. Cho gradient của nó bằng 0:
+Giờ hàm log nằm trực tiếp trên từng phân phối Gauss, nên bài toán tách rời ra được, và có thể giải riêng cho từng tham số. Với trung bình của thành phần, chỉ có $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ phụ thuộc vào $$\mu_k$$. Log của một phân phối Gauss là $$-\frac12 (x_i - \mu_k)^\top \Sigma_k^{-1} (x_i - \mu_k)$$ cộng với các số hạng không chứa $$\mu_k$$, và gradient của nó là $$\Sigma_k^{-1}(x_i - \mu_k)$$. Cho tổng có trọng số của các gradient này bằng 0:
 
 $$
 \sum_i r_{ik}\, \Sigma_k^{-1} (x_i - \mu_k) = 0 \quad\Rightarrow\quad \sum_i r_{ik}\, x_i = N_k\, \mu_k ,
 $$
 
-tức là trung bình có trọng số. Hiệp phương sai được suy ra theo cách tương tự, còn các trọng số trộn có được bằng cách cực đại hóa $$\sum_k N_k \log \pi_k$$ với ràng buộc $$\sum_k \pi_k = 1$$ bằng một [[Lagrange Multipliers|nhân tử Lagrange]], kết quả là $$\pi_k \propto N_k$$.
+vì có thể bỏ $$\Sigma_k^{-1}$$ và $$\sum_i r_{ik} = N_k$$. Chia cho $$N_k$$ ta được trung bình có trọng số ở trên. Hiệp phương sai được suy ra theo cách tương tự, còn các trọng số trộn có được bằng cách cực đại hóa $$\sum_k N_k \log \pi_k$$ với ràng buộc $$\sum_k \pi_k = 1$$ bằng một [[Lagrange Multipliers|nhân tử Lagrange]], kết quả là $$\pi_k$$ tỉ lệ với $$N_k$$. Các $$N_k$$ cộng lại bằng $$n$$, nên $$\pi_k = N_k/n$$.
 
 ### Một vòng lặp EM trên bốn điểm {#one-em-iteration-on-four-points}
 
-Bốn điểm một chiều $$x = (0, 1, 3, 4)$$, hai thành phần khởi đầu với $$\mu = (0, 3)$$, $$\sigma = (1, 1)$$, $$\pi = (0.5, 0.5)$$.
+Bốn điểm một chiều $$x = (0, 1, 3, 4)$$, hai thành phần. Để khởi đầu, ta chọn các trung bình $$\mu = (0, 3)$$, các độ lệch chuẩn $$\sigma = (1, 1)$$ và các trọng số $$\pi = (0.5, 0.5)$$.
 
-**Bước E cho điểm $$x = 1$$.** Các mật độ Gauss là $$\mathcal{N}(1 \mid 0, 1) = e^{-1/2}/\sqrt{2\pi} = 0.2420$$ và $$\mathcal{N}(1 \mid 3, 1) = e^{-2}/\sqrt{2\pi} = 0.0540$$. Nhân với xác suất tiên nghiệm: $$0.1210$$ và $$0.0270$$. Chuẩn hóa:
+**Bước E cho điểm $$x = 1$$.** Các mật độ Gauss là $$\mathcal{N}(1 \mid 0, 1) = e^{-1/2}/\sqrt{2\pi} = 0.2420$$ và $$\mathcal{N}(1 \mid 3, 1) = e^{-2}/\sqrt{2\pi} = 0.0540$$. Các số mũ là $$-(1 - 0)^2/2$$ và $$-(1 - 3)^2/2$$, còn $$\pi$$ dưới dấu căn là số 3.14. Nhân với các trọng số 0.5, ta được $$0.1210$$ và $$0.0270$$. Chia mỗi số cho tổng của chúng:
 
 $$
 r_{1} = \frac{0.1210}{0.1210 + 0.0270} = 0.818, \qquad r_{2} = 0.182 .
@@ -134,21 +134,21 @@ $$
 
 Điểm này gần thành phần 1 hơn, nhưng không chắc chắn hoàn toàn là do thành phần 1 sinh ra. Tính tương tự cho cả bốn điểm, ta được responsibility của thành phần 1 là $$(0.989, 0.818, 0.011, 0.001)$$.
 
-**Bước M.** $$N_1 = 0.989 + 0.818 + 0.011 + 0.001 = 1.818$$ và $$N_2 = 4 - N_1 = 2.182$$, nên $$\pi = (0.455, 0.545)$$. Các trung bình có trọng số:
+**Bước M.** $$N_1 = 0.989 + 0.818 + 0.011 + 0.001 = 1.818$$ (tính trước khi làm tròn) và $$N_2 = 4 - N_1 = 2.182$$, nên các trọng số mới là $$\pi = (1.818/4,\ 2.182/4) = (0.455, 0.545)$$. Điểm 0 không góp gì vào các tổng để tính trung bình. Với thành phần 2, các trọng số là một trừ đi trọng số của thành phần 1:
 
 $$
-\mu_1 = \frac{0.818 \times 1 + 0.011 \times 3 + 0.001 \times 4}{1.818} \approx 0.47, \qquad \mu_2 \approx 3.28 .
+\mu_1 = \frac{0.818 \times 1 + 0.011 \times 3 + 0.001 \times 4}{1.818} \approx 0.47, \qquad \mu_2 = \frac{0.182 \times 1 + 0.989 \times 3 + 0.999 \times 4}{2.182} \approx 3.28 .
 $$
 
-Thành phần 1 dịch về phía điểm 1, điểm mà giờ nó "sở hữu" phần lớn; thành phần 2 dịch về phía điểm 4. Các phương sai co lại còn $$0.289$$ và $$0.762$$. Log-hợp lý của bốn điểm tăng từ $$-7.22$$ lên $$-6.17$$.
+Thành phần 1 dịch từ 0 về phía điểm 1, điểm mà nó có phần 0.818. Thành phần 2 dịch từ 3 về phía điểm 4. Lấy trung bình có trọng số của $$(x_i - \mu_k)^2$$ theo cùng cách đó, ta được các phương sai, co từ 1 xuống $$0.289$$ và $$0.762$$. Để xem mô hình có khớp tốt hơn không, hãy tính log-hợp lý. Lúc đầu, mật độ hỗn hợp tại bốn điểm là $$0.2017, 0.1480, 0.2017, 0.1211$$, và tổng các log là $$-7.22$$. Với các tham số mới, nó là $$-6.17$$, tức cao hơn.
 
 ## Vì sao EM không bao giờ làm giảm hàm hợp lý {#why-em-never-decreases-the-likelihood}
 
 Mỗi vòng lặp EM thay đổi các nhãn phỏng đoán rồi thay đổi các tham số. Vì sao việc này không thể làm mô hình khớp kém đi?
 
-Log-hợp lý khó cực đại hóa trực tiếp, nên EM làm việc với một hàm dễ hơn và không bao giờ nằm trên nó, tức một cận dưới $$\mathcal{F}(q, \theta)$$, trong đó $$q$$ là một phỏng đoán bất kỳ về các nhãn ẩn. Một vòng lặp làm như sau:
+Log-hợp lý khó cực đại hóa trực tiếp, nên EM làm việc với một hàm dễ hơn và không bao giờ nằm trên nó, tức một cận dưới $$\mathcal{F}(q, \theta)$$, trong đó $$q$$ là một phỏng đoán bất kỳ về các nhãn ẩn, chẳng hạn "điểm 1 đến từ thành phần 1 với xác suất 0.9". Cận dưới nghĩa là $$\mathcal{F}(q, \theta)$$ không bao giờ lớn hơn log-hợp lý tại $$\theta$$, dù $$q$$ là gì. Một vòng lặp làm như sau:
 
-1. **Bước E.** Chọn $$q$$ sao cho cận dưới chạm vào log-hợp lý tại các tham số hiện tại. Trong ví dụ bốn điểm ở trên, cả hai đều bằng $$-7.22$$.
+1. **Bước E.** Chọn $$q$$ là các responsibility. Với $$q$$ này, cận dưới bằng đúng log-hợp lý tại các tham số hiện tại. Trong ví dụ bốn điểm ở trên, cả hai đều bằng $$-7.22$$.
 2. **Bước M.** Giữ nguyên $$q$$ và dịch các tham số để nâng cận dưới lên. Trong ví dụ, nó tăng lên $$-6.41$$.
 3. Log-hợp lý tại các tham số mới không thể nằm dưới cận dưới, nên nó ít nhất là $$-6.41$$. Trong ví dụ, nó là $$-6.17$$.
 
@@ -163,19 +163,19 @@ $$
 \log p(x \mid \theta) = \log \sum_z q(z)\, \frac{p(x, z \mid \theta)}{q(z)} .
 $$
 
-Hàm log là hàm lõm, nên theo bất đẳng thức Jensen, log của một trung bình luôn lớn hơn hoặc bằng trung bình của các log:
+Giờ tổng này là một trung bình có trọng số $$q$$. Hàm log là hàm lõm (đồ thị của nó cong xuống), nên theo bất đẳng thức Jensen, log của một trung bình luôn lớn hơn hoặc bằng trung bình của các log. Chẳng hạn, hai số 1 và 9 có trung bình là 5, và $$\log 5 = 1.61$$, trong khi trung bình của $$\log 1 = 0$$ và $$\log 9 = 2.20$$ là 1.10. Vậy
 
 $$
 \log p(x \mid \theta) \ge \sum_z q(z) \log \frac{p(x, z \mid \theta)}{q(z)} =: \mathcal{F}(q, \theta) .
 $$
 
-$$\mathcal{F}$$ là **evidence lower bound** (ELBO, cận dưới của evidence); "evidence" ở đây là log-hợp lý của dữ liệu quan sát được. Cận này thấp hơn giá trị thật bao nhiêu? Viết $$p(x, z \mid \theta) = p(z \mid x, \theta)\, p(x \mid \theta)$$:
+$$\mathcal{F}$$ là **evidence lower bound** (ELBO, cận dưới của evidence); "evidence" là tên gọi khác của log-hợp lý $$\log p(x \mid \theta)$$ của những gì ta quan sát được. $$\mathcal{F}$$ thấp hơn nó bao nhiêu? Viết $$p(x, z \mid \theta) = p(z \mid x, \theta)\, p(x \mid \theta)$$:
 
 $$
 \mathcal{F}(q, \theta) = \sum_z q(z) \log p(x \mid \theta) + \sum_z q(z) \log \frac{p(z \mid x, \theta)}{q(z)} = \log p(x \mid \theta) - \mathrm{KL}\big(q(z) \,\big\Vert\, p(z \mid x, \theta)\big) .
 $$
 
-Vậy khoảng chênh đúng bằng [[Cross-Entropy and KL Divergence|KL divergence]] từ $$q$$ tới phân phối hậu nghiệm thật của nhãn; đại lượng này không bao giờ âm, và chỉ bằng 0 khi $$q$$ trùng với phân phối hậu nghiệm đó. EM chính là coordinate ascent (lần lượt tối ưu theo từng nhóm biến) trên $$\mathcal{F}$$:
+Vậy khoảng chênh đúng bằng [[Cross-Entropy and KL Divergence|KL divergence]] từ $$q$$ tới phân phối hậu nghiệm thật của nhãn; đại lượng này không bao giờ âm, và chỉ bằng 0 khi $$q$$ trùng với phân phối hậu nghiệm đó. EM nâng $$\mathcal{F}$$ lên lần lượt theo từng đối số trong hai đối số của nó (coordinate ascent):
 
 - **Bước E**: giữ cố định $$\theta^{\text{old}}$$, cực đại hóa $$\mathcal{F}$$ theo $$q$$: đặt $$q(z) = p(z \mid x, \theta^{\text{old}})$$, chính là các responsibility. KL trở thành 0, nên cận dưới chạm vào log-hợp lý: $$\mathcal{F}(q, \theta^{\text{old}}) = \log p(x \mid \theta^{\text{old}})$$.
 - **Bước M**: giữ cố định $$q$$, cực đại hóa $$\mathcal{F}$$ theo $$\theta$$. Số hạng $$-\sum_z q \log q$$ không phụ thuộc vào $$\theta$$, nên việc này tương đương với cực đại hóa $$\sum_z q(z) \log p(x, z \mid \theta)$$, chính là $$Q(\theta)$$ ở trên.
@@ -190,19 +190,19 @@ Bất đẳng thức thứ nhất là cận dưới, bất đẳng thức thứ 
 
 </details>
 
-Hàm hợp lý không bao giờ giảm, và EM hội tụ về một điểm dừng (thường là một cực đại cục bộ). Trong lần chạy tạo ra Hình 1, log-hợp lý tăng từ $$-1019$$ ở vòng lặp đầu tiên lên $$-768$$, và mỗi vòng lặp đều làm nó tăng.
+Vậy hàm hợp lý không bao giờ giảm, và EM dừng lại ở nơi mà chạy thêm một vòng lặp cũng không thay đổi gì, thường là một cực đại cục bộ. Trong lần chạy tạo ra Hình 1, log-hợp lý của 400 điểm tăng từ $$-1019$$ ở vòng lặp đầu tiên lên $$-768$$ khi kết thúc, và vòng lặp nào cũng làm nó tăng.
 
-Cách làm này áp dụng được rất rộng: với bất kỳ mô hình nào có biến ẩn, hãy luân phiên giữa "tính phân phối hậu nghiệm của các biến ẩn" và "cực đại hóa log-hợp lý kỳ vọng của dữ liệu đầy đủ". Khi không tính được phân phối hậu nghiệm chính xác, ta giới hạn $$q$$ trong một họ phân phối đơn giản và cực đại hóa $$\mathcal{F}$$ theo cả hai: đó là variational inference (suy luận biến phân). Một VAE ([[Autoencoders and VAEs]]) cực đại hóa chính ELBO này, với $$q$$ do một encoder nơ-ron tạo ra, còn [[Diffusion Models]] được huấn luyện bằng một ELBO trên một chuỗi dài các ảnh nhiễu đóng vai trò biến ẩn.
+Hai bước này cũng dùng được cho các mô hình khác có biến ẩn: tính xác suất của các biến ẩn khi biết dữ liệu, rồi cực đại hóa log-hợp lý kỳ vọng $$Q$$. Đôi khi không thể tính chính xác bước đầu, vì có quá nhiều giá trị ẩn khả dĩ để cộng hết. Khi đó hãy chọn $$q$$ trong một họ phân phối đơn giản, chẳng hạn các phân phối Gauss, và nâng $$\mathcal{F}$$ theo cả $$q$$ lẫn $$\theta$$ lên cao nhất có thể. Cách này gọi là variational inference (suy luận biến phân). Hai chủ đề sau này dùng nó: trong VAE ([[Autoencoders and VAEs]]), một mạng nơ-ron tính $$q$$ cho mỗi đầu vào, còn trong [[Diffusion Models]], các biến ẩn là một chuỗi dài những bản sao ngày càng nhiễu của một bức ảnh.
 
 ## k-means là trường hợp giới hạn của EM {#k-means-as-a-limit-of-em}
 
-Cố định mọi ma trận hiệp phương sai thành $$\Sigma_k = \varepsilon I$$ và các trọng số thành $$\pi_k = 1/K$$. Các responsibility trở thành
+Cho mọi thành phần cùng một dạng tròn, với phương sai $$\varepsilon$$ theo mọi hướng: $$\Sigma_k = \varepsilon I$$. Cho chúng các trọng số bằng nhau $$\pi_k = 1/K$$, và chỉ cập nhật các trung bình. Khi đó các trọng số và các hằng số đứng trước phân phối Gauss giống nhau ở mọi thành phần nên triệt tiêu, và các responsibility trở thành
 
 $$
 r_{ik} = \frac{\exp\big(-\lVert x_i - \mu_k \rVert^2 / 2\varepsilon\big)}{\sum_j \exp\big(-\lVert x_i - \mu_j \rVert^2 / 2\varepsilon\big)} ,
 $$
 
-tức là [[Softmax]] của các bình phương khoảng cách (lấy dấu âm), với nhiệt độ $$2\varepsilon$$. Lấy một điểm cách tâm 1 một khoảng bằng 1 và cách tâm 2 một khoảng bằng 2, rồi cho $$\varepsilon$$ nhỏ dần:
+tức là [[Softmax]] của các bình phương khoảng cách (lấy dấu âm), với nhiệt độ $$2\varepsilon$$. Lấy một điểm cách tâm 1 một khoảng bằng 1 và cách tâm 2 một khoảng bằng 2, rồi cho $$\varepsilon$$ nhỏ dần. Chia tử và mẫu cho tử số, responsibility của tâm 1 là $$1/(1 + e^{-(4 - 1)/2\varepsilon})$$, với $$\varepsilon = 1$$ thì bằng $$1/(1 + e^{-1.5}) = 0.818$$:
 
 | $$\varepsilon$$ | Responsibility của tâm 1 | Responsibility của tâm 2 |
 | --- | --- | --- |
@@ -210,26 +210,26 @@ tức là [[Softmax]] của các bình phương khoảng cách (lấy dấu âm)
 | 0.3 | 0.993 | 0.007 |
 | 0.1 | 0.9999997 | 0.0000003 |
 
-Tâm gần nhất chiếm trọn. Khi $$\varepsilon \to 0$$, softmax trở thành một argmax cứng: $$r_{ik} = 1$$ với tâm gần nhất và bằng 0 với các tâm khác. Trung bình ở bước M trở thành trung bình thông thường của các điểm được gán. Đó chính xác là [[k-Means Clustering|thuật toán Lloyd]] của k-means.
+$$\varepsilon$$ càng nhỏ thì tâm gần nhất càng chiếm nhiều. Trong giới hạn $$\varepsilon \to 0$$, nó chiếm trọn: $$r_{ik} = 1$$ với tâm gần nhất và bằng 0 với các tâm khác. Trung bình ở bước M trở thành trung bình thông thường của các điểm được gán. Đó chính xác là [[k-Means Clustering|thuật toán Lloyd]] của k-means.
 
-Vậy k-means là "EM cứng" cho một hỗn hợp các hình cầu nhỏ xíu có kích thước bằng nhau, điều này giải thích cả các giả định của nó (cụm tròn, kích thước tương tự nhau) lẫn lý do hàm mục tiêu của nó không bao giờ tăng.
+Vậy k-means là EM cho một hỗn hợp các thành phần tròn rất nhỏ, kích thước bằng nhau, với phép gán cứng. Điều này giải thích các giả định của nó: nó tìm các cụm tròn có kích thước tương tự nhau vì mọi thành phần của hỗn hợp này đều có dạng đó. Nó cũng khớp với việc $$J$$ không bao giờ tăng trong k-means, giống như EM không bao giờ làm hàm hợp lý nhỏ đi.
 
 ## Trong thực tế {#in-practice}
 
-- **Khởi tạo.** EM tìm ra một cực đại cục bộ, nên điểm xuất phát rất quan trọng. Một lựa chọn phổ biến là chạy k-means trước, dùng các cụm của nó làm các kỳ vọng, hiệp phương sai và trọng số ban đầu, rồi chạy lại vài lần với các khởi tạo khác nhau và giữ lại lần có hàm hợp lý cuối cùng tốt nhất.
-- **Thành phần bị suy biến.** Nếu kỳ vọng của một thành phần rơi đúng vào một điểm duy nhất và phương sai của nó co dần về 0, mật độ tại điểm đó sẽ tiến ra vô cùng, kéo theo hàm hợp lý cũng vậy: bài toán ước lượng hợp lý cực đại không bị chặn. Các cài đặt thực tế cộng một hằng số nhỏ vào đường chéo của mỗi ma trận hiệp phương sai (hoặc dùng một phân phối tiên nghiệm, tức [[MAP Estimation]]) để tránh điều này.
-- **Loại ma trận hiệp phương sai.** Một ma trận hiệp phương sai đầy đủ $$d \times d$$ cho mỗi thành phần có $$d(d+1)/2$$ tham số, quá nhiều khi số chiều cao. Ma trận đường chéo, ma trận cầu (bội của ma trận đơn vị) hoặc ma trận dùng chung giữa các thành phần ("tied") đánh đổi độ linh hoạt lấy sự ổn định.
-- **Chọn K.** Hàm hợp lý luôn tăng theo $$K$$. Hãy dùng hàm hợp lý trên dữ liệu giữ lại ([[Train, Validation and Test Sets]]) hoặc một tiêu chí có phạt như Bayesian information criterion (BIC), $$\mathrm{BIC} = -2 \log \hat L + p \log n$$, với $$p$$ là số tham số tự do; chọn $$K$$ có BIC thấp nhất.
-- **Tính toán số học.** Khi số chiều lớn, các mật độ Gauss bị tràn dưới về 0 trong số dấu phẩy động. Hãy tính bước E trong không gian log: $$\log r_{ik} = \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) - \operatorname{LSE}_j(\cdot)$$ với mẹo log-sum-exp trong bài [[Numerical Stability]].
+- **Khởi tạo.** EM tìm ra một cực đại cục bộ, nên điểm xuất phát rất quan trọng. Một lựa chọn phổ biến là chạy k-means trước, dùng các cụm của nó làm các kỳ vọng, hiệp phương sai và trọng số ban đầu, Làm vậy vài lần với các khởi tạo khác nhau và giữ lại kết quả có hàm hợp lý cao nhất.
+- **Thành phần bị suy biến.** Nếu kỳ vọng của một thành phần rơi đúng vào một điểm duy nhất và phương sai của nó co dần về 0, mật độ tại điểm đó sẽ tiến ra vô cùng, vì đỉnh của một phân phối Gauss có độ cao $$1/(\sqrt{2\pi}\,\sigma)$$: với $$\sigma = 0.01$$, nó đã là 39.9. Các thành phần khác vẫn bao phủ những điểm còn lại, nên hàm hợp lý cũng tiến ra vô cùng, và không tồn tại giá trị lớn nhất. Các chương trình cộng một hằng số nhỏ vào đường chéo của mỗi ma trận hiệp phương sai (hoặc dùng một phân phối tiên nghiệm, tức [[MAP Estimation]]) để tránh điều này.
+- **Loại ma trận hiệp phương sai.** Một ma trận hiệp phương sai đầy đủ $$d \times d$$ cho mỗi thành phần có $$d(d+1)/2$$ tham số, tức 5,050 khi $$d = 100$$. Với ít điểm thì không thể ước lượng chúng một cách đáng tin cậy. Các lựa chọn đơn giản hơn có ít tham số hơn: ma trận đường chéo có $$d$$ tham số (cụm dài, nhưng chỉ dọc theo các trục), ma trận cầu có 1 tham số (cụm tròn), còn ma trận "tied" được dùng chung cho mọi thành phần.
+- **Chọn K.** Thêm một thành phần không bao giờ làm giá trị hợp lý tốt nhất trên tập huấn luyện nhỏ đi, vì có thể cho nó trọng số 0. Vì vậy đừng chọn $$K$$ có hàm hợp lý cao nhất trên tập huấn luyện. Hãy dùng hàm hợp lý trên dữ liệu giữ lại ([[Train, Validation and Test Sets]]) hoặc một điểm số có phạt theo số tham số, như Bayesian information criterion, $$\mathrm{BIC} = -2 \log \hat L + p \log n$$. Ở đây $$\hat L$$ là giá trị hợp lý cao nhất đạt được, $$n$$ là số điểm và $$p$$ là số tham số tự do. Với $$K = 2$$ trong một chiều, $$p = 5$$: hai trung bình, hai phương sai và một trọng số (trọng số kia là một trừ đi nó). Chọn $$K$$ có BIC thấp nhất.
+- **Tính toán số học.** Khi số chiều lớn, các mật độ Gauss nhỏ đến mức máy tính làm tròn chúng về 0; chẳng hạn $$e^{-800}$$ được lưu là 0. Khi đó các responsibility là 0 chia cho 0. Vì vậy hãy tính bằng log: $$\log r_{ik} = \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) - \operatorname{LSE}_j(\cdot)$$. Số hạng cuối là log của tổng ở mẫu số, được tính bằng mẹo log-sum-exp trong bài [[Numerical Stability]].
 
-Chi phí mỗi vòng lặp là $$O(nKd^2)$$ với ma trận hiệp phương sai đầy đủ (cộng thêm $$O(Kd^3)$$ để phân rã chúng): nhiều hơn k-means, nhưng đổi lại ta có phép gán mềm, các cụm thuôn dài và một mô hình xác suất đúng nghĩa có thể chấm điểm mức độ hợp lý của một điểm mới, rất hữu ích cho việc phát hiện bất thường (anomaly detection).
+Với ma trận hiệp phương sai đầy đủ, thời gian của một vòng lặp tăng theo $$nKd^2$$, vì với mỗi thành phần, mỗi điểm được nhân với một ma trận $$d \times d$$, cộng thêm $$Kd^3$$ để nghịch đảo hoặc phân rã các ma trận này. Với k-means, nó chỉ là $$nKd$$. Đổi lại, bạn có phép gán mềm, các cụm dài, và một mật độ cho biết một điểm mới có khả năng xuất hiện đến đâu. Điều cuối cùng này dùng được để tìm các điểm bất thường (anomaly detection): một giao dịch thẻ có mật độ rất thấp theo một hỗn hợp khớp với các giao dịch bình thường thì nên được kiểm tra.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Hai thành phần một chiều có $$\mu = (0, 4)$$ và $$\sigma = (1, 1)$$. Hãy tính các responsibility của điểm $$x = 2$$ khi $$\pi = (0.5, 0.5)$$, rồi khi $$\pi = (0.8, 0.2)$$.</summary>
 
-Điểm này cách đều hai kỳ vọng, nên hai mật độ Gauss bằng nhau và triệt tiêu trong tỉ số. Khi đó các responsibility chỉ còn là các xác suất tiên nghiệm đã chuẩn hóa: $$(0.5, 0.5)$$ trong trường hợp đầu và $$(0.8, 0.2)$$ trong trường hợp sau.
+Điểm này cách đều hai kỳ vọng, nên hai mật độ Gauss bằng nhau và triệt tiêu trong tỉ số. Phần còn lại là các trọng số trộn, vốn đã có tổng bằng 1: $$(0.5, 0.5)$$ trong trường hợp đầu và $$(0.8, 0.2)$$ trong trường hợp sau.
 
 </details>
 

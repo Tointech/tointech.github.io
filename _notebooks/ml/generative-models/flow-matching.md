@@ -1,31 +1,35 @@
 ---
 title: Flow Matching
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [generative-models, flows]
 aliases: [Rectified Flow, Continuous Normalizing Flows]
 ---
 
-> **Why it matters.** [[Diffusion Models]] generate by integrating a carefully derived stochastic process backwards. Flow matching gets the same kind of generator from a simpler idea: learn a velocity field that carries noise to data along chosen paths, by plain regression, and sample by integrating an ordinary differential equation. It gives a clean derivation, freedom to pick straight paths that need fewer sampling steps, and it is the training objective of Stable Diffusion 3 and many newer image, video and audio models.
+> **Why it matters.** [[Diffusion Models]] add noise to data in many random steps and learn to go back. Flow matching builds the same kind of generator in a more direct way. We choose paths that lead from noise to data, and train a network, with a squared error, to say in which direction and how fast to move at every point. To generate, we start from noise and follow these directions. The paths can be chosen straight, and then fewer steps are needed. Stable Diffusion 3 is trained in this way, and so are many newer models for images, video and audio.
 
 **Builds on:** [[Diffusion Models]] · [[Gaussian Distribution]] · [[Expectation and Variance]] · [[Partial Derivatives and Gradients]] · [[Loss Functions]]<br>**Leads to:** [[Knowledge Distillation]] · [[Policy Gradients]]
 {: .nb-path}
 
 ## Generating by following a velocity field
 
-Picture every noise sample as a particle. A **velocity field** $$v(x, t)$$ tells each particle at position $$x$$ and time $$t$$ which way to move and how fast. Start the particles at $$t = 0$$ as samples from a simple distribution $$p_0 = \mathcal{N}(0, I)$$, let each follow the ordinary differential equation
+Think of every noise sample as a particle that can move. For an image, its position $$x$$ is the vector of all pixel values. A **velocity field** $$v(x, t)$$ tells a particle at position $$x$$ and time $$t$$ in which direction to move and how fast. At $$t = 0$$, the starting positions are drawn from the standard Gaussian $$p_0 = \mathcal{N}(0, I)$$. Then each particle moves with the velocity that the field gives at its current place. If $$x_t$$ is its position at time $$t$$, this rule is an ordinary differential equation (ODE):
 
 $$
 \frac{d x_t}{d t} = v(x_t, t)
 $$
 
-until $$t = 1$$, and look at where they land. If the field is right, the cloud of landing points is distributed like the data. Such a model is a **continuous normalizing flow** (CNF): a deterministic, invertible map from noise to data, defined by a neural network $$v_\theta$$ and computed by an ODE solver. (Convention in this note: $$t = 0$$ is noise and $$t = 1$$ is data, as in the flow-matching papers; the [[Diffusion Models]] note runs time the other way, and so does the Stable Diffusion 3 paper.)
+Here $$dx_t / dt$$ is the change of position per unit of time, that is, the velocity. The particles move until $$t = 1$$. If the field is right, their final positions follow the distribution of the data.
+
+Such a model is called a **continuous normalizing flow** (CNF). The field is a neural network $$v_\theta$$ with weights $$\theta$$. There is no randomness on the way, so the same noise always gives the same result, and by moving backwards we can get the noise back from the result. To compute a path, a program called an ODE solver takes many small steps: ask the network for the velocity, move a little, ask again.
+
+(In this note, $$t = 0$$ is noise and $$t = 1$$ is data, as in the papers on flow matching. In the [[Diffusion Models]] note and in the Stable Diffusion 3 paper, time runs the other way.)
 
 Below, 260 noise particles follow such a field into two half-moons, in 100 small steps. What happens if each particle asks for its direction once and goes all the way in one step?
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="flow" data-config='{}'></div>
-<figcaption>Blue: particles that start as noise. Orange: where the data live. No network here: for data this simple, the right field can be computed exactly. Press ▶, then try fewer steps.</figcaption>
+<figcaption>Blue: particles that start as noise. Orange: where the data points are. There is no network here, because for data this simple the right field can be computed exactly. Press ▶, then try fewer steps.</figcaption>
 </figure>
 
 What to notice:
@@ -35,35 +39,35 @@ What to notice:
 - With one step, all particles land on the same point, the average of the data, where there is hardly any data. At the start every particle sees only the average direction.
 - So bent paths need many steps. This is why this note cares about straight ones.
 
-**Why training such a model used to be slow.** CNFs were introduced with neural ODEs (Chen et al., 2018) and trained by maximum likelihood. For that, the model must say how likely each training example is. To find out, one had to follow the example along its whole path with an ODE solver and keep track, at every solver step, of how much the surrounding cloud is being squeezed or spread out. That made training slow, and CNFs stayed niche.
+**Why training such a model used to be slow.** CNFs were introduced together with neural ODEs (Chen et al., 2018) and trained with maximum likelihood. For that, the model must say how probable each training example is. To find out, one had to follow the example along its whole path with an ODE solver. At every step, one also had to compute whether the particles around it move closer together, so that the density rises, or further apart, so that it falls. So one training step needed many runs of the network.
 
-(In symbols, the log density along a trajectory obeys $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$. The right-hand side contains the divergence, the trace of the [[Jacobian]] of $$v$$. The divergence is positive where the field spreads particles apart, and there the density falls.)
+(In symbols, the log density along a path changes as $$\frac{d}{dt} \log p_t(x_t) = -\nabla \cdot v(x_t, t)$$, where $$p_t$$ is the density of the particles at time $$t$$. The expression $$\nabla \cdot v$$ is called the divergence. It is the sum of the derivatives of each entry of $$v$$ with respect to the same entry of $$x$$, the trace of the [[Jacobian]] of $$v$$. It is positive where the field moves particles apart, and there the density falls.)
 
-**Flow matching** (Lipman et al., 2022; closely related to rectified flow by Liu et al. and stochastic interpolants by Albergo and Vanden-Eijnden, all 2022) removes the simulation from training altogether: the field is learned by regression on samples, exactly as cheaply as a diffusion model's noise predictor.
+**Flow matching** (Lipman et al., 2022) does not follow any path during training. The network learns the field with a squared error on random points, and it runs once per example, like the noise predictor of a diffusion model. Two other works of 2022 found almost the same method: rectified flow (Liu et al.) and stochastic interpolants (Albergo and Vanden-Eijnden).
 
 ## Probability paths and the continuity equation
 
-As the particles move, their distribution changes: $$p_0$$ is the noise, $$p_t$$ is the cloud at time $$t$$, $$p_1$$ should be the data distribution $$q$$. The family $$(p_t)_{t \in [0,1]}$$ is a **probability path**. A field $$v$$ **generates** a path if moving particles along $$v$$ turns $$p_0$$ into exactly $$p_t$$ at every $$t$$.
+As the particles move, their distribution changes. At $$t = 0$$ it is the noise $$p_0$$, at time $$t$$ we call it $$p_t$$, and at $$t = 1$$ it should be the distribution of the data, which we call $$q$$. All these distributions together, one for every time between 0 and 1, are a **probability path**. We say that a field $$v$$ **generates** this path if particles that start from $$p_0$$ and follow $$v$$ have exactly the distribution $$p_t$$ at every time $$t$$.
 
-How can we check that a field generates a path? Count particles. Take a small interval on a line, and suppose that mass flows in at its left end at a rate of 0.3 per unit of time and flows out at its right end at a rate of 0.1. Then the mass inside grows at a rate of 0.2. Particles are only moved, never created or destroyed, so nothing else can change it.
+How can we check this for a given field? Count particles. Take a small interval on a line, and measure the particles in it as a fraction of all particles. Suppose that particles enter at the left end at a rate of 0.3 per unit of time and leave at the right end at a rate of 0.1. Then the fraction inside grows at a rate of 0.2. Nothing else can change it, because particles only move and never appear or disappear.
 
-The rate at which mass passes a point $$x$$ is the density times the velocity, $$p v$$. So in one dimension the rule is $$\partial_t p = -\partial_x (p v)$$: the density at a point falls if more mass flows out to the right than flows in from the left. In any dimension it is called the **continuity equation**:
+The rate at which particles pass a point $$x$$ is the density there times the velocity, $$p v$$: more particles pass if they are closer together or if they move faster. So in one dimension the rule is $$\partial_t p = -\partial_x (p v)$$. Here $$\partial_t$$ and $$\partial_x$$ are the derivatives with respect to time and position. The density at a point falls if the flow $$p v$$ grows from left to right, because then more leaves on the right than enters on the left. In several dimensions, we add up the same derivative for every direction, which is the divergence from above. The rule is called the **continuity equation**:
 
 $$
 \frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big( p_t(x) \, v(x, t) \big) = 0 .
 $$
 
-This note uses it only once, in the closed proof below.
+This note uses it only once, in the first folded proof below.
 
 ## The flow matching objective
 
-If we knew a field $$u_t(x)$$ that generates a path from noise to data, we could fit the network to it:
+Suppose we knew a field $$u_t(x)$$ that moves the noise to the data. Then we could train the network $$v_\theta$$ to give the same velocities. We would draw a random time $$t$$ between 0 and 1, all equally likely (written $$t \sim U[0,1]$$), and a random position $$x$$ from $$p_t$$, and measure the squared error:
 
 $$
 L_{\text{FM}}(\theta) = \mathbb{E}_{t \sim U[0,1]} \; \mathbb{E}_{x \sim p_t} \Big[ \big\lVert v_\theta(x, t) - u_t(x) \big\rVert^2 \Big] .
 $$
 
-But we do not: $$u_t$$ depends on the whole unknown data distribution. The solution is to build the path from simple pieces.
+This is the flow matching (FM) loss. But we do not know $$u_t$$, because it depends on the distribution of all data. The solution is to build the path from simple pieces, one for each data point.
 
 ### Conditional paths
 
@@ -73,39 +77,43 @@ $$
 x_t = (1 - t) \, x_0 + t \, x_1 .
 $$
 
-At time $$t$$ this point is Gaussian, $$p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)$$, sliding from the standard Gaussian at $$t = 0$$ to a spike at $$x_1$$ at $$t = 1$$. For example, take the noise $$x_0 = -1$$ and the data point $$x_1 = 3$$. At $$t = 0.25$$ the particle is at $$0.75 \cdot (-1) + 0.25 \cdot 3 = 0$$. It covers the distance $$3 - (-1) = 4$$ in one unit of time, so its velocity is 4 the whole way. In general the velocity is constant,
+For example, take the noise $$x_0 = -1$$ and the data point $$x_1 = 3$$. At $$t = 0.25$$, the particle is at $$0.75 \cdot (-1) + 0.25 \cdot 3 = 0$$. It covers the distance $$3 - (-1) = 4$$ in one unit of time, so its velocity is 4 all the way.
+
+For a fixed $$x_1$$ and random noise $$x_0$$, the position at time $$t$$ is random too. It is a Gaussian multiplied by $$1 - t$$ and moved by $$t x_1$$, so its distribution is $$p_t(x \mid x_1) = \mathcal{N}\big( t x_1, (1 - t)^2 I \big)$$. At $$t = 0$$ this is the standard Gaussian. As $$t$$ grows, its centre moves towards $$x_1$$ and it becomes narrower, and at $$t = 1$$ all particles are at $$x_1$$.
+
+The velocity on a straight line is constant:
 
 $$
 \frac{d x_t}{d t} = x_1 - x_0 .
 $$
 
-A field must give the velocity from the position $$x$$ alone, without knowing $$x_0$$. So substitute $$x_0 = (x - t x_1)/(1 - t)$$:
+A field must give the velocity from the position $$x$$ and the time $$t$$, without knowing $$x_0$$. So we solve $$x = (1 - t) \, x_0 + t \, x_1$$ for $$x_0$$, which gives $$x_0 = (x - t x_1)/(1 - t)$$, and put this into $$x_1 - x_0$$:
 
 $$
-u_t(x \mid x_1) = x_1 - \frac{x - t x_1}{1 - t} = \frac{x_1 - x}{1 - t} :
+u_t(x \mid x_1) = x_1 - \frac{x - t x_1}{1 - t} = \frac{x_1 - x}{1 - t} .
 $$
 
-point from where you are toward $$x_1$$, at the speed needed to arrive at $$t = 1$$. In the example, at position 0 and $$t = 0.25$$, this gives $$(3 - 0)/0.75 = 4$$ again. (Lipman et al. keep a tiny final width $$\sigma_{\min}$$, $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$; with $$\sigma_{\min} = 0$$ it is the line above, the rectified-flow path.)
+This is the remaining way $$x_1 - x$$ divided by the remaining time $$1 - t$$. In the example, at position 0 and $$t = 0.25$$, it gives $$(3 - 0)/0.75 = 4$$ again. (In the paper of Lipman et al., the particles do not end exactly at $$x_1$$ but in a very narrow Gaussian around it, with a small standard deviation $$\sigma_{\min}$$: $$x_t = t x_1 + (1 - (1 - \sigma_{\min}) t) \, x_0$$. With $$\sigma_{\min} = 0$$ this is the straight line above, which rectified flow uses.)
 
 ### The marginal path and field
 
-Averaging the conditional paths over the data gives the **marginal path**
+Now let $$x_1$$ be a random data point, drawn from $$q$$. Then the particles of all the conditional paths together have the distribution
 
 $$
 p_t(x) = \int p_t(x \mid x_1) \, q(x_1) \, dx_1 ,
 $$
 
-which is the noise at $$t = 0$$ and the data distribution at $$t = 1$$, what we want. Which field generates it?
+an average of the conditional distributions over all data points. It is called the **marginal path**. At $$t = 0$$ every conditional path is the same noise, so the average is the noise. At $$t = 1$$ each of them is at its own data point, so the average is the distribution of the data. This is the path we want. Which field generates it?
 
-Consider data with only two points, $$-2$$ and $$+2$$, equally likely. A particle is at $$x = 0.25$$ at time $$t = 0.5$$. If it is on its way to $$+2$$, its velocity is $$(2 - 0.25)/0.5 = 3.5$$. If it is on its way to $$-2$$, its velocity is $$(-2 - 0.25)/0.5 = -4.5$$. The field can give only one velocity at this spot, and the natural guess is the average, weighted by how likely each destination is. Here $$+2$$ has probability 0.88 and $$-2$$ has probability 0.12 (the [one-dimensional example](#a-one-dimensional-example) below shows how to compute this), and the weighted average is about 2.55.
+Consider data with only two points, $$-2$$ and $$+2$$, equally likely. A particle is at $$x = 0.25$$ at time $$t = 0.5$$. If it is on its way to $$+2$$, its velocity is $$(2 - 0.25)/0.5 = 3.5$$. If it is on its way to $$-2$$, its velocity is $$(-2 - 0.25)/0.5 = -4.5$$. The field can give only one velocity for this position and time. A natural guess is the average of the two, in which each destination counts as much as it is probable for a particle that is at this place. Here $$+2$$ has probability 0.88 and $$-2$$ has probability 0.12 (the [one-dimensional example](#a-one-dimensional-example) below shows how to compute this). The average is $$0.88 \cdot 3.5 + 0.12 \cdot (-4.5) \approx 2.55$$ (computed with the unrounded probabilities).
 
-For general data the same average reads
+For general data, the sum becomes an integral over all data points. By [[Bayes' Theorem]], the weight of $$x_1$$ is the probability that a particle now at $$x$$ is on its way to $$x_1$$. The right side writes the same average as a conditional expectation, the average over all particles that are at $$x$$ at time $$t$$:
 
 $$
 u_t(x) = \int u_t(x \mid x_1) \, \frac{p_t(x \mid x_1) \, q(x_1)}{p_t(x)} \, dx_1 = \mathbb{E}\big[ u_t(x \mid x_1) \;\big\vert\; x_t = x \big] .
 $$
 
-The guess is right: this average field carries the noise to the data. We still cannot compute it, because it averages over the whole data set. But it is an average of simple pieces, and averages are what regression learns.
+The guess is right: this average field moves the noise to the data. We still cannot compute it, because it is an average over the whole distribution of the data. But a network trained with a squared error learns averages, as the next section shows.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof with the continuity equation</summary>
@@ -128,26 +136,26 @@ $$
 = -\nabla \cdot \big( p_t(x) \, u_t(x) \big),
 $$
 
-where the last line uses the definition of $$u_t$$ (multiply both sides of it by $$p_t(x)$$). So $$u_t$$ generates the marginal path. It is still intractable, since it is a posterior average over the data, but now it is written as an expectation of something simple.
+where the last line uses the definition of $$u_t$$ (multiply both sides of it by $$p_t(x)$$). So $$p_t$$ and $$u_t$$ satisfy the continuity equation, which means that $$u_t$$ generates the marginal path.
 
 </details>
 
 ### Why the conditional loss has the same gradient
 
-We want the network to learn the average velocity $$u_t(x)$$, which we cannot compute. What we can do is draw one random data point $$x_1$$ and compute the velocity toward it. So use that as the target. This is the **conditional flow matching** loss:
+We want the network to learn the average velocity $$u_t(x)$$, which we cannot compute. But we can draw one random data point $$x_1$$ and a position $$x$$ on a path to it, and compute the velocity towards $$x_1$$. So we use this velocity as the target. This is the **conditional flow matching** (CFM) loss:
 
 $$
 L_{\text{CFM}}(\theta) = \mathbb{E}_{t, \; x_1 \sim q, \; x \sim p_t(\cdot \mid x_1)} \Big[ \big\lVert v_\theta(x, t) - u_t(x \mid x_1) \big\rVert^2 \Big] .
 $$
 
-At first this looks like the wrong target, because the same point can get different answers. At $$x = 0.25$$ and $$t = 0.5$$ in the example above, the network is told 3.5 in 88% of the cases and −4.5 in the other 12%. But it must give one answer for that point, and the answer with the smallest squared error is the average of the targets ([[Loss Functions]], [[Expectation and Variance]]). That average is 2.55, exactly the $$u_t(x)$$ we wanted.
+At first this looks like the wrong target, because the same point can get different answers. At $$x = 0.25$$ and $$t = 0.5$$ in the example above, the network is told 3.5 in 88% of the cases and −4.5 in the other 12%. But it must give one answer for that point, and the answer with the smallest squared error is the average of the targets ([[Loss Functions]], [[Expectation and Variance]]). This average is 2.55, exactly the $$u_t(x)$$ we wanted.
 
-The general statement is that $$L_{\text{CFM}}$$ differs from $$L_{\text{FM}}$$ only by a constant that does not depend on $$\theta$$. A constant has no slope, so training with either loss gives the same gradient.
+In general, $$L_{\text{CFM}}$$ is equal to $$L_{\text{FM}}$$ plus a number that does not depend on the weights $$\theta$$. The derivative of such a number is 0, so both losses have the same gradient.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof, term by term</summary>
 
-Claim: $$L_{\text{FM}}$$ and $$L_{\text{CFM}}$$ differ by a constant that does not depend on $$\theta$$, so they have the same gradient. Expand both squares. Write $$v = v_\theta(x, t)$$.
+Claim: $$L_{\text{FM}}$$ and $$L_{\text{CFM}}$$ differ by a constant that does not depend on $$\theta$$, so they have the same gradient. Write $$v = v_\theta(x, t)$$ and expand both squares with $$\lVert v - u \rVert^2 = \lVert v \rVert^2 - 2 v^\top u + \lVert u \rVert^2$$.
 
 **The model term.** The term $$\lVert v \rVert^2$$: in $$L_{\text{FM}}$$ it is averaged over $$x \sim p_t$$; in $$L_{\text{CFM}}$$ over $$x_1 \sim q$$ then $$x \sim p_t(\cdot \mid x_1)$$, which is the same distribution of $$x$$. Equal.
 
@@ -167,43 +175,45 @@ which is the cross term of $$L_{\text{CFM}}$$. Equal.
 
 </details>
 
-Hence $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$. The same argument justifies the noise-prediction loss of diffusion models.
+So $$\nabla_\theta L_{\text{FM}} = \nabla_\theta L_{\text{CFM}}$$, and we can train with the loss that we can compute. Diffusion models use the same fact: the network sees many possible noises for the same $$x_t$$ and learns their average.
 
 ## The training recipe
 
-For the linear path the CFM target along the path is simply $$x_1 - x_0$$. One training step:
+On the straight path, the velocity towards $$x_1$$ is $$x_1 - x_0$$, as we saw above. So this is the target. One training step:
 
-1. sample data $$x_1 \sim q$$, noise $$x_0 \sim \mathcal{N}(0, I)$$ and a time $$t \in [0, 1]$$;
-2. form $$x_t = (1 - t) \, x_0 + t \, x_1$$;
+1. draw a data point $$x_1$$, a noise vector $$x_0 \sim \mathcal{N}(0, I)$$ and a time $$t$$ between 0 and 1;
+2. compute $$x_t = (1 - t) \, x_0 + t \, x_1$$;
 3. take a gradient step on $$\big\lVert v_\theta(x_t, t) - (x_1 - x_0) \big\rVert^2$$.
 
-The algorithm ends here. It needs no noise schedule, no ELBO and no simulation. The network architecture is whatever a diffusion model would use (a U-Net or a Transformer over latent patches), and conditioning and classifier-free guidance work the same way, applied to velocities instead of noise predictions. Stable Diffusion 3 (Esser et al., 2024) trains this rectified-flow objective, sampling $$t$$ from a distribution that puts more weight on intermediate times, where the prediction is hardest, rather than uniformly.
+This is the whole method. There is no list of $$\beta_t$$ to choose, no lower bound on the likelihood to derive, and no path to follow during training. The network can be the same as in a diffusion model, a U-Net or a Transformer that treats patches of the image or of its code as tokens. A text prompt and classifier-free guidance are used in the same way, with velocities in the place of noise predictions.
+
+Stable Diffusion 3 (Esser et al., 2024) is trained with this loss. It does not draw all times $$t$$ equally often, but prefers those in the middle, because there the prediction is hardest. At the two ends, a large part of the answer is already visible: at $$t = 0$$ the network sees the noise $$x_0$$, and near $$t = 1$$ it sees the almost clean data $$x_1$$.
 
 ## A one-dimensional example
 
-Take the data to be two points, $$x_1 = -2$$ or $$x_1 = +2$$ with probability $$\tfrac12$$ each, and the linear path. Here the marginal field can be computed exactly.
+Take the two data points from above again, $$x_1 = -2$$ and $$x_1 = +2$$, each with probability $$\tfrac12$$, and the straight path. For this data we can compute the marginal field exactly.
 
-**The posterior.** Given $$x_1 = m$$, the particle at time $$t$$ is $$\mathcal{N}(t m, (1-t)^2)$$. The log-ratio of the two likelihoods at position $$x$$ is
+**Which destination is more probable?** A particle on its way to the point $$m$$ has the distribution $$\mathcal{N}(t m, (1-t)^2)$$ at time $$t$$. We compare the densities of the two Gaussians, for $$m = 2$$ and $$m = -2$$, at the position $$x$$. Both have the same factor in front, so only the exponents matter. The log of the density for $$+2$$ divided by the density for $$-2$$ is
 
 $$
 \frac{(x + 2t)^2 - (x - 2t)^2}{2 (1 - t)^2} = \frac{8 x t}{2 (1 - t)^2} = \frac{4 x t}{(1 - t)^2},
 $$
 
-so $$P(x_1 = 2 \mid x_t = x)$$ is a sigmoid of this, and the posterior mean is
+because $$(x + 2t)^2 - (x - 2t)^2 = 8xt$$. Both destinations were equally probable at the start, so by [[Bayes' Theorem]] the probability of $$+2$$ is the sigmoid $$\sigma$$ of this number, as in [[Logistic Regression]]. At $$x = 0.25$$ and $$t = 0.5$$, the number is $$4 \cdot 0.25 \cdot 0.5 / 0.25 = 2$$, and $$\sigma(2) \approx 0.88$$, the probability used above.
+
+The average destination, which we call $$\hat{x}_1$$, is 2 times the probability of $$+2$$ minus 2 times the probability of $$-2$$, which is $$2 \, (2\sigma - 1)$$. With $$2 \sigma(z) - 1 = \tanh(z/2)$$ this is
 
 $$
 \hat{x}_1(x, t) = \mathbb{E}[x_1 \mid x_t = x] = 2 \tanh\!\Big( \frac{2 x t}{(1 - t)^2} \Big)
 $$
 
-(using $$2 \sigma(z) - 1 = \tanh(z/2)$$; see [[Logistic Regression]]).
-
-**The field.** Averaging $$u_t(x \mid x_1) = (x_1 - x)/(1 - t)$$ over the posterior,
+**The field.** The velocity towards one destination is $$(x_1 - x)/(1 - t)$$. In the average over both destinations, only $$x_1$$ changes, so we replace it by its average $$\hat{x}_1$$:
 
 $$
 u_t(x) = \frac{\hat{x}_1(x, t) - x}{1 - t} .
 $$
 
-At every point the field aims at the posterior-mean destination. Early on ($$t$$ small) the posterior is undecided and $$\hat{x}_1 \approx 0$$; as $$t$$ grows the tanh sharpens and each particle commits to the nearer point.
+So at every position, the field points to the average destination. When $$t$$ is small, both destinations are almost equally probable and $$\hat{x}_1 \approx 0$$. Later, the number inside the tanh becomes large, $$\hat{x}_1$$ is close to $$+2$$ or $$-2$$, and each particle moves to the point on its own side of 0.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Flow matching on a toy one-dimensional problem: straight conditional paths from Gaussian noise to two data points cross, while the learned ODE trajectories curve and never cross">
@@ -241,24 +251,24 @@ At every point the field aims at the posterior-mean destination. Early on ($$t$$
 <text class="ts" x="445" y="234.0">data x₁ = −2</text>
 <text class="ts tc" x="70.0" y="300">noise</text><text class="ts tc" x="430.0" y="300">data</text>
 </svg>
-<figcaption>Figure 1. Noise x₀ ~ N(0, 1) (left) is carried to two data points ±2 (right) on the linear path. Dashed: conditional paths, straight lines that cross each other. Blue: trajectories of the learned marginal field, computed exactly for this toy; they bend and never cross, so each noise value has one destination. Orange: two Euler steps from x₀ = 0.5 land at 1.52, not at 2.</figcaption>
+<figcaption>Figure 1. Noise x₀ ~ N(0, 1) (left) moves to the two data points ±2 (right). Dashed: conditional paths, straight lines that cross each other. Blue: paths of particles that follow the marginal field, which is computed exactly for this example. They bend and never cross, so each noise value has one destination. Orange: two large steps from x₀ = 0.5, explained below, end at 1.52 and not at 2.</figcaption>
 </figure>
 
-Figure 1 shows the key geometric fact. The **conditional** paths are straight but cross each other: noise at $$x_0 = 0.6$$ might be paired with $$-2$$ and noise at $$-0.6$$ with $$+2$$. The **marginal** trajectories cannot cross, because an ODE gives each point one velocity; where conditional lines cross, the field averages them, and the trajectories bend. Noise above 0 goes to $$+2$$, noise below 0 to $$-2$$, and each half of the Gaussian is squeezed onto its point.
+Figure 1 shows the difference between the two kinds of paths. The **conditional** paths are straight, but they cross each other: noise at $$x_0 = 0.6$$ may be paired with $$-2$$, and noise at $$-0.6$$ with $$+2$$. The paths of particles that follow the **marginal** field cannot cross. If two particles were at the same place at the same time, they would have the same velocity and stay together from then on. Where the straight lines cross, the field gives their average, and so the paths bend. Noise above 0 ends at $$+2$$, and noise below 0 ends at $$-2$$.
 
-**Sampling with few steps.** Integrate from $$x_0 = 0.5$$ with Euler steps $$x \leftarrow x + h \, u_t(x)$$.
+**Sampling with few steps.** The simplest ODE solver is Euler's method. It asks for the velocity, keeps it for a time $$h$$, and moves by $$h \, u_t(x)$$. Then it asks again. We start from $$x_0 = 0.5$$.
 
-- One step ($$h = 1$$): at $$t = 0$$, $$\hat{x}_1 = 0$$, so $$u_0(0.5) = -0.5$$ and $$x_1 = 0.5 - 0.5 = 0$$. Every starting point lands on $$0$$, the *mean* of the data, which is not a data point at all. This is the one-step failure of any such model: the first velocity points at the average, a blurry image in the image case.
+- One step ($$h = 1$$): at $$t = 0$$, $$\hat{x}_1 = 0$$, so the velocity is $$u_0(0.5) = (0 - 0.5)/1 = -0.5$$, and the particle ends at $$0.5 - 0.5 = 0$$. Every starting point ends at $$0$$. This is the *mean* of the data, and no data point lies there. The same happens with images: the first velocity points to the average of all training images, and this average is blurry.
 - Two steps ($$h = 0.5$$): first $$x = 0.5 + 0.5 \cdot (-0.5) = 0.25$$ at $$t = 0.5$$. There $$\hat{x}_1 = 2 \tanh(2 \cdot 0.25 \cdot 0.5 / 0.25) = 2 \tanh(1) = 1.523$$, so $$u = (1.523 - 0.25)/0.5 = 2.546$$ and $$x = 0.25 + 0.5 \cdot 2.546 = 1.523$$.
-- Four steps: 2.000 (to three decimals), the same as the exact ODE solution.
+- Four steps ($$h = 0.25$$): the positions are 0.5, 0.375, 0.464, 1.185 and finally 2.000, which is also where the exact path ends (to three decimals).
 
-Notice that the last Euler step always lands on $$\hat{x}_1$$ at the last time visited: a step of size $$1 - t$$ along $$(\hat{x}_1 - x)/(1 - t)$$ jumps exactly to the predicted destination. Sampling is a sequence of "predict the destination, move part of the way, predict again".
+The last step always ends at the predicted destination $$\hat{x}_1$$, because moving for the remaining time $$1 - t$$ with the velocity $$(\hat{x}_1 - x)/(1 - t)$$ covers exactly the way from $$x$$ to $$\hat{x}_1$$. So sampling means: predict the destination, move a part of the way, and predict again from the new place.
 
 ## Straight paths and fewer steps
 
-The Euler error comes entirely from curvature. If every marginal trajectory were a straight line traversed at constant speed, one Euler step would be exact, and the model could generate in a single network evaluation. The linear conditional path makes *conditional* trajectories straight, but, as the example shows, the marginal ones bend wherever conditional paths cross. Two ideas reduce the crossing.
+An Euler step is wrong only if the velocity changes during the step. If every particle moved on a straight line with constant speed, one step would be exact, and the network would have to run only once to make an image. The *conditional* paths are like this. But, as the example shows, the paths of the marginal field bend where conditional paths cross. Two ideas reduce the crossing.
 
-**Reflow** (rectified flow, Liu et al.). Train a flow, then sample many pairs $$(x_0, \Phi(x_0))$$ where $$\Phi$$ is the trained ODE map from noise to data. These pairs come from non-crossing trajectories, so the straight lines between them cross much less than random pairs. Retrain on these pairs with the same linear-path loss. The new flow has straighter trajectories, and repeating the procedure straightens it further; Liu et al. show that reflow never increases the transport cost for any convex cost. A straightened flow can then be distilled into a one-step generator ([[Knowledge Distillation]]).
+**Reflow** (from the rectified flow paper of Liu et al.). First train a flow. Then draw many noise vectors $$x_0$$, and for each of them compute where the trained flow takes it. Call this place $$\Phi(x_0)$$. In the example, $$x_0 = 0.6$$ now always belongs to $$+2$$ and never to $$-2$$. Since the paths of a flow do not cross, the straight lines between these new pairs cross much less than the lines between random pairs. Now train a second flow on these pairs with the same loss. Its paths are straighter, and repeating the procedure makes them straighter still. Liu et al. also show that the average cost of moving noise to data never rises, if the cost of one move is a convex function of the vector from start to end, such as the squared distance. Afterwards, a network can be trained to make the whole way of such a flow in one step ([[Knowledge Distillation]]).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-rectified-flow.png" alt="Four panels of trajectories between two purple noise clusters on the left and two red data clusters on the right, plus a small sketch and a legend. (a) Dashed straight lines between random pairs cross in an X. (b) Solid rectified-flow trajectories bend away from the crossing, top to top and bottom to bottom. A sketch shows two crossing arrows rewired at the intersection. (c) Dashed straight lines between the new pairs run horizontally without crossing. (d) Solid trajectories of the retrained flow are straight and horizontal." width="680" loading="lazy">
@@ -266,44 +276,52 @@ The Euler error comes entirely from curvature. If every marginal trajectory were
 <span class="nb-credit">Source: Liu, Gong and Liu (2022), <a href="https://arxiv.org/abs/2209.03003">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a>, Fig. 2.</span></figcaption>
 </figure>
 
-**Better couplings.** Instead of pairing each data point with independent noise, pair them within a minibatch by solving a small optimal-transport assignment (match each noise sample to a nearby data point). Nearby pairs give shorter, less crossing lines and straighter marginal paths from the start.
+**Better pairs.** Normally, each data point gets a random noise vector as its partner. Instead, we can take a mini-batch of data points and noise vectors and choose the partners so that the total distance between them is as small as possible. This is a small problem of optimal transport, the study of the cheapest way to move one distribution to another. The lines between such pairs are shorter and cross less, so the paths of the flow are straighter from the start.
 
-**Learning long steps.** A third idea leaves the trajectories curved and changes what the network predicts. The *average velocity* between times $$t$$ and $$s$$ is the displacement divided by the time it took, $$(x_s - x_t)/(s - t)$$; one step with it lands exactly on the trajectory, however much the trajectory bends. In the toy above, the exact trajectory from $$x_0 = 0.5$$ ends at 2, so its average velocity over $$[0, 1]$$ is 1.5, although the velocity at $$t = 0$$ is −0.5. MeanFlow (Geng et al., 2025) trains a network to predict this average velocity for any pair of times, without a pretrained teacher. Consistency models (Song et al., 2023), which map any point of a trajectory to its end, and shortcut models (Frans et al., 2024), which take the step size as an input, are close relatives. All of them can generate in one or a few network evaluations.
+**Learning long steps.** A third idea accepts that the paths bend and changes what the network predicts. The *average velocity* between two times $$t$$ and $$s$$ is the distance moved divided by the time it took, $$(x_s - x_t)/(s - t)$$. One step with this velocity ends exactly on the path, however much the path bends in between. In the example above, the exact path from $$x_0 = 0.5$$ ends at 2. So its average velocity between $$t = 0$$ and $$t = 1$$ is $$(2 - 0.5)/1 = 1.5$$, although the velocity at $$t = 0$$ is −0.5. Three methods use this idea:
 
-In practice, image models trained with the linear path sample well in roughly 20 to 50 solver steps, compared with the 1,000 of the original DDPM sampler; higher-order solvers such as Heun's method (two network evaluations per step, second-order accurate) trade evaluations per step for fewer steps.
+- MeanFlow (Geng et al., 2025) trains a network to predict the average velocity for any two times. It does not need another trained model to learn from.
+- Consistency models (Song et al., 2023) predict the end of the path from any point on it.
+- Shortcut models (Frans et al., 2024) get the length of the step as an extra input.
+
+All of them can generate an image with one or a few runs of the network.
+
+Without these methods, image models trained with straight paths need about 20 to 50 steps for good images, compared with the 1,000 steps of the original DDPM. Better solvers can lower the number of steps further. Heun's method, for example, computes the velocity at the start and at the end of each step and uses the average of the two. Each step then needs two runs of the network, but the steps can be longer.
 
 ## Relation to diffusion
 
-Flow matching works for any conditional path, not only straight lines. The general **Gaussian path** is
+Flow matching also works with conditional paths that are not straight lines. Any path that mixes data and noise with two weights that change over time is called a **Gaussian path**:
 
 $$
 x_t = \alpha_t \, x_1 + \sigma_t \, x_0, \qquad x_0 \sim \mathcal{N}(0, I),
 $$
 
-with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx 0$$ (data). Here $$\alpha_t$$ is the weight of the data and $$\sigma_t$$ the weight of the noise. (So $$\alpha_t$$ corresponds to $$\sqrt{\bar{\alpha}_t}$$ in the notation of [[Diffusion Models]], not to $$1 - \beta_t$$.) The conditional velocity target is the time derivative, $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$.
+with $$\alpha_0 = 0, \sigma_0 = 1$$ (noise) and $$\alpha_1 = 1, \sigma_1 \approx 0$$ (data). Here $$\alpha_t$$ is the weight of the data and $$\sigma_t$$ the weight of the noise. (So $$\alpha_t$$ corresponds to $$\sqrt{\bar{\alpha}_t}$$ in the notation of [[Diffusion Models]], not to $$1 - \beta_t$$.) The target for the network is again the velocity, the derivative of $$x_t$$ with respect to time, $$\dot{\alpha}_t x_1 + \dot{\sigma}_t x_0$$. The dot stands for the derivative with respect to $$t$$. For the straight path, $$\dot{\alpha}_t = 1$$ and $$\dot{\sigma}_t = -1$$, which gives $$x_1 - x_0$$ as before.
 
-Two choices of the weights give the two families:
+Two choices of the weights are common:
 
 - **Linear path:** $$\alpha_t = t$$ and $$\sigma_t = 1 - t$$. The weights add up to 1.
-- **Path of a DDPM:** $$\alpha_t^2 + \sigma_t^2 = 1$$ (with time reversed and reparametrized). The *squared* weights add up to 1, which keeps the variance fixed, so it is called variance-preserving. Flow matching on this path recovers the deterministic probability-flow ODE of the diffusion model.
+- **Path of a DDPM:** $$\alpha_t^2 + \sigma_t^2 = 1$$, with time running from noise to data. The *squares* of the weights add up to 1. If data and noise both have variance 1, then $$x_t$$ has variance 1 at every time, so this path is called variance-preserving. Flow matching on this path gives the probability-flow ODE of the diffusion model, the equation without noise from the previous note.
 
-So diffusion models and flow-matching models are the same kind of object, an ODE between noise and data with Gaussian conditional paths. They differ in the path (curved variance-preserving vs straight) and in how the regression is weighted across times.
+So a diffusion model and a flow-matching model can both be seen as an ODE that moves noise to data, built from Gaussian conditional paths. They differ in two ways: the conditional paths are curved or straight, and the errors at different times count differently in the loss.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/flow-matching-diffusion-vs-ot-paths.png" alt="Two square panels with a shaded blob for the noise distribution, a black square at its centre and a black dot for one data point. Left, 'Diffusion': seven coloured paths from different noise samples curve towards the dot, some looping past it and turning back. Right, 'OT': seven straight coloured lines run from the same starting points to the dot." width="480" loading="lazy">
-<figcaption>Figure 3. Conditional paths from several noise samples to one data point (black dot); the shading is the noise distribution. Left: on the diffusion (variance-preserving) path the trajectories curve and some overshoot before turning back. Right: on the linear (optimal-transport) path each sample moves in a straight line at constant speed.
+<figcaption>Figure 3. Conditional paths from several noise samples to one data point (black dot). The shading is the noise distribution. Left: with the weights of a diffusion model (variance-preserving), the paths are curved, and some go past the data point before they turn back. Right: with the straight path, which the paper calls OT for optimal transport, each sample moves in a straight line with constant speed.
 <span class="nb-credit">Source: Lipman et al. (2022), <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, Fig. 3.</span></figcaption>
 </figure>
 
 ### Converting between predictions
 
-On the linear path, the velocity, the noise and the clean data determine each other given $$x_t$$. From $$x_t = t x_1 + (1 - t) x_0$$ and $$v = x_1 - x_0$$:
+On the straight path, if we know $$x_t$$ and $$t$$, then the velocity, the noise and the clean data can be computed from each other. To reach the data from $$x_t$$, move with the velocity $$v$$ for the remaining time $$1 - t$$. To get back to the noise, move backwards for the time $$t$$. The hats mark values that come from a predicted $$v$$:
 
 $$
 \hat{x}_1 = x_t + (1 - t) \, v, \qquad \hat{x}_0 = x_t - t \, v .
 $$
 
-(Check: $$x_t + (1 - t)(x_1 - x_0) = t x_1 + (1 - t) x_0 + (1 - t) x_1 - (1 - t) x_0 = x_1$$.) So a velocity network is also a denoiser ($$\hat{x}_1$$) and a noise predictor ($$\hat{x}_0$$, the $$\epsilon$$ of diffusion). The losses differ only in weighting: since $$\hat{x}_0 - x_0 = -t \, (v_\theta - v)$$, the velocity error equals the noise-prediction error divided by $$t$$,
+(Check with the true velocity $$v = x_1 - x_0$$: $$x_t + (1 - t)(x_1 - x_0) = t x_1 + (1 - t) x_0 + (1 - t) x_1 - (1 - t) x_0 = x_1$$.) In the first example, $$x_t = 0$$ at $$t = 0.25$$ and $$v = 4$$. This gives $$\hat{x}_1 = 0 + 0.75 \cdot 4 = 3$$ and $$\hat{x}_0 = 0 - 0.25 \cdot 4 = -1$$, the data point and the noise we started with.
+
+So a network that predicts the velocity also predicts the clean data ($$\hat{x}_1$$) and the noise ($$\hat{x}_0$$, called $$\epsilon$$ in the note on diffusion). If the predicted velocity $$v_\theta$$ has an error $$v_\theta - v$$, the predicted noise has the error $$\hat{x}_0 - x_0 = -t \, (v_\theta - v)$$, and the predicted data the error $$(1 - t)(v_\theta - v)$$. So the three squared errors differ only by a factor that depends on $$t$$:
 
 $$
 \lVert v_\theta - v \rVert^2 = \frac{1}{t^2} \lVert \hat{x}_0 - x_0 \rVert^2 = \frac{1}{(1 - t)^2} \lVert \hat{x}_1 - x_1 \rVert^2 .
@@ -311,7 +329,7 @@ $$
 
 ### Euler on the linear path is DDIM
 
-Take one Euler step from $$t$$ to a later time $$s$$, with the network's velocity $$v = \hat{x}_1 - \hat{x}_0$$. Using $$x_t = t \hat{x}_1 + (1 - t) \hat{x}_0$$ (which holds by the definitions above),
+Take one Euler step from $$t$$ to a later time $$s$$, with the velocity $$v$$ that the network predicts. From the two formulas above, $$v = \hat{x}_1 - \hat{x}_0$$ and $$x_t = t \hat{x}_1 + (1 - t) \hat{x}_0$$. So
 
 $$
 x_s = x_t + (s - t) \, v
@@ -325,46 +343,50 @@ $$
 = s \, \hat{x}_1 + (1 - s) \, \hat{x}_0 .
 $$
 
-The Euler step predicts the clean sample and the noise, then re-mixes them at the new noise level with the *same* noise. That is exactly the deterministic DDIM update of [[Diffusion Models]], written for the linear path. DDIM's surprising few-step quality is Euler integration of a flow, and straighter paths make that integration more accurate.
+So an Euler step predicts the clean sample and the noise, and then mixes them again with the weights of the new time $$s$$, using the *same* noise. This is exactly the DDIM step without randomness from [[Diffusion Models]], written for the straight path. So DDIM is Euler's method for a flow, which explains why it can use far fewer steps than DDPM. The straighter the paths are, the smaller is the error of each step.
 
 ## Likelihoods and other uses
 
-Because the sampler is an invertible ODE, a flow-matching model also gives exact log-likelihoods through the change-of-variables formula above (integrate the divergence of $$v_\theta$$ along the trajectory), which GANs cannot and diffusion models can only through their probability-flow ODE. The framework does not need Gaussian noise at $$t = 0$$ either: any source distribution and any coupling with the data work, so the same recipe learns maps between two data distributions (image-to-image translation, or moving cell-state distributions in biology), and it extends to data on manifolds and to discrete tokens. Like diffusion models, flow models can also be fine-tuned toward a reward by treating the sampling trajectory as a sequence of actions ([[Policy Gradients]]).
+**The probability of a data point.** A flow-matching model can also say how probable a given data point is. Follow the point backwards to the noise, where the density is known, and add up the changes of $$\log p_t$$ along the way with the formula from the first section. A GAN cannot do this, and a diffusion model can do it only with its probability-flow ODE.
+
+**Other starting points.** The distribution at $$t = 0$$ does not have to be Gaussian noise. It can be another set of data, and the pairs $$(x_0, x_1)$$ can be chosen in any way. So the same training can learn to turn one kind of data into another, for example sketches into photos, or blurred photos into sharp ones. There are also versions for points on curved surfaces, such as places on the globe, and for discrete data such as the tokens of a text.
+
+**Learning from rewards.** As with diffusion models, each sampling step can be seen as an action, and a trained model can be trained further to get a higher reward ([[Policy Gradients]]).
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">One training step on the linear path draws noise $$x_0 = (-1, 0.5)$$, data $$x_1 = (3, 1)$$ and $$t = 0.25$$. What input $$x_t$$ does the network see, and what is its regression target?</summary>
 
-$$x_t = 0.75 \cdot (-1, 0.5) + 0.25 \cdot (3, 1) = (0, 0.625)$$. The target is the constant velocity $$x_1 - x_0 = (4, 0.5)$$.
+$$x_t = 0.75 \cdot (-1, 0.5) + 0.25 \cdot (3, 1) = (0, 0.625)$$. The target is the velocity of the straight path, $$x_1 - x_0 = (3 - (-1), \, 1 - 0.5) = (4, 0.5)$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">The regression target $$x_1 - x_0$$ depends on a random pairing of noise and data, and different pairs can pass through the same $$x_t$$ with different targets. Why does the network still learn the right field?</summary>
 
-Squared-error regression on noisy targets learns their conditional mean, and the mean of the conditional velocities given $$x_t = x$$ is exactly the marginal field $$u_t(x)$$. Formally, the conditional loss differs from the intractable marginal one by a constant, so both have the same gradient (see [Why the conditional loss has the same gradient](#why-the-conditional-loss-has-the-same-gradient)).
+For each position and time, the network can give only one answer, and the answer with the smallest squared error is the average of the targets. The average velocity of all pairs that pass through $$x$$ at time $$t$$ is exactly the field $$u_t(x)$$ that moves the noise to the data. In terms of losses, the one we use differs from the one we cannot compute only by a constant, so both have the same gradient (see [Why the conditional loss has the same gradient](#why-the-conditional-loss-has-the-same-gradient)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Every conditional path is a straight line. Does that mean a trained flow-matching model can generate with a single Euler step?</summary>
 
-No. Conditional paths cross, and an ODE gives each point one velocity, so the marginal trajectories bend where they would cross. A single step from $$t = 0$$ follows the first velocity, which points at the average of the data, and lands on a blurry mean rather than on a data point.
+No. The conditional paths cross, but the trained field gives only one velocity at each position and time. So the paths that particles really follow bend where the straight lines cross. A single step from $$t = 0$$ uses only the first velocity. It points to the average of the data, so the step ends at a blurry average and not at a data point.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">On the linear path at $$t = 0.5$$, the network sees $$x_t = 1$$ and predicts velocity $$v = 2$$. What clean sample and what noise does this imply?</summary>
 
-$$\hat x_1 = x_t + (1 - t)\, v = 1 + 0.5 \cdot 2 = 2$$ and $$\hat x_0 = x_t - t\, v = 1 - 0.5 \cdot 2 = 0$$. Check: $$0.5 \cdot 2 + 0.5 \cdot 0 = 1 = x_t$$.
+The clean sample is $$\hat x_1 = x_t + (1 - t)\, v = 1 + 0.5 \cdot 2 = 2$$, and the noise is $$\hat x_0 = x_t - t\, v = 1 - 0.5 \cdot 2 = 0$$. Check: the mix at $$t = 0.5$$ is $$0.5 \cdot 2 + 0.5 \cdot 0 = 1 = x_t$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">How does reflow make a trained flow need fewer sampling steps?</summary>
 
-It samples pairs $$(x_0, \Phi(x_0))$$ from the trained flow, whose trajectories do not cross, so the straight lines between these pairs cross much less than lines between random pairs. Retraining on them gives straighter marginal trajectories, and on a straight trajectory traversed at constant speed one Euler step is exact.
+It pairs each noise vector $$x_0$$ with the place $$\Phi(x_0)$$ where the trained flow takes it. The paths of this flow do not cross, so the straight lines between these pairs cross much less than the lines between random pairs. A flow trained on the new pairs therefore has straighter paths. On a straight path with constant speed, one Euler step is exact, so the straighter the paths are, the fewer steps are needed.
 
 </details>
 
@@ -380,7 +402,7 @@ It samples pairs $$(x_0, \Phi(x_0))$$ from the trained flow, whose trajectories 
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Figure 2: all the numbers.** Reflow on a 2-D toy, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross.
+**Figure 2: all the numbers.** Reflow on an example with points in the plane, from noise π₀ (purple) to data π₁ (red). (a) Straight lines between random pairs (X₀, X₁) cross.
 
 (b) The trained flow cannot cross, so its trajectories bend where the lines met (the sketch in the middle).
 

@@ -1,57 +1,57 @@
 ---
 title: Data Parallelism
 subtitle: "Song song dữ liệu"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 5
 tags: [scaling, distributed]
 aliases: [DDP]
 ---
-> **Vì sao quan trọng?** Cách đơn giản nhất để huấn luyện trên nhiều GPU là đưa cho mỗi GPU một bản sao mô hình và một phần khác nhau của batch, rồi lấy trung bình các gradient. Song song dữ liệu (data parallelism) là cách gần như mọi lần huấn luyện lớn đạt được thông lượng, còn dạng chia nhỏ (shard) của nó (ZeRO / FSDP) giúp huấn luyện được cả những mô hình mà trạng thái huấn luyện (16 byte mỗi tham số) không vừa một GPU, mà không phải sửa một dòng code mô hình nào.
+> **Vì sao quan trọng?** Cách đơn giản nhất để huấn luyện trên nhiều GPU là đưa cho mỗi GPU một bản sao mô hình và một phần khác nhau của batch, rồi lấy trung bình các gradient. Đó là song song dữ liệu (data parallelism), và gần như mọi lần huấn luyện lớn đều dùng nó để xử lý được nhiều token hơn mỗi giây. Huấn luyện còn cần khoảng 16 byte bộ nhớ cho mỗi tham số để chứa trọng số, gradient và trạng thái optimizer, có thể nhiều hơn bộ nhớ của một GPU. Hai phương pháp họ hàng, ZeRO và FSDP, rải số byte này ra các GPU (chia nhỏ, sharding), mà không phải sửa một dòng code mô hình nào.
 
 **Cần biết trước:** [[Stochastic Gradient Descent]] · [[Mixed-Precision Training]] · [[Memory Hierarchy and Bandwidth]] · [[FLOPs and Memory of a Transformer]]<br>**Đọc tiếp:** [[ZeRO and FSDP]] · [[Activation Checkpointing]] · [[Model Parallelism]] · [[Collective Communication]] · [[Job Schedulers and Slurm]]
 {: .nb-path}
 
 ## Chia batch {#splitting-the-batch}
-Huấn luyện một mô hình 7B trên $$2 \times 10^{12}$$ token tốn khoảng $$8.4 \times 10^{22}$$ FLOP ([[FLOPs and Memory of a Transformer#A 7B model by hand|tính tay cho một mô hình 7B]]): khoảng 7,800 ngày trên một A100 với hiệu suất sử dụng thực tế 40%. Cách duy nhất để xong trong một tuần là dùng khoảng một nghìn GPU cùng lúc. Câu hỏi là chia việc thế nào.
+Huấn luyện một mô hình 7B trên $$2 \times 10^{12}$$ token tốn khoảng $$8.4 \times 10^{22}$$ FLOP ([[FLOPs and Memory of a Transformer#A 7B model by hand|tính tay cho một mô hình 7B]]): khoảng 7,800 ngày trên một GPU A100 chạy ở 40% tốc độ đỉnh, một con số thực tế. Muốn xong trong khoảng một tuần, bạn cần khoảng một nghìn GPU làm việc cùng lúc. Câu hỏi là chia việc thế nào.
 
-Thứ dễ chia nhất là dữ liệu. Gradient của một [[Stochastic Gradient Descent|mini-batch]] là trung bình trên các mẫu, và phép lấy trung bình thì chia ra rất gọn. Vậy: đặt một bản sao đầy đủ của mô hình trên mỗi GPU trong $$p$$ GPU, đưa cho mỗi GPU $$B/p$$ mẫu khác nhau của batch, để mỗi GPU tính gradient trên các mẫu của mình, lấy trung bình $$p$$ gradient, và cho mọi GPU áp dụng cùng một bước cập nhật. Đó là **song song dữ liệu**, và trong PyTorch nó là `DistributedDataParallel` (DDP).
+Thứ dễ chia nhất là dữ liệu. Mỗi bước huấn luyện dùng một [[Stochastic Gradient Descent|mini-batch]] gồm $$B$$ mẫu, và gradient của nó là trung bình các gradient của từng mẫu. Một phép trung bình có thể tính theo từng phần. Vậy hãy đặt một bản sao đầy đủ của mô hình trên mỗi GPU trong $$p$$ GPU và đưa cho mỗi GPU $$B/p$$ mẫu riêng của batch. Mỗi GPU tính gradient trên các mẫu của mình. Sau đó lấy trung bình $$p$$ gradient, và mọi GPU áp dụng cùng một cập nhật. Đó là **song song dữ liệu**. Công cụ của PyTorch cho việc này tên là `DistributedDataParallel` (DDP).
 
 ### Vì sao gradient trung bình đúng bằng gradient của batch lớn {#why-the-averaged-gradient-is-exactly-the-big-batch-gradient}
 Lấy một batch 4 mẫu, có gradient theo một trọng số nào đó là 1, 3, 5 và 7. Một GPU giữ cả batch sẽ lấy trung bình: $$(1 + 3 + 5 + 7)/4 = 4$$. Nếu hai GPU chia nhau batch này, GPU thứ nhất lấy trung bình 1 và 3, được 2; GPU thứ hai lấy trung bình 5 và 7, được 6. Trung bình của 2 và 6 lại là 4.
 
-Điều này đúng trong trường hợp tổng quát. Gọi loss của mini-batch là trung bình các loss theo từng mẫu $$\ell_i(\theta)$$ trên một batch kích thước $$B$$:
+Điều này đúng trong trường hợp tổng quát. Gọi $$\theta$$ là toàn bộ trọng số của mô hình và $$\ell_i(\theta)$$ là loss trên mẫu $$i$$. Loss của mini-batch là trung bình trên $$B$$ mẫu của nó:
 
 $$
 L(\theta) = \frac{1}{B} \sum_{i=1}^{B} \ell_i(\theta) .
 $$
 
-Chia batch thành $$p$$ mảnh $$S_1, \dots, S_p$$, mỗi mảnh $$B/p$$ mẫu, và để GPU $$k$$ tính loss trung bình trên mảnh của nó:
+Chia batch thành $$p$$ mảnh $$S_1, \dots, S_p$$, mỗi mảnh $$B/p$$ mẫu, và để GPU $$k$$ tính loss trung bình trên mảnh của nó. Chia cho $$B/p$$ mẫu cũng là nhân với $$p/B$$:
 
 $$
 L_k(\theta) = \frac{p}{B} \sum_{i \in S_k} \ell_i(\theta) .
 $$
 
-Loss đầy đủ là trung bình loss của các mảnh:
+Loss đầy đủ là trung bình loss của các mảnh, vì hai thừa số $$p$$ triệt tiêu nhau, và cộng qua mọi mảnh chính là cộng qua cả batch:
 
 $$
 \frac{1}{p} \sum_{k=1}^{p} L_k(\theta) = \frac{1}{p} \cdot \frac{p}{B} \sum_{k=1}^{p} \sum_{i \in S_k} \ell_i(\theta) = \frac{1}{B} \sum_{i=1}^{B} \ell_i(\theta) = L(\theta) .
 $$
 
-Gradient là phép toán tuyến tính, nên điều tương tự cũng đúng với gradient:
+Gradient của một tổng bằng tổng các gradient, và hằng số nhân có thể đưa ra ngoài (phép toán tuyến tính), nên điều tương tự cũng đúng với gradient:
 
 $$
 \nabla L(\theta) = \frac{1}{p} \sum_{k=1}^{p} \nabla L_k(\theta) .
 $$
 
-Vậy $$p$$ GPU, mỗi GPU xử lý một batch nhỏ, rồi lấy trung bình, sẽ thực hiện **đúng một bước SGD (hoặc Adam) trên toàn bộ batch $$B$$**, chỉ sai khác do làm tròn số thực theo thứ tự cộng. Bài toán tối ưu không thay đổi gì; chỉ có thời gian chạy thực tế thay đổi.
+Vậy $$p$$ GPU, mỗi GPU xử lý một batch nhỏ, rồi lấy trung bình, sẽ thực hiện **đúng một bước SGD (hoặc Adam) trên toàn bộ batch $$B$$**, chỉ sai khác do làm tròn số thực theo thứ tự cộng. Mô hình học giống hệt như trên một GPU với batch $$B$$; chỉ là mỗi bước mất ít thời gian hơn.
 
 Hai chi tiết sẽ phá vỡ đẳng thức này nếu bạn không cẩn thận:
 
-- **Các mảnh có kích thước khác nhau.** Giả sử GPU thứ nhất ở trên chỉ có mẫu với gradient 1, còn GPU thứ hai có 3, 5 và 7. Trung bình của chúng là 1 và 5, và trung bình của hai số này là 3, không phải 4. Trong mô hình hóa ngôn ngữ, chuyện này rất dễ xảy ra: loss thường là trung bình theo *token*, và khi có padding hoặc packing, các mảnh có thể chứa số token thật $$n_k$$ khác nhau. Cách sửa là all-reduce riêng tổng và số đếm, hoặc nhân mỗi $$L_k$$ với $$p \, n_k / \sum_j n_j$$ trước backward pass. (Cần thừa số $$p$$ vì DDP vẫn chia tổng các gradient cho $$p$$.) Trong ví dụ này, các thừa số là $$2 \cdot 1/4 = 0.5$$ và $$2 \cdot 3/4 = 1.5$$, và $$(0.5 \cdot 1 + 1.5 \cdot 5)/2 = 4$$.
-- **Thống kê theo batch.** [[Initialization and Normalization|Batch Normalization]] tính thống kê trên batch cục bộ của mỗi GPU, nên DDP âm thầm huấn luyện với batch BN nhỏ hơn, trừ khi bạn đồng bộ chúng (`SyncBatchNorm`). LayerNorm, thứ Transformer dùng, không gặp vấn đề này.
+- **Các mảnh có kích thước khác nhau.** Giả sử GPU thứ nhất ở trên chỉ có mẫu với gradient 1, còn GPU thứ hai có 3, 5 và 7. Trung bình của chúng là 1 và 5, và trung bình của hai số này là 3, không phải 4. Trong mô hình hóa ngôn ngữ, chuyện này rất dễ xảy ra: loss thường là trung bình theo *token*, mà các chuỗi dài ngắn khác nhau, và token rỗng lấp cho đầy chuỗi ngắn (padding) thì không được tính. Vì vậy mỗi GPU $$k$$ có thể có số token thật $$n_k$$ khác nhau. Một cách sửa là cộng riêng tổng loss và số token trên mọi GPU rồi mới chia. Cách kia là nhân mỗi $$L_k$$ với $$p \, n_k / \sum_j n_j$$ trước backward pass. (Cần thừa số $$p$$ vì DDP vẫn chia tổng các gradient cho $$p$$.) Trong ví dụ này, các thừa số là $$2 \cdot 1/4 = 0.5$$ và $$2 \cdot 3/4 = 1.5$$, và $$(0.5 \cdot 1 + 1.5 \cdot 5)/2 = 4$$.
+- **Thống kê theo batch.** [[Initialization and Normalization|Batch Normalization]] chuẩn hóa mỗi đặc trưng bằng trung bình và phương sai trên batch. Với DDP, mỗi GPU chỉ thấy phần của nó, nên tính chúng từ $$B/p$$ mẫu thay vì $$B$$, và không có gì cảnh báo bạn. `SyncBatchNorm` của PyTorch tính chúng trên mọi GPU. LayerNorm, thứ Transformer dùng, làm việc trên từng token một, nên chia batch không làm nó thay đổi.
 
 ## Một bước huấn luyện DDP {#one-ddp-training-step}
-1. **Bắt đầu giống hệt nhau.** Khi khởi động, rank 0 broadcast trọng số ban đầu của nó để mọi bản sao bắt đầu với cùng một $$\theta$$.
+1. **Bắt đầu giống hệt nhau.** Khi khởi động, GPU đầu tiên (rank 0) gửi trọng số ban đầu của nó cho mọi GPU khác, để mọi bản sao của mô hình (replica) bắt đầu với cùng một $$\theta$$.
 2. **Forward pass và backward pass** trên mảnh batch cục bộ, độc lập trên từng GPU.
 3. **All-reduce** các gradient: sau bước này, GPU nào cũng giữ $$\frac{1}{p} \sum_k \nabla L_k$$.
 4. **Bước optimizer** trên mọi GPU với cùng một gradient. Các bản sao luôn giống hệt nhau mà không cần gửi lại trọng số lần nào nữa.
@@ -59,13 +59,13 @@ Hai chi tiết sẽ phá vỡ đẳng thức này nếu bạn không cẩn thậ
 Bước 3 là lần giao tiếp duy nhất. Phép toán của nó, **all-reduce**, cộng một buffer trên mọi GPU và để lại kết quả trên từng GPU; đây là chủ đề của bài [[Collective Communication]].
 
 ### Chi phí của all-reduce {#the-cost-of-the-all-reduce}
-Với thuật toán ring, mỗi GPU gửi và nhận khoảng
+Trong thuật toán ring, các GPU chuyền các mảnh gradient theo một vòng tròn và cộng dồn vào đó. Khi ấy mỗi GPU gửi và nhận khoảng
 
 $$
 2 \, \frac{p - 1}{p} \, \times \text{(gradient bytes)}
 $$
 
-mỗi bước (bài [[Collective Communication]] chứng minh điều này). Hệ số này tiến tới 2 khi $$p$$ tăng, nên lượng dữ liệu truyền trên mỗi GPU hầu như không phụ thuộc vào số GPU. Đó là điều giúp song song dữ liệu mở rộng tốt.
+mỗi bước (bài [[Collective Communication]] chứng minh điều này). Hệ số này là 1.75 với 8 GPU và tiến tới 2 khi $$p$$ tăng, nên lượng dữ liệu truyền trên mỗi GPU hầu như không phụ thuộc vào số GPU. Đó là lý do song song dữ liệu vẫn dùng được với hàng trăm GPU.
 
 Với một mô hình 7B có gradient bf16 (14 GB) trên 8 GPU:
 
@@ -73,18 +73,18 @@ $$
 2 \cdot \frac{7}{8} \cdot 14\ \text{GB} = 24.5\ \text{GB per GPU per step}.
 $$
 
-Qua NVLink bên trong một server A100 (khoảng 300 GB/s mỗi chiều cho mỗi GPU), việc này tốn ít nhất khoảng 80 ms. So với phần tính toán: nếu mỗi GPU xử lý 4 chuỗi 4096 token, một bước tốn $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOP mỗi GPU, khoảng 5.5 s ở 40% của 312 TFLOP/s. Giao tiếp chỉ chiếm khoảng 1.5% thời gian của bước, kể cả khi không chồng lấp gì. Giữa các server, đường truyền chậm hơn khoảng mười lần, và đó là lúc mẹo tiếp theo phát huy tác dụng.
+Qua NVLink, đường nối trực tiếp giữa các GPU trong một server, một A100 gửi khoảng 300 GB/s, nên việc này tốn ít nhất $$24.5 / 300 \approx 0.08$$ s, tức 80 ms. Hãy so với phần tính toán. Giả sử mỗi GPU xử lý 4 chuỗi 4096 token, tổng cộng 16,384 token. Với 6 FLOP cho mỗi tham số trên mỗi token ([[FLOPs and Memory of a Transformer]]), một bước tốn $$6 \cdot 7 \times 10^9 \cdot 16{,}384 \approx 6.9 \times 10^{14}$$ FLOP mỗi GPU. Ở 40% mức đỉnh 312 TFLOP/s của A100, việc đó mất khoảng 5.5 s. Vậy giao tiếp chỉ thêm khoảng 1.5% vào bước, kể cả khi các GPU không làm gì khác trong lúc gửi. Giữa các server, đường truyền chậm hơn khoảng mười lần. Khi đó, gửi trong lúc các GPU vẫn đang tính sẽ có ích.
 
 ### Chồng lấp giao tiếp với backward pass {#overlapping-communication-with-the-backward-pass}
-Backward pass tạo ra gradient theo từng lớp, từ lớp cuối về lớp đầu. Gradient của lớp cuối đã xong từ lâu trước khi gradient của lớp đầu xuất hiện. DDP tận dụng điều này: nó gom các tham số thành các **bucket** (mặc định 25 MB trong PyTorch) theo thứ tự ngược, và khởi chạy all-reduce cho một bucket ngay khi mọi gradient trong đó sẵn sàng, trong khi backward pass vẫn tiếp tục tính các lớp phía trước. Bucket là thế cân bằng giữa hai loại chi phí: all-reduce cho từng tensor sẽ phải trả độ trễ cố định của một phép tập thể hàng trăm lần, còn một all-reduce cho tất cả thì chỉ bắt đầu được sau khi backward pass kết thúc.
+Backward pass tạo ra gradient theo từng lớp, từ lớp cuối về lớp đầu. Gradient của lớp cuối đã xong từ lâu trước khi gradient của lớp đầu xuất hiện. DDP tận dụng điều này: nó gom các tham số thành các **bucket** (mặc định 25 MB trong PyTorch) theo thứ tự ngược, và khởi chạy all-reduce cho một bucket ngay khi mọi gradient trong đó sẵn sàng, trong khi backward pass vẫn tiếp tục tính các lớp phía trước. Kích thước bucket cân bằng hai loại chi phí. Mỗi lần all-reduce đều mất một khoảng thời gian khởi động cố định (độ trễ), dù gửi ít đến đâu. Nếu mỗi tensor trọng số có một all-reduce riêng, khoản này phải trả hàng trăm lần. Nếu chỉ có một all-reduce cho tất cả, việc gửi chỉ bắt đầu được sau khi backward pass kết thúc.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-parallelism-overlap-bucketing.png" alt="Hai dòng thời gian của một bước huấn luyện cho một mô hình ba lớp. Trên: phần tính toán của GPU chạy forward 0, 1, 2 và backward 2, 1, 0, còn một hàng giao tiếp bên dưới có nhiều khối all-reduce nhỏ, mỗi khối cho một tensor gradient, bắt đầu trong backward pass và tiếp tục sau đó. Dưới: cùng phần tính toán đó, nhưng chỉ có ba khối all-reduce lớn hơn, mỗi khối cho một bucket theo lớp, mỗi khối bắt đầu ngay khi backward pass của lớp đó kết thúc và khối cuối cùng kết thúc ngay sau backward pass." width="640" loading="lazy">
-<figcaption>Hình 1. Chồng lấp all-reduce (tím) với backward pass (cam) cho một mô hình ba lớp. Trên: mỗi tensor gradient có một all-reduce, bắt đầu ngay khi tensor đó sẵn sàng, nên phần lớn giao tiếp đã được giấu sau backward pass, nhưng có quá nhiều phép tập thể nhỏ, mỗi phép đều phải trả độ trễ cố định. Dưới: bucket gom gradient thành một all-reduce cho mỗi lớp, ít thông điệp hơn và lớn hơn, nên giao tiếp xong sớm hơn và bước optimizer có thể bắt đầu sớm hơn.
+<figcaption>Hình 1. Chồng lấp all-reduce (tím) với backward pass (cam) cho một mô hình ba lớp. Trên: mỗi tensor gradient có một all-reduce, bắt đầu ngay khi tensor đó sẵn sàng, nên phần lớn giao tiếp đã được giấu sau backward pass, nhưng nó bị chia thành nhiều all-reduce nhỏ, mỗi cái đều phải trả độ trễ cố định. Dưới: bucket gom gradient thành một all-reduce cho mỗi lớp, ít thông điệp hơn và lớn hơn, nên giao tiếp xong sớm hơn và bước optimizer có thể bắt đầu sớm hơn.
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Data Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
-Khi mỗi bước có đủ tính toán, mọi giao tiếp trừ bucket cuối cùng đều được giấu sau backward pass. **Gradient accumulation** (cộng dồn gradient) giúp theo cùng hướng: chạy vài micro-batch, cộng dồn gradient của chúng tại chỗ (trong PyTorch, bên trong `no_sync()`), rồi all-reduce một lần. Tính toán mỗi bước tăng lên, còn giao tiếp thì không.
+Nếu tính gradient của một bucket lâu hơn gửi chúng đi, mọi giao tiếp trừ bucket cuối cùng đều diễn ra trong backward pass và không tốn thêm thời gian. **Gradient accumulation** (cộng dồn gradient) cũng làm giao tiếp chiếm phần nhỏ hơn trong bước. Mỗi GPU chạy vài batch nối tiếp nhau (micro-batch) và cộng dồn gradient của chúng. Sau đó mới có một lần all-reduce. `no_sync()` của PyTorch tắt all-reduce ở các micro-batch trước đó. Với 4 micro-batch, mỗi bước có lượng tính toán gấp 4 mà giao tiếp vẫn như cũ.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="dp-step" data-config='{"params_b":7,"gpus":8,"micro":4,"accum":1,"gpu":"a100","net":"25"}'></div>
@@ -92,13 +92,13 @@ Khi mỗi bước có đủ tính toán, mọi giao tiếp trừ bucket cuối c
 </figure>
 
 ## Bộ nhớ đi đâu {#where-the-memory-goes}
-Song song dữ liệu chia *tính toán*, nhưng không chia *bộ nhớ*: GPU nào cũng giữ toàn bộ mô hình. Với [[Momentum and Adam|Adam]] và [[Mixed-Precision Training|mixed precision]], đó là 16 byte mỗi tham số ([[FLOPs and Memory of a Transformer#Bytes per parameter|số byte mỗi tham số]]):
+Song song dữ liệu chia *tính toán*, nhưng không chia *bộ nhớ*: GPU nào cũng giữ toàn bộ mô hình. Với [[Momentum and Adam|Adam]] và [[Mixed-Precision Training|mixed precision]], đó là 16 byte cho mỗi tham số trong $$N$$ tham số ([[FLOPs and Memory of a Transformer#Bytes per parameter|số byte mỗi tham số]]). Trọng số bf16 2 byte dùng để tính, còn optimizer cập nhật một bản fp32 4 byte chính xác hơn. Adam giữ thêm hai số fp32 cho mỗi tham số, là trung bình trượt $$m$$ và $$v$$ của gradient và bình phương gradient:
 
 $$
 \underbrace{2N}_{\text{bf16 weights}} + \underbrace{2N}_{\text{bf16 gradients}} + \underbrace{4N + 4N + 4N}_{\text{fp32 master copy, Adam } m, v} = 16N \text{ bytes}.
 $$
 
-Với $$N = 7 \times 10^9$$, đó là 112 GB, nhiều hơn một GPU 80 GB, khi còn chưa tính đến một activation nào. Thêm GPU cũng không giúp được: mỗi bản sao trong 8 hay 1,000 bản sao vẫn cần 112 GB. Hơn nữa, cách này lãng phí. Cả $$p$$ GPU đều giữ những bản sao giống hệt nhau của trạng thái optimizer, và bản $$m$$, $$v$$ của mỗi GPU cho một tham số chỉ được dùng cho một phép cập nhật từng phần tử nhỏ mỗi bước.
+Với $$N = 7 \times 10^9$$, đó là 112 GB, nhiều hơn một GPU 80 GB, khi còn chưa tính đến một activation nào. Thêm GPU cũng không giúp được: mỗi bản sao trong 8 hay 1,000 bản sao vẫn cần 112 GB. Cách này còn lãng phí. Cả $$p$$ GPU đều giữ những bản sao giống hệt nhau của $$m$$, $$v$$ và bản trọng số chính, và tất cả cùng tính một cập nhật như nhau. Một bản là đủ, vì bước optimizer xử lý riêng từng tham số.
 
 ## ZeRO {#zero}
 Ý tưởng của ZeRO (Zero Redundancy Optimizer) là giữ nguyên phần tính toán song song dữ liệu, nhưng mỗi phần của trạng thái huấn luyện chỉ được lưu trên một GPU, và được lấy về khi cần. Trong 16 byte cho mỗi tham số, 12 byte là trạng thái optimizer (bản chính fp32, $$m$$ và $$v$$), 2 byte là gradient và 2 byte là trọng số. ZeRO có ba stage, và mỗi stage chia thêm một trong ba phần này cho $$p$$, bắt đầu từ phần lớn nhất.
@@ -204,14 +204,14 @@ Với $$N = 7 \times 10^9$$, đó là 112 GB, nhiều hơn một GPU 80 GB, khi 
 <figcaption>Hình 2. Song song dữ liệu bốn chiều. Trên: trong DDP, mọi GPU giữ toàn bộ trọng số W, gradient G và trạng thái Adam (16N byte) và làm việc trên mảnh batch của riêng mình; một ring all-reduce lấy trung bình G. Dưới: với ZeRO-3 (FSDP), GPU k chỉ sở hữu phần tư thứ k của mỗi loại, 16N/4 byte, và trọng số đầy đủ của một lớp chỉ tồn tại trong chốc lát khi lớp đó đang chạy.</figcaption>
 </figure>
 
-- **Stage 1** chia nhỏ trạng thái optimizer: all-reduce gradient trở thành một reduce-scatter (mỗi GPU nhận gradient đã cộng của phần riêng mình và cập nhật phần đó) cộng một all-gather trọng số mới, tổng số byte bằng một all-reduce. Bộ nhớ mỗi GPU: $$4N + 12N/p$$.
+- **Stage 1** chia nhỏ trạng thái optimizer: mỗi GPU chỉ giữ $$m$$, $$v$$ và trọng số chính cho phần tham số riêng của nó. Nó chỉ cần gradient trung bình của phần này, nên all-reduce trở thành một reduce-scatter. Cập nhật xong phần của mình, nó gửi trọng số mới cho mọi GPU khác bằng một all-gather. Một all-reduce gồm đúng hai phép này, nên số byte phải gửi vẫn như cũ. Bộ nhớ mỗi GPU: $$4N + 12N/p$$, tức trọng số và gradient đầy đủ cộng một phần trạng thái optimizer.
 - **Stage 2** chia nhỏ thêm cả gradient, vẫn không tốn thêm giao tiếp: $$2N + 14N/p$$.
-- **Stage 3** chia nhỏ thêm cả trọng số, gom trọng số của mỗi lớp ngay trước khi lớp đó chạy: $$16N/p$$, với lượng giao tiếp khoảng 1.5 lần DDP. **FSDP** của PyTorch cài đặt stage này.
+- **Stage 3** chia nhỏ thêm cả trọng số, gom trọng số của mỗi lớp ngay trước khi lớp đó chạy: $$16N/p$$, với lượng giao tiếp khoảng 1.5 lần DDP. **FSDP** (Fully Sharded Data Parallel) của PyTorch cài đặt stage này.
 
-Với mô hình 7B trên 8 GPU, mỗi GPU cần 38.5 GB (stage 1), 26.25 GB (stage 2) và 14 GB (stage 3), thay vì 112 GB. Bài [[ZeRO and FSDP]] suy ra các con số này, chi phí giao tiếp, lịch chạy theo từng lớp của FSDP có nạp trước (prefetch), offload sang CPU, và khi nào nên kết hợp chia nhỏ với tensor parallelism.
+Với mô hình 7B trên 8 GPU, $$N$$ tham số mà mỗi tham số 1 byte thì là 7 GB. Vậy mỗi GPU cần $$28 + 84/8 = 38.5$$ GB ở stage 1, $$14 + 98/8 = 26.25$$ GB ở stage 2 và $$112/8 = 14$$ GB ở stage 3, thay vì 112 GB. Bài tiếp theo, [[ZeRO and FSDP]], giải thích chi tiết từng stage.
 
 ## Giới hạn của song song dữ liệu {#the-limits-of-data-parallelism}
-**Activation không được chia nhỏ.** Mỗi GPU chạy toàn bộ mô hình trên micro-batch của riêng nó, nên nó lưu activation của micro-batch đó cho mọi lớp, khoảng 18 GB cho một chuỗi 4096 token của mô hình 7B ([[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]). ZeRO không giảm được phần này. Công cụ ở đây là micro-batch nhỏ hơn kết hợp gradient accumulation, và **activation checkpointing**: chỉ lưu đầu vào của mỗi lớp và tính lại phần còn lại trong backward pass, với giá khoảng thêm một forward pass (tăng khoảng một phần ba tính toán).
+**Activation không được chia nhỏ.** Mỗi GPU chạy toàn bộ mô hình trên micro-batch của riêng nó, nên nó lưu activation (các kết quả trung gian mà backward pass cần) của micro-batch đó cho mọi lớp, khoảng 18 GB cho một chuỗi 4096 token của mô hình 7B ([[FLOPs and Memory of a Transformer#Activation memory|bộ nhớ activation]]). ZeRO không giảm được phần này. Công cụ ở đây là micro-batch nhỏ hơn kết hợp gradient accumulation, và **activation checkpointing**: chỉ lưu đầu vào của mỗi lớp và tính lại phần còn lại trong backward pass, với giá khoảng thêm một forward pass. Vì backward pass tốn gấp đôi forward, mỗi bước tăng từ 3 lên 4 lần forward, tức thêm một phần ba tính toán.
 
 **Batch toàn cục tăng theo $$p$$.** Batch cho mỗi bước optimizer là
 
@@ -219,19 +219,19 @@ $$
 B = p \times (\text{micro-batch per GPU}) \times (\text{accumulation steps}) .
 $$
 
-Với 1,024 GPU và chỉ một chuỗi 4096 token mỗi GPU, $$B$$ đã là 4M token. Batch lớn hơn cho gradient ít nhiễu hơn, nhưng vượt quá một kích thước nào đó (*critical batch size*, phụ thuộc vào tác vụ và tăng dần trong quá trình huấn luyện), chúng không còn giảm được số bước cần thiết nữa, nên thêm GPU cũng không nhanh thêm. Learning rate và warmup thường phải tinh chỉnh lại khi $$B$$ thay đổi ([[Stochastic Gradient Descent]]).
+Với 1,024 GPU và chỉ một chuỗi 4096 token mỗi GPU, $$B$$ đã là $$1{,}024 \times 4{,}096 \approx 4$$ triệu token. Batch lớn hơn cho gradient ít nhiễu hơn, nhưng vượt quá một kích thước nào đó (*critical batch size*, phụ thuộc vào tác vụ và tăng dần trong quá trình huấn luyện), chúng không còn giảm được số bước cần thiết nữa, nên thêm GPU cũng không nhanh thêm. Learning rate và giai đoạn warmup của nó (những bước đầu, khi nó được tăng dần) thường phải tinh chỉnh lại khi $$B$$ thay đổi ([[Stochastic Gradient Descent]]).
 
-**Giao tiếp giữa các node.** Bên trong một server, NVLink làm all-reduce trở nên rẻ. Giữa các server, nó phải đi qua mạng, chậm hơn khoảng một bậc độ lớn tính trên mỗi GPU. Vì vậy các lần huấn luyện lớn thường dùng chia nhỏ *lai* (hybrid sharding): ZeRO-3 bên trong một node, nơi all-gather nhanh, và sao chép thông thường giữa các node, nơi chỉ trao đổi gradient.
+**Giao tiếp giữa các node.** Node là một server trong cụm máy. Bên trong một node, all-reduce ở trên mất 80 ms qua NVLink. Giữa các node, dữ liệu phải đi qua mạng, chậm hơn khoảng mười lần tính trên mỗi GPU. Vì vậy các lần huấn luyện lớn thường dùng chia nhỏ *lai* (hybrid sharding). Bên trong mỗi node, các GPU chia nhau một bản sao của mô hình bằng ZeRO-3, cách liên tục phải gom trọng số. Mỗi node có bản sao riêng, nên giữa các node chỉ trao đổi gradient.
 
-Hình 3 cho thấy hai trong các giới hạn này qua một phép đo: bộ nhớ mỗi GPU không giảm khi thêm bản sao, và khi vượt quá vài node, all-reduce bắt đầu ăn vào thông lượng.
+Hình 3 cho thấy hai trong các giới hạn này qua một phép đo: bộ nhớ mỗi GPU không giảm khi thêm bản sao, và khi có thêm node, mỗi GPU xử lý được ít token mỗi giây hơn, vì nó phải chờ all-reduce.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-parallelism-scaling-limits.svg" alt="Hai ô hình theo bậc song song dữ liệu 8, 16, 32, 64, 128 và 256. Trái: các cột thông lượng tính bằng token mỗi giây mỗi GPU giảm từ khoảng 40,000 xuống khoảng 15,700, với các mức giảm 6.3, 6.0, 12.0, 15.0 và 40.6 phần trăm được ghi chú. Phải: bộ nhớ sử dụng mỗi GPU đứng yên ở khoảng 36.7 GB." width="680" loading="lazy">
-<figcaption>Hình 3. Khả năng mở rộng song song dữ liệu đo được của một cấu hình huấn luyện, từ 8 đến 256 GPU. Trái: thông lượng mỗi GPU giảm chậm cho đến 32 GPU rồi giảm nhanh hơn, mất 40% từ 128 lên 256, khi all-reduce gradient qua mạng không còn giấu được sau phần tính toán. Phải: bộ nhớ mỗi GPU hoàn toàn không đổi, vì mỗi bản sao giữ toàn bộ mô hình và activation của riêng nó.
+<figcaption>Hình 3. Khả năng mở rộng song song dữ liệu đo được của một cấu hình huấn luyện, từ 8 đến 256 GPU. Trái: thông lượng mỗi GPU giảm chậm cho đến 32 GPU rồi giảm nhanh hơn, mất 40% từ 128 lên 256, khi all-reduce gradient qua mạng lâu hơn backward pass mà nó chạy song song. Phải: bộ nhớ mỗi GPU hoàn toàn không đổi, vì mỗi bản sao giữ toàn bộ mô hình và activation của riêng nó.
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Data Parallelism". Apache-2.0.</span></figcaption>
 </figure>
 
-**Một lớp vẫn phải vừa một GPU.** ZeRO-3 gom trọng số của cả một lớp lên mọi GPU, và GPU nào cũng tính mọi lớp cho các mẫu của riêng mình. Khi từng phép matmul trở nên quá lớn hoặc quá chậm cho một GPU, bản thân mô hình phải được chia ra, và đó là [[Tensor and Pipeline Parallelism]]. Trong thực tế, cả ba được kết hợp, với song song dữ liệu là chiều ngoài cùng vì nó giao tiếp ít thường xuyên nhất.
+**Một lớp vẫn phải vừa một GPU.** ZeRO-3 gom trọng số của cả một lớp lên mọi GPU, và GPU nào cũng tính mọi lớp cho các mẫu của riêng mình. Khi một phép nhân ma trận trở nên quá lớn hoặc quá chậm cho một GPU, bản thân mô hình phải được chia ra. Có hai cách: cắt mỗi ma trận thành nhiều mảnh (tensor parallelism) hoặc giao cho mỗi GPU một số lớp (pipeline parallelism), xem [[Tensor and Pipeline Parallelism]]. Trong thực tế, cả hai được kết hợp với song song dữ liệu. Một nhóm GPU gần nhau giữ một mô hình đã chia, và song song dữ liệu chạy nhiều nhóm như vậy, vì nó chỉ giao tiếp một lần mỗi bước.
 
 ## Tự kiểm tra {#check-yourself}
 
@@ -252,21 +252,21 @@ Khi các phần batch có cùng kích thước, loss của cả batch bằng tru
 <details class="nb-check" markdown="1">
 <summary markdown="span">GPU A có 1000 token thật với loss trung bình 2.0, GPU B có 3000 token với loss trung bình 1.0. DDP lấy trung bình hai giá trị trung bình đó. Nó báo con số nào, và trung bình thật theo token là bao nhiêu?</summary>
 
-Trung bình của hai giá trị trung bình là $$(2.0 + 1.0)/2 = 1.5$$, nhưng trung bình theo token là $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; mỗi token của A được tính nặng gấp ba lần một token của B, cả trong loss lẫn trong gradient. Hãy all-reduce riêng tổng loss và số token, hoặc nhân giá trị trung bình của mỗi GPU với $$p \, n_k / \sum_j n_j$$ trước khi DDP lấy trung bình. Ở đây hệ số đó là 0.5 cho A và 1.5 cho B, và $$(0.5 \cdot 2.0 + 1.5 \cdot 1.0)/2 = 1.25$$.
+Trung bình của hai giá trị trung bình là $$(2.0 + 1.0)/2 = 1.5$$, nhưng trung bình theo token là $$(1000 \cdot 2.0 + 3000 \cdot 1.0)/4000 = 1.25$$; hai GPU được tính ngang nhau, nhưng A chỉ có số token bằng một phần ba của B, nên mỗi token của A được tính nặng gấp ba lần một token của B, cả trong loss lẫn trong gradient. Hãy cộng riêng tổng loss và số token trên các GPU, hoặc nhân giá trị trung bình của mỗi GPU với $$p \, n_k / \sum_j n_j$$ trước khi DDP lấy trung bình. Ở đây hệ số đó là 0.5 cho A và 1.5 cho B, và $$(0.5 \cdot 2.0 + 1.5 \cdot 1.0)/2 = 1.25$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Dùng các công thức bộ nhớ trên mỗi GPU của ZeRO, trạng thái huấn luyện của mô hình 13B cần bao nhiêu bộ nhớ trên mỗi GPU trong 8 GPU, với DDP và với ZeRO stage 1, 2 và 3?</summary>
 
-Với $$N = 1.3 \times 10^{10}$$: DDP cần $$16N = 208$$ GB; stage 1 cần $$4N + 12N/8 = 52 + 19.5 = 71.5$$ GB; stage 2 cần $$2N + 14N/8 = 26 + 22.75 = 48.75$$ GB; stage 3 cần $$16N/8 = 26$$ GB. Chỉ stage 2 và 3 mới chừa lại chỗ đáng kể cho activation trên một GPU 80 GB.
+Với $$N = 1.3 \times 10^{10}$$: DDP cần $$16N = 208$$ GB; stage 1 cần $$4N + 12N/8 = 52 + 19.5 = 71.5$$ GB; stage 2 cần $$2N + 14N/8 = 26 + 22.75 = 48.75$$ GB; stage 3 cần $$16N/8 = 26$$ GB. Trên một GPU 80 GB, stage 1 chỉ chừa lại 8.5 GB cho activation, stage 2 khoảng 31 GB và stage 3 là 54 GB.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một lượt chạy dùng 256 GPU, mỗi GPU có micro-batch 2 chuỗi 4096 token, và 4 bước gradient accumulation. Batch toàn cục là bao nhiêu, và vì sao thêm GPU có thể không làm huấn luyện nhanh hơn?</summary>
 
-$$B = 256 \times 2 \times 4 \times 4096 \approx 8.4$$M token mỗi bước. Thêm GPU thì $$B$$ còn tăng nữa, mà vượt quá critical batch size thì batch lớn hơn không còn giảm được số bước cần thiết, nên GPU thêm vào gần như không mua được tốc độ; learning rate và warmup cũng phải chỉnh lại khi $$B$$ thay đổi ([Giới hạn của song song dữ liệu](#the-limits-of-data-parallelism)).
+$$B = 256 \times 2 \times 4 \times 4096 \approx 8.4$$M token mỗi bước. Thêm GPU thì $$B$$ còn tăng nữa, mà vượt quá critical batch size (kích thước mà từ đó gradient đã đủ chính xác) thì batch lớn hơn không còn giảm được số bước cần thiết, nên GPU thêm vào gần như không mua được tốc độ; learning rate và warmup cũng phải chỉnh lại khi $$B$$ thay đổi ([Giới hạn của song song dữ liệu](#the-limits-of-data-parallelism)).
 
 </details>
 

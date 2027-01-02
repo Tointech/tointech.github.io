@@ -1,21 +1,21 @@
 ---
 title: Eigenvalues and Eigenvectors
-updated: 2027-01-01
+updated: 2027-01-02
 order: 6
 tags: [linear-algebra]
 aliases: [Eigenvalues, Eigenvectors]
 ---
 
-> **Why it matters.** A matrix can look like a confusing mix of stretching and shearing, but often it has a few special directions where it acts like plain multiplication by a number. Finding them explains what [[PCA]] keeps, why some optimization problems are slow (the [[Hessian]]'s eigenvalues), and whether repeated multiplications in a deep or recurrent network blow up or vanish.
+> **Why it matters.** A matrix usually turns and stretches different vectors in different ways. But many matrices have a few special directions in which they only multiply by a number. These directions tell you a lot. [[PCA]] uses them to find the directions in which data vary most. They show why training can be slow when a loss is steep in one direction and nearly flat in another. And they predict what happens when a network multiplies by the same matrix again and again: whether the numbers grow without limit or shrink to zero.
 
 **Builds on:** [[Matrices]] · [[Span, Basis and Rank]]<br>**Leads to:** [[Singular Value Decomposition]] · [[PCA]] · [[Jacobian, Hessian and Matrix Calculus]] · [[Convexity]]
 {: .nb-path}
 
 ## Directions that only get stretched
 
-Apply a matrix to every vector in the plane. Most vectors get knocked off the line they were on. But a few special vectors stay on their own line. The matrix only stretches, shrinks or flips them. Those are **eigenvectors** ("own vectors"), and the stretch factor is the **eigenvalue**.
+Apply a matrix to every vector in the plane. Most vectors are turned: they no longer point along the line they were on. A few special vectors stay on their own line, and the matrix only makes them longer or shorter, or flips them to point the opposite way. For example, $$\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ sends $$(1, 0)$$ to $$(2, 1)$$, which is a new direction. But it sends $$(1, 1)$$ to $$(3, 3)$$, which is 3 times the same vector. Such a vector is called an **eigenvector** ("own vector"), and the factor, here 3, is its **eigenvalue**.
 
-If you describe space using the eigenvectors as axes, a complicated matrix becomes simple: "stretch by 3 along this axis, by 1 along that one".
+If you use the eigenvectors as the axes, the matrix becomes easy to describe. The one above stretches by 3 along one axis and by 1 along the other, which means that it changes nothing there.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/eigenvalues.svg" alt="" width="120" height="84">
@@ -28,14 +28,14 @@ If you describe space using the eigenvectors as axes, a complicated matrix becom
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="eigen-spin" data-config='{"m":[[2,1],[1,2]]}'></div>
-<figcaption>Press Play. The blue arrow x turns; the orange arrow is Ax for A = [2 1; 1 2]. Twice during the half turn, the two fall on the same line (green).</figcaption>
+<figcaption>Press Play. The blue arrow x turns; the orange arrow is Ax for the matrix above, A = [2 1; 1 2], with rows (2, 1) and (1, 2). Twice during the half turn, both arrows lie on the same line (green).</figcaption>
 </figure>
 
 What to notice:
 
-- **Almost every arrow is knocked off its line.** The orange arrow points somewhere else.
-- **Two directions are special.** At 45° the arrow only gets 3 times longer. At 135° it does not change at all.
-- **Not every matrix has such directions.** Try the 90° rotation: nothing ever lines up.
+- **Almost every arrow is turned off its line.** The orange arrow points somewhere else.
+- **Two directions are special.** At 45°, along (1, 1), the arrow only gets 3 times longer. At 135°, along (−1, 1), it does not change at all.
+- **Not every matrix has such directions.** Choose the 90° rotation: every arrow is turned by 90°, so none stays on its line.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 330" width="520" role="img" aria-label="The matrix maps the unit circle to an ellipse; eigenvectors keep their direction">
@@ -67,66 +67,69 @@ What to notice:
 <text class="ts" x="350" y="160">on their dashed line,</text>
 <text class="ts" x="350" y="176">only stretched (×3, ×1)</text>
 <text class="ts" x="350" y="204">orange: e₁ = (1, 0) is</text>
-<text class="ts" x="350" y="220">knocked off its line</text>
+<text class="ts" x="350" y="220">turned off its line</text>
 </svg>
-<figcaption>Figure 1. The symmetric matrix A = [2 1; 1 2] turns the unit circle into an ellipse. Its eigenvectors (green) stay on their dashed lines: v₁ along (1, 1) is stretched ×3, v₂ along (1, −1) is kept ×1. The ellipse's axes are exactly the eigen-directions. A generic vector such as e₁ (orange) changes direction.</figcaption>
+<figcaption>Figure 1. The matrix A = [2 1; 1 2] turns the circle of all vectors of length 1 (grey) into an ellipse (blue). Its eigenvectors (green) stay on their dashed lines: v₁ along (1, 1) becomes 3 times as long, v₂ along (1, −1) keeps its length. For this matrix the two lines are also the axes of the ellipse; the section on symmetric matrices explains why. Other vectors, such as e₁ = (1, 0) in orange, change direction.</figcaption>
 </figure>
 
 ## The characteristic equation
 
-A nonzero vector $$\mathbf{v}$$ is an eigenvector of a square matrix $$A$$ with eigenvalue $$\lambda$$ if
+In symbols, a vector $$\mathbf{v}$$ is an eigenvector of a square matrix $$A$$ with the eigenvalue $$\lambda$$ (lambda, a number) if
 
 $$
 A\mathbf{v} = \lambda \mathbf{v}.
 $$
 
-How do you find such a $$\lambda$$ without trying every direction? Move everything to one side. Since $$\lambda \mathbf{v}$$ is the same as $$\lambda I \mathbf{v}$$, the equation becomes
+The zero vector is not counted as an eigenvector, because it solves this equation for every $$\lambda$$ and so tells us nothing.
+
+How do you find $$\lambda$$ without trying every direction? Move everything to one side. The identity matrix $$I$$ changes nothing, so $$\lambda \mathbf{v}$$ is the same as $$\lambda I \mathbf{v}$$, and the equation becomes
 
 $$
 (A - \lambda I)\mathbf{v} = \mathbf{0}.
 $$
 
-So the matrix $$A - \lambda I$$ sends the nonzero vector $$\mathbf{v}$$ to zero. It also sends $$\mathbf{0}$$ to zero. Two different inputs share one output, so this matrix has no inverse, and a square matrix has no inverse exactly when its determinant is 0 ([[Matrices]]). Therefore
+So the matrix $$A - \lambda I$$, which is $$A$$ with $$\lambda$$ subtracted from each number on the diagonal, sends the nonzero vector $$\mathbf{v}$$ to zero. It also sends $$\mathbf{0}$$ to zero. Two different inputs give the same output, so this matrix has no inverse. A square matrix has no inverse exactly when its determinant is 0 ([[Matrices]]). Therefore
 
 $$
 \det(A - \lambda I) = 0 \quad (\text{the characteristic equation}).
 $$
 
-This equation contains only $$\lambda$$; the unknown $$\mathbf{v}$$ is gone. Solve it for $$\lambda$$ first. Then put each $$\lambda$$ back into $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$ and solve for $$\mathbf{v}$$.
+This equation contains only $$\lambda$$; the unknown $$\mathbf{v}$$ is gone. So solve it for $$\lambda$$ first. Then put each $$\lambda$$ back into $$(A - \lambda I)\mathbf{v} = \mathbf{0}$$ and solve for $$\mathbf{v}$$.
 
-Two checks are useful: the eigenvalues sum to the **trace** (sum of the diagonal) and multiply to the **determinant**.
+Two checks help to find mistakes. The eigenvalues add up to the sum of the numbers on the diagonal of $$A$$, called the **trace**. And multiplied together they give the **determinant** of $$A$$.
 
 ### The matrix of Figure 1 by hand
 
 Let $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$.
 
-1. Characteristic equation: $$\det(A - \lambda I) = (2 - \lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3) = 0$$, so $$\lambda_1 = 3$$, $$\lambda_2 = 1$$.
+1. Characteristic equation. Subtracting $$\lambda$$ on the diagonal gives $$\begin{bmatrix} 2 - \lambda & 1 \\ 1 & 2 - \lambda \end{bmatrix}$$, and its determinant is $$(2 - \lambda)(2 - \lambda) - 1 \cdot 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 1)(\lambda - 3)$$. This is 0 for $$\lambda_1 = 3$$ and $$\lambda_2 = 1$$.
 2. Checks: trace $$= 2 + 2 = 4 = 3 + 1$$ and $$\det A = 4 - 1 = 3 = 3 \cdot 1$$. ✓
-3. Eigenvector for $$\lambda = 3$$: $$(A - 3I)\mathbf{v} = \mathbf{0}$$ gives $$-v_1 + v_2 = 0$$, so $$\mathbf{v}_1 = (1, 1)$$. Check: $$A(1, 1) = (3, 3) = 3\,(1, 1)$$. ✓
-4. Eigenvector for $$\lambda = 1$$: $$v_1 + v_2 = 0$$, so $$\mathbf{v}_2 = (1, -1)$$. Check: $$A(1, -1) = (1, -1)$$. ✓
+3. Eigenvector for $$\lambda = 3$$: the matrix $$A - 3I = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix}$$ must send $$\mathbf{v} = (v_1, v_2)$$ to zero. Both rows say $$v_1 = v_2$$, so we can take $$\mathbf{v}_1 = (1, 1)$$. Check: $$A(1, 1) = (3, 3) = 3\,(1, 1)$$. ✓
+4. Eigenvector for $$\lambda = 1$$: now $$A - I = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$$, and both rows say $$v_1 + v_2 = 0$$, so we can take $$\mathbf{v}_2 = (1, -1)$$. Check: $$A(1, -1) = (1, -1)$$. ✓
 5. Not an eigenvector: $$A(1, 0) = (2, 1)$$, which is not a multiple of $$(1, 0)$$.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="matrix-transform" data-config='{"m":[[2,1],[1,2]],"show_eigen":true}'></div>
-<figcaption>Try it: for A = [2 1; 1 2] the green dashed lines are the eigen-directions (1, 1) and (1, −1); along them A only stretches, by λ = 3 and λ = 1. Change an entry and watch the lines turn; the eigenvalues always add up to the trace and multiply to det A. The rotation preset has no real eigenvector, and the shear keeps only one direction.</figcaption>
+<figcaption>Press Play. For A = [2 1; 1 2], the green dashed lines are the directions of the eigenvectors, (1, 1) and (1, −1). Along them A only stretches, by λ = 3 and λ = 1. Change an entry and watch the lines turn. The two eigenvalues always add up to the trace and multiply to det A. For the rotation there are no green lines, and for the shear there is only one.</figcaption>
 </figure>
 
 ### Missing and ambiguous eigenvectors
 
-- **Not every matrix has real eigenvectors.** A 90° rotation moves every direction, so its eigenvalues are complex ($$\pm i$$); a shear $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has the repeated eigenvalue 1 but only one eigen-direction (try both in the widget).
-- **Eigenvectors are only defined up to scale.** $$(1, 1)$$, $$(2, 2)$$ and $$(-1, -1)$$ are the same eigen-direction; libraries return unit-length ones with an arbitrary sign.
+- **Some matrices have no real eigenvectors.** A 90° rotation turns every vector off its line. Its characteristic equation is $$\lambda^2 + 1 = 0$$, which no real number solves. Its solutions are the complex numbers $$\pm i$$, where $$i$$ is defined by $$i^2 = -1$$.
+- **Some have fewer directions than expected.** The shear $$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$$ has the characteristic equation $$(1 - \lambda)^2 = 0$$, so 1 is its only eigenvalue. It counts twice in the two checks above: the trace is $$1 + 1 = 2$$ and the determinant is $$1 \cdot 1 = 1$$. But only the vectors along $$(1, 0)$$ stay on their line. You can choose both matrices in the figure above.
+- **The length and sign of an eigenvector are not fixed.** $$(1, 1)$$, $$(2, 2)$$ and $$(-1, -1)$$ lie on the same line, and $$A$$ multiplies each of them by 3. Software usually returns the one with length 1, and its sign can be either.
 
 ## Powers of a matrix
 
-What happens if you apply the same matrix many times? Take the example matrix $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ and the vector $$(1, 0)$$, and ask for $$A^{10}(1, 0)$$. Doing ten multiplications is slow. Eigenvectors give a shortcut.
+What happens if you apply the same matrix many times? Take $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ and the vector $$(1, 0)$$, and apply $$A$$ ten times. This is written $$A^{10}(1, 0)$$. Instead of doing ten multiplications, use the eigenvectors $$(1, 1)$$ and $$(1, -1)$$.
 
-1. Split the vector into eigenvectors: $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$.
+1. Write the vector as a combination of the eigenvectors: $$(1, 0) = \tfrac12 (1, 1) + \tfrac12 (1, -1)$$. In the second entry, $$\tfrac12 - \tfrac12 = 0$$.
 2. Apply $$A$$ once. Each part is only multiplied by its eigenvalue, 3 or 1: $$A(1, 0) = \tfrac12 \cdot 3\,(1, 1) + \tfrac12 \cdot 1\,(1, -1) = (2, 1)$$.
-3. Apply it ten times. Each part is multiplied by its eigenvalue ten times: $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$.
+3. Apply it ten times. The first part is multiplied by 3 ten times, which gives $$3^{10} = 59049$$, and the second by 1 ten times: $$A^{10}(1, 0) = \tfrac12 \cdot 3^{10} (1, 1) + \tfrac12 (1, -1) = (29525, 29524)$$.
 
-The result points almost exactly along $$(1, 1)$$: the part with the largest eigenvalue has taken over. Repeating the multiplication to find that direction is called **power iteration**.
+The two entries are almost equal, so the result points almost exactly along $$(1, 1)$$. The part with the larger eigenvalue has grown 59049 times, while the other has stayed the same. So multiplying again and again turns almost any starting vector toward the eigenvector whose eigenvalue has the largest absolute value. Computers use this to find that eigenvector; the method is called **power iteration**.
 
-The same works for any $$n \times n$$ matrix $$A$$ that has $$n$$ linearly independent eigenvectors $$\mathbf{v}_1, \dots, \mathbf{v}_n$$. They form a basis, so any vector can be split as $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$, and
+The same works for any $$n \times n$$ matrix $$A$$ that has $$n$$ linearly independent eigenvectors $$\mathbf{v}_1, \dots, \mathbf{v}_n$$, with the eigenvalues $$\lambda_1, \dots, \lambda_n$$. They form a basis ([[Span, Basis and Rank]]), so any vector can be written as $$\mathbf{x} = c_1 \mathbf{v}_1 + \dots + c_n \mathbf{v}_n$$. Applying $$A$$ once, and then $$t$$ times, gives
 
 $$
 A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
@@ -134,92 +137,95 @@ A\mathbf{x} = c_1 \lambda_1 \mathbf{v}_1 + \dots + c_n \lambda_n \mathbf{v}_n ,
 A^t\mathbf{x} = c_1 \lambda_1^t \mathbf{v}_1 + \dots + c_n \lambda_n^t \mathbf{v}_n .
 $$
 
-The same fact can be written with matrices. Put the eigenvectors in the columns of $$V$$ and the eigenvalues on the diagonal of $$\Lambda$$. Column $$i$$ of $$AV$$ is $$A\mathbf{v}_i$$, and column $$i$$ of $$V\Lambda$$ is $$\lambda_i \mathbf{v}_i$$. These are equal, so $$AV = V\Lambda$$, and multiplying by $$V^{-1}$$ on the right gives
+The same fact can be written with matrices. Put the eigenvectors in the columns of a matrix $$V$$. Put the eigenvalues on the diagonal of a matrix $$\Lambda$$ (capital lambda), with zeros everywhere else. Column $$i$$ of $$AV$$ is $$A\mathbf{v}_i$$, and column $$i$$ of $$V\Lambda$$ is $$\lambda_i \mathbf{v}_i$$. These are equal, so $$AV = V\Lambda$$. Multiplying by $$V^{-1}$$ on the right gives the first formula:
 
 $$
 A = V \Lambda V^{-1}, \qquad A^t = V \Lambda^t V^{-1}
 $$
 
-(in $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$ every inner $$V^{-1}V$$ cancels). Read right to left: $$V^{-1}$$ finds the coordinates $$c_i$$, $$\Lambda^t$$ scales each one, $$V$$ assembles the result.
+The second formula follows because in $$A^t = V\Lambda V^{-1} V\Lambda V^{-1} \cdots$$ every $$V^{-1}V$$ in the middle is the identity and drops out. Applied to a vector, the matrix on the right acts first. So $$V^{-1}$$ finds the coordinates $$c_i$$ of the vector, $$\Lambda^t$$ multiplies each by $$\lambda_i^t$$, and $$V$$ puts the vector together again. This is the calculation from the example.
 
-This is why eigenvalues matter for [[Recurrent Neural Networks]], which multiply by the same weight matrix at every step, and for very deep networks. After $$t$$ steps each part has been multiplied by $$\lambda_i^t$$:
+This matters for [[Recurrent Neural Networks]]. They read a text or another sequence step by step, and multiply by the same weight matrix at every step. After $$t$$ steps, each part has been multiplied by $$\lambda_i^t$$:
 
-- If $$\lvert \lambda_i \rvert > 1$$, the part explodes: $$1.1^{50} \approx 117$$.
-- If $$\lvert \lambda_i \rvert < 1$$, it dies out: $$0.9^{50} \approx 0.005$$.
+- If $$\lvert \lambda_i \rvert > 1$$, the part grows quickly. With $$\lambda_i = 1.1$$ and 50 steps, the factor is $$1.1^{50} \approx 117$$.
+- If $$\lvert \lambda_i \rvert < 1$$, it shrinks toward 0. With $$\lambda_i = 0.9$$, the factor is $$0.9^{50} \approx 0.005$$.
 
-Gradients passing back through the steps scale in the same way. These are the exploding and vanishing gradients of recurrent networks.
+Training such a network uses **gradients**, numbers that say how each weight should change. They are computed by going back through the steps, and are multiplied by the matrix (transposed) each time, so they grow or shrink in the same way. This is called the problem of exploding and vanishing gradients.
 
 ## Symmetric matrices
 
-For a **symmetric** matrix ($$A = A^\top$$, e.g. a covariance matrix or a Hessian) things are simpler: the eigenvalues are real and the eigenvectors can be chosen orthonormal. Then $$V$$ is an orthogonal matrix $$Q$$, its inverse is just $$Q^\top$$, and
+A matrix is **symmetric** if it equals its own transpose, $$A = A^\top$$, so that the number in row $$i$$, column $$j$$ is the same as in row $$j$$, column $$i$$. Our example $$\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$ is symmetric. Such matrices have neither of the two problems from [Missing and ambiguous eigenvectors](#missing-and-ambiguous-eigenvectors), no real eigenvectors or too few of them: all eigenvalues are real numbers, and you can always choose eigenvectors that have length 1, are perpendicular to each other and form a basis, an orthonormal basis ([[Span, Basis and Rank]]). A matrix with such vectors as its columns is called **orthogonal** and is often written $$Q$$. Its inverse is its transpose, $$Q^{-1} = Q^\top$$. So the formula $$A = V \Lambda V^{-1}$$ becomes
 
 $$
 A = Q \Lambda Q^\top ,
 $$
 
-with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagonal of $$\Lambda$$. Read right to left: rotate into the eigenvector axes, stretch each axis by its $$\lambda$$, rotate back. Geometrically, a symmetric matrix is a pure stretch along perpendicular axes, with no rotation or shear mixed in. That is why it turns the unit circle into an ellipse whose axes are its eigenvectors (Figure 1).
+with the eigenvectors as the columns of $$Q$$ and the eigenvalues on the diagonal of $$\Lambda$$. The matrix on the right acts first. $$Q^\top$$ turns the eigenvectors onto the coordinate axes, $$\Lambda$$ stretches each axis by its eigenvalue, and $$Q$$ turns everything back. (One of the two turns can also include a reflection.) So a symmetric matrix only stretches, along perpendicular axes, and a negative eigenvalue also flips its axis. This is why the circle in Figure 1 becomes an ellipse whose axes are the eigenvectors.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Proof: why the eigenvectors are perpendicular and the eigenvalues real</summary>
 
-**Why the eigenvectors are orthogonal.** Take two eigenvectors with different eigenvalues, $$A\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$$ and $$A\mathbf{v}_2 = \lambda_2 \mathbf{v}_2$$. Compute the number $$\mathbf{v}_1^\top A \mathbf{v}_2$$ in two ways. Letting $$A$$ act to the right:
+**Why the eigenvectors are orthogonal.** Take two eigenvectors with different eigenvalues, $$A\mathbf{v}_1 = \lambda_1 \mathbf{v}_1$$ and $$A\mathbf{v}_2 = \lambda_2 \mathbf{v}_2$$. Compute the number $$\mathbf{v}_1^\top A \mathbf{v}_2$$ in two ways. First multiply $$A$$ with the vector on its right:
 
 $$
 \mathbf{v}_1^\top (A \mathbf{v}_2) = \lambda_2\, \mathbf{v}_1^\top \mathbf{v}_2 .
 $$
 
-Letting it act to the left, using $$A^\top = A$$:
+Now multiply it with the vector on its left. Here we use $$\mathbf{v}_1^\top A = (A^\top \mathbf{v}_1)^\top$$, the rule for the transpose of a product ([[Matrices]]), and then $$A^\top = A$$:
 
 $$
 \mathbf{v}_1^\top A \mathbf{v}_2 = (A^\top \mathbf{v}_1)^\top \mathbf{v}_2 = (A \mathbf{v}_1)^\top \mathbf{v}_2 = \lambda_1\, \mathbf{v}_1^\top \mathbf{v}_2 .
 $$
 
-Subtract: $$(\lambda_1 - \lambda_2)\, \mathbf{v}_1^\top \mathbf{v}_2 = 0$$. Since $$\lambda_1 \ne \lambda_2$$, the dot product $$\mathbf{v}_1^\top \mathbf{v}_2$$ must be 0. Symmetry was the only thing used: it lets $$A$$ "move across" the dot product. (When an eigenvalue repeats, its eigenvectors fill a whole plane or higher-dimensional subspace, and you can pick an orthonormal basis inside it, so the conclusion still holds. This is the **spectral theorem**.)
+Both results are the same number. Subtract them: $$(\lambda_1 - \lambda_2)\, \mathbf{v}_1^\top \mathbf{v}_2 = 0$$. Since $$\lambda_1 \ne \lambda_2$$, the dot product $$\mathbf{v}_1^\top \mathbf{v}_2$$ must be 0, so the vectors are perpendicular. If several independent eigenvectors share one eigenvalue, every combination of them is also an eigenvector, and you can choose perpendicular ones among these. That there are always enough eigenvectors to form a basis needs a longer proof. The full statement is called the **spectral theorem**.
 
-**Why the eigenvalues are real.** Allow, for a moment, a complex eigenvector: $$A\mathbf{v} = \lambda\mathbf{v}$$. Multiply on the left by the conjugate transpose $$\bar{\mathbf{v}}^\top$$:
+**Why the eigenvalues are real.** Suppose $$\lambda$$ and the entries of $$\mathbf{v}$$ could be complex numbers, $$a + bi$$. The **conjugate** of such a number, written with a bar, is $$a - bi$$. A number that equals its conjugate has $$b = 0$$, so it is real. Multiply $$A\mathbf{v} = \lambda\mathbf{v}$$ on the left by $$\bar{\mathbf{v}}^\top$$, the conjugates of the entries of $$\mathbf{v}$$ written as a row:
 
 $$
 \bar{\mathbf{v}}^\top A \mathbf{v} = \lambda\, \bar{\mathbf{v}}^\top \mathbf{v} = \lambda \lVert \mathbf{v} \rVert^2 .
 $$
 
-For real symmetric $$A$$ the left side equals its own complex conjugate (conjugating gives $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, a single number, which equals its transpose $$\bar{\mathbf{v}}^\top A^\top \mathbf{v} = \bar{\mathbf{v}}^\top A \mathbf{v}$$), so it is real. And $$\lVert \mathbf{v} \rVert^2 > 0$$ is real. Hence $$\lambda$$ is real. A rotation, which is not symmetric, is the standard example that fails this (see [Finding them](#the-characteristic-equation)).
+Here $$\lVert \mathbf{v} \rVert^2$$ is the sum of the numbers $$(a + bi)(a - bi) = a^2 + b^2$$, so it is real and greater than 0. The left side is real too. Its conjugate is $$\mathbf{v}^\top A \bar{\mathbf{v}}$$, because $$A$$ is real. This is a single number, so it equals its own transpose, $$\bar{\mathbf{v}}^\top A^\top \mathbf{v}$$. And because $$A^\top = A$$, that is $$\bar{\mathbf{v}}^\top A \mathbf{v}$$, the number we started with. So $$\lambda$$ is one real number divided by another, and therefore real. For a rotation, $$A^\top$$ is not $$A$$, and the argument fails (see [The characteristic equation](#the-characteristic-equation)).
 
 </details>
 
-For non-symmetric matrices, eigenvectors need not be orthogonal (and may not exist, as above). The [[Singular Value Decomposition]] generalizes the idea to any rectangular matrix and always gives orthogonal directions.
+If a matrix is not symmetric, its eigenvectors need not be perpendicular, and there may be too few of them, as for the shear above. If it is not square, it has none at all, because the output has a different number of entries than the input. The [[Singular Value Decomposition]] finds perpendicular directions for every matrix.
 
 ## Quadratic forms and the largest eigenvalue
 
-Two later ideas ask the same question about a symmetric matrix: for a unit direction $$\mathbf{u}$$, how big is the number $$\mathbf{u}^\top A \mathbf{u}$$? In [[PCA]], $$A$$ is the covariance matrix and $$\mathbf{u}^\top A \mathbf{u}$$ is the variance of the data along $$\mathbf{u}$$. For a loss, $$A$$ is the [[Hessian]] and $$\mathbf{u}^\top A \mathbf{u}$$ is the curvature along $$\mathbf{u}$$.
+Two later notes ask the same question about a symmetric matrix $$A$$: for a vector $$\mathbf{u}$$ of length 1, how big is the number $$\mathbf{u}^\top A \mathbf{u}$$? To compute it, apply $$A$$ to $$\mathbf{u}$$ and take the dot product of the result with $$\mathbf{u}$$.
+
+- In [[PCA]], $$A$$ is the **covariance matrix** of the data, a table of how much each feature varies and how much each pair of features varies together. Then $$\mathbf{u}^\top A \mathbf{u}$$ is the variance of the data in the direction $$\mathbf{u}$$, which says how widely the data spread in that direction.
+- In training, $$A$$ is the [[Hessian]], the table of second derivatives of the loss. Then $$\mathbf{u}^\top A \mathbf{u}$$ is the curvature of the loss in the direction $$\mathbf{u}$$, which says how quickly its slope changes.
 
 Start with an example. Take $$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$, with eigenvalues 3 along $$(1, 1)$$ and 1 along $$(1, -1)$$.
 
-- Along the first eigenvector, $$\mathbf{u} = (1, 1)/\sqrt2$$, the number is 3, the first eigenvalue.
-- Along the second, $$\mathbf{u} = (1, -1)/\sqrt2$$, it is 1, the second eigenvalue.
-- Along $$\mathbf{u} = (1, 0)$$, halfway between the two, it is 2, which is the average $$3 \cdot \tfrac12 + 1 \cdot \tfrac12$$.
+- Along the first eigenvector, $$\mathbf{u} = (1, 1)/\sqrt2$$, we have $$A\mathbf{u} = 3\mathbf{u}$$. The number is $$3\,\mathbf{u}^\top\mathbf{u} = 3$$, the first eigenvalue.
+- Along the second, $$\mathbf{u} = (1, -1)/\sqrt2$$, we have $$A\mathbf{u} = \mathbf{u}$$, and the number is 1, the second eigenvalue.
+- Along $$\mathbf{u} = (1, 0)$$, halfway between the two, $$A\mathbf{u} = (2, 1)$$ and the number is $$1 \cdot 2 + 0 \cdot 1 = 2$$. This is the average of the two eigenvalues, $$3 \cdot \tfrac12 + 1 \cdot \tfrac12$$.
 
-This holds in general. A direction $$\mathbf{u}$$ lies partly along each eigenvector, and $$\mathbf{u}^\top A \mathbf{u}$$ averages the eigenvalues with those shares as weights.
+In general, $$\mathbf{u}^\top A \mathbf{u}$$ is always an average of the eigenvalues. An eigenvalue counts more the closer $$\mathbf{u}$$ lies to its eigenvector.
 
-To see why, write $$\mathbf{y} = Q^\top \mathbf{u}$$ (the coordinates of $$\mathbf{u}$$ along the orthonormal eigenvectors; still $$\lVert \mathbf{y} \rVert = 1$$, because a rotation keeps lengths). Then
+To see why, let $$\mathbf{y} = Q^\top \mathbf{u}$$. Its entries $$y_1, \dots, y_n$$ are the coordinates of $$\mathbf{u}$$ along the orthonormal eigenvectors. Turning a vector does not change its length, so $$\mathbf{y}$$ also has length 1. Then
 
 $$
 \mathbf{u}^\top A \mathbf{u} = \mathbf{u}^\top Q \Lambda Q^\top \mathbf{u} = \mathbf{y}^\top \Lambda \mathbf{y} = \lambda_1 y_1^2 + \dots + \lambda_n y_n^2 .
 $$
 
-The weights $$y_i^2$$ are non-negative and sum to 1, so $$\mathbf{u}^\top A \mathbf{u}$$ is a **weighted average of the eigenvalues**.
+Squares are never negative, and $$y_1^2 + \dots + y_n^2 = \lVert \mathbf{y} \rVert^2 = 1$$. So the numbers $$y_i^2$$ are the weights of an average, and $$\mathbf{u}^\top A \mathbf{u}$$ is a **weighted average of the eigenvalues**. In the third case above, $$\mathbf{u} = (1, 0)$$ has the coordinates $$y_1 = y_2 = 1/\sqrt2$$, so both weights are $$\tfrac12$$.
 
-What follows from $$\mathbf{u}^\top A \mathbf{u}$$ being an average:
+An average lies between the smallest and the largest of its numbers. Four facts follow from this. Here $$\lambda_{\min}$$ and $$\lambda_{\max}$$ are the smallest and the largest eigenvalue.
 
-- It always lies between $$\lambda_{\min}$$ and $$\lambda_{\max}$$, and it reaches $$\lambda_{\max}$$ exactly when $$\mathbf{u}$$ is the top eigenvector. So "the direction of maximum variance" in PCA is the top eigenvector of the covariance, and the variance it captures is $$\lambda_{\max}$$.
-- If every $$\lambda_i > 0$$, then $$\mathbf{u}^\top A \mathbf{u} > 0$$ in every direction: $$A$$ is **positive definite**, and the function $$\mathbf{x}^\top A \mathbf{x}$$ is a bowl. Mixed signs give a saddle: up in some directions, down in others. This is the second-derivative test of [[Jacobian, Hessian and Matrix Calculus]].
-- If $$\lambda_{\max}$$ is much larger than $$\lambda_{\min} > 0$$, the bowl is a narrow valley, steep across and nearly flat along. This makes [[Gradient Descent]] zig-zag. The ratio $$\lambda_{\max} / \lambda_{\min}$$ is called the condition number.
-- A twice-differentiable function is [[Convexity|convex]] exactly when its Hessian has no negative eigenvalues anywhere, so that it never curves downward.
+- **Largest value.** $$\mathbf{u}^\top A \mathbf{u}$$ always lies between $$\lambda_{\min}$$ and $$\lambda_{\max}$$, and it reaches $$\lambda_{\max}$$ when $$\mathbf{u}$$ is an eigenvector for $$\lambda_{\max}$$, called the **top eigenvector**. So the direction in which data vary most, which PCA looks for, is the top eigenvector of the covariance matrix, and the variance in that direction is $$\lambda_{\max}$$.
+- **Sign.** If all eigenvalues are positive, then $$\mathbf{u}^\top A \mathbf{u} > 0$$ in every direction. Such a matrix is called **positive definite**, and the graph of the function $$\mathbf{x}^\top A \mathbf{x}$$ is a bowl with its lowest point at $$\mathbf{0}$$. If some are positive and some negative, the graph rises from $$\mathbf{0}$$ in some directions and falls in others, like a saddle. [[Jacobian, Hessian and Matrix Calculus]] uses this to tell minima from other flat points.
+- **Shape of the bowl.** If $$\lambda_{\max}$$ is much larger than $$\lambda_{\min} > 0$$, the bowl is a narrow valley: steep across and nearly flat along. [[Gradient Descent]], which always steps downhill, then jumps from one steep side to the other and moves only slowly along the valley. The ratio $$\lambda_{\max} / \lambda_{\min}$$ is called the **condition number**.
+- **Convexity.** A function that has second derivatives is [[Convexity|convex]], which means that it never curves downward, exactly when its Hessian has no negative eigenvalue at any point.
 
-Figure 2 shows on real covariance matrices that the eigenvectors are the axes of the data and that the variance stays between the two eigenvalues. Its last panel shows the power iteration from [Powers of a matrix](#powers-of-a-matrix).
+Figure 2 shows this on real data. In panels a and b, the data are the flipper length and body mass of penguins. Panel c shows the power iteration from [Powers of a matrix](#powers-of-a-matrix).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/eigenvalues-covariance.png" alt="Three panels. a: scatter of standardized flipper length against body mass for 342 penguins, a cloud stretched along the diagonal, with a grey ellipse, a long orange arrow v₁ along the diagonal (λ₁ = 1.88) and a short green arrow v₂ perpendicular to it (λ₂ = 0.13). b: the variance of the data along a unit direction u plotted against the direction's angle from −90 to 90 degrees; a black curve and blue measured dots rise and fall between a green dashed line at 0.13 (reached at −45 degrees) and an orange dashed line at 1.88 (reached at 45 degrees). c: on a log scale, the angle between the power-iteration vector and the top eigenvector of the wine correlation matrix falls from about 65 degrees to 0.00001 degrees in 25 steps, along a straight dashed line of slope 0.53 per step." loading="lazy">
-<figcaption>Figure 2. Eigenvectors of real data. (a) The eigenvectors of the covariance matrix are the axes of the penguin cloud. (b) The variance along each direction (dots) stays between the two eigenvalues and touches them at the eigenvectors. (c) Multiplying again and again by the same matrix turns any start toward the top eigenvector. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. Eigenvectors of real data. (a) Each dot is a penguin. The eigenvectors of the covariance matrix (arrows) point along the long and the short axis of the cloud. (b) The variance of the data in each direction (dots) stays between the two eigenvalues (dashed lines) and reaches them at the eigenvectors. (c) Power iteration with a 13 × 13 matrix from wine data: after each multiplication, the angle between the vector and the top eigenvector is smaller. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: (a, b) Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0; (c) Wine recognition data, Forina et al., UCI Machine Learning Repository, CC BY 4.0 (as bundled with scikit-learn). Figure drawn for this notebook.</span></figcaption>
 </figure>
 
@@ -228,35 +234,39 @@ Figure 2 shows on real covariance matrices that the eigenvectors are the axes of
 <details class="nb-check" markdown="1">
 <summary markdown="span">Find the eigenvalues and eigenvectors of $$A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$$, and check them against the trace and determinant.</summary>
 
-$$\det(A - \lambda I) = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2)$$, so $$\lambda = 5$$ and $$\lambda = 2$$. For 5: $$-v_1 + v_2 = 0$$ gives $$(1, 1)$$; for 2: $$2v_1 + v_2 = 0$$ gives $$(1, -2)$$, and indeed $$A(1, -2) = (2, -4)$$. Trace $$7 = 5 + 2$$ and determinant $$12 - 2 = 10 = 5 \cdot 2$$.
+Subtracting $$\lambda$$ on the diagonal and taking the determinant gives $$(4 - \lambda)(3 - \lambda) - 1 \cdot 2 = \lambda^2 - 7\lambda + 10 = (\lambda - 5)(\lambda - 2)$$, so $$\lambda = 5$$ and $$\lambda = 2$$.
+
+For $$\lambda = 5$$, the first row of $$A - 5I$$ says $$-v_1 + v_2 = 0$$, which gives $$(1, 1)$$. Check: $$A(1, 1) = (5, 5)$$. For $$\lambda = 2$$, the first row of $$A - 2I$$ says $$2v_1 + v_2 = 0$$, which gives $$(1, -2)$$. Check: $$A(1, -2) = (2, -4)$$.
+
+The trace is $$4 + 3 = 7 = 5 + 2$$, and the determinant is $$12 - 2 = 10 = 5 \cdot 2$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">A recurrent network multiplies by the same matrix at every step, and that matrix has eigenvalues 1.1 and 0.9. Roughly what happens to the two eigen-components after 50 steps?</summary>
+<summary markdown="span">A recurrent network multiplies by the same matrix at every step, and that matrix has eigenvalues 1.1 and 0.9. Write the starting vector as a part along each of the two eigenvectors. Roughly what happens to these two parts after 50 steps?</summary>
 
-They are multiplied by $$1.1^{50} \approx 117$$ and $$0.9^{50} \approx 0.005$$. The first explodes, the second vanishes, and the largest eigenvalue's direction dominates: eigenvalues only slightly away from 1 are already enough for exploding and vanishing gradients (see [Powers of a matrix](#powers-of-a-matrix)).
+They are multiplied by $$1.1^{50} \approx 117$$ and $$0.9^{50} \approx 0.005$$. The first part becomes more than 100 times as large and the second almost disappears, so the vector turns toward the first eigenvector. Eigenvalues that differ from 1 by only 0.1 are already enough for this (see [Powers of a matrix](#powers-of-a-matrix)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A textbook gives the eigenvector $$(1, 1)/\sqrt2$$, but your library returns $$(-0.707, -0.707)$$. Is something wrong?</summary>
 
-No. Eigenvectors are defined only up to scale, and $$A(-\mathbf{v}) = \lambda(-\mathbf{v})$$ whenever $$A\mathbf{v} = \lambda\mathbf{v}$$. Libraries return unit vectors with an arbitrary sign, so code should never depend on that sign.
+No. $$1/\sqrt2 \approx 0.707$$, so the library returned the same vector with the opposite sign. If $$A\mathbf{v} = \lambda\mathbf{v}$$, then also $$A(-\mathbf{v}) = \lambda(-\mathbf{v})$$, so both are eigenvectors. Code should never depend on the sign that a library happens to return.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Why does a 2-D rotation by 90° have no real eigenvectors, although every symmetric matrix has a full set?</summary>
+<summary markdown="span">Why does a rotation of the plane by 90° have no real eigenvectors, although every symmetric matrix has enough of them to form a basis?</summary>
 
-An eigenvector must stay on its own line, and a 90° rotation moves every direction off its line; its eigenvalues are the complex numbers $$\pm i$$. Symmetry is what guarantees real eigenvalues and orthogonal eigenvectors, and a rotation is not symmetric.
+An eigenvector must stay on its own line, and a 90° rotation turns every vector off its line. Its eigenvalues are the complex numbers $$\pm i$$. The guarantee of real eigenvalues and perpendicular eigenvectors holds only for symmetric matrices, and the rotation $$\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$$ is not symmetric: it has −1 in one corner and 1 in the opposite one.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A covariance matrix has eigenvalues 5, 2 and 0.5. What range can the variance of the data along a unit direction take, and what is it for a direction that lies halfway between the first two eigenvectors?</summary>
 
-The variance $$\mathbf{u}^\top \Sigma \mathbf{u}$$ is a weighted average of the eigenvalues, so it lies between 0.5 and 5. Halfway between the first two eigenvectors the weights are $$y^2 = (\tfrac12, \tfrac12, 0)$$, so the variance is $$\tfrac12 \cdot 5 + \tfrac12 \cdot 2 = 3.5$$.
+The variance $$\mathbf{u}^\top \Sigma \mathbf{u}$$, where $$\Sigma$$ is the covariance matrix, is a weighted average of the eigenvalues, so it lies between 0.5 and 5. Halfway between the first two eigenvectors, $$\mathbf{u}$$ has equal coordinates along both and 0 along the third. The squares of the coordinates add up to 1, so they are $$\tfrac12, \tfrac12, 0$$, and the variance is $$\tfrac12 \cdot 5 + \tfrac12 \cdot 2 = 3.5$$.
 
 </details>
 
@@ -269,10 +279,10 @@ The variance $$\mathbf{u}^\top \Sigma \mathbf{u}$$ is a weighted average of the 
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Figure 2: all the numbers.** Eigenvectors of real covariance matrices. (a) Flipper length and body mass of 342 Palmer penguins, standardized, have covariance matrix Σ ≈ \[1 0.87; 0.87 1\]. Like A = \[2 1; 1 2\] in Figure 1, it has eigenvectors (1, 1)/√2 and (1, −1)/√2, here with eigenvalues λ₁ = 1.88 and λ₂ = 0.13, that is 1 ± 0.87 up to rounding. (They add up to the trace, 2.01. It is not exactly 2 because the features were standardized with n while the covariance divides by n − 1.) The eigenvectors are the axes of the cloud.
+**Figure 2: all the numbers.** Eigenvectors of real covariance matrices. (a) Flipper length and body mass of 342 Palmer penguins were standardized, so that both have mean 0 and the same spread. Their covariance matrix is Σ ≈ \[1 0.87; 0.87 1\]. Like A = \[2 1; 1 2\] in Figure 1, it has eigenvectors (1, 1)/√2 and (1, −1)/√2, here with eigenvalues λ₁ = 1.88 and λ₂ = 0.13, that is 1 ± 0.87 up to rounding. (They add up to the trace, 2.01. It is not exactly 2 because the features were standardized with n while the covariance divides by n − 1.) The eigenvectors point along the axes of the cloud.
 
-(b) The variance of the data projected on a unit vector u, measured in 19 directions (dots), equals the quadratic form uᵀΣu (curve). As a weighted average of the eigenvalues it never leaves the band \[λ₂, λ₁\], and it touches the edges exactly at the eigenvectors, ±45°. This is why the first principal component is the top eigenvector.
+(b) For 19 directions u, each penguin is projected onto u (its dot product with u), and the variance of these numbers is plotted (dots). It equals uᵀΣu (curve). As a weighted average of the eigenvalues, it never leaves the band from λ₂ to λ₁, and it touches the edges exactly at the eigenvectors, at ±45°. PCA calls the top eigenvector the first principal component.
 
-(c) Power iteration on the 13 × 13 correlation matrix of the wine data, starting from the all-ones direction. Each multiplication shrinks the other components, relative to the top one, to at most λ₂/λ₁ = 2.50/4.71 = 0.53 of their size, so the angle to the top eigenvector falls from 65° to 10⁻⁵° in 25 steps.
+(c) Power iteration with the 13 × 13 correlation matrix of the wine data, which is the covariance matrix of the 13 standardized measurements. The starting vector has 1 in every entry. Its two largest eigenvalues are 4.71 and 2.50. Each multiplication therefore shrinks the other parts, compared with the part along the top eigenvector, to at most λ₂/λ₁ = 2.50/4.71 = 0.53 of their size, so the angle to the top eigenvector falls from 65° to 10⁻⁵° in 25 steps.
 
 </div>

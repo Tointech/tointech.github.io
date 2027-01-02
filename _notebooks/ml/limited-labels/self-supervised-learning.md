@@ -1,34 +1,34 @@
 ---
 title: Self-Supervised Learning
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [limited-labels, representation-learning]
 aliases: [SSL, Self-Supervision, Pretext Tasks, Masked Autoencoders, MAE, DINO, BYOL]
 ---
 
-> **Why it matters.** Labels are scarce and expensive; raw photos, text, audio and video are almost free. Self-supervised learning manufactures a training signal from the data itself (hide a part and predict it, or show two views and ask for agreement) and trains an encoder whose features then solve many labelled tasks with little labelled data. Every large language model and most modern vision and speech backbones are pretrained this way.
+> **Why it matters.** Labels are scarce and expensive; raw photos, text, audio and video are almost free. Self-supervised learning makes its own training targets from the data. It hides a part of an example and asks the network to predict it, or it shows two altered copies (**views**) of the same example and asks for matching outputs. The result is an **encoder**, a network that turns an input into a list of features. These features can then be used for many tasks that have only a few labels. Every large language model and most modern vision and speech backbones are pretrained this way.
 
 **Builds on:** [[Transfer Learning]] · [[Contrastive Learning]] · [[Embeddings]] · [[Vision Transformer]] · [[Language Models]] · [[Cross-Entropy and KL Divergence]] · [[Eigenvalues and Eigenvectors]]<br>**Leads to:** [[Semi-Supervised Learning]] · [[Multiple Instance Learning]] · [[Distribution Shift]]
 {: .nb-path}
 
 ## Labels from the data itself
 
-A supervised classifier needs pairs $$(x, y)$$, and someone has to write down every $$y$$. Self-supervised learning (SSL) gets its targets from $$x$$ alone. Three examples show the pattern:
+A supervised classifier needs pairs $$(x, y)$$ of an input and its label, and someone has to write down every $$y$$. Self-supervised learning (SSL) gets its targets from $$x$$ alone. Three examples show the pattern:
 
 - **Text.** Delete a word from a sentence and ask the model to fill it in. The deleted word is the label, and the web holds trillions of them.
-- **Photos.** Crop the same photo twice, shift the colours, and ask the network to recognize that the two crops come from one image. The label is "same photo or not", known by construction.
+- **Photos.** Crop the same photo twice, shift the colours, and ask the network to recognize that the two crops come from one image. The label is "same photo or not". Nobody has to write it down, because we made the crops ourselves.
 - **Speech and video.** Mask a stretch of audio or a set of video frames and predict what was there from the context.
 
-Formally, SSL defines a transformation that turns an unlabelled example $$x$$ into an input and a target, $$(\tilde x, t) = T(x)$$, and trains an ordinary supervised loss on these pairs. Nobody cares about the task itself; nobody needs a model that fills in missing words. The point is the **representation** the network must build to solve it: to fill in "the ___ barked at the mailman" it has to know about dogs; to match two crops of a photo it has to recognize the object rather than the pixels. After this **pretraining**, the network (or its encoder part) is reused for the tasks we do have labels for, usually with far fewer labels than training from scratch would need ([[Transfer Learning]]).
+In general, SSL picks a rule $$T$$ that turns an unlabelled example $$x$$ into an input $$\tilde x$$ and a target $$t$$, written $$(\tilde x, t) = T(x)$$. In the text example $$\tilde x$$ is the sentence with a gap and $$t$$ is the deleted word. The network is then trained on these pairs with an ordinary supervised loss. The made-up task is usually not useful in itself. What we want is the **representation**, the features that the network must compute in order to solve it: to fill in "the ___ barked at the mailman" it has to know about dogs; to match two crops of a photo it has to recognize the object rather than the pixels. After this **pretraining**, the network (or its encoder part) is reused for the tasks we do have labels for, usually with far fewer labels than training from scratch would need ([[Transfer Learning]]).
 
-The methods differ in what $$T$$ is. The rest of this note goes through the four families in rough historical order: hand-made pretext tasks, contrastive learning, self-distillation and redundancy reduction, and masked or next-token prediction.
+The methods differ mainly in the choice of $$T$$. This note goes through them in rough historical order. First come hand-made puzzles, called pretext tasks. Then come methods that compare two views of one image: contrastive learning, self-distillation and redundancy reduction. Last come methods that predict a hidden part of the input or the next token.
 
 ## Early pretext tasks
 
-The first deep SSL methods for images (2015 to 2018) invented a puzzle and trained a classifier to solve it:
+The first SSL methods for images with deep networks (2015 to 2018) invented a puzzle and trained a network to solve it. Such a puzzle is called a **pretext task**, because it is only an excuse for learning features:
 
 - **Relative position** (Doersch et al.): show two patches of a photo and predict where the second sits relative to the first (8 possible positions).
-- **Jigsaw** (Noroozi and Favaro): cut a photo into a 3 by 3 grid of tiles, shuffle them with one of a fixed subset of the $$9! = 362{,}880$$ permutations, and predict which permutation was used.
+- **Jigsaw** (Noroozi and Favaro): cut a photo into a 3 by 3 grid of tiles, shuffle them, and predict which order was used. Nine tiles can be ordered in $$9! = 362{,}880$$ ways, too many for a classifier, so only a small fixed selection of these orders is used.
 - **Rotation** (Gidaris et al.): rotate the photo by 0°, 90°, 180° or 270° and predict the angle, a 4-way classification. To know which way is up, the network must recognize objects: sky above, feet below, text left to right.
 - **Colorization**: predict the colour channels from the grayscale image.
 
@@ -40,19 +40,19 @@ Figure 1 shows the rotation task: the labels 0 to 3 come from the transformation
 <span class="nb-credit">Source: Gidaris, Singh &amp; Komodakis (2018), <a href="https://arxiv.org/abs/1803.07728">Unsupervised Representation Learning by Predicting Image Rotations</a>, Fig. 2.</span></figcaption>
 </figure>
 
-These worked better than random initialization but clearly worse than supervised pretraining on ImageNet. Their weakness is **shortcuts**: any low-level cue that solves the puzzle will be learned instead of semantics. The relative-position network learned to exploit chromatic aberration of camera lenses (colour fringes that shift towards the image corners) to tell where a patch came from, and jigsaw solvers can match tiles by their edges. Each puzzle needed hand-made defences (gaps between tiles, colour dropping). The puzzles were also arbitrary: there is no principled reason why predicting rotations should produce the features a downstream task needs. The next generation replaced puzzles with a general principle, **invariance to augmentations**.
+A network pretrained on such a puzzle did better on a later labelled task than one starting from random weights, but clearly worse than one pretrained with the labels of ImageNet (photos in 1,000 classes). One weakness is **shortcuts**. If a simple visual cue solves the puzzle, the network learns that cue and not what the objects are. The relative-position network, for example, learned to use a flaw of camera lenses. Lenses shift some colours slightly, which gives coloured edges that depend on the position in the photo (chromatic aberration), and these reveal where a patch came from. Jigsaw networks can match tiles by the lines that continue across their edges. So each puzzle needed its own hand-made defences, such as leaving gaps between the tiles or removing colour. A second weakness is that the choice of puzzle is arbitrary. Nothing guarantees that the features needed to predict a rotation are the ones needed by the labelled task we care about afterwards (the **downstream task**). The next methods replaced puzzles with a more general requirement: the features should stay the same when the image is changed in ways that do not matter. This is called **invariance to augmentations**.
 
 ## Joint embeddings and the collapse problem
 
-Take an image $$x$$, draw two random augmentations $$x_1 = a_1(x)$$, $$x_2 = a_2(x)$$ (random crop, flip, colour jitter, blur), and ask an encoder $$f$$ to map both to the same embedding. Whatever the augmentations change, colour, exact crop, the embedding must ignore; whatever they keep, the identity of the object, it may encode. This **joint-embedding** idea is behind contrastive learning, BYOL, DINO, Barlow Twins and VICReg.
+An **augmentation** is a random change to an image, such as cropping it, flipping it, shifting its colours or blurring it. Take an image $$x$$ and apply two such changes, $$a_1$$ and $$a_2$$. This gives two views, $$x_1 = a_1(x)$$ and $$x_2 = a_2(x)$$. Then ask an encoder $$f$$ to give both views the same output vector (**embedding**). The embedding must then ignore what the augmentations change, such as the colours and the exact crop. It can still record what they leave unchanged, such as which object is shown. This is the **joint-embedding** idea. Contrastive learning and the methods BYOL, DINO, Barlow Twins and VICReg, all explained below, are built on it.
 
-The obvious loss is the squared distance between the two embeddings,
+The first loss one would try is the squared distance between the two embeddings, averaged ($$\mathbb{E}$$) over images and augmentations. The subscript "inv" stands for invariance:
 
 $$
 \mathcal{L}_{\text{inv}}(f) = \mathbb{E}_{x,\, a_1,\, a_2} \big\lVert f(a_1(x)) - f(a_2(x)) \big\rVert^2 .
 $$
 
-It has a fatal flaw. A squared norm is never negative, so $$\mathcal{L}_{\text{inv}} \ge 0$$ for every encoder. Now take the constant encoder $$f(x) = c$$ for all $$x$$:
+Used alone, this loss does not work. A squared distance is never negative, so the smallest possible loss is 0. Now take an encoder that ignores its input and always gives the same vector $$c$$, so $$f(x) = c$$ for every image:
 
 $$
 \mathcal{L}_{\text{inv}}(c) = \mathbb{E} \lVert c - c \rVert^2
@@ -62,33 +62,46 @@ $$
 = 0 .
 $$
 
-So the constant map reaches the global minimum, and gradient descent can find it easily: shrinking all weights towards an output that ignores the input lowers the loss at every step. The same holds for the cosine version $$-\cos(f(x_1), f(x_2))$$, whose minimum $$-1$$ is again reached by any constant direction. This is **complete collapse**: an encoder that maps everything to one point is perfectly invariant and perfectly useless.
+So this useless encoder reaches the lowest possible loss. Gradient descent can find it easily, because making all outputs smaller and more alike lowers the loss step by step. Measuring similarity by the angle does not help either. The loss $$-\cos(f(x_1), f(x_2))$$ has its minimum, $$-1$$, when both vectors point the same way, and a constant encoder always achieves that. This failure is called **complete collapse**: every image gets the same embedding, so the embedding says nothing about the image.
 
-Every joint-embedding method is therefore an invariance term plus some mechanism that rules out the trivial solution. There are three main mechanisms:
+Every joint-embedding method therefore asks for agreement between views and adds something that prevents collapse. There are three main ways, each explained in its own section below:
 
-1. **Negatives** push embeddings of different images apart (contrastive learning).
-2. **Architectural asymmetry**: a predictor and a stop-gradient, often with a slowly moving teacher, keep training away from collapse, even though collapse would still minimize the loss (BYOL, SimSiam). DINO has the stop-gradient and the teacher but no predictor; instead it centres and sharpens the teacher's output.
-3. **Regularizing the embedding distribution**: penalize low variance and correlated dimensions directly (Barlow Twins, VICReg).
+1. **Push different images apart.** The embeddings of two different images (called **negatives**) must not be similar. This is contrastive learning.
+2. **Treat the two views differently.** One network, the student, learns to match the output of another, the teacher, and only the student receives gradients. A constant output would still give the lowest loss, but training does not end there in practice. BYOL, SimSiam and DINO work this way.
+3. **Penalize collapse in the loss.** Add a cost when the embeddings of a batch do not vary, or when two of their dimensions say the same thing. Barlow Twins and VICReg do this.
 
 ### Contrastive learning
 
-[[Contrastive Learning]] covers this family in depth: the InfoNCE loss is softmax cross-entropy over similarities, where the other image's view is the correct class and the rest of the batch provides negatives. Complete collapse is ruled out, because a constant encoder makes all similarities equal, and then the loss is stuck at its chance value $$\log(K+1)$$ for $$K$$ negatives; a milder form, [dimensional collapse](#complete-and-dimensional-collapse), can still happen. The cost is the need for many negatives (SimCLR used batches of thousands; MoCo keeps a queue) and the problem of false negatives, two different photos of the same kind of thing pushed apart. The next two families avoid negatives entirely.
+[[Contrastive Learning]] covers this family in depth. In short, the encoder gets one view and must pick out the other view of the same image among the views of $$K$$ other images, the negatives. Its loss, InfoNCE, is the cross-entropy of this choice among $$K + 1$$ candidates, with a softmax over the similarities.
+
+A collapsed encoder does badly here. All similarities are equal, so it can only guess, each candidate gets probability $$1/(K+1)$$, and the loss stays at $$\log(K+1)$$. With $$K = 255$$ negatives that is $$\log 256 \approx 5.5$$, far above 0. So complete collapse no longer pays off, although a milder form, [dimensional collapse](#complete-and-dimensional-collapse), can still happen.
+
+There are two disadvantages. The method needs many negatives: SimCLR takes them from batches of thousands of images, and MoCo keeps a queue of earlier embeddings. And some negatives are false: two different photos of dogs are pushed apart although they show the same kind of thing. The next two families use no negatives at all.
 
 ## Self-distillation without negatives
 
 ### BYOL
 
-BYOL (Bootstrap Your Own Latent, Grill et al. 2020) uses two networks with the same architecture, as in Figure 2. The **online** or student network has weights $$\theta$$: an encoder, a projector, and an extra small MLP called the **predictor** $$q_\theta$$. The **target** or teacher network has weights $$\xi$$ and no predictor. For views $$x_1, x_2$$ the student produces $$p = q_\theta(z_\theta(x_1))$$, the teacher produces $$z' = z_\xi(x_2)$$, and after L2-normalizing both ($$\hat p = p / \lVert p \rVert$$, $$\hat z' = z' / \lVert z' \rVert$$) the loss is
+In [[Knowledge Distillation]] a student network learns to match the outputs of a teacher network. In **self-distillation** the teacher is not a separate, already trained model. It is made from the student itself.
+
+BYOL (Bootstrap Your Own Latent, Grill et al. 2020) uses the two networks in Figure 2:
+
+- The **student** (called the online network in the paper) has weights $$\theta$$. It consists of an encoder $$f_\theta$$, a small network after it called the projector $$g_\theta$$, and a second small network called the **predictor** $$q_\theta$$.
+- The **teacher** (the target network in the paper) has an encoder and a projector of the same shape with its own weights $$\xi$$, and no predictor.
+
+Write $$z_\theta(x)$$ for the output of the student's encoder and projector on input $$x$$, and $$z_\xi(x)$$ for the teacher's. The student gets view $$x_1$$ and produces $$p = q_\theta(z_\theta(x_1))$$. The teacher gets view $$x_2$$ and produces $$z' = z_\xi(x_2)$$. So the student must predict, from its own view, what the teacher says about the other one. Both vectors are divided by their length, $$\hat p = p / \lVert p \rVert$$ and $$\hat z' = z' / \lVert z' \rVert$$, so that only their directions count. The loss is their squared distance:
 
 $$
 \mathcal{L}_{\text{BYOL}} = \big\lVert \hat p - \mathrm{sg}(\hat z') \big\rVert^2
 $$
 
 $$
-= 2 - 2\, \hat p^\top \hat z' ,
+= 2 - 2\, \hat p^\top \hat z' .
 $$
 
-where the second line uses $$\lVert \hat p \rVert = \lVert \hat z' \rVert = 1$$, and $$\mathrm{sg}$$ means stop-gradient: the teacher's output is treated as a constant target. The loss is symmetrized by swapping the views. Only $$\theta$$ is trained by gradient descent. The teacher follows the student as an exponential moving average.
+The second line comes from multiplying out the square, $$\lVert \hat p \rVert^2 + \lVert \hat z' \rVert^2 - 2\, \hat p^\top \hat z'$$, where both lengths are 1. The loss is 0 when the two vectors point the same way and 4 when they point in opposite ways.
+
+The symbol $$\mathrm{sg}$$ means **stop-gradient**: the teacher's output is treated as a fixed number when gradients are computed, so only the student's weights $$\theta$$ are trained by gradient descent. The loss is computed a second time with the two views swapped, and the two results are added. The teacher's weights $$\xi$$ are a moving average of the student's weights, explained in the next section.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 250" width="600" role="img" aria-label="Self-distillation: two views of one image go through a student network with a predictor and a teacher network that is an exponential moving average of the student; the loss compares the student prediction with the stop-gradient teacher output">
@@ -112,10 +125,10 @@ where the second line uses $$\lVert \hat p \rVert = \lVert \hat z' \rVert = 1$$,
 <text class="ts" x="256" y="112">EMA copy of the weights:</text><text class="ts" x="256" y="128">ξ ← m ξ + (1 − m) θ</text>
 <text class="ts" x="10" y="240">Only the student gets gradients. The loss is symmetrized by swapping the two views.</text>
 </svg>
-<figcaption>Figure 2. Self-distillation in BYOL. Two views of one image go through the student (blue) and the teacher (orange). The student has an extra predictor and receives all gradients; the teacher's output is a fixed target (stop-gradient) and its weights are an exponential moving average of the student's. DINO has the same layout without the predictor, with a softmax over K prototypes on both sides and a cross-entropy loss.</figcaption>
+<figcaption>Figure 2. Self-distillation in BYOL. Two views of one image go through the student (blue) and the teacher (orange). The student has an extra predictor and receives all gradients; the teacher's output is a fixed target (stop-gradient) and its weights are an exponential moving average of the student's. DINO, explained further below, has the same layout without the predictor.</figcaption>
 </figure>
 
-The BYOL paper draws the two networks stage by stage (Figure 3).
+The BYOL paper draws the two networks stage by stage (Figure 3). It writes v and v′ for the two views that are called x₁ and x₂ here.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-byol.png" alt="BYOL architecture diagram. An input image x is turned into two views v and v' by augmentations t and t'. Top row, online network: v goes through f_theta to a representation y_theta, through g_theta to a projection z_theta, and through q_theta to a prediction q_theta(z_theta). Bottom row, target network: v' goes through f_xi to y'_xi and g_xi to z'_xi, then a stop-gradient gives sg(z'_xi). A dashed arrow labelled loss connects the prediction to the target." loading="lazy">
@@ -125,7 +138,7 @@ The BYOL paper draws the two networks stage by stage (Figure 3).
 
 ### The EMA update and what it averages
 
-The student changes at every step, and its output is noisy. If the teacher were an exact copy, the target would jump around just as much. So after each optimizer step on $$\theta$$ the teacher moves only a small part of the way towards the student. With momentum $$m \in [0, 1)$$:
+The student changes at every step, and its output is noisy. If the teacher were an exact copy, the target would jump around just as much. So after each training step $$t$$ the teacher moves only a small part of the way towards the student. Each teacher weight becomes a mix of its old value and the student's current value. This is called an **exponential moving average** (EMA). The share of the old value is $$m$$, the **momentum**, a number between 0 and 1:
 
 $$
 \xi_t = m\, \xi_{t-1} + (1 - m)\, \theta_t .
@@ -133,7 +146,7 @@ $$
 
 Follow one weight with $$m = 0.9$$. The teacher has 0.50 and the student jumps to 1.00: the new teacher value is $$0.9 \cdot 0.50 + 0.1 \cdot 1.00 = 0.55$$. The student falls to 0.80: the teacher becomes $$0.9 \cdot 0.55 + 0.1 \cdot 0.80 = 0.575$$. The student moved by 0.20, the teacher by only 0.025.
 
-**Which students are in the average?** Replace $$\xi_{t-1}$$ by its own formula, and keep going:
+**Which students are in the average?** The old teacher $$\xi_{t-1}$$ was itself computed by the same formula from $$\theta_{t-1}$$ and $$\xi_{t-2}$$. Put that in, and keep going back to the starting weights $$\xi_0$$:
 
 $$
 \xi_t = (1 - m)\, \theta_t + m \big[ (1 - m)\, \theta_{t-1} + m\, \xi_{t-2} \big]
@@ -143,53 +156,53 @@ $$
 = (1 - m) \big[ \theta_t + m\, \theta_{t-1} + m^2 \theta_{t-2} + \dots + m^{t-1} \theta_1 \big] + m^t \xi_0 .
 $$
 
-So the teacher is a weighted average of all past students. The student from $$k$$ steps ago has weight $$(1 - m) m^k$$: with $$m = 0.9$$ the weights are 0.1, 0.09, 0.081 and so on. They sum to 1 as $$t \to \infty$$ (geometric series: $$(1-m) \sum_k m^k = 1$$).
+So the teacher is a weighted average of all past students. The student from $$k$$ steps ago has weight $$(1 - m) m^k$$: with $$m = 0.9$$ the weights are 0.1 for the current student, then $$0.1 \cdot 0.9 = 0.09$$, $$0.1 \cdot 0.9^2 = 0.081$$ and so on. After many steps they add up to 1, as the weights of an average should, and the starting value $$\xi_0$$ no longer counts, because $$m^t$$ goes to 0.
 
-**How far back does it look?** The mean age of the students in the average is $$\sum_k k (1-m) m^k = m / (1 - m) \approx 1/(1-m)$$ steps. BYOL starts at $$m = 0.996$$, a window of about 250 steps (a weight halves after $$\ln 0.5 / \ln 0.996 \approx 173$$ steps). It then raises $$m$$ to 1 with a cosine schedule, so the teacher freezes at the end.
+**How far back does it look?** Each past student has an age $$k$$, the number of steps since it was current. Averaging the ages with the weights above gives $$\sum_k k (1-m) m^k = m / (1 - m)$$ steps. For $$m = 0.9$$ that is 9 steps. BYOL starts at $$m = 0.996$$, which gives $$0.996 / 0.004 = 249$$ steps. Another way to measure it is to ask when the weight of a student has halved. That needs $$m^k = 0.5$$, so $$k = \ln 0.5 / \ln 0.996 \approx 173$$ steps. During training BYOL raises $$m$$ slowly to 1. At $$m = 1$$ the teacher no longer changes.
 
 Two things follow:
 
 - The target moves slowly, so the student chases a stable goal rather than its own noisy output.
-- The teacher is an ensemble of recent students, which is why it usually performs better than the student. Weight averaging and Mean Teacher in [[Semi-Supervised Learning]] use the same idea.
+- The teacher averages many recent students, so their random errors partly cancel. This is why its features usually give a higher accuracy than the student's. Mean Teacher in [[Semi-Supervised Learning]] uses the same idea.
 
 ### Why BYOL and SimSiam do not collapse
 
-The constant encoder still gives zero loss, so why does training not find it? The loss does not forbid it. What prevents it is the way the weights are updated, and two ingredients matter: the predictor and the stop-gradient.
+In BYOL, too, an encoder with a constant output gives zero loss, so why does training not find it? The loss does not forbid it. What prevents it is the way the weights are updated, and two ingredients matter: the predictor and the stop-gradient.
 
 **What the experiments show.** SimSiam (Chen and He, 2021) is BYOL with $$m = 0$$: the teacher is the student itself, but with stop-gradient on the target branch. That leaves only the two ingredients to test:
 
-- With both, it learns good features.
-- Without the stop-gradient, it collapses immediately.
-- Without the predictor, it collapses too.
+- With both, it learns useful features: a linear classifier on them reaches 67.7% accuracy on ImageNet.
+- Without the stop-gradient, it collapses immediately: the accuracy is 0.1%, as good as guessing among 1,000 classes.
+- Without the predictor, it collapses too, again with 0.1%.
 
-**One way to understand it.** The authors describe training as two alternating steps, much like [[k-Means Clustering]], which alternates between assigning points to centres and moving the centres. Give every image $$x$$ its own target vector $$\eta_x$$ and consider the loss
+**One way to understand it.** The authors describe training as two alternating steps, much like [[k-Means Clustering]], which alternates between assigning points to centres and moving the centres. Give every image $$x$$ its own target vector $$\eta_x$$, let $$F_\theta$$ be the whole network, and let $$a$$ be a random augmentation. The loss asks the network's output for every view of an image to be close to the image's target:
 
 $$
 \mathcal{L}(\theta, \eta) = \mathbb{E}_{x, a} \big\lVert F_\theta(a(x)) - \eta_x \big\rVert^2 .
 $$
 
-1. **Keep the network fixed and choose the targets.** The best target for an image is the average of its embeddings over all augmentations, $$\eta_x = \mathbb{E}_a [F_\theta(a(x))]$$. If three crops of one photo give 1.0, 1.2 and 1.7 in some coordinate, the target there is 1.3.
+1. **Keep the network fixed and choose the targets.** The best target for an image is the average of its embeddings over all augmentations, $$\eta_x = \mathbb{E}_a [F_\theta(a(x))]$$. If three crops of one photo give 1.0, 1.2 and 1.7 in the first coordinate, the target there is $$3.9 / 3 = 1.3$$.
 2. **Keep the targets fixed and improve the network.** Take a gradient step that moves the embeddings towards those targets.
 
 In step 2 the targets must not move, and the stop-gradient does exactly that. Without it, the gradient could also lower the loss by moving all the targets together, which is the way to collapse. In step 1 SimSiam does not compute the full average. It uses the embedding of one random augmentation, and the predictor learns to make up for the difference.
 
-**What is known beyond this.** Tian et al. (2021) analysed linear networks and showed that the predictor's weights align with the correlation structure of the embeddings, which keeps useful directions alive. Neither argument proves that collapse can never happen, and it does happen when the setup is off:
+**What is known beyond this.** Tian et al. (2021) analysed networks with only linear layers. There the predictor adapts to the directions in which the embeddings vary most, and this keeps those directions from shrinking to zero. Neither argument proves that collapse can never happen, and it does happen in some settings:
 
 - In the linear analysis, too much weight decay makes it unavoidable.
 - BYOL trained without the moving average collapses if the predictor learns too slowly.
-- SimSiam loses part of its dimensions when the network is too small for the dataset (Li et al. 2022).
+- SimSiam's embeddings stop using part of their dimensions when the network is too small for the dataset (Li et al. 2022).
 
-So monitor for it, as described at the end of this note.
+So check for collapse during training. The section [Complete and dimensional collapse](#complete-and-dimensional-collapse) shows how.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-simsiam.png" alt="SimSiam diagram. An image x gives two views x1 and x2. Each goes through an encoder f with shared weights. On the left a predictor h follows the encoder; arrows from the predictor and from the right encoder meet at the word similarity. A dashed arrow with a cross on the right branch is labelled stop-grad." width="440" loading="lazy">
-<figcaption>Figure 4. SimSiam. Two augmented views x₁ and x₂ of one image go through the same encoder f; a predictor h on one side tries to match the other side's output, which is treated as a constant (stop-grad). The loss is symmetrized by swapping the views. There is no momentum encoder and there are no negatives: the predictor and the stop-gradient alone prevent collapse.
+<figcaption>Figure 4. SimSiam. Two augmented views x₁ and x₂ of one image go through the same encoder f; a predictor h on one side tries to match the other side's output, which is treated as a constant (stop-grad). The loss is computed again with the views swapped. There is no moving-average teacher and there are no negatives: the predictor and the stop-gradient alone keep training from collapsing.
 <span class="nb-credit">Source: Chen and He (2020), <a href="https://arxiv.org/abs/2011.10566">Exploring Simple Siamese Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### DINO
 
-DINO (self-DIstillation with NO labels, Caron et al. 2021) keeps the EMA teacher but changes the output. Both networks end in a head that produces $$K$$ logits (65,536 in the paper), turned into a distribution over $$K$$ learned "prototypes" with a softmax. The student is trained to match the teacher's distribution with cross-entropy:
+DINO (self-DIstillation with NO labels, Caron et al. 2021) keeps the EMA teacher but changes the output. Both networks end in a layer that gives $$K$$ scores (here $$K$$ is 65,536, not a number of negatives), and a softmax turns the scores into $$K$$ probabilities. This looks like a classifier with $$K$$ classes, but nobody defined the classes. They are learned groups of images, called **prototypes**. The student $$P_s$$ is trained with cross-entropy to give the same probabilities as the teacher $$P_t$$:
 
 $$
 \mathcal{L}_{\text{DINO}} = - \sum_{k=1}^{K} P_t(x_1)_k \log P_s(x_2)_k ,
@@ -199,16 +212,20 @@ $$
 P_s(x) = \mathrm{softmax}\big(g_\theta(x) / \tau_s\big), \qquad P_t(x) = \mathrm{softmax}\big((g_\xi(x) - c) / \tau_t\big) .
 $$
 
-There is no predictor. Two operations on the teacher prevent collapse, and each blocks one of the two ways a softmax output can collapse:
+Here $$g_\theta(x)$$ and $$g_\xi(x)$$ are the $$K$$ scores of the student and the teacher, and $$c$$ is a vector explained below. The **temperatures** $$\tau_s$$ and $$\tau_t$$ divide the scores before the softmax. A low temperature makes the largest probability larger and the others smaller.
 
-- **Centering.** The teacher's logits have a running mean $$c$$ subtracted, $$c \leftarrow m_c\, c + (1 - m_c) \frac{1}{B} \sum_{b} g_\xi(x_b)$$ with $$m_c = 0.9$$. If one prototype starts to win for every image, its logit rises in the batch mean too, and subtracting the mean removes its advantage. Centering prevents **one-hot collapse** (every image to the same prototype), but alone it drives the teacher towards the uniform distribution.
-- **Sharpening.** A low teacher temperature $$\tau_t$$ (0.04, warmed up to 0.07 in the paper, against $$\tau_s = 0.1$$ for the student) makes the teacher's distribution peaked. Sharpening prevents **uniform collapse**, but alone it drives towards one dominant prototype.
+There is no predictor. A softmax output can collapse in two ways: every image goes to the same prototype, or every image gets the same probability $$1/K$$ for all prototypes. Two operations on the teacher prevent this, one for each way:
 
-Write the cross-entropy as $$H(P_t, P_s) = H(P_t) + \mathrm{KL}(P_t \,\Vert\, P_s)$$ ([[Cross-Entropy and KL Divergence]]). Both collapsed states make the KL term zero, because the student can copy a teacher that ignores its input: uniform collapse has $$H(P_t) = \log K$$, one-hot collapse has $$H(P_t) = 0$$. Healthy training sits between, with a teacher entropy well below $$\log K$$ and a KL term that does not vanish. Plotting the two terms separately during training is a direct collapse monitor.
+- **Centering.** The vector $$c$$ holds the average teacher score of each prototype over recent images, and it is subtracted from the teacher's scores. If one prototype starts to win for every image, its average score rises too, and the subtraction removes its advantage. This prevents **one-hot collapse**, where every image goes to the same prototype. Used alone, centering would push the teacher towards equal probabilities. The average is another EMA, computed from each batch of $$B$$ images: $$c \leftarrow m_c\, c + (1 - m_c) \frac{1}{B} \sum_{b} g_\xi(x_b)$$ with $$m_c = 0.9$$.
+- **Sharpening.** The teacher gets a low temperature, $$\tau_t = 0.04$$ at the start and 0.07 later, against $$\tau_s = 0.1$$ for the student. So the teacher puts most of its probability on a few prototypes. This prevents **uniform collapse**, where all probabilities are $$1/K$$. Used alone, sharpening would let one prototype take over.
 
-DINO adds **multi-crop**: two global crops (224 pixels) and several small local crops (96 pixels) per image. The teacher sees only global crops, the student sees all, so the student must predict the global content from a small part, a "local to global" correspondence that is cheap because small crops cost little compute. DINO features trained on [[Vision Transformer|ViTs]] showed a striking property: the attention maps of the class token segment the main object without ever seeing a mask, and a plain k-NN classifier on the frozen features is already strong.
+**How to see collapse in DINO.** The cross-entropy is a sum of two parts, $$H(P_t, P_s) = H(P_t) + \mathrm{KL}(P_t \,\Vert\, P_s)$$ ([[Cross-Entropy and KL Divergence]]). The first is the entropy of the teacher, which says how evenly its probabilities are spread. The second, the KL divergence, says how far the student is from the teacher. If the teacher gives the same output for every image, the student can copy it exactly, so the KL part goes to 0 in both kinds of collapse. The entropy tells which kind it is: 0 for one-hot collapse, and $$\log K = \log 65{,}536 \approx 11.1$$ for uniform collapse. In healthy training the entropy stays between these two values and the KL part stays above 0. So plot the two parts separately during training.
 
-Figure 5 is DINO's own sketch, drawn for one pair of views.
+DINO also uses more than two views per image, called **multi-crop**: two large crops, scaled to 224 pixels, that cover much of the image, and several small ones, scaled to 96 pixels, that cover a small part. The teacher sees only the large crops and the student sees all of them. So from a small part, such as an ear, the student must predict what the teacher says about the whole dog. The small crops add little computation, because they have few pixels.
+
+DINO was trained with a [[Vision Transformer]]. In such a network the class token collects information from the patches, and its attention weights show which patches it looks at. After DINO training these patches outline the main object in the image, although no outlines were ever given in training. The features are also good enough that a [[k-Nearest Neighbors]] classifier, which needs no training, reached 78.3% accuracy on ImageNet with a small ViT.
+
+Figure 5 is the paper's own sketch for one pair of views. The roles of the two views are swapped compared with the formula above: here the student gets x₁ and the teacher x₂.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-dino.png" alt="DINO diagram. An image x gives two views x1 and x2. Left, x1 goes through the student g_theta_s, then a softmax, giving p1. Right, x2 goes through the teacher g_theta_t, then centering, then a softmax, giving p2, with a stop-gradient mark (sg) above it. An arrow labelled ema points from the student to the teacher. At the top the loss is written as minus p2 log p1." width="400" loading="lazy">
@@ -218,7 +235,7 @@ Figure 5 is DINO's own sketch, drawn for one pair of views.
 
 ## Redundancy reduction
 
-The third mechanism attacks collapse head-on: if collapse means the embedding has no variance, or all its dimensions carry the same information, penalize exactly that. These methods need neither negatives nor a teacher; both branches share weights and gradients flow through both.
+The third way puts collapse into the loss. An embedding has collapsed if it does not vary from image to image, or if all its dimensions carry the same information (they are **redundant**). So add a penalty for exactly that. These methods need neither negatives nor a teacher. Both views go through the same network, and gradients are computed through both.
 
 ### Barlow Twins
 
@@ -239,9 +256,9 @@ $$
 \mathcal{L}_{\text{BT}} = \sum_{i} (1 - \mathcal{C}_{ii})^2 + \lambda \sum_{i} \sum_{j \ne i} \mathcal{C}_{ij}^2 .
 $$
 
-The first term asks each dimension to agree across the two views (invariance). The second asks different dimensions to be uncorrelated (redundancy reduction). In the example the first term is $$0.1^2 + 0.1^2 = 0.02$$ for both matrices, but the second sum is $$0.02$$ for the good encoder and $$1.62$$ for the copying one. The paper uses a small weight $$\lambda = 5 \times 10^{-3}$$, because with $$d$$ dimensions there are $$d(d-1)$$ off-diagonal terms.
+The first term asks each dimension to agree across the two views (invariance). The second asks different dimensions to be uncorrelated (redundancy reduction). In the example both matrices have 0.9 on the diagonal, so the first term is $$(1 - 0.9)^2 + (1 - 0.9)^2 = 0.02$$ for both. The second sum is $$0.1^2 + 0.1^2 = 0.02$$ for the good encoder and $$0.9^2 + 0.9^2 = 1.62$$ for the copying one. The factor $$\lambda$$ balances the two terms. The paper uses a small value, $$\lambda = 5 \times 10^{-3}$$, because with $$d$$ dimensions there are $$d$$ entries on the diagonal but $$d(d-1)$$ outside it.
 
-To compute the table, each dimension is first standardized over the batch (zero mean, unit variance). With $$z^A_{b,i}$$ the $$i$$-th dimension of view A of image $$b$$, in a batch of $$B$$ images, the entries of this $$d \times d$$ cross-correlation matrix are
+To compute the table, the mean over the batch is first subtracted from each dimension. Then entry $$\mathcal{C}_{ij}$$ is the ordinary correlation between dimension $$i$$ of view A and dimension $$j$$ of view B: multiply the two values for every image, add up, and divide by the sizes of both. With $$z^A_{b,i}$$ the $$i$$-th dimension of view A of image $$b$$, in a batch of $$B$$ images, the entries of this $$d \times d$$ cross-correlation matrix are
 
 $$
 \mathcal{C}_{ij} = \frac{\sum_{b} z^A_{b,i}\, z^B_{b,j}}{\sqrt{\sum_{b} (z^A_{b,i})^2}\, \sqrt{\sum_{b} (z^B_{b,j})^2}} .
@@ -249,10 +266,10 @@ $$
 
 Pushing $$\mathcal{C}$$ to the identity rules out both kinds of collapse:
 
-- A constant dimension has zero variance, so it cannot correlate with anything, and its diagonal term stays at 1.
-- Two dimensions that copy each other create an off-diagonal entry near 1.
+- A dimension that is the same for every image cannot be correlated with anything. Its diagonal entry is 0 and not 1, so it costs $$(1 - 0)^2 = 1$$.
+- Two dimensions that copy each other create an off-diagonal entry near 1, which is also penalized.
 
-The name comes from the neuroscientist Horace Barlow's redundancy-reduction hypothesis for sensory coding.
+The method is named after the neuroscientist Horace Barlow. He proposed that the brain turns the signals from the senses into a code whose parts do not repeat each other.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-barlow-twins.png" alt="Diagram: an image X is distorted twice into YA and YB; each passes through a shared encoder and projector, f theta, giving embeddings ZA and ZB, with the encoder output marked as the representation used for transfer tasks. The embeddings give an empirical cross-correlation matrix C across the feature dimension, shown as a grey matrix with a dark diagonal, which the loss L_BT pulls toward a target identity matrix I." width="600" loading="lazy">
@@ -262,25 +279,27 @@ The name comes from the neuroscientist Horace Barlow's redundancy-reduction hypo
 
 ### VICReg
 
-VICReg (Bardes, Ponce and LeCun, 2022) splits the same idea into three explicit terms. For a batch of embeddings $$Z = [z_1, \dots, z_n]$$ from the first views and $$Z'$$ from the second, each $$z_i \in \mathbb{R}^d$$, with $$z^j$$ the vector of the $$j$$-th coordinate over the batch:
+VICReg (Bardes, Ponce and LeCun, 2022) writes the same wishes as three separate terms, and the name joins them: variance, invariance, covariance. Take a batch of $$n$$ images. Let $$Z = [z_1, \dots, z_n]$$ be the embeddings of their first views and $$Z'$$ those of their second views, each embedding with $$d$$ numbers. The loss is
 
 $$
-\mathcal{L}_{\text{VICReg}} = \lambda\, s(Z, Z') + \mu \big[ v(Z) + v(Z') \big] + \nu \big[ c(Z) + c(Z') \big] .
+\mathcal{L}_{\text{VICReg}} = \lambda\, s(Z, Z') + \mu \big[ v(Z) + v(Z') \big] + \nu \big[ c(Z) + c(Z') \big] ,
 $$
 
-**Invariance**, the mean squared distance between paired embeddings:
+where $$\lambda$$, $$\mu$$ and $$\nu$$ set how much each term counts.
+
+**Invariance**, $$s$$: the two views of an image should have the same embedding. It is the mean squared distance between the paired embeddings:
 
 $$
 s(Z, Z') = \frac{1}{n} \sum_{i=1}^{n} \lVert z_i - z'_i \rVert^2 .
 $$
 
-**Variance**, a hinge on the standard deviation of every dimension, which must stay above a target $$\gamma$$ (set to 1):
+**Variance**, $$v$$: every dimension should vary from image to image. Let $$z^j$$ be the $$n$$ values of dimension $$j$$ over the batch. Their standard deviation should be at least $$\gamma = 1$$. If it is lower, the missing part is the penalty; if it is higher, the penalty is 0. (A penalty of this shape is called a **hinge**. The tiny $$\varepsilon$$ only keeps the square root well behaved at 0.)
 
 $$
 v(Z) = \frac{1}{d} \sum_{j=1}^{d} \max\Big(0,\; \gamma - \sqrt{\mathrm{Var}(z^j) + \varepsilon}\Big) .
 $$
 
-**Covariance**, the sum of squared off-diagonal entries of the covariance matrix, scaled by $$1/d$$:
+**Covariance**, $$c$$: two different dimensions should not vary together. Compute the covariance matrix $$C(Z)$$ of the embeddings, where $$\bar z$$ is their mean. Its entry $$(i, j)$$ says how strongly dimensions $$i$$ and $$j$$ vary together. Add the squares of all entries with $$i \ne j$$ and divide by $$d$$:
 
 $$
 C(Z) = \frac{1}{n - 1} \sum_{i=1}^{n} (z_i - \bar z)(z_i - \bar z)^\top , \qquad c(Z) = \frac{1}{d} \sum_{i \ne j} C(Z)_{ij}^2 .
@@ -288,9 +307,9 @@ $$
 
 The paper uses $$\lambda = \mu = 25$$, $$\nu = 1$$ and $$\varepsilon = 10^{-4}$$. Each term rules out one failure:
 
-- **Complete collapse** is now expensive. A constant encoder has $$s = 0$$ and $$c = 0$$, but every dimension has variance 0, so each hinge equals $$1 - \sqrt{10^{-4}} = 0.99$$, $$v(Z) = v(Z') = 0.99$$, and the loss is $$25 \cdot 1.98 = 49.5$$, far from the minimum.
-- **Dimensional collapse** is expensive too. If two coordinates copy each other with unit variance, their covariance is 1, and the covariance term pays $$2 \cdot 1^2 / d$$ for that pair.
-- **Invariance** alone would collapse; variance and covariance alone would produce noise. The three together want embeddings that agree across views, spread out in every direction, and use their dimensions for different information.
+- **Complete collapse** is now expensive. A constant encoder has $$s = 0$$ and $$c = 0$$, but every dimension has variance 0, so each hinge equals $$1 - \sqrt{10^{-4}} = 0.99$$, $$v(Z) = v(Z') = 0.99$$, and the loss is $$\mu \cdot (0.99 + 0.99) = 25 \cdot 1.98 = 49.5$$. An embedding that meets all three wishes would have a loss of 0.
+- **Dimensional collapse**, where several dimensions carry the same information, is expensive too. If two dimensions copy each other and have variance 1, their covariance is 1. It appears twice in the matrix, at $$(i, j)$$ and $$(j, i)$$, so this pair costs $$2 \cdot 1^2 / d$$.
+- **Meaningless embeddings** are ruled out by the invariance term. Random vectors vary a lot and their dimensions are unrelated, so the variance and covariance terms alone would accept them. But two views of one image would then get different vectors.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-vicreg.png" alt="VICReg diagram. A batch of images I is transformed by t and t' drawn from T into two batches of views X and X'. Each goes through an encoder (f_theta or f'_theta') to representations Y and Y', then an expander (h_phi or h'_phi') to embeddings Z and Z'. On the right, stacked embedding vectors show curved arrows for the covariance term c(Z), a double arrow for the variance term v(Z), and a vertical arrow s(Z, Z') between the two branches. A legend explains each symbol." loading="lazy">
@@ -298,7 +317,7 @@ The paper uses $$\lambda = \mu = 25$$, $$\nu = 1$$ and $$\varepsilon = 10^{-4}$$
 <span class="nb-credit">Source: Bardes, Ponce and LeCun (2021), <a href="https://arxiv.org/abs/2105.04906">VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning</a>, Fig. 1.</span></figcaption>
 </figure>
 
-**Why a hinge on the standard deviation and not on the variance?** Near collapse, the gradient must still push the samples apart. The gradient of the variance fades to zero there, while the gradient of the standard deviation keeps its size.
+**Why use the standard deviation and not the variance?** When the embeddings have almost collapsed, the gradient must still push them apart. The gradient of the variance goes to zero there, so training would stay stuck. The gradient of the standard deviation keeps its size.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Comparing the two gradients</summary>
@@ -323,44 +342,53 @@ The variance gradient vanishes as $$\sigma \to 0$$, exactly when it is needed mo
 
 </details>
 
-Barlow Twins and VICReg link SSL to classical statistics: the covariance penalty is the decorrelation that [[Principal Component Analysis|PCA]] performs, and the variance term is a whitening constraint. Both work best with a wide projector (8,192 dimensions in the papers), which is discarded after pretraining like SimCLR's.
+There is a link to classical statistics. [[Principal Component Analysis|PCA]] rotates data so that its coordinates become uncorrelated, which is what the covariance penalty asks for. Scaling every coordinate to variance 1 as well is called whitening, and the variance term asks for something close to it. Both methods work best when the projector gives very long embeddings, with 8,192 numbers in the papers. As in SimCLR, the projector is thrown away after pretraining and the encoder's output is used.
 
 ## Masked modelling
 
-The fourth family goes back to the oldest idea, reconstruction, but with a twist: hide a large part of the input and predict it from the rest. No augmentation design and no collapse problem: the target is real data, so a constant output gives a large loss.
+The last family does not compare views. It hides a part of the input and predicts that part from the rest. Nobody has to choose augmentations, and there is no collapse problem. The target is real data, which differs from example to example, so a network that always gives the same output has a large loss.
 
 ### BERT and masked language modelling
 
-BERT (Devlin et al. 2018) selects 15% of the tokens in a sentence; of those, 80% are replaced by a [MASK] token, 10% by a random token and 10% left unchanged, so the model cannot learn that only [MASK] positions matter. A bidirectional [[Transformer]] predicts the original tokens with cross-entropy over the vocabulary. Because the encoder sees context on both sides, its token representations are excellent for understanding tasks (classification, tagging, retrieval), and for years "pretrain BERT, then fine-tune" was the standard NLP recipe.
+BERT (Devlin et al. 2018) is a [[Transformer]] for text. For each sentence it selects 15% of the tokens (words or word pieces) at random and must predict what they were. Of the selected tokens, 80% are replaced by a special [MASK] token, 10% by a random token, and 10% are left unchanged. In a text of 200 tokens that means 30 selected tokens: 24 masked, 3 random and 3 unchanged. The last two groups are there because later tasks contain no [MASK] tokens, so the model must also learn good features for ordinary tokens. The prediction is a classification over the whole vocabulary, trained with cross-entropy.
+
+BERT reads the words on both sides of a gap (it is **bidirectional**). This suits tasks where the whole text is given, such as classifying a sentence, marking the names in it, or finding relevant documents. For several years, pretraining BERT and then fine-tuning it was the usual approach to such language tasks.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-bert.png" alt="BERT diagram in two parts. Left, Pre-training: an unlabelled sentence pair, Masked Sentence A and Masked Sentence B, is tokenized as [CLS], Tok 1 to Tok N, [SEP], Tok 1 to Tok M, embedded as E vectors, and passed through a box labelled BERT that outputs C and T vectors; red arrows on top are labelled NSP and Mask LM. Right, Fine-Tuning: three stacked copies labelled MNLI, NER and SQuAD; the front one takes a question and paragraph pair and predicts a Start/End Span. Dotted arrows carry the pre-trained weights from left to right." loading="lazy">
-<figcaption>Figure 8. BERT's two stages. Pre-training (left): a pair of sentences, with some tokens masked, is packed into one sequence with [CLS] and [SEP] tokens; the Transformer encoder is trained with masked language modelling (Mask LM) at the masked positions and next-sentence prediction (NSP) from the [CLS] output C. Fine-tuning (right): the same weights start every downstream task (MNLI, NER and SQuAD are shown), each with a small task head, here one that predicts the start and end of the answer span.
+<figcaption>Figure 8. BERT's two stages. Pre-training (left): a pair of sentences, with some tokens masked, is packed into one sequence with [CLS] and [SEP] tokens; the Transformer encoder is trained with masked language modelling (Mask LM) at the masked positions and next-sentence prediction (NSP), a yes/no question asked at the [CLS] output C: does sentence B follow sentence A? Fine-tuning (right): the same weights are the starting point for every downstream task, each with its own small head. Shown are MNLI (does one sentence follow logically from another?), NER (find the names in a text) and SQuAD (answer a question by marking the start and end of the answer in a paragraph).
 <span class="nb-credit">Source: Devlin, Chang, Lee and Toutanova (2018), <a href="https://arxiv.org/abs/1810.04805">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ### Masked autoencoders (MAE)
 
-For images, the same recipe failed for years, and masked autoencoders (MAE, He et al. 2021) explained why. Text is dense in meaning: a missing word is hard to guess. Images are highly **redundant**: neighbouring pixels and patches are strongly correlated, so a missing patch can be filled by interpolating its neighbours without understanding anything. With 15% masking the task is solved by low-level texture continuation. MAE masks **75%** of the patches at random, leaving so little that interpolation fails; to reconstruct a dog's head from a few scattered patches, the model has to know what dogs look like.
+For images, masking became a leading method only years after BERT. The authors of masked autoencoders (MAE, He et al. 2021) give a reason. In a text, a missing word is usually hard to guess without understanding the sentence. Images are very **redundant**: neighbouring patches look alike, so a missing patch of sky or grass can be filled by continuing what is around it, without understanding anything. Hiding 15% of an image is therefore too easy. MAE hides **75%** of the patches, chosen at random. Most hidden patches then have few visible neighbours to continue from; to reconstruct a dog's head from a few scattered patches, the model has to know what dogs look like.
 
-The design follows from the high ratio:
+Because so much is hidden, the network can be built to save computation:
 
 1. Split the image into patches as in [[Vision Transformer|ViT]]: a 224 by 224 image with 16 by 16 patches gives 196 patches. Keep a random 25%, i.e. 49.
-2. The **encoder**, a full ViT, processes only the 49 visible patches, with no mask tokens. Attention cost grows with the square of the sequence length, so this alone makes pretraining roughly 3 times or more faster than encoding all patches.
-3. A small **decoder** receives the encoded visible patches plus a learned mask token at every hidden position (with positional embeddings) and reconstructs the pixels.
-4. The loss is the mean squared error on the **masked patches only**, with pixels normalized per patch, which helps.
+2. The **encoder**, a full ViT, processes only the 49 visible patches, a quarter of the sequence. The cost of comparing all pairs in attention grows with the square of the length, so that part becomes 16 times cheaper, and the rest 4 times. Overall, the authors report that pretraining is 3 times faster or more.
+3. A small **decoder** receives the encoded visible patches. At each of the 147 hidden positions it receives a mask token, one learned vector that means "missing", plus a positional embedding that says where the gap is. It outputs the pixels of every patch.
+4. The loss is the mean squared error between the predicted and the true pixels, on the **masked patches only**. Before comparing, the true pixels of each patch are shifted and scaled to mean 0 and variance 1. In the paper this gave better features.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-mae.png" alt="Diagram: an input image of a flamingo cut into a 5 by 5 grid of patches, most of them greyed out as masked. The few visible patches go into a large encoder, producing a short column of encoded tokens. These are placed back among grey mask tokens in a full-length sequence, which a small decoder turns into a full set of patches forming the reconstructed target image." width="520" loading="lazy">
-<figcaption>Figure 9. The MAE architecture. Most patches are masked (grey); the encoder sees only the visible ones, so its cost scales with a quarter of the sequence. Mask tokens are inserted only before the small decoder, which reconstructs the pixels of the full image; the loss is computed on the masked patches.
+<figcaption>Figure 9. The MAE architecture. Most patches are masked (grey); the encoder sees only the visible ones, so it processes only a quarter of the sequence. Mask tokens are inserted only before the small decoder, which reconstructs the pixels of the full image; the loss is computed on the masked patches.
 <span class="nb-credit">Source: He et al. (2021), <a href="https://arxiv.org/abs/2111.06377">Masked Autoencoders Are Scalable Vision Learners</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-After pretraining the decoder is thrown away. MAE features are weaker than DINO's under a linear probe (the pixel-level target keeps a lot of low-level detail) but excellent after fine-tuning, and the method scales to very large ViTs. The same idea transfers across data types with a ratio that matches each one's redundancy: video is even more redundant than images, and VideoMAE masks around 90% of space-time patches; for speech, HuBERT masks spans of audio frames and predicts discrete cluster targets.
+After pretraining the decoder is thrown away. A linear classifier on MAE's frozen features is less accurate than one on DINO's. To predict pixels, the features must also store details such as colour and texture, and the class is not easy to read from them with a linear layer. After fine-tuning, MAE reaches high accuracy, also with very large ViTs.
+
+The same idea works for other kinds of data. The more the parts of an example repeat each other, the more must be hidden. In a video, neighbouring frames are almost the same, so VideoMAE hides around 90% of the patches. For speech, HuBERT hides stretches of the sound. It does not predict the sound itself but a group number: short pieces of sound are first sorted into groups by clustering, and the network predicts the group of each hidden piece.
 
 ### Predicting features instead of pixels
 
-Pixels are a noisy target. **iBOT** combines the two ideas of this note: the student sees a masked image and must predict, at the masked patches, the teacher's DINO-style prototype distribution computed from the unmasked image. The teacher acts as an online tokenizer that improves with training. **DINOv2** (Oquab et al. 2023) scales this recipe: a DINO loss on the class token, an iBOT loss on patch tokens, a regularizer that spreads the features within a batch, and above all a large automatically curated image collection. Its frozen features work well across classification, segmentation and depth estimation with only a linear head, which made it a common general-purpose vision backbone. **DINOv3** (Siméoni et al. 2025) scales the recipe again, to a ViT with 7 billion parameters and 1.7 billion images, and reports a catch: over such long training the patch features get worse even while the image-level features keep improving. Its fix, *Gram anchoring*, keeps the similarities between patch features close to those of an earlier checkpoint of the teacher. Predicting features of the hidden part, rather than its pixels, is also the idea of I-JEPA and data2vec.
+Exact pixels contain many details that say nothing about the content, such as the position of each blade of grass. Instead, a network can predict the *features* of the hidden patches. Several methods do this:
+
+- **iBOT** combines masking with DINO. The student sees an image with hidden patches, the teacher sees the full image. For each hidden patch, the student must predict the probabilities over prototypes that the teacher gives for that patch. So the teacher turns patches into something like words, and it gets better at this during training. This is why the paper calls it an online tokenizer.
+- **DINOv2** (Oquab et al. 2023) uses the DINO loss on the class token, the iBOT loss on the patch tokens, and a term that spreads the features of a batch apart. It trains on a much larger collection of images, selected automatically. With only a linear layer on its frozen features, it does well at classification, at segmentation (giving every pixel a class) and at depth estimation (saying how far away each pixel is). This made it a common general-purpose vision backbone.
+- **DINOv3** (Siméoni et al. 2025) uses a ViT with 7 billion parameters and 1.7 billion images. Its authors report a problem: in such long training the features of single patches get worse, even while the features of the whole image keep improving. Their solution, *Gram anchoring*, compares every pair of patches in an image and keeps these similarities close to those given by the teacher at an earlier point of training.
+- **I-JEPA** and **data2vec** also predict the features of the hidden part and not its pixels or words.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/self-supervised-learning-ibot.png" alt="iBOT diagram. An image x gives two augmented views u (blue) and v (orange), each cut into a grid of patches. Masked token sequences, with hatched mask tokens, go to the student f_s, which has a [CLS] head and a patch head; unmasked sequences go to the teacher f_t, shaded as the online tokenizer, with the same two heads followed by stop-gradients. An EMA arrow points from student to teacher. On the right, a grey dashed cross labelled L_[CLS] compares the [CLS] outputs across views, and curved arrows labelled L_MIM compare the student's masked patch outputs with the teacher's patch outputs." loading="lazy">
@@ -370,35 +398,43 @@ Pixels are a noisy target. **iBOT** combines the two ideas of this note: the stu
 
 ## Next-token prediction is self-supervision
 
-The most successful SSL method of all is the one behind every [[Language Models|language model]]: predict the next token from all previous tokens, $$\max \sum_t \log p_\theta(w_t \mid w_{<t})$$. The labels are the text itself, shifted by one position. It differs from masked modelling in two ways. The context is one-sided, which makes the model a **generator** that can sample text token by token. And every position provides a training signal, not just 15% of them. To predict the next token of arbitrary web text well, a model must pick up grammar, facts, arithmetic and code, which is why the representations transfer to almost everything and why the same model can be prompted instead of fine-tuned ([[In-Context Learning and Prompting]]). Its loss also improves smoothly with scale ([[Pretraining and Scaling Laws]]). Autoregressive pixel models and visual tokenizers exist for images too, but in vision the joint-embedding and masked families remain the main pretraining methods.
+The most widely used SSL method is the one behind large [[Language Models|language models]]: predict the next token of a text from all tokens before it. For "the dog barked", the model sees "the" and must predict "dog", then sees "the dog" and must predict "barked". The labels are the text itself, shifted by one position. As a formula, training maximizes $$\sum_t \log p_\theta(w_t \mid w_{<t})$$, where $$w_t$$ is token number $$t$$, $$w_{<t}$$ are the tokens before it, and $$p_\theta$$ is the probability that the model with weights $$\theta$$ gives.
+
+This differs from masked modelling in two ways. The model sees only the text on the left, so it can also write new text, one token after another. And every position gives a training signal, not just 15% of them.
+
+To predict the next token well in all kinds of web text, a model needs grammar, facts, arithmetic and some programming. So one pretrained model is useful for very different tasks, often with written instructions in place of fine-tuning ([[In-Context Learning and Prompting]]). Its loss also falls in a predictable way as the model and the data grow ([[Pretraining and Scaling Laws]]). There are models that predict an image pixel by pixel or piece by piece in the same manner. But for learning image features, the joint-embedding and masked methods remain the main choices.
 
 ## How SSL representations are evaluated
 
-A self-supervised encoder is only as good as what it enables downstream, so its loss value says little (and different methods' losses are not comparable). The standard protocols, on a labelled benchmark such as ImageNet:
+A self-supervised encoder is trained in order to be used for other tasks. So it is judged by its accuracy on labelled tasks, not by its loss in pretraining. Losses of different methods cannot be compared anyway, because they measure different things. These are the usual tests, often done on ImageNet:
 
-- **Linear probe.** Freeze the encoder, extract features $$h(x)$$, and train only a linear classifier (logistic regression) on top. This measures whether the classes are **linearly separable** in feature space. It is cheap and has little room for tuning tricks, so it is the most common headline number. The same tool is used to ask what a layer encodes ([[Interpretability]]).
-- **k-NN.** No training at all: classify a test image by a vote among its $$k$$ nearest training images in feature space, by cosine similarity ([[k-Nearest Neighbors]]). DINO reported a weighted 20-NN. It is even more hyperparameter-free and checks that semantically similar images are close, not just separable.
-- **Fine-tuning.** Unfreeze everything and train end-to-end on the labelled task. This measures how good a starting point the weights are, and it can rank methods differently: MAE is mediocre under a linear probe but strong after fine-tuning.
-- **Low-shot.** Fine-tune or probe with 1% or 10% of the labels, or with a few examples per class. This is the setting SSL is meant for, and the bridge to [[Semi-Supervised Learning]].
-- **Transfer.** Evaluate on other datasets and tasks (detection, segmentation, retrieval, other domains), since a general-purpose encoder should not be judged only on the dataset it was pretrained on.
+- **Linear probe.** Freeze the encoder, extract features $$h(x)$$, and train only a linear classifier (logistic regression) on top. This measures whether flat boundaries can separate the classes in feature space, that is, whether they are **linearly separable**. It is cheap, and there are few settings to tune, so comparisons are fairer. It is the number reported most often.
+- **k-NN.** No training at all: classify a test image by a vote among its $$k$$ nearest training images in feature space, by cosine similarity ([[k-Nearest Neighbors]]). DINO used $$k = 20$$, with closer neighbours counting more. Here $$k$$ is almost the only setting. The test asks for more than a linear probe does: images of the same class must be close to each other, not just on the same side of a boundary.
+- **Fine-tuning.** Continue training all weights on the labelled task. This measures how good a starting point the weights are. The ranking of methods can change: MAE is behind DINO with a linear probe but reaches high accuracy after fine-tuning.
+- **Low-shot.** Fine-tune or probe with 1% or 10% of the labels, or with a few examples per class. This is the situation SSL is meant for: many unlabelled examples, few labels. [[Semi-Supervised Learning]] starts from the same situation.
+- **Transfer.** Repeat the tests on other datasets and other tasks, such as finding objects or searching for similar images. An encoder for general use should not be judged only on the dataset it was pretrained on.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="knn" data-config='{"layout":"blobs","k":10,"regions":true,"names":["cat","dog","car"]}'></div>
-<figcaption>Try it: think of the plane as a frozen 2-D feature space and the points as labelled training images. k-NN evaluation classifies a new image by its neighbours there. Drag the query and change k: when classes form tight, separate clusters, a good encoder, the vote is easy and stable; overlapping clusters mean the features did not separate the classes.</figcaption>
+<figcaption>Try it: think of the plane as a frozen 2-D feature space and the points as labelled training images. k-NN evaluation classifies a new image by its neighbours there. Drag the query and change k. Inside a tight cluster of one class, the vote stays the same whatever k is. Where clusters of different classes overlap, the vote changes with k. A good encoder gives tight, separate clusters.</figcaption>
 </figure>
 
 ### Why the representations transfer
 
-A useful way to think about joint-embedding methods: the augmentations define which changes the features should **ignore**, and the collapse-prevention term forces the features to keep **everything else**. If the downstream labels are invariant to the same changes (a dog is a dog in any crop and lighting), the information needed for the label survives and the irrelevant detail is gone, so a simple head suffices. The flip side is a real pitfall: the invariances must match the task. Strong colour jitter makes features insensitive to colour, which is fine for recognizing cars but harmful for telling bird species or ripe from unripe fruit apart; rotation invariance hurts tasks where orientation matters. Masked and next-token objectives make fewer such assumptions, which is one reason they scale more gracefully. The other reason SSL transfers is simply data: pretraining can use orders of magnitude more, and more varied, examples than any labelled set, and features shaped by varied data are more robust to [[Distribution Shift|distribution shift]].
+Why should features learned without labels be useful for a task with labels? For joint-embedding methods, there are two parts to the answer. The augmentations decide which changes the features should **ignore**. Preventing collapse forces the features to keep telling images apart, so they must record something about the **rest**. A dog is still a dog after cropping or a change of light. So what these features drop is not needed for the label "dog", and what they keep includes what is needed. A simple linear head can then be enough.
+
+But the augmentations must fit the task. Random colour changes teach the features to ignore colour. That does little harm for recognizing cars, but a lot for telling ripe from unripe fruit. In the same way, features that ignore rotation cannot tell a 6 from a 9. Masked and next-token methods do not need such choices.
+
+A second reason holds for all SSL methods. Since no labels are needed, pretraining can use far more examples, and more varied ones, than any labelled dataset has. Features learned from varied data also tend to suffer less when the test data differ from the training data ([[Distribution Shift]]).
 
 ## Complete and dimensional collapse
 
 Collapse comes in two degrees:
 
-- **Complete collapse**: all embeddings are (nearly) the same vector. Downstream accuracy is at chance.
-- **Dimensional collapse**: the embeddings vary, but only within a low-dimensional subspace of $$\mathbb{R}^d$$. The encoder is still useful, but wastes capacity, and it happens even in contrastive methods (Jing et al. 2022), where strong augmentation and implicit regularization of the network shrink some directions to zero.
+- **Complete collapse**: all embeddings are (nearly) the same vector. A classifier on them can only guess.
+- **Dimensional collapse**: the embeddings have $$d$$ numbers but vary in only a few directions, like points in space that all lie on one line. The encoder is still useful, but most of its dimensions carry nothing new. This happens even in contrastive methods (Jing et al. 2022). Two causes are strong augmentations and the tendency of gradient descent in deep networks to shrink directions that are little used.
 
-Both are visible in the **spectrum of the embedding covariance**. Collect embeddings $$z_1, \dots, z_n$$ of a held-out set, compute the covariance $$C = \frac{1}{n-1} \sum_i (z_i - \bar z)(z_i - \bar z)^\top$$, and plot its [[Eigenvalues and Eigenvectors|eigenvalues]] sorted from largest to smallest on a log scale. The $$k$$-th eigenvalue is the variance of the embeddings along the $$k$$-th principal direction ([[Principal Component Analysis|PCA]]), so the spectrum shows how many directions are in use.
+To see either one, ask how much the embeddings vary in each direction. Take the embeddings $$z_1, \dots, z_n$$ of $$n$$ images that were not used in training, and compute their covariance matrix $$C = \frac{1}{n-1} \sum_i (z_i - \bar z)(z_i - \bar z)^\top$$, as in VICReg. Its [[Eigenvalues and Eigenvectors|eigenvectors]] are the main directions of variation found by [[Principal Component Analysis|PCA]], and each eigenvalue is the variance along one of them. Sort the eigenvalues from largest to smallest and plot them. This list is called the **spectrum**. Directions with an eigenvalue near 0 are not used. The axis in Figure 11 is logarithmic, because the values differ by factors of up to a million.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 280" width="520" role="img" aria-label="Eigenvalue spectrum of the embedding covariance on a log scale for a healthy encoder, dimensional collapse and complete collapse">
@@ -422,51 +458,51 @@ Both are visible in the **spectrum of the embedding covariance**. Collect embedd
 <text class="t" x="118.3" y="182.0">dimensional collapse (8 directions left)</text>
 <text class="t" x="241.0" y="223.3">complete collapse (all tiny)</text>
 </svg>
-<figcaption>Figure 11. Covariance spectra of three synthetic 64-dimensional embeddings (4,000 samples each, built with numpy to show the three shapes). Healthy: variance spread over many directions with a gradual decay. Dimensional collapse: 8 directions carry all the variance and the rest sit at the noise floor. Complete collapse: every direction is at the noise floor, so the total variance is about 10⁵ times smaller than the healthy case.</figcaption>
+<figcaption>Figure 11. Covariance spectra of three artificial sets of 64-dimensional embeddings (4,000 random vectors each, made to show the three shapes). Healthy: the variance falls slowly and is spread over many directions. Dimensional collapse: 8 directions carry almost all the variance, and the rest contain only a little added noise, about 10⁻⁶. Complete collapse: every direction contains only this noise, so the total variance is about 10⁵ times smaller than the healthy case.</figcaption>
 </figure>
 
-A whole spectrum is awkward to log at every step, so people use one number that summarizes it. Log one of these during every SSL run; a loss curve alone will not tell you the encoder is collapsing.
+A whole plot is awkward to record again and again during training, so people record one number that summarizes it. There are two common choices. Record one of them in every SSL run, because the loss alone does not show collapse: in BYOL, for example, a collapsing encoder has a very low loss.
 
-**Effective rank** counts how many dimensions are in use. Divide the singular values by their sum, $$p_k = \sigma_k / \sum_j \sigma_j$$, so that they become shares that add up to 1, and compute $$\exp(-\sum_k p_k \log p_k)$$, the exponential of their [[Entropy|entropy]]. If four directions have equal shares of 0.25, the result is 4. If the shares are 0.5, 0.5, 0 and 0, it is 2. For the spectra in Figure 11 it is about 32 for the healthy case and 8.6 for dimensional collapse. RankMe (Garrido et al. 2023) showed that it tracks downstream accuracy across hyperparameters without labels.
+**Effective rank** counts roughly how many directions are in use. It starts from the singular values $$\sigma_1, \sigma_2, \dots$$ of the table of embeddings, with one row per image ([[Singular Value Decomposition]]). Up to a common factor, they are the square roots of the eigenvalues above. Divide them by their sum, $$p_k = \sigma_k / \sum_j \sigma_j$$, so that they become shares that add up to 1, and compute $$\exp(-\sum_k p_k \log p_k)$$, the exponential of their [[Entropy|entropy]]. If four directions have equal shares of 0.25, the entropy is $$\log 4$$ and the result is 4. If the shares are 0.5, 0.5, 0 and 0, the entropy is $$\log 2$$ and the result is 2. For the spectra in Figure 11 it is about 32 for the healthy case and 8.6 for dimensional collapse. Garrido et al. (2023), who call this measure RankMe, found that when a method is trained with different settings, those with a higher effective rank usually also give a higher accuracy on later tasks. So it helps to choose settings without any labels.
 
-Effective rank ignores the scale, though. The completely collapsed embedding has a flat noise spectrum and an effective rank near 64, so always look at the total variance too.
+Effective rank looks only at shares and not at sizes. In complete collapse all 64 directions have about the same tiny noise, so their shares are equal and the effective rank is near 64, which looks perfect. So always check the total variance (the sum of the eigenvalues) too.
 
-**The standard deviation of each coordinate** is cheaper, and SimSiam uses it. First normalize every output to length 1. If these unit vectors are spread evenly over the sphere, the $$d$$ squared coordinates of each vector sum to 1, so each has mean square $$1/d$$ and standard deviation about $$1/\sqrt{d}$$. A collapsed encoder gives a standard deviation near 0.
+**The standard deviation of each coordinate** is cheaper, and the SimSiam paper uses it. First divide every output by its length, so that all have length 1. The squares of the $$d$$ coordinates of such a vector add up to 1, so on average each square is $$1/d$$. If the vectors point evenly in all directions, each coordinate has mean 0, and its standard deviation is about $$1/\sqrt{d}$$. For $$d = 2048$$ that is about 0.022. If all outputs are the same vector, the standard deviation is 0. So a healthy run stays near $$1/\sqrt{d}$$, and a collapsing one falls towards 0.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">MAE splits a 256 by 256 image into 16 by 16 patches and masks 75% of them. How many patches does the encoder see, and how much smaller are its attention matrices than with all patches?</summary>
 
-The image has $$16 \times 16 = 256$$ patches, and the encoder sees 25% of them, 64. An attention matrix has one entry per pair of tokens, so it shrinks from $$256^2$$ to $$64^2$$ entries, 16 times fewer; the per-token layers are 4 times cheaper (see [Masked autoencoders (MAE)](#masked-autoencoders-mae)).
+There are $$256 / 16 = 16$$ patches per side, so $$16 \times 16 = 256$$ patches, and the encoder sees 25% of them, 64. An attention matrix has one entry per pair of tokens, so it shrinks from $$256^2 = 65{,}536$$ to $$64^2 = 4{,}096$$ entries, 16 times fewer. The layers that process each token separately become 4 times cheaper (see [Masked autoencoders (MAE)](#masked-autoencoders-mae)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can a joint-embedding method not be trained with the invariance loss $$\lVert f(x_1) - f(x_2) \rVert^2$$ alone?</summary>
 
-A constant encoder $$f(x) = c$$ makes the loss exactly 0, its global minimum, while carrying no information about the input. Every joint-embedding method therefore adds something that rules this out: negatives, an asymmetric student–teacher design, or a penalty on low variance and correlated dimensions (see [Joint embeddings and the collapse problem](#joint-embeddings-and-the-collapse-problem)).
+A constant encoder $$f(x) = c$$ makes the loss exactly 0, its global minimum, while carrying no information about the input. So every joint-embedding method adds something against this: negatives, a student and a teacher that are treated differently, or a penalty when dimensions do not vary or copy each other (see [Joint embeddings and the collapse problem](#joint-embeddings-and-the-collapse-problem)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Method A ends pretraining with a lower loss than method B. Does that mean A's features are better?</summary>
 
-No. The losses of different SSL methods measure different things and are not comparable, and even within one method a low loss can mean collapse. Judge the encoder by what it enables downstream: a linear probe, k-NN, fine-tuning or low-shot accuracy on a labelled benchmark (see [How SSL representations are evaluated](#how-ssl-representations-are-evaluated)).
+No. The losses of different SSL methods measure different things and are not comparable, and even within one method a low loss can mean collapse. Compare the encoders by their accuracy on the same labelled task, with a linear probe, k-NN, fine-tuning, or only a few labels (see [How SSL representations are evaluated](#how-ssl-representations-are-evaluated)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You pretrain a contrastive encoder with strong colour jitter and then use it to tell ripe from unripe fruit. What could go wrong?</summary>
 
-The augmentations define what the features learn to ignore. Strong colour jitter makes the features insensitive to colour, which is exactly the cue ripeness depends on, so a linear probe may do poorly. Weaken or drop colour augmentation for such a task, or use a masked objective that makes fewer invariance assumptions (see [Why the representations transfer](#why-the-representations-transfer)).
+The augmentations define what the features learn to ignore. Strong colour jitter makes the features insensitive to colour, which is exactly the cue ripeness depends on, so a linear probe may do poorly. For such a task, use weaker colour changes or none, or use a masked method, which does not train the features to ignore colour (see [Why the representations transfer](#why-the-representations-transfer)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">An EMA teacher uses momentum $$m = 0.99$$. Roughly how many recent student steps does it average over, and after how many steps does a student's weight halve?</summary>
 
-The mean age of the averaged students is $$m/(1-m) = 0.99/0.01 = 99$$, about 100 steps. A weight halves after $$\ln 0.5 / \ln 0.99 \approx 69$$ steps (see [The EMA update and what it averages](#the-ema-update-and-what-it-averages)).
+The mean age of the students in the average is $$m/(1-m) = 0.99/0.01 = 99$$, about 100 steps. The weight of a student is multiplied by 0.99 at every step, so it halves after $$\ln 0.5 / \ln 0.99 \approx 69$$ steps (see [The EMA update and what it averages](#the-ema-update-and-what-it-averages)).
 
 </details>
 

@@ -1,30 +1,30 @@
 ---
 title: Gaussian Mixture Models and EM
-updated: 2027-01-01
+updated: 2027-01-02
 order: 3
 tags: [unsupervised, clustering, probabilistic]
 aliases: [GMM, EM]
 ---
 
-> **Why it matters.** A Gaussian mixture is a soft, probabilistic k-means: each point belongs to each cluster with some probability, and clusters can be elongated. Fitting it introduces the EM algorithm, the template for learning any model with hidden variables, and the idea behind the evidence lower bound used in VAEs and diffusion models.
+> **Why it matters.** k-means puts every point in exactly one cluster. A Gaussian mixture gives each point a probability for each cluster, and its clusters can be long and tilted. To fit it we need the EM algorithm, a method for models in which part of the data is hidden, here the cluster of each point. The reasoning behind EM (a lower bound on the likelihood) is used again later to train generative models of images.
 
 **Builds on:** [[Gaussian Distribution]] · [[Maximum Likelihood Estimation]] · [[Bayes' Theorem]] · [[k-Means Clustering]]<br>**Leads to:** [[Autoencoders and VAEs]] · [[Diffusion Models]]
 {: .nb-path}
 
 ## A generative story with a hidden label
 
-k-means gives every point to exactly one cluster and assumes clusters are round. Real clusters overlap and come in different shapes, and a point between two of them should be allowed to say "70% this one, 30% that one". A **Gaussian mixture model** (GMM) gets there by telling a story about how each data point was generated:
+k-means gives every point to exactly one cluster, and its clusters are round. Real clusters overlap. Measure the heights of many adults: women and men form two groups, but a person of 172 cm could belong to either. For such a point we want an answer like "70% this group, 30% that one". A **Gaussian mixture model** (GMM) gives this answer. It assumes that each data point was made in two steps:
 
 1. Pick a component $$z \in \{1, \dots, K\}$$ at random, with probabilities $$\pi_1, \dots, \pi_K$$ (the **mixing weights**, $$\pi_k \ge 0$$, $$\sum_k \pi_k = 1$$).
-2. Draw $$x$$ from that component's [[Gaussian Distribution|Gaussian]], $$x \sim \mathcal{N}(\mu_z, \Sigma_z)$$.
+2. Draw $$x$$ from that component's [[Gaussian Distribution|Gaussian]], $$x \sim \mathcal{N}(\mu_z, \Sigma_z)$$, which has its own mean $$\mu_z$$ and covariance matrix $$\Sigma_z$$.
 
-The label $$z$$ is **latent**: it is part of the story but never observed. Summing it out gives the density of $$x$$,
+In the example, step 1 picks the group and step 2 draws a height from that group's bell curve. The $$\pi_k$$ are probabilities here, not the number 3.14. The label $$z$$ is **latent**, which means hidden: we see the heights, but not the group. To get the density of $$x$$ without knowing $$z$$, add up over all components the probability of picking it times the density it gives to $$x$$:
 
 $$
-p(x) = \sum_{k=1}^{K} P(z = k)\, p(x \mid z = k) = \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x \mid \mu_k, \Sigma_k),
+p(x) = \sum_{k=1}^{K} P(z = k)\, p(x \mid z = k) = \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x \mid \mu_k, \Sigma_k) .
 $$
 
-a weighted sum of $$K$$ Gaussian bumps. With enough components a mixture can approximate almost any smooth density, so GMMs serve both for clustering and for density estimation. The parameters are $$\theta = \{\pi_k, \mu_k, \Sigma_k\}_{k=1}^K$$.
+This is a weighted sum of $$K$$ Gaussian bumps. With enough bumps it can come close to almost any smooth density. So a GMM can be used for clustering, and also for density estimation: finding out which values of $$x$$ are common and which are rare. All its parameters together, the weights, means and covariances, are written $$\theta = \{\pi_k, \mu_k, \Sigma_k\}_{k=1}^K$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 280" width="580" role="img" aria-label="Histogram of 400 one-dimensional points with two fitted Gaussian components and their weighted sum">
@@ -64,30 +64,30 @@ a weighted sum of $$K$$ Gaussian bumps. With enough components a mixture can app
 <line class="c3 dash" x1="360" y1="36" x2="384" y2="36"/><text class="ts" x="390" y="40">component 2: π₂ N(x ∣ μ₂, σ₂²)</text>
 <line class="c2 thick" x1="360" y1="52" x2="384" y2="52"/><text class="ts" x="390" y="56">mixture p(x) = sum of both</text>
 </svg>
-<figcaption>Figure 1. 400 points drawn from 0.6·N(−1, 0.8²) + 0.4·N(2.5, 1.2²) (grey histogram, as a density) and the two-component GMM fitted to them by EM (numpy, seed 3). The dashed curves are the weighted components π_k N(x ∣ μ_k, σ_k²); their sum (orange) is the fitted density. EM recovered weights 0.61 and 0.39 and means −0.90 and 2.74 without ever seeing which component produced which point.</figcaption>
+<figcaption>Figure 1. 400 points drawn from 0.6·N(−1, 0.8²) + 0.4·N(2.5, 1.2²) (grey histogram, as a density) and the two-component GMM fitted to them by EM (numpy, seed 3). The dashed curves are the weighted components π_k N(x ∣ μ_k, σ_k²); their sum (orange) is the fitted density. EM, the algorithm explained below, found weights 0.61 and 0.39 and means −0.90 and 2.74 without seeing which component produced which point. The true values are 0.6, 0.4, −1 and 2.5; the fit is not exact because 400 random points do not show the density exactly.</figcaption>
 </figure>
 
-In more than one dimension each component also has its own covariance, so the bumps can be elongated and tilted. Figure 2 shows three such components in 2-D and the mixture density they add up to: several modes, and a shape no single Gaussian could take.
+In more than one dimension each component also has its own covariance, so the bumps can be elongated and tilted. Figure 2 shows three such components in 2-D and the mixture density they add up to. It has several peaks (modes), while a single Gaussian always has only one.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/gaussian-mixtures-2d-mixture.png" alt="Three panels on the unit square. (a) Contours of three tilted elliptical Gaussians in red, green and blue, labelled with mixing weights 0.5, 0.3 and 0.2. (b) Magenta contours of their weighted sum, a single irregular shape with two main peaks. (c) The same mixture density drawn as a 3-D surface with a tall peak, a lower shoulder and a small third peak." width="660" loading="lazy">
-<figcaption>Figure 2. A mixture of three Gaussians in two dimensions. (a) Contours of each component, labelled with its mixing weight π_k. (b) Contours of the mixture density p(x). (c) The same density as a surface: the heights of the modes reflect the mixing weights. If the colours in (a) are hidden, only (b) is left, which is what the data look like when z is latent.
+<figcaption>Figure 2. A mixture of three Gaussians in two dimensions. (a) Contours (lines of equal density) of each component, labelled with its mixing weight π_k. (b) Contours of the mixture density p(x). (c) The same density as a surface: a peak is higher when its component has a larger weight or is narrower. If the colours in (a) are hidden, only (b) is left, which is what the data look like when z is latent.
 <span class="nb-credit">Source: Christopher M. Bishop (2006), <a href="https://www.microsoft.com/en-us/research/people/cmbishop/prml-book/">Pattern Recognition and Machine Learning</a>, Fig. 2.23, via the <a href="https://ermongroup.github.io/cs228-notes/learning/latent/">CS228 notes</a>.</span></figcaption>
 </figure>
 
 ## Why maximum likelihood is awkward here
 
-[[Maximum Likelihood Estimation|Maximum likelihood]] maximizes
+[[Maximum Likelihood Estimation|Maximum likelihood]] looks for the parameters under which the observed data are most probable. For independent points the log turns the product over points into a sum:
 
 $$
 \log p(x_1, \dots, x_n \mid \theta) = \sum_{i=1}^{n} \log \sum_{k=1}^{K} \pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k) .
 $$
 
-The sum inside the log is the problem. For a single Gaussian the log cancels the exponential and the optimum is the sample mean and covariance in closed form.
+The sum inside the log is the problem. For a single Gaussian the log cancels the exponential, and we get the best parameters directly from a formula (in closed form): the mean and the covariance of the data. The log of a sum cannot be simplified in this way.
 
-Here the calculation goes in a circle. To find the best $$\mu_k$$, we need to know how much of each point belongs to component $$k$$. But that share depends on $$\mu_k$$ and on all the other parameters. So there is no closed form, and the objective has many local maxima.
+Here the calculation goes in a circle. To find the best $$\mu_k$$, we need to know how much of each point belongs to component $$k$$. But that share depends on $$\mu_k$$ and on all the other parameters. So there is no closed form. There are also several local maxima. For example, exchanging the names of components 1 and 2 gives other parameters with exactly the same likelihood. Other maxima are really worse, as with the bad starts of k-means.
 
-But suppose we *knew* the labels $$z_i$$. Then the problem would split into $$K$$ separate single-Gaussian fits: $$\pi_k$$ = the fraction of points with label $$k$$, $$\mu_k$$ and $$\Sigma_k$$ = the mean and covariance of those points. The **EM algorithm** exploits this: guess the labels softly from the current parameters, fit as if those guesses were data, repeat.
+But suppose we *knew* the labels $$z_i$$. Then the problem would split into $$K$$ separate single-Gaussian fits: $$\pi_k$$ = the fraction of points with label $$k$$, $$\mu_k$$ and $$\Sigma_k$$ = the mean and covariance of those points. The **EM algorithm** (expectation–maximization) uses this. Start with some parameters. With them, compute for each point the probability of each label. Then refit the components as if these probabilities were the labels. Repeat with the new parameters.
 
 ## The EM algorithm for Gaussian mixtures
 
@@ -97,15 +97,15 @@ $$
 r_{ik} = P(z_i = k \mid x_i, \theta) = \frac{\pi_k\, \mathcal{N}(x_i \mid \mu_k, \Sigma_k)}{\sum_{j=1}^{K} \pi_j\, \mathcal{N}(x_i \mid \mu_j, \Sigma_j)} .
 $$
 
-Prior $$\pi_k$$ times likelihood, normalized. Each row $$(r_{i1}, \dots, r_{iK})$$ sums to 1: a soft assignment.
+The top is the prior $$\pi_k$$ times the density that component $$k$$ gives to the point. The bottom is the sum of this over all components, so for each point the values $$r_{i1}, \dots, r_{iK}$$ add up to 1. If $$r_{i1} = 0.7$$, component 1 is "responsible" for 70% of point $$i$$.
 
-**M-step (maximization): refit each component with weighted data.** Let $$N_k = \sum_i r_{ik}$$ be the effective number of points in component $$k$$. Then
+**M-step (maximization): refit each component with weighted data.** Let $$N_k = \sum_i r_{ik}$$. It counts the points of component $$k$$ when each point counts by its share: three points with shares 0.9, 0.5 and 0.1 count as 1.5 points. Then
 
 $$
 \pi_k = \frac{N_k}{n}, \qquad \mu_k = \frac{1}{N_k} \sum_{i} r_{ik}\, x_i, \qquad \Sigma_k = \frac{1}{N_k} \sum_{i} r_{ik}\, (x_i - \mu_k)(x_i - \mu_k)^\top .
 $$
 
-These are exactly the known-label formulas, with each point counted fractionally in every component.
+These are the formulas for known labels (fraction of points, mean, covariance), but each point counts in every component by its share $$r_{ik}$$.
 
 **Where the M-step comes from.** If the labels were known, we would maximize the log-likelihood of points and labels together, called the *complete-data* log-likelihood. A point with label $$k$$ would add $$\log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ to it. We do not know the label, so we take the average over the possible labels, weighted by the responsibilities. A point with responsibilities 0.8 and 0.2 adds 0.8 times the term for component 1 and 0.2 times the term for component 2. Summed over all points, this is the *expected* complete-data log-likelihood:
 
@@ -113,19 +113,19 @@ $$
 Q(\theta) = \sum_i \sum_k r_{ik} \big( \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) \big) .
 $$
 
-The log now sits directly on each Gaussian, so the problem separates, and each parameter can be solved for on its own. For the mean, only $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ depends on $$\mu_k$$. Set its gradient to zero:
+The log now sits directly on each Gaussian, so the problem separates, and each parameter can be solved for on its own. For the mean, only $$\sum_i r_{ik} \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k)$$ depends on $$\mu_k$$. The log of a Gaussian is $$-\frac12 (x_i - \mu_k)^\top \Sigma_k^{-1} (x_i - \mu_k)$$ plus terms without $$\mu_k$$, and its gradient is $$\Sigma_k^{-1}(x_i - \mu_k)$$. Set the weighted sum of these gradients to zero:
 
 $$
 \sum_i r_{ik}\, \Sigma_k^{-1} (x_i - \mu_k) = 0 \quad\Rightarrow\quad \sum_i r_{ik}\, x_i = N_k\, \mu_k ,
 $$
 
-the weighted mean. The covariance follows the same way, and the weights come from maximizing $$\sum_k N_k \log \pi_k$$ subject to $$\sum_k \pi_k = 1$$ with a [[Lagrange Multipliers|Lagrange multiplier]], which gives $$\pi_k \propto N_k$$.
+because $$\Sigma_k^{-1}$$ can be cancelled and $$\sum_i r_{ik} = N_k$$. Dividing by $$N_k$$ gives the weighted mean above. The covariance follows in the same way, and the weights come from maximizing $$\sum_k N_k \log \pi_k$$ subject to $$\sum_k \pi_k = 1$$ with a [[Lagrange Multipliers|Lagrange multiplier]], which makes $$\pi_k$$ proportional to $$N_k$$. The $$N_k$$ add up to $$n$$, so $$\pi_k = N_k/n$$.
 
 ### One EM iteration on four points
 
-Four 1D points $$x = (0, 1, 3, 4)$$, two components starting at $$\mu = (0, 3)$$, $$\sigma = (1, 1)$$, $$\pi = (0.5, 0.5)$$.
+Four 1D points $$x = (0, 1, 3, 4)$$, two components. As a start we choose the means $$\mu = (0, 3)$$, the standard deviations $$\sigma = (1, 1)$$ and the weights $$\pi = (0.5, 0.5)$$.
 
-**E-step for the point $$x = 1$$.** The Gaussian densities are $$\mathcal{N}(1 \mid 0, 1) = e^{-1/2}/\sqrt{2\pi} = 0.2420$$ and $$\mathcal{N}(1 \mid 3, 1) = e^{-2}/\sqrt{2\pi} = 0.0540$$. Times the priors: $$0.1210$$ and $$0.0270$$. Normalize:
+**E-step for the point $$x = 1$$.** The Gaussian densities are $$\mathcal{N}(1 \mid 0, 1) = e^{-1/2}/\sqrt{2\pi} = 0.2420$$ and $$\mathcal{N}(1 \mid 3, 1) = e^{-2}/\sqrt{2\pi} = 0.0540$$. The exponents are $$-(1 - 0)^2/2$$ and $$-(1 - 3)^2/2$$, and the $$\pi$$ under the root is the number 3.14. Multiplied by the weights 0.5, this gives $$0.1210$$ and $$0.0270$$. Divide each by their sum:
 
 $$
 r_{1} = \frac{0.1210}{0.1210 + 0.0270} = 0.818, \qquad r_{2} = 0.182 .
@@ -133,21 +133,21 @@ $$
 
 The point is closer to component 1, but not certainly from it. The same computation for all four points gives responsibilities for component 1 of $$(0.989, 0.818, 0.011, 0.001)$$.
 
-**M-step.** $$N_1 = 0.989 + 0.818 + 0.011 + 0.001 = 1.818$$ and $$N_2 = 4 - N_1 = 2.182$$, so $$\pi = (0.455, 0.545)$$. The weighted means:
+**M-step.** $$N_1 = 0.989 + 0.818 + 0.011 + 0.001 = 1.818$$ (computed before rounding) and $$N_2 = 4 - N_1 = 2.182$$, so the new weights are $$\pi = (1.818/4,\ 2.182/4) = (0.455, 0.545)$$. The point 0 adds nothing to the sums for the means. For component 2 the weights are one minus those of component 1:
 
 $$
-\mu_1 = \frac{0.818 \times 1 + 0.011 \times 3 + 0.001 \times 4}{1.818} \approx 0.47, \qquad \mu_2 \approx 3.28 .
+\mu_1 = \frac{0.818 \times 1 + 0.011 \times 3 + 0.001 \times 4}{1.818} \approx 0.47, \qquad \mu_2 = \frac{0.182 \times 1 + 0.989 \times 3 + 0.999 \times 4}{2.182} \approx 3.28 .
 $$
 
-Component 1 moved toward the point 1, which it now mostly owns; component 2 moved toward 4. The variances shrink to $$0.289$$ and $$0.762$$. The log-likelihood of the four points rises from $$-7.22$$ to $$-6.17$$.
+Component 1 moved from 0 toward the point 1, of which it has a share of 0.818. Component 2 moved from 3 toward the point 4. The same weighted averages of $$(x_i - \mu_k)^2$$ give the variances, which shrink from 1 to $$0.289$$ and $$0.762$$. To see whether the fit got better, compute the log-likelihood. At the start the mixture density at the four points is $$0.2017, 0.1480, 0.2017, 0.1211$$, and the sum of the logs is $$-7.22$$. With the new parameters it is $$-6.17$$, which is higher.
 
 ## Why EM never decreases the likelihood
 
 Each EM iteration changes the guessed labels and then the parameters. Why can this not make the fit worse?
 
-The log-likelihood is hard to maximize directly, so EM works with an easier function that is never above it, a lower bound $$\mathcal{F}(q, \theta)$$, where $$q$$ is any guess about the hidden labels. One iteration does this:
+The log-likelihood is hard to maximize directly, so EM works with an easier function that is never above it, a lower bound $$\mathcal{F}(q, \theta)$$, where $$q$$ is any guess about the hidden labels, such as "point 1 is from component 1 with probability 0.9". A lower bound means that $$\mathcal{F}(q, \theta)$$ is never larger than the log-likelihood at $$\theta$$, whatever $$q$$ is. One iteration does this:
 
-1. **E-step.** Choose $$q$$ so that the bound touches the log-likelihood at the current parameters. In the four-point example above, both are $$-7.22$$.
+1. **E-step.** Choose as $$q$$ the responsibilities. For this $$q$$ the bound equals the log-likelihood at the current parameters. In the four-point example above, both are $$-7.22$$.
 2. **M-step.** Keep $$q$$ and move the parameters to raise the bound. In the example it rises to $$-6.41$$.
 3. The log-likelihood at the new parameters cannot be below the bound, so it is at least $$-6.41$$. In the example it is $$-6.17$$.
 
@@ -162,19 +162,19 @@ $$
 \log p(x \mid \theta) = \log \sum_z q(z)\, \frac{p(x, z \mid \theta)}{q(z)} .
 $$
 
-The log is concave, so by Jensen's inequality the log of an average is at least the average of the logs:
+The sum is now an average, weighted by $$q$$. The log is concave (its curve bends downward), so by Jensen's inequality the log of an average is at least the average of the logs. For example, the numbers 1 and 9 have average 5, and $$\log 5 = 1.61$$, while the average of $$\log 1 = 0$$ and $$\log 9 = 2.20$$ is 1.10. So
 
 $$
 \log p(x \mid \theta) \ge \sum_z q(z) \log \frac{p(x, z \mid \theta)}{q(z)} =: \mathcal{F}(q, \theta) .
 $$
 
-$$\mathcal{F}$$ is the **evidence lower bound** (ELBO). How loose is it? Write $$p(x, z \mid \theta) = p(z \mid x, \theta)\, p(x \mid \theta)$$:
+$$\mathcal{F}$$ is the **evidence lower bound** (ELBO); "evidence" is another name for the log-likelihood $$\log p(x \mid \theta)$$ of what we observed. How far below it is $$\mathcal{F}$$? Write $$p(x, z \mid \theta) = p(z \mid x, \theta)\, p(x \mid \theta)$$:
 
 $$
 \mathcal{F}(q, \theta) = \sum_z q(z) \log p(x \mid \theta) + \sum_z q(z) \log \frac{p(z \mid x, \theta)}{q(z)} = \log p(x \mid \theta) - \mathrm{KL}\big(q(z) \,\big\Vert\, p(z \mid x, \theta)\big) .
 $$
 
-So the gap is exactly the [[Cross-Entropy and KL Divergence|KL divergence]] from $$q$$ to the true posterior over the label, which is never negative and is zero only when $$q$$ equals that posterior. EM is coordinate ascent on $$\mathcal{F}$$:
+So the gap is exactly the [[Cross-Entropy and KL Divergence|KL divergence]] from $$q$$ to the true posterior over the label, which is never negative and is zero only when $$q$$ equals that posterior. EM raises $$\mathcal{F}$$ over its two arguments in turn (coordinate ascent):
 
 - **E-step**: with $$\theta^{\text{old}}$$ fixed, maximize $$\mathcal{F}$$ over $$q$$: set $$q(z) = p(z \mid x, \theta^{\text{old}})$$, the responsibilities. The KL becomes zero, so the bound touches the log-likelihood: $$\mathcal{F}(q, \theta^{\text{old}}) = \log p(x \mid \theta^{\text{old}})$$.
 - **M-step**: with $$q$$ fixed, maximize $$\mathcal{F}$$ over $$\theta$$. The term $$-\sum_z q \log q$$ does not depend on $$\theta$$, so this maximizes $$\sum_z q(z) \log p(x, z \mid \theta)$$, which is the $$Q(\theta)$$ above.
@@ -189,19 +189,19 @@ The first inequality is the bound, the second is the M-step, the equality is the
 
 </details>
 
-The likelihood never decreases, and EM converges to a stationary point (usually a local maximum). In the run behind Figure 1, the log-likelihood rose from $$-1019$$ at the first iteration to $$-768$$, and every single iteration increased it.
+So the likelihood never decreases, and EM settles where a further iteration changes nothing, usually at a local maximum. In the run behind Figure 1, the log-likelihood of the 400 points rose from $$-1019$$ at the first iteration to $$-768$$ at the end, and it increased at every iteration.
 
-The recipe is general: for any model with latent variables, alternate "posterior over the hidden variables" and "maximize the expected complete-data log-likelihood". When the exact posterior is intractable, restrict $$q$$ to a simple family and maximize $$\mathcal{F}$$ over both: this is variational inference. A VAE ([[Autoencoders and VAEs]]) maximizes the same ELBO with $$q$$ produced by a neural encoder, and [[Diffusion Models]] are trained with an ELBO over a long chain of latent noisy images.
+The same two steps work for other models with hidden variables: compute the probabilities of the hidden variables given the data, then maximize the expected log-likelihood $$Q$$. Sometimes the first step cannot be computed exactly, because there are too many possible hidden values to sum over. Then choose $$q$$ from a simple family, for example Gaussians, and raise $$\mathcal{F}$$ over $$q$$ and $$\theta$$ as far as possible. This is called variational inference. Two later topics use it: in a VAE ([[Autoencoders and VAEs]]) a neural network computes $$q$$ for each input, and in [[Diffusion Models]] the hidden variables are a long chain of noisier and noisier copies of an image.
 
 ## k-means as a limit of EM
 
-Fix every covariance to $$\Sigma_k = \varepsilon I$$ and the weights to $$\pi_k = 1/K$$. The responsibilities become
+Give every component the same round shape, with variance $$\varepsilon$$ in every direction: $$\Sigma_k = \varepsilon I$$. Give them equal weights $$\pi_k = 1/K$$, and update only the means. The weights and the constants in front of the Gaussians are then the same for all components and cancel, so the responsibilities become
 
 $$
 r_{ik} = \frac{\exp\big(-\lVert x_i - \mu_k \rVert^2 / 2\varepsilon\big)}{\sum_j \exp\big(-\lVert x_i - \mu_j \rVert^2 / 2\varepsilon\big)} ,
 $$
 
-a [[Softmax]] of negative squared distances with temperature $$2\varepsilon$$. Take a point at distance 1 from centre 1 and distance 2 from centre 2, and shrink $$\varepsilon$$:
+a [[Softmax]] of negative squared distances with temperature $$2\varepsilon$$. Take a point at distance 1 from centre 1 and distance 2 from centre 2, and shrink $$\varepsilon$$. Dividing top and bottom by the top, the responsibility of centre 1 is $$1/(1 + e^{-(4 - 1)/2\varepsilon})$$, for $$\varepsilon = 1$$ that is $$1/(1 + e^{-1.5}) = 0.818$$:
 
 | $$\varepsilon$$ | Responsibility of centre 1 | Responsibility of centre 2 |
 | --- | --- | --- |
@@ -209,26 +209,26 @@ a [[Softmax]] of negative squared distances with temperature $$2\varepsilon$$. T
 | 0.3 | 0.993 | 0.007 |
 | 0.1 | 0.9999997 | 0.0000003 |
 
-The nearest centre takes everything. As $$\varepsilon \to 0$$ the softmax becomes a hard argmax: $$r_{ik} = 1$$ for the nearest centre and 0 otherwise. The M-step mean becomes the plain mean of the assigned points. That is exactly [[k-Means Clustering|Lloyd's algorithm]].
+The smaller $$\varepsilon$$ is, the more the nearest centre takes. In the limit $$\varepsilon \to 0$$ it takes everything: $$r_{ik} = 1$$ for the nearest centre and 0 otherwise. The M-step mean becomes the plain mean of the assigned points. That is exactly [[k-Means Clustering|Lloyd's algorithm]].
 
-So k-means is "hard EM" for a mixture of tiny equal spheres, which explains both its assumptions (round clusters of similar size) and why its objective never increases.
+So k-means is EM for a mixture of very small round components of equal size, with hard assignments. That explains its assumptions: it looks for round clusters of similar size because all components of this mixture have that shape. It also fits with the fact that $$J$$ never increases in k-means, just as EM never makes the likelihood smaller.
 
 ## In practice
 
-- **Initialization.** EM finds a local maximum, so the start matters. A common choice is to run k-means first and use its clusters for the initial means, covariances and weights, plus several restarts keeping the best final likelihood.
-- **Collapsing components.** If a component's mean lands on a single point and its variance shrinks toward zero, that point's density goes to infinity and so does the likelihood: the maximum-likelihood problem is unbounded. Implementations add a small constant to the diagonal of each covariance (or use a prior, i.e. [[MAP Estimation]]) to prevent this.
-- **Covariance type.** A full $$d \times d$$ covariance per component has $$d(d+1)/2$$ parameters, too many in high dimensions. Diagonal, spherical or shared ("tied") covariances trade flexibility for stability.
-- **Choosing K.** The likelihood always grows with $$K$$. Use held-out likelihood ([[Train, Validation and Test Sets]]) or a penalized criterion such as the Bayesian information criterion, $$\mathrm{BIC} = -2 \log \hat L + p \log n$$, with $$p$$ the number of free parameters; pick the $$K$$ with the lowest BIC.
-- **Numerics.** In many dimensions the Gaussian densities underflow to 0 in floating point. Compute the E-step in log space: $$\log r_{ik} = \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) - \operatorname{LSE}_j(\cdot)$$ with the log-sum-exp trick of [[Numerical Stability]].
+- **Initialization.** EM finds a local maximum, so the start matters. A common choice is to run k-means first and use its clusters for the initial means, covariances and weights. Do this several times from different starts and keep the result with the highest likelihood.
+- **Collapsing components.** If a component's mean lands on a single point and its variance shrinks toward zero, that point's density goes to infinity, because the peak of a Gaussian has height $$1/(\sqrt{2\pi}\,\sigma)$$: with $$\sigma = 0.01$$ it is already 39.9. The other components still cover the other points, so the likelihood goes to infinity too, and a maximum does not exist. Programs add a small constant to the diagonal of each covariance (or use a prior, i.e. [[MAP Estimation]]) to prevent this.
+- **Covariance type.** A full $$d \times d$$ covariance per component has $$d(d+1)/2$$ parameters, which is 5,050 for $$d = 100$$. With few points these cannot be estimated reliably. Simpler choices have fewer parameters: a diagonal matrix has $$d$$ (long clusters, but only along the axes), a spherical one has 1 (round clusters), and a "tied" one is shared by all components.
+- **Choosing K.** One more component can never make the best training likelihood smaller, since it can be given weight 0. So do not choose the $$K$$ with the highest training likelihood. Use the likelihood on held-out data ([[Train, Validation and Test Sets]]) or a score that charges for parameters, such as the Bayesian information criterion, $$\mathrm{BIC} = -2 \log \hat L + p \log n$$. Here $$\hat L$$ is the highest likelihood reached, $$n$$ the number of points and $$p$$ the number of free parameters. For $$K = 2$$ in one dimension $$p = 5$$: two means, two variances and one weight (the other is one minus it). Pick the $$K$$ with the lowest BIC.
+- **Numerics.** In many dimensions the Gaussian densities are so small that the computer rounds them to 0; $$e^{-800}$$, for example, is stored as 0. Then the responsibilities are 0 divided by 0. So compute with logs: $$\log r_{ik} = \log \pi_k + \log \mathcal{N}(x_i \mid \mu_k, \Sigma_k) - \operatorname{LSE}_j(\cdot)$$. The last term is the log of the sum in the denominator, computed with the log-sum-exp trick of [[Numerical Stability]].
 
-The cost per iteration is $$O(nKd^2)$$ with full covariances (plus $$O(Kd^3)$$ to factor them): more than k-means, for soft assignments, elongated clusters and a proper probability model that can score how likely a new point is, which is useful for anomaly detection.
+With full covariances the time of one iteration grows like $$nKd^2$$, because each point is multiplied by a $$d \times d$$ matrix for each component, plus $$Kd^3$$ to invert or factor these matrices. For k-means it is only $$nKd$$. In return you get soft assignments, long clusters, and a density that says how likely a new point is. The last one can be used to find unusual points (anomaly detection): a card payment with a very low density under a mixture fitted to normal payments deserves a check.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two 1D components have $$\mu = (0, 4)$$ and $$\sigma = (1, 1)$$. Compute the responsibilities for the point $$x = 2$$ when $$\pi = (0.5, 0.5)$$, and again when $$\pi = (0.8, 0.2)$$.</summary>
 
-The point is equally far from both means, so the two Gaussian densities are equal and cancel in the ratio. The responsibilities are then just the normalized priors: $$(0.5, 0.5)$$ in the first case and $$(0.8, 0.2)$$ in the second.
+The point is equally far from both means, so the two Gaussian densities are equal and cancel in the ratio. What is left are the mixing weights, which already add up to 1: $$(0.5, 0.5)$$ in the first case and $$(0.8, 0.2)$$ in the second.
 
 </details>
 

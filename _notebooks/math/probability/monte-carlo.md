@@ -1,12 +1,12 @@
 ---
 title: Sampling and Monte Carlo
-updated: 2027-01-01
+updated: 2027-01-02
 order: 6
 tags: [probability, sampling]
 aliases: [Monte Carlo]
 ---
 
-> **Why it matters.** Most expectations in ML (an expected loss, an expected reward, a marginal likelihood) cannot be computed exactly, but they can be *estimated* by drawing samples and averaging. Monte Carlo is the idea behind mini-batch gradients, the VAE's reparameterized loss, REINFORCE, and every time a language model samples its next token. The error shrinks like $$1/\sqrt{n}$$, so you can estimate how much more samples will help.
+> **Why it matters.** Many averages in ML cannot be computed exactly, for example the average error of a model over all possible inputs. But they can be *estimated*: draw random samples and average over those. This is the Monte Carlo method. Training with small random batches of examples uses it, and so does training by trial and error (reinforcement learning). The error shrinks like $$1/\sqrt{n}$$ with the number of samples $$n$$, so you can work out in advance how much more samples will help.
 
 **Builds on:** [[Random Variables and Distributions]] · [[Expectation and Variance]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]<br>**Leads to:** [[Stochastic Gradient Descent]] · [[Autoencoders and VAEs]] · [[Policy Gradients]] · [[Decoding and Sampling]]
 {: .nb-path}
@@ -32,22 +32,22 @@ Some quantities are hard to calculate but easy to sample. **Monte Carlo** method
 What to notice:
 
 - **Early on, the estimate jumps wildly.** After 10 darts it can be 2.4 or 4.
-- **Then it settles near π**, and every new run settles there too.
-- **Precision is expensive.** 100 times more darts make the grey band only 10 times narrower. Two correct decimals need about 100,000 darts.
+- **Then it gets closer to π**, and this happens in every new run.
+- **Precision is expensive.** The grey band shows how far off the estimate typically is. 100 times more darts make it only 10 times narrower. For a typical error of 0.005, which is two correct decimals, you need about 100,000 darts.
 
-Throw $$n$$ darts uniformly at random into the unit square $$[0, 1]^2$$ and count how many land inside the quarter circle $$x^2 + y^2 \le 1$$. The quarter circle has area $$\pi/4$$ and the square has area 1, so each dart lands inside with probability $$p = \pi/4 \approx 0.785$$. If $$k$$ of the $$n$$ darts land inside, then $$k/n \approx \pi/4$$, and
+Throw $$n$$ darts into a square with sides of length 1, so that every point is equally likely. Count how many land inside the quarter circle of radius 1 around one corner, that is, at points with $$x^2 + y^2 \le 1$$. A full circle of radius 1 has area $$\pi$$, so the quarter circle has area $$\pi/4$$. The square has area 1, so each dart lands inside with probability $$p = \pi/4 \approx 0.785$$. If $$k$$ of the $$n$$ darts land inside, then $$k/n \approx \pi/4$$. Multiply by 4 to get the estimate, written with a hat:
 
 $$
 \hat\pi = 4\,\frac{k}{n} .
 $$
 
-One run with $$n = 1000$$ gave $$k = 783$$, so $$\hat\pi = 3.132$$, off by $$0.010$$. How far off should we expect to be? Each dart is a Bernoulli variable with variance $$p(1 - p) = 0.785 \cdot 0.215 = 0.169$$, so one dart's contribution $$4 \cdot [\text{inside}]$$ (4 if the dart is inside, 0 if not) has standard deviation $$4\sqrt{0.169} = 1.64$$. Averaging $$n$$ darts divides that by $$\sqrt{n}$$:
+One run with $$n = 1000$$ gave $$k = 783$$, so $$\hat\pi = 3.132$$, off by $$0.010$$. How far off should we expect to be? Count each dart as 1 if it is inside and 0 if not, written $$[\text{inside}]$$. Such a yes/no variable has variance $$p(1 - p) = 0.785 \cdot 0.215 = 0.169$$. Since $$\hat\pi$$ is the average of $$4 \cdot [\text{inside}]$$ over all darts, one dart's contribution has standard deviation $$4\sqrt{0.169} = 1.64$$. Averaging $$n$$ independent darts divides that by $$\sqrt{n}$$ ([[Expectation and Variance]]). The result, the typical error of the estimate, is called the **standard error**:
 
 $$
 \text{standard error} = \frac{1.64}{\sqrt{1000}} \approx 0.052 .
 $$
 
-So answers between about 3.04 and 3.24 (two standard errors either side) are what 1000 darts can honestly give. To get π to three decimals, an error of 0.0005, you need $$(1.64/0.0005)^2 \approx 10^7$$ darts. Monte Carlo is not a good way to compute π. It is, however, often the only way to compute the expectations ML cares about.
+About 95% of runs with 1000 darts give an answer within two standard errors of π, so between about 3.04 and 3.24. The error of 0.010 in our run was lucky. To get π to three decimals, a standard error of 0.0005, set $$1.64/\sqrt{n} = 0.0005$$ and solve: $$n = (1.64/0.0005)^2 \approx 10^7$$ darts. Monte Carlo is not a good way to compute π, for which there are fast formulas. For many averages in ML there is no formula, and then sampling is often the only way.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 300" width="560" role="img" aria-label="Running Monte Carlo estimate of pi against the number of points on a log axis, inside a shrinking two-standard-error band">
@@ -79,20 +79,20 @@ So answers between about 3.04 and 3.24 (two standard errors either side) are wha
 <text class="ts tc" x="295" y="292">number of points n (log scale)</text>
 <text class="ts" x="380" y="36">shaded: π ± 2·1.64/√n</text>
 </svg>
-<figcaption>Figure 1. One run of the dart estimate of π as darts accumulate (blue), on a log axis. The shaded band is π ± 2 standard errors, 2 · 1.64/√n. The estimate wanders a lot early, then settles inside the shrinking band; each factor of 100 in n narrows the band only by a factor of 10. This run ends at 3.132 after 1,000 darts and 3.135 after 100,000.</figcaption>
+<figcaption>Figure 1. One run of the dart estimate of π as darts accumulate (blue). On the horizontal log axis, equal distances mean equal factors (10, 100, 1,000). The shaded band is π ± 2 standard errors, 2 · 1.64/√n. The estimate wanders a lot early, then settles inside the shrinking band; each factor of 100 in n narrows the band only by a factor of 10. This run ends at 3.132 after 1,000 darts and 3.135 after 100,000.</figcaption>
 </figure>
 
 ## The Monte Carlo estimator
 
-The dart game is a special case of a general recipe. To estimate an expectation $$\mu = \mathbb{E}_{X \sim p}[f(X)]$$ for some distribution $$p$$ and function $$f$$, draw independent samples $$x_1, \dots, x_n \sim p$$ and average:
+The dart game is a special case of a general recipe. Suppose you want the average value $$\mu$$ of some function $$f(X)$$, where $$X$$ is random with distribution $$p$$. This is written $$\mu = \mathbb{E}_{X \sim p}[f(X)]$$. Draw independent samples $$x_1, \dots, x_n$$ from $$p$$ and average $$f$$ over them:
 
 $$
 \hat\mu_n = \frac{1}{n} \sum_{i=1}^{n} f(x_i) .
 $$
 
-(For π: $$X$$ is a uniform point in the square and $$f(X) = 4 \cdot [X \text{ inside}]$$.) Two properties make it work, both from [[Expectation and Variance]].
+(For π: $$X$$ is a uniform point in the square and $$f(X) = 4 \cdot [X \text{ inside}]$$.) It works because of two properties, both from [[Expectation and Variance]].
 
-First, the estimate is right on average, for any number of samples (**unbiased**). Second, its variance is $$\sigma^2/n$$: more samples, less noise.
+First, the estimate is right on average, for any number of samples (**unbiased**). Second, its variance is $$\sigma^2/n$$, where $$\sigma^2$$ is the variance of $$f(X)$$ for a single sample. So it gets closer to $$\mu$$ as $$n$$ grows.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Both properties, proved</summary>
@@ -113,30 +113,30 @@ $$
 
 </details>
 
-The **standard error** is the square root, $$\sigma/\sqrt{n}$$. By the central limit theorem, $$\hat\mu_n$$ is approximately Gaussian for large $$n$$, so $$\hat\mu_n \pm 2\sigma/\sqrt{n}$$ is roughly a 95% interval. In practice $$\sigma$$ is unknown and you plug in the sample standard deviation of the $$f(x_i)$$.
+The standard error is the square root of this variance, $$\sigma/\sqrt{n}$$. By the central limit theorem ([[Gaussian Distribution]]), $$\hat\mu_n$$ is approximately Gaussian for large $$n$$. So in about 95% of cases, the true $$\mu$$ lies between $$\hat\mu_n - 2\sigma/\sqrt{n}$$ and $$\hat\mu_n + 2\sigma/\sqrt{n}$$. In practice you do not know $$\sigma$$, so you use the standard deviation of your values $$f(x_1), \dots, f(x_n)$$ instead.
 
 This has two consequences:
 
-- **The error falls slowly.** With 100× more samples the error is only 10× smaller, and halving the error takes 4× the compute. So it often helps more to reduce $$\sigma$$ than to increase $$n$$: methods that reduce the variance per sample (baselines, control variates, importance sampling, the reparameterization trick) can matter more than the number of samples.
-- **No curse of dimensionality in the rate.** The error $$\sigma/\sqrt{n}$$ does not mention the dimension of $$X$$. A grid with 10 points per axis needs $$10^{100}$$ evaluations in 100 dimensions; Monte Carlo needs as many samples as $$\sigma$$ demands. Dimension can still hurt through $$\sigma$$ itself, but the method does not fail by construction. That is why ML, where $$X$$ is an image or a sequence, runs on sampling.
+- **The error falls slowly.** With 100× more samples the error is only 10× smaller, and halving the error takes 4× the compute. If a different way of sampling makes $$\sigma$$ ten times smaller, that is worth as much as 100 times more samples. Two such methods are explained below: baselines and importance sampling.
+- **The number of dimensions does not appear in the error.** Without sampling, you could compute $$f$$ on a regular grid of points. With 10 points per axis, that takes 10 points in one dimension, 100 in two and $$10^{100}$$ in 100 dimensions, which is impossible. The Monte Carlo error is $$\sigma/\sqrt{n}$$ in any dimension. ($$\sigma$$ itself can be larger in high dimensions, so problems there can still be hard.) In ML, $$X$$ is often an image or a text with thousands of numbers, so sampling is used and not grids.
 
-**A mini-batch gradient is a Monte Carlo estimate.** The training loss is an average over the dataset, $$\nabla L = \mathbb{E}_{i \sim \text{uniform}}[\nabla \ell_i]$$. A mini-batch of $$B$$ random examples is a Monte Carlo estimate of it: unbiased, with variance $$\sigma^2/B$$. Everything in [[Stochastic Gradient Descent]] about noise and batch size is this section applied to gradients.
+**A mini-batch gradient is a Monte Carlo estimate.** The training loss $$L$$ is the average of the losses $$\ell_i$$ of all training examples $$i$$, so its gradient is the average of their gradients: $$\nabla L = \mathbb{E}_{i \sim \text{uniform}}[\nabla \ell_i]$$, where "uniform" means that every example counts equally. The average over a mini-batch of $$B$$ randomly chosen examples is a Monte Carlo estimate of it: unbiased, with variance $$\sigma^2/B$$ for each entry of the gradient, if the examples are drawn independently. [[Stochastic Gradient Descent]] uses this to discuss noise and batch size.
 
 ## How to draw samples
 
-The estimator needs samples from $$p$$. A computer gives you uniform numbers $$U \sim \mathrm{Uniform}(0, 1)$$, and samples from other distributions are made from those.
+The estimator needs samples from $$p$$. A computer gives you uniform numbers $$U \sim \mathrm{Uniform}(0, 1)$$, numbers between 0 and 1 with none preferred, and samples from other distributions are made from those.
 
 ### Inverse-CDF sampling
 
-Suppose you want random waiting times from an exponential distribution, but the computer only gives uniform numbers between 0 and 1. The idea is to read a uniform number as a rank. $$u = 0.5$$ means "the value with half of the distribution below it", which is the median. $$u = 0.9$$ means "the value with 90% below it".
+Suppose you want random waiting times from an exponential distribution ([[Random Variables and Distributions]]), but the computer only gives uniform numbers between 0 and 1. The idea is to read a uniform number $$u$$ as a rank, the share of the distribution that lies below the value we want. $$u = 0.5$$ means "the value with half of the distribution below it", which is the median. $$u = 0.9$$ means "the value with 90% below it".
 
-The cumulative distribution function $$F(x) = P(X \le x)$$ turns a value into its rank, so its inverse $$F^{-1}$$ turns a rank into a value. For the exponential distribution with rate $$\lambda$$, $$F(x) = 1 - e^{-\lambda x}$$. Solving $$u = 1 - e^{-\lambda x}$$ gives
+The cumulative distribution function $$F(x) = P(X \le x)$$ turns a value into its rank, so its inverse $$F^{-1}$$ turns a rank into a value. For the exponential distribution with rate $$\lambda$$ (the average number of events per unit of time), $$F(x) = 1 - e^{-\lambda x}$$. Solving $$u = 1 - e^{-\lambda x}$$ gives
 
 $$
 x = -\ln(1 - u)/\lambda .
 $$
 
-With $$\lambda = 2$$:
+With $$\lambda = 2$$ and $$u = 0.5$$ this is $$-\ln(0.5)/2 = 0.693/2 \approx 0.347$$. Two more draws:
 
 | Uniform draw $$u$$ | 0.1 | 0.5 | 0.9 |
 |---|---|---|---|
@@ -152,13 +152,13 @@ The first step applies the increasing function $$F$$ to both sides; the second u
 
 ### Sampling the next token
 
-A language model outputs a categorical distribution over its vocabulary. The discrete version of inverse-CDF sampling: lay the probabilities end to end on $$[0, 1]$$ and see where $$u$$ falls. For tokens (cat, dog, bird) with probabilities $$(0.66, 0.24, 0.10)$$, the cumulative sums are $$(0.66, 0.90, 1.00)$$. A draw $$u = 0.8$$ lands in $$(0.66, 0.90]$$, so the sample is *dog*. Each token is chosen with probability equal to the length of its interval. [[Decoding and Sampling]] modifies the distribution first (temperature, top-k, top-p) and then does exactly this.
+A language model gives a probability to every token in its vocabulary, its list of word pieces. To draw one token, use the discrete version of inverse-CDF sampling: lay the probabilities end to end on $$[0, 1]$$ and see where $$u$$ falls. For tokens (cat, dog, bird) with probabilities $$(0.66, 0.24, 0.10)$$, the cumulative sums are $$(0.66, 0.90, 1.00)$$. A draw $$u = 0.8$$ lands in $$(0.66, 0.90]$$, so the sample is *dog*. Each token is chosen with probability equal to the length of its interval. In practice the probabilities are often changed first, for example by dropping very unlikely tokens ([[Decoding and Sampling]]), and then a token is drawn in exactly this way.
 
-An equivalent trick, useful because it avoids normalizing: with logits $$z_k$$, add independent Gumbel noise $$g_k = -\ln(-\ln u_k)$$ and take $$\arg\max_k (z_k + g_k)$$. The result is distributed as $$\operatorname{softmax}(z)$$ (the **Gumbel-max trick**).
+There is a second method that gives the same result. The model first computes a score $$z_k$$ for each token $$k$$, called a logit. Normally the function [[Softmax]] turns these scores into probabilities that add up to 1. The **Gumbel-max trick** skips this step: draw a uniform $$u_k$$ for each token, add the noise $$g_k = -\ln(-\ln u_k)$$ to its score, and choose the token with the largest sum, $$\arg\max_k (z_k + g_k)$$. Each token is then chosen with exactly the probability that softmax would give it.
 
 ### Gaussians and the reparameterization trick
 
-For a [[Gaussian]], sample standard normal noise $$\varepsilon \sim \mathcal{N}(0, 1)$$ (libraries use transforms such as Box–Muller) and set
+For a [[Gaussian]], draw a number $$\varepsilon \sim \mathcal{N}(0, 1)$$ with mean 0 and variance 1. Every numerical library has a function for this. Then set
 
 $$
 x = \mu + \sigma \varepsilon .
@@ -170,75 +170,75 @@ Scaling by $$\sigma$$ multiplies the variance by $$\sigma^2$$ and shifting by $$
 
 Written as $$x = \mu + \sigma\varepsilon$$, it does. The noise $$\varepsilon$$ is drawn first, without knowing $$\mu$$ or $$\sigma$$, and the two parameters only shift and stretch it. If you raise $$\mu$$ by 0.1 and keep $$\varepsilon$$, the sample moves up by 0.1. This is the **reparameterization trick**.
 
-**An example.** Take $$f(x) = x^2$$, $$\mu = 3$$ and $$\sigma = 1$$. The true average is $$\mathbb{E}[x^2] = \mu^2 + \sigma^2$$, so its derivative with respect to $$\mu$$ is $$2\mu = 6$$. Now estimate it from samples. Each sample gives $$f'(x) = 2x$$:
+**An example.** Take $$f(x) = x^2$$, $$\mu = 3$$ and $$\sigma = 1$$. The true average is $$\mathbb{E}[x^2] = \mu^2 + \sigma^2$$ (because the variance is the mean square minus the squared mean), so its derivative with respect to $$\mu$$ is $$2\mu = 6$$. Now estimate this 6 from samples. Raising $$\mu$$ by a little raises $$x$$ by the same amount, so $$x^2$$ changes at the rate $$2x$$. Each sample therefore gives the estimate $$f'(x) = 2x$$:
 
 - $$\varepsilon = 0.5$$ gives $$x = 3.5$$ and the estimate 7;
 - $$\varepsilon = -0.5$$ gives $$x = 2.5$$ and the estimate 5.
 
 Their average is 6, the correct value.
 
-**In general**, the randomness no longer depends on the parameters, so the derivative moves inside the expectation:
+**In general**, the distribution of $$\varepsilon$$ does not depend on $$\mu$$ or $$\sigma$$. So the derivative of the average is the average of the derivatives:
 
 $$
 \frac{\partial}{\partial \mu}\, \mathbb{E}_{\varepsilon}\big[f(\mu + \sigma\varepsilon)\big] = \mathbb{E}_{\varepsilon}\big[f'(\mu + \sigma\varepsilon)\big],
 $$
 
-which a single sample estimates without bias. This is how [[Autoencoders and VAEs|VAEs]] backpropagate through their sampled latent code.
+The right side is an expectation, so we can estimate it by sampling. Even a single sample is right on average. [[Autoencoders and VAEs|VAEs]] are trained in this way: they describe each input by a short random vector, and the derivative of the loss has to pass through that random draw.
 
 ## The score-function estimator
 
-Sometimes the samples are discrete, like tokens or actions. You cannot nudge the word "cat" by 0.1, so there is no $$\mu + \sigma\varepsilon$$ to differentiate through. What a parameter does change is the *probability* of each choice, so we differentiate the probability instead.
+Sometimes the samples are not numbers on a continuous scale but separate choices, like words or the moves in a game. You cannot move the word "cat" by 0.1, so the method above does not work. What a parameter does change is the *probability* of each choice, so we differentiate the probability instead.
 
 **An example.** A model answers "yes" with probability $$\theta$$ and "no" with probability $$1 - \theta$$. "Yes" earns a reward of 3 and "no" a reward of 1. The average reward is $$3\theta + 1 \cdot (1 - \theta) = 1 + 2\theta$$, so its derivative with respect to $$\theta$$ is 2. We want to find this 2 from samples alone.
 
-The estimate from one sample is the reward times the derivative of the log-probability of the sampled answer. At $$\theta = 0.5$$:
+The estimate from one sample is the reward times the derivative of the log-probability of the sampled answer. (The general formula below shows why.) The derivative of $$\log \theta$$ is $$1/\theta$$, and that of $$\log(1 - \theta)$$ is $$-1/(1 - \theta)$$. At $$\theta = 0.5$$:
 
 | Sample | Reward | Derivative of its log-probability | Product |
 |---|---|---|---|
 | yes | 3 | $$1/\theta = 2$$ | 6 |
 | no | 1 | $$-1/(1 - \theta) = -2$$ | −2 |
 
-Each answer comes up half of the time, so the average is $$(6 - 2)/2 = 2$$, as it should be.
+Each answer comes up half of the time, so the average is $$(6 - 2)/2 = 2$$, the derivative we computed above.
 
-**The general formula.** For a distribution $$p_\theta$$ with parameters $$\theta$$:
+**The general formula.** For a distribution $$p_\theta$$ with parameters $$\theta$$ and a reward $$f(x)$$, where $$\nabla_\theta$$ is the gradient with respect to $$\theta$$:
 
 $$
 \nabla_\theta\, \mathbb{E}_{x \sim p_\theta}[f(x)] = \sum_x f(x)\, \nabla_\theta p_\theta(x) = \sum_x f(x)\, p_\theta(x)\, \nabla_\theta \log p_\theta(x) = \mathbb{E}_{x \sim p_\theta}\big[f(x)\, \nabla_\theta \log p_\theta(x)\big] .
 $$
 
-The middle step uses $$\nabla p = p\, \nabla \log p$$, the derivative of a logarithm. It matters because the result is again an expectation under $$p_\theta$$, so sampling estimates it. This is **REINFORCE**, the core of [[Policy Gradients]] and of RL fine-tuning of language models. The vector $$\nabla_\theta \log p_\theta(x)$$ is called the **score**.
+The middle step uses $$\nabla p = p\, \nabla \log p$$, which is the rule $$(\log p)' = p'/p$$ solved for $$p'$$. After this step the sum has the form "probability times something", so it is again an expectation under $$p_\theta$$, and we can estimate it by sampling. This method is called **REINFORCE**. It is the core of [[Policy Gradients]], which train a program by rewarding good actions, and it is also used to train language models with rewards for good answers. The vector $$\nabla_\theta \log p_\theta(x)$$ is called the **score**.
 
-**The variance is high.** REINFORCE works for any $$f$$, even a non-differentiable reward, but single estimates can be far off: in the example they are 6 and −2, while the true value is 2. A common remedy is to subtract a **baseline** $$b$$ from the reward and use $$(f(x) - b)$$. With $$b = 2$$, the average reward in the example, the two products become $$(3 - 2) \cdot 2 = 2$$ and $$(1 - 2) \cdot (-2) = 2$$. Both are now exactly right. In real problems some noise remains, but a baseline can cut the variance a lot.
+**The variance is high.** REINFORCE works for any reward $$f$$, even one that has no derivative, such as "1 if the answer is correct, else 0". But single estimates can be far off: in the example they are 6 and −2, while the true value is 2. A common remedy is to subtract a **baseline** $$b$$ from the reward and use $$(f(x) - b)$$. With $$b = 2$$, the average reward in the example, the two products become $$(3 - 2) \cdot 2 = 2$$ and $$(1 - 2) \cdot (-2) = 2$$. Both are now exactly right, and the variance is 0. In real problems with more than two outcomes some noise remains, but a baseline close to the average reward usually reduces it.
 
-Subtracting $$b$$ keeps the estimate unbiased, because the score is zero on average: $$\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0$$.
+Subtracting $$b$$ does not change the average of the estimate. It subtracts $$b$$ times the score, and the score is zero on average, because the probabilities always add up to 1: $$\mathbb{E}[\nabla_\theta \log p_\theta] = \nabla_\theta \sum_x p_\theta(x) = \nabla_\theta 1 = 0$$.
 
 ## Importance sampling
 
-Sometimes you cannot sample from $$p$$, or sampling from $$p$$ wastes effort because the interesting part of $$f$$ is rare. Sample from an easier distribution $$q$$ instead, called the **proposal**, and correct for it with weights. If $$q$$ produces a value five times as often as $$p$$ would, count each of those samples with weight $$1/5$$. In general the weight of a value is $$w(x) = p(x)/q(x)$$:
+Sometimes you cannot sample from $$p$$. Or you can, but almost all samples are useless, because $$f$$ is 0 except for very rare values. Sample from an easier distribution $$q$$ instead, called the **proposal**, and correct for it with weights. If $$q$$ produces a value five times as often as $$p$$ would, count each of those samples with weight $$1/5$$. In general the weight of a value is $$w(x) = p(x)/q(x)$$:
 
 $$
 \mathbb{E}_{p}[f(X)] = \sum_x p(x) f(x) = \sum_x q(x)\, \frac{p(x)}{q(x)}\, f(x) = \mathbb{E}_{q}\big[w(X) f(X)\big], \qquad w(x) = \frac{p(x)}{q(x)} .
 $$
 
-(The same holds with integrals.) This needs $$q(x) > 0$$ wherever $$p(x) f(x) \neq 0$$. The estimator $$\frac1n \sum_i w(x_i) f(x_i)$$ with $$x_i \sim q$$ is unbiased.
+(The same holds with integrals.) This needs $$q(x) > 0$$ wherever $$p(x) f(x) \neq 0$$, otherwise some values that matter are never drawn. The right side is an expectation under $$q$$, so draw $$x_i$$ from $$q$$ and use the average $$\frac1n \sum_i w(x_i) f(x_i)$$. It is unbiased.
 
 ### A rare event
 
-Estimate $$P(X > 4)$$ for $$X \sim \mathcal{N}(0, 1)$$. The true value is $$3.17 \times 10^{-5}$$. Plain Monte Carlo with $$n = 10{,}000$$ samples expects $$0.3$$ hits: most runs see none and report 0. Its relative standard error is about 180%.
+Estimate $$P(X > 4)$$ for $$X \sim \mathcal{N}(0, 1)$$. Here $$f(x)$$ is 1 if $$x > 4$$ and 0 otherwise. The true value is $$3.17 \times 10^{-5}$$, about 1 in 32,000. Plain Monte Carlo with $$n = 10{,}000$$ samples gets $$10{,}000 \cdot 3.17 \times 10^{-5} \approx 0.3$$ samples above 4 on average, so most runs see none and report 0. The standard error divided by the true value is about $$1/\sqrt{0.317} \approx 1.8$$, or 180%.
 
-Now sample from $$q = \mathcal{N}(4, 1)$$, which puts half its samples past 4. The weight is the ratio of the two Gaussian densities:
+Now sample from $$q = \mathcal{N}(4, 1)$$, which puts half its samples past 4. The weight is the ratio of the two Gaussian densities. The factors in front are equal and cancel, and in the exponent $$-x^2/2 + (x - 4)^2/2 = -4x + 8$$:
 
 $$
 w(x) = \frac{e^{-x^2/2}}{e^{-(x - 4)^2/2}} = e^{-4x + 8} .
 $$
 
-With the same 10,000 samples, the relative standard error drops to about 2%. That is a variance reduction of several thousand times, from choosing where to look.
+A sample at $$x = 4.5$$, for example, counts only $$e^{-10} \approx 0.00005$$. With the same 10,000 samples, the relative standard error drops from 180% to about 2%. The variance, its square, becomes several thousand times smaller, only because the samples fall where $$f$$ is not 0.
 
 ### When it goes wrong
 
-Importance sampling fails when $$q$$ is small in a place where $$p\,\lvert f \rvert$$ is large. Samples rarely land there, but when one does, its weight $$p/q$$ is enormous. The estimate then looks stable for a long time and jumps when one heavy sample arrives. The variance, which is governed by $$\mathbb{E}_q[w^2 f^2]$$, can be huge or even infinite.
+Importance sampling fails when $$q$$ is small in a place where $$p\,\lvert f \rvert$$ is large. Samples rarely land there, but when one does, its weight $$p/q$$ is very large. The estimate then looks stable for a long time and jumps when such a heavy sample arrives. The variance depends on $$\mathbb{E}_q[w^2 f^2]$$, which can even be infinite.
 
-Two rules of thumb for choosing $$q$$: it should have heavier tails than $$p$$, not lighter, and the ideal $$q$$ is proportional to $$p\,\lvert f \rvert$$.
+Two rules help to choose $$q$$. Far from the centre, in the tails, $$q$$ should not fall faster than $$p$$, because there the weights $$p/q$$ would become very large. And $$q$$ should be large where $$p\,\lvert f \rvert$$ is large. The smallest variance is reached when $$q$$ is proportional to $$p\,\lvert f \rvert$$.
 
 To check a set of samples, look at how unequal the weights are. The **effective sample size**
 
@@ -246,25 +246,25 @@ $$
 \frac{(\sum_i w_i)^2}{\sum_i w_i^2}
 $$
 
-tells you how many samples from $$p$$ your weighted set is worth. With 100 equal weights it is 100. If one weight is far larger than all the others, it is close to 1.
+tells you roughly how many samples drawn directly from $$p$$ your weighted set is worth. With 100 weights of 1 it is $$100^2/100 = 100$$. If one weight is far larger than all the others, it is close to 1, because then this one sample decides the result.
 
-This number ignores $$f$$: it says how well $$q$$ stands in for $$p$$ as a whole. In the rare-event example it is only about 10 out of 10,000, yet the estimate of $$P(X > 4)$$ is good to 2%. To judge the estimate of one particular $$f$$, use $$w_i \lvert f(x_i) \rvert$$ in place of $$w_i$$, which gives about 1,800 there.
+This number does not look at $$f$$. It says how well samples from $$q$$ can replace samples from $$p$$ for any question. In the rare-event example, $$q$$ hardly ever samples near 0, where $$p$$ has most of its probability, so the effective sample size is only about 10 out of 10,000. For the question "how likely is $$X > 4$$?" this does no harm, and the estimate is good to 2%. To judge the estimate for one particular $$f$$, use $$w_i \lvert f(x_i) \rvert$$ in place of $$w_i$$, which gives about 1,800 there.
 
-If $$p$$ is known only up to a constant, $$p = \tilde p / Z$$, use **self-normalized** weights $$w_i / \sum_j w_j$$ computed from $$\tilde p$$; $$Z$$ cancels, at the cost of a small bias. Now $$q$$ has to cover all of $$p$$, not only the part where $$f$$ matters, because the average weight must estimate $$Z$$.
+Sometimes you know $$p$$ only up to a constant: $$p = \tilde p / Z$$, where you can compute $$\tilde p$$ but not the number $$Z$$ that makes the total 1. Then compute the weights $$w_i$$ from $$\tilde p$$ and divide each by their sum, $$w_i / \sum_j w_j$$ (**self-normalized** weights). $$Z$$ cancels. The price is a small bias, which shrinks as $$n$$ grows. Here $$q$$ has to cover all of $$p$$, not only the part where $$f$$ is not 0, because the average weight is now an estimate of $$Z$$.
 
-Importance weights are everywhere in RL: off-policy methods reweight data collected by an old policy with the ratio $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$, which can be trusted only while the two policies stay close. PPO clips that ratio: once it leaves a small range around 1, the objective stops rewarding any further change.
+Importance weights are also used in reinforcement learning, where a program, for example one that plays a game, learns from rewards. Its **policy** $$\pi(a \mid s)$$ gives the probability of action $$a$$ in situation $$s$$. To improve a new policy with games that were played by an old one, each action is weighted with the ratio $$\pi_{\text{new}}(a \mid s) / \pi_{\text{old}}(a \mid s)$$. If the two policies differ too much, a few weights become very large and the estimate is unreliable. A common algorithm called PPO therefore clips this ratio: once it leaves a small range around 1, the objective stops rewarding any further change.
 
 ## Markov chain Monte Carlo
 
-Some distributions are known only up to a normalizing constant: $$p(x) = \tilde p(x)/Z$$, where you can compute $$\tilde p(x)$$ but not $$Z$$. The typical case is a Bayesian posterior, $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)$$ ([[Bayes' Theorem]]). You cannot sample from such a $$p$$ directly, but you can still compare two points, because $$Z$$ cancels in the ratio $$p(x')/p(x) = \tilde p(x')/\tilde p(x)$$.
+Take again a distribution known only up to a constant, $$p(x) = \tilde p(x)/Z$$. The typical case is the posterior in [[Bayes' Theorem]], $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\, p(\theta)$$: likelihood times prior is easy to compute, but the evidence, which plays the role of $$Z$$, is not. You cannot sample from such a $$p$$ directly, but you can still compare two points, because $$Z$$ cancels in the ratio $$p(x')/p(x) = \tilde p(x')/\tilde p(x)$$.
 
-**Markov chain Monte Carlo** uses these ratios to build a random walk that visits each region as often as $$p$$ says it should. The points it visits are the samples.
+**Markov chain Monte Carlo** (MCMC) uses these ratios to build a random walk. Where $$p$$ is twice as high, the walk spends twice as much time in the long run. The points it visits are the samples.
 
 **The simplest version.** From the current point, propose a random step that is equally likely in both directions. If the new point has a higher $$\tilde p$$, go there. If it is lower, go there only with probability equal to the ratio, and otherwise stay.
 
-Take two points with $$\tilde p(x) = 2$$ and $$\tilde p(x') = 1$$. Proposed moves from $$x$$ down to $$x'$$ are accepted half of the time, and proposed moves back up always. So the walk leaves $$x'$$ twice as easily as it leaves $$x$$. In the long run it spends twice as much time at $$x$$, which is what $$p$$ asks for.
+Take two points with $$\tilde p(x) = 2$$ and $$\tilde p(x') = 1$$. Proposed moves from $$x$$ down to $$x'$$ are accepted half of the time, because the ratio is 1/2. Proposed moves back up are always accepted. So the walk leaves $$x'$$ twice as easily as it leaves $$x$$. In the long run it spends twice as much time at $$x$$, and $$p(x)$$ is indeed twice $$p(x')$$.
 
-**The general version.** The **Metropolis–Hastings** algorithm also allows proposals $$q(x' \mid x)$$ that favour some directions, and corrects for that. From the current point $$x$$:
+**The general version.** The **Metropolis–Hastings** algorithm also allows proposals that favour some directions, and corrects for that. $$q(x' \mid x)$$ is the probability of proposing $$x'$$ when the walk is at $$x$$. From the current point $$x$$:
 
 1. Propose $$x' \sim q(x' \mid x)$$, e.g. $$x' = x + 0.5\,\varepsilon$$ with Gaussian $$\varepsilon$$.
 2. Compute the acceptance probability
@@ -275,7 +275,7 @@ Take two points with $$\tilde p(x) = 2$$ and $$\tilde p(x') = 1$$. Proposed move
 
 3. With probability $$a$$ move to $$x'$$; otherwise stay at $$x$$ (and count $$x$$ again).
 
-For a symmetric proposal the two $$q$$ terms cancel, and this is the simple version above.
+If a step from $$x$$ to $$x'$$ is proposed as often as one from $$x'$$ to $$x$$ (a symmetric proposal), the two $$q$$ terms cancel, and this is the simple version above.
 
 **Why it works.** Let $$T(x \to x')$$ be the probability that the walk, standing at $$x$$, moves to $$x'$$. The acceptance rule makes the traffic between any two points equal in both directions, which is called **detailed balance**:
 
@@ -283,17 +283,17 @@ $$
 p(x)\, T(x \to x') = p(x')\, T(x' \to x) .
 $$
 
-So if the walk's position already has distribution $$p$$, a step leaves that distribution unchanged.
+Imagine many walkers spread out according to $$p$$. In one step, as many move from $$x$$ to $$x'$$ as from $$x'$$ to $$x$$, so the distribution of the walkers stays $$p$$.
 
-The price: successive samples are correlated, the chain needs a **burn-in** period to forget its start, and $$n$$ correlated samples are worth fewer independent ones, so the $$\sigma/\sqrt{n}$$ law holds only with a smaller effective $$n$$.
+This method has two costs. Each point is close to the one before, so the samples are correlated, and $$n$$ of them are worth fewer than $$n$$ independent samples. In $$\sigma/\sqrt{n}$$ you have to use this smaller number, the effective $$n$$. And the first points still depend on where the walk started, so they are usually thrown away. This first part is called the **burn-in**.
 
-Random-walk proposals scale badly with dimension; gradient-based samplers (Hamiltonian Monte Carlo, Langevin dynamics, which steps along $$\nabla \log \tilde p$$ plus noise) do much better, and Langevin-type sampling is the ancestor of the sampling loop in [[Diffusion Models]].
+In many dimensions a random step almost always leads to a less likely point, so the walk has to take very small steps and moves slowly. Better methods use the gradient $$\nabla \log \tilde p$$, which points towards more likely regions. Langevin dynamics, for example, takes a step along this gradient and adds some noise. Hamiltonian Monte Carlo also uses the gradient. [[Diffusion Models]] generate images with a loop of steps similar to Langevin dynamics.
 
-Figure 2 measures the three main claims of this note: the $$1/\sqrt{n}$$ law, the variance reduction of importance sampling for the rare event, and the cost of correlated MCMC samples.
+Figure 2 tests three claims of this note by simulation: the $$1/\sqrt{n}$$ rule, the smaller variance of importance sampling for the rare event, and the cost of correlated MCMC samples.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/monte-carlo-error-and-sampling.png" alt="Three panels. a: log-log plot of the root-mean-square error of the dart estimate of pi against the number of darts from 10 to 100,000; the measured points lie on the line 1.64 over root n, fitted slope minus 0.502. b: bar chart of 2,000 estimates of P(X greater than 4) from 10,000 samples each; plain Monte Carlo returns 0 in 74% of runs, 10 to the minus 4 in 22%, 2 times 10 to the minus 4 in 4% and 3 times 10 to the minus 4 in 0.4%, while every importance-sampling run lands within 0.24 times 10 to the minus 5 of the true 3.17 times 10 to the minus 5. c: traces of two Metropolis-Hastings chains on a two-bump density; with step 2.5 the chain jumps between the bumps near minus 2 and plus 2 constantly, while with step 0.2 it stays near minus 2 for all 1,500 steps shown." loading="lazy">
-<figcaption>Figure 2. Monte Carlo error, measured. (a) Over 2,000 repeated games the error falls exactly like 1/√n. (b) A rare event: plain sampling usually answers 0, importance sampling is right every time. (c) A random walk between two bumps: steps that are too small stay stuck at the first bump. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. Monte Carlo error, measured. (a) The error measured over 2,000 repeated games follows the line 1.64/√n. (b) A rare event, estimated 2,000 times: plain sampling answers 0 in 74% of the runs, while every importance-sampling estimate is within 8% of the true value. (c) A random walk between two bumps: steps that are too small stay stuck at the first bump. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (simulation).</span></figcaption>
 </figure>
 
@@ -309,28 +309,28 @@ The standard error is $$\sigma/\sqrt{n}$$, so $$n = (\sigma / \text{error})^2$$:
 <details class="nb-check" markdown="1">
 <summary markdown="span">Turn the uniform draw $$u = 0.75$$ into a sample from the exponential distribution with rate $$\lambda = 0.5$$.</summary>
 
-Invert $$F(x) = 1 - e^{-\lambda x}$$: $$x = -\ln(1 - u)/\lambda = -\ln(0.25)/0.5 = 1.386/0.5 \approx 2.77$$. Since $$F(2.77) = 0.75$$, this is the distribution's 75th percentile (see [Inverse-CDF sampling](#inverse-cdf-sampling)).
+Invert $$F(x) = 1 - e^{-\lambda x}$$: $$x = -\ln(1 - u)/\lambda = -\ln(0.25)/0.5 = 1.386/0.5 \approx 2.77$$. Since $$F(2.77) = 0.75$$, 75% of the distribution lies below this value, which is called the 75th percentile (see [Inverse-CDF sampling](#inverse-cdf-sampling)).
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">A VAE samples its latent code as $$x \sim \mathcal{N}(\mu, \sigma^2)$$. Why write the sample as $$\mu + \sigma\varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, 1)$$ instead of drawing it directly?</summary>
+<summary markdown="span">A neural network outputs $$\mu$$ and $$\sigma$$, and a sample $$x \sim \mathcal{N}(\mu, \sigma^2)$$ is used in the loss. Why write the sample as $$\mu + \sigma\varepsilon$$ with $$\varepsilon \sim \mathcal{N}(0, 1)$$ instead of drawing it directly?</summary>
 
-A sample drawn directly from $$\mathcal{N}(\mu, \sigma^2)$$ comes out of a random number generator that the chain rule cannot pass through, so the loss gets no gradient with respect to $$\mu$$ and $$\sigma$$. In $$\mu + \sigma\varepsilon$$ the randomness sits in $$\varepsilon$$, which does not depend on the parameters, and the sample is an ordinary differentiable function of $$\mu$$ and $$\sigma$$.
+A sample drawn directly from $$\mathcal{N}(\mu, \sigma^2)$$ is just a number from a random number generator. Nothing says how it would change with $$\mu$$ and $$\sigma$$, so there is no derivative to train the network with. In $$\mu + \sigma\varepsilon$$ the randomness sits in $$\varepsilon$$, which does not depend on the parameters. The sample then has the derivative 1 with respect to $$\mu$$ and $$\varepsilon$$ with respect to $$\sigma$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Four importance-sampling samples have weights 1, 1, 1 and 7. What is their effective sample size, and what does it tell you?</summary>
 
-$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. The four samples are worth about two independent ones, because one heavy sample dominates the estimate. A small effective sample size warns that the proposal $$q$$ is far from $$p$$: in some places $$p$$ is large and $$q$$ is small.
+$$(\sum_i w_i)^2 / \sum_i w_i^2 = 10^2 / (1 + 1 + 1 + 49) = 100/52 \approx 1.9$$. The four samples are worth about two independent ones, because one heavy sample holds 7/10 of the total weight. A small effective sample size warns that the proposal $$q$$ is far from $$p$$: in some places $$p$$ is large and $$q$$ is small.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A Metropolis–Hastings chain accepts 95% of its proposals. Is that a sign that it is sampling well?</summary>
 
-No. A very high acceptance rate usually means the proposal steps are tiny: almost every move is accepted, but the chain barely moves, its samples are strongly correlated and it may never reach other modes. In Figure 2c the chain with 90% acceptance has an effective sample size of about 4 in 5,000 steps; the one with 37% has about 311.
+No. A very high acceptance rate usually means the proposal steps are tiny: almost every move is accepted, but the chain barely moves, its samples are strongly correlated, and it may never reach other regions of high probability. In Figure 2c the chain with 90% acceptance has an effective sample size of about 4 in 5,000 steps; the one with 37% has about 311.
 
 </details>
 
@@ -342,7 +342,7 @@ No. A very high acceptance rate usually means the proposal steps are tiny: almos
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Figure 2: all the numbers.** Monte Carlo error, measured. (a) The root-mean-square error of the dart estimate of π over 2,000 independent runs at each n. The points sit on the predicted 1.64/√n (at n = 1,000 the measured error is 0.052, as computed above); a fitted line has slope −0.502 on the log-log axes.
+**Figure 2: all the numbers.** Monte Carlo error, measured. (a) The root-mean-square error (the square root of the average squared error) of the dart estimate of π over 2,000 independent runs at each n. The points sit on the predicted 1.64/√n (at n = 1,000 the measured error is 0.052, as computed above); a fitted line has slope −0.502 on the log-log axes.
 
 (b) The rare event P(X > 4) = 3.17 × 10⁻⁵, estimated 2,000 times with 10,000 samples each. Plain Monte Carlo can only return a multiple of 10⁻⁴: it says 0 in 74% of runs and overshoots threefold in most of the rest, a relative standard deviation of 176%. Importance sampling from N(4, 1) has a relative standard deviation of 2.2%, a variance about 6,600 times smaller, and no run is off by more than 0.24 × 10⁻⁵.
 

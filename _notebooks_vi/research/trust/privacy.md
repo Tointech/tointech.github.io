@@ -1,7 +1,7 @@
 ---
 title: Privacy in Machine Learning
 subtitle: "Quyền riêng tư trong học máy"
-updated: 2027-01-01
+updated: 2027-01-02
 subcategory: trust
 order: 4
 tags: [data-reliability, privacy, ethics]
@@ -14,13 +14,13 @@ aliases: [Privacy, Differential Privacy, Federated Learning, Membership Inferenc
 
 ## Xóa tên là chưa đủ {#removing-names-is-not-enough}
 
-Giả sử một bệnh viện xóa tên khỏi hồ sơ nhưng giữ lại ngày sinh, giới tính và mã bưu chính. Gộp lại, chúng giống như một dấu vân tay: Sweeney (2000) ước tính rằng ngày sinh, giới tính và mã ZIP 5 chữ số đủ để 87% dân số Mỹ trở thành duy nhất. (Một [nghiên cứu sau đó](https://crypto.stanford.edu/~pgolle/papers/census.html), dùng số liệu điều tra dân số mới hơn, tính ra 63%, vẫn là phần lớn dân số.) Ai có một danh sách khác chứa các cột đó *kèm theo* tên, chẳng hạn danh sách cử tri, đều có thể ghép hai bên lại. Đây là **tấn công liên kết (linkage attack)**.
+Giả sử một bệnh viện xóa tên khỏi hồ sơ nhưng giữ lại ngày sinh, giới tính và mã bưu chính. Gộp lại, chúng giống như một dấu vân tay: Sweeney (2000) ước tính rằng ngày sinh, giới tính và mã ZIP 5 chữ số đủ để 87% dân số Mỹ trở thành duy nhất, nghĩa là không ai khác có cùng ba giá trị đó. (Một [nghiên cứu sau đó](https://crypto.stanford.edu/~pgolle/papers/census.html), dùng số liệu điều tra dân số mới hơn, tính ra 63%, vẫn là phần lớn dân số.) Ai có một danh sách khác chứa các cột đó *kèm theo* tên, chẳng hạn danh sách cử tri, đều có thể ghép hai bên lại. Đây là **tấn công liên kết (linkage attack)**.
 
-Hành vi cũng làm lộ danh tính. Trong bộ điểm chấm phim "ẩn danh" mà Netflix công bố, chỉ tám lượt chấm là đủ để chỉ ra đúng một người trong 99% hồ sơ, kể cả khi hai lượt bị sai và ngày tháng lệch tới hai tuần (Narayanan và Shmatikov, 2008).
+Hành vi cũng làm lộ danh tính. Netflix từng công bố một bộ điểm chấm phim "ẩn danh", không có tên người dùng. Giả sử bạn biết tám bộ phim mà một đồng nghiệp đã chấm, cùng ngày tháng áng chừng. Chỉ tám lượt chấm như vậy là đủ để chỉ ra đúng một người trong 99% hồ sơ, kể cả khi hai lượt bị sai và ngày tháng lệch tới hai tuần (Narayanan và Shmatikov, 2008).
 
-Ngay cả khi chỉ công bố số tổng, dữ liệu vẫn có thể lộ. Mỗi bảng số là một phương trình về những hồ sơ bị giấu, và khi có đủ phương trình thì chỉ còn một nghiệm. Abowd và cộng sự (2023) đã giải bài toán này với các bảng đã công bố của cuộc điều tra dân số Mỹ năm 2010, và dựng lại chính xác hồ sơ của 97 triệu người (khu nhà, giới tính, nhóm tuổi, chủng tộc và sắc tộc; không có tên).
+Ngay cả khi chỉ công bố số tổng, dữ liệu vẫn có thể lộ. Giả sử một bảng cho biết một con phố có hai người ở với tuổi trung bình là 40, và một bảng khác cho biết người lớn tuổi hơn 50 tuổi. Vậy người kia phải 30 tuổi, dù không ai công bố điều đó. Mỗi bảng số là một phương trình về những hồ sơ bị giấu, và khi có đủ phương trình thì chỉ còn một nghiệm. Abowd và cộng sự (2023) đã giải bài toán này với các bảng đã công bố của cuộc điều tra dân số Mỹ năm 2010, và dựng lại chính xác hồ sơ của 97 triệu người (khu nhà, giới tính, nhóm tuổi, chủng tộc và sắc tộc; không có tên).
 
-Bài học: bạn không thể quyết định cột nào là "định danh", vì điều đó phụ thuộc vào những gì kẻ tấn công đã biết, hoặc sẽ tìm ra vào năm sau. Hai từ sau giúp phân biệt rõ. Dữ liệu **giả danh (pseudonymised)** là dữ liệu đã thay tên bằng mã; vẫn có thể nối ngược lại, nên theo các luật như GDPR đó vẫn là dữ liệu cá nhân đối với bất kỳ ai có cách hợp lý để giải mã, trước hết là người giữ bảng mã. Dữ liệu **ẩn danh (anonymous)** là dữ liệu mà không ai có thể nối với một người bằng cách hợp lý nào, một khẳng định mạnh hơn nhiều.
+Bài học: bạn không thể quyết định cột nào là "định danh", vì điều đó phụ thuộc vào những gì kẻ tấn công đã biết, hoặc sẽ tìm ra vào năm sau. Hai từ sau giúp phân biệt rõ. Dữ liệu **giả danh (pseudonymised)** là dữ liệu đã thay tên bằng mã; vẫn có thể nối ngược lại, nên theo các luật như GDPR, luật bảo vệ dữ liệu của Liên minh châu Âu, đó vẫn là dữ liệu cá nhân đối với bất kỳ ai có cách hợp lý để giải mã, trước hết là người giữ bảng mã. Dữ liệu **ẩn danh (anonymous)** là dữ liệu mà không ai có thể nối với một người bằng cách hợp lý nào, một khẳng định mạnh hơn nhiều.
 
 ## Một mô hình đã huấn luyện làm lộ điều gì {#what-a-trained-model-leaks}
 
@@ -28,7 +28,7 @@ Bài học: bạn không thể quyết định cột nào là "định danh", v�
 
 Câu hỏi này gọi là **suy luận thành viên (membership inference)**. Nghe có vẻ vô hại, cho tới khi tập dữ liệu là "bệnh nhân của một phòng khám cai nghiện".
 
-Huấn luyện làm loss trên các mẫu huấn luyện giảm xuống, nên cách tấn công tự nhiên là "loss thấp nghĩa là thành viên". Cách này không tốt. Câu "Cảm ơn bạn đã gửi email" có loss thấp trong mọi mô hình ngôn ngữ, dù mô hình có học câu đó hay không. Điều quan trọng là loss có thấp hơn *so với khi mô hình không được học mẫu này* hay không.
+[[Loss Functions|Loss]] trên một mẫu cho biết mô hình dự đoán mẫu đó tệ đến đâu. Huấn luyện làm loss trên các mẫu huấn luyện giảm xuống, nên cách tấn công tự nhiên là "loss thấp nghĩa là thành viên". Cách này không tốt. Câu "Cảm ơn bạn đã gửi email" có loss thấp trong mọi mô hình ngôn ngữ, dù mô hình có học câu đó hay không. Điều quan trọng là loss có thấp hơn *so với khi mô hình không được học mẫu này* hay không.
 
 **Likelihood ratio attack** (tấn công bằng tỉ số hợp lý, gọi tắt là LiRA; Carlini và cộng sự, 2022) đo đúng điều đó. Kẻ tấn công huấn luyện nhiều mô hình tương tự, một nửa có mẫu đó và một nửa không, rồi xem mô hình bị tấn công giống nửa nào hơn.
 
@@ -63,33 +63,33 @@ Huấn luyện làm loss trên các mẫu huấn luyện giảm xuống, nên c�
 <figcaption>Hình 1. Độ tự tin của mô hình trên một mẫu, qua nhiều lần huấn luyện không có mẫu đó (xanh) và có mẫu đó (cam). Đường đứt nét là giá trị đo được ở mô hình bị tấn công (tính toán từ số liệu giả định).</figcaption>
 </figure>
 
-Để đọc Hình 1 (số liệu giả định, mọi đường cong có độ lệch chuẩn bằng 1), hãy nhìn đường đứt nét, tức giá trị mà kẻ tấn công thấy. Đường nào trong hai đường cong làm giá trị này dễ xảy ra hơn, và hơn bao nhiêu?
+Trục ngang của Hình 1 là độ tự tin của mô hình vào đáp án đúng, viết dưới dạng **log-odds**, $$\ln\frac{p}{1-p}$$ với xác suất $$p$$. Giá trị 0 nghĩa là $$p = 50\%$$, 3.5 nghĩa là 97% và 6.5 nghĩa là 99.8%. Mọi đường cong đều là đường hình chuông có độ lệch chuẩn 1, và các số là giả định. Hãy nhìn đường đứt nét, tức giá trị mà kẻ tấn công thấy. Đường nào trong hai đường cong làm giá trị này dễ xảy ra hơn, và hơn bao nhiêu?
 
-- **Mẫu điển hình.** Mô hình tự tin, 6.5, nhưng không có mẫu này nó cũng tự tin gần bằng vậy: hai đường cong gần như trùng nhau. Nếu mẫu là thành viên thì giá trị này chỉ dễ xảy ra hơn 1.1 lần, nên nó hầu như không cho biết gì.
-- **Mẫu khác thường.** Độ tự tin thấp hơn, 3.5. Nhưng các mô hình không học mẫu này nằm quanh 1, cách 2.5, còn các mô hình có học nó nằm quanh 4, chỉ cách 0.5. Với hai đường hình chuông có độ rộng 1, điều này làm giá trị đó dễ xảy ra hơn $$e^{(2.5^2 - 0.5^2)/2} = e^{3} \approx 20$$ lần nếu mẫu là thành viên.
+- **Mẫu điển hình.** Mô hình tự tin, 6.5, nhưng không có mẫu này nó cũng tự tin gần bằng vậy: hai đường cong gần như trùng nhau. Một đường có tâm ở 6, đường kia ở 6.3. Nếu mẫu là thành viên thì giá trị này chỉ dễ xảy ra hơn 1.1 lần, nên nó hầu như không cho biết gì.
+- **Mẫu khác thường.** Độ tự tin thấp hơn, 3.5. Nhưng các mô hình không học mẫu này nằm quanh 1, cách 2.5, còn các mô hình có học nó nằm quanh 4, chỉ cách 0.5. Ở khoảng cách $$d$$ tính từ tâm, độ cao của đường hình chuông có độ lệch chuẩn 1 tỉ lệ với $$e^{-d^2/2}$$. Chia hai độ cao cho nhau, ta được $$e^{(2.5^2 - 0.5^2)/2} = e^{3} \approx 20$$, tức là giá trị này dễ xảy ra hơn 20 lần nếu mẫu là thành viên. (Cũng công thức đó cho ra số 1.1 ở trên, với khoảng cách 0.5 và 0.2.)
 
 Vậy người gặp rủi ro nhiều nhất là người khác với phần còn lại của dữ liệu, vì mô hình không thể đoán ra họ từ những người khác.
 
-Cũng bài báo đó cảnh báo về cách chấm điểm các cuộc tấn công. Quyền riêng tư không phải là một con số trung bình: một cách tấn công làm lộ 1 người trong 1,000 người với độ chắc chắn gần tuyệt đối là một rò rỉ nghiêm trọng, nhưng accuracy trung bình của nó chỉ khoảng 50%. Vì vậy, hãy báo cáo **tỉ lệ dương tính thật ở mức dương tính giả thấp**: cách tấn công tìm được bao nhiêu thành viên, nếu chỉ được quy kết sai rất ít người ngoài? Trên ảnh CIFAR-10, với số thành viên bằng số người ngoài, hai cách chấm điểm cho kết quả khác nhau:
+Cũng bài báo đó cảnh báo về cách chấm điểm các cuộc tấn công. Quyền riêng tư không phải là một con số trung bình: một cách tấn công làm lộ 1 người trong 1,000 người với độ chắc chắn gần tuyệt đối là một rò rỉ nghiêm trọng, nhưng accuracy trung bình của nó chỉ khoảng 50%, vì với 999 người còn lại nó chỉ đoán mò. Vì vậy, hãy báo cáo **tỉ lệ dương tính thật ở mức dương tính giả thấp**: cách tấn công tìm được bao nhiêu thành viên, nếu chỉ được quy kết sai rất ít người ngoài? Lấy CIFAR-10, một tập ảnh nhỏ thuộc mười lớp. Với số thành viên bằng số mẫu ngoài, hai cách chấm điểm cho kết quả khác nhau:
 
 | Cách tấn công | Đúng tính chung | Thành viên tìm được khi cho phép 0.1% quy kết sai |
 |---|---|---|
 | cách đơn giản dựa vào loss | 59.4% | 0.0% |
 | LiRA | 63.8% | 8.4% |
 
-Theo con số đầu, hai cách tấn công gần như ngang nhau. Theo con số sau, chỉ LiRA là nguy hiểm: trong 10,000 thành viên và 10,000 người ngoài, nó sẽ chỉ ra 840 thành viên mà chỉ quy kết sai 10 người.
+Theo con số đầu, hai cách tấn công gần như ngang nhau. Theo con số sau, chỉ LiRA là nguy hiểm: trong 10,000 thành viên và 10,000 người ngoài, nó sẽ chỉ ra 840 thành viên (8.4%) mà chỉ quy kết sai 10 người (0.1%).
 
-Hãy cẩn thận với những khẳng định như vậy về LLM. Trong nhiều nghiên cứu, thành viên là tài liệu cũ còn mẫu ngoài là tài liệu mới, nên cách tấn công có thể thành công chỉ nhờ nhận ra *thời gian*. Meeus và cộng sự (2024) cho thấy điều này bằng một bộ phân loại chỉ đếm từ và không hề nhìn vào LLM: trên một benchmark phổ biến, AUC của nó là 0.99 (0.5 là đoán mò, 1 là hoàn hảo; xem [[Evaluation Metrics]]). Khi chia ngẫu nhiên đúng cách, ngay cả các cách tấn công mạnh cũng chỉ đạt AUC dưới 0.7 trong điều kiện huấn luyện thực tế (Hayes và cộng sự, 2025).
+Hãy cẩn thận với những khẳng định như vậy về LLM. Trong nhiều nghiên cứu, thành viên là tài liệu cũ còn mẫu ngoài là tài liệu mới, nên cách tấn công có thể thành công chỉ nhờ nhận ra *thời gian*. Meeus và cộng sự (2024) cho thấy điều này bằng một bộ phân loại chỉ đếm từ và không hề nhìn vào LLM: trên một benchmark phổ biến, AUC của nó là 0.99 (0.5 là đoán mò, 1 là hoàn hảo; xem [[Evaluation Metrics]]). Phép thử công bằng là lấy các tài liệu cùng loại và cùng thời gian, rồi để ngẫu nhiên quyết định tài liệu nào được đưa vào huấn luyện. Khi chia ngẫu nhiên như vậy, ngay cả các cách tấn công mạnh cũng chỉ đạt AUC dưới 0.7 trong điều kiện huấn luyện thực tế (Hayes và cộng sự, 2025).
 
 ### Có thể lấy dữ liệu huấn luyện ra không? {#can-the-training-data-be-pulled-out}
 
 Một mô hình **ghi nhớ (memorize)** một đoạn văn nếu có prompt phù hợp khiến nó viết lại đoạn đó gần như từng chữ. Việc lấy đoạn văn ra gọi là **trích xuất (extraction)**.
 
-- Carlini và cộng sự (2021) kiểm tra 1,800 đầu ra đáng ngờ của GPT-2 và xác nhận 604 đoạn được ghi nhớ, một số có tên và thông tin liên lạc.
+- Carlini và cộng sự (2021) kiểm tra 1,800 đầu ra đáng ngờ của mô hình ngôn ngữ GPT-2 và xác nhận 604 đoạn trong đó là nguyên văn từ dữ liệu huấn luyện, một số có tên và thông tin liên lạc.
 - Việc ghi nhớ tăng theo kích thước mô hình, theo số lần đoạn văn bị lặp lại, và theo độ dài của prompt (Carlini và cộng sự, 2023).
 - Phần lớn mô hình mở không ghi nhớ phần lớn các cuốn sách, nhưng Llama 3.1 70B có thể viết lại gần trọn tập Harry Potter đầu tiên chỉ từ vài chữ mở đầu (Cooper và cộng sự, 2025). Với các chatbot thương mại, Ahmed và cộng sự (2026) lấy lại được từ 4% đến 96% của chính cuốn sách đó, tùy mô hình và tùy việc các lớp bảo vệ có bị vượt qua hay không.
 
-Tại sao mô hình lại ghi nhớ, khi mục tiêu là tổng quát hóa? Feldman (2020) đưa ra một lý do. Dữ liệu thật có một **đuôi dài (long tail)** gồm các trường hợp hiếm. Nếu một loại hiếm chỉ xuất hiện một lần khi huấn luyện, mô hình không thể biết đó là nhiễu hay là quy luật thật, và nhớ nó là cách tốt nhất để làm đúng ở lần gặp sau. Vậy ghi nhớ có phần *có ích*, và nó không biến mất khi hết [[Overfitting and Generalization|overfitting]].
+Tại sao mô hình lại ghi nhớ, khi mục tiêu là tổng quát hóa? Feldman (2020) đưa ra một lý do. Dữ liệu thật có một **đuôi dài (long tail)** gồm các trường hợp hiếm, chẳng hạn ảnh một giống chó lạ giữa hàng nghìn ảnh các giống thường gặp. Nếu một loại hiếm chỉ xuất hiện một lần khi huấn luyện, mô hình không thể biết đó là nhiễu hay là quy luật thật, và nhớ nó là cách tốt nhất để làm đúng ở lần gặp sau. Vậy ghi nhớ có phần *có ích*, và nó không biến mất khi hết [[Overfitting and Generalization|overfitting]].
 
 Cách phòng vệ rẻ nhất là xóa các bản trùng lặp: trong nghiên cứu của Lee và cộng sự (2022), mô hình huấn luyện trên văn bản đã lọc trùng viết ra đoạn ghi nhớ ít hơn mười lần, với accuracy bằng hoặc tốt hơn. Đó không phải là bảo đảm, nhưng giúp được nhiều.
 
@@ -99,7 +99,7 @@ Cách phòng vệ rẻ nhất là xóa các bản trùng lặp: trong nghiên c�
 
 Ta muốn một khẳng định về *mọi* kẻ tấn công, kể cả trong tương lai. **Differential privacy** (DP, quyền riêng tư vi phân) làm được điều này bằng cách đổi câu hỏi. Nó không hỏi "đầu ra này có làm lộ ai không?". Nó hỏi "đầu ra có khác đi không nếu bạn không có trong dữ liệu?".
 
-Giả sử một nghiên cứu công bố "có" hoặc "không", với một chút ngẫu nhiên trong câu trả lời. Không có dữ liệu của bạn, nó nói "có" với xác suất 0.30; có dữ liệu của bạn thì xác suất là 0.33. Người nhìn thấy câu "có" hầu như không biết thêm gì về bạn, vì không có bạn thì câu đó cũng dễ xảy ra gần như vậy: hai xác suất chỉ chênh nhau 1.1 lần. DP đòi hỏi một giới hạn cho tỉ số này, với mọi kết quả và mọi người. Giới hạn đó được viết là $$e^{\varepsilon}$$, và tỉ số 1.1 ứng với $$\varepsilon = \ln 1.1 \approx 0.1$$.
+Giả sử một nghiên cứu công bố "có" hoặc "không", với một chút ngẫu nhiên trong câu trả lời. Không có dữ liệu của bạn, nó nói "có" với xác suất 0.30; có dữ liệu của bạn thì xác suất là 0.33. Người nhìn thấy câu "có" hầu như không biết thêm gì về bạn, vì không có bạn thì câu đó cũng dễ xảy ra gần như vậy: hai xác suất chỉ chênh nhau $$0.33 / 0.30 = 1.1$$ lần. DP đòi hỏi một giới hạn cho tỉ số này, với mọi kết quả và mọi người. Giới hạn đó được viết là $$e^{\varepsilon}$$, và tỉ số 1.1 ứng với $$\varepsilon = \ln 1.1 \approx 0.1$$.
 
 Tổng quát, một thuật toán ngẫu nhiên $$M$$ là **$$(\varepsilon,\delta)$$-differentially private** nếu với mọi cặp tập dữ liệu $$D$$ và $$D'$$ chỉ khác nhau ở một người, và mọi tập đầu ra $$S$$,
 
@@ -107,7 +107,9 @@ $$
 P\big(M(D) \in S\big) \le e^{\varepsilon}\, P\big(M(D') \in S\big) + \delta .
 $$
 
-$$\varepsilon$$ (epsilon) nhỏ nghĩa là dữ liệu của bạn hầu như không làm thay đổi kết quả nào. $$\delta$$ là một phần dự phòng rất nhỏ cho trường hợp xui, và nên nhỏ hơn nhiều so với một chia cho số người.
+Trong ví dụ, $$D$$ là dữ liệu có bạn, $$D'$$ là dữ liệu không có bạn và $$S$$ chỉ gồm đầu ra "có". Với $$\delta = 0$$, điều kiện trở thành $$0.33 \le 1.1 \times 0.30$$, và nó đúng.
+
+$$\varepsilon$$ (epsilon) nhỏ nghĩa là dữ liệu của bạn hầu như không làm thay đổi kết quả nào. $$\delta$$ là xác suất rất nhỏ mà giới hạn này được phép bị vượt. Nó nên nhỏ hơn nhiều so với một chia cho số người. Nếu không, một thuật toán công bố trọn vẹn hồ sơ của một người chọn ngẫu nhiên cũng được coi là riêng tư: với mỗi người, chuyện đó chỉ xảy ra với xác suất bằng một chia cho số người.
 
 Hãy để ý điều mà DP *không* hứa. Nếu một nghiên cứu dùng DP cho thấy hút thuốc gây ung thư, người hút thuốc có thể phải trả phí bảo hiểm cao hơn. Đó không phải là vi phạm quyền riêng tư: không có họ, nghiên cứu vẫn ra kết quả như vậy. DP bảo vệ bạn khỏi hậu quả của việc *tham gia*, không phải khỏi những điều đúng với những người giống bạn.
 
@@ -121,7 +123,7 @@ $$
 
 Người đã gian lận nói "có" trong hai trường hợp: lần tung đầu ngửa (một nửa), và lần đầu sấp rồi lần sau ngửa (một phần tư). Người không gian lận chỉ nói "có" trong trường hợp thứ hai.
 
-Tỉ số là 3, nên $$\varepsilon = \ln 3 \approx 1.1$$. Ai cũng có thể đổ câu "có" cho đồng xu.
+Tỉ số là $$\tfrac34 / \tfrac14 = 3$$, nên $$\varepsilon = \ln 3 \approx 1.1$$. (Với câu trả lời "không", hai xác suất là $$\tfrac14$$ và $$\tfrac34$$, nên tỉ số cũng là 3.) Ai cũng có thể đổ câu "có" cho đồng xu.
 
 Nhưng ta vẫn thấy được cả nhóm. Nếu tỉ lệ gian lận là $$\pi$$ thì tỉ lệ "có" kỳ vọng là
 
@@ -129,17 +131,17 @@ $$
 \tfrac34\pi + \tfrac14(1 - \pi) = \tfrac14 + \tfrac12\pi ,
 $$
 
-nên 40% "có" cho ta $$\pi = 2(0.40-0.25) = 30\%$$. Cái giá là nhiễu, và nhóm càng đông thì nhiễu càng ít quan trọng.
+vì người gian lận nói "có" với xác suất $$\tfrac34$$ còn những người khác với xác suất $$\tfrac14$$. Lấy tỉ lệ "có" trừ đi $$\tfrac14$$ rồi nhân đôi, ta được $$\pi$$. Vậy 40% "có" cho ta $$\pi = 2(0.40-0.25) = 30\%$$. Cái giá là nhiễu từ các đồng xu, và nhóm càng đông thì nhiễu càng ít quan trọng: sai số điển hình của ước lượng này là khoảng 10 điểm phần trăm với 100 sinh viên và 1 điểm với 10,000 sinh viên.
 
 ### Epsilon có nghĩa gì với kẻ tấn công {#what-epsilon-means-for-an-attacker}
 
-Gọi $$S$$ là các đầu ra khiến kẻ tấn công nói "bạn có trong dữ liệu". Khi đó định nghĩa trên giới hạn tỉ lệ dương tính thật (TPR) của họ theo tỉ lệ dương tính giả (FPR):
+Gọi $$S$$ là các đầu ra khiến kẻ tấn công nói "bạn có trong dữ liệu". Nếu bạn có trong đó, kẻ tấn công nói đúng, và xác suất của $$S$$ là tỉ lệ dương tính thật của họ. Nếu bạn không có, họ nói sai, và xác suất của $$S$$ là tỉ lệ dương tính giả. Khi đó định nghĩa trên giới hạn tỉ lệ dương tính thật (TPR) của họ theo tỉ lệ dương tính giả (FPR):
 
 $$
 \text{TPR} \le e^{\varepsilon}\, \text{FPR} + \delta .
 $$
 
-Câu trả lời "bạn không có trong dữ liệu" cũng có một giới hạn tương tự. Không cách tấn công nào vượt qua được, dù nó biết những gì (Hình 2).
+Câu trả lời "bạn không có trong dữ liệu" cũng có một giới hạn tương tự: $$1 - \text{FPR} \le e^{\varepsilon}(1 - \text{TPR}) + \delta$$. Không cách tấn công nào vượt qua được, dù nó biết những gì (Hình 2).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Đồ thị log-log của tỉ lệ dương tính thật cao nhất có thể theo tỉ lệ dương tính giả, với epsilon bằng 0, 1, 2, 4 và 8. Epsilon nhỏ giữ đường cong sát đường chéo; epsilon bằng 8 cho phép gần 100 phần trăm.">
@@ -169,15 +171,15 @@ Câu trả lời "bạn không có trong dữ liệu" cũng có một giới h�
 <figcaption>Hình 2. Tỉ lệ dương tính thật cao nhất mà một cách tấn công suy luận thành viên bất kỳ có thể đạt được trước một thuật toán ε-differentially private (tính toán, δ = 0, cả hai trục theo thang log). Các chấm đánh dấu mức dương tính giả 0.1%.</figcaption>
 </figure>
 
-Ở mức dương tính giả 0.1%, cách tấn công tốt nhất có thể chỉ tìm được 0.27% số thành viên nếu $$\varepsilon = 1$$, và 5.5% nếu $$\varepsilon = 4$$. Với $$\varepsilon = 8$$, giới hạn là 99.97%: trên giấy tờ, hầu như không loại trừ được gì.
+Ở mức dương tính giả 0.1%, cách tấn công tốt nhất có thể chỉ tìm được $$e^1 \times 0.1\% = 0.27\%$$ số thành viên nếu $$\varepsilon = 1$$, và $$e^4 \times 0.1\% = 5.5\%$$ nếu $$\varepsilon = 4$$. Với $$\varepsilon = 8$$, giới hạn thứ nhất là 298%, tức là không nói lên điều gì, còn giới hạn thứ hai cho 99.97%. Trên giấy tờ, một bảo đảm như vậy hầu như không loại trừ được gì.
 
-Quy tắc này cũng dùng ngược lại được: một cuộc tấn công mạnh vào mô hình "riêng tư" của bạn cho ra một cận dưới của $$\varepsilon$$. Nếu cận đó cao hơn giá trị bạn công bố thì có gì đó sai. Việc này gọi là **kiểm toán (auditing)**, và câu hỏi đầu tiên ở cuối bài là một ví dụ.
+Quy tắc này cũng dùng ngược lại được: một cuộc tấn công mạnh vào mô hình "riêng tư" của bạn cho ra một cận dưới của $$\varepsilon$$. Nếu cận đó cao hơn giá trị bạn công bố thì có gì đó sai. Việc này gọi là **kiểm toán (auditing)**, và câu hỏi đầu tiên trong phần [Tự kiểm tra](#check-yourself) là một ví dụ.
 
 ### Mỗi câu hỏi đều tốn ngân sách {#every-question-costs}
 
-Giả sử kẻ tấn công hỏi cùng một câu nhiều lần, và mỗi câu trả lời có nhiễu mới. Trung bình của các câu trả lời chứa ngày càng ít nhiễu và tiến gần đến giá trị thật. Vậy mỗi câu trả lời đều tiêu một phần quyền riêng tư, và hệ thống phải giữ một ngân sách.
+Giả sử kẻ tấn công hỏi cùng một câu nhiều lần, và mỗi câu trả lời có nhiễu mới. Trung bình của các câu trả lời chứa ngày càng ít nhiễu và tiến gần đến giá trị thật. Vậy mỗi câu trả lời đều tiêu một phần quyền riêng tư, và hệ thống phải giữ một ngân sách: một tổng $$\varepsilon$$ cố định, dùng hết thì ngừng trả lời.
 
-Quy tắc đơn giản là cộng các chi phí lại: mười câu hỏi, mỗi câu $$\varepsilon = 0.5$$, tốn nhiều nhất là 5.
+Quy tắc đơn giản là cộng các chi phí lại: mười câu hỏi, mỗi câu $$\varepsilon = 0.5$$, tốn nhiều nhất là $$10 \times 0.5 = 5$$.
 
 Với nhiễu Gauss ta có thể tính sát hơn, vì các nhiễu độc lập triệt tiêu nhau một phần: mười câu hỏi, mỗi câu tốn 1, tổng cộng chỉ tốn khoảng 3.6 chứ không phải 10 (tính toán ở $$\delta = 10^{-5}$$).
 
@@ -186,11 +188,11 @@ Với nhiễu Gauss ta có thể tính sát hơn, vì các nhiễu độc lập 
 Không ai tính được một người làm thay đổi trọng số cuối cùng của mạng bao nhiêu. **DP-SGD** (Abadi và cộng sự, 2016) tránh vấn đề này bằng cách làm cho từng bước của [[Stochastic Gradient Descent]] trở nên riêng tư:
 
 1. tính gradient của *từng mẫu riêng biệt*;
-2. **cắt (clip)** nó: nếu dài hơn giới hạn $$C$$ thì co lại còn $$C$$, để không ai kéo mô hình đi xa hơn mức đó;
+2. **cắt (clip)** nó: nếu dài hơn giới hạn $$C$$ thì co lại còn độ dài $$C$$, để không ai kéo mô hình đi xa hơn mức đó. Với $$C = 1$$, gradient $$(3, 4)$$ dài 5 và trở thành $$(0.6, 0.8)$$;
 3. cộng các gradient đã cắt và thêm nhiễu ngẫu nhiên tỉ lệ với $$C$$;
 4. thực hiện bước cập nhật, và để một chương trình (**accountant**, "kế toán") cộng dồn chi phí riêng tư của mọi bước.
 
-Nhiễu phải nhỏ so với tổng gradient của nhiều người. Từ đó có quy tắc chính của huấn luyện riêng tư: **quyền riêng tư được mua bằng dữ liệu và batch rất lớn**.
+Lượng nhiễu phụ thuộc vào $$C$$, không phụ thuộc vào số mẫu. Nếu cộng 100,000 gradient thay vì 100, tổng lớn hơn nhiều còn nhiễu vẫn như cũ, nên nó làm lệch bước cập nhật ít hơn hẳn. Từ đó có quy tắc chính của huấn luyện riêng tư: **quyền riêng tư được mua bằng dữ liệu và batch rất lớn**.
 
 Mô hình tốt nhất hiện nay cho thấy cái giá này. VaultGemma (2025) là một mô hình ngôn ngữ 1 tỉ tham số, huấn luyện hoàn toàn với DP ở $$\varepsilon \le 2$$, mỗi batch khoảng nửa triệu chuỗi. Trên các benchmark chuẩn, nó tốt ngang các mô hình không riêng tư của khoảng năm năm trước. Đổi lại, các phép thử không phát hiện đoạn nào bị ghi nhớ (Hình 3).
 
@@ -199,7 +201,7 @@ Mô hình tốt nhất hiện nay cho thấy cái giá này. VaultGemma (2025) l
 <figcaption>Hình 3. Trong khoảng một triệu đoạn huấn luyện, tỉ lệ đoạn mà mỗi mô hình viết tiếp đúng hoàn toàn hoặc gần đúng khi được cho 50 token đầu. "DP Gemma 2 1B" chính là VaultGemma; nó không có cột vì không phát hiện được đoạn nào. <span class="nb-credit">Nguồn: VaultGemma Team (2025), <a href="https://arxiv.org/abs/2510.15001">VaultGemma: A Differentially Private Gemma Model</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-Bắt đầu từ một mô hình đã pretrain thì rẻ hơn nhiều. De và cộng sự (2022) lấy một mạng đã pretrain trên 4 tỉ ảnh từ một tập dữ liệu nội bộ của Google, rồi fine-tune và đạt 83.8% trên ImageNet ở $$\varepsilon = 0.5$$. Đây là cách làm thông dụng hiện nay ([[Fine-Tuning and LoRA]]), với một lưu ý: bảo đảm chỉ áp dụng cho dữ liệu fine-tuning, không áp dụng cho dữ liệu đứng sau mô hình đã pretrain.
+Bắt đầu từ một mô hình đã pretrain thì rẻ hơn nhiều. De và cộng sự (2022) lấy một mạng đã pretrain trên 4 tỉ ảnh từ một tập dữ liệu nội bộ của Google, rồi fine-tune và đạt accuracy 83.8% trên ImageNet, một bài kiểm tra chuẩn với 1,000 lớp ảnh, ở $$\varepsilon = 0.5$$. Đây là cách làm thông dụng hiện nay ([[Fine-Tuning and LoRA]]), với một lưu ý: bảo đảm chỉ áp dụng cho dữ liệu fine-tuning, không áp dụng cho dữ liệu đứng sau mô hình đã pretrain.
 
 Cái giá cũng không chia đều: accuracy giảm nhiều nhất ở các nhóm nhỏ, khác thường (Bagdasaryan và cộng sự, 2019). Quyền riêng tư và [[Fairness in Machine Learning|sự công bằng]] có thể kéo về hai phía ngược nhau; hãy kiểm tra accuracy của từng nhóm.
 
@@ -226,13 +228,13 @@ Các hướng dẫn về giá trị nào là tốt cũng khác nhau. NIST (2025)
 2. Mỗi bên tham gia (client) huấn luyện mô hình vài bước trên dữ liệu của mình rồi gửi trọng số mới về.
 3. Máy chủ lấy trung bình các trọng số gửi về và bắt đầu vòng tiếp theo.
 
-Không có bản sao tập trung nào để đánh cắp, nhưng đây chưa phải là bảo đảm về quyền riêng tư, vì một bản cập nhật có thể chứa chính đầu vào. Chỉ cần một lớp tuyến tính là thấy. Lớp này tính $$z = Wx + b$$ từ đầu vào $$x$$, và $$g = \partial L/\partial z$$ cho biết loss thay đổi thế nào theo từng đầu ra. Với một mẫu huấn luyện, [[Chain Rule|quy tắc chuỗi]] cho
+Không có bản sao tập trung nào để đánh cắp, nhưng đây chưa phải là bảo đảm về quyền riêng tư, vì một bản cập nhật có thể chứa chính đầu vào. Chỉ cần một lớp tuyến tính là thấy. Lớp này tính $$z = Wx + b$$ từ đầu vào $$x$$, với ma trận trọng số $$W$$ và vector $$b$$, gọi là bias. $$L$$ là loss, và $$g = \partial L/\partial z$$ cho biết nó thay đổi thế nào theo từng đầu ra. Với một mẫu huấn luyện, [[Chain Rule|quy tắc chuỗi]] cho
 
 $$
 \frac{\partial L}{\partial W} = g\,x^{\top}, \qquad \frac{\partial L}{\partial b} = g .
 $$
 
-Vậy mỗi hàng của gradient thứ nhất là đầu vào $$x$$ nhân với một số, và số đó nằm ngay trong gradient thứ hai. Chia hàng cho số ấy, và $$x$$ hiện ra.
+Vậy mỗi hàng của gradient thứ nhất là đầu vào $$x$$ nhân với một số, và số đó chính là phần tử tương ứng của gradient thứ hai. Máy chủ nhận được cả hai gradient, hoặc suy ra được chúng từ mức thay đổi của trọng số. Chia hàng cho số ấy, và $$x$$ hiện ra.
 
 *Tính tay:* hàng là $$(0.06,\, 0.21,\, 0.03)$$ và phần tử tương ứng trong gradient của bias là $$0.3$$. Chia từng số cho 0.3, ta được đầu vào $$(0.2,\, 0.7,\, 0.1)$$.
 
@@ -240,7 +242,7 @@ Lấy trung bình trên một batch che được nhiều hơn, nhưng không ch�
 
 Có hai cách sửa cho hai vấn đề khác nhau:
 
-- **Secure aggregation (cộng gộp an toàn)** giấu từng bản cập nhật khỏi máy chủ. Các client thêm vào những số ngẫu nhiên bí mật triệt tiêu nhau khi cộng lại, nên máy chủ chỉ biết được tổng.
+- **Secure aggregation (cộng gộp an toàn)** giấu từng bản cập nhật khỏi máy chủ. Các client thêm vào những số ngẫu nhiên bí mật triệt tiêu nhau khi cộng lại. Giả sử hai client có giá trị 3 và 4, và đã thống nhất với nhau số bí mật 5. Client thứ nhất gửi $$3 + 5 = 8$$, client thứ hai gửi $$4 - 5 = -1$$. Máy chủ thấy 8 và −1 và chỉ biết được tổng, là 7.
 - **Differential privacy** giới hạn những gì mà tổng đó, và mô hình cuối cùng, làm lộ về một client.
 
 Bàn phím của Google dùng federated learning kèm DP cho các mô hình đoán từ tiếp theo, và một số mô hình dùng cả secure aggregation (Xu và cộng sự, 2023).
@@ -249,7 +251,7 @@ Bàn phím của Google dùng federated learning kèm DP cho các mô hình đo�
 
 Xóa một dòng khỏi cơ sở dữ liệu thì dễ. Xóa ảnh hưởng của nó khỏi một tỉ trọng số thì không. **Machine unlearning** (làm cho mô hình quên) cố làm việc đó, nhưng từ này gộp hai mục tiêu (Cooper và cộng sự, 2024). *Loại bỏ* nghĩa là mô hình giống như chưa bao giờ dùng dữ liệu đó; cách làm sạch sẽ là huấn luyện lại từ đầu mà không có dữ liệu ấy, và rất tốn kém. *Che giấu* nghĩa là mô hình thôi thể hiện một điều gì đó, và phần lớn phương pháp cho LLM chỉ làm được vậy.
 
-Một mô hình bị che giấu thường vẫn còn kiến thức bên trong. Zhang và cộng sự (2025) thử các phương pháp có cố giữ cho mô hình vẫn hữu ích: ở độ chính xác số đầy đủ còn lại 21% kiến thức "đã quên", nhưng sau khi [[Quantization|lượng tử hóa]] 4-bit thông thường thì còn tới 83%. Các trọng số dịch chuyển ít tới mức phép làm tròn đưa chúng về chỗ cũ. Vì vậy hãy kiểm tra mô hình sau unlearning cả khi đã lượng tử hóa và khi đã fine-tune thêm một chút, không chỉ ở dạng được giao. Tốt hơn nữa, hãy để dữ liệu cá nhân trong một cơ sở dữ liệu mà mô hình tra cứu: ở đó, xóa là xóa thật.
+Một mô hình bị che giấu thường vẫn còn kiến thức bên trong. Zhang và cộng sự (2025) thử các phương pháp có cố giữ cho mô hình vẫn hữu ích: ở độ chính xác số đầy đủ còn lại 21% kiến thức "đã quên", nhưng sau khi [[Quantization|lượng tử hóa]] 4-bit thông thường, tức làm tròn mỗi trọng số về một trong 16 giá trị để tiết kiệm bộ nhớ, thì còn tới 83%. Unlearning làm các trọng số dịch chuyển ít tới mức nhiều trọng số được làm tròn về đúng giá trị như trước. Vì vậy hãy kiểm tra mô hình sau unlearning cả khi đã lượng tử hóa và khi đã fine-tune thêm một chút, không chỉ ở dạng được giao. Tốt hơn nữa, hãy để dữ liệu cá nhân trong một cơ sở dữ liệu mà mô hình tra cứu: ở đó, xóa là xóa thật.
 
 ## Quyền riêng tư khi bạn dùng LLM {#privacy-when-you-use-an-llm}
 
@@ -259,7 +261,7 @@ Phần lớn mọi người không bao giờ huấn luyện trên dữ liệu ri
 
 **Xóa tên khỏi prompt giúp được ít hơn ta tưởng.** Staab và cộng sự (2024) đưa cho LLM các hồ sơ Reddit thật, và mô hình suy ra các thuộc tính như nơi ở, thu nhập và giới tính với accuracy lên tới 85%. Ẩn danh văn bản trước đó cũng không giải quyết được. Prompt an toàn nhất là prompt không chứa thông tin đó; tốt thứ nhì là gửi nó tới một mô hình chạy trên máy của chính bạn.
 
-**Cái gì được truy xuất thì có thể bị đọc ra.** Trong [[Retrieval-Augmented Generation]], tài liệu của bạn nằm cạnh câu hỏi của một người lạ, và "đừng tiết lộ ngữ cảnh" là một lời nhờ, không phải một bức tường. Qi và cộng sự (2024) khiến các GPT tùy chỉnh đọc lại 41% của một cuốn sách 77,000 từ chỉ sau 100 truy vấn. Hãy kiểm tra quyền truy cập *trước khi* truy xuất, theo quyền của người đặt câu hỏi.
+**Cái gì được truy xuất thì có thể bị đọc ra.** Trong [[Retrieval-Augmented Generation]], hệ thống tìm trong tài liệu của bạn rồi dán các đoạn phù hợp vào prompt, ngay cạnh câu hỏi có thể đến từ một người lạ. Một chỉ dẫn như "đừng tiết lộ ngữ cảnh" không chặn được mô hình một cách chắc chắn. Qi và cộng sự (2024) thử các GPT tùy chỉnh, tức những phiên bản ChatGPT mà người làm ra đã thêm tệp vào. Họ khiến chúng đọc lại 41% của một cuốn sách 77,000 từ chỉ sau 100 truy vấn. Hãy kiểm tra quyền truy cập *trước khi* truy xuất, theo quyền của người đặt câu hỏi.
 
 **Agent còn rò rỉ ở bên trong.** Dữ liệu riêng tư đi qua các lời gọi công cụ, bộ nhớ, log và tin nhắn giữa các agent, không chỉ qua câu trả lời cuối. Một agent vừa giữ dữ liệu riêng tư, vừa đọc văn bản không đáng tin, vừa gửi được thông tin ra ngoài có thể bị lừa để đánh cắp giúp kẻ khác; [[LLM Agents and Tool Use#Defending by design|Phòng thủ bằng thiết kế]] giải thích cách ngăn chặn.
 
@@ -273,7 +275,7 @@ Hãy bắt đầu từ mối đe dọa: ai có thể biết được điều gì
 | Mô hình đọc lại dữ liệu huấn luyện | Lọc trùng, bộ lọc đầu ra, huấn luyện với DP | Bảo nó đừng làm vậy |
 | Có người chứng minh được một người có trong dữ liệu | Huấn luyện với DP, đơn vị là con người | Lỗi trên tập test thấp |
 | Máy chủ đọc bản cập nhật của các client | Secure aggregation | Chỉ dùng federated learning |
-| Nhà cung cấp đọc prompt của bạn | Mô hình chạy tại chỗ, hợp đồng phù hợp, gửi ít hơn | Mã hóa trên đường truyền |
+| Nhà cung cấp đọc prompt của bạn | Mô hình chạy tại chỗ, hợp đồng phù hợp, gửi ít hơn | Mã hóa trên đường truyền (nhà cung cấp vẫn giải mã prompt) |
 | Người dùng này đọc tài liệu của người dùng khác | Kiểm tra quyền trước khi truy xuất | Dặn mô hình giữ bí mật |
 
 Vài thói quen là đủ cho phần lớn trường hợp:
@@ -288,7 +290,7 @@ Vài thói quen là đủ cho phần lớn trường hợp:
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một cách tấn công đạt TPR 6% ở FPR 0.5% trên một mô hình được công bố là có $$\varepsilon = 1$$ (với $$\delta$$ không đáng kể). Công bố đó có đáng tin không?</summary>
 
-Không. $$\varepsilon = 1$$ chỉ cho phép TPR tối đa là $$e^1 \times 0.5\% = 1.36\%$$. Cuộc tấn công cho thấy $$\varepsilon \ge \ln(6/0.5) = \ln 12 \approx 2.5$$. Nếu tập test đủ lớn để loại trừ may rủi, hãy tìm bug hoặc xem lại đơn vị có bị nhầm không.
+Không. $$\varepsilon = 1$$ chỉ cho phép TPR tối đa là $$e^1 \times 0.5\% = 1.36\%$$. Cuộc tấn công tìm được 6%, tức gấp $$6/0.5 = 12$$ lần FPR, nên $$e^{\varepsilon}$$ phải ít nhất là 12: $$\varepsilon \ge \ln(6/0.5) = \ln 12 \approx 2.5$$. Nếu tập test đủ lớn để loại trừ may rủi, hãy tìm bug hoặc xem lại đơn vị có bị nhầm không.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bài báo đoán được với AUC 0.85 liệu các bài tin tức có nằm trong dữ liệu huấn luyện của một LLM hay không. Thành viên là bài từ năm 2022, mẫu ngoài là bài từ năm 2026. Bạn nên yêu cầu phép thử đơn giản nào?</summary>

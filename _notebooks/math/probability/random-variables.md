@@ -1,24 +1,24 @@
 ---
 title: Random Variables and Distributions
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [probability]
 aliases: [Random Variable, Probability Distribution]
 ---
 
-> **Why it matters.** Data are noisy, labels are uncertain, and many models (classifiers, language models, generative models) output a probability distribution over answers instead of a single answer. Random variables and distributions let us describe all of this precisely.
+> **Why it matters.** Data are noisy, labels are uncertain, and many models do not give a single answer. They give every possible answer a probability, for example "cat 0.9, dog 0.1". Such a list of probabilities is called a probability distribution. Random variables and distributions let us describe all of this precisely.
 
 **Builds on:** [[Derivatives]] (a density is the derivative of the CDF) · [[Vectors]] (random vectors)<br>**Leads to:** [[Expectation and Variance]] · [[Bayes' Theorem]] · [[Gaussian Distribution]] · [[Maximum Likelihood and MAP Estimation]]
 {: .nb-path}
 
 ## A number decided by chance
 
-A **random variable** is a number whose value depends on chance: the sum of two dice, tomorrow's temperature, the next token a language model emits (as an index into the vocabulary). Formally it is a function from outcomes to numbers: the sum of two dice maps the outcome (3, 4) to 7. Before the experiment you do not know the value, but you know how likely each value is. That "how likely" table or curve is the **distribution**.
+A **random variable** is a number whose value depends on chance: the sum of two dice, tomorrow's temperature, the next token a language model writes. (A **token** is a piece of text, about one word. The model keeps a numbered list of all the tokens it knows, its vocabulary, so a token can be given by its number in that list.) Formally a random variable is a function from outcomes to numbers. If the first die shows 3 and the second 4, the outcome is (3, 4), and the sum maps it to 7. Before the experiment you do not know the value, but you know how likely each value is. That "how likely" table or curve is the **distribution**.
 
-There are two flavours:
+There are two kinds:
 
-- **Discrete** (countable values: dice, classes, tokens): each value has a probability, and the bars add up to 1.
-- **Continuous** (real numbers: height, a weight in a network): any single exact value has probability 0; probability lives in **intervals**, as an area under a density curve.
+- **Discrete** (countable values: dice, classes, tokens): each value has its own probability, and all these probabilities add up to 1.
+- **Continuous** (real numbers: height, a weight in a network): any single exact value has probability 0. Nobody is exactly 170.000… cm tall. Only **intervals**, such as "between 170 and 171 cm", have a probability above 0. It is drawn as an area under a curve, called the density curve.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/random-variables.svg" alt="" width="120" height="84">
@@ -36,13 +36,13 @@ There are two flavours:
 
 What to notice:
 
-- **A single roll is unpredictable.** After 10 rolls the bars say almost nothing.
+- **A single roll is unpredictable.** After 10 rolls the bars are still far from the orange marks, and ten new rolls would give quite different bars.
 - **The pile is predictable.** After thousands of rolls the bars sit on the orange marks.
-- **7 wins, 2 and 12 are rare.** There are six ways to make 7 but only one way to make 2 or 12.
+- **7 wins, 2 and 12 are rare.** The two dice can land in $$6 \cdot 6 = 36$$ ways. Six of them make 7, but only one makes 2 (1 and 1) and only one makes 12 (6 and 6).
 
 ## Discrete variables
 
-A probability mass function (PMF) $$p(x) = P(X = x)$$ with
+Write $$X$$ (capital) for the random variable and $$x$$ (small) for one value it can take. $$P(\dots)$$ means "the probability that …". The **probability mass function** (PMF) lists the probability of every value: $$p(x) = P(X = x)$$. For the sum of two dice, $$p(2) = 1/36$$. Every PMF satisfies
 
 $$
 p(x) \ge 0, \qquad \sum_x p(x) = 1 .
@@ -93,42 +93,46 @@ $$
 <figcaption>Figure 1. Left: the PMF of the sum of two fair dice — 7 is most likely (6 of 36 outcomes). Right: the exponential density p(x) = e⁻ˣ; the probability that X lands between 0.5 and 1.5 is the shaded area, ≈ 0.38.</figcaption>
 </figure>
 
-**Two dice.** Let $$S$$ be the sum of two fair dice. There are $$36$$ equally likely outcomes.
+**Two dice.** Let $$S$$ be the sum of two fair dice. There are $$6 \cdot 6 = 36$$ equally likely outcomes.
 
 1. $$P(S = 7)$$: the pairs (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), so the probability is $$6/36 = 1/6$$.
-2. Cumulative: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
+2. For "at most 4", add the values 2, 3 and 4. They can be rolled in 1, 2 and 3 ways: $$P(S \le 4) = P(2) + P(3) + P(4) = (1 + 2 + 3)/36 = 6/36 = 1/6$$.
 
 ## Continuous variables
 
-A probability density function (PDF) $$p(x) \ge 0$$ with $$\int p(x)\,dx = 1$$, and
+A continuous variable is described by a **probability density function** (PDF), a curve $$p(x) \ge 0$$. The probability that $$X$$ lands between $$a$$ and $$b$$ is the area under the curve between $$a$$ and $$b$$, which is what the integral computes:
 
 $$
 P(a \le X \le b) = \int_a^b p(x)\, dx .
 $$
 
-A density is probability *per unit* of $$x$$: for a tiny width $$\Delta x$$, $$P(x \le X \le x + \Delta x) \approx p(x)\,\Delta x$$. So a density can be larger than 1 (if the width is small enough, the product is still below 1), and a single point, with width 0, gets probability 0. Only areas are probabilities.
+The area under the whole curve is 1, because $$X$$ certainly takes some value: $$\int p(x)\,dx = 1$$.
 
-Figure 2 builds a density as the limit of a PMF. Chop a waiting time into 5-minute bins and each bin gets a probability mass; halve the bins and every bar roughly halves. Dividing each mass by its bin width keeps the heights stable, and in the limit they trace a smooth curve whose area over an interval is the probability of that interval.
+A density is probability *per unit* of $$x$$: for a tiny width $$\Delta x$$, $$P(x \le X \le x + \Delta x) \approx p(x)\,\Delta x$$. This is the area of a thin bar of height $$p(x)$$ and width $$\Delta x$$. In the right panel of Figure 1 the height at $$x = 1$$ is $$e^{-1} \approx 0.37$$, so the probability of landing between 1 and 1.01 is about $$0.37 \cdot 0.01 = 0.0037$$.
+
+Two things follow. A density can be larger than 1, as long as the whole area stays 1: a curve of height 4 over a width of 0.25 has area 1. And a single point has width 0, so it gets probability 0. Only areas are probabilities.
+
+Figure 2 shows how a density grows out of a PMF. Cut the time until a bus arrives into 5-minute pieces, called bins. Each bin gets a probability, also called its **mass**. The bin from 15 to 20 minutes has mass 0.15. Cut it in half and the two halves get 0.09 and 0.06, so each bar is lower than before, and with ever thinner bins all bars would shrink to 0. To stop this, divide each mass by the width of its bin: $$0.15/5 = 0.030$$ per minute for the wide bin, and $$0.09/2.5 = 0.036$$ and $$0.06/2.5 = 0.024$$ for the two halves. These heights no longer shrink. With ever thinner bins they trace a smooth curve, the density, and its area over an interval is the probability of that interval.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/random-variables-discrete-to-continuous.png" alt="Three panels about a bus arriving t minutes after 2:00 pm, t from 0 to 30. a: a bar chart of probability mass in 5-minute bins, 0.13, 0.32, 0.27, 0.15, 0.07 and 0.03, with the bin from 15 to 20 in orange. b: the same with 2.5-minute bins on the same scale, the bars about half as tall, with the two bins from 15 to 20 in orange, marked 0.09 + 0.06 = 0.15. c: each mass divided by its bin width, as grey steps for the 5-minute bins and blue steps for the 2.5-minute bins; both follow a smooth black density curve that peaks near t = 8 at about 0.068 per minute, and the area under the curve between 15 and 20 is orange and marked 0.15." loading="lazy">
-<figcaption>Figure 2. From bars to a curve: how long until the bus arrives? (a, b) Halve the width of the bins and every bar halves, but the orange total stays 0.15. (c) Divide each bar by its width and the heights stay put. With ever thinner bins they become the density curve, and the probability is the orange area. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. From bars to a curve: how long until the bus arrives? (a, b) Halve the width of the bins and every bar halves, but the orange total stays 0.15. (c) Divide each bar by its width and the heights stay put. With ever thinner bins the heights become the density curve, and the probability is the orange area. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Figure drawn for this notebook (computed), after the bus example in Chris Piech, <a href="https://chrispiech.github.io/probabilityForComputerScientists/en/part2/continuous/">Probability for Computer Scientists</a>, "Continuous Distribution".</span></figcaption>
 </figure>
 
-**Example: the exponential.** With $$p(x) = e^{-x}$$ for $$x \ge 0$$:
+**Example: the exponential.** The right panel of Figure 1 shows the density $$p(x) = e^{-x}$$ for $$x \ge 0$$, called the **exponential distribution**. Here $$e \approx 2.718$$. The derivative of $$-e^{-x}$$ is $$e^{-x}$$, so the integral is the value of $$-e^{-x}$$ at 1.5 minus its value at 0.5:
 
 $$
 P(0.5 \le X \le 1.5) = \int_{0.5}^{1.5} e^{-x}\,dx = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 = 0.3834 .
 $$
 
-And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability. (A Gaussian with $$\sigma = 0.1$$ even has peak density about 4; that is fine.)
+And $$p(0) = 1$$ while $$P(X = 0) = 0$$: density is not probability. (The bell curve of the [[Gaussian Distribution]], if it is as narrow as $$\sigma = 0.1$$, even has a peak density of about 4. That is fine, because the curve is so narrow that its area is still 1.)
 
-**CDF.** For both kinds, $$F(x) = P(X \le x)$$ rises from 0 to 1. For continuous variables $$p(x) = F'(x)$$, so the density is the slope of the CDF.
+**CDF.** The **cumulative distribution function** $$F(x) = P(X \le x)$$ is the probability of getting $$x$$ or less. The value $$P(S \le 4) = 1/6$$ above is one example. For both kinds of variable it rises from 0 to 1 as $$x$$ grows. For continuous variables its derivative is the density, $$p(x) = F'(x)$$, so the density is the slope of the CDF. For the exponential, $$F(x) = 1 - e^{-x}$$, and its slope is $$e^{-x}$$.
 
 ## Joint, marginal and conditional distributions
 
-A **joint distribution** $$p(x, y)$$ gives the probability of each *combination* of values. Here is a small example. Let $$W$$ be the weather and $$U$$ whether a person carries an umbrella:
+A **joint distribution** $$p(x, y)$$ gives the probability of each *combination* of values. Here is a small example. Each inner cell is the probability of one weather together with one choice about the umbrella. Rain and an umbrella happen together on 24 % of days:
 
 |  | umbrella | no umbrella | row total |
 |---|---|---|---|
@@ -136,31 +140,31 @@ A **joint distribution** $$p(x, y)$$ gives the probability of each *combination*
 | sun | 0.07 | 0.63 | 0.70 |
 | column total | 0.31 | 0.69 | 1.00 |
 
-Three operations come out of this one table.
+Three ideas come out of this one table. In the formulas, $$x$$ is the weather (rain or sun) and $$y$$ is the umbrella (carried or not).
 
-- **Marginal** (sum out what you don't care about): $$p(x) = \sum_y p(x, y)$$. The row totals are the distribution of the weather alone, $$P(\text{rain}) = 0.24 + 0.06 = 0.30$$. They sit in the *margins* of the table, hence the name.
-- **Conditional** (zoom in, then renormalize): $$p(y \mid x) = p(x, y) / p(x)$$, and the other way round $$p(x \mid y) = p(x, y) / p(y)$$. To get $$P(\text{rain} \mid \text{umbrella})$$, keep only the umbrella column (total 0.31) and rescale it so it sums to 1: $$0.24 / 0.31 \approx 0.77$$. Dividing by $$p(y)$$, here $$P(\text{umbrella}) = 0.31$$, is exactly that rescaling; without it the column would sum to 0.31, not 1.
-- **Independence:** $$p(x, y) = p(x)\,p(y)$$ for every cell, i.e. conditioning on $$x$$ does not change the distribution of $$y$$. Here $$P(\text{rain})\,P(\text{umbrella}) = 0.30 \cdot 0.31 = 0.093$$, far from the actual 0.24, so weather and umbrellas are dependent. Independence is a strong assumption: naive Bayes and i.i.d. training data rely on it, and real data (time series, duplicated examples) often violate it.
+- **Marginal:** the distribution of one variable alone. Add up the cells over the other variable: $$p(x) = \sum_y p(x, y)$$. The row totals are the distribution of the weather alone, $$P(\text{rain}) = 0.24 + 0.06 = 0.30$$. They sit in the *margins* of the table, hence the name.
+- **Conditional:** the distribution of one variable once you know the other. The bar $$\mid$$ is read "given". The formula is $$p(y \mid x) = p(x, y) / p(x)$$, and the other way round $$p(x \mid y) = p(x, y) / p(y)$$. To get $$P(\text{rain} \mid \text{umbrella})$$, keep only the umbrella column, 0.24 and 0.07. These two add up to 0.31, but probabilities must add up to 1, so divide both by 0.31: $$0.24 / 0.31 \approx 0.77$$ for rain and $$0.07 / 0.31 \approx 0.23$$ for sun. Dividing so that the sum becomes 1 is called **normalizing**.
+- **Independence:** knowing $$x$$ does not change the distribution of $$y$$. Then every cell is the product of its two totals, $$p(x, y) = p(x)\,p(y)$$. Here $$P(\text{rain})\,P(\text{umbrella}) = 0.30 \cdot 0.31 = 0.093$$, far from the actual 0.24, so weather and umbrellas are dependent. ML often assumes that training examples are **i.i.d.** (independent and identically distributed): each is drawn from the same distribution, and none tells you anything about the others. Real data can break this. Today's temperature depends on yesterday's, and a duplicated example is fully determined by its copy.
 
 Note that $$P(\text{rain} \mid \text{umbrella}) \approx 0.77$$ is not $$P(\text{umbrella} \mid \text{rain}) = 0.24 / 0.30 = 0.80$$. Turning one conditional into the other is the job of [[Bayes' Theorem]].
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Try it: is the sum of two dice independent of the first die?</summary>
 
-Conditioning and independence for the sum $$S$$ of two dice and the first die $$D_1$$:
+Call the sum $$S$$ and the first die $$D_1$$. They are independent only if knowing $$D_1$$ changes no probability of $$S$$:
 
-1. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$, the same as $$P(S = 7)$$. Knowing one die does not change the chance of a 7.
-2. But $$P(S = 12 \mid D_1 = 3) = 0$$, while $$P(S = 12) = 1/36$$: $$S$$ and $$D_1$$ are **not** independent.
+1. Conditional: given the first die shows 3, $$S = 7$$ needs the second to be 4, so $$P(S = 7 \mid D_1 = 3) = 1/6$$, the same as $$P(S = 7)$$. Knowing the first die does not change the chance of a 7.
+2. But $$P(S = 12 \mid D_1 = 3) = 0$$, because 3 plus at most 6 is 9, while $$P(S = 12) = 1/36$$. One changed probability is enough: $$S$$ and $$D_1$$ are **not** independent.
 
 </details>
 
-For continuous variables, replace sums by integrals: $$p(x) = \int p(x, y)\,dy$$.
+For continuous variables, replace sums by integrals. The marginal, for example, becomes $$p(x) = \int p(x, y)\,dy$$.
 
 ### Conditional independence
 
 Two variables can be dependent only because they share a cause. Suppose it rains with probability 0.3 and is sunny with probability 0.7. Two strangers, $$A$$ and $$B$$, each look out of the window and decide alone. Each takes an umbrella with probability 0.8 if it rains and 0.1 if it is sunny.
 
-**If you know the weather, they are independent.** On a rainy day both carry an umbrella with probability $$0.8 \cdot 0.8 = 0.64$$, and on a sunny day with probability $$0.1 \cdot 0.1 = 0.01$$. The two probabilities simply multiply, whatever the weather $$w$$ is:
+**If you know the weather, they are independent.** On a rainy day both carry an umbrella with probability $$0.8 \cdot 0.8 = 0.64$$, and on a sunny day with probability $$0.1 \cdot 0.1 = 0.01$$. We may multiply because they decide alone. With $$w$$ for the weather, $$a$$ for what $$A$$ does and $$b$$ for what $$B$$ does:
 
 $$
 p(a, b \mid w) = p(a \mid w)\, p(b \mid w) .
@@ -168,37 +172,39 @@ $$
 
 This is **conditional independence**: independence once $$w$$ is given.
 
-**If you do not know the weather, they are dependent.** Average over rainy and sunny days:
+**If you do not know the weather, they are dependent.** Average over rainy days (weight 0.3) and sunny days (weight 0.7). Below, $$P(A)$$ means the probability that $$A$$ has an umbrella:
 
-1. $$B$$ has an umbrella: $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$.
+1. $$B$$ has an umbrella: $$P(B) = 0.3 \cdot 0.8 + 0.7 \cdot 0.1 = 0.31$$. The same holds for $$A$$, so $$P(A) = 0.31$$.
 2. Both have one: $$P(A, B) = 0.3 \cdot 0.64 + 0.7 \cdot 0.01 = 0.199$$.
-3. $$B$$ has one, given that you saw $$A$$ with one: $$P(B \mid A) = 0.199/0.31 \approx 0.64$$.
+3. $$B$$ has one, given that you saw $$A$$ with one: $$P(B \mid A) = P(A, B)/P(A) = 0.199/0.31 \approx 0.64$$.
 
 Seeing one umbrella doubles the chance of the other, from 0.31 to 0.64, because it is evidence of rain. Once you know the weather, the first umbrella tells you nothing more.
 
-Naive Bayes classifiers use this assumption: given the class, they treat the features as independent, so they can multiply the evidence of many features, one at a time.
+A **naive Bayes** classifier uses this assumption. To sort e-mails into spam and not spam, for example, it looks at the words. It assumes that, once you know whether the e-mail is spam, each word appears independently of the others. Then it can multiply one probability per word. ([[Bayes' Theorem]] shows the calculation.)
 
-Conditioning can also *create* dependence. Two dice are independent, but if you are told that their sum is 7, the first die determines the second. So neither kind of independence implies the other: always ask "given what?"
+Conditioning can also *create* dependence. Two dice are independent, but if you are told that their sum is 7, the first die determines the second: a 3 means the other is a 4. So neither kind of independence implies the other: always ask "given what?"
 
 ## The product rule and the chain rule
 
-Multiply the definition of the conditional by $$p(x)$$ and you get the **product rule**: a joint is a marginal times a conditional,
+The conditional was defined as $$p(y \mid x) = p(x, y)/p(x)$$. Multiply both sides by $$p(x)$$ and you get the **product rule**: a joint is a marginal times a conditional,
 
 $$
 p(x, y) = p(x)\, p(y \mid x) .
 $$
 
-Apply it again and again to a sequence $$x_1, \dots, x_T$$ (each time peel off the last variable) and you get the **chain rule of probability**:
+In the umbrella table: rain has probability 0.30, and 0.80 of the rainy days have an umbrella, so rain with an umbrella has probability $$0.30 \cdot 0.80 = 0.24$$.
+
+Apply the rule again and again to a sequence of $$T$$ variables $$x_1, \dots, x_T$$, each time splitting off the last one, and you get the **chain rule of probability**. ($$\prod$$ means "multiply all of these", as $$\sum$$ means "add all of these".)
 
 $$
 p(x_1, \dots, x_T) = p(x_1)\, p(x_2 \mid x_1)\, p(x_3 \mid x_1, x_2) \cdots = \prod_{t=1}^{T} p(x_t \mid x_1, \dots, x_{t-1}) .
 $$
 
-This is exact: no independence is assumed. It is the blueprint of every autoregressive [[Language Models|language model]]. A joint table over just 3 tokens from a 50,000-word vocabulary would need $$50{,}000^3 \approx 1.25 \times 10^{14}$$ entries. Instead, one network predicts "the next token given the previous ones", and the chain rule multiplies those predictions into a probability for the whole text. Independence assumptions are what you add on top when you want something simpler: if the tokens were independent, every factor would shrink to $$p(x_t)$$ and the model would ignore context entirely.
+This is exact: no independence is assumed. Every autoregressive [[Language Models|language model]], meaning one that writes a text token by token from left to right, is built on it. A joint table over just 3 tokens from a vocabulary of 50,000 would need $$50{,}000^3 = 1.25 \times 10^{14}$$ entries, one for each combination. Instead, one neural network predicts the next token given the previous ones, and the chain rule multiplies those predictions into a probability for the whole text. If you assumed that the tokens are independent, every factor would shrink to $$p(x_t)$$, and the model would ignore the earlier words entirely.
 
 ## Changing variables in a density
 
-Pass a random variable through a function and its density changes, even where the function only relabels values. Take $$X$$ uniform on $$[0, 1]$$ and $$Y = X^2$$. Every probability is carried along with its values: the 0.2 of probability in $$0 \le x \le 0.2$$ now sits in $$0 \le y \le 0.04$$. The same mass in a fifth of the width means five times the density. At the other end, $$0.8 \le x \le 1$$ is stretched to $$0.64 \le y \le 1$$, so the density there drops (Figure 3).
+Pass a random variable through a function and its density changes. Take $$X$$ **uniform** on $$[0, 1]$$: no value between 0 and 1 is preferred, so its density is 1 everywhere on that interval. Now square it, $$Y = X^2$$. Every probability is carried along with its values. $$X$$ lies between 0 and 0.2 with probability 0.2. Exactly then $$Y$$ lies between 0 and $$0.2^2 = 0.04$$, so that interval also has probability 0.2. It is five times narrower, and the average density on it is $$0.2/0.04 = 5$$ instead of 1. At the other end, $$0.8 \le x \le 1$$ becomes $$0.64 \le y \le 1$$, which is wider (0.36 instead of 0.2), so the average density drops to $$0.2/0.36 \approx 0.56$$ (Figure 3).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 260" width="600" role="img" aria-label="Left: the curve y = x squared maps five equal slices of the x-axis to unequal slices of the y-axis. Right: the density of Y, tall near 0 and low near 1, with five bars of equal area">
@@ -247,21 +253,21 @@ Pass a random variable through a function and its density changes, even where th
 <figcaption>Figure 3. Mass is kept, density is not. Left: y = x² squeezes the orange fifth of the x-axis and stretches the green fifth. Right: each of the five bars holds probability 0.2, so narrow bars are tall and wide bars are low; with ever thinner slices they become the density 1/(2√y) (computed).</figcaption>
 </figure>
 
-Probability cannot appear or disappear here. It can only be squeezed or stretched. Squeeze the same amount into a fifth of the width and it must stand five times as high.
+Probability cannot appear or disappear here. It can only be squeezed or stretched.
 
-For a one-to-one $$g$$ and $$y = g(x)$$, equal mass in matching tiny intervals means $$p_Y(y)\,\lvert dy \rvert = p_X(x)\,\lvert dx \rvert$$, so
+Now the general rule. Let $$y = g(x)$$, where $$g$$ is one-to-one: every $$y$$ comes from exactly one $$x$$. Write $$p_X$$ for the density of $$X$$ and $$p_Y$$ for that of $$Y$$. A tiny interval of width $$\lvert dx \rvert$$ around $$x$$ is mapped to one of width $$\lvert dy \rvert$$ around $$y$$, and both hold the same probability, height times width: $$p_Y(y)\,\lvert dy \rvert = p_X(x)\,\lvert dx \rvert$$. Divide by $$\lvert dy \rvert$$:
 
 $$
 p_Y(y) = p_X(x)\, \left\lvert \frac{dx}{dy} \right\rvert, \qquad x = g^{-1}(y) .
 $$
 
-Here $$x = \sqrt{y}$$, so $$p_Y(y) = 1 \cdot \frac{1}{2\sqrt{y}}$$. Check: $$P(Y \le 0.04) = \int_0^{0.04} \frac{dy}{2\sqrt{y}} = \sqrt{0.04} = 0.2$$ ✓.
+Here $$g^{-1}$$ is the inverse function, which gives back the $$x$$ that belongs to $$y$$. In the example, $$x = \sqrt{y}$$ and $$p_X(x) = 1$$. The derivative of $$\sqrt{y}$$ is $$\frac{1}{2\sqrt{y}}$$, so $$p_Y(y) = 1 \cdot \frac{1}{2\sqrt{y}}$$. Check with the interval from before: $$P(Y \le 0.04) = \int_0^{0.04} \frac{dy}{2\sqrt{y}} = \sqrt{0.04} = 0.2$$ ✓.
 
-In several dimensions the local stretch is no longer one slope. Near a point, $$\mathbf{y} = g(\mathbf{x})$$ acts like the matrix of its partial derivatives, the [[Jacobian and Hessian|Jacobian]] $$J$$, and a matrix scales volumes by its [[Matrices|determinant]]. So $$p_Y(\mathbf{y}) = p_X(\mathbf{x}) / \lvert \det J \rvert$$: where $$g$$ expands volume, the density thins out. Normalizing flows are built on this formula. For discrete variables there is no such factor, because their probabilities are masses, not masses per unit length.
+In several dimensions one slope is not enough to describe the stretch. Near a point, $$\mathbf{y} = g(\mathbf{x})$$ acts like the matrix of its partial derivatives, the [[Jacobian and Hessian|Jacobian]] $$J$$, and a matrix scales volumes by its [[Matrices|determinant]], written $$\det J$$. So $$p_Y(\mathbf{y}) = p_X(\mathbf{x}) / \lvert \det J \rvert$$. If $$g$$ doubles both coordinates of a point in the plane, areas grow by a factor of 4, and the density falls to a quarter. Normalizing flows, models that turn simple random noise into images or other data step by step, are built on this formula. For discrete variables there is no such factor, because their probabilities are masses, not masses per unit length.
 
 ## Distributions as model outputs
 
-Most named distributions come with a story. If the story fits your data, the formula follows.
+Most named distributions come with a story about how the data arise. If the story fits your data, you can use the formula. In the table, $$k$$ is the value whose probability you want, and $$\binom{n}{k}$$ counts the ways to choose $$k$$ out of $$n$$ things: $$\binom{3}{2} = 3$$. $$k!$$ is $$1 \cdot 2 \cdots k$$, so $$3! = 6$$. $$\lambda$$ (lambda) is the average number of events per unit of time, for example 2 calls per hour. The last column gives the long-run average (mean) and a measure of spread (variance). Both are explained in the next note, [[Expectation and Variance]].
 
 | distribution | the story | formula | mean, variance |
 |---|---|---|---|
@@ -272,28 +278,30 @@ Most named distributions come with a story. If the story fits your data, the for
 | **Uniform**($$a, b$$) | any value in $$[a, b]$$, none preferred | $$1/(b-a)$$ on the interval | $$(a+b)/2$$, $$(b-a)^2/12$$ |
 | **Exponential**($$\lambda$$) | waiting time until the next such event | $$\lambda e^{-\lambda x}$$ | $$1/\lambda$$, $$1/\lambda^2$$ |
 
-The [[Gaussian Distribution|Gaussian]], the story of a sum of many small effects, has its own note.
+For example, flip a fair coin 3 times. The number of heads is binomial with $$n = 3$$ and $$p = 0.5$$, and two heads have probability $$3 \cdot 0.5^2 \cdot 0.5 = 0.375$$.
 
-**The Poisson is a binomial with many trials and a tiny $$p$$.** Suppose an event happens $$\lambda$$ times per hour on average. Cut the hour into $$n$$ short slots, each with an event with probability $$\lambda/n$$. The number of events is then binomial. Now let $$n$$ grow. The chance of no event at all is $$(1 - \lambda/n)^n \to e^{-\lambda}$$, which is the Poisson formula at $$k = 0$$.
+The [[Gaussian Distribution|Gaussian]] has its own note. Its story is a sum of many small effects.
 
-A classic data set counts Prussian cavalrymen killed by horse kicks. It has 200 observations, each one army corps during one year, and the mean is 0.61 deaths. A Poisson with $$\lambda = 0.61$$ predicts the counts well:
+**The Poisson is a binomial with many trials and a tiny $$p$$.** Suppose an event happens $$\lambda$$ times per hour on average. Cut the hour into $$n$$ short slots, each containing an event with probability $$\lambda/n$$, independently of the others. The number of events is then binomial. Now let $$n$$ grow. The chance of no event in any slot is $$(1 - \lambda/n)^n$$. With $$\lambda = 2$$ this is 0.107 for 10 slots and 0.1351 for 1,000 slots, and it approaches $$e^{-2} \approx 0.1353$$. In general it approaches $$e^{-\lambda}$$, which is the Poisson formula at $$k = 0$$.
+
+A classic data set counts Prussian cavalrymen killed by horse kicks. It has 200 observations, each one army corps during one year, and the mean is 0.61 deaths: $$(65 \cdot 1 + 22 \cdot 2 + 3 \cdot 3 + 1 \cdot 4)/200 = 122/200$$. Take a Poisson with $$\lambda = 0.61$$ and multiply each probability by 200. For 0 deaths that gives $$200 \cdot e^{-0.61} \approx 108.7$$. All predictions are within 2 of the observed counts:
 
 | Deaths in the year | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
 | Observed | 109 | 65 | 22 | 3 | 1 |
 | Predicted by Poisson(0.61) | 108.7 | 66.3 | 20.2 | 4.1 | 0.6 |
 
-The variance, 0.61, matches the mean, as the Poisson requires. Real counts with a variance well above their mean come in clusters, or at a changing rate.
+The variance of the observed counts is also 0.61. That fits, because a Poisson has equal mean and variance (see the first table). If the variance of real counts is clearly above their mean, the story does not fit: the events come in clusters, or their rate changes.
 
-**The exponential has no memory.** Waiting longer than $$t$$ means no event in time $$t$$, so $$P(X > t) = e^{-\lambda t}$$. Having already waited $$s$$, you still face $$P(X > s + t \mid X > s) = e^{-\lambda t}$$, as if you had just arrived. That suits radioactive decay, but not a machine that wears out.
+**The exponential has no memory.** Waiting longer than $$t$$ means no event in time $$t$$, so $$P(X > t) = e^{-\lambda t}$$. Suppose you have already waited $$s$$. The chance of waiting at least $$t$$ more is $$P(X > s + t \mid X > s) = e^{-\lambda(s + t)}/e^{-\lambda s} = e^{-\lambda t}$$, the same as if you had just arrived. This describes radioactive decay, where an old atom is as likely to decay in the next hour as a new one. It does not describe a machine that wears out, which is more likely to fail the older it gets.
 
 Named distributions are the building blocks of ML models:
 
-- [[Logistic Regression]] outputs a Bernoulli distribution over two classes; [[Softmax]] outputs a categorical distribution over $$K$$ classes.
-- [[Language Models]] are conditional distributions $$p(\text{next token} \mid \text{previous tokens})$$, and generating text is sampling from them.
-- [[Bayes' Theorem]] is the conditional-probability rule above, turned around.
+- [[Logistic Regression]] outputs a Bernoulli distribution over two classes, such as spam or not spam; [[Softmax]] outputs a categorical distribution over $$K$$ classes, such as the ten digits.
+- [[Language Models]] are conditional distributions $$p(\text{next token} \mid \text{previous tokens})$$, and a text is generated by drawing the next token at random from them, again and again.
+- [[Bayes' Theorem]] turns $$p(x \mid y)$$ into $$p(y \mid x)$$.
 - [[Maximum Likelihood Estimation]] picks the parameters of a distribution that make the observed data most probable.
-- [[Gaussian Mixture Models and EM]] and [[Diffusion Models]] describe data with mixtures and chains of simple distributions.
+- [[Gaussian Mixture Models and EM]] and [[Diffusion Models]] build complicated distributions out of Gaussians: the first adds several of them together, the second uses a long chain of small random steps.
 
 ## Check yourself
 
@@ -314,14 +322,14 @@ The density is $$1/0.25 = 4$$ on the interval, so that the area is $$4 \cdot 0.2
 <details class="nb-check" markdown="1">
 <summary markdown="span">Binary $$X, Y$$ have $$p(0, 0) = 0.1$$, $$p(0, 1) = 0.3$$, $$p(1, 0) = 0.2$$ and $$p(1, 1) = 0.4$$. Find $$P(Y = 1)$$ and $$P(Y = 1 \mid X = 0)$$. Are $$X$$ and $$Y$$ independent?</summary>
 
-Marginal: $$P(Y = 1) = 0.3 + 0.4 = 0.7$$. Conditional: keep the $$X = 0$$ row (total 0.4) and renormalize, $$0.3/0.4 = 0.75$$. Since $$0.75 \ne 0.7$$ (equivalently $$P(X = 0)\,P(Y = 1) = 0.28 \ne 0.3$$), they are dependent, if only slightly.
+$$p(x, y)$$ lists $$x$$ first, so $$p(0, 1)$$ means $$X = 0$$ and $$Y = 1$$. Marginal: add the cells with $$Y = 1$$, $$P(Y = 1) = 0.3 + 0.4 = 0.7$$. Conditional: keep the cells with $$X = 0$$, which add up to $$0.1 + 0.3 = 0.4$$, and divide: $$0.3/0.4 = 0.75$$. Knowing $$X = 0$$ moved the probability from 0.7 to 0.75, so they are dependent, if only slightly. The product test says the same: $$P(X = 0)\,P(Y = 1) = 0.4 \cdot 0.7 = 0.28 \ne 0.3$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Same table. Someone says "$$P(Y = 1 \mid X = 0) = 0.75$$, so $$P(X = 0 \mid Y = 1) = 0.75$$ too." Right?</summary>
+<summary markdown="span">Take $$X$$ and $$Y$$ from the previous question. Someone says "$$P(Y = 1 \mid X = 0) = 0.75$$, so $$P(X = 0 \mid Y = 1) = 0.75$$ too." Right?</summary>
 
-No. $$P(X = 0 \mid Y = 1) = p(0, 1)/P(Y = 1) = 0.3/0.7 \approx 0.43$$. The two conditionals share the joint probability on top but divide by different marginals; turning one into the other is the job of [[Bayes' Theorem]].
+No. $$P(X = 0 \mid Y = 1) = p(0, 1)/P(Y = 1) = 0.3/0.7 \approx 0.43$$. Both conditionals have $$p(0, 1) = 0.3$$ on top, but the first divides by $$P(X = 0) = 0.4$$ and the second by $$P(Y = 1) = 0.7$$. Turning one into the other is the job of [[Bayes' Theorem]].
 
 </details>
 

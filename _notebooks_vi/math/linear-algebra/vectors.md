@@ -1,11 +1,11 @@
 ---
 title: Vectors
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [linear-algebra]
 ---
 
-> **Vì sao quan trọng?** Mọi đầu vào mà mô hình nhìn thấy, mọi tham số nó học và mọi trạng thái ẩn nó tính ra đều được lưu dưới dạng vector, tức là một dãy số. Ảnh, câu văn hay hồ sơ người dùng đều được biến thành vector trước khi việc học bắt đầu. Những thứ giống nhau thường trở thành những vector nằm gần nhau.
+> **Vì sao quan trọng?** Mọi đầu vào mà mô hình nhìn thấy, mọi con số nó học được và mọi kết quả nó tính ra dọc đường đều được lưu trong các vector. Vector là một dãy số. Ảnh, câu văn hay hồ sơ người dùng đều được biến thành vector trước khi việc học bắt đầu. Những thứ giống nhau thường trở thành những vector nằm gần nhau.
 
 **Cần biết trước:** không cần gì — bắt đầu từ đây<br>**Đọc tiếp:** [[Dot Product and Norms]] · [[Matrices]] · [[Embeddings]]
 {: .nb-path}
@@ -15,7 +15,7 @@ tags: [linear-algebra]
 Bạn có thể xem vector là một mũi tên hoặc một dãy số. Cả hai cách nhìn đều thường gặp trong học máy.
 
 - **Một mũi tên.** Vector trong mặt phẳng là một mũi tên đi từ gốc tọa độ đến một điểm. Nó có hướng và có độ dài. Cộng hai vector nghĩa là đi theo mũi tên thứ nhất rồi đi tiếp theo mũi tên thứ hai.
-- **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector có 3 thành phần. Ta không thể vẽ một mũi tên 768 chiều, nhưng các phép tính vẫn giống như trong 2 chiều.
+- **Một danh sách đặc trưng.** Một ngôi nhà có thể được mô tả bằng (diện tích sàn 120 m², 3 phòng ngủ, 15 năm tuổi). Đó là một vector gồm 3 con số, gọi là các **thành phần** của nó. Vector trong học máy thường dài hơn nhiều. Chẳng hạn, mô hình ngôn ngữ BERT mô tả mỗi mẩu văn bản, cỡ một từ, bằng 768 con số. Không ai vẽ được một mũi tên có 768 thành phần, nhưng ta cộng và nhân những vector như vậy giống hệt như với vector ngắn.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/vectors.svg" alt="" width="120" height="84">
@@ -35,9 +35,9 @@ Bạn thấy gì?
 
 - **Thứ tự không quan trọng.** Đi theo a rồi b, hay theo b rồi a: các đường nét đứt gặp nhau tại cùng một điểm.
 - **Các con số chỉ việc cộng lại.** 3 + 1 = 4 bước về phía đông, 1 + 2 = 3 bước về phía bắc.
-- **Đi vòng không bao giờ ngắn hơn.** ‖a + b‖ không bao giờ vượt quá ‖a‖ + ‖b‖. Hai giá trị chỉ bằng nhau khi hai mũi tên cùng hướng.
+- **Đi vòng không bao giờ ngắn hơn.** Mũi tên thẳng từ điểm đầu đến điểm cuối không bao giờ dài hơn tổng hai chặng. Nó chỉ dài bằng khi hai chặng đi cùng một hướng.
 
-Phần lớn những gì bạn học được từ mũi tên 2 chiều vẫn đúng trong 768 chiều, vì độ dài, góc và phép chiếu vẫn dùng cùng các công thức. Nhưng không gian nhiều chiều cũng có những điểm khác. Chẳng hạn, hai hướng ngẫu nhiên trong 768 chiều gần như vuông góc với nhau ([[Dot Product and Norms]]), và các điểm ngẫu nhiên cách nhau những khoảng gần như bằng nhau ([[Euclidean Distance]]).
+Mũi tên trong mặt phẳng có 2 thành phần, nên ta nói nó có 2 **chiều**. Phần lớn những gì bạn học được từ chúng vẫn đúng với vector 768 chiều, vì công thức tính độ dài và góc vẫn như cũ. Nhưng ở đó cũng có những điểm khác. Chẳng hạn, hai mũi tên chỉ theo hai hướng ngẫu nhiên hầu như luôn gần vuông góc với nhau ([[Dot Product and Norms]]), và các điểm ngẫu nhiên cách nhau những khoảng gần như bằng nhau ([[Euclidean Distance]]).
 
 ## Cách viết một vector {#writing-a-vector-down}
 
@@ -47,26 +47,74 @@ $$
 \mathbf{x} = (x_1, x_2, \dots, x_n) \in \mathbb{R}^n .
 $$
 
-$$n$$ là **số chiều**, $$x_i$$ là **thành phần** thứ $$i$$. Trong code học máy, vector là một mảng 1 chiều; theo quy ước trong toán, vector là một **cột**, còn $$\mathbf{x}^\top$$ (chuyển vị) là cùng các số đó nhưng xếp thành hàng.
+Ta đọc từng phần một, lấy chặng đi bộ $$(3, 1)$$ làm ví dụ:
 
-**Bug về shape.** Một mảng độ dài 3, một cột 3×1 và một hàng 1×3 là ba đối tượng khác nhau trong NumPy/PyTorch; cơ chế broadcasting có thể âm thầm biến một bug thành một ma trận 3×3 mà không báo lỗi.
+- $$\mathbf{x}$$, in đậm, là tên của cả vector.
+- $$x_1$$ là thành phần thứ nhất, ở đây là 3, và $$x_2$$ là thành phần thứ hai, ở đây là 1.
+- $$n$$ là số thành phần, ở đây là 2. Đó chính là số chiều của vector.
+- $$\mathbb{R}$$ là tập các số thực, tức những con số thông thường như 3, −1 hay 0.5. Vậy $$\in \mathbb{R}^n$$ nghĩa là "là một dãy gồm $$n$$ số thực".
+
+Các thành phần có thể viết từ trên xuống hoặc từ trái sang. Trong toán, vector thường được viết thành một **cột**, còn cùng các số đó xếp thành hàng được viết là $$\mathbf{x}^\top$$, gọi là **chuyển vị** (transpose):
+
+$$
+\mathbf{x} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}, \qquad \mathbf{x}^\top = \begin{bmatrix} 3 & 1 \end{bmatrix} .
+$$
+
+Điều này chỉ bắt đầu quan trọng khi ta nhân vector với [[Matrices|ma trận]].
+
+**Trong code.** NumPy và PyTorch phân biệt ba trường hợp qua **shape**: một dãy 2 số thông thường có shape `(2,)`, một cột có shape `(2, 1)` và một hàng có shape `(1, 2)`. Trộn lẫn chúng sẽ cho kết quả sai mà không báo lỗi. Giả sử bạn muốn tính $$(3, 1) - (1, 2) = (2, -1)$$, nhưng vector thứ hai lại được lưu thành một cột. Khi đó NumPy lấy từng thành phần của vector thứ nhất trừ đi từng thành phần của vector thứ hai, và bạn nhận được bốn số thay vì hai:
+
+$$
+\begin{bmatrix} 3 - 1 & 1 - 1 \\ 3 - 2 & 1 - 2 \end{bmatrix} = \begin{bmatrix} 2 & 0 \\ 1 & -1 \end{bmatrix} .
+$$
+
+Việc tự động kéo giãn shape như vậy gọi là **broadcasting**. Nó có ích khi bạn cần, nên hãy kiểm tra shape mỗi khi kết quả trông lạ.
 
 ## Cộng và nhân với số {#adding-and-scaling}
 
-Trong học máy, hai phép toán cơ bản trên vector được dùng nhiều nhất là:
+Trong học máy, hai phép toán cơ bản trên vector được dùng nhiều nhất. Hãy lấy lại hai chặng đi bộ trong hình, $$\mathbf{a} = (3, 1)$$ và $$\mathbf{b} = (1, 2)$$.
 
-- **Phép cộng**, theo từng thành phần: $$\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n)$$. Về hình học: đặt gốc của mũi tên thứ hai vào đầu mũi tên thứ nhất.
-- **Nhân với số vô hướng (scalar)**: $$c\,\mathbf{a} = (c a_1, \dots, c a_n)$$. Phép này kéo giãn mũi tên $$c$$ lần (và lật ngược nó nếu $$c < 0$$).
+**Phép cộng.** Cộng hai thành phần thứ nhất với nhau, rồi hai thành phần thứ hai với nhau:
 
-Với $$\mathbf{a} = (3, 1)$$ và $$\mathbf{b} = (1, 2)$$ như trong widget: $$\mathbf{a} + \mathbf{b} = (4, 3)$$, $$2\mathbf{a} = (6, 2)$$, và $$2\mathbf{a} - \mathbf{b} = (6 - 1,\ 2 - 2) = (5, 0)$$.
+$$
+\mathbf{a} + \mathbf{b} = (3 + 1,\ 1 + 2) = (4, 3) .
+$$
 
-**Điểm và hướng.** Cùng một bộ số có thể chỉ một vị trí (một điểm dữ liệu) hoặc một độ dịch chuyển (một bước gradient). Cộng hai vị trí với nhau hiếm khi có nghĩa; cộng một bước dịch chuyển vào một vị trí thì có.
+Với mũi tên, điều này nghĩa là đặt gốc của $$\mathbf{b}$$ vào đầu mũi tên $$\mathbf{a}$$. Chỉ có thể cộng hai vector có cùng số thành phần.
+
+**Nhân với một số.** Nhân mọi thành phần với số đó:
+
+$$
+2\mathbf{a} = (2 \cdot 3,\ 2 \cdot 1) = (6, 2) .
+$$
+
+Mũi tên giữ nguyên hướng và dài gấp đôi. Số âm còn làm nó quay ngược lại: $$-1 \cdot \mathbf{a} = (-3, -1)$$ chỉ theo hướng ngược lại. Con số đem nhân được gọi là **số vô hướng** (scalar).
+
+**Kết hợp cả hai.** Để tính $$2\mathbf{a} - \mathbf{b}$$, trước hết nhân đôi $$\mathbf{a}$$, rồi trừ $$\mathbf{b}$$ theo từng thành phần: $$(6, 2) - (1, 2) = (5, 0)$$.
+
+Với các vector có $$n$$ thành phần và một số $$c$$, quy tắc vẫn như vậy:
+
+$$
+\mathbf{a} + \mathbf{b} = (a_1 + b_1, \dots, a_n + b_n), \qquad c\,\mathbf{a} = (c\,a_1, \dots, c\,a_n) .
+$$
+
+**Vị trí và bước đi.** Cùng những con số ấy có thể mang hai nghĩa. $$(3, 1)$$ có thể là một vị trí, "cách nhà ga 3 về phía đông và 1 về phía bắc", hoặc một bước đi, "từ chỗ đang đứng, đi 3 về phía đông và 1 về phía bắc". Cộng một bước đi vào một vị trí thì được một vị trí mới. Cộng hai vị trí, chẳng hạn vị trí của hai ngôi nhà, thường không có nghĩa gì.
 
 ## Tổ hợp tuyến tính {#linear-combinations}
 
-Nhân các vector với số rồi cộng lại, ta được một **tổ hợp tuyến tính** (linear combination), ví dụ $$c_1 \mathbf{a} + c_2 \mathbf{b}$$. Tổ hợp tuyến tính xuất hiện khắp nơi trong học máy, chẳng hạn trung bình có trọng số hay một bước gradient.
+Nhân một vài vector với các con số rồi cộng kết quả lại, ta được một **tổ hợp tuyến tính** (linear combination). Bạn vừa tính một tổ hợp như vậy: $$2\mathbf{a} - \mathbf{b}$$ nhân $$\mathbf{a}$$ với 2 và nhân $$\mathbf{b}$$ với −1. Dạng tổng quát là $$c_1 \mathbf{a} + c_2 \mathbf{b}$$, trong đó $$c_1$$ và $$c_2$$ là hai số bất kỳ.
 
-Một nơ-ron cũng tính một tổ hợp tuyến tính, trong đó mỗi thành phần đầu vào được nhân với một trọng số. Với trọng số $$\mathbf{w} = (0.5, -1)$$, tổ hợp tuyến tính $$0.5 \cdot 3 + (-1) \cdot 1 = 0.5$$ chính là giá trị mà một nơ-ron sẽ tính trên đầu vào $$\mathbf{a}$$ (trước khi qua hàm kích hoạt).
+Trung bình cũng là một tổ hợp tuyến tính. Trung bình của hai chặng đi bộ là $$0.5\,\mathbf{a} + 0.5\,\mathbf{b} = (1.5, 0.5) + (0.5, 1) = (2, 1.5)$$.
+
+**Một nơ-ron** cũng làm kiểu tính toán này. Nơ-ron là đơn vị cơ bản của một [[Neural Networks|mạng nơ-ron]]. Nó nhận một dãy số, nhân mỗi số với một con số riêng, gọi là **trọng số** (weight), rồi cộng các kết quả lại. Giả sử nó nhận $$\mathbf{a} = (3, 1)$$ và các trọng số của nó là $$\mathbf{w} = (0.5, -1)$$:
+
+| Đầu vào | Trọng số | Đầu vào nhân trọng số |
+| --- | --- | --- |
+| 3 | 0.5 | 1.5 |
+| 1 | −1 | −1 |
+| | **Tổng** | **0.5** |
+
+Trọng số cho biết mỗi đầu vào quan trọng đến đâu, và theo chiều nào. Ở đây đầu vào thứ nhất đẩy tổng lên, còn đầu vào thứ hai kéo tổng xuống. Sau đó nơ-ron thường đưa tổng này qua thêm một hàm nữa, được giải thích trong [[Activation Functions]].
 
 Các phép toán này vẫn dùng y nguyên cho những vector dài đến mức không thể vẽ. Hình 1 coi những ảnh nhỏ chụp chữ số viết tay là các vector, mỗi vector có 64 thành phần.
 
@@ -78,20 +126,37 @@ Các phép toán này vẫn dùng y nguyên cho những vector dài đến mức
 
 ## Độ dài và bất đẳng thức tam giác {#length-and-the-triangle-inequality}
 
-**Độ dài** (chuẩn Euclid, Euclidean norm) có được từ định lý Pythagoras:
+Mũi tên $$\mathbf{a} = (3, 1)$$ dài bao nhiêu? Đi 3 bước về phía đông và 1 bước về phía bắc tạo thành hai cạnh góc vuông của một tam giác vuông, còn mũi tên là cạnh huyền. Định lý Pythagoras cho ta độ dài:
+
+$$
+\lVert \mathbf{a} \rVert = \sqrt{3^2 + 1^2} = \sqrt{10} \approx 3.16 .
+$$
+
+Hai cặp gạch đứng nghĩa là "độ dài của". Độ dài còn được gọi là **chuẩn Euclid** (Euclidean norm). Với $$n$$ thành phần, ta bình phương tất cả, cộng lại, rồi lấy căn bậc hai:
 
 $$
 \lVert \mathbf{x} \rVert = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2}.
 $$
 
-Các độ dài: $$\lVert \mathbf{a} \rVert = \sqrt{9 + 1} = \sqrt{10} \approx 3.16$$ và $$\lVert \mathbf{a} + \mathbf{b} \rVert = \sqrt{16 + 9} = 5$$, nhỏ hơn $$\lVert \mathbf{a} \rVert + \lVert \mathbf{b} \rVert = 3.16 + 2.24 = 5.40$$. Đây là **bất đẳng thức tam giác**: đi đường vòng không bao giờ ngắn hơn đi thẳng.
+Giờ ta có thể kiểm tra đường vòng trong hình bằng con số:
+
+- Chặng thứ nhất có độ dài $$\lVert \mathbf{a} \rVert \approx 3.16$$.
+- Chặng thứ hai, $$\mathbf{b} = (1, 2)$$, có độ dài $$\sqrt{1^2 + 2^2} = \sqrt{5} \approx 2.24$$.
+- Tổng cộng là $$3.16 + 2.24 = 5.40$$ bước.
+- Đường thẳng, $$\mathbf{a} + \mathbf{b} = (4, 3)$$, có độ dài $$\sqrt{4^2 + 3^2} = \sqrt{25} = 5$$, ngắn hơn.
+
+Điều này đúng với mọi cặp vector và được gọi là **bất đẳng thức tam giác**:
+
+$$
+\lVert \mathbf{a} + \mathbf{b} \rVert \le \lVert \mathbf{a} \rVert + \lVert \mathbf{b} \rVert .
+$$
 
 ## Vector trong phần còn lại của notebook {#vectors-in-the-rest-of-the-book}
 
 - [[Embeddings]] biến từ, token và các mục dữ liệu thành vector, sao cho những mục có nghĩa giống nhau nằm gần nhau.
 - [[Dot Product and Norms]] đo mức độ cùng hướng của hai vector và độ dài của chúng; [[Euclidean Distance]] và [[Cosine Similarity]] được xây dựng trên đó.
 - [[Linear Regression]] lưu các đặc trưng đầu vào và các trọng số dưới dạng vector, rồi dự đoán bằng một tổ hợp tuyến tính.
-- [[Gradient Descent]] cập nhật vector tham số bằng cách cộng thêm một vector đã nhân với số: $$\boldsymbol{\theta} - \eta\, \nabla L$$.
+- [[Gradient Descent]] huấn luyện một mô hình. Nó giữ mọi con số mà mô hình học trong một vector dài, rồi cải thiện chúng bằng cách cộng thêm một vector nhỏ đã nhân với số, lặp đi lặp lại.
 
 ## Tự kiểm tra {#check-yourself}
 

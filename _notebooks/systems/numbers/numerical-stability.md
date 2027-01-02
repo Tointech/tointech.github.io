@@ -1,12 +1,12 @@
 ---
 title: Numerical Stability
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [numerics]
 aliases: [Log-Sum-Exp]
 ---
 
-> **Why it matters.** Two formulas that are equal on paper can behave completely differently in floating point: one returns the right probabilities, the other returns `NaN` three hours into a training run. Numerically stable rewrites, above all the log-sum-exp trick, are why every framework computes softmax, cross-entropy and log-likelihoods from logits, and why attention kernels track a running maximum.
+> **Why it matters.** Two formulas that are equal on paper can behave completely differently in floating point: one returns the right probabilities, the other returns `NaN` ("not a number") three hours into a training run. A formula that still gives the right answer after every step has been rounded is called **numerically stable**. This note shows how to rewrite the common formulas that way. The most used rewrite, the log-sum-exp trick, is why frameworks such as PyTorch compute softmax and cross-entropy directly from the logits, the raw scores of a model, and not from probabilities.
 
 **Builds on:** [[Floating-Point Numbers]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Logistic Regression]]<br>**Leads to:** [[Mixed-Precision Training]] · [[Quantization]] · [[FlashAttention]]
 {: .nb-path}
@@ -16,14 +16,14 @@ aliases: [Log-Sum-Exp]
 A floating-point computation can go wrong in three ways:
 
 - **Overflow:** a result is bigger than the largest float and becomes `inf` (then `inf − inf` or `inf / inf` gives `NaN`).
-- **Underflow:** a result is closer to 0 than the smallest float and becomes exactly 0 (then `log 0 = −inf`, `0/0 = NaN`).
-- **Cancellation:** subtracting two nearly equal numbers wipes out the significant digits they shared.
+- **Underflow:** a result is closer to 0 than to the smallest positive float and becomes exactly 0 (then `log 0 = −inf`, `0/0 = NaN`).
+- **Cancellation:** subtracting two nearly equal numbers wipes out the digits they share. For example, 3.14159 and 3.14158 each have 6 significant digits, but their difference, 0.00001, has only one.
 
-The cure is almost never "use more bits". It is to **rewrite the formula so intermediate values stay moderate**, using an identity that is exact in real arithmetic. The star example: softmax does not change if you subtract the same constant from every logit, so subtract the largest one.
+The cure is almost never "use more bits". It is to **rewrite the formula so intermediate values stay moderate**, neither near the largest float nor near 0. The new formula must be equal to the old one on paper. The main example is softmax: it does not change if you subtract the same constant from every logit, so you can subtract the largest one first.
 
 ## Softmax without overflow
 
-Start with a concrete failure. Logits such as $$z = (1000, 1001, 1002)$$ turn up when a model is badly scaled or diverging, and the textbook formula for their softmax returns `NaN`:
+Softmax turns the logits of a model, one score per class, into probabilities: take $$e^{z_i}$$ for every logit $$z_i$$ and divide each by the sum of all of them. Now suppose training is going wrong and the logits for three classes have grown to $$z = (1000, 1001, 1002)$$. The textbook formula then returns `NaN`:
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 200" width="620" role="img" aria-label="Naive softmax overflows to NaN; subtracting the max gives correct probabilities">
@@ -96,33 +96,37 @@ Start with a concrete failure. Logits such as $$z = (1000, 1001, 1002)$$ turn up
 <text class="t tc" x="585.0" y="156">0.665</text>
 <text class="ts" x="20" y="190">Largest exponent is now e⁰ = 1, so nothing overflows; at least one term is 1, so the sum is ≥ 1 and never 0.</text>
 </svg>
-<figcaption>Figure 1. Softmax of the logits (1000, 1001, 1002). The naive version overflows even in fp64 and returns NaN (orange). Subtracting the max first gives the exact answer (green), because softmax is unchanged by a constant shift.</figcaption>
+<figcaption>Figure 1. Softmax of the logits (1000, 1001, 1002). Top: the textbook formula. e¹⁰⁰⁰ is about 10⁴³⁴, above even the largest fp64 number (1.8 × 10³⁰⁸), so all three exponentials become inf and inf / inf is NaN (orange). Bottom: subtract the largest logit, 1002, first. Then the exponentials are e⁻² = 0.135, e⁻¹ = 0.368 and e⁰ = 1, their sum is 1.503, and dividing by it gives the right probabilities (green).</figcaption>
 </figure>
 
 ### Why the shift is exact
 
-For logits $$z \in \mathbb{R}^K$$ pick any constant $$c$$. Multiply the numerator and the denominator of softmax by the same number $$e^{-c}$$:
+Let $$z$$ be a list of $$K$$ logits, one for each of $$K$$ classes, and pick any constant $$c$$. Multiply the numerator and the denominator of softmax by the same number $$e^{-c}$$:
 
 $$
 \mathrm{softmax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} = \frac{e^{z_i} \, e^{-c}}{\sum_j e^{z_j} \, e^{-c}} = \frac{e^{z_i - c}}{\sum_j e^{z_j - c}} .
 $$
 
-The result is exact for every $$c$$, so we choose the $$c$$ that is best for floats: $$c = m = \max_j z_j$$. After the shift:
+The result is exact for every $$c$$, so we choose the $$c$$ that is best for floats: the largest logit, which we call $$m = \max_j z_j$$. After the shift:
 
-- every exponent $$z_j - m$$ is $$\le 0$$, so every $$e^{z_j - m}$$ lies in $$(0, 1]$$ and nothing overflows;
+- every exponent $$z_j - m$$ is $$\le 0$$, so every $$e^{z_j - m}$$ is above 0 and at most 1, and nothing overflows;
 - the largest term is $$e^0 = 1$$, so the denominator is at least 1: no division by 0, even if all other terms underflow.
 
-Terms that do underflow to 0 belong to logits more than about 104 below the max (in fp32, counting subnormals), whose true probability is below $$10^{-45}$$ anyway. Nothing of value is lost.
+Some terms can still underflow to 0. In fp32 this happens to logits more than about 104 below the max, because $$e^{-104} \approx 7 \times 10^{-46}$$ is less than half of the smallest positive fp32 number, $$1.4 \times 10^{-45}$$. The true probability of such a class is below $$10^{-45}$$, so storing it as 0 makes no practical difference to the probabilities.
 
 ### Where overflow starts
 
-The largest argument $$e^x$$ can take before overflowing is $$\log(1.8 \times 10^{308}) \approx 709.8$$ in fp64, 88.7 in fp32 and bf16, and only 11.1 in fp16, so in fp16 even modest logits overflow without the shift.
+$$e^x$$ overflows when it passes the largest float, so the limit for $$x$$ is the logarithm of that float. In this note $$\log$$ is always the natural logarithm, the inverse of $$e^x$$.
 
-The mirror problem: for $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflows to 0 and the naive softmax is $$0/0$$ = `NaN`; the shifted version gives the same $$(0.6652, 0.2447, 0.0900)$$ in reverse.
+- fp64: $$\log(1.8 \times 10^{308}) \approx 709.8$$,
+- fp32 and bf16: $$\log(3.4 \times 10^{38}) \approx 88.7$$,
+- fp16: $$\log(65{,}504) \approx 11.1$$, so without the shift a logit of 12 already overflows.
+
+Very negative logits fail the other way. For $$z = (-1000, -1001, -1002)$$ every $$e^{z_j}$$ underflows to 0 and the textbook softmax is $$0/0$$ = `NaN`. With the shift, the largest logit is −1000 and the shifted ones are $$(0, -1, -2)$$. These are the numbers of Figure 1 in reverse order, so the probabilities are $$(0.665, 0.245, 0.090)$$.
 
 ## Log-sum-exp
 
-The shift gives correct probabilities, but the loss needs their *logarithm*, and that can still fail. Take the logits $$z = (0, 120)$$ in fp32, where the first class is the true one. Its probability is about $$e^{-120} \approx 10^{-52}$$. This is below the smallest positive fp32 number, so it is stored as 0, and the loss $$-\log 0$$ becomes `inf`. The true loss is an ordinary number, 120.
+The shift gives correct probabilities, but the cross-entropy loss is minus the *logarithm* of the true class's probability, and that can still fail. Take the logits $$z = (0, 120)$$ in fp32, where the first class is the true one. After subtracting 120 they are $$(-120, 0)$$, so the first probability is $$e^{-120} / (e^{-120} + 1) \approx 10^{-52}$$. This is below the smallest positive fp32 number ($$1.4 \times 10^{-45}$$), so it is stored as 0, and the loss $$-\log 0$$ becomes `inf`. The true loss is an ordinary number, 120.
 
 The way out is to take the logarithm on paper, before computing any number. The log of a fraction is the log of the top minus the log of the bottom:
 
@@ -136,26 +140,28 @@ $$
 \mathrm{LSE}(z) = \log \sum_j e^{z_j} = \log \Big( e^{m} \sum_j e^{z_j - m} \Big) = m + \log \sum_j e^{z_j - m} .
 $$
 
-The large part, $$m$$, is added outside the exponential; only moderate numbers are exponentiated. For $$z = (0, 120)$$ this gives $$120 + \log(e^{-120} + 1) = 120$$, and the loss is $$120 - 0 = 120$$, as it should be.
+The large part, $$m$$, is added outside the exponential; only moderate numbers are exponentiated. For $$z = (0, 120)$$ we have $$m = 120$$, and the formula gives $$120 + \log(e^{-120} + 1) = 120$$. The loss is this minus the logit of the true class, $$120 - 0 = 120$$, as it should be.
 
 The formulas used in classification all follow from it:
 
 - log-softmax: $$\log \mathrm{softmax}(z)_i = z_i - \mathrm{LSE}(z)$$,
-- [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss for true class $$y$$: $$-\log p_y = \mathrm{LSE}(z) - z_y$$. Never form $$p$$ and then take its log,
-- binary case ([[Logistic Regression|Sigmoid]]): $$\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)$$, computed as $$-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)$$.
+- [[Cross-Entropy and KL Divergence|Cross-Entropy]] loss when $$y$$ is the true class and $$p_y$$ its probability: $$-\log p_y = \mathrm{LSE}(z) - z_y$$. Never compute $$p_y$$ first and then take its log,
+- two classes with one logit $$x$$, where the probability is the [[Logistic Regression|Sigmoid]] $$\sigma(x) = 1/(1 + e^{-x})$$: $$\log \sigma(x) = -\log(1 + e^{-x}) = -\mathrm{LSE}(0, -x)$$. Pulling out the larger of the two numbers 0 and $$-x$$ gives $$-\big(\max(0,-x) + \log(1 + e^{-\lvert x \rvert})\big)$$.
 
-**The loss comes for free.** For $$z = (1000, 1001, 1002)$$ with the first class true, $$\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002.4076$$ and $$-\log p_1 = 1002.4076 - 1000 = 2.4076$$ (check: $$-\log 0.0900 = 2.408$$), without ever forming $$p_1$$. This is why PyTorch's `cross_entropy` takes logits and applies log-softmax internally, and why clamping, as in `log(p + 1e-8)`, is the wrong fix: it hides the problem and biases the loss.
+**The loss without the probability.** Take $$z = (1000, 1001, 1002)$$ again, with the first class true. The shifted sum was 1.5032 (Figure 1), so $$\mathrm{LSE}(z) = 1002 + \log 1.5032 = 1002 + 0.4076 = 1002.4076$$. The loss is $$-\log p_1 = 1002.4076 - 1000 = 2.4076$$. We never computed $$p_1$$. As a check, Figure 1 gives $$p_1 = 0.0900$$, and $$-\log 0.0900 = 2.408$$.
 
-**Sigmoid in fp32.** For $$x = -100$$, the naive $$1/(1 + e^{100})$$ overflows the denominator ($$e^{100} \approx 2.7 \times 10^{43}$$), returns 0, and $$\log 0 = -\infty$$. The stable form gives $$\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0$$. Use `BCEWithLogitsLoss` (stable $$\log \sigma$$) rather than a sigmoid followed by `BCELoss`.
+This is why PyTorch's `cross_entropy` takes logits and applies log-softmax internally. Some code instead adds a tiny number to the probability, as in `log(p + 1e-8)`, so that the log never sees 0. This is the wrong fix. For the logits $$(0, 120)$$ it returns $$-\log 10^{-8} \approx 18.4$$ where the true loss is 120, and nobody notices.
+
+**Sigmoid in fp32.** For $$x = -100$$ the direct formula is $$1/(1 + e^{100})$$. Here $$e^{100} \approx 2.7 \times 10^{43}$$ is above the fp32 maximum of $$3.4 \times 10^{38}$$, so the denominator becomes `inf`, the result is 0, and $$\log 0 = -\infty$$. The stable form gives $$\log \sigma(-100) = -(100 + \log(1 + e^{-100})) = -100.0$$. In PyTorch, BCE stands for binary cross-entropy, the loss for two classes. `BCEWithLogitsLoss` uses the stable form; a sigmoid followed by `BCELoss` does not.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="logsumexp" data-config='{"format":"fp16","max":12,"gap":1}'></div>
-<figcaption>Try it: softmax, log-sum-exp and the cross-entropy loss of three logits spaced 1 apart, computed naively and with the max shift, with every intermediate result rounded to the chosen format. In fp16 the logits (10, 11, 12) already break the naive softmax, because e¹² ≈ 1.6 × 10⁵ is above the fp16 maximum of 65,504; the shifted version still gives (0.090, 0.245, 0.665). Switch to fp32 and slide m to 89 for overflow, or down to −104 for underflow and 0/0. With m = 0 and a spacing of 100, the naive loss −log p₁ is inf while LSE − z₁ = 200 is exact. In bf16 even the logits (1000, 1001, 1002) are rounded, all to 1000.</figcaption>
+<figcaption>Try it: softmax, log-sum-exp and the cross-entropy loss of three logits, where m is the largest and the others lie 1 and 2 below it. The naive (textbook) formula and the max shift are computed side by side, with every intermediate result rounded to the chosen format. In fp16 the logits (10, 11, 12) already break the naive softmax, because e¹² ≈ 1.6 × 10⁵ is above the fp16 maximum of 65,504; the shifted version still gives (0.090, 0.245, 0.665). Switch to fp32 and slide m to 89 for overflow (the limit is 88.7), or down to −104, where every exponential is stored as 0 and the result is 0/0. With m = 0 and a spacing of 100 the logits are (−200, −100, 0). If the first class is true, the naive loss −log p₁ is inf, while LSE − z₁ = 0 + 200 = 200 is exact. In bf16 even the logits (1000, 1001, 1002) are rounded, all to 1000, because the floats there are 4 apart.</figcaption>
 </figure>
 
 ### LSE is a smooth maximum
 
-Write the sum after the shift as $$S = \sum_j e^{z_j - m}$$. One term (the max) equals 1 and each of the $$K$$ terms is at most 1, so
+For $$z = (1, 2, 3)$$ the log-sum-exp is $$3 + \log(e^{-2} + e^{-1} + 1) = 3.41$$, a little above the largest logit, 3. It is always close to the maximum, and we can say how close. Write the sum after the shift as $$S = \sum_j e^{z_j - m}$$. One term (the max) equals 1 and each of the $$K$$ terms is at most 1, so
 
 $$
 1 \le S \le K .
@@ -167,10 +173,10 @@ $$
 \max_j z_j \le \mathrm{LSE}(z) \le \max_j z_j + \log K .
 $$
 
-The upper bound is reached when all logits tie; when one logit dominates, LSE is almost exactly the max (Figure 2). Two more facts make LSE the natural "soft max":
+For the three logits above the upper bound is $$3 + \log 3 = 4.10$$. The upper bound is reached when all logits are equal. When one logit is much larger than the others, LSE is almost exactly the max (Figure 2). Two more facts about LSE:
 
-- Its gradient is softmax: $$\partial\, \mathrm{LSE}(z) / \partial z_i = e^{z_i} / \sum_j e^{z_j} = \mathrm{softmax}(z)_i$$. That is why the cross-entropy gradient is $$\mathrm{softmax}(z) - \text{onehot}(y)$$.
-- With a temperature $$\tau$$, the bounds become $$\max_j z_j \le \tau\, \mathrm{LSE}(z/\tau) \le \max_j z_j + \tau \log K$$, so $$\tau\, \mathrm{LSE}(z/\tau) \to \max_j z_j$$ as $$\tau \to 0$$.
+- Its gradient is softmax: $$\partial\, \mathrm{LSE}(z) / \partial z_i = e^{z_i} / \sum_j e^{z_j} = \mathrm{softmax}(z)_i$$. The cross-entropy loss is $$\mathrm{LSE}(z) - z_y$$, so its gradient is $$\mathrm{softmax}(z) - \text{onehot}(y)$$, where $$\text{onehot}(y)$$ is the vector with a 1 at class $$y$$ and 0 elsewhere.
+- Dividing the logits by a temperature $$\tau$$ and multiplying the result by $$\tau$$ brings LSE closer to the maximum when $$\tau$$ is small. The bounds become $$\max_j z_j \le \tau\, \mathrm{LSE}(z/\tau) \le \max_j z_j + \tau \log K$$, so $$\tau\, \mathrm{LSE}(z/\tau) \to \max_j z_j$$ as $$\tau \to 0$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 420 250" width="420" role="img" aria-label="log(e^x + 1) is a smooth version of max(x, 0)">
@@ -199,38 +205,38 @@ The upper bound is reached when all logits tie; when one logit dominates, LSE is
 <text class="t" x="330.5" y="129.8">max(x, 0)</text>
 <text class="t tc" x="220.0" y="242">x</text>
 </svg>
-<figcaption>Figure 2. LSE as a smooth max for two inputs (x and 0): log(eˣ + e⁰) (blue) hugs max(x, 0) (orange, dashed) and is never more than log 2 above it — the gap is largest where the inputs tie, at x = 0. This two-input LSE is also the softplus function.</figcaption>
+<figcaption>Figure 2. LSE as a smooth max for two inputs (x and 0): log(eˣ + e⁰) (blue) hugs max(x, 0) (orange, dashed) and is never more than log 2 above it — the gap is largest where the inputs tie, at x = 0. This two-input LSE is also called the softplus function, a smooth version of ReLU.</figcaption>
 </figure>
 
 ## Stay in log space
 
-A [[Language Models|Language Model]] gives each of 1000 tokens probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = -2302.59$$, is perfectly representable, so always work with log-probabilities.
+The probability of a whole text is the product of the probabilities of its tokens. Suppose a [[Language Models|Language Model]] gives each token of a 1000-token text probability 0.1. The product $$0.1^{1000} = 10^{-1000}$$ underflows to 0 even in fp64 (smallest positive value $$\approx 5 \times 10^{-324}$$). The sum of logs, $$1000 \log 0.1 = 1000 \cdot (-2.30259) = -2302.59$$, is an ordinary number in every format. So work with log-probabilities and add them.
 
-The same habit appears all over ML: KL divergences are computed from log-probabilities, and [[VAE|VAEs]] predict $$\log \sigma^2$$ rather than $$\sigma^2$$, so the variance is always positive and exponentiated only when needed.
+Two other examples: KL divergences are computed from log-probabilities. And a [[VAE|VAE]] (variational autoencoder), whose encoder has to output a variance $$\sigma^2$$, outputs $$\log \sigma^2$$ instead. The network may then output any number, and $$\sigma^2 = e^{\log \sigma^2}$$ is always positive.
 
 ## Online softmax
 
-The shift needs the largest logit, but sometimes the logits arrive in blocks and you cannot see them all in advance. [[FlashAttention]], for example, processes each row of [[Attention|attention]] scores block by block.
+The shift needs the largest logit, but sometimes the logits arrive in blocks and you cannot see them all in advance. In [[Attention|attention]], each row of scores goes through a softmax, and a row can have many thousands of scores. [[FlashAttention]], a memory-saving way to compute attention on a GPU, processes each row block by block.
 
-Take $$z = (1000, 1001 \mid 1002)$$, which arrives in two blocks.
+Take $$z = (1000, 1001 \mid 1002)$$, where the bar shows that the logits arrive in two blocks: first 1000 and 1001, then 1002. We want the shifted sum, the denominator of softmax.
 
-1. **First block.** The largest logit so far is $$m = 1001$$. Shift by it and add up: $$\ell = e^{-1} + 1 = 1.3679$$.
+1. **First block.** The largest logit so far is $$m = 1001$$. Shift by it and add up: $$\ell = e^{1000 - 1001} + e^{1001 - 1001} = e^{-1} + 1 = 1.3679$$.
 2. **Second block.** It brings a larger logit, 1002. The old terms were shifted by 1001 and should now be shifted by 1002, one more. Subtracting 1 in every exponent is the same as multiplying the old sum by $$e^{-1}$$.
-3. **Update.** The new sum is $$1.3679\, e^{-1} + 1 = 1.5032$$, the same as in Figure 1.
+3. **Update.** The new logit itself adds $$e^{1002 - 1002} = 1$$. The new sum is $$1.3679\, e^{-1} + 1 = 0.5032 + 1 = 1.5032$$, the same as in Figure 1.
 
-So two running numbers are enough: the max so far $$m$$, and the shifted sum so far $$\ell = \sum_{\text{seen}} e^{z_j - m}$$. When a new block $$B$$ arrives with its own max $$m_B$$:
+So two running numbers are enough: the max so far $$m$$, and the shifted sum so far $$\ell = \sum_{\text{seen}} e^{z_j - m}$$, where "seen" means all logits that have arrived. When a new block $$B$$ arrives with its own max $$m_B$$, the two numbers are replaced by $$m'$$ and $$\ell'$$:
 
 $$
 m' = \max(m, m_B), \qquad \ell' = \ell \, e^{m - m'} + \sum_{j \in B} e^{z_j - m'} .
 $$
 
-The correction factor is exact, because multiplying each old term by $$e^{m - m'}$$ simply re-shifts it to the new max:
+The factor $$e^{m - m'}$$ is the $$e^{-1}$$ of the example. Multiplying the old sum by it re-shifts every old term to the new max:
 
 $$
 \ell \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m} \, e^{m - m'} = \sum_{\text{seen}} e^{z_j - m'} .
 $$
 
-FlashAttention rescales its running output vector by the same factor $$e^{m - m'}$$.
+The output of attention is a sum of value vectors, each multiplied by its $$e^{z_j - m}$$ and divided by $$\ell$$ at the end. FlashAttention builds this sum block by block too, so when the max changes it multiplies the part built so far by the same factor $$e^{m - m'}$$.
 
 ## Catastrophic cancellation
 
@@ -243,7 +249,7 @@ Overflow and underflow are loud: you see `inf` or `NaN`. Cancellation is quiet: 
 
 The subtraction itself made no error. The error of 0.4 was already in the stored $$a$$. It was small next to 1000, and it is large next to 0.8.
 
-**In general**, suppose $$a$$ and $$b$$ are already rounded, so we hold $$\hat a = a(1 + \delta_a)$$ and $$\hat b = b(1 + \delta_b)$$ with $$\lvert \delta_a \rvert, \lvert \delta_b \rvert \le u = \varepsilon/2$$. Subtract:
+**In general**, suppose $$a$$ and $$b$$ are already rounded, so we hold $$\hat a = a(1 + \delta_a)$$ and $$\hat b = b(1 + \delta_b)$$ instead. The hats mark stored values, and $$\delta_a$$ and $$\delta_b$$ are their relative rounding errors. Each is at most $$u = \varepsilon/2$$ in size, where $$\varepsilon$$ is the machine epsilon of the format (for fp32, $$u \approx 6 \times 10^{-8}$$). Subtract:
 
 $$
 \hat a - \hat b = (a - b) + a\delta_a - b\delta_b .
@@ -255,35 +261,35 @@ $$
 \frac{\lvert (\hat a - \hat b) - (a - b) \rvert}{\lvert a - b \rvert} = \frac{\lvert a\delta_a - b\delta_b \rvert}{\lvert a - b \rvert} \le u \cdot \frac{\lvert a \rvert + \lvert b \rvert}{\lvert a - b \rvert} .
 $$
 
-The factor $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ is the **condition number** of subtraction. When $$a \approx b$$ it is huge: the subtraction does not create error, it *reveals* the error already sitting in $$a$$ and $$b$$, which is now large compared with the small result.
+The factor $$\kappa = (\lvert a \rvert + \lvert b \rvert)/\lvert a - b \rvert$$ is called the **condition number** of the subtraction. It says by how much the relative error can grow. In the small example $$\kappa = (1000.4 + 999.6)/0.8 = 2500$$, so a stored value that is off by a few hundredths of a percent can make the result off by tens of percent. The closer $$a$$ and $$b$$ are, the larger $$\kappa$$. The subtraction does not create the error; it *reveals* the error already in $$a$$ and $$b$$.
 
-**Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$, whose variance is $$0.02/3 \approx 0.0067$$. There are two ways to compute it.
+**Example: variance in fp32.** Take $$x = (9999.9,\ 10000,\ 10000.1)$$. The mean is 10000, the deviations from it are $$(-0.1, 0, 0.1)$$, and the variance is the average of their squares, $$(0.01 + 0 + 0.01)/3 \approx 0.0067$$. There are two ways to compute it. Below, $$\mathbb{E}$$ means the average over the three numbers and $$\bar x$$ is their mean.
 
-- **One pass:** $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ subtracts two numbers near $$10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, far more than the answer itself ($$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$). Both terms round to exactly $$100{,}000{,}000$$ and the result is 0.
-- **Two passes:** $$\mathbb{E}[(x - \bar x)^2]$$ subtracts the mean *before* squaring. This subtraction is exact and only reveals the rounding already in the inputs: fp32 stores 9999.9 as 9999.9004, so the deviations are $$(-0.0996, 0, 0.0996)$$. The result is 0.0066, 0.8% too low instead of 100% wrong.
+- **One pass:** $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ needs to go through the data only once, but it subtracts two numbers near $$10000^2 = 10^8$$. Near $$10^8$$ the fp32 gap is 8, so each term is only known to within about 4, far more than the answer itself ($$\kappa \approx 2 \times 10^8 / 0.0067 \approx 3 \times 10^{10}$$). Both terms round to exactly $$100{,}000{,}000$$ and the result is 0.
+- **Two passes:** $$\mathbb{E}[(x - \bar x)^2]$$ goes through the data once to get the mean and once more for the deviations, so it subtracts the mean *before* squaring. This subtraction is exact and only reveals the rounding already in the inputs: near 10000 the fp32 gap is about 0.001, so 9999.9 is stored as 9999.9004, and the deviations are $$(-0.0996, 0, 0.0996)$$. The result is 0.0066, 0.8% too low instead of 100% wrong.
 
-Welford's algorithm also avoids the problem, and needs only one streaming pass.
+Welford's algorithm also avoids the problem and needs only one pass. It keeps a running mean and a running sum of squared deviations, and updates both with each new number.
 
-The general lesson: **subtract nearly equal quantities as early as possible, while they are still exact**, or rewrite the formula so the subtraction disappears. `log1p(x)` and `expm1(x)` are such rewrites for $$\log(1+x)$$ and $$e^x - 1$$ at small $$x$$. In fp64, `log(1 + 1e-17)` is exactly 0 because $$1 + 10^{-17}$$ rounds to 1, while `log1p(1e-17)` returns $$10^{-17}$$.
+The general lesson: **subtract nearly equal quantities as early as possible, while they are still exact**, or rewrite the formula so the subtraction disappears. The functions `log1p(x)` and `expm1(x)`, found in Python, NumPy and PyTorch, are such rewrites. They compute $$\log(1+x)$$ and $$e^x - 1$$ accurately when $$x$$ is close to 0. In fp64, `log(1 + 1e-17)` is exactly 0 because $$1 + 10^{-17}$$ rounds to 1, while `log1p(1e-17)` returns $$10^{-17}$$.
 
 Figure 3 runs these rewrites against their naive versions over a whole range of inputs.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/numerical-stability-naive-vs-stable.png" alt="Three panels. a: relative error of log(1 + x) against x from 1e-18 to 1 on log axes; the direct formula is 100 percent wrong below about 6e-8 in fp32 and 1e-16 in fp64 and its error falls like u over x above that, while log1p stays below the unit roundoff of each format. b: relative error of the variance of penguin body masses against an offset added to every mass, from 1 to 10 million grams; the one-pass formula follows a dashed condition-number line up to more than 100 percent error, Welford rises to about 0.2 percent, the two-pass formula stays near 1e-7. c: cross-entropy loss for logits (0, m) against m from 0 to 120; the log-sum-exp form follows the true loss, about m, all the way; the naive softmax becomes infinite at 88.8 and the max-shifted softmax at 104; clamping p with 1e-8 flattens the loss at 18.4." loading="lazy">
-<figcaption>Figure 3. Naive formulas against their stable rewrites. (a) The error of log(1 + x): the direct form fails for small x, log1p never does. (b) The variance of 342 penguin masses in fp32, after adding the same offset to all of them: the one-pass formula breaks down as the offset grows (dashed: the predicted error), the two-pass formula does not. (c) The loss for logits (0, m), which should be about m: the textbook softmax overflows at m = 88.8, clamping is silently wrong above about 18, and only LSE(z) − z_y is right everywhere. <a href="#figure-3-numbers">All the numbers</a>
+<figcaption>Figure 3. Naive formulas against their stable rewrites. (a) The error of log(1 + x): computed directly it is 100% wrong for x below about 6 × 10⁻⁸ in fp32, while log1p stays accurate to the last digit. (b) The variance of 342 penguin masses in fp32, after adding the same offset to all of them: the one-pass formula breaks down as the offset grows (dashed: the error predicted from the condition number), the two-pass formula does not. (c) The loss for logits (0, m) with the first class true, which should be about m: the textbook softmax overflows at m = 88.8, adding 10⁻⁸ to the probability ("clamp") is silently wrong above about 18, and only LSE(z) − z_y is right everywhere. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Data (b): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## What stays in fp32
 
-Rewrites remove most failures, but some operations are kept in higher precision as well. [[Mixed-Precision Training]] runs softmax, normalization statistics and the loss in fp32 even when matmuls run in bf16, and [[Initialization and Normalization|Layer Normalization]] adds an $$\epsilon$$ inside the square root to avoid dividing by 0.
+Rewrites remove most failures, but some operations are kept in higher precision as well. [[Mixed-Precision Training]] does the matrix multiplications, most of the work, in bf16, but runs softmax, the loss, and the means and variances used for normalization in fp32. A small constant helps in one more place: [[Initialization and Normalization|Layer Normalization]] divides by the standard deviation $$\sqrt{\text{variance} + \epsilon}$$, and the small $$\epsilon$$ keeps this from being 0 when all inputs are equal.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two classes have logits $$z = (500, 500)$$ and the first class is true. What does the textbook softmax give in fp32, and what is the cross-entropy computed as $$\mathrm{LSE}(z) - z_y$$?</summary>
 
-$$e^{500}$$ overflows fp32 (the limit is about $$e^{88.7}$$), so the textbook formula gives `inf / inf` = `NaN`. With the shift, $$\mathrm{LSE}(z) = 500 + \log(1 + 1) = 500 + \log 2$$, and the loss is $$\log 2 \approx 0.693$$, exactly what two tied classes should give.
+$$e^{500}$$ overflows fp32 (the limit is about $$e^{88.7}$$), so the textbook formula gives `inf / inf` = `NaN`. With the shift, $$\mathrm{LSE}(z) = 500 + \log(1 + 1) = 500 + \log 2$$, and the loss is $$500 + \log 2 - 500 = \log 2 \approx 0.693$$. That is right: two equal logits mean probability 1/2 each, and $$-\log \tfrac{1}{2} = \log 2$$.
 
 </details>
 
@@ -297,21 +303,21 @@ Shifting by any constant $$c$$ multiplies the numerator and the denominator by t
 <details class="nb-check" markdown="1">
 <summary markdown="span">To avoid `log(0)`, a colleague computes the loss as `-log(p + 1e-8)` from softmax probabilities. What is wrong with that?</summary>
 
-It never fails loudly but caps the loss at $$-\log 10^{-8} \approx 18.4$$, so for very wrong predictions both the loss and its gradient are silently wrong, and every small $$p$$ is biased. The fix is to compute from logits, $$-\log p_y = \mathrm{LSE}(z) - z_y$$, which is what `cross_entropy` does.
+It never fails loudly but caps the loss at $$-\log 10^{-8} \approx 18.4$$, so for very wrong predictions both the loss and its gradient are silently wrong. Whenever $$p$$ is not much larger than $$10^{-8}$$, the added number changes the result. The fix is to compute from logits, $$-\log p_y = \mathrm{LSE}(z) - z_y$$, which is what `cross_entropy` does.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Run the online softmax on $$z = (2 \mid 0, 4)$$ in two blocks. What are the running max and sum after each block, and what is $$\mathrm{LSE}(z)$$?</summary>
 
-After the first block, $$m = 2$$ and $$\ell = 1$$. The second block has max 4, so $$m' = 4$$ and $$\ell' = 1 \cdot e^{2-4} + e^{0-4} + e^{4-4} \approx 0.1353 + 0.0183 + 1 = 1.1536$$. Then $$\mathrm{LSE}(z) = 4 + \log 1.1536 \approx 4.143$$, the same as $$\log(e^2 + e^0 + e^4)$$ computed directly.
+After the first block, which holds only the logit 2, $$m = 2$$ and $$\ell = e^{2-2} = 1$$. The second block has max 4, so $$m' = 4$$ and $$\ell' = 1 \cdot e^{2-4} + e^{0-4} + e^{4-4} \approx 0.1353 + 0.0183 + 1 = 1.1536$$. Then $$\mathrm{LSE}(z) = 4 + \log 1.1536 \approx 4.143$$, the same as $$\log(e^2 + e^0 + e^4)$$ computed directly.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Sensor readings near 1000 vary with a standard deviation of 0.01. Why does $$\mathbb{E}[x^2] - \mathbb{E}[x]^2$$ in fp32 give garbage for their variance, and what should you use instead?</summary>
 
-Both terms are near $$10^6$$, where the gap between fp32 numbers is $$2^{-4} = 0.0625$$, so each carries a rounding error hundreds of times larger than the true variance of $$10^{-4}$$; the subtraction only reveals it. Use the two-pass formula $$\mathbb{E}[(x - \bar x)^2]$$ or Welford's algorithm, which subtract the mean before squaring ([Catastrophic cancellation](#catastrophic-cancellation)).
+Both terms are near $$10^6$$, where the gap between fp32 numbers is $$2^{-4} = 0.0625$$, so each can be off by half a gap, about 0.03. The true variance is $$0.01^2 = 10^{-4}$$, some 300 times smaller. The subtraction reveals this error. Use the two-pass formula $$\mathbb{E}[(x - \bar x)^2]$$ or Welford's algorithm, which subtract the mean before squaring ([Catastrophic cancellation](#catastrophic-cancellation)).
 
 </details>
 
@@ -325,9 +331,9 @@ Both terms are near $$10^6$$, where the gap between fp32 numbers is $$2^{-4} = 0
 
 **Figure 3: all the numbers.** Naive formulas against their stable rewrites (computed).
 
-(a) log(1 + x) computed directly and with log1p. The direct form returns exactly 0 once x drops below the rounding unit u (about 6 × 10⁻⁸ in fp32, 1.1 × 10⁻¹⁶ in fp64), and above that its relative error is about u/x: the cancellation in 1 + x. log1p stays below u everywhere (worst case 5.6 × 10⁻⁸ in fp32).
+(a) log(1 + x) computed directly and with log1p. The direct form returns exactly 0 once x drops below the rounding unit u (about 6 × 10⁻⁸ in fp32, 1.1 × 10⁻¹⁶ in fp64), and above that its relative error is about u/x: rounding 1 + x makes an error of about u, and the answer is only about x. log1p stays below u everywhere (worst case 5.6 × 10⁻⁸ in fp32).
 
-(b) The variance of 342 penguin body masses (mean 4,202 g, standard deviation 801 g) computed in fp32 after adding the same offset to every mass, which leaves the true variance unchanged. The one-pass error follows u·(x̄² + s²)/s² (dashed): the rounding error of E\[x²\], magnified because the result is so much smaller. It passes 10% at an offset of 7.5 × 10⁵ g, and near the largest offsets the result means nothing: it is negative at 4.2 × 10⁶ g, 13 times the true variance at 7.5 × 10⁶ g and 0 at 10⁷ g. The two-pass formula stays within 1.2 × 10⁻⁷ throughout; Welford's streaming update stays within 2.5 × 10⁻³.
+(b) The variance of 342 penguin body masses (mean 4,202 g, standard deviation 801 g) computed in fp32 after adding the same offset to every mass, which leaves the true variance unchanged. The one-pass error follows u·(x̄² + s²)/s² (dashed), where x̄ is the mean after adding the offset and s the standard deviation: the rounding error of E\[x²\], magnified because the result is so much smaller. It passes 10% at an offset of 7.5 × 10⁵ g, and near the largest offsets the result means nothing: it is negative at 4.2 × 10⁶ g, 13 times the true variance at 7.5 × 10⁶ g and 0 at 10⁷ g. The two-pass formula stays within 1.2 × 10⁻⁷ throughout; Welford's streaming update stays within 2.5 × 10⁻³.
 
 (c) Cross-entropy for two logits z = (0, m) with the first class true, in fp32; the true loss is log(1 + eᵐ) ≈ m. The textbook softmax overflows at m = 88.8 and the loss becomes inf; the max-shifted softmax followed by a log lasts until p underflows at m = 104. Clamping with log(p + 10⁻⁸) never fails loudly but caps the loss at 18.4, silently wrong for every m above about 18. Only LSE(z) − z\_y is right everywhere (within 5 × 10⁻⁷).
 

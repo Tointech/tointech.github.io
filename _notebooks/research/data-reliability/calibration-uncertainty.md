@@ -1,31 +1,31 @@
 ---
 title: Calibration and Uncertainty
-updated: 2027-01-01
+updated: 2027-01-02
 order: 6
 tags: [data-reliability, uncertainty]
 aliases: [Calibration, Uncertainty Estimation, Temperature Scaling, Conformal Prediction]
 ---
 
-> **Why it matters.** A fraud detector that says "92% fraud" is only useful if, among all transactions where it says 92%, about 92% really are fraud, and if it can say "I don't know" on inputs unlike anything it has seen. Modern networks are accurate but often overconfident, and their confidence is worst exactly where they are wrong: on unusual or shifted inputs. This note is about measuring that, fixing it cheaply, separating the kinds of uncertainty, turning scores into guarantees, and doing the same for text that a model generates.
+> **Why it matters.** A fraud detector that says "92% fraud" is only useful if, among all transactions where it says 92%, about 92% really are fraud, and if it can say "I don't know" on inputs unlike anything it has seen. The first property is called **calibration**. Modern networks are accurate but often **overconfident**: they say 92% and are right less often than that, above all on inputs that differ from the training data. This note shows how to measure this, how to correct it after training, how to tell apart two reasons for being unsure, how to get a set of answers that contains the right one with a probability you choose, and how to do all this for text that a model generates.
 
 **Builds on:** [[Evaluation Metrics]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Mutual Information]] · [[Data Quality]] · [[Distribution Shift]]<br>**Leads to:** [[Interpretability]] · [[Active Learning]] · [[Gaussian Processes]]
 {: .nb-path}
 
 ## What calibrated means
 
-A classifier outputs a probability vector $$\hat p(x)$$ over $$K$$ classes. Its prediction is $$\hat y = \arg\max_k \hat p_k(x)$$ and its **confidence** is $$\hat c = \max_k \hat p_k(x)$$. The model is (top-label) **calibrated** if, for every confidence level $$c$$,
+A classifier gives every input $$x$$ one probability per class. For a photo and the classes cat, dog and fox this may be $$(0.8, 0.15, 0.05)$$. It predicts the class with the highest probability, here cat, and this highest probability, 0.8, is its **confidence**. In symbols, $$\hat p(x)$$ is the list of probabilities, $$\hat p_k(x)$$ the one of class $$k$$, out of $$K$$ classes. The prediction is $$\hat y = \arg\max_k \hat p_k(x)$$, the class $$k$$ where the probability is largest, and the confidence is $$\hat c = \max_k \hat p_k(x)$$. The hats mark values that come from the model; $$Y$$ is the true class. The model is **calibrated** if, for every confidence level $$c$$,
 
 $$
 P\big(Y = \hat y \mid \hat c = c\big) = c .
 $$
 
-In words: of all the cases where it says 80%, 80% are right. Calibration is separate from accuracy. A model that predicts the class frequencies for every input is perfectly calibrated and useless; a perfect ranker can be badly calibrated. [[Evaluation Metrics]] introduced the reliability diagram and the expected calibration error briefly; here we look at them closely, then at how to fix calibration and what to do beyond it.
+In words: of all the cases where it says 80%, 80% are right. Calibration is separate from accuracy. Suppose 90% of all emails are normal, and a model says "normal, 90%" for every email. It is perfectly calibrated, because it is right 90% of the time, and it is useless, because it never finds any spam. The opposite is possible too: a model that says "51% spam" for every spam mail and "51% normal" for every normal one is always right, but badly calibrated. [[Evaluation Metrics]] introduced the reliability diagram and the expected calibration error briefly; here we look at them closely, then at how to fix calibration and what to do beyond it.
 
-A second notion, **classwise** calibration, asks the same for every class probability $$\hat p_k$$, not only the top one. Neither implies the other: Kull et al. (2019) show a CIFAR-10 network that, after temperature scaling (below), is nearly calibrated for its top label and still systematically off for single classes. Classwise calibration matters when the full vector is used, for example to compute the expected cost of a decision or to combine models.
+The definition above only looks at the predicted class, so it is called **top-label** calibration. **Classwise** calibration asks the same for the probability of every class: of all photos that get "dog, 15%", 15% should show a dog. A model can have the first without the second. Kull et al. (2019) show a CIFAR-10 network that, after temperature scaling (below), is nearly calibrated for its top label, while the probabilities of single classes are still regularly too high or too low. Classwise calibration matters when the full vector is used, for example to compute the expected cost of a decision or to combine models.
 
 ## Reliability diagrams and ECE
 
-Calibration is a statement about a conditional probability, so measuring it needs grouping. Sort the $$N$$ test predictions into $$B$$ bins by confidence (typically 10 or 15 equal-width bins). In bin $$b$$ with $$n_b$$ predictions, compute the mean confidence $$\mathrm{conf}_b$$ and the accuracy $$\mathrm{acc}_b$$. A **reliability diagram** plots accuracy against confidence; a calibrated model sits on the diagonal. The **expected calibration error** is the weighted average gap,
+One prediction is either right or wrong, so you cannot see from a single case whether "80%" was the correct confidence. You need many predictions with about the same confidence. So sort the $$N$$ test predictions by confidence into $$B$$ groups, called bins, for example 0.8 to 0.9 and 0.9 to 1.0 (10 or 15 bins of equal width are usual). For bin $$b$$ with $$n_b$$ predictions, compute the mean confidence $$\mathrm{conf}_b$$ and the share of right predictions, the accuracy $$\mathrm{acc}_b$$. A **reliability diagram** plots accuracy against confidence; a calibrated model sits on the diagonal. The **expected calibration error** (ECE) is the average gap between the two, where each bin counts by its share $$n_b / N$$ of the predictions:
 
 $$
 \mathrm{ECE} = \sum_{b=1}^{B} \frac{n_b}{N}\, \big\lvert \mathrm{acc}_b - \mathrm{conf}_b \big\rvert .
@@ -41,13 +41,13 @@ Say 100 test predictions fall into three non-empty bins:
 | 0.8–0.9 | 30 | 0.85 | 0.70 | 0.15 |
 | 0.9–1.0 | 50 | 0.97 | 0.88 | 0.09 |
 
-Then
+The bins hold 20, 30 and 50 of the 100 predictions, so their weights are 0.2, 0.3 and 0.5:
 
 $$
 \mathrm{ECE} = 0.2 \cdot 0.10 + 0.3 \cdot 0.15 + 0.5 \cdot 0.09 = 0.02 + 0.045 + 0.045 = 0.11 .
 $$
 
-The average confidence is $$0.87$$ and the accuracy $$0.76$$; their difference is also $$0.11$$, because every bin errs in the same direction. When some bins are over- and some underconfident, ECE is larger than the overall gap, since the absolute value stops them from cancelling.
+Compare this with all predictions taken together. The average confidence is $$0.2 \cdot 0.65 + 0.3 \cdot 0.85 + 0.5 \cdot 0.97 = 0.87$$ and the accuracy $$0.2 \cdot 0.55 + 0.3 \cdot 0.70 + 0.5 \cdot 0.88 = 0.76$$. Their difference is also $$0.11$$, because here the confidence is too high in every bin. If it were too high in some bins and too low in others, the errors would partly cancel in this overall difference. They do not cancel in the ECE, which takes the absolute value of each gap.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 290" width="580" role="img" aria-label="Reliability diagram of an overconfident model whose logits are twice too large, before and after temperature scaling">
@@ -93,28 +93,28 @@ The average confidence is $$0.87$$ and the accuracy $$0.76$$; their difference i
 <text class="ts" x="350" y="160">says 0.95, right 0.81</text>
 <text class="ts" x="350" y="176">says 0.05, right 0.19</text>
 </svg>
-<figcaption>Figure 1. A binary model whose logits are twice as large as they should be. When it says 0.95 it is right 81% of the time, when it says 0.05 the event still happens 19% of the time: the S-shaped curve below the diagonal at the top and above it at the bottom is the signature of overconfidence. Dividing the logits by T = 2 puts it exactly on the diagonal.</figcaption>
+<figcaption>Figure 1. A model with two classes whose logits, the scores before the final sigmoid or softmax, are twice as large as they should be. The horizontal axis is the probability it gives to the positive class, the vertical axis how often that class really occurs. When it says 0.95, the class occurs only 81% of the time, and when it says 0.05, it still occurs 19% of the time. So its probabilities are too close to 0 and 1. This gives the S-shaped curve, below the diagonal on the right and above it on the left. Dividing the logits by T = 2 puts the curve exactly on the diagonal (explained below).</figcaption>
 </figure>
 
 ### Reading ECE with care
 
-ECE is an estimate, and a biased one. With few samples per bin, $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ is positive even for a perfectly calibrated model, because sampling noise in $$\mathrm{acc}_b$$ never averages to zero inside an absolute value. Its value also depends on the number and placement of bins, and equal-mass bins (each holding the same number of predictions) often give a different number from equal-width ones. ECE ignores everything but the top label. So report the reliability diagram itself, a bin count, and a proper scoring rule alongside it: the **negative log-likelihood** or the **Brier score**, which are minimized in expectation by the true probabilities and so reward calibration and sharpness together ([[Evaluation Metrics]]). And compare ECE only between models evaluated on the same test set with the same binning.
+ECE is an estimate, and a biased one. Take a perfectly calibrated model and a bin with 10 predictions of confidence 0.85. The share of right ones can only be 0.8, 0.9 and so on, never 0.85, so the gap is at least 0.05 although nothing is wrong. Sometimes the share is too high and sometimes too low by chance, but the absolute value makes both count as error. So with few predictions per bin the ECE is too high. Its value also depends on the number and placement of bins, and equal-mass bins (each holding the same number of predictions) often give a different number from equal-width ones. ECE ignores everything but the top label. So report the reliability diagram itself and the number of bins. Add one score that needs no bins: the **negative log-likelihood** (NLL), the average of $$-\log$$ of the probability given to the true class, or the **Brier score**, the average squared distance between the probabilities and the outcome. Both are **proper scoring rules**: on average they are lowest when the model states the true probabilities ([[Evaluation Metrics]]). A model that says 90% for everything because 90% is the class frequency does badly on them compared with a model that can tell the cases apart. And compare ECE only between models evaluated on the same test set with the same binning.
 
 ## Why modern networks are overconfident
 
-Guo et al. (2017) showed that deep networks of the ResNet era were much worse calibrated than older, smaller networks of lower accuracy, almost always in the overconfident direction. The mechanism follows from the cross-entropy loss. Once a training example is classified correctly, its loss $$-\log \hat p_y$$ can still be lowered by making $$\hat p_y$$ closer to 1, which by the [[Softmax]] means growing the gap between the logits. Nothing stops this except regularization, so with enough capacity and long training the network drives training NLL toward zero by inflating its logits. Validation accuracy may keep improving while validation NLL gets worse: the model ranks better but states its rankings with too much certainty. Guo et al. observed that more depth and width, batch normalization and less weight decay all made calibration worse.
+Guo et al. (2017) showed that the deep image classifiers of around 2016, such as ResNet, were much worse calibrated than older, smaller networks with lower accuracy, and almost always overconfident. The reason lies in the cross-entropy loss. Suppose a training example is already classified correctly with probability $$\hat p_y = 0.9$$ for its true class $$y$$. Its loss is $$-\log 0.9 = 0.105$$. At $$\hat p_y = 0.99$$ it would be only $$0.010$$, so training keeps pushing the probability toward 1. By the [[Softmax]], this means making the differences between the logits larger and larger. Only regularization, such as weight decay, works against it. A network with enough parameters and training time can classify almost all training examples correctly, and then it lowers the training loss toward zero by enlarging its logits. On validation data some predictions stay wrong, and these are now wrong with high confidence. So the validation accuracy may still improve while the validation NLL gets worse. Guo et al. observed that more depth and width, batch normalization and less weight decay all made calibration worse.
 
 Figure 2 shows the effect in their data.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-reliability-diagrams.png" alt="Four panels for LeNet (1998, left column) and ResNet (2016, right column) on CIFAR-100. Top row: histograms of confidence; LeNet's are spread out, with average confidence and accuracy both near 0.5, while ResNet's pile up near 1.0, with average confidence near 0.9 and accuracy near 0.7. Bottom row: reliability diagrams; LeNet's blue bars sit close to the diagonal, while ResNet's bars sit well below it, with large pink gap regions. LeNet's test error is 44.9, ResNet's 30.6." width="520" loading="lazy">
-<figcaption>Figure 2. An older and a modern network on CIFAR-100. Top: confidence histograms, with average confidence and accuracy marked; for LeNet they nearly coincide, while ResNet-110 is about 20 points more confident than it is accurate. Bottom: reliability diagrams (accuracy per confidence bin, as in Figure 1); the pink gaps show the ResNet's bars below the diagonal in almost every bin. The ResNet has the lower test error (30.6% against 44.9%) and the worse calibration.
+<figcaption>Figure 2. An older and a modern network on CIFAR-100, a set of small photos from 100 classes. Top: confidence histograms, with average confidence and accuracy marked; for LeNet they nearly coincide, while ResNet-110 is about 20 points more confident than it is accurate. Bottom: reliability diagrams (accuracy per confidence bin, as in Figure 1); the pink gaps show the ResNet's bars below the diagonal in almost every bin. The ResNet has the lower test error (30.6% against 44.9%) and the worse calibration.
 <span class="nb-credit">Source: Guo, Pleiss, Sun and Weinberger (2017), <a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, Fig. 1.</span></figcaption>
 </figure>
 
-Two common training choices push the other way. **Label smoothing** trains toward $$1 - \epsilon$$ instead of 1, so the loss stops rewarding larger logits beyond a point, which usually reduces overconfidence (and can overshoot into underconfidence). **Focal loss** ([[Data Quality]]) down-weights confident examples and has a similar effect. Neither replaces measuring calibration on held-out data.
+Two common training choices push the other way. **Label smoothing** trains toward $$1 - \epsilon$$ instead of 1 for the true class, where $$\epsilon$$ is a small number such as 0.1. Pushing the probability above 0.9 then raises the loss again, so the logits stop growing. This usually reduces overconfidence, and sometimes too much, so that the model becomes underconfident. **Focal loss** ([[Data Quality]]) gives examples that already have a high probability almost no weight, so there is little left to gain from pushing them further. Neither replaces measuring calibration on held-out data.
 
-Overconfidence is a common pattern, not a law. Minderer et al. (2021) compared newer ImageNet classifiers and found that some of the most accurate families, Vision Transformers and MLP-Mixers, were also among the best calibrated. Model size and the amount of pretraining did not fully explain the difference, which points to the architecture itself. So measure the model you use instead of assuming that its calibration is bad, or good.
+Not every modern network is overconfident. Minderer et al. (2021) compared newer ImageNet classifiers and found that some of the most accurate families, Vision Transformers and MLP-Mixers, were also among the best calibrated. Model size and the amount of pretraining did not fully explain the difference, which points to the architecture itself. So measure the model you use instead of assuming that its calibration is bad, or good.
 
 ## Temperature scaling
 
@@ -122,7 +122,7 @@ Overconfidence is a common pattern, not a law. Minderer et al. (2021) compared n
 
 An overconfident network has logits that are too large, as the last section showed. The simplest repair is to shrink them all by the same factor.
 
-The model in Figure 1 is an example: its logits are twice as large as they should be. For a logit of 3 it says $$\sigma(3) = 0.953$$. Divide the logit by 2 and it says $$\sigma(1.5) = 0.818$$, which is the right probability. The prediction is the same; only the confidence has changed.
+The model in Figure 1 is an example: its logits are twice as large as they should be. With two classes the probability is $$\sigma(z) = 1/(1 + e^{-z})$$, the sigmoid of the logit $$z$$. For a logit of 3 it says $$\sigma(3) = 0.953$$. Divide the logit by 2 and it says $$\sigma(1.5) = 0.818$$, which is the right probability. The prediction is the same; only the confidence has changed.
 
 **In general**, keep the trained network fixed and divide all its logits $$z$$ by one number $$T > 0$$, the temperature, before the softmax:
 
@@ -130,13 +130,13 @@ $$
 \hat p_k(x; T) = \frac{e^{z_k / T}}{\sum_j e^{z_j / T}} .
 $$
 
-With $$T > 1$$ the distribution flattens and confidence drops; with $$T < 1$$ it sharpens. To choose $$T$$, try values on a held-out calibration set (the validation set is the usual choice) and keep the one with the lowest NLL.
+With $$T > 1$$ the probabilities of the classes move closer together and the confidence drops; with $$T < 1$$ they move apart and it rises. To choose $$T$$, try values on data that was not used for training, called the calibration set (usually the validation set), and keep the one with the lowest NLL.
 
 **What stays the same.** Dividing by a positive constant preserves the order of the logits, so the predicted class and the accuracy are unchanged. For a binary model, so is the AUC.
 
-**What can change.** With three or more classes, the order *between* examples can change. The logits $$(3, 2.5, -5)$$ and $$(3, 1.5, 1.5)$$ give top probabilities $$0.62$$ and $$0.69$$ at $$T = 1$$, but $$0.56$$ and $$0.51$$ at $$T = 2$$, so the more confident example is now the other one.
+**What can change.** With three or more classes, the order *between* examples can change. The logits $$(3, 2.5, -5)$$ and $$(3, 1.5, 1.5)$$ give top probabilities $$0.62$$ and $$0.69$$ at $$T = 1$$, but $$0.56$$ and $$0.51$$ at $$T = 2$$, so the more confident example is now the other one. This matters if you sort cases by confidence, for example to send the least certain ones to a person.
 
-Temperature scaling has only one parameter and, in Guo et al.'s comparison, it was as good as or better than richer methods on most datasets.
+Temperature scaling has only one parameter and, in Guo et al.'s comparison, it was as good as or better than methods with more parameters on most datasets.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="softmax" data-config='{"labels":["cat","dog","fox","rabbit"],"logits":[4.0,1.5,0.5,-1.0],"temperature":1}'></div>
@@ -145,7 +145,7 @@ Temperature scaling has only one parameter and, in Guo et al.'s comparison, it w
 
 ### Why fitting T is easy
 
-There is only one number to find, and the loss has a single valley. As a function of $$\beta = 1/T$$ the NLL is convex, because its second derivative is a variance and so never negative. A one-dimensional search (Newton steps, or L-BFGS) finds the global optimum in a few iterations.
+There is only one number to find, and the loss has a single valley. Written as a function of $$\beta = 1/T$$, the NLL is a curve that always bends upward (convex), because its second derivative is a variance and so never negative. Such a curve has no second valley in which a search could get stuck. A standard optimizer, such as Newton's method or L-BFGS, therefore finds the best value in a few steps.
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The two derivatives</summary>
@@ -170,7 +170,7 @@ $$
 
 </details>
 
-Setting the derivative of the summed NLL to zero gives the optimality condition
+At the bottom of the valley the slope is zero. The slope of the NLL for one example is $$\mathbb{E}_{\hat p}[z] - z_y$$, the average of its logits weighted by the model's probabilities minus the logit of the true class. Adding this over all examples $$i$$ and setting it to zero gives
 
 $$
 \sum_{i} z_{i, y_i} = \sum_{i} \mathbb{E}_{\hat p_i}\big[z_i\big] :
@@ -180,19 +180,19 @@ at the best temperature, the logit of the true class equals on average the logit
 
 ### Other recalibration methods
 
-- **Platt scaling** (binary) fits $$\sigma(a z + b)$$, a [[Logistic Regression]] on the logit; temperature scaling is the $$b = 0$$ multiclass special case. **Vector scaling** gives each class its own scale and bias; **matrix scaling** multiplies the logits by a full matrix and adds a bias. With $$K$$ classes they have $$2K$$ and $$K^2 + K$$ parameters, so they overfit small calibration sets, matrix scaling most of all.
-- **Histogram binning** replaces each bin's confidence by its observed accuracy; **isotonic regression** fits the best monotone step function. Both are non-parametric and need more calibration data.
+- **Platt scaling** (binary) fits $$\sigma(a z + b)$$, a [[Logistic Regression]] on the logit; with $$b = 0$$ and $$a = 1/T$$ this is temperature scaling. **Vector scaling** gives each class its own scale and bias; **matrix scaling** multiplies the logits by a full matrix and adds a bias. With $$K$$ classes they have $$2K$$ and $$K^2 + K$$ parameters. For 100 classes that is 200 and 10,100, so they easily overfit a small calibration set, matrix scaling most of all.
+- **Histogram binning** replaces each bin's confidence by its observed accuracy; **isotonic regression** chooses the steps itself, under the condition that a higher confidence never gets a lower corrected value. Both learn a separate value for each step instead of one or two numbers, so they need more calibration data.
 
-All of them are fit on one distribution. Under [[Distribution Shift]] calibration degrades, often more than accuracy: Ovadia et al. (2019) found that a model calibrated in-distribution becomes increasingly overconfident as the test data shifts further. A model recalibrated on data from one source (one site, device or time period) is not calibrated on another; recalibrate per deployment site when you have even a few hundred labelled cases there.
+All of them are fitted on data from one source. When the data at deployment is different ([[Distribution Shift]]), calibration gets worse, often more than accuracy. Ovadia et al. (2019) damaged the test images step by step and found that a model that was calibrated on the original images became more and more overconfident as the damage grew. A model recalibrated on data from one source (one site, device or time period) is not calibrated on another; recalibrate per deployment site when you have even a few hundred labelled cases there.
 
 ## Two kinds of uncertainty
 
 Calibration asks whether the confidence numbers are honest on average. A different question is *why* the model is uncertain on a particular input. Two sources are worth separating.
 
 - **Aleatoric uncertainty** is noise in the data itself: a borderline case that experts disagree on, a blurry photo. More training data does not remove it.
-- **Epistemic uncertainty** is the model's ignorance: the input is unlike anything in training (a new camera, a rare subclass), so many settings of the parameters fit the training data equally well and disagree here. More data of this kind reduces it.
+- **Epistemic uncertainty** is the model's ignorance: the input is unlike anything in training, such as a photo of an animal the model has never seen. Networks that fit the training data equally well can then give different answers here, because nothing in the data told them which one is right. More data of this kind reduces it.
 
-The distinction matters for what to do: aleatoric cases may need a second expert, epistemic ones need more data or should be flagged as out of distribution.
+The distinction matters for what to do: aleatoric cases may need a second expert, epistemic ones need more training data of this kind, or a warning that the input is outside what the model knows (out of distribution).
 
 ### The entropy decomposition
 
@@ -203,13 +203,13 @@ One way to tell the two kinds apart is to train several copies of the model, cal
 | input A | 0.5 | 0.5 | 0.5 | 0.5 |
 | input B | 0.99 | 0.01 | 0.5 | 0.5 |
 
-The averages are equal, so a single model that reports 0.5 could not tell A from B. But the situations differ. On A, every member says "this is a coin flip". On B, the members contradict each other. [[Entropy]] puts numbers on this:
+The averages are equal, so a single model that reports 0.5 could not tell A from B. But the situations differ. On A, every member says "this is a coin flip". On B, the members contradict each other. [[Entropy]] puts numbers on this. For two classes with probabilities $$p$$ and $$1 - p$$ it is $$H = -p \ln p - (1 - p) \ln (1 - p)$$. It is 0 when the model is certain and largest at $$p = 0.5$$. With the natural logarithm its unit is called a **nat**.
 
-1. **Total uncertainty** is the entropy of the average. It is $$\ln 2 = 0.693$$ nats for both inputs.
-2. **Aleatoric part:** take the entropy of each member on its own, then average. On A this is $$0.693$$. On B the members have $$0.056$$, $$0.056$$ and $$0.693$$, which average to $$0.268$$.
+1. **Total uncertainty** is the entropy of the average. The average is 0.5 for both inputs, which gives $$\ln 2 = 0.693$$ nats.
+2. **Aleatoric part:** take the entropy of each member on its own, then average. On A this is $$0.693$$. On B the members with 0.99 and 0.01 are almost certain and have an entropy of only $$0.056$$ each, the third has $$0.693$$. The average is $$(0.056 + 0.056 + 0.693)/3 = 0.268$$.
 3. **Epistemic part:** what is left over, which comes from the disagreement. On A it is $$0$$. On B it is $$0.693 - 0.268 = 0.425$$, most of the total.
 
-**In general**, suppose we have a distribution over parameters $$\theta$$ (a Bayesian posterior, or approximately the members of an ensemble). The predictive distribution averages the members, $$\bar p(y \mid x) = \mathbb{E}_\theta\, p(y \mid x, \theta)$$. What is left over in step 3 is, by definition, the [[Mutual Information|mutual information]] between the label and the parameters,
+**In general**, write $$\theta$$ for the parameters of one member and $$p(y \mid x, \theta)$$ for its probabilities. The symbol $$\mathbb{E}_\theta$$ means the average over the members, or, in the Bayesian view, over all parameter settings weighted by how well they fit the data. The averaged prediction is $$\bar p(y \mid x) = \mathbb{E}_\theta\, p(y \mid x, \theta)$$, and $$H$$ is the entropy as above, for any number of classes. What is left over in step 3 is, by definition, the [[Mutual Information|mutual information]] $$I$$ between the label and the parameters. It says how much you would learn about the label if you were told which member is the right one:
 
 $$
 I(y; \theta \mid x) = H\big[\bar p(y \mid x)\big] - \mathbb{E}_\theta\, H\big[p(y \mid x, \theta)\big],
@@ -225,11 +225,11 @@ The epistemic term is zero when all members predict the same distribution.
 
 ### Ensembles and MC dropout
 
-**Deep ensembles** (Lakshminarayanan et al., 2017) train $$M$$ copies of the network from different random initializations (and data order) and average their softmax outputs. Different seeds land in different minima that agree on the training data and disagree away from it. Five members are a common choice; ensembles consistently improve accuracy, NLL and calibration, and in the shift benchmark of Ovadia et al. they were the most robust method. The cost is $$M$$ times the training and inference compute.
+**Deep ensembles** (Lakshminarayanan et al., 2017) train $$M$$ copies of the network from different random initializations (and data order) and average their softmax outputs. Each copy ends training with different parameters. The copies agree on inputs like the training data and disagree on inputs far from it. Five members are a common choice. In the experiments of the paper, averaging improved accuracy, NLL and calibration over a single network, and in the comparison by Ovadia et al., where the test images were damaged more and more, ensembles held up best. The cost is $$M$$ times the training and inference compute.
 
-**MC dropout** (Gal and Ghahramani, 2016) keeps [[Regularization|dropout]] switched on at test time and runs $$M$$ stochastic forward passes, treating each dropout mask as a sample of $$\theta$$; it can be interpreted as approximate Bayesian inference. It needs only one trained model, but the members are highly correlated, so its uncertainty estimates are usually weaker than a real ensemble's.
+**MC dropout** (Gal and Ghahramani, 2016) uses [[Regularization|dropout]], which switches off random units of the network. Normally this happens only in training. MC dropout leaves it on and runs the same input $$M$$ times. Each run switches off other units, so it acts like another member $$\theta$$ of an ensemble; the authors show that this can be read as approximate Bayesian inference. It needs only one trained model. But all $$M$$ runs share the same weights, so they disagree less than separately trained networks, and the uncertainty estimates are usually worse than those of a real ensemble.
 
-Both produce the member predictions needed for the decomposition above. Cheaper single-model scores, such as the maximum softmax probability or the entropy of $$\hat p$$, are good baselines for flagging errors but cannot separate the two kinds.
+Both produce the member predictions needed for the decomposition above. Cheaper single-model scores, such as the maximum softmax probability or the entropy of $$\hat p$$, are good first choices for finding likely errors. They cannot separate the two kinds, because one model alone has nobody to disagree with.
 
 Figure 3 shows what the disagreement between members looks like on a regression problem, where epistemic uncertainty is easy to see: inside the training range the members agree, outside it they fan out.
 
@@ -241,7 +241,7 @@ Figure 3 shows what the disagreement between members looks like on a regression 
 
 ## Conformal prediction
 
-Calibration is an average property and uncertainty scores have no guarantee. **Conformal prediction** turns any model's scores into a *set* of labels that contains the true label with a probability you choose. It assumes only that calibration and test examples are exchangeable: shuffling them would change nothing, as when all are drawn independently from the same source.
+Everything so far gives a number that may or may not be right for your data. **Conformal prediction** gives a guarantee. It turns any model's scores into a *set* of labels that contains the true label with a probability you choose. It assumes only that calibration and test examples are exchangeable: shuffling them would change nothing, as when all are drawn independently from the same source.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/calibration-uncertainty-conformal-sets.jpg" alt="Three photographs labelled fox squirrel, with the prediction set printed under each. Left, a clear side view: the set is just fox squirrel, 0.99. Middle, a squirrel on a tree next to a bucket: fox squirrel 0.82, gray fox, bucket and rain barrel. Right, an animal on gravel with its face cut off by the left edge: marmot 0.30, fox squirrel 0.22, mink, weasel, beaver and polecat." width="640" loading="lazy">
@@ -256,15 +256,15 @@ The idea is to measure, on examples with known labels, how wrong the model usual
 **A small example.** We want sets that contain the true label 80% of the time, and we have 9 labelled images the model has not trained on.
 
 1. Score each image by one minus the probability that the model gave to the true label. A high score means that the model was badly wrong. Sorted (invented numbers): 0.02, 0.05, 0.10, 0.15, 0.25, 0.40, 0.55, 0.70, 0.90.
-2. Take the 8th smallest score, 0.70, as the limit. The general rule below says why the 8th.
-3. A new image gets cat 0.55, fox 0.35 and dog 0.10. As true labels they would score 0.45, 0.65 and 0.90.
+2. Take the 8th smallest score, 0.70, as the limit. With the new image there will be ten scores, and 8 out of 10 is the 80% we want; the next section makes this precise.
+3. A new image gets cat 0.55, fox 0.35 and dog 0.10. We do not know its true label. If it were cat, the score would be $$1 - 0.55 = 0.45$$, for fox $$1 - 0.35 = 0.65$$ and for dog $$1 - 0.10 = 0.90$$.
 4. Keep the labels that score at most 0.70. The set is {cat, fox}.
 
 **In general**, fix a miscoverage level $$\alpha$$, the share of sets that may miss the true label, say $$0.1$$ for 90% coverage.
 
 1. Take a held-out calibration set of $$n$$ labelled examples the model has not trained on.
 2. Compute a **nonconformity score** for each, large when the model disagrees with the true label; the simplest is $$s_i = 1 - \hat p_{y_i}(x_i)$$.
-3. Let $$k = \lceil (n + 1)(1 - \alpha) \rceil$$ and let $$\hat q$$ be the $$k$$-th smallest of $$s_1, \dots, s_n$$ (if $$k > n$$, set $$\hat q = \infty$$).
+3. Let $$k = \lceil (n + 1)(1 - \alpha) \rceil$$ and let $$\hat q$$ be the $$k$$-th smallest of $$s_1, \dots, s_n$$. The brackets $$\lceil \cdot \rceil$$ mean "round up to the next whole number". If $$k > n$$, set $$\hat q = \infty$$, which means that no label is excluded.
 4. For a new input, output every label whose score is at most $$\hat q$$:
 
 $$
@@ -277,7 +277,7 @@ In the small example $$n = 9$$ and $$\alpha = 0.2$$, so $$k = \lceil 10 \cdot 0.
 
 Go back to the nine scores, and add the score of the new image at its true label. That makes ten scores. The new image is not special, so its score is equally likely to take any of the ten places in the order. The true label is in the set when the new score is no larger than the 8th of the nine old ones, that is, when it takes one of the first 8 places. The chance is $$8/10 = 80\%$$.
 
-**In general**, let $$s_{n+1}$$ be the score of the test example at its true label. The true label is in $$C(x_{n+1})$$ exactly when $$s_{n+1} \le \hat q$$. If the $$n + 1$$ examples are exchangeable (for instance i.i.d.), so are their scores, because the model is fixed and was trained on other data. Assume no ties. Then:
+**In general**, let $$s_{n+1}$$ be the score of the test example at its true label. The true label is in $$C(x_{n+1})$$ exactly when $$s_{n+1} \le \hat q$$. If the $$n + 1$$ examples are exchangeable (for instance, drawn independently from the same source), so are their scores, because the model is fixed and was trained on other data. Assume no ties. Then:
 
 - the rank of $$s_{n+1}$$ among all $$n + 1$$ scores is uniform on $$\{1, \dots, n + 1\}$$;
 - $$s_{n+1} \le \hat q$$, the $$k$$-th smallest calibration score, exactly when $$s_{n+1}$$ ranks at most $$k$$ among all $$n + 1$$;
@@ -287,22 +287,24 @@ $$
 P\big(y_{n+1} \in C(x_{n+1})\big) = \frac{k}{n + 1} \ge \frac{(n + 1)(1 - \alpha)}{n + 1} = 1 - \alpha .
 $$
 
-Ties only make the event more likely, so the lower bound holds in general. Without ties the coverage is also at most $$1 - \alpha + 1/(n + 1)$$, which is $$0.901$$ for $$n = 1000$$: the method is not conservative. Note the last clause of step 3: with $$n = 9$$ and $$\alpha = 0.05$$, $$k = 10 > n$$ and the only valid set is every label, because nine calibration points cannot certify 95%.
+Ties only make the event more likely, so the lower bound holds in general. Without ties the coverage is also at most $$1 - \alpha + 1/(n + 1)$$, which is $$0.901$$ for $$n = 1000$$ and $$\alpha = 0.1$$. So the sets are not larger than they need to be for 90%. With too few calibration examples the method can only return all labels. Take $$n = 9$$ and $$\alpha = 0.05$$: then $$k = \lceil 10 \cdot 0.95 \rceil = 10$$, but there are only nine scores, so $$\hat q = \infty$$. Even the largest of nine old scores would give only $$9/10 = 90\%$$, not the 95% asked for.
 
-Nothing here assumed the model is good or calibrated. A bad model gives valid but large sets; a good one gives small sets. Set size is therefore a useful uncertainty signal per input: an image whose 90% set is {cat} is easy, one whose set is {cat, fox, dog} needs a human look.
+Nothing here assumed the model is good or calibrated. A bad model also reaches the 90%, but only with large sets, which say little. A good one needs only small sets. Set size is therefore a useful uncertainty signal per input: an image whose 90% set is {cat} is easy, one whose set is {cat, fox, dog} needs a human look.
 
 ### What the guarantee does not say
 
-The guarantee is **marginal**: averaged over random inputs and over the draw of the calibration set. It does not promise 90% coverage for each subgroup, each site or each hard input; coverage can be 99% on easy cases and 60% on a rare subclass. Calibrating separately within groups (one $$\hat q$$ per class or per site) restores coverage within each group at the cost of more calibration data. Scores matter too: the simple score above tends to give small sets for easy inputs and to undercover hard ones; **adaptive prediction sets** use the cumulative probability mass of the sorted classes and give sets that adapt better to input difficulty. Most importantly, exchangeability fails under [[Distribution Shift]]: a $$\hat q$$ calibrated on one site carries no guarantee at another. Recalibrating with even a modest labelled sample from the new site restores it, and weighted versions exist for known covariate shift.
+The guarantee is **marginal**: averaged over random inputs and over the draw of the calibration set. It does not promise 90% coverage for each subgroup, each site or each hard input; coverage can be 99% on easy cases and 60% on a rare subclass. Calibrating separately within groups (one $$\hat q$$ per class or per site) restores coverage within each group at the cost of more calibration data. Scores matter too: with the simple score above, the sets of hard inputs tend to miss the true label more often than 10% of the time, and those of easy inputs less often. **Adaptive prediction sets** use another score: sort the classes by probability and add up the probabilities from the top until the true class is included. Hard inputs then get larger sets, and the misses are spread more evenly. Most importantly, exchangeability fails under [[Distribution Shift]]: a $$\hat q$$ calibrated on one site carries no guarantee at another. To get it back, compute $$\hat q$$ again from labelled examples of the new site. If only the mix of inputs has changed and you know how, there are versions that weight the old examples instead (see importance weighting in [[Distribution Shift]]).
 
 ## Selective prediction
 
 In high-stakes use (medical screening, content moderation, loan decisions) the most practical form of uncertainty is a decision rule: answer when confident, otherwise **defer** to a human. Given a confidence score $$g(x)$$ (max softmax, ensemble agreement, conformal set size) and a threshold $$\tau$$, the model predicts when $$g(x) \ge \tau$$ and abstains otherwise. Two numbers describe the result:
 
-- **coverage**, the fraction of inputs the model answers;
+- **coverage**, the fraction of inputs the model answers (not the coverage of conformal prediction, which was the share of sets with the true label);
 - **selective risk**, the error rate on the inputs it answers.
 
-Sweeping $$\tau$$ traces a **risk-coverage curve**; its area (AURC) summarizes how well the confidence score ranks errors last. Example: a model with 90% accuracy overall whose 20% least confident cases are only 60% accurate. Abstaining on those 20% leaves 80% of cases with accuracy
+A higher $$\tau$$ means fewer answers and usually fewer errors among them. Plotting the risk against the coverage for all values of $$\tau$$ gives the **risk-coverage curve**. The area under it (AURC) is small if the errors are mostly among the least confident cases.
+
+An example: a model is right on 90% of all cases, but only on 60% of the 20% of cases where it is least confident. Of 100 cases it gets 90 right, and $$20 \cdot 0.60 = 12$$ of them are among the 20 unsure ones. If it abstains on those 20, it answers 80 cases and gets $$90 - 12 = 78$$ right. In shares, the accuracy on the answered cases is
 
 $$
 \frac{0.90 - 0.2 \cdot 0.60}{0.8} = \frac{0.78}{0.8} = 0.975 .
@@ -312,7 +314,7 @@ The model handles four out of five cases with an error rate of 2.5%, and a human
 
 ## Uncertainty for generated text
 
-So far the output was a class or a number. A language model, or a [[Vision-Language Models|vision-language model]], answers in free text, and there the obvious confidence is misleading. The product of the token probabilities is the probability of *these exact words*: it shrinks with every extra token, and it is split among all the ways of saying the same thing. What you want to know is how sure the model is of the *meaning*.
+So far the output was a class or a number. A language model, or a [[Vision-Language Models|vision-language model]], answers in free text, and there the obvious confidence is misleading. The product of the token probabilities is the probability of *these exact words*: it shrinks with every extra token, and it is split among all the ways of saying the same thing. "Canberra" and "It is Canberra" share the probability that the model gives to this answer, so each of them alone looks less certain than the model is. What you want to know is how sure the model is of the *meaning*.
 
 **Sample and compare meanings.** Ask the same question about ten times at [[Temperature|temperature]] 1 and group the answers by meaning: two answers belong together if each one implies the other, which a second language model can judge. The [[Entropy|entropy]] of the group frequencies is the **semantic entropy** (Kuhn et al., 2023; Farquhar et al., 2024). The papers weight the answers by their probabilities; plain counts work about as well.
 
@@ -348,19 +350,19 @@ So far the output was a class or a number. A language model, or a [[Vision-Langu
 <figcaption>Figure 5. Ten sampled answers to "What is the capital of Australia?" (made up for this example). Three of the four wordings say the same thing, so grouping by meaning lowers the entropy from 1.33 to 0.50 nats: the model is much surer than its changing wording suggests.</figcaption>
 </figure>
 
-By hand: the four wordings in Figure 5 have entropy $$-(0.4 \ln 0.4 + 3 \cdot 0.2 \ln 0.2) = 1.33$$ nats, the two meanings $$-(0.8 \ln 0.8 + 0.2 \ln 0.2) = 0.50$$ nats. Ask instead for the birthday of a person the model knows nothing about, and ten samples may give ten different dates: $$\ln 10 = 2.30$$ nats, the most that ten samples can show. Averaged over 30 combinations of model and task, semantic entropy separated wrong answers from right ones with an AUC of 0.79, against 0.69 for the entropy without the grouping (Farquhar et al., 2024).
+By hand: the four wordings in Figure 5 occur 4, 2, 2 and 2 times in ten answers, so their shares are 0.4, 0.2, 0.2 and 0.2. The two meanings have shares 0.8 and 0.2. Entropy is minus the sum of share times logarithm of the share. So the wordings have entropy $$-(0.4 \ln 0.4 + 3 \cdot 0.2 \ln 0.2) = 1.33$$ nats, the two meanings $$-(0.8 \ln 0.8 + 0.2 \ln 0.2) = 0.50$$ nats. Ask instead for the birthday of a person the model knows nothing about, and ten samples may give ten different dates: $$\ln 10 = 2.30$$ nats, the most that ten samples can show. Averaged over 30 combinations of model and task, semantic entropy separated wrong answers from right ones with an AUC of 0.79, against 0.69 for the entropy without the grouping. An AUC of 0.79 means that a random wrong answer had a higher entropy than a random right one 79% of the time (Farquhar et al., 2024).
 
 It measures consistency, not truth. A model that has learned a common misconception repeats it ten times and gets entropy 0, and a question with many right answers ("name a prime number") can get a high entropy without any ignorance. For a vision-language model, vary the input as well: blur the image a little, rephrase the question, and take the entropy over all the answers (Zhang et al., 2024). Try a blank image too. If the model gives the same answer just as confidently, that confidence comes from the text alone ([[Vision-Language Models#Hallucination and answering without looking|answering without looking]]).
 
-**Ask the model.** This is cheaper. Let the model answer, ask it whether that answer is true, and read the probability of "True" (Kadavath et al., 2022). Or let it state a confidence in words or percent, called **verbalized confidence**. For chat models this is often better calibrated than the model's own probabilities (Tian et al., 2023), but nothing forces a stated 95% to mean 95%: Xiong et al. (2024) found that the stated values lie mostly between 80% and 100% and are overconfident. So treat it like any other score: draw the reliability diagram on questions with known answers, then recalibrate. Do this with the model you deploy, not with its base version. For the model's probabilities of the answer letters, the GPT-4 technical report (2023, Fig. 8) gives an ECE of 0.007 after pretraining and 0.074 after post-training, on a subset of MMLU.
+**Ask the model.** This is cheaper. Let the model answer, ask it whether that answer is true, and read the probability of "True" (Kadavath et al., 2022). Or let it state a confidence in words or percent, called **verbalized confidence**. For chat models this is often better calibrated than the model's own probabilities (Tian et al., 2023), but nothing forces a stated 95% to mean 95%: Xiong et al. (2024) found that the stated values lie mostly between 80% and 100% and are overconfident. So treat it like any other score: draw the reliability diagram on questions with known answers, then recalibrate. Do this with the model you deploy. The training that turns a base model, which only continues text, into a chat assistant (post-training) can change the calibration. On multiple-choice questions from the knowledge test MMLU, the GPT-4 technical report (2023, Fig. 8) gives an ECE of 0.007 for the probabilities of the answer letters before this step and 0.074 after it.
 
-**Reward "I don't know".** Each of these scores can serve as $$g(x)$$ in the abstention rule above (for the entropy, take its negative). Whether a model abstains by itself depends on how it is graded. If a wrong answer and "I don't know" both score 0, guessing never loses points, and a leaderboard that shows only accuracy rewards it (Kalai et al., 2025). Their remedy: 1 point for a right answer, 0 for "I don't know" and $$-t/(1-t)$$ for a wrong one. A model that is right with probability $$p$$ then gains by answering exactly when it is more than $$t$$ sure:
+**Reward "I don't know".** Each of these scores can serve as $$g(x)$$ in the abstention rule above (for the entropy, take its negative). Whether a model abstains by itself depends on how it is graded. If a wrong answer and "I don't know" both score 0, guessing never loses points, and a leaderboard that shows only accuracy rewards it (Kalai et al., 2025). Their remedy: 1 point for a right answer, 0 for "I don't know" and $$-t/(1-t)$$ for a wrong one, where $$t$$ is the certainty you ask for. If the model is right with probability $$p$$, answering earns 1 point with probability $$p$$ and loses $$t/(1-t)$$ with probability $$1 - p$$. On average this is more than the 0 points of "I don't know" exactly when $$p$$ is larger than $$t$$:
 
 $$
 p - (1 - p)\,\frac{t}{1 - t} > 0 \iff p > t .
 $$
 
-With $$t = 0.8$$ a wrong answer costs 4 points. For the same reason, report coverage and selective risk when you compare models. On the SimpleQA questions, OpenAI (2025) reported 24% right, 75% wrong and 1% abstained for o4-mini, and 22%, 26% and 52% for gpt-5-thinking-mini. By accuracy the first is slightly better, but its selective risk is $$75/99 = 0.76$$ against $$26/48 = 0.54$$.
+With $$t = 0.8$$ a wrong answer costs $$0.8/0.2 = 4$$ points. For the same reason, report coverage and selective risk when you compare models. On SimpleQA, a set of short factual questions, OpenAI (2025) reported 24% right, 75% wrong and 1% abstained for o4-mini, and 22%, 26% and 52% for gpt-5-thinking-mini. By accuracy the first is slightly better. But it answered 99% of the questions and was wrong on $$75/99 = 76\%$$ of those, its selective risk. The second answered only 48% and was wrong on $$26/48 = 54\%$$ of them.
 
 ## Check yourself
 
@@ -388,14 +390,14 @@ $$k = \lceil (n + 1)(1 - \alpha) \rceil = \lceil 501 \cdot 0.9 \rceil = \lceil 4
 <details class="nb-check" markdown="1">
 <summary markdown="span">Your test set has 200 examples and you compute ECE with 15 bins for a model you believe is well calibrated. Why can the result still be noticeably above zero?</summary>
 
-With only a dozen or so predictions per bin, the bin accuracy is noisy, and the absolute value $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ turns that noise into a positive gap that never averages out. ECE is biased upward on small samples, so report the reliability diagram and NLL or the Brier score as well ([Reading ECE with care](#reading-ece-with-care)).
+With $$200/15 \approx 13$$ predictions per bin on average, the bin accuracy is noisy, and the absolute value $$\lvert \mathrm{acc}_b - \mathrm{conf}_b \rvert$$ turns that noise into a positive gap that never averages out. ECE is biased upward on small samples, so report the reliability diagram and NLL or the Brier score as well ([Reading ECE with care](#reading-ece-with-care)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why does a large network trained with cross-entropy tend to become overconfident even while its validation accuracy keeps improving?</summary>
 
-Once an example is classified correctly, its loss $$-\log \hat p_y$$ can still be lowered by pushing $$\hat p_y$$ toward 1, which means growing the logit gaps. With enough capacity and training the network inflates its logits: its ranking improves, but the probabilities it states become too extreme, and validation NLL gets worse.
+Once an example is classified correctly, its loss $$-\log \hat p_y$$ can still be lowered by pushing $$\hat p_y$$ toward 1, which means making the differences between the logits larger. With enough parameters and training time the network enlarges its logits: more of its answers are right, but the probabilities it states become too extreme, and validation NLL gets worse.
 
 </details>
 

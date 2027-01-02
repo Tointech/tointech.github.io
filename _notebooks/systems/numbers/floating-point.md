@@ -1,25 +1,25 @@
 ---
 title: Floating-Point Numbers
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [numerics, hardware]
 aliases: [Floating Point, fp32, bf16, fp16]
 ---
 
-> **Why it matters.** Every weight, activation and gradient in a neural network is a floating-point number, and the format you pick decides how much memory the model takes, how fast the GPU runs, and whether training diverges. Knowing what fp32, fp16, bf16 and fp8 can and cannot represent explains why LLMs train in bf16, why fp16 needs loss scaling, and why some small updates are lost.
+> **Why it matters.** Every weight, activation and gradient in a neural network is a floating-point number, a number stored in a fixed number of **bits** (zeros and ones). The formats are named after that number: fp32 uses 32 bits, fp16 and bf16 use 16, fp8 uses 8. The format you pick decides how much memory the model takes, how fast the GPU runs, and whether the loss blows up during training. Knowing which numbers each format can and cannot store explains why LLMs train in bf16, why fp16 needs loss scaling (multiplying the loss so that small gradients are not lost), and why some small updates disappear.
 
 **Builds on:** [[Neural Networks]] · [[Gradient Descent]] · [[Momentum and Adam]]<br>**Leads to:** [[Numerical Stability]] · [[Mixed-Precision Training]] · [[Quantization]] · [[Tensor Cores]]
 {: .nb-path}
 
 ## Scientific notation in base 2
 
-A float is **scientific notation in base 2 with a fixed number of digits**. Just as $$6.25 = 6.25 \times 10^0$$, in binary $$6.25 = 110.01_2 = 1.1001_2 \times 2^2$$. The computer stores three things:
+A floating-point number, or **float**, is **scientific notation in base 2 with a fixed number of digits**. In ordinary scientific notation, 625 is written $$6.25 \times 10^2$$: one digit before the point, and a power of 10. Binary does the same with the digits 0 and 1 and powers of 2. The digits before the point count ones, twos, fours and so on, and the digits after it count halves, quarters, eighths and so on. So $$6.25 = 4 + 2 + \tfrac{1}{4} = 110.01_2$$, where the small 2 marks a binary number. Moving the point two places to the left divides by 4, and a factor $$2^2$$ makes up for it: $$110.01_2 = 1.1001_2 \times 2^2$$. The computer stores three things:
 
 - a **sign** (+ or −),
 - an **exponent** (here 2): *where the point floats*, which sets the **range** (how big or small a number can be),
 - a **mantissa** (here $$1001$$, the digits after the leading 1): the significant digits, which set the **precision**.
 
-Because the number of significant digits is fixed, floats have a roughly constant *relative* error: they are dense near 0 and sparse for big numbers. Between 1 and 2 there are as many floats as between 1024 and 2048.
+Because the number of digits is fixed, the spacing between neighbouring floats grows with the size of the number. There are as many floats between 1 and 2 as between 1,024 and 2,048, although the second interval is 1,024 times wider, so its floats are 1,024 times further apart. Measured against the number itself, the spacing stays about the same: the *relative* error is roughly constant.
 
 ## Sign, exponent and mantissa
 
@@ -27,11 +27,11 @@ Take $$6.25 = 1.1001_2 \times 2^2$$ again and store it in fp16, which has 16 bit
 
 1. **Sign.** The number is positive, so the sign bit is 0. A 1 would mean negative.
 2. **Exponent.** The exponent here is 2, but other numbers need a negative one, and 5 bits can only hold the whole numbers 0 to 31. So the format adds a fixed number, called the **bias**, before storing. In fp16 the bias is 15, and the field holds $$2 + 15 = 17$$.
-3. **Mantissa.** Every nonzero binary number starts with a 1, so that leading 1 is not stored: it is the **implicit** (or hidden) bit. Only the digits after the point are stored, filled up with zeros to 10 bits: $$1001000000_2 = 576$$. As a fraction they are worth $$576 / 2^{10} = 0.5625$$.
+3. **Mantissa.** Every nonzero binary number starts with a 1, so that leading 1 is not stored: it is the **implicit** (or hidden) bit. Only the digits after the point are stored, filled up with zeros to 10 bits: $$1001000000_2$$. Read as a whole number this is $$512 + 64 = 576$$. But these 10 digits stand after the point, so they are really worth $$576 / 2^{10} = 0.5625$$, which is $$\tfrac{1}{2} + \tfrac{1}{16}$$.
 
 Reading the number back gives $$(1 + 0.5625) \times 2^{17 - 15} = 6.25$$.
 
-The general formula does the same thing. Let $$s$$ be the sign bit, $$E$$ the $$k$$ exponent bits read as a whole number, and $$f$$ the $$p$$ mantissa bits read as a whole number. A **normal** float is worth
+The general formula does the same thing. In fp16 there are $$k = 5$$ exponent bits and $$p = 10$$ mantissa bits; other formats have other values. Let $$s$$ be the sign bit, $$E$$ the $$k$$ exponent bits read as a whole number, and $$f$$ the $$p$$ mantissa bits read as a whole number. A **normal** float is worth
 
 $$
 x = (-1)^s \times \left(1 + \frac{f}{2^{p}}\right) \times 2^{E - \text{bias}}, \qquad \text{bias} = 2^{k-1} - 1 .
@@ -100,37 +100,43 @@ Normal means the ordinary kind; [zero and a few others](#zero-subnormals-infinit
 <rect class="f1" fill-opacity="0.35" x="270" y="4" width="10" height="10"/>
 <text class="ts" x="284" y="13">mantissa (sets the precision)</text>
 </svg>
-<figcaption>Figure 1. Bit layouts, one box per bit. bf16 keeps fp32's 8 exponent bits (same range) but only 7 mantissa bits; fp16 trades range for precision. fp8 comes in two flavours: E4M3 (more precision, used for weights and activations) and E5M2 (more range, used for gradients).</figcaption>
+<figcaption>Figure 1. Bit layouts, one box per bit. "exp 8" means 8 exponent bits. ε is the gap between 1 and the next larger float (<a href="#machine-epsilon-and-the-rounding-error">explained below</a>), and "~7 digits" is the same precision counted in decimal digits. bf16 keeps fp32's 8 exponent bits (same range) but only 7 mantissa bits; fp16 has less range and more precision. fp8 comes in two versions, named after their bits: E4M3 has 4 exponent and 3 mantissa bits (more precision, used for weights and activations), E5M2 has 5 and 2 (more range, used for gradients).</figcaption>
 </figure>
 
 ### Decoding a float bit by bit
 
-Take the fp16 pattern `0 10010 1001000000` ($$k = 5$$, $$p = 10$$, bias $$= 2^4 - 1 = 15$$):
+Suppose you find these 16 bits in memory and know that they are an fp16 number: `0 10010 1001000000`. The spaces only separate the three parts. For fp16, $$k = 5$$, $$p = 10$$ and the bias is $$2^4 - 1 = 15$$.
 
 1. Sign bit 0: the number is positive.
-2. Exponent field $$10010_2 = 18$$. Subtract the bias: $$18 - 15 = 3$$.
+2. Exponent field $$10010_2 = 16 + 2 = 18$$. Subtract the bias: $$18 - 15 = 3$$.
 3. Mantissa field $$1001000000_2 = 576$$. Put the hidden 1 back: $$1 + 576/1024 = 1.5625$$.
 4. Multiply: $$x = +1.5625 \times 2^3 = 12.5$$.
 
-The same steps work for every format; only $$k$$, $$p$$ and the bias change. bf16 is special in one way: it is exactly the **top 16 bits of an fp32** (1 sign, 8 exponent, the first 7 mantissa bits). For example fp32 π is `0x40490FDB` and bf16 π is `0x4049`, which decodes to 3.140625. Converting fp32 to bf16 is therefore just rounding away the low 16 bits, and bf16 inherits fp32's range unchanged.
+The same steps work for every format; only $$k$$, $$p$$ and the bias change. bf16 is special in one way: it is exactly the **top 16 bits of an fp32** (1 sign, 8 exponent, the first 7 mantissa bits). For example, π in fp32 is `0x40490FDB` and in bf16 it is `0x4049`, which decodes to 3.140625. The `0x` marks **hexadecimal** (hex), a short way to write bits: each character, 0 to 9 or A to F, stands for 4 bits. To convert fp32 to bf16 you round away the last 16 bits, all of them mantissa bits. The exponent field is untouched, so bf16 has the same range as fp32.
 
 ### Encoding −6.25 by hand
 
-Going the other way, write the magnitude in base-2 scientific notation: $$6.25 = 1.5625 \times 2^2$$ and $$0.5625 = 0.1001_2$$. So: sign 1; exponent $$2 + 127 = 129 = 10000001_2$$; mantissa $$1001$$ followed by 19 zeros. The 32 bits are `1 10000001 10010000000000000000000` = `0xC0C80000`.
+Now the other way: store −6.25 in fp32, which has $$k = 8$$ exponent bits and $$p = 23$$ mantissa bits. First write 6.25, without its sign, in base-2 scientific notation: $$6.25 = 1.5625 \times 2^2$$, and $$0.5625 = 0.1001_2$$ as before.
+
+- **Sign.** The number is negative, so the bit is 1.
+- **Exponent.** The bias of fp32 is $$2^7 - 1 = 127$$, so the field holds $$2 + 127 = 129 = 10000001_2$$.
+- **Mantissa.** $$1001$$, followed by $$23 - 4 = 19$$ zeros.
+
+The 32 bits are `1 10000001 10010000000000000000000`. Cut into groups of four they read 1100 0000 1100 1000 and then only zeros, which is `0xC0C80000` in hex (1100 is C, 1000 is 8).
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="float-bits" data-config='{"format":"fp32","value":-6.25}'></div>
-<figcaption>Try it: the bits of −6.25 in fp32, as computed above. Type 0.1 to see the rounding error discussed below, switch the format to bf16 and type 257 or 1.001, or type 1e-8 in fp16. Click any bit to flip it: the exponent bits jump by powers of two, the last mantissa bit moves by one gap.</figcaption>
+<figcaption>Try it: the bits of −6.25 in fp32, as computed above. Type 0.1 to see that it cannot be stored exactly. Switch the format to bf16 and type 257, which is stored as 256, or 1.001, which is stored as 1. Type 1e-8 (the code form of 10⁻⁸) in fp16 and it becomes 0. The sections below explain why. Click any bit to flip it: the exponent bits jump by powers of two, the last mantissa bit moves by one gap.</figcaption>
 </figure>
 
 ### Why the exponent is biased
 
-The exponent can be negative, but it is stored as an unsigned field with an offset (the bias) instead of in two's complement. Two reasons:
+The exponent can be negative, but the field stores it with the bias added, as a whole number that is never negative. Ordinary integers in a computer use another system for negative numbers, called two's complement, in which −1 is stored as all ones. Floats use the bias for two reasons:
 
-- With the exponent in the high bits and stored this way, larger positive floats have larger bit patterns, so hardware can compare floats almost like integers.
+- The exponent stands in front of the mantissa, and a larger exponent gives a larger field. So for two positive floats, the larger one also has the larger bit pattern when the bits are read as one whole number. Hardware can therefore compare floats almost as it compares integers.
 - The two extreme fields are reserved (next section), and the bias splits the rest about evenly between large and small numbers. For fp16, $$E$$ runs from 1 to 30, so the exponent runs from $$1 - 15 = -14$$ to $$30 - 15 = 15$$.
 
-That gives the range. The largest fp16 value uses $$E = 30$$ and all mantissa bits set:
+That gives the range. The largest fp16 value uses $$E = 30$$, so the power is $$2^{15}$$, and all 10 mantissa bits are 1, so $$f = 1023$$ and the factor in front is $$1 + 1023/1024 = 2 - 2^{-10}$$:
 
 $$
 x_{\max} = (2 - 2^{-10}) \times 2^{15} = 65{,}504 ,
@@ -142,10 +148,10 @@ just under $$2^{\text{bias}+1} = 2^{16}$$. The smallest normal value uses $$E = 
 
 The formula above always puts a 1 in front of the point, so it can never give exactly 0, and it cannot express infinity either. So two values of the exponent field are taken out of normal use and get their own meaning:
 
-- **$$E$$ all ones** encodes $$\pm\infty$$ (when $$f = 0$$) and NaN (when $$f \ne 0$$). Overflow produces `inf`; undefined results such as $$\infty - \infty$$ or $$0/0$$ produce NaN.
+- **$$E$$ all ones** encodes $$\pm\infty$$ (when $$f = 0$$) and NaN, "not a number" (when $$f \ne 0$$). A result larger than the largest float **overflows**: it is stored as infinity, which code prints as `inf`. Results with no defined value, such as $$\infty - \infty$$ or $$0/0$$, are stored as NaN.
 - **$$E$$ all zeros** encodes 0 (when $$f = 0$$) and the **subnormal** numbers (when $$f \ne 0$$).
 
-**Why subnormals are needed.** In fp16 the smallest normal number is $$2^{-14}$$, and the next one is only $$2^{-24}$$ further up. With nothing between 0 and $$2^{-14}$$, the step down to 0 would be a thousand times larger than the steps just above. Two different numbers near $$2^{-14}$$ could then have a difference that is stored as 0.
+**Why subnormals are needed.** In fp16 the smallest normal number is $$2^{-14}$$, and the next one is only $$2^{-24}$$ further up, because the last of the 10 mantissa bits is worth $$2^{-10} \cdot 2^{-14}$$. With nothing between 0 and $$2^{-14}$$, the step down to 0 would be $$2^{-14} / 2^{-24} = 1{,}024$$ times larger than the steps just above. Two different numbers could then have a difference that is stored as 0: $$1.25 \cdot 2^{-14}$$ and $$2^{-14}$$ differ by $$0.25 \cdot 2^{-14}$$, which would round to 0.
 
 **How they work.** For subnormals the hidden bit is 0 instead of 1, and the exponent is pinned at its minimum:
 
@@ -155,24 +161,24 @@ $$
 
 Counting $$f = 1, 2, 3, \ldots$$ gives evenly spaced values that fill the gap above 0. They are $$2^{1-\text{bias}-p}$$ apart, which is $$2^{-24} \approx 6.0 \times 10^{-8}$$ in fp16.
 
-**What they cost.** A subnormal has fewer significant bits (leading zeros in $$f$$ waste precision), and some hardware modes flush them to zero for speed.
+**What they cost.** A subnormal is less precise, because zeros at the start of $$f$$ carry no information. The smallest one, $$f = 0000000001_2$$, has a single significant bit instead of 11. Some hardware also has a mode that replaces subnormals by 0 to run faster.
 
-The fp8 formats bend these rules. E4M3 has no infinities and only one NaN pattern per sign, so it uses the top exponent for ordinary numbers too. Its largest value is $$1.75 \times 2^{8} = 448$$, not the $$(2 - 2^{-3}) \times 2^{7} = 240$$ that the rule above would give. E5M2 follows the IEEE conventions: $$1.75 \times 2^{15} = 57{,}344$$.
+The two fp8 formats treat the top exponent field differently. E4M3 has the bias $$2^3 - 1 = 7$$. It has no infinities and only one NaN pattern per sign (all bits 1), so it uses the top field $$E = 15$$ for ordinary numbers too. Its largest value has the exponent $$15 - 7 = 8$$ and the mantissa $$110_2$$, which makes $$(1 + 6/8) \times 2^8 = 1.75 \times 2^{8} = 448$$. With the rule above, the top field would be reserved and the largest value only $$(2 - 2^{-3}) \times 2^{7} = 240$$. E5M2 does follow that rule, which comes from IEEE 754, the standard for floating-point numbers. It has fp16's 5 exponent bits, so its largest value is $$(1 + 3/4) \times 2^{15} = 1.75 \times 2^{15} = 57{,}344$$.
 
-**fp16's narrow range in practice.** $$300 \times 300 = 90{,}000 > 65{,}504$$ overflows to `inf`. At the other end, the smallest fp16 subnormal is $$2^{-24} \approx 6.0 \times 10^{-8}$$, so a gradient of $$10^{-8}$$ rounds to 0, and so does Adam's default $$\epsilon = 10^{-8}$$.
+**fp16's narrow range in practice.** $$300 \times 300 = 90{,}000 > 65{,}504$$ overflows to `inf`. At the other end, the smallest fp16 subnormal is $$2^{-24} \approx 6.0 \times 10^{-8}$$, and anything below half of that is nearer to 0. So a gradient of $$10^{-8}$$ rounds to 0. The same happens to Adam's default $$\epsilon = 10^{-8}$$, the small number that Adam adds to a denominator so that it never divides by 0.
 
 ## The gap between floats
 
-Because the mantissa has a fixed number of bits, every power of two starts a new block with the same number of evenly spaced values: the **absolute** gap doubles at each power of two, the **relative** gap stays about $$\varepsilon$$. Near 0 the subnormals take over and the gap stops shrinking.
+Because the mantissa has a fixed number of bits, every power of two starts a new block with the same number of evenly spaced values. bf16, with 7 mantissa bits, has $$2^7 = 128$$ floats from 1 up to 2, another 128 from 2 up to 4, and another 128 from 4 up to 8. Each block is twice as wide as the one before, so the **absolute** gap, the distance between neighbours, doubles at each power of two. The **relative** gap, that distance divided by the number itself, stays between $$1/128$$ at the start of a block and about $$1/256$$ at its end. Near 0 the subnormals take over and the gap stops shrinking.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="number-line" data-config='{"formats":["bf16","fp16"],"around":256}'></div>
-<figcaption>Try it: every tick is a number the format can store, in a window around 256. Left of 256 bf16 has a gap of 1, right of it 2; fp16 has 8× more values everywhere. Slide the magnitude up toward 65,504 and fp16 runs out of range while bf16 continues; slide it below 2⁻¹⁴ and fp16’s gap stops shrinking (subnormals). Choose fp8 E5M2 and E4M3 near 1–8 to see the blocks with only 4 or 8 values each.</figcaption>
+<figcaption>Try it: every tick is a number the format can store, in a window around 256. Left of 256 bf16 has a gap of 1, right of it 2. fp16 has 3 more mantissa bits, so 2³ = 8 times as many values. Slide the magnitude up toward 65,504 and fp16 runs out of range while bf16 continues; slide it below 2⁻¹⁴ and fp16’s gap stops shrinking (subnormals). Choose the fp8 formats near 1–8 to see blocks with only 4 values (E5M2, 2 mantissa bits) or 8 values (E4M3, 3 mantissa bits).</figcaption>
 </figure>
 
 ### Machine epsilon and the rounding error
 
-Storing a number moves it to the nearest float. How far can it move? Here is bf16, which has $$p = 7$$ mantissa bits, at three places:
+Storing a number moves it to the nearest float. How far can it move? Here is bf16, which has $$p = 7$$ mantissa bits and so $$2^7 = 128$$ floats per block, at three places:
 
 | Starting at | Gap to the next float | Largest rounding error (half a gap) | Error as a share of the number |
 | --- | --- | --- | --- |
@@ -190,42 +196,42 @@ $$
 
 For $$e = 0$$ this is the gap between 1 and the next float, the **machine epsilon** $$\varepsilon = 2^{-p}$$.
 
-Rounding to the nearest float (the default, with ties going to the float whose last bit is 0) moves a real number $$x$$ in this binade by at most half a gap. Since $$\lvert x \rvert \ge 2^e$$, the relative error is
+Rounding to the nearest float (the default, with ties going to the float whose last bit is 0) moves a real number $$x$$ in this binade by at most half a gap. Write $$\mathrm{fl}(x)$$ for the float that $$x$$ is rounded to. Since $$\lvert x \rvert \ge 2^e$$, the relative error is
 
 $$
 \frac{\lvert x - \mathrm{fl}(x) \rvert}{\lvert x \rvert} \le \frac{2^{e} \cdot 2^{-p-1}}{2^e} = 2^{-p-1} = \frac{\varepsilon}{2} .
 $$
 
-The bound does not depend on $$e$$: every float carries the same *relative* precision, whatever its size. Two consequences used throughout this chapter:
+The bound does not depend on $$e$$: every normal float carries the same *relative* precision, whatever its size. Two consequences used throughout this chapter:
 
-- Each arithmetic operation behaves like the exact result times $$(1 + \delta)$$ with $$\lvert \delta \rvert \le \varepsilon/2$$. [[Numerical Stability]] uses this model to see how errors grow.
-- $$1 + \delta$$ rounds back to exactly 1 when $$\delta < \varepsilon/2$$. Updates much smaller than the weight they are added to disappear (next sections).
+- After each arithmetic operation the result is rounded, so the computer gets the exact result times $$(1 + \delta)$$. Here $$\delta$$ is the relative rounding error, a small number with $$\lvert \delta \rvert \le \varepsilon/2$$. [[Numerical Stability]] uses this model to see how errors grow.
+- Adding a positive number smaller than $$\varepsilon/2$$ to 1 gives exactly 1 again, because 1 is then the nearest float. In the same way, an update that is much smaller than the weight it is added to disappears ([example below](#lost-updates-and-non-associative-sums)).
 
-$$p + 1$$ bits are worth $$(p+1) \log_{10} 2$$ decimal digits: about 7.2 for fp32, 3.3 for fp16 and 2.4 for bf16.
+How many decimal digits is that? One bit is worth $$\log_{10} 2 \approx 0.301$$ decimal digits, so $$p + 1$$ bits are worth $$(p+1) \log_{10} 2$$: about $$24 \cdot 0.301 \approx 7.2$$ digits for fp32, 3.3 for fp16 ($$p + 1 = 11$$) and 2.4 for bf16 ($$p + 1 = 8$$).
 
 ### Numbers that cannot be stored exactly
 
-In binary $$0.1 = 0.0001100110011\ldots_2$$ repeats forever, so it gets rounded: fp32 stores $$0.100000001490116\ldots$$ and fp64 stores $$0.1000000000000000055511\ldots$$ That is why, in Python (fp64), `0.1 + 0.2` gives `0.30000000000000004` and `0.1 + 0.2 == 0.3` is `False`. Never test floats with `==`; compare with a tolerance, e.g. $$\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)$$.
+In binary $$0.1 = 0.0001100110011\ldots_2$$ repeats forever, as 1/3 = 0.333… does in decimal, so it gets rounded: fp32 stores $$0.100000001490116\ldots$$ and fp64, the 64-bit format with 52 mantissa bits, stores $$0.1000000000000000055511\ldots$$ That is why, in Python (fp64), `0.1 + 0.2` gives `0.30000000000000004` and `0.1 + 0.2 == 0.3` is `False`. So do not test two computed floats $$a$$ and $$b$$ with `==`. Ask instead whether they differ by at most a small share of their size, for example one millionth: $$\lvert a - b \rvert \le 10^{-6} \max(\lvert a \rvert, \lvert b \rvert)$$.
 
-π fares no better: fp32 stores $$3.1415927$$; fp16 and bf16 both store $$3.140625$$. Integers are exact in fp32 only up to $$2^{24} = 16{,}777{,}216$$ (so $$16{,}777{,}217$$ becomes $$16{,}777{,}216$$), and in bf16 only up to 256 (so 257 becomes 256).
+π is rounded too: fp32 stores $$3.1415927$$; fp16 and bf16 both store $$3.140625$$. Even whole numbers are exact only up to a limit, because a float has $$p + 1$$ significant bits. In fp32 these are 24 bits, so every whole number up to $$2^{24} = 16{,}777{,}216$$ is exact. Above it the gap is 2, and $$16{,}777{,}217$$ becomes $$16{,}777{,}216$$. In bf16 there are 8 bits and the limit is $$2^8 = 256$$. The number 257 lies halfway between the floats 256 and 258, and becomes 256 because that one's last bit is 0.
 
 ### Lost updates and non-associative sums
 
-A weight $$w = 1.0$$ receives an update of $$0.001$$. In bf16 the gap above 1 is $$\varepsilon = 2^{-7} = 0.0078125$$, and $$0.001 < \varepsilon/2 = 0.0039$$, so $$1.0 + 0.001$$ rounds to exactly $$1.0$$: the update vanishes. In fp32 the same sum is $$1.001$$. This is why [[Mixed-Precision Training]] keeps an fp32 master copy of the weights.
+A weight $$w = 1.0$$ receives an update of $$0.001$$. In bf16 the gap above 1 is $$\varepsilon = 2^{-7} = 0.0078125$$, and $$0.001 < \varepsilon/2 = 0.0039$$, so $$1.0 + 0.001$$ rounds to exactly $$1.0$$: the update is lost. Repeating it a thousand times changes nothing. In fp32 the sum is $$1.001$$, correct to about 7 digits. This is why [[Mixed-Precision Training]] keeps a second copy of the weights in fp32, the **master copy**, and adds the updates to that one.
 
-Rounding after every operation also breaks the laws of algebra. Float addition is not associative: in fp32, $$(10^8 + 1) - 10^8 = 0$$ but $$(10^8 - 10^8) + 1 = 1$$ (the gap between floats near $$10^8$$ is 8). Different reduction orders on a GPU therefore give slightly different results run to run.
+Rounding after every operation also breaks a law of algebra. Ordinary addition is **associative**: the order in which you add does not change the sum. Float addition is not. Near $$10^8$$ the gap between fp32 floats is 8, so adding 1 to $$10^8$$ changes nothing. Therefore $$(10^8 + 1) - 10^8 = 0$$ but $$(10^8 - 10^8) + 1 = 1$$. A GPU adds long lists of numbers in many parallel pieces, and the order in which the pieces are combined can change from run to run. The results then differ slightly.
 
 Figure 2 shows what these rounding effects add up to over many operations.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/floating-point-rounding-at-work.png" alt="Three panels. a: log-log plot of a running sum of 0.01 against the number of additions; the fp32 sum follows the exact line to about 10,000, the fp16 sum goes flat at 32 after 2,798 additions and the bf16 sum goes flat at 4 after 350 additions. b: error of dot products of bf16 inputs against their length from 16 to 16,384 on log axes; with a bf16 accumulator the error grows from 0.5 to 9 percent, with fp16 from 0.06 to 1.1 percent, with fp32 it stays between 1e-8 and 1.3e-6. c: excess training loss on a log scale over 3000 gradient steps of linear regression on penguins; fp32 weights fall below 1e-8, bf16 compute with fp32 master weights levels off near 2e-6, and weights stored in bf16 stop improving after about 200 steps at 0.17." loading="lazy">
-<figcaption>Figure 2. What rounding does over many operations. (a) Add 0.01 again and again: bf16 gets stuck at 4 and fp16 at 32, where 0.01 is less than half the gap between floats; fp32 keeps going but drifts. (b) The error of long dot products of bf16 vectors, by the format of the running sum: up to 8.8% in bf16, almost nothing in fp32. (c) Training with bf16 weights stops early, because small updates round away; keeping an fp32 master copy fixes it. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. What rounding does over many operations. (a) Add 0.01 again and again: bf16 gets stuck at 4 and fp16 at 32, where 0.01 is less than half the gap between floats (at 4, bf16 has a gap of 0.031); fp32 keeps going, but its small rounding errors add up and the sum falls slightly behind. (b) The error of long dot products of bf16 vectors, by the format of the running sum: up to 8.8% in bf16, about 0.0001% in fp32. (c) Training a linear regression with weights stored in bf16 stops early, because small updates round away; with an fp32 master copy the loss keeps falling until it is within 0.000002 of the best possible value. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data (c): Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## Choosing between range and precision
 
-The formats used in deep learning, side by side:
+The table compares the formats used in deep learning. "s/e/m" counts the sign, exponent and mantissa bits. The last column is the memory for a model with 7 billion parameters, such as a small LLM: in fp32 each parameter takes 32 bits, which is 4 bytes, so 7 billion of them take 28 GB.
 
 | format | bits (s/e/m) | largest value | smallest normal | $$\varepsilon$$ | bytes per 7B params |
 |---|---|---|---|---|---|
@@ -237,23 +243,23 @@ The formats used in deep learning, side by side:
 
 The table shows the trade-off. fp16 and bf16 both have 16 bits; they split them differently. Moving 3 bits from the mantissa to the exponent (fp16 to bf16) raises the largest value from 65,504 to $$3.4 \times 10^{38}$$ and makes the gap $$2^3 = 8$$ times coarser.
 
-For training this is the right trade. Activations and gradients span many orders of magnitude, and one value outside the range becomes `inf` or 0, which can wreck a run. Coarse precision, by contrast, adds rounding noise far smaller than the noise of [[Stochastic Gradient Descent|stochastic gradients]]. The places where precision does matter, long sums and the weight update, are kept in fp32 ([[Mixed-Precision Training]]).
+For training this is the right trade. Activations and gradients span many orders of magnitude, and one value above the range becomes `inf`. An `inf` in one activation usually makes the loss and then every gradient `inf` or NaN, and after the next update all weights are useless. Coarse precision, by contrast, adds rounding noise far smaller than the noise of [[Stochastic Gradient Descent|stochastic gradients]]. The places where precision does matter, long sums and the weight update, are kept in fp32 ([[Mixed-Precision Training]]).
 
-Recent GPUs go one step further and multiply 4-bit floats: 1 sign, 2 exponent and 1 mantissa bit, with no codes spent on infinity or NaN. Their only magnitudes are 0, 0.5, 1, 1.5, 2, 3, 4 and 6, so these formats need a separate scale factor for every block of 16 or 32 values ([[Quantization#MXFP4 and NVFP4|MXFP4 and NVFP4]]).
+Recent GPUs go one step further and multiply 4-bit floats: 1 sign, 2 exponent and 1 mantissa bit, with no codes spent on infinity or NaN. The only values, apart from the sign, are 0, 0.5, 1, 1.5, 2, 3, 4 and 6. Real weights are mostly much smaller than 0.5. So every block of 16 or 32 values gets its own **scale factor**, one extra stored number by which the block is divided before rounding and multiplied back afterwards ([[Quantization#MXFP4 and NVFP4|MXFP4 and NVFP4]]).
 
 ## What the formats mean for training and serving
 
-- [[Mixed-Precision Training]] computes in bf16/fp16 but keeps fp32 master weights (see lost updates above) and, for fp16, scales the loss so small gradients do not underflow (see fp16's range above).
-- [[Numerical Stability]]: $$e^{x}$$ overflows fp32 already for $$x > 88.7$$, so softmax and cross-entropy need the log-sum-exp trick.
-- [[How a GPU Works#Tensor Cores|Tensor Cores]] multiply bf16/fp16/fp8 inputs but accumulate sums in fp32, because adding thousands of products in bf16 would lose most digits.
-- [[FLOPs and Memory of a Transformer]]: bytes per parameter (4, 2 or 1) directly set how many GPUs a model needs; [[Momentum and Adam|Adam]] states are usually kept in fp32.
+- [[Mixed-Precision Training]] computes in bf16/fp16 but keeps fp32 master weights (see lost updates above) and, for fp16, scales the loss so that small gradients do not **underflow**, that is, round to 0 (see fp16's range above).
+- [[Numerical Stability]]: $$e^{x}$$ overflows fp32 already for $$x > 88.7$$, because $$e^{88.7} \approx 3.3 \times 10^{38}$$ is close to the largest value. Softmax and cross-entropy compute such exponentials, so they subtract the largest input first, a step called the log-sum-exp trick.
+- [[How a GPU Works#Tensor Cores|Tensor Cores]], the parts of a GPU that multiply matrices, take bf16, fp16 or fp8 inputs but add up the products in fp32. Figure 2b shows why: a sum of 16,384 products kept in bf16 is off by 8.8%.
+- [[FLOPs and Memory of a Transformer]]: the number of parameters times the bytes per parameter (4, 2 or 1) gives the memory for the weights, and so how many GPUs a model needs at least. [[Momentum and Adam|Adam]] also stores two running averages per weight, usually in fp32.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Encode 0.75 in bf16: give the sign, exponent field and mantissa field, and the 16 bits in hex.</summary>
 
-$$0.75 = 1.1_2 \times 2^{-1}$$, so the sign is 0, the exponent field is $$-1 + 127 = 126 = 01111110_2$$, and the mantissa is $$1000000$$ (the leading 1 is hidden). The bits `0 01111110 1000000` are `0x3F40`, which is also the top half of fp32's `0x3F400000`.
+$$0.75 = \tfrac{1}{2} + \tfrac{1}{4} = 0.11_2 = 1.1_2 \times 2^{-1}$$, so the sign is 0, the exponent field is $$-1 + 127 = 126 = 01111110_2$$ (bf16 has fp32's bias of 127), and the mantissa is $$1000000$$ (the leading 1 is hidden). The bits `0 01111110 1000000` are `0x3F40`, which is also the top half of fp32's `0x3F400000`.
 
 </details>
 
@@ -267,27 +273,27 @@ bf16 keeps fp32's 8 exponent bits and so its range, up to about $$3.4 \times 10^
 <details class="nb-check" markdown="1">
 <summary markdown="span">Someone runs the whole Adam update in fp16, including the denominator $$\sqrt{v} + \epsilon$$ with the default $$\epsilon = 10^{-8}$$. What goes wrong?</summary>
 
-The smallest fp16 subnormal is $$2^{-24} \approx 6 \times 10^{-8}$$, so $$10^{-8}$$ rounds to 0 and $$\epsilon$$ no longer protects the division: where $$v$$ underflows to 0 the update becomes `inf` or NaN. Small squared gradients in $$v$$ underflow for the same reason. This is why optimizer state is kept in fp32.
+The smallest fp16 subnormal is $$2^{-24} \approx 6 \times 10^{-8}$$, so $$10^{-8}$$ rounds to 0 and $$\epsilon$$ no longer protects the division. Here $$v$$ is Adam's running average of the squared gradients. Squares of small gradients underflow too: for a gradient of $$10^{-4}$$ the square is $$10^{-8}$$, again 0. Where $$v$$ is 0, the update divides by 0 and becomes `inf` or NaN. This is why optimizer state is kept in fp32.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">In bf16, $$1.0 + 0.001$$ rounds back to $$1.0$$. What does $$0.01 + 0.001$$ give in bf16, and why the difference?</summary>
 
-About 0.011: $$0.01$$ lies between $$2^{-7}$$ and $$2^{-6}$$, where the gap is $$2^{-7} \cdot 2^{-7} = 2^{-14} \approx 6.1 \times 10^{-5}$$, so an update of $$0.001$$ is many gaps wide and survives (rounded by at most half a gap). Precision is relative: an update is lost when it is smaller than about $$\varepsilon/2 \approx 0.4\%$$ of the number it is added to, not when it is small in absolute terms.
+About 0.011: $$0.01$$ lies between $$2^{-7} \approx 0.0078$$ and $$2^{-6} \approx 0.0156$$, where the gap is $$2^{-7} \cdot 2^{-7} = 2^{-14} \approx 6.1 \times 10^{-5}$$, so an update of $$0.001$$ is many gaps wide and survives (rounded by at most half a gap). Precision is relative: an update is lost when it is smaller than about $$\varepsilon/2 \approx 0.4\%$$ of the number it is added to, not when it is small in absolute terms.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two GPU runs with the same seed and data give losses that differ in the sixth digit. Is that a bug?</summary>
 
-Not necessarily. Float addition is not associative, and parallel reductions on a GPU may add the same numbers in a different order from run to run, so results differ by rounding ([Lost updates and non-associative sums](#lost-updates-and-non-associative-sums)). Bitwise-identical runs need deterministic kernels, usually at some cost in speed.
+Not necessarily. Float addition is not associative, and a GPU, which sums in parallel, may add the same numbers in a different order from run to run, so results differ by rounding ([Lost updates and non-associative sums](#lost-updates-and-non-associative-sums)). To get the same bits every time, the programs that run on the GPU (its **kernels**) must always add in the same order; they are then called deterministic, and are usually slower.
 
 </details>
 
 ## Learn more
 
-- [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation): overflow, underflow and conditioning in ML terms.
+- [Deep Learning book](https://www.deeplearningbook.org/), ch. 4 (Numerical Computation): overflow, underflow and conditioning (how strongly a result reacts to small errors in the input) in ML terms.
 - [Mixed Precision Training (Micikevicius et al.)](https://arxiv.org/abs/1710.03740): sections on fp16 range, master weights and loss scaling, with gradient histograms.
 - [CS336 Language Modeling from Scratch](https://stanford-cs336.github.io/): the lecture on resource accounting covers fp32/fp16/bf16/fp8 and their memory cost.
 
@@ -295,10 +301,10 @@ Not necessarily. Float addition is not associative, and parallel reductions on a
 
 **Figure 2: all the numbers.** Rounding at work over many operations (computed).
 
-(a) Add 0.01 to a running sum and round after every addition. bf16 stops at 4 after 350 additions: there the gap between floats is 2⁻⁵ = 0.031, and 0.01 is less than half of it, so every further addition rounds away. fp16 stops at 32 after 2,798 additions for the same reason. fp32 keeps going but drifts: after 10⁶ additions it holds 9,865 instead of 10,000.
+(a) Add 0.01 to a running sum and round after every addition. bf16 stops at 4 after 350 additions: there the gap between floats is 2⁻⁵ = 0.031, and 0.01 is less than half of it, so every further addition rounds away. The exact sum after 350 additions is 3.5, not 4, because on the way there many additions were rounded up (between 2 and 4 the gap is 0.016, and each 0.01 is rounded up to it). fp16 stops at 32 after 2,798 additions, where its gap is also 2⁻⁵. fp32 keeps going but falls behind: after 10⁶ additions it holds 9,865 instead of 10,000.
 
-(b) Dot products of random bf16 vectors, as a Tensor Core computes them, with the running sum kept in bf16, fp16 or fp32. The error, relative to the typical size of the sum, reaches 8.8% at length 16,384 with a bf16 accumulator, 1.1% with fp16 and 1.3 × 10⁻⁶ with fp32.
+(b) Dot products of random bf16 vectors, as a Tensor Core computes them, with the running sum kept in bf16, fp16 or fp32. The error, relative to the typical size of the sum, reaches 8.8% at length 16,384 with a bf16 running sum (also called the accumulator), 1.1% with fp16 and 1.3 × 10⁻⁶ with fp32.
 
-(c) Gradient descent (η = 0.01) on a linear regression predicting body mass from three measurements of 342 penguins. With the weights stored in bf16 the small updates round away: the weights stop moving after about 200 steps with the loss still 0.17 kg² above the optimum (the optimal loss is 0.15 kg², so the error has doubled). Computing in bf16 but adding the updates to an fp32 master copy, as in mixed-precision training, levels off only about 2 × 10⁻⁶ kg² above the optimum.
+(c) Gradient descent (learning rate η = 0.01) on a linear regression predicting body mass from three measurements of 342 penguins. With the weights stored in bf16 the small updates round away: the weights stop moving after about 200 steps with the loss still 0.17 kg² above the optimum (the optimal loss is 0.15 kg², so the error has doubled). Computing in bf16 but adding the updates to an fp32 master copy, as in mixed-precision training, levels off only about 2 × 10⁻⁶ kg² above the optimum.
 
 </div>

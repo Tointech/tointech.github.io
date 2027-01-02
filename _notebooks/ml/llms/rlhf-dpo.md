@@ -1,21 +1,21 @@
 ---
 title: RLHF and DPO
-updated: 2027-01-01
+updated: 2027-01-02
 order: 7
 tags: [llms, alignment]
 aliases: [RLHF, DPO, Preference Optimization]
 ---
 
-> **Why it matters.** Supervised fine-tuning teaches a model to imitate good answers, but "helpful, honest, harmless" is easier to *judge* than to write down. People can compare two answers and say which is better. Preference optimization turns those comparisons into a training signal: RLHF via a learned reward model and reinforcement learning, DPO via a single classification-style loss. This is the step that turned GPT-3 into an assistant.
+> **Why it matters.** Supervised fine-tuning (SFT) teaches a model to imitate good answers. But it is hard to write down what makes an answer good, and much easier to compare two answers and say which is better. Preference optimization trains a model on such comparisons. **RLHF** (reinforcement learning from human feedback) first trains a second model to score answers the way people do, and then uses reinforcement learning to make the language model write answers with high scores. **DPO** (direct preference optimization) skips the second model and trains on the comparisons with a single loss. RLHF is how OpenAI turned GPT-3, which only continued text, into a model that follows instructions.
 
 **Builds on:** [[Fine-Tuning and LoRA]] · [[Policy Gradients]] · [[Logistic Regression]] · [[Cross-Entropy and KL Divergence]] · [[Maximum Likelihood Estimation]] · [[Decoding and Sampling]]<br>**Leads to:** [[Reasoning and Chain-of-Thought]] · [[LLM Agents and Tool Use]] · [[Knowledge Distillation]] · [[AI Safety and Alignment]]
 {: .nb-path}
 
 ## Judging is easier than writing
 
-Picture training a dog with treats instead of with demonstrations. First, learn what earns a treat: show people pairs of answers to the same prompt, ask which one they prefer, and fit a **reward model** that scores answers the way they do. Then let the model practise: it generates answers, the reward model scores them, and [[Policy Gradients|reinforcement learning]] makes high-scoring answers more likely. A leash keeps it from drifting too far from the SFT model, otherwise it finds strange text that fools the reward model.
+Picture training a dog with treats instead of with demonstrations. First, learn what earns a treat: show people pairs of answers to the same prompt, ask which one they prefer, and fit a **reward model** that scores answers the way they do. Then let the model practise: it generates answers, the reward model scores them, and [[Policy Gradients|reinforcement learning]] makes high-scoring answers more likely. A leash keeps it close to the SFT model it started from, otherwise it finds strange text that the reward model scores too high. The leash is a penalty that grows with the distance from the SFT model.
 
-DPO's insight is that the leash and the reward are tied together mathematically, so the reward model and the RL loop can be skipped: one can directly raise the probability of the preferred answer relative to the rejected one.
+DPO starts from a mathematical fact, derived below. If a model is the best possible one for some reward under this penalty, the reward can be computed from the model itself. So no separate reward model is needed, and no reinforcement learning. DPO directly raises the probability of the preferred answer compared with that of the rejected one.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 270" width="640" role="img" aria-label="RLHF pipeline: SFT model, reward model trained on preference pairs, then PPO with a KL penalty. DPO uses the same preference pairs to update the SFT model directly with a classification loss">
@@ -53,10 +53,10 @@ DPO's insight is that the leash and the reward are tied together mathematically,
 <polygon class="f1" points="268.0,206.0 260.4,201.3 267.2,197.1"/>
 <text class="tb" x="270" y="260">DPO: no reward model, no sampling, no RL loop</text>
 </svg>
-<figcaption>Figure 1. Both methods start from the SFT model and use the same human comparisons. RLHF first fits a reward model, then runs PPO with sampling and a KL penalty to the reference; DPO uses the pairs directly in one supervised loss whose implicit KL anchor is the SFT model.</figcaption>
+<figcaption>Figure 1. Both methods start from the SFT model and use the same human comparisons. RLHF first fits a reward model, then runs PPO, a reinforcement learning method, in which the model samples answers and is penalized for moving away from the SFT model (the KL penalty). DPO uses the pairs directly in one supervised loss that also refers to the SFT model. The formulas in the boxes are explained one by one below.</figcaption>
 </figure>
 
-The payoff can be large. In InstructGPT (Ouyang et al., 2022), human raters preferred the answers of a 1.3B-parameter model trained this way to those of the 175B-parameter GPT-3 (Figure 2).
+This training can matter more than size. In OpenAI's InstructGPT study (Ouyang et al., 2022), human raters preferred the answers of a 1.3B-parameter model trained this way to those of the 175B-parameter GPT-3 (Figure 2).
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rlhf-dpo-instructgpt-win-rate.svg" alt="Win rate against the 175B SFT model on the vertical axis, model size 1.3B, 6B and 175B on the horizontal axis, with error bars. PPO-ptx and PPO lines sit highest, from about 0.52 at 1.3B to 0.63 to 0.66 at 175B; SFT rises from 0.35 to 0.5; GPT prompted from 0.23 to 0.41; plain GPT from 0.14 to 0.24. A grey horizontal line marks 0.5." width="560" loading="lazy">
@@ -66,38 +66,38 @@ The payoff can be large. In InstructGPT (Ouyang et al., 2022), human raters pref
 
 ## Step 1: supervised fine-tuning
 
-Fine-tune the pretrained model on demonstrations ([[Fine-Tuning and LoRA]]). Call the result $$\pi_{\text{ref}}$$.
+Fine-tune the pretrained model on demonstrations ([[Fine-Tuning and LoRA]]). Call the result $$\pi_{\text{ref}}$$, the **reference**. In reinforcement learning a model that chooses actions is called a **policy** and written $$\pi$$. Here the policy is a language model, and $$\pi(y \mid x)$$ is the probability that it writes the answer $$y$$ to the prompt $$x$$.
 
 ## Step 2: a reward model from comparisons
 
-Data: prompts $$x$$ with a preferred answer $$y_w$$ ("win") and a rejected one $$y_l$$ ("lose"). We want a scalar score $$r(x, y)$$, but people give only comparisons. The **Bradley–Terry** model connects the two. Give each answer a "strength" $$e^{r}$$ and say an answer wins with probability proportional to its strength:
+Data: prompts $$x$$ with a preferred answer $$y_w$$ ("win") and a rejected one $$y_l$$ ("lose"). We want a single number $$r(x, y)$$, the **reward**, that says how good the answer $$y$$ is for the prompt $$x$$. But people give only comparisons. The **Bradley–Terry** model connects the two. Give each answer a "strength" $$e^{r}$$, which is always positive, and say that an answer wins with probability equal to its share of the total strength. Write $$y_w \succ y_l$$ for "$$y_w$$ is preferred to $$y_l$$", and $$\sigma(z) = 1/(1 + e^{-z})$$ for the sigmoid function:
 
 $$
 P(y_w \succ y_l \mid x) = \frac{e^{r(x, y_w)}}{e^{r(x, y_w)} + e^{r(x, y_l)}} = \frac{1}{1 + e^{-(r(x, y_w) - r(x, y_l))}} = \sigma\big(r(x, y_w) - r(x, y_l)\big) .
 $$
 
-(The middle step divides top and bottom by $$e^{r(x, y_w)}$$.) Only the *difference* of rewards matters, so rewards are defined up to a constant per prompt: adding $$c(x)$$ to every answer for prompt $$x$$ changes nothing. Remember this; it is what makes DPO possible.
+(The middle step divides top and bottom by $$e^{r(x, y_w)}$$.) Only the *difference* of rewards matters, so adding the same number $$c(x)$$ to the rewards of all answers to a prompt $$x$$ changes nothing. Remember this; it is what makes DPO possible.
 
-The reward model $$r_\phi$$ (usually the SFT model with a scalar head instead of the vocabulary output) is trained by [[Maximum Likelihood Estimation|maximum likelihood]] on the comparisons, which is [[Logistic Regression]] on score differences:
+The reward model $$r_\phi$$, with parameters $$\phi$$, is usually the SFT model with its last layer replaced, so that it gives one number instead of a probability for each vocabulary token. It is trained by [[Maximum Likelihood Estimation|maximum likelihood]]: make the observed choices as probable as possible. That is [[Logistic Regression]] on the difference of the two scores. ($$\mathbb{E}$$ is the average over all collected comparisons.)
 
 $$
 \mathcal{L}_{\text{RM}}(\phi) = -\,\mathbb{E}_{(x, y_w, y_l)} \Big[ \log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big) \Big] .
 $$
 
-For example, if for one pair the reward model gives $$r(x, y_w) = 1.2$$ and $$r(x, y_l) = 0.4$$, the predicted preference is $$\sigma(0.8) = 0.690$$ and the loss $$-\log 0.690 = 0.371$$. With equal scores it would be $$\log 2 = 0.693$$, a coin flip.
+For example, if for one pair the reward model gives $$r(x, y_w) = 1.2$$ and $$r(x, y_l) = 0.4$$, the difference is $$1.2 - 0.4 = 0.8$$. The predicted probability that people prefer $$y_w$$ is $$\sigma(0.8) = 0.690$$, and the loss is $$-\log 0.690 = 0.371$$. With equal scores the prediction would be 0.5, a coin flip, and the loss $$-\log 0.5 = 0.693$$.
 
 ### Check the reward model before you use it
 
-RL will search for the reward model's mistakes, so look for them first, on prompts it has not seen:
+Reinforcement learning (RL) makes high-scoring answers more likely, also when the score is high by mistake. So look for the reward model's mistakes first, on prompts it has not seen:
 
 - **Held-out pairs.** Guessing agrees with people 50% of the time, and 100% is out of reach because people disagree. In InstructGPT, two labellers agreed 73 to 77% of the time; the reward model agreed 70% of the time with labellers it had never seen.
 - **A trivial rival.** Does it clearly beat the rule "the longer answer wins"?
 - **Planted errors.** Change one number in a good answer: the score must drop.
-- **Pressure.** Sample $$n$$ answers and let people judge the one with the highest score. If the score rises with $$n$$ but their verdict does not, RL will probably find the same hole.
+- **Pressure.** Sample $$n$$ answers and let people judge the one with the highest score. With a larger $$n$$ the highest score goes up. If people do not find these answers better, the extra score comes from mistakes of the reward model, and RL will probably exploit the same mistakes.
 
 ## Step 3: RL with a KL penalty
 
-The simplest plan is to maximize the reward alone. It goes wrong, because the reward model was fitted on answers that look like the SFT model's, and it is only trustworthy there. Left free, the policy drifts to text the reward model has never seen and happens to overrate (reward hacking), and it collapses onto a few high-scoring answers.
+The simplest plan is to maximize the reward alone. This goes wrong. The reward model was fitted on answers that look like those of the SFT model, and only for such answers can its scores be trusted. Without a limit, the policy moves to text that the reward model has never seen and scores too high by mistake. This is called **reward hacking**. The policy may also end up giving the same few high-scoring answers again and again.
 
 So we subtract a penalty that grows as the policy $$\pi_\theta$$ moves away from the reference:
 
@@ -105,9 +105,9 @@ $$
 \max_{\pi_\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot \mid x)} \big[ r_\phi(x, y) \big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\big\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big) .
 $$
 
-The first term is the average reward of the policy's own answers. The second is the leash: the KL divergence measures how far the policy has moved, and $$\beta$$ sets the exchange rate. One nat of divergence costs $$\beta$$ units of reward.
+$$y \sim \pi_\theta(\cdot \mid x)$$ means that the answer $$y$$ is sampled from the policy, whose parameters are $$\theta$$. So the first term is the average reward of the policy's own answers. The second is the leash. The [[KL Divergence]] measures how different the policy's answers are from the reference's; it is 0 when the two models are equal. The number $$\beta$$ says how much this costs: one nat of divergence costs $$\beta$$ units of reward.
 
-Gao et al. (2022) measured this drift directly (Figure 3). They used a large "gold" reward model in place of human labellers, trained smaller proxy reward models on its labels, and optimized a policy against each proxy. The proxy score keeps rising with the KL divergence from the initial policy, while the gold score peaks and then falls: past that point the policy is exploiting the proxy's errors. Larger proxy reward models peak later and higher. These runs had no KL penalty. Switching it on only stopped the policy earlier on the same curve: here the leash limits the damage, and a better reward model raises the peak.
+Gao et al. (2022) measured reward hacking directly (Figure 3). Asking people after every step would be too expensive, so they let a large "gold" reward model play the part of the people. They trained smaller reward models, called proxies, on its choices, and optimized a policy against each proxy. The proxy score keeps rising with the KL divergence from the initial policy, while the gold score peaks and then falls: past that point the policy is exploiting the proxy's errors. Larger proxy reward models peak later and higher. These runs had no KL penalty. Switching it on only stopped the policy earlier on the same curve: here the leash limits the damage, and a better reward model raises the peak.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rlhf-dpo-reward-overoptimization.png" alt="Reward model score against KL distance between the RL-tuned policy and the initial policy, from 0 to 100 on a square-root-scaled axis, for proxy reward models from 3M to 3B parameters. Faint dashed proxy-score curves rise steadily past 1.4. Solid gold-score curves rise, peak and fall: the 3M curve peaks near 0.6 at a KL of about 15 and falls to 0 near 95; the 3B curve rises to about 1.1 and is still flat at a KL of 85. Thin lines show fitted functional forms." width="600" loading="lazy">
@@ -115,14 +115,14 @@ Gao et al. (2022) measured this drift directly (Figure 3). They used a large "go
 <span class="nb-credit">Source: Gao et al. (2022), <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Fig. 1(b).</span></figcaption>
 </figure>
 
-The optimization is done by PPO, a clipped [[Policy Gradients|policy-gradient]] method. Each token is an action and the whole response is an episode. The policy is paid in two parts:
+The optimization is done by PPO (proximal policy optimization), a [[Policy Gradients|policy-gradient]] method that limits how far the policy can move in one update. Writing one token is one action, and writing the whole answer is one episode. The policy receives its reward in two parts:
 
 - at every sampled token, a KL penalty $$-\beta \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\text{ref}}(y_t \mid x, y_{<t})}$$, which is negative when the policy likes the token more than the reference does;
 - at the last token, the reward model's score for the whole answer.
 
-It works, but it is heavy. It needs four models in memory (policy, reference, reward model, value function), sampling inside the training loop, and careful tuning. GRPO and other variants drop the value network.
+PPO works, but it is expensive. It keeps four models in memory: the policy, the reference, the reward model and a value function, which predicts the reward an unfinished answer will get. The policy must write new answers during training, which is slow, and the results depend on careful tuning of the settings. GRPO, a later method, needs no value function: it compares several answers to the same prompt with each other.
 
-Even with the leash, **reward hacking** is the main failure: longer answers, flattery, a confident tone. A second reward model kept out of training and a control on length are the usual extra defences.
+Even with the penalty, reward hacking remains the main problem. Typical signs are answers that get longer, that flatter the user, or that sound confident without being right, because reward models tend to score such answers too high. Two further defences are common. One is a second reward model that is not used in training: if its score falls while the training score rises, something is wrong. The other is a penalty on length.
 
 ## The optimal policy is a tilted reference
 
@@ -165,13 +165,13 @@ $$\beta \log Z$$ does not depend on $$\pi$$, and a [[KL Divergence]] is never ne
 
 </details>
 
-So the best policy is the reference model **tilted toward high reward**. Small $$\beta$$ tilts hard; large $$\beta$$ barely moves from $$\pi_{\text{ref}}$$. We cannot use this formula directly, because $$Z(x)$$ sums over every possible response, an astronomically large set.
+So the best policy is the reference model **tilted toward high reward**. With a small $$\beta$$ the factor $$e^{r/\beta}$$ differs a lot between good and bad answers, so the tilt is strong. With a large $$\beta$$ all factors are close to 1, and $$\pi^*$$ stays close to $$\pi_{\text{ref}}$$. We cannot use this formula directly, because $$Z(x)$$ is a sum over every possible response. With a vocabulary of 50,000 tokens there are already $$50{,}000^2 = 2.5$$ billion responses of length 2.
 
 **A tilted optimum by hand.** One prompt with three possible answers, reference probabilities $$\pi_{\text{ref}} = (0.5, 0.3, 0.2)$$ and rewards $$r = (0, 1, 2)$$. With $$\beta = 1$$:
 
 1. Tilt: $$\pi_{\text{ref}} \cdot e^{r} = (0.5,\ 0.3 \cdot 2.718,\ 0.2 \cdot 7.389) = (0.5,\ 0.815,\ 1.478)$$.
-2. Normalize: $$Z = 2.793$$, so $$\pi^* = (0.179, 0.292, 0.529)$$. The best answer went from 20% to 53%, but the worst keeps 18%: the KL leash stops it from going to zero.
-3. Recover the rewards: $$\beta \log (\pi^* / \pi_{\text{ref}}) = (-1.027, -0.027, 0.973)$$. These are the true rewards minus the same constant $$\beta \log Z = 1.027$$, so every *difference* of rewards is exact. That constant is what cancels in DPO.
+2. Normalize: the sum is $$Z = 0.5 + 0.815 + 1.478 = 2.793$$. Dividing by it gives $$\pi^* = (0.179, 0.292, 0.529)$$. The best answer went from 20% to 53%, but the worst keeps 18%: the KL leash stops it from going to zero.
+3. Recover the rewards: $$\beta \log (\pi^* / \pi_{\text{ref}}) = (-1.027, -0.027, 0.973)$$. These are the true rewards minus the same constant $$\beta \log Z = 1.027$$, so every *difference* of rewards is exact. For example, $$0.973 - (-1.027) = 2$$, the true difference between the best and the worst answer. That constant is what cancels in DPO.
 
 With $$\beta = 0.5$$ the tilt is $$e^{2r}$$ and $$\pi^* = (0.037, 0.163, 0.801)$$; with $$\beta = 10$$ it is $$(0.465, 0.308, 0.227)$$, almost the reference.
 
@@ -201,7 +201,7 @@ $$
 \mathcal{L}_{\text{DPO}}(\theta) = -\,\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right] .
 $$
 
-To compute it you need only the probability of two given answers under two models: no reward model, no $$Z(x)$$ and no sampling. If the policy reaches the minimum, its implicit reward (the one that the first step reads off the policy) fits the preferences as well as the best reward model could, and the policy is by construction the KL-regularized optimum for that reward. Steps 2 and 3 of RLHF have become one supervised loss.
+To compute it you need only the probability of two given answers under two models: no reward model, no $$Z(x)$$ and no sampling. If the policy reaches the minimum, its implicit reward (the one that the first step reads off the policy) fits the preferences as well as the best reward model could, and the policy is the best one for that reward under the KL penalty, because step 1 defined the reward in exactly this way. Steps 2 and 3 of RLHF have become one supervised loss.
 
 ## Reading the DPO loss
 
@@ -209,10 +209,10 @@ To compute it you need only the probability of two given answers under two model
 - $$\pi_{\text{ref}}(y \mid x)$$ is the same quantity under the frozen SFT model. It is computed once and never updated.
 - $$\hat r(y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$$ is the **implicit reward**: how much more likely the policy has made $$y$$ than the reference did. The language model *is* the reward model.
 - $$\beta$$ (typically 0.1 to 0.5) plays the role of the KL strength: small $$\beta$$ lets the policy move far from the reference.
-- $$\hat r(y_w) - \hat r(y_l)$$ is the margin; $$-\log \sigma(\cdot)$$ is the logistic loss, so DPO is binary classification of "which answer is preferred" with the policy's log-ratios as the logit.
-- The gradient is $$-\beta\, \sigma\big(\hat r(y_l) - \hat r(y_w)\big) \big[\nabla \log \pi_\theta(y_w \mid x) - \nabla \log \pi_\theta(y_l \mid x)\big]$$: push up the winner, push down the loser, weighted by how wrong the current implicit rewards are.
+- $$\hat r(y_w) - \hat r(y_l)$$ is the margin; $$-\log \sigma(\cdot)$$ is the logistic loss, so DPO is binary classification of "which answer is preferred" with the margin as the logit. The quantity $$\log \frac{\pi_\theta}{\pi_{\text{ref}}}$$ is called the log-ratio.
+- The gradient is $$-\beta\, \sigma\big(\hat r(y_l) - \hat r(y_w)\big) \big[\nabla \log \pi_\theta(y_w \mid x) - \nabla \log \pi_\theta(y_l \mid x)\big]$$: a training step goes against the gradient, so it makes the preferred answer more likely and the rejected one less likely. The factor $$\sigma(\cdot)$$ is the weight of the pair. It is near 1 when the implicit rewards rank the two answers wrongly by a wide margin, 0.5 when they are equal, and near 0 when they already rank them correctly by a wide margin.
 
-Since DPO and RLHF optimize the same KL-regularized objective, they can be compared on it directly. Figure 4 does this on a task where the true reward is known, so results are measured with it rather than with a learned proxy: each point is a policy at one moment of a training run, placed by the reward it gets and how far it has moved from the reference.
+DPO and RLHF have the same goal, a high reward for a small KL divergence from the reference, so they can be compared on it directly. Figure 4 does this on a task where the true reward is known, so results are measured with it rather than with a learned proxy: each point is a policy at one moment of a training run, placed by the reward it gets and how far it has moved from the reference.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rlhf-dpo-reward-kl-frontier.svg" alt="Scatter plot titled IMDb Sentiment Generation: reward from 0.4 to 1.0 against KL divergence between policy and reference from 0 to 20. Each point is one evaluation of a policy during training. DPO points (yellow) rise to about 0.95 by KL 3 and then stay near 1.0. PPO and PPO with ground-truth reward (pink, orange) rise roughly linearly from 0.5 to about 0.9 by KL 12. PPO-GT from the TRL library (purple) rises more slowly to about 0.78. Unlikelihood (teal) is scattered between 0.6 and 0.95; preferred fine-tuning (green) stays near 0.6." width="520" loading="lazy">
@@ -222,7 +222,7 @@ Since DPO and RLHF optimize the same KL-regularized objective, they can be compa
 
 ## One DPO step by hand
 
-Take $$\beta = 0.1$$ and summed log-probabilities
+Take $$\beta = 0.1$$ and one pair of answers with the log-probabilities in the table, each summed over the tokens of the answer. The log-ratio is the first column minus the second, $$-12.0 - (-12.5) = 0.5$$ for $$y_w$$, and the implicit reward is $$\beta$$ times that, $$0.1 \times 0.5 = 0.05$$:
 
 | | $$\log \pi_\theta$$ | $$\log \pi_{\text{ref}}$$ | log-ratio | implicit reward $$\hat r$$ |
 |---|---|---|---|---|
@@ -231,16 +231,16 @@ Take $$\beta = 0.1$$ and summed log-probabilities
 
 1. Margin: $$0.05 - (-0.04) = 0.09$$.
 2. Loss: $$-\log \sigma(0.09) = -\log 0.5225 = 0.649$$. At initialization ($$\pi_\theta = \pi_{\text{ref}}$$) every margin is 0 and the loss is $$\log 2 = 0.693$$, so training has barely started.
-3. Gradient weight: $$\sigma(-0.09) = 0.478$$, close to the maximum 0.5, so this pair still gets a strong update.
-4. Later, with $$\log \pi_\theta(y_w) = -11.0$$ and $$\log \pi_\theta(y_l) = -17.0$$: implicit rewards $$+0.15$$ and $$-0.34$$, margin $$0.49$$, loss $$0.478$$, weight $$0.380$$. The pair is better classified, so it pulls less.
+3. Gradient weight: $$\sigma(-0.09) = 0.478$$, almost the 0.5 that every pair has at the start.
+4. Later in training, suppose $$\log \pi_\theta(y_w) = -11.0$$ and $$\log \pi_\theta(y_l) = -17.0$$. The implicit rewards are $$0.1 \times (-11.0 + 12.5) = 0.15$$ and $$0.1 \times (-17.0 + 13.6) = -0.34$$, so the margin is $$0.49$$, the loss $$-\log \sigma(0.49) = 0.478$$ and the weight $$\sigma(-0.49) = 0.380$$. The two answers are now further apart, so this pair changes the model less.
 
-Note that DPO only cares about the *relative* change: both responses may become less likely in absolute terms as long as the rejected one drops faster.
+Note that only the difference between the two log-ratios enters the loss. Both answers may become less likely than they were, as long as the rejected one drops more.
 
 ## What the DPO loss does not tell you
 
 - **The loss is not a quality metric.** A low loss means the policy separates the training pairs, not that its sampled answers are better; evaluate generations.
-- **Its data is off-policy.** DPO trains on fixed pairs, often produced by another model; if the pairs are far from what the policy actually generates, gains can be small (see the next section).
-- **Lost probability goes somewhere.** When both answers become less likely, others gain, and the loss does not say which. Training a model to prefer "No" over "Never" often made "Yes" much more likely (Razin et al., 2024). Adding the SFT loss on $$y_w$$ is a common guard.
+- **Its data is off-policy**, which means that the training answers were not written by the policy itself. DPO trains on fixed pairs, often produced by another model. If the policy would never write such answers, learning to rank them changes little in what it does write (see the next section).
+- **Lost probability goes somewhere.** When both answers become less likely, others gain, and the loss does not say which. Training a model to prefer "No" over "Never" often made "Yes" much more likely (Razin et al., 2024). A common remedy is to add the SFT loss on $$y_w$$, which directly rewards a high probability of the preferred answer.
 
 ## Offline and online training
 
@@ -249,7 +249,7 @@ DPO as described is **offline**: the pairs are collected once, before training. 
 So bring the data closer to the policy, from cheap to expensive:
 
 1. **Fine-tune first** on the preferred answers, if another model wrote them, and use the result as the reference.
-2. **Work in rounds**, as Llama 3 did: sample new pairs from the latest policy, have them compared, run DPO again.
+2. **Work in rounds**, as Meta did for its Llama 3 models: sample new pairs from the latest policy, have them compared, run DPO again.
 3. **Refresh at every step**: sample two answers, let a judge model pick the better one, take one DPO step. In one study, people preferred the online version in 59 to 64% of the comparisons and the offline one in 4 to 20%; the rest were ties (Guo et al., 2024).
 
 Neither family always wins: the Llama 3 authors found DPO cheaper and better than PPO, while Xu et al. (2024) found well-tuned PPO better on dialogue and code.
@@ -258,8 +258,8 @@ Neither family always wins: the Llama 3 authors found DPO cheaper and better tha
 
 Write $$m$$ for the margin, so that the loss is $$-\log \sigma(m)$$. Each main variant changes one or a few choices.
 
-- **Where to stop.** If 75% of people prefer $$y_w$$, the loss is smallest at a margin of $$\log \frac{0.75}{0.25} = 1.1$$, so the margin settles there. In general the best margin for a fraction $$p$$ is $$m = \log \frac{p}{1 - p}$$. But most pairs are labelled only once, so the data says $$p = 1$$ and the best margin is infinite: it should grow without end whatever $$\beta$$ is, and the policy overfits. **IPO** (Azar et al., 2023) sets a finite target. It minimizes $$(m - \tfrac{1}{2})^2$$ instead (up to a constant factor). At $$m = \tfrac{1}{2}$$ the pair stops pulling, while DPO's weight is still $$\sigma(-\tfrac{1}{2}) = 0.378$$.
-- **What counts as reward.** In the data of Park et al. (2024) preferred answers were only 5 to 8% longer than rejected ones, yet DPO models wrote answers twice as long as either. One fix adds a multiple of the length difference, $$\alpha (\lvert y_w \rvert - \lvert y_l \rvert)$$, to the margin, so a pair won by the longer answer teaches less. **SimPO** (Meng et al., 2024) averages the log-probability over the tokens instead of summing it, drops the reference model, and asks the winner to lead by a fixed amount.
+- **Where to stop.** If 75% of people prefer $$y_w$$, the average loss is smallest when the model also predicts 75%, that is $$\sigma(m) = 0.75$$. This holds at the margin $$m = \log \frac{0.75}{0.25} = 1.1$$, so the margin settles there. In general the best margin for a fraction $$p$$ is $$m = \log \frac{p}{1 - p}$$. But most pairs are labelled only once, so the data says $$p = 1$$ and the best margin is infinite: it should grow without end whatever $$\beta$$ is, and the policy overfits. **IPO** (Azar et al., 2023) sets a finite target. It minimizes $$(m - \tfrac{1}{2})^2$$ instead (up to a constant factor). At $$m = \tfrac{1}{2}$$ the pair stops pulling, while DPO's weight is still $$\sigma(-\tfrac{1}{2}) = 0.378$$.
+- **What counts as reward.** In the data of Park et al. (2024) preferred answers were only 5 to 8% longer than rejected ones, yet DPO models wrote answers twice as long as either. One fix adds a multiple of the length difference, $$\alpha (\lvert y_w \rvert - \lvert y_l \rvert)$$, to the margin, where $$\lvert y \rvert$$ is the number of tokens in $$y$$ and $$\alpha$$ a chosen positive number. If the longer answer won, the margin is then already larger, the weight $$\sigma(-m)$$ is smaller, and the pair teaches less. **SimPO** (Meng et al., 2024) uses as reward the average log-probability per token instead of the sum, so that length alone no longer changes it. It needs no reference model, and it asks the preferred answer to lead by a fixed amount.
 - **What an answer is compared with.** Users often rate a single answer, not a pair. **KTO** (Ethayarajh et al., 2024) compares each answer's log-ratio with the policy's average: good answers should lie above it, bad ones below.
 
 ## When a model gives the feedback
@@ -288,14 +288,16 @@ This score drives RL, for example GRPO ([[Policy Gradients]]). With one criterio
 | Has at most 40 words | 2 | 1 | 1 | 1 |
 | **Reward** | | **0.7** | **1.0** | **0.5** |
 
+The weights add up to 10. A meets the first and the third criterion, so its reward is $$(5 + 2)/10 = 0.7$$. B gets $$(5 + 3 + 2)/10 = 1.0$$ from the careless judge and $$(3 + 2)/10 = 0.5$$ from the careful one.
+
 ### How a rubric is gamed
 
 Answer B shows the two ways to score without being better:
 
 1. **Fool the judge.** B names scattering but never says what it does to blue light. A careless judge ticks the box anyway, and B beats A.
-2. **Use what the rubric leaves out.** The claim about the sea is false, but no criterion asks, so even the careful judge takes nothing off. Add "makes no false claim" with weight 5, and that judge gives A $$12/15 = 0.8$$ and B $$5/15 = 0.33$$.
+2. **Use what the rubric leaves out.** The claim about the sea is false, but no criterion asks, so even the careful judge takes nothing off. Add "makes no false claim" with weight 5, and that judge gives A $$(5 + 2 + 5)/15 = 0.8$$ and B still only its 5 points, $$5/15 = 0.33$$.
 
-RL finds both. Figure 5 shows the first.
+RL makes the policy better at both, because both raise the reward. Figure 5 shows the first.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 270" width="640" role="img" aria-label="Two line charts of rubric score, from 0 to 1, against training step, from 0 to 500. Left, weak judge: the score given by the judge used as the reward climbs from 0.52 to 0.85 while the score of a stronger panel only moves from 0.30 to 0.35. Right, stronger judge: the judge's score rises from 0.36 to 0.45 and the panel's from 0.30 to 0.38, close together">
@@ -369,11 +371,11 @@ RL finds both. Figure 5 shows the first.
 <text class="ts" text-anchor="end" x="584" y="136">score from this judge</text>
 <text class="ts" text-anchor="end" x="584" y="186">score from the panel</text>
 </svg>
-<figcaption>Figure 5. Two RL runs with rubric rewards on science questions, identical except for the judge. Orange: the score from the judge used as the reward. Blue: the score from a panel of three stronger judges that plays no part in training and counts a criterion only if all three accept it. With the weak judge the reward climbs by 0.33 but the panel's score by only 0.05. With the stronger judge both rise together, and the policy ends up better although its reward is much lower. The percentages were measured before training.
+<figcaption>Figure 5. Two RL runs with rubric rewards on science questions, identical except for the judge. Orange: the score from the judge used as the reward. Blue: the score from a panel of three stronger judges that plays no part in training and counts a criterion only if all three accept it. With the weak judge the reward climbs by 0.33 (from 0.52 to 0.85) but the panel's score by only 0.05 (from 0.30 to 0.35). With the stronger judge both rise together, and the policy ends up better although its reward is much lower. The percentages were measured before training.
 <span class="nb-credit">Data: Mahmoud et al. (2026), <a href="https://arxiv.org/abs/2605.12474">Reward Hacking in Rubric-Based Reinforcement Learning</a>, Table 1 and Fig. 1 (bottom row, values read off the plot), CC BY 4.0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-A stronger judge does not cure the second. Compared *without* the rubric, the policy on the right won only 38% of the time against its own starting point: its answers were more complete, but wordier and less correct. One possible reason: in the rubrics that the authors analysed (medical ones, judging by their examples), 90% of the weight rewarded something being present, and only 9% guarded against errors or unwanted content.
+A stronger judge does not solve the second problem, the gaps in the rubric. When answers were compared *without* the rubric, the policy on the right won only 38% of the time against its own starting point: its answers were more complete, but wordier and less correct. One possible reason: in the rubrics that the authors analysed (medical ones, judging by their examples), 90% of the weight rewarded something being present, and only 9% guarded against errors or unwanted content.
 
 What should help, though the evidence is still thin: one fact per criterion, criteria for what must not appear, a program wherever one can decide, and people who compare samples without the rubric and say when to stop.
 
@@ -386,14 +388,14 @@ What should help, though the evidence is still thin: one fact per criterion, cri
 | RL with a learned reward (reward model, judge, rubric) | an open-ended task, compute for online training | reward hacking |
 | RL with a verifiable reward | a task that a program can check: maths, code, tool use | checks that pass without solving the task |
 
-They combine: Tülu 3 (Lambert et al., 2024) runs SFT, then DPO, then RL with verifiable rewards. If a program can check the answer, let it; keep the judge for the rest.
+They combine: Tülu 3, a family of open models whose training is fully described (Lambert et al., 2024), runs SFT, then DPO, then RL with verifiable rewards. If a program can check the answer, let it; keep the judge for the rest.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A prompt has two possible answers with reference probabilities $$(0.5, 0.5)$$ and rewards $$r = (0, \ln 3)$$. What is the KL-regularized optimal policy for $$\beta = 1$$?</summary>
 
-Tilt the reference by $$e^{r/\beta}$$: $$(0.5 \cdot 1,\ 0.5 \cdot 3) = (0.5, 1.5)$$. Normalizing by $$Z = 2$$ gives $$\pi^* = (0.25, 0.75)$$. With $$\beta = 2$$ the tilt is only $$\sqrt{3}$$ and $$\pi^* \approx (0.37, 0.63)$$, closer to the reference (see [The optimal policy is a tilted reference](#the-optimal-policy-is-a-tilted-reference)).
+Tilt the reference by $$e^{r/\beta}$$: $$(0.5 \cdot 1,\ 0.5 \cdot 3) = (0.5, 1.5)$$. Normalizing by $$Z = 2$$ gives $$\pi^* = (0.25, 0.75)$$. (The factors are $$e^0 = 1$$ and $$e^{\ln 3} = 3$$.) With $$\beta = 2$$ the second factor is only $$e^{(\ln 3)/2} = \sqrt{3} \approx 1.73$$, and $$\pi^* = (0.5, 0.866)/1.366 \approx (0.37, 0.63)$$, closer to the reference (see [The optimal policy is a tilted reference](#the-optimal-policy-is-a-tilted-reference)).
 
 </details>
 

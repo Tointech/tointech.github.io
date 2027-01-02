@@ -1,11 +1,11 @@
 ---
 title: Mutual Information
-updated: 2027-01-01
+updated: 2027-01-02
 order: 3
 tags: [information-theory]
 ---
 
-> **Why it matters.** Mutual information measures how much knowing one variable tells you about another, in bits, and unlike correlation it catches every kind of dependence. It is the "information gain" that grows decision trees, a guide for feature selection, and the quantity that contrastive objectives such as InfoNCE push up when they learn representations.
+> **Why it matters.** Mutual information measures how much knowing one variable tells you about another, in bits. Correlation finds only dependence along a straight line; mutual information finds every kind. It is used to choose the questions in a decision tree, to choose which input variables are worth keeping, and to train networks that recognize which two inputs belong together, such as an image and its caption.
 
 **Builds on:** [[Entropy]] · [[Cross-Entropy and KL Divergence]] · [[Bayes' Theorem]]<br>**Leads to:** [[Decision Trees and Ensembles]] · [[Contrastive Learning]]
 {: .nb-path}
@@ -28,25 +28,25 @@ Some things tell you about each other. Dark clouds tell you something about rain
 
 What to notice:
 
-- **Same split in both rows: no information.** If people carry umbrellas rain or shine, an umbrella tells you nothing.
-- **Different splits: information.** With the numbers used in this note, seeing an umbrella raises the chance of rain from 30% to 77%.
-- **The green part is the mutual information.** Here it is 0.348 of the 0.881 bits, about 40% of the uncertainty.
+- **Same split in both rows: no information.** If people carry umbrellas equally often on rainy and on dry days, an umbrella tells you nothing.
+- **Different splits: information.** In the numbers used in this note, it rains on 30% of days. Umbrellas are seen on 31% of days, and rain and umbrellas together on 24%. So when you see an umbrella, the chance of rain is $$0.24/0.31 \approx 77\%$$.
+- **The green part is the mutual information.** In this case it is 0.348 of the 0.881 bits of uncertainty about the weather, about 40%.
 
 The table and the calculation are [further below](#weather-and-umbrellas-in-bits). First: why not simply use correlation?
 
 ## Correlation misses dependence
 
-Let $$X$$ be $$-1$$, $$0$$ or $$1$$ with equal probability, and $$Y = X^2$$. Knowing $$X$$ tells you $$Y$$ exactly. Yet their correlation is zero: $$\mathbb{E}[X] = 0$$ and $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$$, so $$\mathrm{Cov}(X, Y) = 0$$. Correlation measures only *linear* dependence, and this dependence is a parabola.
+Let $$X$$ be $$-1$$, $$0$$ or $$1$$ with equal probability, and $$Y = X^2$$. Knowing $$X$$ tells you $$Y$$ exactly. Yet their correlation is zero. The mean is $$\mathbb{E}[X] = 0$$, and since $$X^3$$ is also $$-1$$, $$0$$ or $$1$$, $$\mathbb{E}[XY] = \mathbb{E}[X^3] = 0$$. So the covariance $$\mathrm{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\,\mathbb{E}[Y]$$ is 0 ([[Expectation and Variance]]). Correlation asks whether $$Y$$ tends to rise, or to fall, along a straight line when $$X$$ rises. Here $$Y$$ first falls and then rises, and the two cancel.
 
-Figure 1 shows the same failure on samples. In the first six panels of the bottom row (a W-shaped curve, two rotated squares, a parabola, an X and a circle) the two variables are dependent, yet Pearson's r is about zero. MIC, a dependence score built from mutual information, is at least 0.2 in all six, while pure noise (the round cloud in the top row) gets 0.1. The last panel is different. Its four clusters look structured, but whatever x is, y falls in the upper or the lower cluster with the same chances, so x and y are independent and both scores are right to stay low.
+Figure 1 shows the same on other shapes. Each panel gives two scores. The first is r, the usual correlation (also called Pearson's r). The second is MIC, a score between 0 and 1 that is built from mutual information. In the first six panels of the bottom row (a W-shaped curve, two rotated squares, a parabola, an X and a circle) the two variables are dependent, yet r is about zero. MIC is at least 0.2 in all six, while two unrelated variables (the round cloud in the top row) get 0.1. The last panel is different. It shows four clusters, but whatever x is, y falls in the upper or the lower cluster with the same chances. So x and y are independent, and a low score is the correct answer.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/mutual-information-correlation-vs-mic.png" alt="Twenty-one small scatter plots in three rows, each titled with its Pearson r and MIC. Top row: Gaussian clouds with r from 1 to −1, where MIC falls from 1.0 to 0.1 and back. Middle row: perfect straight lines of different slopes, MIC 1.0 for all except the horizontal line. Bottom row: a W-shaped curve, two rotated squares, a parabola, an X, a circle and four clusters, all with r between −0.0 and 0.1; their MIC is 0.8, 0.2, 0.2, 0.4, 0.4, 0.6 and 0.1." width="680" loading="lazy">
-<figcaption>Figure 1. Pearson correlation r against the maximal information coefficient (MIC, a normalized mutual-information score between 0 and 1) on 21 synthetic datasets. Top row: for Gaussian clouds both measures track the strength of the linear trend. Bottom row: r is near zero for every shape, while MIC reaches 0.8 for the W-shaped curve and 0.6 for the circle, because knowing x does narrow down y. For the four clusters it does not, and MIC is 0.1, as low as for the round cloud in the top row.
+<figcaption>Figure 1. Pearson correlation r against the maximal information coefficient (MIC, a normalized mutual-information score between 0 and 1) on 21 synthetic datasets. Top row: for Gaussian clouds both scores are high when the points lie close to a line and low when they form a round cloud. Bottom row: r is near zero for every shape, while MIC reaches 0.8 for the W-shaped curve and 0.6 for the circle, because knowing x does narrow down y. For the four clusters it does not, and MIC is 0.1, as low as for the round cloud in the top row.
 <span class="nb-credit">Source: Kevin P. Murphy (2022), <a href="https://probml.github.io/pml-book/book1.html">Probabilistic Machine Learning: An Introduction</a>, Fig. 6.6. Figure file MIT licence (probml/pml-book).</span></figcaption>
 </figure>
 
-We want a measure that is zero exactly when the variables are independent and that grows with how much one reveals about the other, whatever the shape of the relationship. [[Entropy]] gives it directly.
+We want a measure that is zero exactly when the variables are independent, and that is larger the more one variable tells you about the other, whatever the shape of the relationship. Such a measure can be built from [[Entropy]], the average surprise of a distribution.
 
 ## Information as reduced uncertainty
 
@@ -56,7 +56,9 @@ $$
 I(X; Y) = H(X) - H(X \mid Y) .
 $$
 
-It is the number of bits (with $$\log_2$$; nats with $$\ln$$) that seeing $$Y$$ saves you about $$X$$, on average. In the parabola example, $$Y$$ is a function of $$X$$, so $$H(Y \mid X) = 0$$ and $$I(X; Y) = H(Y) = H(\tfrac13, \tfrac23) = 0.918$$ bits: everything uncertain about $$Y$$ is explained by $$X$$, even though the correlation is zero.
+It says by how many bits (with $$\log_2$$; nats with $$\ln$$) your uncertainty about $$X$$ falls, on average, when you see $$Y$$.
+
+The next section shows that you may swap $$X$$ and $$Y$$, so $$I(X; Y)$$ is also $$H(Y) - H(Y \mid X)$$. Use this for the parabola example. $$Y = X^2$$ is 0 with probability $$\tfrac13$$ and 1 with probability $$\tfrac23$$, so $$H(Y) = -\tfrac13 \log_2 \tfrac13 - \tfrac23 \log_2 \tfrac23 \approx 0.918$$ bits. Once you know $$X$$, you know $$Y$$, so $$H(Y \mid X) = 0$$. Therefore $$I(X; Y) = 0.918$$ bits: $$X$$ removes all uncertainty about $$Y$$, even though the correlation is zero.
 
 ### It is symmetric
 
@@ -74,13 +76,13 @@ $$
 H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) .
 $$
 
-So $$I(X; Y) = I(Y; X)$$: on average, $$Y$$ tells you as much about $$X$$ as $$X$$ tells you about $$Y$$. Adding $$H(X \mid Y)$$ and $$H(Y \mid X)$$ gives a third form,
+So $$I(X; Y) = I(Y; X)$$: on average, $$Y$$ tells you as much about $$X$$ as $$X$$ tells you about $$Y$$. There is also a third form. The chain rule says $$H(X \mid Y) = H(X, Y) - H(Y)$$. Put this into the definition $$H(X) - H(X \mid Y)$$:
 
 $$
 I(X; Y) = H(X) + H(Y) - H(X, Y),
 $$
 
-the uncertainties counted separately minus the uncertainty of the pair: the overlap that was counted twice. The Venn diagram in Figure 2 shows all of these at once.
+In words: add the uncertainties of $$X$$ and $$Y$$, and subtract the uncertainty of the pair. What the two have in common was counted twice in the sum, so it is what remains. Figure 2 below shows this as two overlapping circles.
 
 ## Weather and umbrellas, in bits
 
@@ -92,7 +94,7 @@ Take the joint table of weather $$W$$ and umbrella $$U$$ used in [[Random Variab
 | dry | 0.07 | 0.63 | 0.70 |
 | total | 0.31 | 0.69 | 1 |
 
-The [[Entropy]] note computed $$H(W) = 0.881$$ bits and $$H(W \mid U) = 0.533$$ bits, so
+The [[Entropy]] note computed the uncertainty about the weather: $$H(W) = 0.881$$ bits before you look at umbrellas, and $$H(W \mid U) = 0.533$$ bits, on average, after. So
 
 $$
 I(W; U) = 0.881 - 0.533 = 0.348 \text{ bits} .
@@ -130,20 +132,20 @@ and $$H(U) - H(U \mid W) = 0.893 - 0.545 = 0.348$$ bits. ✓ Here $$H_2(q) = -q\
 <line class="ax" x1="420" y1="256" x2="420" y2="268"/>
 <text class="t tc" x="260" y="256">H(W, U) = 1.426 bits</text>
 </svg>
-<figcaption>Figure 2. The information diagram for weather W and umbrella U, in bits. Each circle is an entropy; the overlap is the mutual information I(W; U) = 0.348; the parts outside the overlap are the conditional entropies; the union is the joint entropy 1.426. Every identity in this note is a statement about areas in this picture. (The picture is exact for two variables; with three or more, the "areas" can be negative, so do not trust it there.)</figcaption>
+<figcaption>Figure 2. The information diagram for weather W and umbrella U, in bits. Each circle is an entropy; the overlap is the mutual information I(W; U) = 0.348; the parts outside the overlap are the conditional entropies; the union is the joint entropy 1.426. For example, the left circle has the area 0.881 = 0.533 + 0.348. (With three variables, such a picture can need negative areas, so it works only for two.)</figcaption>
 </figure>
 
 ## Mutual information is a KL divergence
 
-There is a second way to see the same number. If $$X$$ and $$Y$$ were independent, the joint distribution would be the product of the marginals, $$p(x)\,p(y)$$. Mutual information measures how far the true joint is from that:
+There is a second way to see the same number. If $$X$$ and $$Y$$ were independent, the probability of each pair would be the product $$p(x)\,p(y)$$ of the two separate (marginal) probabilities. Mutual information measures how far the true joint distribution $$p(x, y)$$ is from this product, using the KL divergence of the note [[Cross-Entropy and KL Divergence]]:
 
 $$
 I(X; Y) = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\, p(y)} .
 $$
 
-In the figure at the top this is the distance from the current square to the square with aligned rows, the one where the umbrella says nothing.
+In the figure at the top, this compares the current square with the one in which both rows are split at the same place, where the umbrella says nothing.
 
-**The umbrella table, cell by cell.** Under independence the cells would be $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ and $$0.70 \cdot 0.69 = 0.483$$. The KL terms $$p \log_2(p / p_{\text{indep}})$$ are:
+**The umbrella table, cell by cell.** Under independence the cells would be $$0.30 \cdot 0.31 = 0.093$$, $$0.30 \cdot 0.69 = 0.207$$, $$0.70 \cdot 0.31 = 0.217$$ and $$0.70 \cdot 0.69 = 0.483$$. Each cell contributes $$p \log_2(p / p_{\text{indep}})$$, where $$p$$ is the true probability and $$p_{\text{indep}}$$ the one under independence. For rain with an umbrella this is $$0.24 \log_2(0.24/0.093) \approx 0.24 \cdot 1.368 \approx 0.328$$. All four:
 
 | cell | p | if independent | contribution (bits) |
 |---|---|---|---|
@@ -152,7 +154,7 @@ In the figure at the top this is the distance from the current square to the squ
 | dry, umbrella | 0.07 | 0.217 | −0.114 |
 | dry, no umbrella | 0.63 | 0.483 | +0.241 |
 
-They sum to $$0.348$$ bits. This is the same number as before. The two "agreeing" cells are more common than independence predicts, so their terms are positive. The two "disagreeing" cells are less common, so their terms are negative.
+They sum to $$0.348$$ bits. This is the same number as before. In two cells, umbrella and weather fit together (rain with umbrella, dry without). These are more common than independence predicts, so their terms are positive. The other two cells are less common, so their terms are negative.
 
 **Derivation.** The two definitions always agree. Start from $$H(X) - H(X \mid Y)$$ and write both as expectations over the joint distribution:
 
@@ -166,24 +168,24 @@ $$
 = \mathbb{E}\left[\log \frac{p(X, Y)}{p(X)\, p(Y)}\right] = \mathrm{KL}\big(p(x, y) \,\Vert\, p(x)\, p(y)\big) .
 $$
 
-Three facts follow at once from properties of [[KL Divergence]].
+Three facts follow from this and from the properties of [[KL Divergence]].
 
-- $$I(X; Y) \ge 0$$, because KL is never negative. Equivalently, $$H(X \mid Y) \le H(X)$$: conditioning never increases uncertainty *on average*. (A particular observation can: seeing an umbrella on a dry-looking day might make you less sure.)
+- $$I(X; Y) \ge 0$$, because KL is never negative. This also means $$H(X \mid Y) \le H(X)$$: knowing $$Y$$ never increases the uncertainty about $$X$$ *on average*. (One particular observation can. If a dark sky raises the chance of rain from 10% to 50%, you are less sure than before.)
 - $$I(X; Y) = 0$$ exactly when $$p(x, y) = p(x)\, p(y)$$ everywhere, i.e. when $$X$$ and $$Y$$ are independent. This is the property correlation lacks.
-- The log ratio $$\log \frac{p(x, y)}{p(x) p(y)}$$ for one pair of values is the **pointwise mutual information** (PMI). It can be negative, as it is for the two "disagreeing" cells of the table; only its average is guaranteed nonnegative.
+- The log ratio $$\log \frac{p(x, y)}{p(x) p(y)}$$ for one pair of values is the **pointwise mutual information** (PMI). Mutual information is its average over all pairs. The PMI of a single pair can be negative, as it is for the two cells of the table with negative terms, but the average cannot.
 
 ## Properties worth knowing
 
-- **Bounds.** $$0 \le I(X; Y) \le \min\big(H(X), H(Y)\big)$$ for discrete variables, since a conditional entropy cannot be negative. $$I(X; X) = H(X)$$: entropy is self-information.
-- **Invariance.** Relabeling the values of $$X$$ or $$Y$$ by any one-to-one map leaves $$I$$ unchanged. It measures dependence, not units or scale.
-- **Data processing inequality.** If $$Z$$ is computed from $$Y$$ alone (a Markov chain $$X \to Y \to Z$$), then $$I(X; Z) \le I(X; Y)$$. No processing of the data, by any network, can create information about $$X$$ that was not in $$Y$$. A representation can at best keep the information about a label that is in the input, and every layer can only keep it or lose some.
-- **Continuous variables.** Replace sums by integrals. Unlike differential entropy, mutual information stays nonnegative and invariant under invertible transformations. For jointly [[Gaussian]] $$X, Y$$ with correlation $$\rho$$,
+- **Bounds.** $$0 \le I(X; Y) \le \min\big(H(X), H(Y)\big)$$ for discrete variables. The upper bound holds because $$I$$ is $$H(X)$$ minus a conditional entropy, which cannot be negative, and the same for $$H(Y)$$. So nothing can tell you more about $$X$$ than the uncertainty you had. Only $$X$$ itself always tells you everything: $$I(X; X) = H(X)$$.
+- **Invariance.** If you rename the values of $$X$$ or $$Y$$, so that different values keep different names, $$I$$ does not change. For example, a temperature in Celsius tells you exactly as much as the same temperature in Fahrenheit.
+- **Data processing inequality.** If $$Z$$ is computed from $$Y$$ alone, without looking at $$X$$, then $$I(X; Z) \le I(X; Y)$$. This situation is called a Markov chain and written $$X \to Y \to Z$$. Let $$X$$ be the label of an image (cat or dog), $$Y$$ the image, and $$Z$$ the numbers that a network computes from it. These numbers cannot contain more information about the label than the image does. Every layer of the network can only keep this information or lose some.
+- **Continuous variables.** Replace sums by integrals. The entropy of a density can be negative and depends on the units ([[Entropy]]), but mutual information cannot be negative and does not depend on the units. If $$X$$ and $$Y$$ are jointly [[Gaussian]] with correlation $$\rho$$, then
 
 $$
 I(X; Y) = -\tfrac12 \log\big(1 - \rho^2\big),
 $$
 
-which is $$0$$ at $$\rho = 0$$ and grows without bound as $$\lvert\rho\rvert \to 1$$. At $$\rho = 0.9$$ it is $$1.20$$ bits. For Gaussians, correlation and mutual information carry the same information; in general they do not.
+which is $$0$$ at $$\rho = 0$$ and grows without bound as $$\lvert\rho\rvert \to 1$$. At $$\rho = 0.9$$ it is $$-\tfrac12 \log_2(1 - 0.81) = -\tfrac12 \log_2 0.19 \approx 1.20$$ bits. So for Gaussians you can compute the mutual information from the correlation alone. For other distributions you cannot, as the parabola showed.
 
 ### Conditional mutual information and the chain rule
 
@@ -198,7 +200,7 @@ Knowing $$Z$$ can lower the information or raise it:
 - **Lower.** Two people carry umbrellas only because of the rain. Seeing one umbrella tells you something about the other. Once you know the weather, it tells you nothing more.
 - **Higher.** Let $$X$$ and $$Y$$ be two fair coin flips, and let $$Z$$ say whether they differ. On its own, $$Y$$ tells you nothing about $$X$$, so $$I(X; Y) = 0$$. Now suppose you know that they differ. You are still unsure about $$X$$, so $$H(X \mid Z) = 1$$ bit. But if you then see that $$Y$$ is heads, $$X$$ must be tails, so $$H(X \mid Y, Z) = 0$$. Therefore $$I(X; Y \mid Z) = 1$$ bit.
 
-The second case is a warning for feature selection: scoring features one at a time can miss a pair that is decisive together.
+The second case matters when you choose which input variables (features) to keep for a model. Suppose the label is $$Z$$, whether the two coins differ, and the features are $$X$$ and $$Y$$. Each feature alone has mutual information 0 with the label, so a method that scores them one at a time would throw both away. Together they determine the label.
 
 **The chain rule.** What $$Y$$ and $$Z$$ tell you together is what the first one tells you, plus what the second one adds. You may look at either of them first:
 
@@ -208,33 +210,33 @@ $$
 
 **Why processing cannot add information.** The chain rule also proves the data processing inequality from the list above:
 
-1. If $$Z$$ is computed from $$Y$$ alone, then once you know $$Y$$, $$Z$$ has nothing to add: $$I(X; Z \mid Y) = 0$$.
+1. If $$Z$$ is computed from $$Y$$ alone, then once you know $$Y$$, seeing $$Z$$ tells you nothing new about $$X$$: $$I(X; Z \mid Y) = 0$$.
 2. The two expansions above then give $$I(X; Y) = I(X; Z) + I(X; Y \mid Z)$$.
 3. The last term is never negative, so $$I(X; Y) \ge I(X; Z)$$.
 
 ## Information gain in decision trees
 
-A [[Decision Trees and Ensembles|decision tree]] grows by choosing, at each node, the split that tells it most about the label. "Most" is measured by **information gain**, the drop in label entropy:
+A [[Decision Trees and Ensembles|decision tree]] predicts a label, for example "will repay the loan" or not, by asking questions about an example one after another. During training, each point where a question is asked, called a node, holds some of the training examples. The question splits these into groups, the children. The tree chooses the question with the largest **information gain**, the drop in the entropy of the labels. Here $$n$$ is the number of examples at the node and $$n_c$$ the number in child $$c$$:
 
 $$
 \text{gain} = H(\text{label}) - \sum_{\text{children } c} \frac{n_c}{n}\, H(\text{label in } c) .
 $$
 
-The sum is exactly $$H(\text{label} \mid \text{split})$$ under the empirical distribution of the examples at the node, so the information gain is $$I(\text{split}; \text{label})$$.
+The sum is the average entropy of the children, weighted by their size. This is the conditional entropy $$H(\text{label} \mid \text{split})$$, where probabilities are the shares of the examples at the node. So the information gain is the mutual information $$I(\text{split}; \text{label})$$.
 
-**Example.** A node holds 10 examples, 5 positive and 5 negative: $$H = 1$$ bit. A split sends 5 examples left (4 positive, 1 negative) and 5 right (1 positive, 4 negative). Each child has entropy $$H_2(0.8) = 0.722$$ bits, so the gain is $$1 - 0.722 = 0.278$$ bits. A perfect split would gain the full 1 bit; a useless one, whose children keep the 50/50 mix, gains 0.
+**Example.** A node holds 10 examples, 5 positive and 5 negative: $$H = 1$$ bit. A split sends 5 examples left (4 positive, 1 negative) and 5 right (1 positive, 4 negative). In both children, 4 of 5 examples have the same label, so each has entropy $$H_2(0.8) = -0.8 \log_2 0.8 - 0.2 \log_2 0.2 = 0.722$$ bits. The gain is $$1 - 0.722 = 0.278$$ bits. A perfect split would gain the full 1 bit; a useless one, whose children keep the 50/50 mix, gains 0.
 
-One known bias: a feature with many distinct values (an ID number) can split the data into pure singletons and get maximal gain without generalizing. C4.5's gain ratio, which divides by the entropy of the split itself, was introduced to counter that.
+Information gain has a known weakness. Suppose one of the features is a customer number. Splitting by it puts every example into its own group, where the label is certain, so the gain is the largest possible. But the customer number says nothing about new customers. The tree algorithm C4.5 therefore uses the **gain ratio**: it divides the gain by the entropy of the split itself, which is large when there are many small groups.
 
 ## The InfoNCE bound
 
-Estimating mutual information between high-dimensional variables, two views of an image or an image and its caption, from samples is hard: you would need their densities. [[Contrastive Learning]] sidesteps this with a classification task whose loss bounds the mutual information.
+For the umbrella, a table of four probabilities was enough. For an image and its caption there is no such table: almost every image occurs only once, so you cannot count how often a pair occurs. [[Contrastive Learning]] avoids the problem. It trains a network on a classification task, and the loss on this task gives a lower bound for the mutual information.
 
 **The task.** Find the true partner of $$x$$ among $$N$$ candidates.
 
-1. Draw a pair $$(x, y)$$ from the joint distribution, for example two views of the same image. Here $$y$$ is the true partner of $$x$$.
-2. Draw $$N - 1$$ other candidates $$y_j$$ from the marginal $$p(y)$$, that is, without looking at $$x$$: views of other images.
-3. Give every candidate a positive score $$f(x, y)$$. The scoring function $$f$$ is called a **critic**. In practice a network turns each input into a vector, its embedding, and the score is $$\exp(\text{similarity}/\tau)$$ of the two embeddings, where $$\tau$$ is a positive constant called the temperature.
+1. Draw a pair $$(x, y)$$ from the joint distribution, for example an image and its caption. Here $$y$$ is the true partner of $$x$$.
+2. Draw $$N - 1$$ other candidates $$y_j$$ from the marginal $$p(y)$$, that is, without looking at $$x$$: captions of other images.
+3. Give every candidate a positive score $$f(x, y)$$. The scoring function $$f$$ is called a **critic**. In practice a network turns each input into a vector, its embedding, and the score is $$\exp(\text{similarity}/\tau)$$ of the two embeddings, where $$\tau$$ is a positive constant called the temperature. The similarity is a number that is large when the two vectors point in similar directions ([[Cosine Similarity]]), and the exponential makes the score positive.
 4. Divide each score by the sum of all $$N$$ scores. This gives a probability for each candidate.
 
 The loss is the cross-entropy of picking the true partner:
@@ -245,7 +247,7 @@ $$
 
 **A small example.** Take $$N = 4$$ candidates. The critic gives the true partner a score of 6, and the others 1, 0.5 and 0.5. The scores sum to 8, so the true partner gets probability $$6/8 = 0.75$$ and the loss is $$-\ln 0.75 \approx 0.29$$ nats. A critic that only guesses gives each candidate probability $$1/4$$, and its loss is $$\ln 4 \approx 1.39$$ nats.
 
-**The bound.** Guessing costs $$\log N$$. How far the loss falls below that tells you something about the mutual information. The result, due to van den Oord et al. (the CPC paper), is
+**The bound.** A critic that only guesses has the loss $$\log N$$. If $$x$$ told you nothing about $$y$$, no critic could do better on average. So a loss below $$\log N$$ shows that there is mutual information, at least as much as the difference. This result comes from van den Oord et al., in a paper on a method called CPC:
 
 $$
 I(X; Y) \ge \log N - \mathcal{L}_{\text{InfoNCE}} .
@@ -253,18 +255,18 @@ $$
 
 If 0.29 were the average loss over many such draws, the mutual information would be at least $$1.39 - 0.29 = 1.10$$ nats.
 
-**Why it holds, intuitively.**
+**Why it holds: the idea.**
 
-1. A good critic should score a candidate by how much more likely it is as the partner of $$x$$ than by chance. The best critic is proportional to exactly this ratio, $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$, which is the exponentiated PMI. In the umbrella table, seeing an umbrella gives rain the ratio $$0.24/0.093 \approx 2.58$$ and dry weather the ratio $$0.07/0.217 \approx 0.32$$.
+1. A good critic should score a candidate by how much more likely it is as the partner of $$x$$ than by chance. The best critic is proportional to exactly this ratio, $$p(y \mid x)/p(y) = p(x, y)/(p(x) p(y))$$. Its logarithm is the PMI from above. In the umbrella table, seeing an umbrella gives rain the ratio $$0.24/0.093 \approx 2.58$$ and dry weather the ratio $$0.07/0.217 \approx 0.32$$.
 2. If the variables are independent, every ratio is exactly 1. No candidate stands out, the loss is $$\log N$$, and the bound says only that $$I(X; Y) \ge 0$$.
 3. If the variables depend strongly on each other, the true partner's ratio is large and the loss is small.
 
-The bound turns "how much better than chance you classify" into nats of mutual information. (The CPC derivation uses an approximation; Poole et al. (2019) showed it is not needed. The proof below holds for any critic.)
+(The derivation in the CPC paper uses an approximation. Poole et al. (2019) showed that the bound also holds without it. The proof below is exact and holds for any critic.)
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">The proof for any critic</summary>
 
-**Proof.** Call the true partner $$y_1$$ and the others $$y_2, \dots, y_N$$. Given $$x$$, the candidates really have density $$p(y_1 \mid x) \prod_{j \ge 2} p(y_j)$$. Use the critic to define a rival density:
+**Proof.** Call the true partner $$y_1$$ and the others $$y_2, \dots, y_N$$. Given $$x$$, the candidates really have density $$p(y_1 \mid x) \prod_{j \ge 2} p(y_j)$$. Use the critic to define a second density $$q$$ over the candidates, to compare with the real one:
 
 $$
 q(y_1, \dots, y_N \mid x) = \prod_{j=1}^{N} p(y_j) \cdot \frac{N f(x, y_1)}{\sum_{j=1}^{N} f(x, y_j)} .
@@ -280,9 +282,9 @@ $$
 
 **What it implies.**
 
-- **More negatives help.** The loss is never below 0, so the bound can never certify more than $$\log N$$ nats. With $$N = 256$$ candidates the cap is $$\ln 256 = 5.55$$ nats; SimCLR's batch of 8192 images gives $$N = 16{,}383$$ candidates per anchor and a cap of $$9.70$$ nats. This is one reason contrastive methods like large batches or queues of negatives.
-- **It is a loose estimator.** For truly high mutual information the $$\log N$$ cap bites, so InfoNCE is a poor tool for *measuring* MI. Its value is as a training signal.
-- **A higher MI does not always give better representations.** By invariance, any invertible re-encoding has the same MI, including ones useless for a linear classifier. Empirically, what makes contrastive representations good depends heavily on the encoder architecture, the augmentations and the critic, not on the MI bound alone.
+- **More wrong candidates raise the limit.** The loss is never below 0, so the bound can never show more than $$\log N$$ nats. With $$N = 256$$ candidates the limit is $$\ln 256 = 5.55$$ nats. SimCLR, a method for images, takes 8192 images at a time and makes two changed versions of each, for example with different crops. That gives 16,384 versions, so each one has $$N = 16{,}383$$ candidates and the limit is $$\ln 16{,}383 = 9.70$$ nats. This is one reason why contrastive methods use many wrong candidates, which are called **negatives**.
+- **It does not measure large values.** If the true mutual information (MI) is 20 nats and $$N = 256$$, the bound still says at most 5.55. So InfoNCE is useful as a loss for training a network, but not for measuring a large MI.
+- **A higher MI does not always give better representations.** A representation is the vector that a network computes from an input, to be used for other tasks. By the invariance above, scrambling this vector in a way that can be undone does not change its MI. But a simple classifier may no longer be able to use it. So how useful the vector is also depends on other choices: the network, the way the inputs are changed, and the critic.
 
 ### Measuring it is harder than raising it
 
@@ -318,21 +320,21 @@ $$
 <text class="t tc" x="250" y="328">true mutual information (nats)</text>
 <text class="tb" x="70" y="22">InfoNCE estimate (nats)</text>
 </svg>
-<figcaption>Figure 3. The ceiling in action (simulation): pairs of correlated 20-dimensional Gaussians whose true mutual information is known, scored with the exact optimal critic. The estimates (solid) follow the truth while it is small, then flatten under log N (dashed): 2.8, 5.5 and 8.3 nats. The shortfall comes from N alone, since the critic is perfect.</figcaption>
+<figcaption>Figure 3. The limit log N in a simulation. The data are pairs of correlated Gaussian vectors with 20 entries, for which the true mutual information is known, and the critic is the best possible one. The estimates (solid) follow the truth while it is small, then flatten under log N (dashed): 2.8 nats for N = 16, 5.5 for 256 and 8.3 for 4096. Since the critic is the best possible, the error comes only from N.</figcaption>
 </figure>
 
-Figure 3 shows how the ceiling distorts a measurement. Other bounds, such as the Donsker–Varadhan formula behind MINE (Belghazi et al., 2018), have no $$\log N$$ in them. They pay in noise instead: they average exponentials, which rare, huge values dominate, and even with a perfect critic the variance of that average grows at least like $$e^{I}/n$$ (Song and Ermon, 2020).
+Figure 3 shows the effect of this limit on a measurement: with $$N = 16$$, a true value of 12 nats looks like less than 2.8. Other bounds have no $$\log N$$ in them, such as the one used by a method called MINE (Belghazi et al., 2018). Their problem is noise. They contain an average of exponentials, in which a few rare and very large values decide the result. Even with the best critic, the variance of that average over $$n$$ samples grows at least like $$e^{I}/n$$, where $$I$$ is the true mutual information in nats (Song and Ermon, 2020). For $$I = 10$$, $$e^{10} \approx 22{,}000$$, so you need far more than 22,000 samples to keep this variance small.
 
-McAllester and Stratos (2020) proved that no cleverer method escapes. Take any procedure that gives a 99%-confidence lower bound on mutual information *whatever the distribution*. From $$N \ge 50$$ samples it will, with probability at least 0.96, report no more than $$2 \ln N + 5$$ nats. A million samples cannot certify more than about 33 nats. The reason: a distribution can hide a rare event of probability around $$1/N$$ that would make the true value small, and the sample would probably not show it.
+McAllester and Stratos (2020) proved that every method has a limit of this kind. Take any method that promises a lower bound that is correct with 99% probability, *whatever the distribution*. From $$N \ge 50$$ samples it will, with probability at least 0.96, report no more than $$2 \ln N + 5$$ nats. For a million samples this is $$2 \cdot 13.8 + 5 \approx 33$$ nats. The reason: there may be a rare event, with probability around $$1/N$$, that makes the true value small, and the sample would probably not contain it. A method that is careful enough for this case cannot report a large value.
 
-So read a neural estimate as a lower bound, not a measurement, and test the estimator on synthetic data where the answer is known. Large values need assumptions about the distribution.
+So if a network gives you an estimate of mutual information from such a bound, read it as "at least about this much", not as the true value. Test the method first on artificial data where the answer is known. To claim a large value, you need to assume something about the distribution, for example that it is Gaussian.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Binary $$X, Y$$ have $$p(0, 0) = p(0, 1) = 0.25$$, $$p(1, 0) = 0$$ and $$p(1, 1) = 0.5$$. Compute $$I(X; Y)$$ in bits.</summary>
 
-$$P(Y = 1) = 0.75$$, so $$H(Y) = H_2(0.75) \approx 0.811$$ bits. Given $$X = 0$$, $$Y$$ is a fair coin (1 bit); given $$X = 1$$, $$Y = 1$$ for sure (0 bits). So $$H(Y \mid X) = 0.5 \cdot 1 + 0.5 \cdot 0 = 0.5$$ and $$I = 0.811 - 0.5 = 0.311$$ bits. The other side, $$H(X) - H(X \mid Y) = 1 - 0.75\, H_2(\tfrac13) \approx 1 - 0.689$$, gives the same.
+$$P(Y = 1) = 0.75$$, so $$H(Y) = H_2(0.75) \approx 0.811$$ bits. Given $$X = 0$$, $$Y$$ is a fair coin (1 bit); given $$X = 1$$, $$Y = 1$$ for sure (0 bits). So $$H(Y \mid X) = 0.5 \cdot 1 + 0.5 \cdot 0 = 0.5$$ and $$I = 0.811 - 0.5 = 0.311$$ bits. The other side, $$H(X) - H(X \mid Y) = 1 - 0.75\, H_2(\tfrac13) \approx 1 - 0.689$$, gives the same: $$Y = 1$$ happens 75% of the time, and then $$X = 0$$ has probability $$0.25/0.75 = \tfrac13$$. When $$Y = 0$$, $$X$$ is certainly 0.
 
 </details>
 
@@ -346,7 +348,7 @@ The correlation is 0: $$\mathbb{E}[X] = 0$$ and $$\mathbb{E}[X \lvert X \rvert] 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Can a deep layer of a trained network carry more information about the label than the raw input does?</summary>
 
-No. The layer is computed from the input alone, so label → input → layer is a Markov chain and the data processing inequality gives $$I(\text{label}; \text{layer}) \le I(\text{label}; \text{input})$$. Layers can make the information easier to use, for example linearly separable, but cannot create it.
+No. The layer is computed from the input alone, so label → input → layer is a Markov chain and the data processing inequality gives $$I(\text{label}; \text{layer}) \le I(\text{label}; \text{input})$$. Layers can make the information easier to use, for example so that a straight line separates the classes, but they cannot create it.
 
 </details>
 
@@ -358,9 +360,9 @@ The mutual information is unchanged, because a one-to-one relabeling of values d
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">A contrastive model trained with $$N = 1024$$ candidates per anchor reaches an InfoNCE loss of 2.0 nats. What does that certify about the mutual information, and what is the most it could ever certify?</summary>
+<summary markdown="span">A contrastive model trained with $$N = 1024$$ candidates per anchor reaches an InfoNCE loss of 2.0 nats. (The anchor is the input $$x$$ whose partner is searched.) What does this loss tell you about the mutual information, and what is the most that such a loss could ever show?</summary>
 
-$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nats. Since the loss cannot go below 0, the bound can never certify more than $$\ln 1024 \approx 6.93$$ nats, however dependent the two views really are (see [The InfoNCE bound](#the-infonce-bound)).
+$$I(X; Y) \ge \ln 1024 - 2.0 \approx 6.93 - 2.0 = 4.93$$ nats. Since the loss cannot go below 0, the bound can never show more than $$\ln 1024 \approx 6.93$$ nats, however strongly the two variables depend on each other (see [The InfoNCE bound](#the-infonce-bound)).
 
 </details>
 

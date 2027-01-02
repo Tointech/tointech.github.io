@@ -1,57 +1,63 @@
 ---
 title: Vim
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [tools, vim]
 aliases: [Vi, Neovim, Vim Motions]
 ---
 
-> **Why it matters.** Sooner or later you will need to edit a file on a server with no graphical editor: a config in `/etc`, a training script on a compute node, the message `git commit` opens for you. Some `vi` is installed on almost every Linux machine, and Vim is the editor `git` opens on many of them. Ten minutes of Vim gets you safely in and out of any file. A few weeks of practice turns its small "editing language" into the fastest way to change code over SSH.
+> **Why it matters.** Sooner or later you will need to edit a file on a server with no graphical editor: a config in `/etc`, a training script on a compute node (a cluster machine that runs jobs), or the text that describes a commit when you run `git commit`. Vim is a text editor that runs in the terminal. Some version of it, or of its older relative `vi`, is installed on almost every Linux machine, and on many of them it is what `git` opens. Ten minutes are enough to learn how to open a file, change it, save it and get out again. With more practice, its short commands let you make most changes without touching the mouse or holding down the arrow keys.
 
 **Builds on:** [[The Shell and the Filesystem]] · [[SSH and Remote Servers]]<br>**Leads to:** [[Git on the Command Line]] · [[tmux and Long-Running Jobs]]
 {: .nb-path}
 
 ## Why an editor in the terminal
 
-Over SSH you only have a terminal: a grid of characters and a keyboard. There is no mouse-driven window to open. Your options are to edit on your laptop and copy files across (slow, and easy to get out of sync), to use a remote-editing tool such as VS Code Remote-SSH (great when it works, but it needs a server process on the remote machine and is often blocked on compute nodes), or to use an editor that runs *inside* the terminal. Vim is the standard choice for that last option.
+Over SSH you only have a terminal: a grid of characters and a keyboard. There is no mouse-driven window to open. You have three options:
 
-- `vi` was written by Bill Joy in 1976. It is part of the POSIX standard, so some version of it exists on almost every Unix system.
+- Edit on your laptop and copy the files across. Every change needs a copy step, and if you forget one, the server runs an older version than the one you are looking at.
+- Use a remote-editing tool such as VS Code Remote-SSH, whose window is on your laptop while the files stay on the server. It has to run a helper program on the server, and compute nodes often do not allow that.
+- Use an editor that runs *inside* the terminal. It needs nothing but the SSH connection.
+
+Of the editors that run in the terminal, Vim or its relative `vi` is the one you are most likely to find already installed. The reason is its history:
+
+- `vi` was written by Bill Joy in 1976. It is part of POSIX, the standard that describes what a Unix system (the family Linux belongs to) should contain, so some version of it exists on almost every such system.
 - Vim ("Vi IMproved", Bram Moolenaar, 1991) is what you usually get when you type `vi` or `vim` on Linux today.
-- Neovim (2014) is a modern fork of Vim with the same keys, better defaults and Lua scripting. Everything in this note works in both.
+- Neovim (2014) is a separate version developed from Vim's code. It has the same keys, turns on more useful settings from the start, and can be extended in the programming language Lua. Everything in this note works in both.
 
-On a fresh Ubuntu server, `vi` may be a stripped-down build called vim-tiny (no syntax colours, limited undo). If you have admin rights, `sudo apt install vim` gives you the full editor; otherwise ask the admin, or use what is there, since the core keys are the same.
+On a fresh Ubuntu server, `vi` may be a smaller version called vim-tiny, which does not colour your code and can undo only a little. If you have admin rights, `sudo apt install vim` installs the full editor. Otherwise ask the admin, or use what is there: the keys for moving, changing and saving are the same.
 
-The second reason to learn Vim is speed. Most editors are built around typing. Vim is built around *changing* text that already exists, which is most of what programmers do. Instead of selecting text with the mouse, you describe the change in a few keystrokes: `ci"` means "change inside the quotes", `dap` means "delete a paragraph". That idea, a small language for edits, is what makes Vim worth the learning curve, and it is the main subject of this note.
+The second reason to learn Vim is how it changes text. In most editors you select text with the mouse and then type. In Vim you describe the change with a few letters that stand for words: `ci"` is "**c**hange **i**nside the quotes `"`", and `dap` is "**d**elete **a** **p**aragraph". Once you know a few of these words, you can combine them, and that is the main subject of this note.
 
 ## Opening, editing, saving and quitting
 
-Start with the five things that get you out of trouble. Open a file:
+Start with the steps you need every time. Open a file:
 
 ```bash
 vim train.py          # open (or create) train.py
-vim +42 train.py      # open with the cursor on line 42 (useful with a line number from a traceback)
+vim +42 train.py      # open with the cursor on line 42 (useful when an error message names line 42)
 view config.yaml      # open read-only, so you cannot change it by accident
 ```
 
-You land in **Normal mode**, where keys are commands, not text. This is why typing into Vim for the first time does strange things: `d`, `x` and `u` delete and undo instead of appearing on screen. To type:
+You land in **Normal mode**, where keys are commands, not text. If you start typing right away, the letters do not appear on the screen: `x` deletes a character, `u` undoes the last change, and `d` waits for you to say what to delete. To type text:
 
 1. Press `i`. The bottom line shows `-- INSERT --`. Now keys insert text.
-2. Press `Esc` to return to Normal mode. When in doubt, press `Esc`. Pressing it twice is harmless.
+2. Press `Esc` to return to Normal mode. If you do not know which mode you are in, press `Esc`; in Normal mode it does nothing.
 3. Type `:w` and Enter to write (save). The `:` opens a command line at the bottom of the screen.
 4. Type `:q` and Enter to quit. `:wq` (or `:x`, or `ZZ`) saves and quits.
-5. Type `:q!` and Enter to quit and throw away your changes. Use it whenever you are lost.
+5. Type `:q!` and Enter to quit and throw away everything since the last save. Use it if you have changed something by accident.
 
 If Vim refuses to quit with `E37: No write since last change`, you have unsaved edits: choose `:wq` or `:q!`. If you opened several files, `:qa!` quits all of them.
 
-Three traps that have nothing to do with Vim's modes:
+Three other things can confuse you at the start:
 
-- **The frozen screen.** If you press `Ctrl-s` by habit, many terminals stop drawing output (an old flow-control feature called XOFF). Nothing is broken: press `Ctrl-q` to resume.
-- **The swap-file warning.** Vim keeps unsaved changes in a hidden swap file (`.train.py.swp`). If you open a file and see `E325: ATTENTION Found a swap file`, either the file is already open in another Vim (maybe in a forgotten tmux window, see [[tmux and Long-Running Jobs]]) or an earlier session crashed. Press `q` to quit and find the other Vim, or `r` to recover the unsaved changes. Vim only offers `d` to delete the swap file when the process that made it is gone. Do not just choose "Edit anyway" on a shared project: two editors on one file means one person's save silently overwrites the other's.
-- **Arrow keys that type letters.** In vim-tiny started as `vi`, an arrow key pressed in Insert mode opens a new line with a stray letter (`A` to `D`) instead of moving the cursor, because the editor imitates the original `vi`. Press `Esc` and type `:set nocompatible` to turn that off, or move only in Normal mode, where the arrows work.
+- **The frozen screen.** If you press `Ctrl-s` by habit, many terminals stop showing anything new, and Vim seems to hang. In a terminal, `Ctrl-s` is an old command for "pause the output". Press `Ctrl-q` to continue.
+- **The swap-file warning.** Vim keeps unsaved changes in a hidden swap file (`.train.py.swp`). If you open a file and see `E325: ATTENTION Found a swap file`, either the file is already open in another Vim (maybe in a forgotten tmux window, see [[tmux and Long-Running Jobs]]) or an earlier session crashed. Press `q` to quit and find the other Vim, or `r` to recover the unsaved changes. Vim only offers `d` to delete the swap file when the process that made it is gone. Do not choose "Edit anyway" while the other Vim is still open. Each of the two has its own copy of the file, and the one that saves last overwrites the changes of the other.
+- **Arrow keys that type letters.** In vim-tiny started as `vi`, an arrow key pressed in Insert mode opens a new line with a stray letter (`A` to `D`) instead of moving the cursor, because the editor imitates the original `vi`. The terminal sends an arrow key as three characters, `Esc`, `O` and a letter from `A` to `D`. Read one by one, they mean: leave Insert mode, open a new line, type the letter. Press `Esc` and type `:set nocompatible` to turn that off, or move only in Normal mode, where the arrows work.
 
 ## Why Vim has modes
 
-A normal editor has one mode: every key types a character, and commands need modifier keys (`Ctrl-Shift-K`) or the mouse. Vim gives the whole keyboard to commands in Normal mode, so the most frequent actions are single unshifted keys: `w` moves a word, `x` deletes a character, `.` repeats the last change. You type text in short bursts, then return to Normal mode to move and change it. Figure 1 shows the four modes you will use.
+In most editors a letter key always types that letter, so every command needs the mouse or extra keys held down at the same time, such as `Ctrl-Shift-K`. In Vim's Normal mode the letter keys are free for commands, so the most common ones are a single key: `w` moves one word forward, `x` deletes a character, `.` repeats the last change. The price is that you have to switch to Insert mode when you want to type text, and back to Normal mode afterwards. Figure 1 shows the four modes you will use.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 265" width="560" role="img" aria-label="Vim modes: Normal in the middle, Insert, Visual and Command-line around it, with the keys that switch between them">
@@ -91,7 +97,7 @@ A normal editor has one mode: every key types a character, and commands need mod
 <text class="ts" x="303" y="170">Enter or Esc</text>
 <text class="ts tc" x="280" y="40">You start in Normal mode, and every other mode returns to it.</text>
 </svg>
-<figcaption>Figure 1. Vim's main modes. Normal mode is home: Insert mode is for typing, Visual mode for selecting a region before acting on it, and the Command-line for ex commands (<code>:w</code>, <code>:%s</code>) and searches. <code>Esc</code> always leads back home.</figcaption>
+<figcaption>Figure 1. Vim's main modes. You start in Normal mode. Insert mode is for typing, Visual mode for selecting a region before acting on it, and the Command-line for searches and for commands that start with a colon (<code>:w</code>, <code>:%s</code>). <code>Esc</code> always leads back to Normal mode. The keys next to the arrows are explained below.</figcaption>
 </figure>
 
 The usual ways into Insert mode differ only in where the cursor goes first:
@@ -106,7 +112,7 @@ o    open a new line below             O    open a new line above
 
 ## Moving around
 
-In Normal mode the cursor moves with *motions*. The ones to learn first:
+In Normal mode the cursor moves with *motions*, keys that each stand for one way to move. In the list, a *blank* is a space or a tab. The ones to learn first:
 
 ```text
 h j k l        left, down, up, right (the arrow keys also work)
@@ -121,17 +127,17 @@ f(  t(         jump onto / just before the next "(" on this line;  ;  repeats th
 Ctrl-d Ctrl-u  half a page down / up
 ```
 
-Why `hjkl`? Bill Joy's terminal, the ADM-3A, printed its arrows on those keys. They stayed because they sit under your right hand: you never leave the home row. You do not have to use them; the arrow keys work. But word and search motions are where the speed is. Moving to `learning_rate` three lines down is `/lea` and Enter, not twenty arrow presses.
+Why `hjkl`? Bill Joy's terminal, the ADM-3A, printed its arrows on those keys. They stayed because your right hand already rests there when you type, so it does not have to reach for the arrow keys. You do not have to use them; the arrow keys work. The word and search motions save much more. If the word `learning_rate` is three lines down and 17 characters to the right, the arrow keys need 3 + 17 = 20 presses. `/lea` and Enter need 5, as long as no other "lea" comes first.
 
-What counts as a "word" for `w`, `b` and `e`? A run of letters, digits and underscores, or a run of other non-blank characters. So `model.train()` is four words: `model`, `.`, `train`, `()`. An empty line also counts as a word. The capital versions (`W`, `B`, `E`) treat everything between spaces as one WORD, which is often what you want in code.
+What counts as a "word" for `w`, `b` and `e`? A run of letters, digits and underscores, or a run of other non-blank characters. So `model.train()` is four words: `model`, `.`, `train`, `()`. An empty line also counts as a word. The capital versions (`W`, `B`, `E`) treat everything between spaces as one WORD, so `model.train()` is a single step for `W` but four for `w`.
 
-Most motions take a **count**: `5j` moves down five lines, `3w` three words. With `:set relativenumber` (in the vimrc below), the left margin shows how far each line is from the cursor, so you can read the count off the screen.
+Most motions take a **count**: `5j` moves down five lines, `3w` three words. With `:set relativenumber` (in the settings file at the end of this note), the left margin shows how many lines each line is away from the cursor. If the line you want has an 8 next to it, type `8j`.
 
-How much do motions save? Figure 2 counts it on a real file: the fewest keystrokes that put the cursor on a target word, with and without them.
+How much do motions save? Figure 2 counts it on a real file: the fewest keystrokes that put the cursor on a target word, once with only the four keys `h j k l` and once with counts and the other motions too.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/vim-keystrokes.png" alt="Two panels. a: cumulative distributions of the keystrokes needed for 600 random trips from a cursor position to a word start up to 30 lines away in a 336-line Python training script. With motions, every trip takes 1 to 7 keys and the median is 4; with h j k l only, trips take from 2 to 138 keys and the median is 25. b: median keystrokes against the number of lines between cursor and target: with h j k l the median rises from 10 on the same line to 34 at 26 to 30 lines; with motions it stays between 2 and 5." loading="lazy">
-<figcaption>Figure 2. The fewest keys needed to reach a word, for 600 random trips in a 336-line Python file. (a) With only <code>h j k l</code> the median trip takes 25 keys; with counts, word motions and <code>f</code>/<code>t</code> it takes 4. (b) Arrow-key cost grows with distance, up to 34 keys at 26 to 30 lines away, while motions stay at 2 to 5: with a count, a jump of 20 lines (<code>20j</code>) costs 3 keys. <a href="#figure-2-numbers">All the numbers</a>
+<figcaption>Figure 2. The fewest keys needed to reach a word, for 600 random trips in a 336-line Python file. (a) With only <code>h j k l</code> the median trip takes 25 keys, which means that half of the trips take more; with counts, word motions and <code>f</code>/<code>t</code> it takes 4. (b) The median by distance. With <code>h j k l</code> it grows to 34 keys for words 26 to 30 lines away. With motions it stays at 2 to 5, because a count makes long jumps short: 20 lines down is <code>20j</code>, 3 keys. <a href="#figure-2-numbers">All the numbers</a>
 <span class="nb-credit">Data: train.py from Karpathy's nanoGPT (2022, MIT licence). Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
@@ -142,13 +148,13 @@ How much do motions save? Figure 2 counts it on a real file: the fewest keystrok
 
 ## Combining operators and motions
 
-Here is the idea that makes Vim different. Editing commands are built like short sentences:
+Vim's editing commands are built from parts, like short sentences:
 
 $$
 \text{operator} \; + \; \text{count} \; + \; \text{motion or text object}
 $$
 
-The operator is the verb. The motion says how far it reaches. The common operators:
+The operator is the verb: what to do. The motion says how far to do it, from the cursor to the place where the motion would take you. The count is optional. For example, `d` means delete and `w` moves to the next word, so `dw` deletes from the cursor to the next word, and `d2w` deletes two words. The common operators (a *register* is a place where Vim keeps copied or deleted text, and to *yank* is Vim's word for copying):
 
 ```text
 d    delete (the text goes into a register, so it is really "cut")
@@ -170,13 +176,13 @@ y3j    copy this line and the three below
 >G     indent from here to the end of the file
 ```
 
-An operator typed twice acts on whole lines: `dd` deletes the line, `yy` copies it, `cc` changes it, `>>` indents it, and `3dd` deletes three lines. `x` deletes the character under the cursor, and `p` puts (pastes) what you last deleted or yanked after the cursor (`P` before it). So `ddp` swaps two lines, and `xp` swaps two characters.
+An operator typed twice acts on whole lines: `dd` deletes the line, `yy` copies it, `cc` changes it, `>>` indents it, and `3dd` deletes three lines. `x` deletes the character under the cursor, and `p` puts (pastes) what you last deleted or yanked after the cursor (`P` before it). So `ddp` swaps two lines: `dd` removes the current line, the cursor is then on the next one, and `p` puts the removed line below it. In the same way `xp` swaps two characters, which turns `teh` into `the` with the cursor on the `e`.
 
-The payoff is that learning one new motion gives you a new command for *every* operator. Learn `}` (jump to the next blank line) and you get `d}`, `y}`, `c}` and `>}` too. That is why Vim users say they "speak" Vim instead of memorizing shortcuts.
+Because every operator works with every motion, one new motion gives you several new commands. Learn `}` (jump to the next blank line) and you can also use `d}`, `y}`, `c}` and `>}`.
 
 ### Text objects
 
-Motions measure from the cursor. **Text objects** select a whole thing around the cursor, wherever the cursor is inside it. They only work after an operator (or in Visual mode). `i` means "inner" (the contents), `a` means "a" (contents plus the surrounding quotes, brackets or space):
+Motions measure from the cursor. **Text objects** select a whole thing around the cursor, wherever the cursor is inside it. They only work after an operator (or in Visual mode). `i` means "inner", only the contents, and `a` means "a whole one", the contents plus the surrounding quotes, brackets or space. In `name = "adam"`, `di"` leaves `name = ""`, while `da"` removes the quotes as well:
 
 ```text
 iw  aw     a word (aw includes the space after it)
@@ -186,7 +192,7 @@ ip  ap     a paragraph: lines up to the next blank line
 it  at     inside / around an HTML or XML tag
 ```
 
-The cursor is anywhere inside `optimizer = AdamW(params, lr=3e-4)`. Then `ci(` deletes `params, lr=3e-4` and puts you in Insert mode between the brackets. `di"` empties a string, `yap` copies a paragraph (a function separated by blank lines), and `dap` deletes it. You never need to move to the start of the thing first.
+Suppose the cursor is anywhere between the brackets of `optimizer = AdamW(params, lr=3e-4)`. Then `ci(` deletes `params, lr=3e-4` and puts you in Insert mode between the brackets. `di"` empties a string, `yap` copies a paragraph (a function separated by blank lines), and `dap` deletes it. You never need to move to the start of the thing first.
 
 ### Undo, redo and the dot
 
@@ -194,13 +200,13 @@ The cursor is anywhere inside `optimizer = AdamW(params, lr=3e-4)`. Then `ci(` d
 - A whole Insert-mode session (from `i` to `Esc`) is one change, so one `u` removes it all.
 - `.` repeats the last change at the cursor position.
 
-The dot is the most powerful key in Vim, and the grammar is what makes it useful: because `cw` + `new_name` + `Esc` is one change, `.` can replay it. A classic way to rename a variable in a few places: search for it with `/old_name`, type `cw`, then `new_name` and `Esc`, then press `n` to jump to the next match and `.` to repeat the change. Skip a match you want to keep with another `n`.
+The dot repeats whole commands, including the text you typed: `cw`, then `new_name`, then `Esc` is one change, so `.` does all of it again. This gives a quick way to rename a variable in a few places: search for it with `/old_name`, type `cw`, then `new_name` and `Esc`, then press `n` to jump to the next match and `.` to repeat the change. Skip a match you want to keep with another `n`.
 
 ### Visual mode
 
 When you would rather see what you are about to change, select first. `v` starts a character selection, `V` a line selection, and `Ctrl-v` a rectangular *block*. Extend the selection with any motion, then apply an operator: `d`, `y`, `c`, `>`, `gU`.
 
-Block mode is handy for columns. To comment out five lines of Python:
+Use block mode to change the same column in several lines. To comment out five lines of Python:
 
 ```text
 Ctrl-v     start a block selection on the first line
@@ -214,7 +220,7 @@ Esc        Vim copies what you typed onto every selected line
 
 ## Search and replace
 
-Vim's `:s` command is sed's substitute (see [[Pipes and Text Processing]]) running inside the editor:
+Vim's `:s` command replaces text. It is written like the substitute command of `sed` ([[Pipes and Text Processing]]): an `s`, then the old text and the new text between slashes:
 
 ```text
 :s/old/new/          replace the first "old" on the current line
@@ -225,9 +231,9 @@ Vim's `:s` command is sed's substitute (see [[Pipes and Text Processing]]) runni
 :%s/\<lr\>/learning_rate/g    whole word only: \< and \> match word boundaries
 ```
 
-The `/gc` form is the safe habit in code: it shows each match in context before changing it, so `lr` inside `clr_scheduler` stays untouched. If you select lines in Visual mode first and press `:`, Vim fills in the range `:'<,'>` for you, so the substitution applies to the selection only. After a search, `:noh` turns the match highlighting off.
+In code, use the `/gc` form. It stops at each match and shows it in its line, so you can answer `n` at the `lr` inside `clr_scheduler`. If you select lines in Visual mode first and press `:`, Vim writes `:'<,'>` for you, which means "from the first to the last selected line", so the substitution applies to the selection only. After a search, `:noh` turns the match highlighting off.
 
-Search patterns are regular expressions with Vim's own flavour: `.` `*` `^` `$` work as usual, but `+`, `?`, `|` and grouping brackets need a backslash. Starting a pattern with `\v` ("very magic") makes it behave like the extended regex you know from `grep -E`. For example, `/\(train\|val\)_loss` and `/\v(train|val)_loss` both find `train_loss` and `val_loss`.
+Search patterns are regular expressions, the small language for describing text from [[Pipes and Text Processing]]. In Vim, `.` `*` `^` `$` mean the same as in `grep`. The signs `+`, `?`, `|` and the brackets for groups need a backslash in front; without one they stand for themselves. If a pattern starts with `\v`, you can leave these backslashes out, as in `grep -E`. For example, "train or val, followed by _loss" is `/\(train\|val\)_loss` or, shorter, `/\v(train|val)_loss`. Both find `train_loss` and `val_loss`.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"cwd":"/home/alice/projects/vit","tasks":[{"prompt":"Open config.yaml in vim.","hint":"vim config.yaml (vi config.yaml works too)","check":{"type":"editor_open","path":"/home/alice/projects/vit/config.yaml"}},{"prompt":"Change lr from 3e-4 to 1e-4, then save with :w (stay in the editor).","hint":"/3e then Enter puts the cursor on the 3 of 3e-4; r1 replaces it with a 1. Then type :w and press Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"3e-4"}]},{"prompt":"Delete the line debug: true with dd and save.","hint":"G jumps to the last line (debug: true), dd deletes it, then :w and Enter.","check":[{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"debug"},{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"lr: 1e-4"}]},{"prompt":"Make any change (x deletes a character), try :q, then quit without saving.","hint":"x, then :q and Enter: Vim refuses with E37 because the buffer changed. :q! and Enter quits and throws the change away.","check":[{"type":"editor_closed"},{"type":"vim_ex","regex":"^q!$"}]},{"prompt":"Open config.yaml again, rename batch_size to bs with :%s, then save and quit.","hint":"vim config.yaml, then :%s/batch_size/bs/g and Enter, then :wq and Enter.","check":[{"type":"file_contains","path":"/home/alice/projects/vit/config.yaml","text":"bs: 128"},{"type":"file_not_contains","path":"/home/alice/projects/vit/config.yaml","text":"batch_size"},{"type":"editor_closed"}]},{"prompt":"Back in the shell, print the file to check all three edits.","hint":"cat config.yaml","check":[{"type":"command_matches","regex":"^\\s*cat\\s+.*config\\.yaml"},{"type":"output_contains","text":"lr: 1e-4"},{"type":"output_contains","text":"bs: 128"},{"type":"output_not_contains","text":"debug"}]}]}'></div>
@@ -236,7 +242,7 @@ Search patterns are regular expressions with Vim's own flavour: `.` `*` `^` `$` 
 
 ## Registers and the clipboard
 
-Every delete and yank goes into a **register**, Vim's name for a clipboard slot. There are several:
+Every deleted or yanked (copied) text goes into a **register**. Most programs have one clipboard, which holds only the last thing you copied. Vim has many registers, each with a name that starts with `"`:
 
 ```text
 ""        the unnamed register: what p pastes by default
@@ -248,21 +254,21 @@ Every delete and yank goes into a **register**, Vim's name for a clipboard slot.
 :reg      shows what every register holds
 ```
 
-The common surprise: you yank a line, delete another line, press `p`, and get the deleted line. The delete overwrote the unnamed register. The yank is still in `"0`, so `"0p` pastes it.
+This explains something that surprises many beginners: you yank a line, delete another line, press `p`, and get the deleted line. The delete overwrote the unnamed register. The yank is still in `"0`, so `"0p` pastes it.
 
-**The clipboard over SSH** is a frequent frustration, and the reason is simple: the `"+` register talks to the clipboard of the machine Vim runs on. Over SSH that is the server, which has no screen and no clipboard. Run `vim --version` and look for `+clipboard` or `-clipboard`; on servers it is usually absent, or present but useless. What works:
+**The clipboard over SSH.** You may expect `"+y` to copy text from the server to your laptop. It does not, because the `"+` register is the clipboard of the machine Vim runs on. Over SSH that is the server, which has no screen and no clipboard. (`vim --version` shows `+clipboard` if this Vim supports one at all, `-clipboard` if not.) Three things work:
 
 - **Select with the terminal.** Your terminal emulator (on your laptop) can copy whatever is on screen. If Vim's mouse support is on, hold `Shift` (on macOS often `Option`) while selecting so the terminal, not Vim, handles the mouse. Turn line numbers off first (`:set nonu nornu`) so they are not copied too.
-- **OSC 52.** Many modern terminals accept a special escape sequence that lets a remote program set your *local* clipboard. Neovim 0.10 and later turn it on by themselves over SSH if the terminal reports support and you have not set the `clipboard` option. Inside tmux this check can fail; from 0.11 on, `let g:clipboard = 'osc52'` forces it. Vim 9.2 (2026) comes with an optional `osc52` package (`:help package-osc52`); older versions need a small plugin. tmux can pass it through too.
-- **Pasting in.** When you paste a block of code into Insert mode, old Vim versions auto-indent every line again and the code drifts to the right. Recent Vim and Neovim recognize a terminal paste (bracketed paste) and avoid this. If you still see the staircase, run `:set paste` before pasting and `:set nopaste` after.
+- **OSC 52.** This is the name of a special string of characters. When a program on the server prints it, many terminals do not show it but put the text it contains into the clipboard of your *laptop*. Neovim 0.10 and later turn it on by themselves over SSH if the terminal reports support and you have not set the `clipboard` option. Inside tmux this check can fail; from 0.11 on, `let g:clipboard = 'osc52'` forces it. Vim 9.2 (2026) comes with an optional `osc52` package (`:help package-osc52`); older versions need a small plugin. If you work inside tmux, it can pass the string on to your terminal.
+- **Pasting in.** To bring text from your laptop into Vim, go into Insert mode and use the paste shortcut of your terminal. Old Vim versions treat the pasted text as if you had typed it and add their own indentation to every line, so each line starts further to the right than the one before. Recent Vim and Neovim can tell a paste from typing and avoid this. If it still happens, run `:set paste` before pasting and `:set nopaste` after.
 
 ## Files, buffers, windows and tabs
 
-You can work on many files in one Vim session, which saves restarting Vim over SSH. The words are precise:
+You can work on many files in one Vim session, without leaving the editor each time. Three words have a special meaning in Vim:
 
 - A **buffer** is a file loaded in memory. `:e utils.py` opens a file (Tab completes the name); `:ls` lists buffers; `:b 2` or `:b util` switches to one; `:bn` and `:bp` cycle.
 - A **window** is a view on a buffer. `:sp file` splits horizontally, `:vsp file` vertically. `Ctrl-w` followed by `h`, `j`, `k` or `l` moves between windows; `Ctrl-w w` cycles; `:q` closes the current window. Two windows can show different parts of one long file.
-- A **tab page** is a layout of windows: `:tabnew file`, then `gt` and `gT` to switch. In Vim a tab is a workspace, not one per file, which surprises people from other editors.
+- A **tab page** is a layout of windows: `:tabnew file`, then `gt` and `gT` to switch. In most other editors each open file has its own tab. In Vim a tab holds a whole arrangement of windows, for example a script on the left and its config on the right.
 
 A few commands connect Vim to the shell:
 
@@ -274,11 +280,11 @@ A few commands connect Vim to the shell:
 
 To compare two config files side by side, run `vimdiff a.yaml b.yaml` (or `vim -d a.yaml b.yaml`). `]c` and `[c` jump between differences.
 
-Editing a root-owned file such as `/etc/hosts`: instead of running the whole editor as root with `sudo vim`, which also runs your plugins and vimrc as root, use `sudoedit /etc/hosts`. It copies the file, opens the copy with your own editor as your own user, and writes it back with root rights only when you quit. Set `export EDITOR=vim` in `~/.bashrc` so that `sudoedit`, `git commit` and `crontab -e` all pick Vim (see [[Users, Permissions and Scripts]]).
+A file such as `/etc/hosts` belongs to root, the administrator, and a normal user may not change it. `sudo vim /etc/hosts` would run the whole editor as root, together with your settings and every plugin you installed, and a mistake or a bad plugin could then change any file on the system. Use `sudoedit /etc/hosts` instead. It copies the file, opens the copy with your own editor as your own user, and writes it back with root rights only when you quit. Set `export EDITOR=vim` in `~/.bashrc` so that `sudoedit`, `git commit` and `crontab -e` all pick Vim (see [[Users, Permissions and Scripts]]).
 
 ## Recording a macro
 
-When the same edit must be made on many lines and `.` is not enough (the edit has several steps), record it. `qa` starts recording into register `a` (the status line shows `recording @a`), you perform the edit once, and `q` stops. `@a` replays it, `@@` replays the last macro again, and `10@a` replays it ten times.
+The dot repeats only one change. If an edit has several steps and must be made on many lines, record the keys as a *macro* and play them back. `qa` starts recording into register `a` (the status line shows `recording @a`), you perform the edit once, and `q` stops. `@a` replays it, `@@` replays the last macro again, and `10@a` replays it ten times.
 
 For example, a file lists one name per line, and you want to turn each line, such as `batch_size`, into a Python list item, `"batch_size",`. With the cursor on the first line, type:
 
@@ -297,7 +303,7 @@ If you see `recording` in the status line and did not mean to, you hit `q` by ac
 
 ## A minimal vimrc
 
-Vim reads `~/.vimrc` at startup (Neovim reads `~/.config/nvim/init.vim` or `init.lua`). The defaults are conservative, and a dozen lines make Vim much nicer for Python. Put this in `~/.vimrc` on every server you use; it is one small file to copy with `scp` or keep in a dotfiles Git repository ([[Git on the Command Line]]).
+Vim reads `~/.vimrc` at startup (Neovim reads `~/.config/nvim/init.vim` or `init.lua`). This file is called the *vimrc* and holds your settings. Without one, Vim shows no line numbers and indents with tabs. The lines below change this and a few other things for writing Python. Put them in `~/.vimrc` on every server you use. You can copy the file with `scp`, which copies files over SSH, or keep it in a Git repository together with your other settings files ([[Git on the Command Line]]).
 
 ```vim
 " ~/.vimrc: a small, safe starting point
@@ -322,20 +328,20 @@ set hidden                    " allow switching buffers without saving first
 set mouse=a                   " optional: click to move, scroll with the wheel (Shift-select to copy)
 ```
 
-Quotes start comments in a vimrc. Each `set` line is an ordinary command, so you can try one in a running Vim first (`:set relativenumber`) and keep it if you like it. `:set tabstop?` shows the current value of an option, and `:help 'tabstop'` explains it. Resist adding plugins until you know the built-in commands; a plugin manager and twenty plugins make every new server feel broken.
+Quotes start comments in a vimrc. Each `set` line is an ordinary command, so you can try one in a running Vim first (`:set relativenumber`) and keep it if you like it. `:set tabstop?` shows the current value of an option, and `:help 'tabstop'` explains it. Learn the built-in commands before you add plugins. If you depend on twenty plugins, you will miss them on every new server where they are not installed.
 
-Why `expandtab` matters for Python in particular: Python 3 refuses code that mixes tabs and spaces in a way that makes the indentation ambiguous (`TabError: inconsistent use of tabs and spaces`), and a tab looks like 4 or 8 spaces depending on who displays it. With `expandtab`, every indent is plain spaces. To find stray tabs in a file, search with `/\t`; `:retab` converts existing tabs using the current settings.
+The line `set expandtab` matters for Python in particular, because Python uses the indentation to see which lines belong together. A tab looks as wide as 4 or 8 spaces, depending on the editor. If one line is indented with a tab and the next with spaces, they can look equal to you while Python cannot tell whether they are, and it stops with `TabError: inconsistent use of tabs and spaces`. With `expandtab`, every indent is plain spaces. To find tabs that are already in a file, search with `/\t`, where `\t` stands for a tab; `:retab` replaces them by spaces.
 
 ## How to learn it, and where else it lives
 
 - **`vimtutor`.** Run `vimtutor` in a terminal. It is a 30-minute interactive lesson inside Vim itself, shipped with every full Vim install (Neovim has `:Tutor`). Do it once, then again a week later.
 - **Use it for small things first.** Commit messages, config edits, quick fixes on the server. Keep your usual editor for big work until Vim feels natural.
-- **Learn one new thing a week.** A motion (`f`, `%`), a text object (`ci(`), the dot. Because of the grammar, each one multiplies with what you already know.
-- **Vim mode elsewhere.** Once the motions are in your fingers, you can keep them everywhere: VS Code has the VSCodeVim extension (and a Neovim-backed one), JetBrains IDEs have IdeaVim, JupyterLab and many browsers have Vim-key extensions, and Obsidian has a setting for it. Bash itself has a vi mode (`set -o vi` in `~/.bashrc`): press `Esc` on the command line and edit it with Vim motions. And `less` and `man` already use `j`, `k`, `/` and `n`, as you saw in [[Pipes and Text Processing]]. Not every terminal program does: in `htop`, a plain `k` opens the menu that kills a process.
+- **Learn one new thing a week.** A motion (`f`, `%`), a text object (`ci(`), the dot. Each new motion or text object works with all the operators you already know.
+- **Vim mode elsewhere.** You can use the same keys in many other programs: VS Code has the VSCodeVim extension (and a Neovim-backed one), JetBrains IDEs have IdeaVim, JupyterLab and many browsers have Vim-key extensions, and Obsidian has a setting for it. Bash itself has a vi mode (`set -o vi` in `~/.bashrc`): press `Esc` on the command line and edit it with Vim motions. And `less` and `man` already use `j`, `k`, `/` and `n`, as you saw in [[Pipes and Text Processing]]. Not every terminal program does: in `htop`, a plain `k` opens the menu that kills a process.
 
 ## Cheat sheet
 
-The commands below cover nearly all everyday editing; the first five are the survival kit.
+The commands from this note in one place. Learn the first four lines first.
 
 | keys | meaning |
 |---|---|
@@ -386,7 +392,7 @@ The delete overwrote the unnamed register, which `p` pastes by default. The last
 <details class="nb-check" markdown="1">
 <summary markdown="span">Opening `train.py` shows `E325: ATTENTION Found a swap file`. What does it mean, and what should you do before editing?</summary>
 
-Either the file is already open in another Vim, perhaps in a forgotten tmux window, or an earlier session crashed and left unsaved changes. Press `q`, find and close the other Vim, or reopen and press `r` to recover the changes; do not "Edit anyway", or one save will silently overwrite the other.
+Either the file is already open in another Vim, perhaps in a forgotten tmux window, or an earlier session crashed and left unsaved changes. Press `q`, find and close the other Vim, or reopen and press `r` to recover the changes; do not "Edit anyway": both would have their own copy of the file, and the one that saves last would overwrite the other's changes.
 
 </details>
 
@@ -406,10 +412,10 @@ Commands are built as operator + count + motion, and any operator combines with 
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Figure 2: all the numbers.** Keystrokes to reach a word, computed on <code>train.py</code> of nanoGPT (336 lines of Python). For 600 random trips from a cursor position to the start of a word at most 30 lines away, a shortest-path search over all cursor positions finds the fewest keys, counting every key once. The cursor moves as in Vim: <code>j</code> and <code>k</code> remember their column when they cross a shorter line.
+**Figure 2: all the numbers.** Keystrokes to reach a word, computed on <code>train.py</code> of nanoGPT (336 lines of Python). For 600 random trips from a cursor position to the start of a word at most 30 lines away, a program tried the possible key sequences from every cursor position (a shortest-path search) and kept the shortest. Every key press counts as one, so <code>20j</code> counts 3. The cursor moves as in Vim: <code>j</code> and <code>k</code> remember their column when they cross a shorter line.
 
 (a) With only <code>h j k l</code> the median trip takes 25 keys and one in ten takes 54 or more. Adding counts (<code>12j</code>, <code>3w</code>), word motions, <code>0 ^ $</code> and <code>f</code>/<code>t</code> brings the median to 4 and the worst trips to 7.
 
-(b) Arrow-key cost grows with distance, from 10 keys on the same line to 34 at 26 to 30 lines away; with motions it stays at 2 to 5, because a count makes a jump of 20 lines (<code>20j</code>, 3 keys) almost as cheap as a jump of 2. A <code>/</code> search was shorter still on only 6% of these trips; it pays off for targets you can name but not count to. The model is simplified (no <code>H M L</code>, <code>gg</code>, marks or WORD motions), so real counts with motions can be lower.
+(b) The median with <code>h j k l</code> grows with distance, from 10 keys on the same line to 34 at 26 to 30 lines away; with motions it stays at 2 to 5, because a count makes a jump of 20 lines (<code>20j</code>, 3 keys) almost as cheap as a jump of 2. A <code>/</code> search was shorter still on only 6% of these trips; it pays off when you know the word but not where it is. Some motions were left out of the calculation (<code>gg</code>, the WORD motions, <code>H M L</code> for the top, middle and bottom of the screen, and marks, which are saved positions), so the real counts with motions can be lower.
 
 </div>

@@ -1,47 +1,57 @@
 ---
 title: Hyperparameter Tuning
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [experiments, hyperparameters]
 aliases: [Learning Rate Search, muP, Hyperparameter Search]
 ---
-> **Why it matters.** The same architecture can look broken or state of the art depending on its learning rate. Tuning is where most of a project's compute goes, and badly tuned baselines are among the most common reasons a "new method" seems to win. Knowing which settings matter, how to search them, and how to move them to a larger model saves both compute and false conclusions.
+> **Why it matters.** Hyperparameters are the settings you choose before training, such as the learning rate or the batch size. The same network can fail to learn or give excellent results depending on its learning rate. Finding good values takes many training runs. And if the existing method you compare with (the baseline) was tuned badly, a "new method" can seem to win although it is no better. Knowing which settings matter, how to search them, and how to move them to a larger model saves both compute and false conclusions.
 
 **Builds on:** [[Stochastic Gradient Descent]] · [[Train, Validation and Test Sets]] · [[Momentum and Adam]] · [[Debugging Training]]<br>**Leads to:** [[Experiments and Statistics]] · [[Pretraining and Scaling Laws]] · [[Job Schedulers and Slurm]] · [[Gaussian Processes]] · [[Reading Papers]]
 {: .nb-path}
 
 ## Not all hyperparameters are equal
 
-A hyperparameter is any choice the training loop does not make for you. A typical deep-learning run has dozens: learning rate, schedule, warmup length, batch size, weight decay, Adam's $$\beta_1, \beta_2, \epsilon$$, dropout, label smoothing, augmentation strengths, width, depth. Searching all of them jointly is hopeless: 10 values each for 20 settings is $$10^{20}$$ runs. Luckily, they are far from equally important.
+Training adjusts the weights. Every other setting is a hyperparameter, and you have to choose it. A typical deep-learning run has dozens:
 
-- **The learning rate matters most**, almost always. Its good range is narrow (often within a factor of 3) and it moves when nearly anything else changes: the batch size, the width, the optimizer, the schedule.
-- **Then come the settings that interact with it**: the schedule and warmup, the batch size, weight decay.
-- **Then regularization**: dropout, augmentation, label smoothing. They matter a lot when data is scarce (many medical and scientific datasets) and little when it is plentiful (LLM pretraining often uses no dropout).
-- **Many settings matter less** within a sensible range: Adam's $$\beta_1 = 0.9$$, $$\epsilon$$, the exact warmup length. Leave them at well-known defaults while you can afford only a few trials. They are not irrelevant: Google's *Deep Learning Tuning Playbook* tunes only the learning rate with fewer than 10 trials, adds $$\beta_1$$ from 10 trials and $$\epsilon$$ from 25.
+- for the steps: the learning rate $$\eta$$, its schedule (how it changes during the run), the length of the warmup at the start, the batch size, and Adam's $$\beta_1$$, $$\beta_2$$ (how long its two running averages remember) and $$\epsilon$$ (a small number against division by zero);
+- for regularization: weight decay, dropout, label smoothing, the strength of the augmentation;
+- for the network: its width (units per layer) and depth (number of layers).
 
-The playbook also adds a useful distinction for experiments. When you compare two designs (say, two pooling heads for document-level classification), the design is the **scientific** hyperparameter. Settings whose best value depends on the design, like the learning rate, are **nuisance** hyperparameters: each design must get its own tuned learning rate, or the comparison measures the tuning instead of the design. Everything else is **fixed** at one value for the whole experiment, and the conclusion only holds for those fixed values.
+Trying all combinations is impossible: 10 values each for 20 settings is $$10^{20}$$ runs. But some settings change the result much more than others.
+
+- **The learning rate matters most**, almost always. Its good range is narrow, often within a factor of 3, for example from 0.1 to 0.3. And this range moves when nearly anything else changes: the batch size, the width, the optimizer, the schedule.
+- **Then come the settings that change which learning rate is best**: the schedule and warmup, the batch size, weight decay.
+- **Then regularization**: dropout, augmentation, label smoothing. They fight overfitting, so they matter most when data is scarce, as in many medical and scientific datasets. They matter less when data is plentiful: the first training of a large language model (LLM) on a huge text collection often uses no dropout.
+- **Many settings matter less** within a sensible range: Adam's $$\beta_1 = 0.9$$, $$\epsilon$$, the exact warmup length. Leave them at well-known defaults while you can afford only a few trials (a trial is one training run with one choice of settings). With more trials they become worth tuning. Google's *Deep Learning Tuning Playbook*, a guide written by practitioners, tunes only the learning rate with fewer than 10 trials, adds $$\beta_1$$ from 10 trials and $$\epsilon$$ from 25.
+
+The playbook also sorts the settings of an experiment by their role. Suppose you ask whether a network works better with 6 or with 12 layers. The number of layers is what you want to learn about, so it is the **scientific** hyperparameter. The best learning rate may differ between 6 and 12 layers, so it is a **nuisance** hyperparameter: you do not care about its value, but you have to tune it separately for each version. Otherwise one version may lose only because the learning rate suited the other. Everything else is **fixed** at one value for the whole experiment, and the conclusion only holds for those fixed values.
 
 ## Search on a log scale
 
-The learning rate's effect is multiplicative. Doubling it from $$10^{-4}$$ to $$2 \times 10^{-4}$$ matters about as much as doubling it from $$10^{-2}$$ to $$2 \times 10^{-2}$$. The stability limit from [[Gradient Descent]], $$\eta < 2/\lambda_{\max}$$, is a ratio too. So the natural coordinate is $$\log \eta$$.
+The learning rate multiplies the gradient, so what counts is by which factor it changes. Doubling it from $$10^{-4}$$ to $$2 \times 10^{-4}$$ makes every step twice as long, and so does doubling it from $$10^{-2}$$ to $$2 \times 10^{-2}$$. Adding 0.0001 doubles the first value but changes the second by only 1%. On a logarithmic scale, equal factors are equal distances: $$10^{-4}$$, $$10^{-3}$$, $$10^{-2}$$ are evenly spaced. So search over $$\log \eta$$, not over $$\eta$$.
 
-Sampling uniformly on the raw scale wastes trials. If $$\eta$$ is drawn uniformly from $$[10^{-5}, 10^{-1}]$$, the fraction of draws that land in the top decade $$[10^{-2}, 10^{-1}]$$ is
+Suppose you draw $$\eta$$ uniformly between $$10^{-5}$$ and $$10^{-1}$$, so that every value is equally likely. This range covers four **decades**, steps of a factor 10. The share of draws that land in the top decade, from 0.01 to 0.1, is its length divided by the length of the whole range:
 
 $$
-\frac{10^{-1} - 10^{-2}}{10^{-1} - 10^{-5}} = 0.90,
+\frac{10^{-1} - 10^{-2}}{10^{-1} - 10^{-5}} = 0.90 .
 $$
 
-so 90% of the trials test one decade, and the three decades below share the other 10%. Drawing $$\log_{10} \eta$$ uniformly from $$[-5, -1]$$ instead gives each decade 25%. The same holds for weight decay, Adam's $$\epsilon$$, and anything else whose plausible range spans orders of magnitude. Quantities near 1 that act through $$1 - \beta$$, like momentum, are best searched as $$\log(1 - \beta)$$: 0.9, 0.99 and 0.999 are equally spaced in that coordinate, with memories of about 10, 100 and 1,000 steps.
+So 90% of the trials test one decade, and the other three share the remaining 10%. Drawing $$\log_{10} \eta$$ uniformly from $$[-5, -1]$$ instead gives each of the four decades 25%. For example, a draw of −3.5 means $$\eta = 10^{-3.5} \approx 0.0003$$. Do the same for weight decay, Adam's $$\epsilon$$, and anything else whose possible values differ by factors of 10 or more.
+
+Momentum needs one more step. A running average with momentum $$\beta$$ remembers about $$1/(1 - \beta)$$ steps: 10 steps for $$\beta = 0.9$$, 100 for 0.99 and 1,000 for 0.999. So what counts is the factor by which $$1 - \beta$$ changes, here from 0.1 to 0.01 to 0.001. Search over $$\log(1 - \beta)$$, where these three values are evenly spaced.
 
 ## The learning-rate range test
 
-One short run can find the useful range of $$\eta$$. Start from a tiny rate and multiply it by a constant factor every step, so that it grows exponentially from $$\eta_{\min}$$ to $$\eta_{\max}$$ over $$T$$ steps:
+One short run can find the useful range of $$\eta$$. Start from a tiny rate and multiply it by a constant factor every step, so that it grows from $$\eta_{\min}$$ to $$\eta_{\max}$$ over $$T$$ steps. The rate at step $$t$$ is then
 
 $$
 \eta_t = \eta_{\min} \Big(\frac{\eta_{\max}}{\eta_{\min}}\Big)^{t / T}.
 $$
 
-Record the training loss (smoothed with a moving average, since mini-batch losses are noisy) and plot it against $$\log \eta_t$$. Three regimes appear: while $$\eta$$ is too small the loss barely moves; then it falls quickly; then, once $$\eta$$ passes the stability limit, it shoots up. This idea was popularised by Leslie Smith in "Cyclical Learning Rates for Training Neural Networks".
+At $$t = 0$$ the power is 1 and the rate is $$\eta_{\min}$$; at $$t = T$$ it is $$\eta_{\max}$$. Figure 1 goes from $$10^{-4}$$ to 10 in 400 steps, a factor of $$10^5$$. That is a factor of 10 every 80 steps, or about 1.03 per step.
+
+Record the training loss and plot it against $$\log \eta_t$$. Mini-batch losses are noisy, so smooth them with a moving average first. The curve has three parts. While $$\eta$$ is too small, the loss barely moves. Then it falls quickly. Then $$\eta$$ passes the **stability limit**, the largest rate at which the steps still settle ($$2/\lambda_{\max}$$ in [[Gradient Descent]], with $$\lambda_{\max}$$ the largest curvature of the loss), and the loss shoots up. This idea was popularised by Leslie Smith in "Cyclical Learning Rates for Training Neural Networks".
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 256" width="560" role="img" aria-label="Learning-rate range test: smoothed training loss while the learning rate grows exponentially, and final loss of separate fixed-learning-rate runs">
@@ -92,22 +102,22 @@ Record the training loss (smoothed with a moving average, since mini-batch losse
 <circle class="f2" cx="81" cy="30" r="4"/><text class="ts" x="97" y="34">separate runs at fixed η (300 steps)</text>
 <text class="ts" x="476.0" y="63.8">diverges</text>
 </svg>
-<figcaption>Figure 1. A learning-rate range test on a small two-layer network (10-class synthetic data, plain SGD, batch 64; numpy). Blue: one run whose rate grows from 10⁻⁴ to 10 over 400 steps, loss smoothed by a moving average. It starts at ln 10 (chance), starts to fall around η = 10⁻³, bottoms out near η ≈ 0.4 and diverges above 2. Orange: separate runs at fixed rates, each 300 steps, scored on the full training set. They are best between 0.1 and 0.3, a little below the range-test minimum, and already clearly worse at 2.</figcaption>
+<figcaption>Figure 1. A learning-rate range test on a small two-layer network (made-up data with 10 classes, stochastic gradient descent without momentum, batch size 64). Blue: one run whose rate grows from 10⁻⁴ to 10 over 400 steps, loss smoothed by a moving average. It starts at ln 10 = 2.30, the loss of a model that gives all 10 classes the same probability, starts to fall around η = 10⁻³, bottoms out near η ≈ 0.4 and diverges above 2. Orange: separate runs at fixed rates, each 300 steps; each dot is the final loss on the full training set. They are best between 0.1 and 0.3, a little below the range-test minimum, and already clearly worse at 2.</figcaption>
 </figure>
 
-Reading the plot takes care, because the range test is not a fixed-rate experiment. The loss at a given $$\eta$$ reflects all the progress made at smaller rates before it, and the moving average lags. So the minimum of the range-test curve overestimates the best fixed rate. In Figure 1, the range-test minimum is at $$\eta \approx 0.4$$, while the fixed-rate runs are best between $$0.1$$ and $$0.3$$ and get worse from there on. Common rules are to take a value a few times below the minimum, or about one decade below the point where the loss blows up, then confirm with two or three fixed-rate runs around it. The test costs one short run. It does not replace a proper search, but it tells you which decades to search.
+Do not simply take the $$\eta$$ at the lowest point of the curve. The loss is low there because of all the progress made at smaller rates before it, not because this rate is good. The moving average also reacts late, since it still contains older, lower losses when the loss starts to rise. For both reasons the lowest point lies at a higher rate than the best fixed rate. In Figure 1, the range-test minimum is at $$\eta \approx 0.4$$, while the fixed-rate runs are best between $$0.1$$ and $$0.3$$ and get worse from there on. Common rules are to take a value a few times below the minimum, or about 10 times below the point where the loss blows up. In Figure 1 the loss blows up at about 2, so the second rule gives 0.2. Then confirm the value with two or three fixed-rate runs around it. The test does not replace a proper search, but for the price of one short run it tells you which decades to search.
 
-The stability limit is not a property of the learning rate alone. Figure 2 shows it in real sweeps over the base learning rate: past a threshold most runs fail outright rather than getting gradually worse, and the threshold moves with the architecture and with warmup.
+There is no single stability limit that holds for all networks. Figure 2 compares four versions of a Transformer that translates English to German. Each was trained at many learning rates. Past some rate most runs fail completely instead of getting gradually worse, and this rate is different for each version. The versions differ in two ways: whether layer normalization comes after each block (PostLN) or before it (PreLN), and whether the run starts with a warmup.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-warmup-stability.png" alt="Line plot of validation loss at step 76,619 against base learning rate on a log axis from 1e-4 to 1e-2, for a 6-layer Transformer on WMT14 English-German. Four curves: PostLN, PostLN with warmup, PreLN, PreLN with warmup. Each stays near a loss of 2 up to some learning rate and then jumps to between 6 and 11 (PreLN with warmup only to 4.4 at the largest rate), with crosses marking poorly optimized runs and stars marking the best rate. PostLN jumps just above 1e-4, PostLN with warmup near 8e-4, PreLN near 2e-3, and PreLN with warmup only at about 6e-3." width="660" loading="lazy">
-<figcaption>Figure 2. Validation loss of a 6-layer Transformer (WMT14 English–German) against the base learning rate, one run per point; crosses mark runs that failed to optimize, stars the best rate of each curve. Three of the four curves are flat and then jump several-fold (PreLN with warmup rises in steps): the failure is a cliff, which is why the range test looks for the point where the loss blows up. Warmup moves the cliff about half a decade to the right for both layer-norm placements, and the best rate sits just below the cliff.
+<figcaption>Figure 2. Validation loss of a 6-layer Transformer on the translation dataset WMT14 (English–German) against the base learning rate, the value that the schedule multiplies. Each point is one run; crosses mark runs that failed to optimize, stars the best rate of each curve. Three of the four curves are flat and then jump several-fold (PreLN with warmup rises in steps). This is why the range test looks for the point where the loss blows up. Warmup moves this jump to the right, to learning rates about 3 to 5 times higher, for both PostLN and PreLN. In each curve the best rate is the last one before the jump.
 <span class="nb-credit">Source: Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 8. CC BY 4.0.</span></figcaption>
 </figure>
 
 ## Grid search versus random search
 
-Suppose you can afford $$n$$ trials to tune $$d$$ hyperparameters. A **grid** puts $$n^{1/d}$$ values on each axis and tries every combination. **Random search** draws each trial's $$d$$ values independently from their ranges (log-uniform where appropriate).
+Suppose you can afford $$n$$ trials to tune $$d$$ hyperparameters. A **grid** picks a few values for each hyperparameter and tries every combination. With 9 trials and 2 hyperparameters that is 3 values each, since $$3 \times 3 = 9$$; in general it is $$n^{1/d}$$ values each. **Random search** draws all $$d$$ values afresh for each trial, at random from their ranges (on a log scale for settings like the learning rate).
 
 When all $$d$$ hyperparameters matter equally, the two do about equally well. But usually only a few matter, and you do not know which in advance.
 
@@ -118,7 +128,7 @@ Take 9 trials and two hyperparameters, where only the first one affects the resu
 
 With more hyperparameters the grid gets worse. With 81 trials and 4 hyperparameters it still tests only 3 values of each, because $$3^4 = 81$$, while random search tests 81.
 
-In general, if only $$k$$ of the $$d$$ hyperparameters matter, $$n$$ grid trials test only $$n^{k/d}$$ distinct combinations of the important ones, and random search tests $$n$$.
+In general, if only $$k$$ of the $$d$$ hyperparameters matter, $$n$$ grid trials test only $$n^{k/d}$$ distinct combinations of the important ones, and random search tests $$n$$. For 81 trials with $$k = 1$$ and $$d = 4$$ this is $$81^{1/4} = 3$$ against 81, as above.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Nine grid trials versus nine random trials in two dimensions where only the horizontal hyperparameter matters">
@@ -192,28 +202,28 @@ In general, if only $$k$$ of the $$d$$ hyperparameters matter, $$n$$ grid trials
 <text class="ts" x="326" y="256" text-anchor="end">score</text>
 <text class="t tc" x="285" y="312">important hyperparameter x →</text>
 </svg>
-<figcaption>Figure 3. Nine trials, two hyperparameters, only x matters (its score is the green curve, peaked near x = 0.62). The 3 × 3 grid (left) tests only three values of x and all miss the peak: best 0.05 of the peak height. Nine random trials (right, numpy seed 2) test nine different values of x, and one lands near the peak: 0.92. Over 100,000 random draws, the best of nine random trials reaches 0.64 of the peak on average.</figcaption>
+<figcaption>Figure 3. Nine trials, two hyperparameters, only x matters (its score is the green curve, peaked near x = 0.62). The 3 × 3 grid (left) tests only three values of x and all miss the peak: best 0.05 of the peak height. Nine random trials (right) test nine different values of x, and one lands near the peak: 0.92. Over 100,000 random draws, the best of nine random trials reaches 0.64 of the peak on average.</figcaption>
 </figure>
 
-There is also a clean way to say how many random trials are enough. Call a trial "good" if it lands in the best 5% of the search space (by volume, measured in whatever coordinates you sample in). Each random trial is good with probability $$q = 0.05$$, independently, so
+How many random trials are enough? Imagine ranking all possible settings in your search range from best to worst, and call a trial "good" if it lands among the best 5%. Each random trial is good with probability $$q = 0.05$$ and misses with probability 0.95. The trials are independent, so all $$n$$ of them miss with probability $$0.95^n$$, and
 
 $$
 P(\text{at least one good trial among } n) = 1 - (1 - q)^{n}.
 $$
 
-For $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. So 60 random trials find a top-5% configuration with about 95% probability, whatever the number of dimensions. A grid has no such guarantee: its points can all miss a narrow good region, as in Figure 3. This argument and the low-effective-dimension observation are from Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
+For $$n = 60$$: $$1 - 0.95^{60} = 0.954$$. So 60 random trials find a top-5% configuration (one complete choice of settings) with about 95% probability, no matter how many hyperparameters you search. This does not say that the top 5% is good enough: if your ranges are badly chosen, even the best settings in them may be poor. A grid does not give even this guarantee, because its points can all miss a narrow good region, as in Figure 3. This argument, and the observation that usually only a few hyperparameters matter, are from Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR, 2012).
 
-Two refinements are common. **Quasi-random** sequences (such as Sobol sequences) spread points more evenly than independent draws while keeping the many-distinct-values property; the Tuning Playbook recommends them for exploration. **Bayesian optimization** fits a model of score versus hyperparameters (a Gaussian process, or a tree-structured density estimator) to the trials so far and proposes the next trial where improvement looks likely. It helps most when trials are expensive and the search space is small; for a first exploration of an unfamiliar problem, quasi-random search is simpler and easier to analyse.
+Two refinements are common. Independent random points leave gaps in some places and clump in others. **Quasi-random** sequences, such as Sobol sequences, are computed so that the points fill the space more evenly, and each hyperparameter still gets a new value in nearly every trial. The Tuning Playbook recommends them for a first exploration. **Bayesian optimization** uses the trials so far to choose the next one. It fits a model that predicts the score, and how uncertain that prediction is, for settings not yet tried (often a [[Gaussian Processes|Gaussian process]]), and proposes the settings that look most likely to improve. This pays off most when each trial is expensive and only a few hyperparameters are searched. For a first look at an unfamiliar problem, quasi-random search is simpler: all trials can run at the same time, and they cover the range evenly, so plots of the results are easy to read.
 
 ## Successive halving
 
-Most trials in a search are clearly bad after a small fraction of training. **Successive halving** uses that. With a reduction factor $$\rho$$ (often 3) and a minimum budget $$r$$ (epochs, steps or tokens):
+Many trials in a search are clearly bad after a small part of the training, and it is a waste to finish them. **Successive halving** stops them early. You choose how long the first round lasts, the minimum budget $$r$$ (in epochs, steps or tokens; an epoch is one pass over the training set), and a reduction factor $$\rho$$, often 3:
 
 1. Start $$n$$ configurations, each trained for budget $$r$$.
 2. Keep the best $$1/\rho$$ of them and train those for $$\rho$$ times as long.
 3. Repeat until one configuration remains.
 
-Each round ("rung") costs about the same. For $$n = 81$$, $$\rho = 3$$, $$r = 1$$ epoch, a full run of 81 epochs:
+Each round ("rung") costs the same, because there are $$\rho$$ times fewer configurations and each runs $$\rho$$ times as long. Take $$n = 81$$ configurations, $$\rho = 3$$ and $$r = 1$$ epoch. The last one gets a full run of 81 epochs. The table counts every round as a fresh run from the start:
 
 | rung | configurations | epochs each | cost (epochs) |
 |---|---|---|---|
@@ -223,39 +233,49 @@ Each round ("rung") costs about the same. For $$n = 81$$, $$\rho = 3$$, $$r = 1$
 | 3 | 3 | 27 | 81 |
 | 4 | 1 | 81 | 81 |
 
-Total 405 epochs, against $$81 \times 81 = 6{,}561$$ to train all 81 configurations fully, 16 times cheaper. In general, with $$\log_\rho n + 1$$ rungs of cost $$n r$$ each, the total is $$n r(\log_\rho n + 1)$$ instead of $$n \cdot r n$$.
+The total is $$5 \times 81 = 405$$ epochs. Training all 81 configurations fully would take $$81 \times 81 = 6{,}561$$ epochs, 16 times as much. If each round continues from the saved weights of the round before, the cost is lower still.
 
-The weakness is the assumption that early rankings predict final rankings. It fails in predictable ways. A larger learning rate often looks worse early (noisier) and better late. A configuration with a long warmup looks bad at the first rung. A cosine schedule set for the full length has barely decayed at 1/81 of it, so the early comparison is between undecayed runs. **Hyperband** hedges by running several successive-halving brackets with different starting budgets $$r$$. **ASHA** (asynchronous successive halving) removes the waiting: a configuration is promoted as soon as it is in the top $$1/\rho$$ of those that have finished its rung so far, so workers never idle waiting for stragglers. That is what most cluster tuning libraries implement.
+In general, $$n$$ can be divided by $$\rho$$ exactly $$\log_\rho n$$ times until one configuration is left (here $$\log_3 81 = 4$$). With the first round this makes $$\log_\rho n + 1$$ rounds of cost $$n r$$ each. The total is $$n r(\log_\rho n + 1)$$ instead of $$n \cdot r n$$.
+
+The method assumes that the configurations that lead early also win at the end. Three cases where this fails:
+
+- A larger learning rate often has a noisier, higher loss early and a lower one at the end.
+- A configuration with a long warmup is still taking tiny steps during the first round, so it looks bad.
+- Many schedules lower the learning rate along a cosine curve until the end of the full run, and much of the improvement comes from this decrease. After 1/81 of the run the rate has hardly changed, so the first round says nothing about this part.
+
+Two extensions are in wide use. **Hyperband** runs successive halving several times with different first budgets $$r$$, so that slow starters get a longer first round in some of them. **ASHA** (asynchronous successive halving) avoids waiting when many machines run trials in parallel. Plain successive halving can start a round only when the slowest trial of the previous one is done. ASHA lets a configuration move on as soon as it is in the top $$1/\rho$$ of those that have finished its round so far.
 
 ## Batch size and learning rate move together
 
-[[Stochastic Gradient Descent]] showed that SGD's stationary noise scales with $$\eta / b$$. When the batch size $$b$$ changes, the best $$\eta$$ changes with it, so never change one without retuning the other.
+Stochastic gradient descent (SGD) never settles exactly in the minimum: it keeps jittering around it, because each mini-batch gives a slightly different gradient. [[Stochastic Gradient Descent]] showed that the variance of this jitter is proportional to $$\eta / b$$, where $$b$$ is the batch size. A larger batch makes the gradient less noisy, and a larger learning rate makes the jitter bigger. So when the batch size changes, the best $$\eta$$ changes with it, and you should retune it.
 
-**Linear scaling for SGD.** Take $$k$$ steps of batch $$b$$ at rate $$\eta$$, starting from $$\theta_0$$:
+**Linear scaling for SGD.** Compare four steps with batches of 256 examples and one step with a batch of 1,024. Both look at 1,024 examples. To get equally far in one step, that step must be four times as long, so $$\eta$$ has to be four times as large.
+
+In symbols, take $$k$$ steps with batch size $$b$$ and rate $$\eta$$, starting from the weights $$\theta_0$$. Write $$\hat g_j(\theta)$$ for the average gradient over batch $$j$$, computed at the weights $$\theta$$. Each step subtracts $$\eta$$ times this gradient, so after $$k$$ steps
 
 $$
 \theta_k = \theta_0 - \eta \sum_{j=1}^{k} \hat g_j(\theta_{j-1}).
 $$
 
-If the gradient changes little over those $$k$$ steps, $$\hat g_j(\theta_{j-1}) \approx \hat g_j(\theta_0)$$, and the sum is $$k$$ times the average gradient over $$kb$$ examples. That is one step of batch $$kb$$ at rate $$k\eta$$. Hence the **linear scaling rule**: multiply the batch by $$k$$, multiply $$\eta$$ by $$k$$. Goyal et al. used it, with a 5-epoch warmup, to train a ResNet-50 on ImageNet with batch 8,192 at the accuracy of batch 256. The approximation fails early in training (the gradient changes fast, hence the warmup) and when $$k\eta$$ crosses the stability limit.
+If the weights move so little in those $$k$$ steps that the gradient hardly changes, we can compute all gradients at $$\theta_0$$: $$\hat g_j(\theta_{j-1}) \approx \hat g_j(\theta_0)$$. The sum of $$k$$ batch averages is then $$k$$ times the average gradient over all $$kb$$ examples. That is one step of batch $$kb$$ at rate $$k\eta$$. Hence the **linear scaling rule**: multiply the batch by $$k$$, multiply $$\eta$$ by $$k$$. Goyal et al. used it to train ResNet-50, a convolutional network with 50 layers, on the ImageNet photos. With batch 8,192 and a learning rate $$8192/256 = 32$$ times as high, they reached the accuracy of batch 256. The rule fails early in training, when the gradient changes quickly from step to step. That is why they raised the learning rate gradually over the first 5 epochs. It also fails when $$k\eta$$ is above the stability limit.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-batch-size-error.png" alt="Line plot of ImageNet top-1 validation error against mini-batch size on a log axis from 64 to 64k. The error stays flat near 23.5% from batch 64 to 8k, then rises to about 24.8% at 16k, 27.6% at 32k and 34% at 64k, with a shaded band that widens at the largest batches." width="560" loading="lazy">
-<figcaption>Figure 4. ResNet-50 on ImageNet with the learning rate scaled linearly with the batch size (plus warmup). Validation error is flat from batch 64 to 8k: the rule holds. Beyond 8k it climbs steeply, which is where the approximation behind the rule, and eventually the stability limit, breaks down. The band is ±2 standard deviations.
+<figcaption>Figure 4. ResNet-50 on ImageNet with the learning rate scaled linearly with the batch size (plus warmup). Validation error stays near 23.5% from batch 64 to 8k (8,192), so the rule holds there. Beyond 8k it rises, to about 34% at 64k. One step then replaces so many small steps that the gradient would have changed on the way, and the scaled learning rate becomes too high to be stable. The band is ±2 standard deviations.
 <span class="nb-credit">Source: Goyal et al. (2017), <a href="https://arxiv.org/abs/1706.02677">Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour</a>, Fig. 1.</span></figcaption>
 </figure>
 
-**Square-root scaling for Adam.** Adam's step does not grow with the gradient size, so the argument above does not carry over. A common heuristic keeps the variance of the update constant instead: the mini-batch noise variance falls as $$1/b$$, an update proportional to $$\eta$$ times that noise has variance proportional to $$\eta^2 / b$$, and keeping it fixed gives $$\eta \propto \sqrt{b}$$. Treat it as a starting point for a search, not a law.
+**Square-root scaling for Adam.** Adam divides by the recent size of the gradient, so its step does not grow with the gradient and the argument above does not apply. A common rule of thumb keeps the variance of the update constant instead. Averaging over $$b$$ examples makes the variance of the gradient noise proportional to $$1/b$$. The update multiplies this noise by $$\eta$$, which multiplies the variance by $$\eta^2$$, so it is proportional to $$\eta^2 / b$$. To keep $$\eta^2 / b$$ fixed, $$\eta$$ must grow like $$\sqrt{b}$$: with a batch 4 times as large, $$\eta$$ doubles. Use this as a starting point for a search; it is not exact.
 
-**The critical batch size.** Neither rule holds forever. A larger batch helps because averaging over more examples removes noise from the gradient. Once the noise is small, averaging over still more examples gives almost the same gradient, and the extra examples are wasted.
+**The critical batch size.** Neither rule holds for arbitrarily large batches. A larger batch helps because averaging over more examples removes noise from the gradient. Once the noise is small, averaging over still more examples gives almost the same gradient, and the extra examples are wasted.
 
-The change happens around one particular batch size, the **gradient noise scale** $$B_{\text{noise}}$$, at which the noise in the gradient estimate is about as large as the gradient itself. McCandlish et al. ("An Empirical Model of Large-Batch Training") model the steps $$S$$ and the examples $$E$$ needed to reach a given loss as
+The change happens around one particular batch size, the **gradient noise scale** $$B_{\text{noise}}$$, at which the noise in the gradient estimate is about as large as the gradient itself. McCandlish et al. ("An Empirical Model of Large-Batch Training") model the steps $$S$$ and the examples $$E$$ needed to reach a given loss with batch size $$b$$ as
 
 $$
 S = S_{\min}\Big(1 + \frac{B_{\text{noise}}}{b}\Big), \qquad E = E_{\min}\Big(1 + \frac{b}{B_{\text{noise}}}\Big).
 $$
 
-Here $$S_{\min}$$ is the smallest possible number of steps and $$E_{\min}$$ the smallest possible number of examples. Suppose $$B_{\text{noise}} = 1{,}000$$:
+Here $$S_{\min}$$ is the smallest possible number of steps, needed even with a huge batch, and $$E_{\min}$$ the smallest possible number of examples, reached with tiny batches. Suppose $$B_{\text{noise}} = 1{,}000$$. With $$b = 100$$ the first formula gives $$1 + 1000/100 = 11$$ and the second $$1 + 100/1000 = 1.1$$, the first row of the table:
 
 | batch $$b$$ | steps | examples |
 |---|---|---|
@@ -263,59 +283,59 @@ Here $$S_{\min}$$ is the smallest possible number of steps and $$E_{\min}$$ the 
 | 1,000 | $$2\, S_{\min}$$ | $$2\, E_{\min}$$ |
 | 10,000 | $$1.1\, S_{\min}$$ | $$11\, E_{\min}$$ |
 
-Far below $$B_{\text{noise}}$$, doubling $$b$$ nearly halves the number of steps at almost no extra data cost. Far above it, doubling $$b$$ saves almost no steps and nearly doubles the data used.
+Far below $$B_{\text{noise}}$$, doubling $$b$$ nearly halves the number of steps at almost no extra data cost: going from 100 to 200 takes the steps from $$11\, S_{\min}$$ to $$6\, S_{\min}$$ and the examples only from $$1.1\, E_{\min}$$ to $$1.2\, E_{\min}$$. Far above it, doubling $$b$$ saves almost no steps and nearly doubles the data used.
 
-The noise scale can be estimated from gradients: $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, where $$G$$ is the true gradient and $$\operatorname{tr}(\Sigma)$$ is the total variance of single-example gradients, summed over all coordinates. It grows as the loss falls, which is one reason large runs increase the batch size during training.
+The noise scale can be estimated from gradients: $$B_{\text{noise}} = \operatorname{tr}(\Sigma) / \lVert G \rVert^2$$, where $$G$$ is the true gradient, the average over all data. $$\Sigma$$ is the covariance matrix of the gradients of single examples, and its trace $$\operatorname{tr}(\Sigma)$$, the sum of its diagonal, adds up their variances over all weights. The formula follows from the definition: averaging over $$b$$ examples leaves a noise variance of $$\operatorname{tr}(\Sigma)/b$$, and this equals the squared size of the gradient, $$\lVert G \rVert^2$$, when $$b = B_{\text{noise}}$$. During training the true gradient shrinks as the loss falls, so $$B_{\text{noise}}$$ grows. This is one reason large runs increase the batch size during training.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="sgd" data-config='{"n":40,"lr":0.15,"batch":4,"steps":60}'></div>
-<figcaption>Try it: batch size 4 at η = 0.15. Double the batch to 8 and the jitter around the minimum shrinks; now double η to 0.3 as well and the jitter comes back to about its old size while the early progress gets faster. The noise depends on η / b, which is why the two must be tuned together.</figcaption>
+<figcaption>Try it: batch size 4 at η = 0.15. Double the batch to 8 and the jitter around the minimum shrinks; now double η to 0.3 as well and the jitter comes back to about its old size while the early progress gets faster. The noise depends on η / b, and 0.15/4 = 0.3/8, so the two must be tuned together.</figcaption>
 </figure>
 
-**Weight decay is tied to the learning rate too.** In AdamW the decay step is $$\theta \leftarrow \theta - \eta \lambda \theta$$, so a weight shrinks by a factor $$(1 - \eta\lambda)$$ per step and forgets its past on a timescale of about $$1/(\eta\lambda)$$ steps. Changing $$\eta$$ at a fixed $$\lambda$$ also changes the effective regularization; keep $$\eta\lambda$$ in mind when you move either.
+**Weight decay is tied to the learning rate too.** AdamW is the version of Adam that applies weight decay separately from the gradient. At each step it pulls every weight towards 0 by $$\theta \leftarrow \theta - \eta \lambda \theta$$, where $$\lambda$$ is the weight-decay setting. So each weight is multiplied by $$1 - \eta\lambda$$ per step. With $$\eta = 3 \times 10^{-4}$$ and $$\lambda = 0.1$$ this factor is $$1 - 0.00003$$, and after about $$1/(\eta\lambda) \approx 33{,}000$$ steps the influence of an old value has dropped to 37% ($$e^{-1}$$). If you double $$\eta$$ and keep $$\lambda$$, the decay becomes twice as strong as well. To keep it the same, keep the product $$\eta\lambda$$ the same.
 
 ## Transferring hyperparameters across width
 
-Tuning a 7-billion-parameter model directly is not affordable. The hope is to tune a small proxy model and reuse its settings. In the standard parametrisation (the usual initialization, one global learning rate), this does not work: the best learning rate shifts as the model gets wider, so the proxy's optimum is wrong for the large model.
+Every trial is a training run, and for a language model with 7 billion parameters most teams cannot pay for dozens of them. It would be much cheaper to tune a small version of the model, the proxy, and reuse its settings. With the usual setup, where all layers share one learning rate, this does not work. The best learning rate changes as the model gets wider, so the value found on the proxy is wrong for the large model.
 
 ### Why the best learning rate moves with width
 
-Take a hidden layer $$h = W x$$. Each output $$h_i$$ is a sum over $$n$$ inputs, where $$n$$ is the width of the layer before it (the fan-in), and the entries of $$x$$ are of order 1. The question is how much one update changes $$h_i$$.
+Take a hidden layer $$h = W x$$, with input vector $$x$$ and weight matrix $$W$$. Each output is a sum over the inputs, $$h_i = \sum_j W_{ij} x_j$$. The number of inputs, $$n$$, is the width of the layer before it, also called the **fan-in**. Assume the entries of $$x$$ have a typical size around 1, which normalization layers take care of. How much does one update of the weights change $$h_i$$?
 
-**A small case.** Suppose $$x = (1, -1, 1, 1)$$, and the gradient says that $$h_i$$ should go up. With Adam every weight moves by about $$\eta$$, in the direction that helps: up where $$x_j = 1$$, down where $$x_j = -1$$. Each of the 4 weights therefore raises $$h_i$$ by $$\eta$$, and together they raise it by $$4\eta$$. With 1,000 inputs the same update raises it by $$1{,}000\,\eta$$. The learning rate is the same, but the output moves 250 times as far.
+**A small case.** Suppose $$x = (1, -1, 1, 1)$$, and the gradient says that $$h_i$$ should go up. With Adam every weight moves by about $$\eta$$, whatever the size of its gradient, in the direction that raises $$h_i$$: up where $$x_j = 1$$, down where $$x_j = -1$$. The second weight, for example, changes by $$-\eta$$ and is multiplied by $$-1$$, which adds $$+\eta$$. So each of the 4 weights raises $$h_i$$ by $$\eta$$, and together they raise it by $$4\eta$$. With 1,000 inputs of size 1 the same update raises it by $$1{,}000\,\eta$$. The learning rate is the same, but the output moves $$1000/4 = 250$$ times as far.
 
-**In general.** Let $$\delta$$ be the backpropagated error, so that the gradient of $$W$$ is the outer product $$\delta x^\top$$. When gradients are consistent, Adam's update is $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$. The change in the layer's output is
+**In general.** Let $$\delta_i$$ be the gradient of the loss with respect to the output $$h_i$$. By the chain rule, the gradient with respect to the weight $$W_{ij}$$ is $$\delta_i x_j$$ ([[Backpropagation]]). If the gradient is similar from step to step, Adam keeps only its sign: $$\Delta W_{ij} \approx -\eta\, \operatorname{sign}(\delta_i x_j)$$, where sign is $$+1$$ or $$-1$$. Multiplying by $$x_j$$ gives $$\operatorname{sign}(x_j)\, x_j = \lvert x_j \rvert$$, which is never negative. The change in the layer's output is therefore
 
 $$
 \Delta h_i = \sum_{j=1}^{n} \Delta W_{ij}\, x_j \approx -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} \lvert x_j \rvert \approx -\eta\, \operatorname{sign}(\delta_i)\, n\, \mathbb{E}\lvert x \rvert .
 $$
 
-All $$n$$ terms have the same sign, because the update is aligned with $$x$$. They add up, and the change grows linearly with the width $$n$$. (A quick numpy check with $$x \sim \mathcal{N}(0, 1)$$ and $$\eta = 10^{-3}$$ gives $$\lvert \Delta h \rvert$$ = 0.21, 0.80 and 3.3 for $$n$$ = 256, 1,024 and 4,096, matching $$\eta\, n \sqrt{2/\pi}$$.)
+Here $$\mathbb{E}\lvert x \rvert$$ is the average absolute value of an input. All $$n$$ terms have the same sign, so they add up instead of cancelling, and the change grows in proportion to the width $$n$$. (A numerical check with inputs drawn from a standard normal distribution, for which $$\mathbb{E}\lvert x \rvert = \sqrt{2/\pi} \approx 0.80$$, and $$\eta = 10^{-3}$$ gives $$\lvert \Delta h \rvert$$ = 0.21, 0.80 and 3.3 for $$n$$ = 256, 1,024 and 4,096, matching $$\eta\, n \sqrt{2/\pi}$$.)
 
-**Why initialization does not have this problem.** The initial weights have random signs that know nothing about $$x$$, so most terms cancel and the sum is only of order $$\sqrt{n}$$. Initialization scales this away by giving the weights a standard deviation of $$1/\sqrt{n}$$.
+**Why initialization does not have this problem.** The initial weights are random and unrelated to $$x$$, so positive and negative terms mostly cancel. The sum of $$n$$ such terms has a typical size of only $$\sqrt{n}$$ times one term, about 32 for 1,000 inputs instead of 1,000. The usual initialization makes up for this by giving the weights a standard deviation of $$1/\sqrt{n}$$, so that $$h_i$$ starts at the same size for every width.
 
-So with one global $$\eta$$, wider models take effectively larger steps in their hidden layers, and the best $$\eta$$ must shrink as width grows.
+So with one $$\eta$$ for all layers, the same $$\eta$$ changes the hidden layers of a wider model more per step, and the best $$\eta$$ gets smaller as the width grows.
 
 ### The μP fix
 
-The **maximal update parametrisation** (μP, from Yang et al., "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer") rescales each kind of layer so that every layer's update changes its output by an amount of order 1, independent of width. For Adam, the main rules are:
+The **maximal update parametrisation** (μP, from Yang et al., "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer") gives each kind of layer its own scale, chosen so that one update changes the layer's output by about the same amount at every width. For Adam, with $$n$$ the width, the main rules are:
 
 - hidden weight matrices get a learning rate proportional to $$1/n$$ (their fan-in), which cancels the factor $$n$$ derived above;
-- the output layer's logits are multiplied by $$1/n$$ instead of the usual $$1/\sqrt{n}$$ scale, so the logits do not blow up as the hidden features learn;
-- input-layer weights and biases keep a width-independent learning rate;
-- in a Transformer whose head size $$d_k$$ grows with the width, the attention scores are $$q^\top k / d_k$$ instead of $$q^\top k / \sqrt{d_k}$$, because trained queries and keys are correlated and their product grows like $$d_k$$.
+- the logits, the scores of the output layer, are scaled by $$1/n$$ instead of the usual $$1/\sqrt{n}$$. At the start their $$n$$ terms are random and add up to about $$\sqrt{n}$$, but after training they point the same way and add up to about $$n$$, as above;
+- input-layer weights and biases keep the same learning rate at every width, because the number of inputs to these weights (the size of the data vector, or 1 for a bias) does not grow with the width;
+- in a Transformer, an attention score is the dot product of a query vector $$q$$ and a key vector $$k$$, both of length $$d_k$$. If $$d_k$$ grows with the width, the scores are $$q^\top k / d_k$$ instead of $$q^\top k / \sqrt{d_k}$$, for the same reason: trained queries and keys are no longer unrelated, and their product grows like $$d_k$$.
 
-Under μP the optimal learning rate, initialization scale and similar settings stay roughly fixed as the width grows. The recipe ("μTransfer") is then: tune a narrow proxy model thoroughly, scale up the width, and reuse the settings. The transfer is designed for width. Depth needs further adjustments (for example scaling residual branches), and settings tied to the data and the training length, such as regularization strength and the number of steps, do not transfer automatically.
+Under μP the optimal learning rate, initialization scale and similar settings stay roughly fixed as the width grows. The recipe ("μTransfer") is then: tune a narrow proxy model thoroughly, scale up the width, and reuse the settings. The rules are derived for changes of width. Changing the depth needs further adjustments, for example scaling down what each residual block adds, because more blocks add up to more. Settings tied to the data and the training length, such as regularization strength and the number of steps, do not transfer automatically.
 
 ## A tuning workflow
 
-1. **Debug first.** A pipeline with a bug ([[Debugging Training]]) makes every tuning result meaningless.
+1. **Debug first.** A pipeline with a bug ([[Debugging Training]]) makes tuning results useless, because the best settings for the broken code need not be good for the correct one.
 2. **Start from a published recipe** for a similar model and dataset, with its learning rate, schedule and batch size.
-3. **Run a learning-rate range test**, then a coarse log-scale search (3 to 5 values, a factor of 3 apart) around its suggestion. If the best value is at the edge of the range, extend the range: the optimum is not bracketed yet.
-4. **Search the next few hyperparameters** with quasi-random search, sampling the learning rate jointly with them, and use successive halving or early stopping on clearly hopeless trials.
-5. **Tune on the validation set only.** When samples come in groups, split by group (patient, user or source, and by site if the model must work at new sites), never by individual item ([[Train, Validation and Test Sets]]).
-6. **Rerun the winner with several seeds.** The best of many trials looks better than it is (the winner's curse), and one seed of the winner is not a result. [[Experiments and Statistics]] covers how many seeds and how to compare.
-7. **Give baselines the same tuning budget** as your method. Otherwise the comparison measures the effort spent, not the idea.
+3. **Run a learning-rate range test**, then a coarse log-scale search (3 to 5 values, a factor of 3 apart) around its suggestion. For a suggestion of 0.2 you could try 0.02, 0.06, 0.2 and 0.6. If the best value is the smallest or the largest you tried, extend the range on that side, because an even better value may lie beyond it.
+4. **Search the next few hyperparameters** with quasi-random search, drawing a new learning rate in every trial too, because its best value may shift with the others. Stop trials early when they are clearly behind, for example with successive halving.
+5. **Tune on the validation set only**, so that the test set still measures performance on data that played no part in your choices. When samples come in groups, split by group (patient, user or source, and by site if the model must work at new sites), never by individual item ([[Train, Validation and Test Sets]]).
+6. **Rerun the winner with several seeds.** The best of many trials looks better than it is, because it was partly lucky (the winner's curse). Repeating it with other random seeds shows what it gives on average. [[Experiments and Statistics]] covers how many seeds and how to compare.
+7. **Give baselines the same tuning budget** as your method. Otherwise your method may win only because more settings were tried for it.
 
 Log every trial, including the failures. Plotting the score against each hyperparameter for all trials shows which ones matter, whether the optimum is inside the searched range, and how flat the good region is.
 
@@ -323,7 +343,7 @@ Figure 5 shows the check for the learning rate on real trials: when the best tri
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hyperparameter-tuning-search-space-boundaries.png" alt="Two scatter plots of validation error rate against peak learning rate on a log axis, with infeasible trials as red crosses at the top, feasible trials as blue dots and the top three trials as green stars. Left, learning rates from 1e-5 to about 2e-4: error falls steadily from left to right and the three best trials sit at the right edge. Right, learning rates from 1e-5 to 1e-1: error traces a U shape with the best trials near 1.5e-3 to 3e-3, and runs above about 1e-2 are mostly infeasible." width="680" loading="lazy">
-<figcaption>Figure 5. Validation error against peak learning rate for every trial of a search. (a) Bad boundaries: error is still falling at the largest learning rate tried and the top three trials (green) sit at the edge, so the optimum has not been bracketed. (b) Good boundaries: after widening the range the error curve turns back up, the best trials lie in the interior, and most of the largest rates are infeasible (red crosses: runs that diverged or ended with a very bad score).
+<figcaption>Figure 5. Validation error against peak learning rate, the highest value the schedule reaches, for every trial of a search. (a) Bad boundaries: error is still falling at the largest learning rate tried and the top three trials (green) sit at the edge, so a better value may lie outside the range. (b) Good boundaries: after widening the range the error curve turns back up, the best trials lie in the interior, and most of the largest rates are infeasible (red crosses: runs that diverged or ended with a very bad score).
 <span class="nb-credit">Source: Godbole, Dahl, Gilmer, Shallue and Nado (2023), <a href="https://github.com/google-research/tuning_playbook">Deep Learning Tuning Playbook</a>, Fig. 1 (two panels side by side). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -332,35 +352,35 @@ Figure 5 shows the check for the learning rate on real trials: when the best tri
 <details class="nb-check" markdown="1">
 <summary markdown="span">You can afford 20 random trials. What is the probability that at least one lands in the best 5% of the search space?</summary>
 
-$$1 - 0.95^{20} \approx 1 - 0.358 = 0.64$$. To reach 90% you need $$0.95^{n} \le 0.1$$, that is $$n \ge \ln 0.1 / \ln 0.95 \approx 44.9$$, so 45 trials.
+Each trial misses with probability 0.95, so all 20 miss with probability $$0.95^{20} \approx 0.358$$. At least one is good with probability $$1 - 0.358 = 0.64$$. To reach 90% you need $$0.95^{n} \le 0.1$$, that is $$n \ge \ln 0.1 / \ln 0.95 \approx 44.9$$, so 45 trials.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A colleague samples the learning rate uniformly from $$[10^{-5}, 10^{-1}]$$. What is wrong with that?</summary>
 
-About 90% of the draws land in the top decade $$[10^{-2}, 10^{-1}]$$, and the three decades below share the other 10%. The learning rate acts multiplicatively, so sample $$\log_{10} \eta$$ uniformly from $$[-5, -1]$$ instead, which gives each decade 25% (see [Search on a log scale](#search-on-a-log-scale)).
+About 90% of the draws land in the top decade $$[10^{-2}, 10^{-1}]$$, and the three decades below share the other 10%. What counts for a learning rate is the factor by which it changes, so sample $$\log_{10} \eta$$ uniformly from $$[-5, -1]$$ instead, which gives each decade 25% (see [Search on a log scale](#search-on-a-log-scale)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">After a search, the best learning rate is the largest value you tried. What do you do before reporting it?</summary>
 
-Extend the range upward and search again. The optimum has not been bracketed: the error may still be falling past the edge, as in Figure 5(a). Only a best value inside the range, with worse trials on both sides, shows that the search covered the good region.
+Extend the range upward and search again. The error may still be falling beyond the largest value you tried, as in Figure 5(a), so the best learning rate may lie outside your range. Only a best value inside the range, with worse trials on both sides, shows that the search covered the good region.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You train with plain SGD at batch 256 and learning rate 0.1, and you move to batch 1,024. Where should the new learning-rate search start?</summary>
 
-Around 0.4, by the linear scaling rule (batch times 4, rate times 4), with a warmup because the rule fails early in training. With Adam, the square-root heuristic would suggest doubling the rate instead ($$\sqrt{4} = 2$$). Either way it is only a starting point, and neither rule holds beyond the critical batch size.
+Around 0.4, by the linear scaling rule (batch times 4, rate times 4), with a warmup because the rule fails early in training. With Adam, the square-root heuristic would suggest doubling the rate instead ($$\sqrt{4} = 2$$). Either way it is only a starting point. Neither rule holds beyond the critical batch size, where the gradient has so little noise left that more examples per step no longer help.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">With the same number of trials, why does random search usually beat a grid?</summary>
 
-Usually only a few hyperparameters matter, and you do not know which in advance. A grid of $$n$$ trials in $$d$$ dimensions tests only $$n^{1/d}$$ values of each one, so the important one gets few distinct values; random search gives every hyperparameter $$n$$ distinct values (Figure 3).
+Usually only a few hyperparameters matter, and you do not know which in advance. A grid of $$n$$ trials in $$d$$ dimensions tests only $$n^{1/d}$$ values of each one, so the important one gets few distinct values: 3 for 9 trials and 2 hyperparameters. Random search gives every hyperparameter $$n$$ distinct values (Figure 3).
 
 </details>
 
@@ -370,5 +390,5 @@ Usually only a few hyperparameters matter, and you do not know which in advance.
 - [CS231n notes, Neural Networks Part 3](https://cs231n.github.io/neural-networks-3/): the hyperparameter optimization section (random search over grid search, log scales, coarse-to-fine search).
 - [Deep Learning book](https://www.deeplearningbook.org/), ch. 11 "Practical Methodology", section 11.4 on selecting hyperparameters (manual tuning, grid and random search).
 - [Goyal et al., Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677): the linear scaling rule and gradual warmup.
-- Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR 2012): the low-effective-dimension argument for random search.
+- Bergstra and Bengio, "Random Search for Hyper-Parameter Optimization" (JMLR 2012): why random search beats a grid when only a few hyperparameters matter.
 - Yang et al., "Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer" (2022): μP and μTransfer.

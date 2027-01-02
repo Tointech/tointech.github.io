@@ -1,22 +1,22 @@
 ---
 title: Cosine Similarity
 subtitle: "Độ tương đồng cosine"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
 
-> **Vì sao quan trọng?** Khi vector mã hóa *ý nghĩa* (văn bản, embedding của câu, đặc trưng của ảnh), hướng của vector mang tín hiệu, còn độ dài phần lớn là nhiễu (độ dài văn bản, tần suất từ). Độ tương đồng cosine (cosine similarity) chỉ so sánh hướng, vì vậy nó là điểm số mặc định cho tìm kiếm ngữ nghĩa (semantic search), truy xuất (retrieval) và contrastive learning.
+> **Vì sao quan trọng?** Văn bản, ảnh và sản phẩm thường được biến thành vector để có thể so sánh *ý nghĩa* của chúng. Trong các vector như vậy, hướng thường cho biết nội dung nói về điều gì, còn độ dài phụ thuộc vào những thứ ít quan trọng hơn, chẳng hạn văn bản dài hay ngắn. Độ tương đồng cosine (cosine similarity) chỉ so sánh hướng. Nó là một điểm số thông dụng để tìm văn bản theo ý nghĩa thay vì theo đúng từ, và để huấn luyện những mô hình đặt các thứ giống nhau gần nhau.
 
 **Cần biết trước:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]]<br>**Đọc tiếp:** [[Euclidean Distance]] · [[Embeddings]] · [[Attention]] · [[k-Nearest Neighbors]] · [[Contrastive Learning]] · [[Retrieval-Augmented Generation]]
 {: .nb-path}
 
 ## So sánh hướng {#comparing-directions}
 
-Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau" nếu chúng chỉ cùng một hướng, bất kể dài bao nhiêu. Một bài viết một trang về mèo và một bài viết mười trang về mèo có vector đếm từ với độ dài rất khác nhau nhưng gần như cùng hướng; theo cosine hai bài gần như giống hệt nhau, còn theo khoảng cách Euclid chúng lại cách xa nhau.
+Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau" nếu chúng chỉ cùng một hướng, bất kể dài bao nhiêu. Lấy văn bản làm ví dụ. Hãy đếm số lần mỗi từ xuất hiện trong một văn bản rồi xếp các số đếm vào một vector, mỗi từ một thành phần. Một bài viết mười trang về mèo dùng cùng những từ như một bài viết một trang về mèo, chỉ là nhiều gấp khoảng mười lần. Vì vậy vector của nó gần như cùng hướng nhưng dài gấp khoảng mười lần. Theo độ tương đồng cosine, hai bài gần như giống hệt nhau. Theo khoảng cách Euclid, chúng cách xa nhau, vì hai đầu mũi tên cách xa nhau.
 
-Điểm số là cosine của góc giữa hai mũi tên: $$1$$ khi cùng hướng, $$0$$ khi vuông góc (không liên quan), $$-1$$ khi ngược hướng.
+Điểm số là cosin của góc giữa hai mũi tên. Nó bằng $$1$$ khi chúng cùng hướng, $$0$$ khi chúng vuông góc và $$-1$$ khi chúng ngược hướng. Chẳng hạn, hai văn bản không có từ nào chung có cosine bằng $$0$$.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/cosine-similarity.svg" alt="" width="120" height="84">
@@ -29,7 +29,7 @@ Hai mũi tên xuất phát từ gốc tọa độ được coi là "giống nhau
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="vectors" data-config='{"a":[3,1],"b":[1,1.5],"show":"cosine","difference":true,"play":"stretch"}'></div>
-<figcaption>Bấm nút để chạy: b = (1, 1.5) dài ra gấp 2.5 lần, rồi co lại. Hãy nhìn hai con số: cos θ giữ nguyên 0.789, còn khoảng cách ‖a − b‖ (xanh lá) thay đổi liên tục.</figcaption>
+<figcaption>Bấm nút để chạy: b = (1, 1.5) dài ra gấp 2.5 lần, rồi co lại, còn a = (3, 1) đứng yên. Hãy nhìn hai con số: cos θ, cosin của góc θ giữa hai mũi tên, giữ nguyên 0.789, còn khoảng cách ‖a − b‖ giữa hai đầu mũi tên (xanh lá) thay đổi liên tục.</figcaption>
 </figure>
 
 Bạn thấy gì?
@@ -40,13 +40,15 @@ Bạn thấy gì?
 
 ## Cosine của góc {#the-cosine-of-the-angle}
 
-Với $$x, y \in \mathbb{R}^d$$ khác không,
+Với hai vector $$x$$ và $$y$$ có $$d$$ thành phần, cả hai đều khác vector 0,
 
 $$
 \cos(x, y) = \frac{x^\top y}{\lVert x \rVert_2 \, \lVert y \rVert_2} = \frac{\sum_i x_i y_i}{\sqrt{\sum_i x_i^2}\,\sqrt{\sum_i y_i^2}} \in [-1, 1].
 $$
 
-Công thức này suy ra trực tiếp từ dạng hình học của tích vô hướng, $$x^\top y = \lVert x \rVert \lVert y \rVert \cos\theta$$ ([[Dot Product and Norms]]). Một cách tương đương: chuẩn hóa cả hai vector về độ dài đơn vị, $$\hat{x} = x / \lVert x \rVert$$, rồi lấy tích vô hướng: $$\cos(x, y) = \hat{x}^\top \hat{y}$$.
+Đây là công thức $$x^\top y = \lVert x \rVert \lVert y \rVert \cos\theta$$ trong bài [[Dot Product and Norms]], chia cho hai độ dài. Tử số là tích vô hướng, mẫu số là tích hai độ dài. Với hai mũi tên trong hình, $$(3, 1)$$ và $$(1, 1.5)$$, tích vô hướng là $$3 \cdot 1 + 1 \cdot 1.5 = 4.5$$ và các độ dài là $$\sqrt{10}$$ và $$\sqrt{3.25}$$, nên cosine là $$4.5 / \sqrt{32.5} \approx 0.789$$.
+
+Còn một cách tính thứ hai. Trước hết chia mỗi vector cho độ dài của nó, để nó có độ dài 1. Kết quả được viết với dấu mũ: $$\hat{x} = x / \lVert x \rVert$$. Sau đó lấy tích vô hướng: $$\cos(x, y) = \hat{x}^\top \hat{y}$$.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 580 256" width="580" role="img" aria-label="Các vector a, b và c: b cùng hướng với a nhưng dài hơn; c nằm gần a nhưng chỉ sang hướng khác">
@@ -75,97 +77,97 @@ Công thức này suy ra trực tiếp từ dạng hình học của tích vô h
 <text class="ts" x="400" y="160">Cosine: b gần hơn.</text>
 <text class="ts" x="400" y="176">Euclid: c gần hơn.</text>
 </svg>
-<figcaption>Hình 1. Độ tương đồng cosine chỉ nhìn vào góc: b gần như song song với a (4.4°), nên cos ≈ 1, dù đầu mũi tên của nó ở rất xa. Khoảng cách Euclid nhìn vào các đầu mũi tên (nét đứt): c gần hơn, dù nó lệch hướng 36.9°.</figcaption>
+<figcaption>Hình 1. Độ tương đồng cosine chỉ nhìn vào góc. Với a = (2, 1) và b = (5, 3), tích vô hướng là 13 và các độ dài là √5 và √34, nên cosine là 13/√170 ≈ 0.997, tức góc chỉ 4.4°, dù đầu mũi tên b ở rất xa. Với a và c = (1, 2), cosine là 4/5 = 0.8, tức góc 36.9°. Khoảng cách Euclid nhìn vào các đầu mũi tên (nét đứt), và ở đó c gần hơn.</figcaption>
 </figure>
 
 ## Một ghi chú ngắn, một bài báo dài và một ghi chú về mèo {#a-short-note-a-long-paper-and-a-cat-note}
 
 **Ba bài viết.** Một ghi chú ngắn về học máy, một bài báo dài về cùng chủ đề, và một ghi chú ngắn về mèo. Nếu so số lần xuất hiện của các từ, bài nào "gần" ghi chú đầu tiên nhất?
 
-Số lần xuất hiện của các từ trong bộ từ vựng (*learning*, *model*, *cat*):
+Giả sử ta chỉ đếm ba từ, *learning*, *model* và *cat*, theo thứ tự này:
 
-- A, một ghi chú ngắn: $$(1, 1, 0)$$;
-- B, một bài báo dài cùng chủ đề: $$(10, 10, 1)$$;
-- C, một ghi chú về mèo: $$(0, 1, 1)$$.
+- A, ghi chú ngắn, có $$(1, 1, 0)$$: "learning" một lần, "model" một lần, không có "cat";
+- B, bài báo dài cùng chủ đề, có $$(10, 10, 1)$$;
+- C, ghi chú về mèo, có $$(0, 1, 1)$$.
 
-A so với B: $$A^\top B = 10 + 10 + 0 = 20$$, $$\lVert A \rVert = \sqrt{2} = 1.414$$, $$\lVert B \rVert = \sqrt{201} = 14.18$$, nên
+**A và B.** Tích vô hướng là $$A^\top B = 1 \cdot 10 + 1 \cdot 10 + 0 \cdot 1 = 20$$. Các độ dài là $$\lVert A \rVert = \sqrt{1 + 1 + 0} = \sqrt{2}$$ và $$\lVert B \rVert = \sqrt{100 + 100 + 1} = \sqrt{201}$$, nên
 
 $$
 \cos(A, B) = \frac{20}{\sqrt{2}\,\sqrt{201}} = 0.998.
 $$
 
-A so với C: $$A^\top C = 1$$, $$\lVert C \rVert = \sqrt{2}$$, nên $$\cos(A, C) = 1/2 = 0.5$$.
+**A và C.** Tích vô hướng là $$A^\top C = 1 \cdot 0 + 1 \cdot 1 + 0 \cdot 1 = 1$$, và cả hai độ dài đều là $$\sqrt{2}$$, nên $$\cos(A, C) = 1/(\sqrt{2}\sqrt{2}) = 0.5$$.
 
-Khoảng cách Euclid lại nói điều ngược lại: $$\lVert A - B \rVert = \sqrt{81 + 81 + 1} = 12.77$$ nhưng $$\lVert A - C \rVert = \sqrt{1 + 0 + 1} = 1.41$$. Theo cosine, bài báo dài gần ghi chú ngắn nhất (đúng chủ đề); theo khoảng cách Euclid, ghi chú về mèo mới là gần nhất (độ dài tương tự).
+Khoảng cách Euclid lại nói điều ngược lại. Hiệu $$A - B$$ là $$(-9, -9, -1)$$, có độ dài $$\sqrt{81 + 81 + 1} = 12.77$$. Hiệu $$A - C$$ là $$(1, 0, -1)$$, có độ dài $$\sqrt{1 + 0 + 1} = 1.41$$. Vậy theo cosine, bài báo dài gần ghi chú ngắn nhất, vì chúng cùng chủ đề. Theo khoảng cách Euclid, ghi chú về mèo gần nhất, vì nó cũng ngắn.
 
-Điều tương tự xảy ra với văn bản thật (Hình 2). Ta cắt lời thoại của chín nhân vật Shakespeare, trong chín vở kịch, thành các đoạn trích có độ dài ngẫu nhiên, biến mỗi đoạn thành một vector đếm từ, rồi xem đoạn nào gần đoạn nào nhất.
+Điều tương tự xảy ra với văn bản thật (Hình 2). Lời thoại của chín nhân vật Shakespeare, trong chín vở kịch, được cắt thành 229 đoạn trích dài từ 20 đến 600 từ. Mỗi đoạn trở thành một vector đếm từ, với một thành phần cho mỗi từ trong 5,878 từ khác nhau. Sau đó, với mỗi đoạn, ta xem đoạn nào khác gần nó nhất.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/cosine-similarity-shakespeare.png" alt="Ba ô hình. a: biểu đồ điểm log–log giữa độ dài mỗi đoạn trích và độ dài láng giềng gần nhất của nó; các láng giềng Euclid màu cam nằm dưới đường chéo, nhiều điểm ở độ dài tối thiểu 20 từ, còn các láng giềng cosine màu xanh dương phần lớn nằm ở phía trên, 400 đến 600 từ, bất kể đoạn truy vấn dài bao nhiêu. b: với một đoạn trích 174 từ của Romeo, độ tương đồng cosine với mọi đoạn khác theo độ dài của đoạn đó; độ tương đồng tăng theo độ dài; láng giềng gần nhất theo Euclid (vòng cam) là một đoạn 45 từ của nhân vật khác với cosine 0.41, láng giềng gần nhất theo cosine (vòng xanh dương) là một đoạn 481 từ của Romeo với cosine 0.56. c: các cột cho biết tần suất láng giềng gần nhất thuộc cùng một nhân vật: 29% với khoảng cách Euclid trên số đếm thô, 43% với cosine, 43% với khoảng cách Euclid trên vector độ dài đơn vị, so với đường nét đứt mức ngẫu nhiên 12%." loading="lazy">
-<figcaption>Hình 2. Văn bản thật: 229 trích đoạn của chín nhân vật Shakespeare. (a) Láng giềng gần nhất theo Euclid thường chỉ là một trích đoạn ngắn hơn. (b) Một truy vấn từ lời của Romeo: láng giềng Euclid là nhân vật khác, láng giềng cosine vẫn là Romeo. (c) Cosine tìm đúng nhân vật thường xuyên hơn, 43% so với 29%. <a href="#figure-2-numbers">Toàn bộ số đo</a>
+<figcaption>Hình 2. Văn bản thật: 229 trích đoạn của chín nhân vật Shakespeare. (a) Mỗi chấm là một trích đoạn; trục ngang là độ dài của nó, trục dọc là độ dài của láng giềng gần nhất. Láng giềng gần nhất theo Euclid ngắn hơn chính đoạn đó trong 93% trường hợp. (b) Một truy vấn từ lời của Romeo: láng giềng Euclid là nhân vật khác, láng giềng cosine vẫn là Romeo. (c) Láng giềng gần nhất là cùng nhân vật thường xuyên đến đâu: 43% với cosine, 29% với khoảng cách Euclid, và 12% nếu chọn láng giềng ngẫu nhiên. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: các vở kịch của Shakespeare (phạm vi công cộng), theo bản tổng hợp tiny-shakespeare của Karpathy (char-rnn, giấy phép MIT). Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Bất biến theo tỉ lệ và mối liên hệ với khoảng cách Euclid {#scale-invariance-and-the-link-to-euclidean-distance}
 
-Các tính chất chính:
+Có bốn tính chất nên biết:
 
-- **Bất biến theo tỉ lệ**: $$\cos(a x, b y) = \cos(x, y)$$ với mọi $$a, b > 0$$.
-- **Liên hệ với khoảng cách Euclid**: với các vector đơn vị, $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2\cos(x, y)$$. Vậy sau khi chuẩn hóa, xếp hạng theo cosine và xếp hạng theo [[Euclidean Distance]] cho ra cùng các láng giềng.
-- **Khoảng cách cosine** (cosine distance) $$1 - \cos(x, y)$$ tiện dùng nhưng *không* phải là một metric thật sự, vì đi đường vòng có khi lại ngắn hơn đi thẳng. Lấy ba mũi tên ở 0°, 45° và 90°. Khoảng cách trực tiếp từ mũi tên đầu đến mũi tên cuối là $$1 - \cos 90° = 1$$, nhưng đi qua mũi tên ở giữa chỉ tốn $$2(1 - \cos 45°) \approx 0.59$$. Còn bản thân góc, $$\arccos(\cos(x, y))$$, thì là một metric.
-- Với các đặc trưng không âm (số đếm, TF-IDF), giá trị nằm trong $$[0, 1]$$.
+- **Độ dài không ảnh hưởng**: $$\cos(a x, b y) = \cos(x, y)$$ với hai số dương $$a$$ và $$b$$ bất kỳ. Chúng nhân cả tích vô hướng lẫn các độ dài, nên triệt tiêu nhau. Tính chất này gọi là **bất biến theo tỉ lệ** (scale invariance).
+- **Liên hệ với khoảng cách Euclid**: với các vector đã được đưa về độ dài 1, $$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2\cos(x, y)$$ ([[Dot Product and Norms]]). Cosine càng lớn thì khoảng cách càng nhỏ. Vậy sau khi đưa về độ dài 1, cosine và [[Euclidean Distance]] cho ra cùng các láng giềng gần nhất.
+- **Khoảng cách cosine** (cosine distance) $$1 - \cos(x, y)$$ biến độ tương đồng thành một con số bằng 0 khi hai hướng trùng nhau và tăng khi chúng khác nhau. Nhưng nó *không* phải là một metric thật sự ([[Distance Measures]]), vì đi đường vòng có khi lại ngắn hơn đi thẳng. Lấy ba mũi tên ở 0°, 45° và 90°. Khoảng cách trực tiếp từ mũi tên đầu đến mũi tên cuối là $$1 - \cos 90° = 1$$, nhưng đi qua mũi tên ở giữa gồm hai bước 45° và chỉ tốn $$2(1 - \cos 45°) \approx 2 \cdot 0.293 \approx 0.59$$. Còn bản thân góc, $$\arccos(\cos(x, y))$$, thì là một metric giữa các hướng.
+- **Không có thành phần âm thì cosine không âm**: nếu mọi thành phần đều bằng 0 hoặc dương, như với số đếm từ, tích vô hướng không thể âm, nên giá trị nằm giữa 0 và 1.
 
-Kiểm tra mối liên hệ trên ví dụ: $$2 - 2(0.5) = 1$$, và đúng là $$\hat{A} - \hat{C} = (0.707, 0, -0.707)$$ có bình phương độ dài bằng $$1$$.
+Hãy kiểm tra mối liên hệ với khoảng cách Euclid trên hai ghi chú A và C, có cosine 0.5. Công thức cho $$2 - 2(0.5) = 1$$. Tính trực tiếp: chia cho độ dài $$\sqrt{2}$$, ta được $$\hat{A} = (0.707, 0.707, 0)$$ và $$\hat{C} = (0, 0.707, 0.707)$$. Hiệu của chúng, $$(0.707, 0, -0.707)$$, có bình phương độ dài $$0.5 + 0 + 0.5 = 1$$.
 
-Từ công thức có thể rút ra hai lưu ý thực tế. Cosine không xác định với vector không; trong code hãy cộng một $$\epsilon$$ nhỏ vào mẫu số. Và nếu độ lớn mang thông tin (điểm đánh giá, cường độ), cosine sẽ làm mất thông tin đó; khi ấy hãy cân nhắc dùng thẳng tích vô hướng hoặc khoảng cách Euclid.
+Từ công thức có thể rút ra hai lưu ý. Vector 0 có độ dài 0, mà không thể chia cho 0, nên cosine của nó không xác định. Trong code, người ta thường cộng một số rất nhỏ, chẳng hạn $$10^{-8}$$, vào mẫu số để tránh lỗi. Và nếu độ dài mang thông tin, cosine sẽ vứt nó đi. Điểm đánh giá bằng sao là một ví dụ: một người chỉ cho toàn 1 sao và một người chỉ cho toàn 5 sao có cosine bằng 1. Khi đó hãy dùng thẳng tích vô hướng hoặc khoảng cách Euclid.
 
 ## Độ tương đồng cosine được dùng ở đâu {#where-cosine-similarity-is-used}
 
-Hễ một vector đại diện cho ý nghĩa, cosine thường là lựa chọn đầu tiên: tìm kiếm, gợi ý, attention, ghép ảnh với chữ.
+Cosine là lựa chọn đầu tiên thông dụng mỗi khi một vector đại diện cho ý nghĩa. Mỗi ứng dụng dưới đây có bài riêng ở phần sau của sách.
 
-- [[Embeddings]]: tìm kiếm láng giềng gần nhất trên embedding của từ, câu và ảnh thường xếp hạng theo cosine.
-- [[Attention]] chấm điểm một query với các key bằng tích vô hướng; nếu query và key đã được chuẩn hóa thì đó chính là cosine (nhân với một hệ số gọi là nhiệt độ, temperature).
-- [[k-Nearest Neighbors]] trên văn bản hoặc embedding thường dùng cosine thay cho khoảng cách Euclid.
-- [[Contrastive Learning]] (ví dụ quá trình huấn luyện ảnh-văn bản của [[CLIP]]) đẩy độ tương đồng cosine lên cho các cặp khớp nhau và xuống cho các cặp còn lại.
-- [[Retrieval-Augmented Generation]] xếp hạng các đoạn tài liệu theo độ tương đồng cosine với embedding của câu hỏi, rồi đưa những đoạn tốt nhất cho mô hình ngôn ngữ.
-- Các vector trọng số trong [[Neural Networks]] đôi khi được so sánh bằng cosine để xem hai nơ-ron có học được cùng một đặc trưng hay không.
+- [[Embeddings]] là các vector mà mô hình học cho từ, câu hoặc ảnh. Để tìm những mục giống nhau, chúng thường được xếp hạng theo cosine.
+- [[Attention]] so sánh một vector query với các vector key bằng tích vô hướng. Nếu trước đó query và key được đưa về độ dài 1, tích vô hướng này chính là cosine. Khi ấy nó được nhân thêm với một con số, vì các điểm số nằm giữa −1 và 1 sẽ cho những trọng số quá đồng đều.
+- [[k-Nearest Neighbors]] dự đoán từ những mẫu đã biết giống nhất. Với văn bản và embedding, "giống nhất" thường nghĩa là có cosine lớn nhất.
+- [[Contrastive Learning]] huấn luyện mô hình trên các cặp thuộc về nhau. Chẳng hạn, [[CLIP]] dùng ảnh và chú thích của chúng: huấn luyện làm tăng cosine của các cặp khớp nhau và làm giảm cosine của mọi cặp khác.
+- [[Retrieval-Augmented Generation]] cho phép mô hình ngôn ngữ trả lời dựa trên tài liệu. Tài liệu được cắt thành các đoạn, các đoạn được xếp hạng theo cosine giữa embedding của chúng và embedding của câu hỏi, rồi những đoạn tốt nhất được đưa cho mô hình.
+- Trong [[Neural Networks]], có thể so sánh vector trọng số của hai nơ-ron bằng cosine, để xem cả hai có phản ứng với cùng một mẫu hình hay không.
 
-Nếu mọi embedding đều chứa chung một thành phần lớn, chúng sẽ trông giống nhau; hãy trừ đi vector trung bình trước ("căn giữa", centering) để cosine phân biệt tốt hơn.
+**Khi mọi vector có chung một phần lớn.** Lấy $$x = (10, 1)$$ và $$y = (10, -1)$$. Cosine của chúng là $$(100 - 1) / (\sqrt{101}\sqrt{101}) = 99/101 \approx 0.98$$, dù thành phần thứ hai của chúng trái ngược nhau. Thành phần thứ nhất lớn mà cả hai cùng có đã che mất sự khác nhau. Trừ đi trung bình của hai vector, $$(10, 0)$$, ta được $$(0, 1)$$ và $$(0, -1)$$, với cosine bằng −1. Các embedding cũng có thể có một phần chung như vậy. Việc trừ đi trung bình của mọi vector trước khi so sánh gọi là **căn giữa** (centering).
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Tính $$\cos(x, y)$$ với $$x = (3, 4)$$ và $$y = (4, 3)$$, rồi tính cho $$x$$ và $$-2x$$.</summary>
 
-$$x^\top y = 12 + 12 = 24$$ và cả hai chuẩn đều bằng 5, nên $$\cos(x, y) = 24/25 = 0.96$$. Với $$-2x$$, tích vô hướng là $$-2 \lVert x \rVert^2 = -50$$ còn hai chuẩn là 5 và 10, nên cosine bằng $$-1$$: tính bất biến theo tỉ lệ chỉ đúng với hệ số dương.
+Tích vô hướng là $$x^\top y = 12 + 12 = 24$$, và cả hai độ dài đều là $$\sqrt{9 + 16} = 5$$, nên $$\cos(x, y) = 24/25 = 0.96$$. Với $$-2x = (-6, -8)$$, tích vô hướng với $$x$$ là $$-18 - 32 = -50$$ và các độ dài là 5 và 10, nên cosine là $$-50/50 = -1$$. Nhân với một số dương không làm cosine thay đổi, nhưng số âm làm mũi tên quay ngược lại.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao cosine coi một bài báo mười trang và một ghi chú một trang cùng chủ đề là gần nhau, còn khoảng cách Euclid lại coi chúng là xa nhau?</summary>
 
-Vector đếm từ của chúng chỉ gần như cùng một hướng nhưng có độ dài rất khác nhau. Cosine chỉ so sánh hướng, $$\cos(ax, y) = \cos(x, y)$$ với $$a > 0$$, nên bỏ qua độ dài. Khoảng cách Euclid so sánh đầu mút của các mũi tên, và đầu mút của văn bản dài nằm xa đầu mút của văn bản ngắn.
+Bài dài dùng cùng những từ đó nhiều gấp khoảng mười lần, nên hai vector đếm từ gần như cùng hướng nhưng có độ dài rất khác nhau. Cosine bỏ qua độ dài: $$\cos(ax, y) = \cos(x, y)$$ với $$a > 0$$. Khoảng cách Euclid so sánh đầu của các mũi tên, và đầu mũi tên của bài dài nằm xa đầu mũi tên của bài ngắn.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Hai embedding có độ dài đơn vị có độ tương đồng cosine 0.8. Khoảng cách Euclid giữa chúng là bao nhiêu?</summary>
 
-$$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2 \cdot 0.8 = 0.4$$, nên khoảng cách là $$\sqrt{0.4} \approx 0.63$$. Vì đây là hàm giảm theo cosine, trên các vector đã chuẩn hóa hai cách đo xếp hạng láng giềng giống hệt nhau (xem [Bất biến theo tỉ lệ và mối liên hệ với khoảng cách Euclid](#scale-invariance-and-the-link-to-euclidean-distance)).
+$$\lVert \hat{x} - \hat{y} \rVert^2 = 2 - 2 \cdot 0.8 = 0.4$$, nên khoảng cách là $$\sqrt{0.4} \approx 0.63$$. Trong công thức này, cosine lớn hơn luôn cho khoảng cách nhỏ hơn, nên với các vector dài 1, hai cách đo xếp hạng láng giềng giống hệt nhau (xem [Bất biến theo tỉ lệ và mối liên hệ với khoảng cách Euclid](#scale-invariance-and-the-link-to-euclidean-distance)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Hai người dùng chấm cùng ba bộ phim là $$(1, 1, 1)$$ và $$(5, 5, 5)$$ trên thang 1–5. Độ tương đồng cosine nói gì về họ, và điều đó có đúng không?</summary>
 
-Cosine bằng 1, tức "gu giống hệt nhau", trong khi một người ghét mọi bộ phim còn người kia thích tất cả. Ở đây chính độ lớn mang thông tin, và cosine vứt nó đi. Hãy trừ điểm giữa của thang đo, tức 3, trước: hai vector thành $$(-2, -2, -2)$$ và $$(2, 2, 2)$$, và cosine của chúng bằng $$-1$$. Hoặc dùng một thước đo giữ lại độ lớn, như khoảng cách Euclid. (Trừ điểm trung bình của riêng từng người, một bước quen thuộc trong các hệ thống gợi ý, không giúp gì ở đây: cả hai vector đều thành 0 và cosine không xác định.)
+Cosine bằng 1, tức "gu giống hệt nhau", trong khi một người ghét mọi bộ phim còn người kia thích tất cả. Hai vector cùng hướng, và chúng chỉ khác nhau ở độ dài, thứ mà cosine bỏ qua. Hãy trừ điểm giữa của thang đo, tức 3, trước: hai vector thành $$(-2, -2, -2)$$ và $$(2, 2, 2)$$, và cosine của chúng bằng $$-1$$. Hoặc dùng một thước đo giữ lại độ dài, như khoảng cách Euclid. (Trừ điểm trung bình của riêng từng người, một bước quen thuộc trong các hệ thống gợi ý, không giúp gì ở đây: cả hai vector đều thành 0 và cosine không xác định.)
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong một mô hình embedding, gần như mọi cặp câu đều có cosine trên 0.9, nên kết quả tìm kiếm trông như ngẫu nhiên. Nguyên nhân có thể là gì, và cách sửa đơn giản là gì?</summary>
 
-Các embedding có chung một thành phần lớn, nên tất cả chỉ gần cùng một hướng và cosine bị thành phần đó chi phối. Hãy trừ embedding trung bình (căn giữa) trước khi tính cosine; khi đó chính sự khác nhau giữa các câu mới quyết định góc.
+Nguyên nhân có thể là mọi embedding có chung một phần lớn, nên tất cả chỉ gần cùng một hướng, giống như $$(10, 1)$$ và $$(10, -1)$$ ở trên. Hãy trừ embedding trung bình (căn giữa) trước khi tính cosine. Phần còn lại là sự khác nhau giữa các câu, và chính nó quyết định góc.
 
 </details>
 
@@ -177,9 +179,9 @@ Các embedding có chung một thành phần lớn, nên tất cả chỉ gần 
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Hình 2: toàn bộ số đo.** Vector đếm từ của 229 đoạn trích (20 đến 600 từ gồm các dòng liên tiếp, 5,878 từ khác nhau) của chín nhân vật Shakespeare trong chín vở kịch. (a) Khoảng cách Euclid chủ yếu đo độ dài. Với 93% đoạn trích, láng giềng gần nhất theo Euclid ngắn hơn chính đoạn đó (trung vị 58 từ so với 121), thường là một trong những đoạn ngắn nhất, vì một vector đếm ngắn nằm gần gốc tọa độ nên gần mọi thứ. Còn láng giềng theo cosine thì không phụ thuộc vào độ dài của đoạn truy vấn.
+**Hình 2: toàn bộ số đo.** Vector đếm từ của 229 đoạn trích (20 đến 600 từ gồm các dòng liên tiếp, 5,878 từ khác nhau) của chín nhân vật Shakespeare trong chín vở kịch. (a) Khoảng cách Euclid chủ yếu đo độ dài. Với 93% đoạn trích, láng giềng gần nhất theo Euclid ngắn hơn chính đoạn đó: độ dài trung vị là 58 từ với các láng giềng và 121 từ với các đoạn trích. Nó thường là một trong những đoạn ngắn nhất. Một đoạn ngắn có các số đếm nhỏ, nên vector của nó nằm gần gốc tọa độ, còn đầu của hai vector dài thường cách xa nhau. Còn độ dài của láng giềng theo cosine hầu như không phụ thuộc vào độ dài của đoạn truy vấn.
 
-(b) Một truy vấn: 174 từ đầu tiên của Romeo. Láng giềng gần nhất theo Euclid là một đoạn 45 từ của nhân vật khác, chỉ đứng thứ 59 theo cosine; láng giềng gần nhất theo cosine là 481 từ của Romeo. Cosine cũng không hoàn toàn bỏ qua độ dài: trên số đếm thô, đoạn càng dài càng chia sẻ nhiều từ thông dụng với mọi đoạn khác, nên láng giềng theo cosine dài hơn đoạn truy vấn trong 91% trường hợp.
+(b) Một truy vấn: 174 từ đầu tiên của Romeo. Láng giềng gần nhất theo Euclid là một đoạn 45 từ của nhân vật khác, chỉ đứng thứ 59 theo cosine; láng giềng gần nhất theo cosine là 481 từ của Romeo. Cosine cũng không hoàn toàn bỏ qua độ dài: đoạn dài chứa nhiều từ thông dụng hơn, nên có nhiều từ chung hơn với mọi đoạn khác, và láng giềng theo cosine dài hơn đoạn truy vấn trong 91% trường hợp.
 
 (c) Nếu đo bằng tỉ lệ đoạn gần nhất thuộc cùng một nhân vật, cosine đạt 43% so với 29% của khoảng cách Euclid (ngẫu nhiên: 12%). Khoảng cách Euclid giữa các vector độ dài đơn vị chọn ra đúng những láng giềng như cosine, đúng như đẳng thức ‖x̂ − ŷ‖² = 2 − 2 cos(x, y) đòi hỏi.
 

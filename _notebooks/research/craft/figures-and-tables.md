@@ -1,35 +1,35 @@
 ---
 title: Figures and Tables
-updated: 2027-01-01
+updated: 2027-01-02
 order: 5
 tags: [research-craft, visualization, writing]
 aliases: [Scientific Figures, Data Visualization, Plotting Results]
 ---
-> **Why it matters.** Many readers go to the figures early, and a hurried one may look at nothing else. A good figure lets them check your claim in seconds. A careless one hides a real effect, or shows an effect that is not there. The rules are few, most have evidence behind them, and none of them needs artistic talent.
+> **Why it matters.** Many readers go to the figures early, and a hurried one may look at nothing else. A good figure lets them check your claim in seconds. A careless one hides a real effect, or shows an effect that is not there. This note collects a small number of rules for avoiding that. Most of them have been tested in experiments with readers, and none of them needs artistic talent.
 
 **Builds on:** [[Experiments and Statistics]] · [[Evaluation Metrics]]<br>**Leads to:** [[Writing a Paper]] · [[Reading Papers]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## Start from the question
 
-Before you open a plotting library, write one sentence: *after this figure, the reader should believe that ...*. "Results on the benchmark" is a topic. "Our method needs a quarter of the labels to reach the same accuracy" is a claim, and it already tells you what to draw: accuracy against number of labels, two curves, and a horizontal gap between them.
+Before you open a plotting library, write one sentence: *after this figure, the reader should believe that ...*. "Results on the benchmark" is a topic. "Our method needs a quarter of the labels to reach the same accuracy" is a claim, and it already tells you what to draw: accuracy on the vertical axis, the number of labelled examples on the horizontal axis, and one curve per method. The claim is then the horizontal distance between the two curves. If the old method reaches 80% with 4,000 labels and the new one with 1,000, the reader can see the quarter.
 
-The sentence also tells you which comparison must be easy, and the comparison decides the chart:
+The sentence also tells you which comparison must be easy, and the comparison decides the chart. In the table, an interval is a short line that shows how uncertain a value is, and a cut axis is one that does not start at zero. Both are explained further below.
 
 | The reader must compare | Draw | Avoid |
 |---|---|---|
 | a few methods on one number | dots with intervals, sorted by value | bars from a cut axis, pie charts |
-| a trend over steps, data or size | lines, few of them, labelled at their ends | twelve lines and a legend |
-| two methods on the same tasks or seeds | the paired differences | two separate clouds |
+| a trend over training steps, data or model size | lines, few of them, labelled at their ends | twelve lines and a box that lists their names |
+| two methods on the same tasks or the same random seeds | one difference per task or seed | two separate groups of dots |
 | two numeric quantities | a scatter plot | two y-axes on one plot |
-| values over a grid | a heatmap with an ordered colour map | 3D surfaces |
+| values over a grid | a heatmap (a grid of coloured cells) that goes from dark to light | 3D surfaces |
 | exact values that others will quote | a table | a chart with numbers on every bar |
 
 If you cannot write the sentence, the figure probably belongs in the appendix, or in your own notes.
 
 ## Put the comparison on a shared axis
 
-Why dots and bars, and not pies and bubbles? Because people read some encodings much more accurately than others. In 1984 Cleveland and McGill showed people simple charts with two marked values and asked what percentage the smaller was of the larger. Heer and Bostock (2010) repeated the experiment online and added more chart types. Figure 1 shows their results.
+Why dots and bars, and not pies and bubbles? A chart can show a value as a height, a length, an angle or an area, and people read some of these much more accurately than others. In 1984 Cleveland and McGill showed people simple charts with two marked values and asked what percentage the smaller was of the larger. If the values were 30 and 50, for example, the right answer was 60%, and somebody who said 56% missed by 4 points. Heer and Bostock (2010) repeated the experiment online and added more chart types. Figure 1 shows their results.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 322" width="620" role="img" aria-label="Dot plot of mean log error with 95% intervals for nine ways of showing two numbers. Position judgements are most accurate, then length and angle, then area">
@@ -87,19 +87,19 @@ Why dots and bars, and not pies and bubbles? Because people read some encodings 
 <circle class="f3" cx="477.5" cy="260.0" r="4.5"/>
 <text class="t" x="618.0" y="264.0" text-anchor="end">5.9 points</text>
 </svg>
-<figcaption>Figure 1. How well people judge the ratio of two values, by chart type, with 95% intervals. The error is measured as log<sub>2</sub>(|judged − true| + 1/8), in percentage points; the right column turns the mean back into points. Heights on a shared baseline (blue) are read best, lengths without a shared baseline (orange) and angles worse, and areas worst.
+<figcaption>Figure 1. How well people judge the ratio of two values, by chart type, with 95% intervals. The axis shows log<sub>2</sub>(|judged − true| + 1/8), where the difference is in percentage points, so that a few very large misses do not dominate the mean. A miss of 2 points, for example, becomes log<sub>2</sub>(2.125) ≈ 1.1. The right column turns each mean back into points. Heights that start from the same line (blue) are read best, lengths that start at different places (orange) and angles worse, and areas worst.
 <span class="nb-credit">Data: Heer and Bostock (2010), <a href="https://homes.cs.washington.edu/~jheer/files/2010-MTurk-CHI.pdf">Crowdsourcing Graphical Perception</a>, Fig. 4, read from the vector graphic. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-The typical miss grows from about 2 points for bars side by side to about 6 for bubbles. The rule: **give the most important comparison a position on a common axis, and put the things to compare next to each other.** Colour, size and shape can carry the less important information. The same ranking explains why stacked bars are weak. Only the bottom segment has a shared baseline; every other segment has to be judged by length alone.
+The typical miss grows from about 2 points for bars side by side to about 6 for bubbles. This gives a rule: **give the most important comparison a position on a common axis, and put the things to compare next to each other.** Colour, size and shape can carry the less important information. The same results explain why stacked bars are hard to read. Only the bottom segments all start from the same line. Every other segment starts at a different height, so its length has to be judged alone.
 
-This ranks averages, not every reader: in a later study, 20 to 25% of people did consistently better with a chart other than bars (Davis et al., 2022).
+These are averages over many people, and single readers differ. In a later study, 20 to 25% of people did consistently better with a chart other than bars (Davis et al., 2022).
 
 ## Choose an axis that does not exaggerate
 
-A bar says "this much" with its length, so the length must start at zero. Cut the axis and the picture lies even though every label is correct. In five experiments by Yang et al. (2021), 83.5% of participants judged differences as larger when the bars started above zero. A warning just before weakened the effect but did not remove it.
+A bar shows a value by its length, so the length must start at zero. If the axis starts higher, the picture is wrong even though every label is correct: on an axis from 80, a bar for 90 is twice as long as a bar for 85. In five experiments by Yang et al. (2021), 83.5% of participants judged differences as larger when the bars started above zero. Warning them about the axis just before weakened the effect but did not remove it.
 
-Starting at zero is not a rule for every chart, though. Going from 84.4% to 85.2% accuracy can matter, and on an axis from 0 to 100 it is invisible. The way out is to change the mark. A dot or a line shows a position, not a length, so its axis may start near the data. Even then a tight axis makes a small difference look big (Correll et al., 2020), so give the reader a scale for "big": show the run-to-run variation in the same plot. Figure 2 does this.
+Starting at zero is not a rule for every chart, though. Going from 84.4% to 85.2% accuracy can matter, and on an axis from 0 to 100 it is invisible. In that case use something other than a bar. A dot or a line shows a position, not a length, so its axis may start near the data. Even then a tight axis makes a small difference look big (Correll et al., 2020), so give the reader something to compare it with: show in the same plot how much the results vary from run to run. Figure 2 does this for three invented methods: baseline A with a mean accuracy of 84.4%, baseline B with 84.8%, and "ours" with 85.2%.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 300" width="640" role="img" aria-label="Left: three bars on an axis that starts at 84, where the bar of our method looks three times as tall as that of the baseline. Right: the same results as five dots per method with mean and interval, and the per-seed differences to the baseline, whose interval excludes zero">
@@ -181,57 +181,57 @@ Starting at zero is not a rule for every chart, though. Going from 84.4% to 85.2
 <line class="c2" x1="478.0" y1="236.0" x2="581.0" y2="236.0"/>
 <circle class="f2" cx="529.5" cy="236.0" r="4.5"/>
 </svg>
-<figcaption>Figure 2. The same invented results drawn twice, five training seeds per method. Before: bars from 84, so "ours" looks three times as good as baseline A, and nothing shows the noise. After: one small dot per seed, the mean and its 95% interval. The lower plot subtracts the two methods seed by seed, which is the comparison the claim is about (computed).</figcaption>
+<figcaption>Figure 2. The same invented results drawn twice, five training seeds (runs that differ only by chance) per method. Before: bars from 84, so the bar of "ours" has height 85.2 − 84 = 1.2 and that of baseline A only 0.4. "Ours" looks three times as good, and nothing shows how much the runs vary. After: one small dot per seed, the mean and its 95% interval. The lower plot subtracts the two methods seed by seed, which is the comparison the claim is about (computed).</figcaption>
 </figure>
 
-**Log scales** are for ratios. On a log axis equal steps mean equal multiplications: from 1 to 10 is as far as from 10 to 100. Use one when the values span several powers of ten or when "ten times more data" is the natural unit. If you plot both axes on a log scale, a power law $$y = a x^{-b}$$ becomes a straight line,
+**Log scales** are for ratios. On a log axis equal steps mean equal multiplications: from 1 to 10 is as far as from 10 to 100. Use one when the values run from, say, 10 to 1,000,000, or when your claim is about multiplying, such as "with ten times more data". Log scales also make one common pattern easy to see. Suppose the error halves every time the data grow fourfold: 8% with 1,000 examples, 4% with 4,000, 2% with 16,000. This is a **power law**, $$y = a x^{-b}$$, where $$x$$ is the amount of data, $$y$$ the error, $$a$$ a constant, and $$b$$ says how fast the error falls. Here $$b = 0.5$$, because $$4^{-0.5} = 1/2$$. If both axes are on a log scale, a power law becomes a straight line,
 
 $$
 \log y = \log a - b \log x ,
 $$
 
-and the slope is the exponent. Say "log scale" on the axis, and never draw bars on one: a log axis has no zero, so the bar's starting point is arbitrary.
+and its slope is $$-b$$, here −0.5. Say "log scale" on the axis, and never draw bars on one. Dividing by ten again and again never reaches zero, so a log axis has no zero, and the place where the bar starts is arbitrary.
 
 ## Show the noise
 
-A mean without its variation is half a result. With 3 to 10 runs the best display is the simplest: **draw every run as a dot**, then add the mean and an interval. It reveals what a summary hides. Weissgerber et al. (2015) show four datasets, one symmetric, one with an outlier, one with two clusters and one with unequal group sizes, that all give nearly the same bar chart.
+A mean alone does not tell the reader whether another run would give the same result. With 3 to 10 runs there is a simple way to show it: **draw every run as a dot**, then add the mean and an interval. The dots also show what a mean and a bar hide. Weissgerber et al. (2015) show four datasets, one symmetric, one with an outlier (a single value far from the rest), one with two clusters and one with unequal group sizes, that all give nearly the same bar chart.
 
 ### Say what the error bar is
 
 An error bar can mean at least three things, and they differ in length. Take the five accuracies of baseline A in Figure 2: 84.1, 84.6, 83.9, 85.0 and 84.4, with mean 84.4.
 
-- **Standard deviation**, 0.43: how much single runs differ. It does not shrink with more runs.
-- **Standard error**, $$0.43 / \sqrt 5 = 0.19$$: how uncertain the mean is.
-- **95% confidence interval**, $$\pm\, 2.78 \times 0.19 = \pm\, 0.53$$: a range for the true mean. The factor 2.78 comes from the t-distribution for five runs; for three runs it is 4.30.
+- **Standard deviation**, 0.43: how far single runs typically lie from the mean. The distances from 84.4 are −0.3, 0.2, −0.5, 0.6 and 0. Square them, add them up (0.74), divide by the number of runs minus one (4), and take the square root: $$\sqrt{0.74/4} = 0.43$$. More runs do not make it smaller, because single runs keep varying as before.
+- **Standard error**, $$0.43 / \sqrt 5 = 0.19$$: how uncertain the mean of the 5 runs is. It shrinks as you add runs.
+- **95% confidence interval**, $$84.4 \pm 2.78 \times 0.19 = 84.4 \pm 0.53$$: a range for the true mean, the value you would get from a very large number of runs. Ranges computed in this way contain the true mean in 95% of experiments. The factor 2.78 comes from a table of the t-distribution for five runs. For three runs it is 4.30, because so few runs also give a poor estimate of the spread.
 
-The standard error always gives the shortest bar, which is why it is popular and why a bar without a label tells the reader nothing. Put it in the caption: what the bar is, over how many runs, and what varied between the runs (seed, data split, or both). The NeurIPS paper checklist asks for the same information.
+So the bar can be 0.19, 0.43 or 0.53 long on each side for the same five runs, and the standard error always looks best. A reader who is not told which one it is cannot use it. Put it in the caption: what the bar is, over how many runs, and what varied between the runs (seed, data split, or both). The NeurIPS paper checklist asks for the same information.
 
 ### Do not judge by overlap
 
-It is tempting to say "the bars overlap, so there is no difference". That is wrong. Take two independent means from many runs, each with a standard error of 0.2, whose 95% intervals just touch:
+It is tempting to say "the error bars overlap, so there is no difference". That is wrong, and a calculation shows why. Take two methods whose runs have nothing to do with each other. Both means come from many runs and have a standard error of 0.2, and their 95% intervals just touch:
 
-1. Each interval reaches $$1.96 \times 0.2 = 0.392$$ to either side of its mean. The intervals touch, so the means are $$2 \times 0.392 = 0.784$$ apart.
-2. The difference of the two means has its own standard error. Variances of independent values add, so it is $$\sqrt{0.2^2 + 0.2^2} = \sqrt 2 \times 0.2 = 0.283$$. This is less than the $$0.2 + 0.2 = 0.4$$ that comparing the two bars by eye assumes.
-3. The gap is therefore $$0.784 / 0.283 = 2.77$$ standard errors of the difference, which gives $$p \approx 0.006$$, far below 0.05.
+1. With many runs the factor for a 95% interval is 1.96 instead of 2.78. Each interval therefore reaches $$1.96 \times 0.2 = 0.392$$ to either side of its mean. The intervals touch, so the means are $$2 \times 0.392 = 0.784$$ apart.
+2. The difference of the two means has its own standard error. Variances of independent values add, so it is $$\sqrt{0.2^2 + 0.2^2} = \sqrt 2 \times 0.2 = 0.283$$. This is less than $$0.2 + 0.2 = 0.4$$, which is what you use without noticing when you put one error bar next to the other.
+3. The gap is therefore $$0.784 / 0.283 = 2.77$$ standard errors of the difference. If the two methods were really equally good, a gap this large would appear in only about 0.6% of experiments. This is the p-value, $$p \approx 0.006$$, and it is far below the usual limit of 0.05.
 
 The result is the same for any standard error, as long as both means have the same one. So intervals can overlap a little and the difference can still be clear.
 
-The better fix is to plot the difference itself. In Figure 2 the intervals of A and "ours" overlap. But both methods used the same five seeds, and the differences are 0.9, 1.3, 0.4, 0.5 and 0.9, with mean 0.8 and 95% interval 0.35 to 1.25. That excludes zero. [[Experiments and Statistics]] explains why pairing helps, and what to do with many tasks or few runs.
+It is clearer to plot the difference itself. In Figure 2 the intervals of A and "ours" overlap. But both methods used the same five seeds, so you can subtract them seed by seed. The differences are 0.9, 1.3, 0.4, 0.5 and 0.9, with mean 0.8 and standard deviation 0.36. The 95% interval follows as before: $$0.8 \pm 2.78 \times 0.36/\sqrt 5 = 0.8 \pm 0.45$$, so from 0.35 to 1.25. Zero, which would mean "no difference", is not in it. Subtracting helps because a seed that is lucky for one method is often lucky for the other too, and that shared luck cancels. [[Experiments and Statistics]] explains this, and what to do with many tasks or few runs.
 
 ## Smoothing learning curves
 
-Raw training curves are noisy, so tools draw an **exponential moving average** (EMA). At each step, the smoothed value $$s_t$$ is a mix of the previous smoothed value $$s_{t-1}$$ and the new raw value $$y_t$$. The number $$\beta$$, between 0 and 1, says how much of the old value to keep:
+The training loss jumps up and down from step to step, because each step uses a different small batch of data. Plotting tools therefore draw a smoothed curve, usually an **exponential moving average** (EMA). At each step, the smoothed value $$s_t$$ is a mix of the previous smoothed value $$s_{t-1}$$ and the new raw value $$y_t$$. The number $$\beta$$, between 0 and 1, says how much of the old value to keep:
 
 $$
 s_t = \beta\, s_{t-1} + (1 - \beta)\, y_t
 $$
 
-For example, let $$\beta = 0.9$$ and let the smoothed loss be 2.0. If the next raw loss jumps to 3.0, the smoothed loss moves only to $$0.9 \times 2.0 + 0.1 \times 3.0 = 2.1$$. In TensorBoard, the smoothing slider sets $$\beta$$. TensorBoard starts from $$s_0 = 0$$, which makes the first values too small, and divides by $$1 - \beta^t$$ to correct this.
+For example, let $$\beta = 0.9$$ and let the smoothed loss be 2.0. If the next raw loss jumps to 3.0, the smoothed loss moves only to $$0.9 \times 2.0 + 0.1 \times 3.0 = 2.1$$. In TensorBoard, a common tool for watching training, the smoothing slider sets $$\beta$$. It starts from $$s_0 = 0$$, which makes the first values too small: with a first loss of 2.0 and $$\beta = 0.9$$, $$s_1$$ is only $$0.1 \times 2.0 = 0.2$$. To correct this, it divides $$s_t$$ by $$1 - \beta^t$$, where $$t$$ is the number of the step. At step 1 that is $$0.2 / (1 - 0.9) = 2.0$$, the right value. At later steps the divisor is close to 1 and changes little.
 
-A larger $$\beta$$ gives a calmer curve, and it has a price. Two facts describe both sides:
+A larger $$\beta$$ gives a calmer curve, but the curve also reacts later. Both effects can be computed:
 
-- If the noise is independent from step to step, its standard deviation is multiplied by $$\sqrt{(1-\beta)/(1+\beta)}$$.
-- The smoothed curve runs behind a steady trend by $$\beta / (1 - \beta)$$ steps.
+- If the jumps at different steps have nothing to do with each other, smoothing multiplies their standard deviation by $$\sqrt{(1-\beta)/(1+\beta)}$$. For $$\beta = 0.9$$ this is $$\sqrt{0.1/1.9} = 0.23$$, so 23% of the noise is left.
+- If the loss falls by the same amount in every step, the smoothed curve shows each value $$\beta / (1 - \beta)$$ steps too late. For $$\beta = 0.9$$ this is $$0.9/0.1 = 9$$ steps.
 
 | $$\beta$$ | noise left | delay |
 |---|---|---|
@@ -239,7 +239,7 @@ A larger $$\beta$$ gives a calmer curve, and it has a price. Two facts describe 
 | 0.9 | 23% | 9 steps |
 | 0.99 | 7% | 99 steps |
 
-So heavy smoothing does not only clean the curve. It moves events later, and it flattens short ones, as Figure 3 shows.
+Heavy smoothing therefore also changes what the curve shows. Events appear later than they happened, and short ones almost disappear, as Figure 3 shows.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 262" width="640" role="img" aria-label="Training loss over 1000 steps drawn twice. Left: only a heavily smoothed curve, where a loss spike at step 600 is a small late bump. Right: the raw values in the background with a lightly smoothed curve, where the spike is clear">
@@ -282,44 +282,44 @@ So heavy smoothing does not only clean the curve. It moves events later, and it 
 <text class="t" x="430.0" y="120.0">EMA, β = 0.9</text>
 <text class="t" x="525.7" y="66.0">spike at step 600</text>
 </svg>
-<figcaption>Figure 3. One training run with a loss spike at step 600 (simulation). Before: with β = 0.99 the spike, which reaches 2.5, becomes a bump of 0.7 that peaks 23 steps late. After: light smoothing over the raw values keeps the spike visible.</figcaption>
+<figcaption>Figure 3. One training run with a loss spike at step 600 (simulation). Before: the raw loss jumps to 2.5, but with β = 0.99 the curve only rises from about 0.6 to 0.7, and its peak comes 23 steps late. After: the raw values are drawn in the background, and the light smoothing (β = 0.9) keeps the spike visible.</figcaption>
 </figure>
 
 In practice:
 
 - Keep the raw values behind the smoothed line, use the same smoothing for every method, and give the setting in the caption.
-- Smoothing removes noise *within* one run. It says nothing about differences *between* runs. For that, train several seeds and draw each one thinly, or a band with a stated meaning.
-- Never pick the best runs. Patterson et al. (2024) could match a famous published learning curve much more closely by showing the best 5 of 30 seeds, and they call this bad practice.
+- Smoothing removes noise *within* one run. It says nothing about differences *between* runs. For that, train several seeds and draw each one as a thin line. Or draw the mean with a shaded band, and say in the caption what the band is, for example a 95% interval.
+- Never show only the best runs. Patterson et al. (2024) ran a known method with 30 seeds. The mean over all 30 was further from a famous published curve of that method than the mean over the best 5. They call picking the best seeds bad practice, because the reader then sees results that the method usually does not reach.
 
-The same honesty applies to **example outputs**: generated images, translations, segmentations. Suppose a model succeeds on 20% of prompts. Draw ten samples and show the best, and the chance of a good-looking example is $$1 - 0.8^{10} = 89\%$$. So state the rule: "the first eight test items", or "random, seed 0". Give the baselines the same inputs and the same number of tries, and include failures.
+**Example outputs**, such as generated images or translations, can mislead in the same way. Suppose a model fails on 80% of inputs. If you try ten inputs, all ten fail with probability $$0.8^{10} \approx 0.11$$. So with probability $$1 - 0.11 = 0.89$$ you have at least one good example to show, although the model is usually wrong. State how you chose the examples: "the first eight test items", or "drawn at random". Give the baselines the same inputs and the same number of tries, and include failures.
 
 ## Colour, labels and captions
 
 ### Colour
 
-Colour should mean something. Three kinds of data need three kinds of palette:
+Use colour to show information. Three kinds of data need three kinds of palette (sets of colours):
 
-- **Categories** (methods, datasets): clearly different hues, at most five or six. Use the same colour for the same method in the whole paper.
-- **Ordered values** (attention weights, density): a **sequential** map that goes steadily from dark to light, such as viridis.
-- **Values around a meaningful middle** (correlation, change against a baseline): a **diverging** map, with its neutral colour exactly at the middle value.
+- **Categories** (methods, datasets): clearly different colours, such as blue, orange and green, at most five or six. Use the same colour for the same method in the whole paper.
+- **Ordered values** (temperatures, number of examples per cell): a **sequential** colour map that goes steadily from dark to light, such as viridis, which runs from dark purple to yellow.
+- **Values around a meaningful middle** (a change against a baseline, where 0 means no change): a **diverging** map, which goes from one colour through a neutral grey or white to another. Put the neutral colour exactly at the middle value.
 
-Avoid rainbow maps such as jet. Their brightness goes up and down, so they create edges that are not in the data and hide some that are (Crameri et al., 2020).
+Avoid rainbow maps such as jet, which runs from blue through green and yellow to red. Their brightness goes up and down although the values only go up, so they create edges that are not in the data and hide some that are (Crameri et al., 2020).
 
-Colour-vision deficiency affects up to 8% of men and 0.5% of women. In a sample of 4,964 images from biology papers, 12.8% would be hard to read for people with the most common form (Stevens et al., 2024). A colour-blind-safe palette, such as the eight colours of Okabe and Ito, solves half of the problem. The other half is lightness. In that palette, orange and sky blue have almost the same lightness (about 70 on a scale of 100), so they turn into the same grey in a black-and-white print, and both are too pale for thin lines on white. So never let colour work alone: add a direct label, a marker or a line style. A quick test is to print the page in grey.
+Up to 8% of men and 0.5% of women are colour-blind: they cannot tell some colours apart, most commonly certain reds and greens. In a sample of 4,964 images from biology papers, 12.8% would be hard to read for people with the most common form (Stevens et al., 2024). The eight colours chosen by Okabe and Ito can be told apart by most colour-blind readers. They do not help when the page is printed in grey, because then only the lightness of a colour is left. In that palette, orange and sky blue have almost the same lightness (about 70 on a scale of 100), so they turn into the same grey in a black-and-white print, and both are too pale for thin lines on white. So never show a difference by colour alone: add a name next to the line, a different marker shape, or a dashed line. A quick test is to print the page in grey.
 
 ### Labels
 
-Write the name of each line next to its end instead of in a legend, so that the reader does not have to look back and forth. With many lines, colour yours and the strongest baseline, and draw the others in grey. Remove 3D effects, heavy grids and boxes. Tufte's advice to erase all ink that is not data is a useful habit, not a proven law: in an experiment with 20 people, decorated charts were read as accurately as plain ones and remembered better weeks later (Bateman et al., 2010).
+Write the name of each line next to its end instead of in a legend (a separate box that lists colours and names), so that the reader does not have to look back and forth. With many lines, colour yours and the strongest baseline, and draw the others in grey. Remove 3D effects, heavy grids and boxes. Edward Tufte's well-known books on charts advise erasing all ink that does not show data. This is useful against clutter, but plain charts are not always better for the reader. In an experiment with 20 people, decorated charts were read as accurately as plain ones and remembered better weeks later (Bateman et al., 2010).
 
 ### Captions and diagrams
 
 The caption should let a reader understand the figure without the text: what is plotted, what the bars or bands mean, how many runs, and what to conclude. The NeurIPS 2026 template asks for a key take-away message in every caption.
 
-For a **method diagram**, the usual problem is missing information rather than ugly drawing. A set of guidelines for neural network diagrams, built from interviews with 12 researchers (Marshall et al., 2025), includes these: show the input and output of the whole system, use one kind of arrow for data flow, carry one concrete example through, name things precisely ("BERT", not "embedding"), and do not colour for decoration. If an image generator drew the diagram, check every box and arrow against the method, because a wrong diagram can look perfect.
+A **method diagram** is the figure that shows the parts of your method and how data flow between them. It more often suffers from missing information than from ugly drawing. A set of guidelines for neural network diagrams, built from interviews with 12 researchers (Marshall et al., 2025), includes these: show the input and output of the whole system, use one kind of arrow for data flow, follow one concrete example, such as one sentence, from input to output, name things precisely (the name of the model you used, "BERT", instead of only "embedding"), and do not colour for decoration. If an image generator drew the diagram, check every box and arrow against the method, because such a tool can draw a diagram that looks professional and still connects the wrong parts.
 
 ## Tables
 
-Use a table when readers need exact numbers, and a chart when they need to see a pattern (Figure 4). A very large table often works best in the appendix, with a plot of the main comparison in the text.
+Use a table when readers need exact numbers, and a chart when they need to see a pattern (Figure 4). Put a very large table in the appendix, for readers who look up single numbers, and show its main comparison as a plot in the text.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 190" width="640" role="img" aria-label="The same results table twice. Left: boxed cells, centred numbers with four decimals, no units. Right: three horizontal rules, aligned numbers with one decimal and intervals, units in the header">
@@ -381,16 +381,16 @@ Use a table when readers need exact numbers, and a chart when they need to see a
 <figcaption>Figure 4. The same invented results as a careless and a careful table. After: no vertical lines, one unit per column, numbers aligned so that digits line up, no more decimals than the noise allows, and bold used by one stated rule, also when it favours a baseline (schematic).</figcaption>
 </figure>
 
-- **Lines.** Use three horizontal rules: top, under the header, bottom. The manual of the LaTeX package `booktabs`, which conference templates recommend, puts it bluntly: never use vertical rules, never use double rules.
-- **Digits.** With an interval of ± 0.5, the second decimal is noise. Give every number in a column the same number of decimals and align on the decimal point.
+- **Lines.** Use three horizontal rules: top, under the header, bottom. The manual of `booktabs`, an add-on for tables in the typesetting system LaTeX that conference templates recommend, says the same: never use vertical rules, never use double rules.
+- **Digits.** If the interval is ± 0.5, the true mean of 84.4 may well be 84.1 or 84.8, so a second decimal such as 84.43 tells the reader nothing. Give every number in a column the same number of decimals and align on the decimal point.
 - **Units and direction.** Put units in the header, and an arrow that says whether higher or lower is better.
-- **Bold.** Say what it means. Bold for the highest mean suggests a winner even when the gap is noise. A more honest rule is to bold every method that cannot be told apart from the best one.
+- **Bold.** Say what it means. Bold for the highest mean suggests a winner even when the gap could be chance. A more honest rule is to bold the best method and every method whose difference from it has an interval that contains zero.
 
 ## Make it at the right size, from code
 
-The most common technical fault is tiny text, and it has a simple cause: a figure drawn large and shrunk later. The default matplotlib figure is 6.4 inches wide with 10-point text. Place it in a 3.25-inch column and everything shrinks by $$3.25 / 6.4 = 0.51$$, so the text ends up at 5 points, while the paper around it uses 10. ICML's accessibility guide asks for figure text no smaller than the caption text.
+The most common technical fault is tiny text, and it has a simple cause: a figure drawn large and shrunk later. Matplotlib, the most common plotting library in Python, draws a figure 6.4 inches wide with 10-point text by default. (A point is the unit of text size, 1/72 of an inch.) Place the figure in a column that is 3.25 inches wide, and everything shrinks to $$3.25 / 6.4 = 0.51$$ of its size. The text ends up at about 5 points, while the paper around it uses 10. ICML's accessibility guide asks for figure text no smaller than the caption text.
 
-The fix is to **draw at the final size** and include the file without scaling. Put the settings in one style file and use it for every figure in the paper:
+The fix is to **draw at the final size** and include the file without scaling. Put the settings in one style file and use it for every figure in the paper. The first line sets the width and height in inches. The font settings make the text look like the text of the paper, and the two `fonttype` lines keep the text in the saved file searchable:
 
 ```ini
 # paper.mplstyle: figures drawn at their printed size
@@ -424,34 +424,34 @@ Load it with `plt.style.use("paper.mplstyle")`. For a one-column page such as Ne
 
 Three habits save time later:
 
-- **Save charts and diagrams as PDF**, which stays sharp at any zoom. Use PNG for screenshots and photos, or JPEG if the file is too large. A scatter plot with a million points makes a huge PDF; pass `rasterized=True` for the points only, and the text stays sharp.
+- **Save charts and diagrams as PDF.** A PDF stores lines and letters as shapes, so it stays sharp at any zoom. PNG and JPEG store a fixed grid of pixels. Use PNG for screenshots and photos, or JPEG if the file is too large. A scatter plot with a million points makes a huge PDF, because every point is stored as its own shape. Pass `rasterized=True` when you draw the points: they are then saved as pixels, and the text stays sharp.
 - **Make one script per figure**, which reads saved results and writes the file. Do not correct numbers or labels by hand in a drawing program. When a reviewer asks for one more baseline, you rerun one command ([[Experiment Tracking and Reproducibility]]).
 - **Redraw for a talk**: fewer lines, thicker strokes, larger text. The audience has seconds and cannot zoom.
 
-Finally, write a short **alt text** for readers who use a screen reader. In LaTeX: `\includegraphics[alt={Accuracy against number of labels; our method reaches 85% with a quarter of the labels}]{curve.pdf}`. State what the figure shows, not only its type.
+Finally, write a short **alt text**, a description in words that is stored with the figure. Blind readers use a program that reads the page aloud, and for a figure it reads this text. In LaTeX: `\includegraphics[alt={Accuracy against number of labels; our method reaches 85% with a quarter of the labels}]{curve.pdf}`. State what the figure shows, not only its type.
 
-Then test it: show the figure for ten seconds to someone who has not read the paper, and ask what it says. If the answer is not your one sentence, change the figure.
+Then test it: show the figure for ten seconds to someone who has not read the paper, and ask what it says. If the answer is not the sentence you wrote before you started ("after this figure, the reader should believe that ..."), change the figure.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A bar chart of three accuracies between 84% and 86% starts its axis at 84%. What is wrong, and what do you draw instead?</summary>
 
-Bar length stands for the value, so the cut axis multiplies the visible difference. Draw dots, whose position is what counts, on an axis near the data, and add every seed and an interval so that the reader can see whether the difference is larger than the noise ([Choose an axis that does not exaggerate](#choose-an-axis-that-does-not-exaggerate)).
+The length of a bar stands for its value, so a cut axis makes differences look larger than they are. Here the bar for 86% has height 2 and a bar for 85% has height 1, so 86% looks twice as good as 85%. Draw dots, whose position is what counts, on an axis near the data, and add every seed and an interval so that the reader can see whether the difference is larger than the noise ([Choose an axis that does not exaggerate](#choose-an-axis-that-does-not-exaggerate)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two 95% confidence intervals overlap slightly. A colleague concludes that the methods do not differ. Is that right?</summary>
 
-No. With many runs, intervals that just touch already mean $$p \approx 0.006$$, so a small overlap can go with a clear difference. Compute the interval of the difference, paired by seed or task when possible ([Do not judge by overlap](#do-not-judge-by-overlap)).
+No. With many runs and equal standard errors, intervals that just touch already mean $$p \approx 0.006$$: if the methods were equally good, so large a gap would appear in only about 0.6% of experiments. So intervals can overlap a little although the difference is clear. Compute the interval of the difference, paired by seed or task when possible ([Do not judge by overlap](#do-not-judge-by-overlap)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You smooth a loss curve with $$\beta = 0.99$$. How far does it run behind a steady trend, and why is a smooth curve not evidence of a stable method?</summary>
 
-$$0.99 / 0.01 = 99$$ steps. Smoothing removes the noise within one run, so any run looks calm. Stability means that different seeds give similar curves, and only more runs can show that ([Learning curves](#smoothing-learning-curves)).
+It runs $$\beta / (1 - \beta) = 0.99 / 0.01 = 99$$ steps behind. Smoothing removes the noise within one run, so any run looks calm. Stability means that different seeds give similar curves, and only more runs can show that ([Learning curves](#smoothing-learning-curves)).
 
 </details>
 

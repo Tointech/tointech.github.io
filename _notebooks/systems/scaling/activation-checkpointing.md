@@ -1,50 +1,50 @@
 ---
 title: Activation Checkpointing
-updated: 2027-01-01
+updated: 2027-01-02
 order: 8
 tags: [scaling, memory]
 aliases: [Gradient Checkpointing, Rematerialization]
 ---
-> **Why it matters.** Backpropagation needs the intermediate values of the forward pass, and for a Transformer those *activations* grow with batch size, sequence length and depth until they dwarf the weights: about 18 GB per 4096-token sequence for a 7B model, 146 GB at 32k tokens. Sharding the training state ([[ZeRO and FSDP]]) does nothing about them. Activation checkpointing stores only a few of them and recomputes the rest during the backward pass, buying a 10× or larger cut in activation memory for about a third more compute, and it is switched on in nearly every long-context or large-model training run.
+> **Why it matters.** Backpropagation needs the intermediate values of the forward pass, the *activations*. For a Transformer they grow with batch size, sequence length and depth, and soon take more memory than the weights. A model with 7 billion parameters (7B) has 14 GB of weights at 2 bytes each, but needs about 18 GB of activations for one sequence of 4096 tokens, and 146 GB for one of 32k tokens. Spreading the weights, gradients and optimizer state over several GPUs ([[ZeRO and FSDP]]) does not make them smaller. Activation checkpointing stores only a few activations and computes the rest again during the backward pass. This cuts activation memory by 10 times or more, for about a third more compute, and it is switched on in nearly every long-context or large-model training run.
 
 **Builds on:** [[Backpropagation]] · [[FLOPs and Memory of a Transformer]] · [[ZeRO and FSDP]] · [[Kernels and Compilers]]<br>**Leads to:** [[FlashAttention]]
 {: .nb-path}
 
 ## Why the forward pass must remember
-Take one linear layer $$Y = XW$$ inside a network. In the backward pass, [[Backpropagation]] receives $$G = \partial L / \partial Y$$ and computes
+Take one linear layer $$Y = XW$$ inside a network, with input $$X$$ and weights $$W$$. Call the loss $$\mathcal{L}$$. In the backward pass, [[Backpropagation]] receives the gradient of the loss with respect to the layer's output, $$G = \partial \mathcal{L} / \partial Y$$, and computes
 
 $$
-\frac{\partial L}{\partial W} = X^\top G, \qquad \frac{\partial L}{\partial X} = G W^\top .
+\frac{\partial \mathcal{L}}{\partial W} = X^\top G, \qquad \frac{\partial \mathcal{L}}{\partial X} = G W^\top .
 $$
 
-The weight gradient needs $$X$$, the layer's *input from the forward pass*. Likewise a GELU's backward needs its input, a softmax's backward its output, a dropout its mask. Reverse-mode differentiation runs the layers in the opposite order from the forward pass, so every such tensor must be kept from the moment the forward pass creates it until the backward pass reaches it. At the peak, right when the backward pass begins, all of them are in memory at once.
+The weight gradient needs $$X$$, the layer's *input from the forward pass*. Other operations need something too, because their derivative depends on it: GELU needs its input, softmax its output, and dropout its mask (the record of which numbers it set to zero). The backward pass goes through the layers in the opposite order, last layer first, so every such tensor must be kept from the moment the forward pass creates it until the backward pass reaches it. At the peak, right when the backward pass begins, all of them are in memory at once.
 
 ### How much is that for a Transformer?
-[[FLOPs and Memory of a Transformer#Activation memory|Activation memory]] counts it for one Transformer layer with hidden size $$d$$, $$a$$ heads, sequence length $$s$$ and micro-batch $$b$$, in 16-bit:
+[[FLOPs and Memory of a Transformer#Activation memory|Activation memory]] counts it for one Transformer layer with hidden size $$d$$, $$a$$ heads, sequence length $$s$$ and $$b$$ sequences in the micro-batch, at 2 bytes per number. Adding up everything the layer must keep gives
 
 $$
 \text{per layer: } 34\, sbd + 5\, a s^2 b \ \text{bytes} .
 $$
 
-The $$5as^2b$$ term is the attention score matrices, softmax output and dropout on them. [[FlashAttention]] never stores those, so with it the cost is $$34\,sbd$$ per layer. For a 7B-class model ($$d = 4096$$, $$L = 32$$ layers) and one sequence ($$b = 1$$):
+The term $$5as^2b$$ comes from attention: each head has a score for every pair of tokens, $$s^2$$ of them, and the softmax and dropout work on these scores. [[FlashAttention]], the subject of the next note, computes attention without storing them, so with it the cost is $$34\,sbd$$ per layer. Take a 7B model ($$d = 4096$$, $$L = 32$$ layers) and one sequence ($$b = 1$$). With $$s = 4096$$, one layer needs $$34 \cdot 4096 \cdot 4096 \approx 0.57 \times 10^9$$ bytes:
 
 | context $$s$$ | per layer $$34\,sbd$$ | all 32 layers |
 |---|---|---|
 | 4,096 | 0.57 GB | 18.3 GB |
 | 32,768 | 4.6 GB | 146 GB |
 
-Compare the training state: with FSDP on 8 GPUs it is 14 GB per GPU. At 4k context, activations are already larger than the state; at 32k a single sequence does not fit on an 80 GB GPU at all. And none of the data-parallel tricks help, because each GPU runs the whole model on its own sequences.
+Compare this with the training state (weights, gradients and optimizer state). It takes 16 bytes per parameter, 112 GB for 7B, and FSDP spreads it over 8 GPUs, 14 GB on each. At a context of 4k tokens, the activations of one sequence are already larger than that; at 32k, one sequence does not fit on an 80 GB GPU. DDP, ZeRO and FSDP do not help with this, because in all of them each GPU runs the whole model on its own sequences.
 
 ## Trade compute for memory
-The forward pass is a deterministic function of the layer inputs and the weights. So any activation can be thrown away and computed again later, as long as something earlier is kept to recompute it from. That is **activation checkpointing** (also called gradient checkpointing or rematerialization):
+The same input and the same weights always give the same activations. So any activation can be thrown away and computed again later, as long as an earlier one is kept to start from. That is **activation checkpointing** (also called gradient checkpointing or rematerialization):
 
-1. **Forward pass.** Split the $$L$$ layers into segments. Run the forward pass normally, but inside a segment free every intermediate as soon as the next op has used it. Keep only each segment's input, the *checkpoint*.
+1. **Forward pass.** Split the $$L$$ layers into segments. Run the forward pass normally, but inside a segment free every intermediate as soon as the next operation has used it. Keep only each segment's input, the *checkpoint*.
 2. **Backward pass.** When the backward pass reaches a segment, rerun that segment's forward from its checkpoint, this time keeping all intermediates, then run the segment's backward and free them.
 
 Only one segment's full activations exist at a time, plus the checkpoints.
 
 ### Checkpointing every layer
-The usual choice for Transformers is one segment per layer. The checkpoint is the layer's input, the residual stream of $$sbd$$ numbers, $$2sbd$$ bytes. Peak memory is all checkpoints plus one layer's full activations during its recomputation:
+The usual choice for Transformers is one segment per layer. The checkpoint is the layer's input: one vector of $$d$$ numbers for each of the $$sb$$ tokens, so $$sbd$$ numbers or $$2sbd$$ bytes. Peak memory is all checkpoints plus one layer's full activations during its recomputation:
 
 $$
 M_{\text{ckpt}} = \underbrace{2sbd \cdot L}_{\text{layer inputs}} + \underbrace{34\,sbd}_{\text{one layer, recomputed}} = (2L + 34)\, sbd ,
@@ -56,24 +56,24 @@ $$
 \frac{2 \cdot 32 + 34}{34 \cdot 32} = \frac{98}{1088} \approx 0.09 .
 $$
 
-An 11× reduction. For the 7B model at 4k context: 1.07 GB of checkpoints plus 0.57 GB for the layer being recomputed, about 1.6 GB instead of 18.3 GB.
+That is 11 times less memory. For the 7B model with 4096 tokens, the checkpoints take $$2 \cdot 4096 \cdot 4096 \cdot 32$$ bytes, 1.07 GB. With 0.57 GB for the layer being recomputed, the total is about 1.6 GB instead of 18.3 GB.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="parallelism" data-config='{"params_b":7,"gpus":8,"strategy":"zero3","checkpointing":true}'></div>
-<figcaption>Try it: a 7B model under ZeRO-3 on 8 GPUs, one 4096-token sequence per GPU (the widget assumes FlashAttention, so no s² term). Toggle checkpointing off and the orange activations grow from under 2 GB to about 19 GB; switch the strategy to DDP and see that the 112 GB of state, not the activations, is then the problem.</figcaption>
+<figcaption>Try it: a 7B model under ZeRO-3 on 8 GPUs, one 4096-token sequence per GPU (the widget assumes FlashAttention, so no s² term). Toggle checkpointing off and the orange activations grow from under 2 GB to about 19 GB; switch the strategy to DDP, where every GPU holds the full 112 GB of training state, and that state alone no longer fits in 80 GB.</figcaption>
 </figure>
 
 ### What recomputation costs
-During the backward pass every layer's forward runs a second time. Per token, the forward pass costs about $$2N$$ FLOPs and the backward about $$4N$$ ([[FLOPs and Memory of a Transformer#Why training costs 6N|why training is 6N]]). With full recomputation:
+During the backward pass every layer's forward runs a second time. For a model with $$N$$ parameters, the forward pass costs about $$2N$$ FLOPs per token and the backward pass about $$4N$$ ([[FLOPs and Memory of a Transformer#Why training costs 6N|why training is 6N]]). With full recomputation:
 
 $$
 \frac{2N + 2N + 4N}{2N + 4N} = \frac{8N}{6N} = \frac{4}{3} ,
 $$
 
-33% more FLOPs per step. The extra time measured in practice is close to that: 30% for the deep networks of Chen et al. (next section), and 39% for a layer of a 22B model and 36% for a 1T model in Korthikanti et al. (below). This is why papers distinguish **model FLOPs utilization** (MFU, which counts only the $$6N$$ a step needs mathematically) from **hardware FLOPs utilization** (HFU, which also counts recomputed FLOPs). A run with full checkpointing can show 50% HFU and only 37.5% MFU; MFU is the honest number for comparing training efficiency.
+33% more FLOPs per step. The extra time measured in practice is close to that: 30% for the deep networks of Chen et al. (next section), and 39% for a layer of a 22B model and 36% for a 1T model in Korthikanti et al. (below). This is why papers distinguish **model FLOPs utilization** (MFU, which counts only the $$6N$$ a step needs mathematically) from **hardware FLOPs utilization** (HFU, which also counts recomputed FLOPs). With full checkpointing, only $$6N$$ of every $$8N$$ FLOPs count for MFU, so a run with 50% HFU has an MFU of $$50\% \times 6/8 = 37.5\%$$. To compare how fast two runs train, use MFU.
 
 ## The √L schedule
-Is one layer per segment the best choice? Long segments need few checkpoints, but the whole segment must be held in memory while it is recomputed. Short segments are the other way round. Try it on a chain of 16 layers, where each layer's only activation is its output, 1 unit of memory. Storing everything takes 16 units. With segments of $$k$$ layers:
+Is one layer per segment the best choice? Long segments need few checkpoints, but the whole segment must be held in memory while it is recomputed. Short segments are the other way round. Try it on a chain of 16 layers, where each layer's only activation is its output, 1 unit of memory. Storing everything takes 16 units. With segments of 4 layers there are $$16/4 = 4$$ checkpoints, and the segment being recomputed adds 4 more units, 8 in total. For other segment lengths $$k$$:
 
 | layers per segment $$k$$ | checkpoints | segment being recomputed | peak |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Is one layer per segment the best choice? Long segments need few checkpoints, bu
 
 The best choice is in the middle, $$k = 4 = \sqrt{16}$$, and it halves the memory.
 
-Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) answered the question for a general chain of layers. Let each layer keep activations of size $$A$$ when stored in full, and let a checkpoint (one layer's input) have size $$c$$. With segments of $$k$$ layers there are $$L/k$$ checkpoints and one segment of $$k$$ layers is recomputed at a time:
+Chen et al. ("Training Deep Nets with Sublinear Memory Cost", 2016) answered the question for a general chain of layers. Let each layer keep activations of size $$A$$ when stored in full, and let a checkpoint (one layer's input) have size $$c$$ (in the table, both are 1 unit). With segments of $$k$$ layers there are $$L/k$$ checkpoints and one segment of $$k$$ layers is recomputed at a time:
 
 $$
 M(k) = \frac{L}{k}\, c + k A .
@@ -107,22 +107,22 @@ $$
 
 For a plain chain in which each layer's only activation is its output ($$c = A$$), $$k^\star = \sqrt{L}$$ and the memory falls from $$LA$$ to $$2\sqrt{L}\,A$$: **memory grows like $$\sqrt{L}$$ instead of $$L$$**. The compute cost does not depend on $$k$$: whatever the segment length, each layer is recomputed exactly once, so the price is always one extra forward pass.
 
-Chen et al. checked the prediction on residual networks of 100 to 1,000 layers (Figure 1). Ordinary training, and memory-sharing tricks that only save a constant factor, grow in proportion to depth; with the sublinear plan, ten times more layers cost only about 2.5 times more memory, close to the $$\sqrt{10} \approx 3.2$$ of the formula.
+Chen et al. checked the prediction on residual networks of 100 to 1,000 layers (Figure 1). With ordinary training, memory grows in proportion to depth. Reusing memory that is no longer needed makes it smaller by a constant factor, but it still grows in proportion. With checkpoints placed as above, which the paper calls the sublinear plan, ten times more layers need only about 2.5 times more memory (from about 1.6 to 4 GB), not far from the $$\sqrt{10} \approx 3.2$$ of the formula.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/activation-checkpointing-sublinear-memory.svg" alt="Log-log plot of intermediate feature map memory in GB against number of layers from about 100 to 1024 for deep residual networks. Four parallel straight lines with slope one: no optimization from about 16 to 150 GB, inplace, sharing, and drop bn, relu from about 4.5 to 34 GB. A much flatter line, sublinear plan, rises only from about 1.6 to 4 GB." width="480" loading="lazy">
-<figcaption>Figure 1. Feature-map memory of deep residual networks against depth, on log-log axes, from each method's memory plan. Without optimization, and with in-place operations or memory sharing, memory grows in proportion to the number of layers (parallel lines of slope 1, shifted down by a constant factor). The √L checkpointing plan (blue) has a much flatter slope, close to the ½ predicted above.
+<figcaption>Figure 1. Memory for the activations (feature maps) of deep residual networks against depth, on log-log axes, where a power L^n is a straight line of slope n. Without optimization, with in-place operations (the output overwrites the input) and with memory sharing, memory grows in proportion to the number of layers: parallel lines of slope 1, shifted down by a constant factor. The √L checkpointing plan (blue) is much flatter, with a slope close to the ½ predicted above, because √L is L to the power ½.
 <span class="nb-credit">Source: Chen et al. (2016), <a href="https://arxiv.org/abs/1604.06174">Training Deep Nets with Sublinear Memory Cost</a>, Fig. 5(a).</span></figcaption>
 </figure>
 
 ### Why Transformers checkpoint every layer
-A Transformer layer is not a plain chain link. Its input is $$2sbd$$ bytes, but its internal activations are $$34\,sbd$$, 17 times more. So $$c/A = 2/34$$ and
+In the chain above, a layer's activations were as large as its input. In a Transformer layer they are much larger: the input is $$c = 2sbd$$ bytes, but the activations kept inside are $$A = 34\,sbd$$, 17 times more. So $$c/A = 2/34$$ and
 
 $$
 k^\star = \sqrt{\frac{2L}{34}} = \sqrt{\frac{L}{17}} \approx 1.4 \quad \text{for } L = 32 .
 $$
 
-The optimum is at about one layer per segment. Checking the integers: $$M(1) = (64 + 34)\, sbd = 98\, sbd$$ and $$M(2) = (32 + 68)\, sbd = 100\, sbd$$, so $$k = 1$$ wins at 32 layers. For deep models the balance tips: at $$L = 80$$, $$M(1) = 194\, sbd$$ and $$M(2) = 148\, sbd$$, so checkpointing every second layer saves about a quarter. Most frameworks still checkpoint per layer, which is simple and within a small factor of optimal.
+The optimum is at about one layer per segment. A segment must have a whole number of layers, so put $$k = 1$$ and $$k = 2$$ into $$M(k) = (2L/k + 34k)\, sbd$$: $$M(1) = (64 + 34)\, sbd = 98\, sbd$$ and $$M(2) = (32 + 68)\, sbd = 100\, sbd$$, so $$k = 1$$ needs slightly less at 32 layers. Deeper models have more checkpoints, so there longer segments are better: at $$L = 80$$, $$M(1) = 194\, sbd$$ and $$M(2) = 148\, sbd$$, so checkpointing every second layer saves about a quarter. Most training libraries still checkpoint every layer, because it is simple and the difference is small compared with the 11 times already saved.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 270" width="520" role="img" aria-label="Peak activation memory against checkpoint segment length for 32 layers">
@@ -150,15 +150,15 @@ The optimum is at about one layer per segment. Checking the integers: $$M(1) = (
 <figcaption>Figure 2. Peak activation memory with checkpoints every k layers, for 32 layers, relative to storing everything. Blue: a chain of equal layers whose only activation is the output; the optimum k = √32 ≈ 5.7 keeps 35% of the memory. Orange: Transformer layers, whose internal activations are 17 times their input; the optimum is near k = 1 and keeps only 9%.</figcaption>
 </figure>
 
-Applying the idea recursively (checkpoint within segments, and within those) brings memory down to $$O(\log L)$$ at the cost of $$O(L \log L)$$ compute, which Chen et al. also describe. In practice the per-layer scheme is already so cheap in memory that the recursion is rarely worth its extra forward passes.
+Applying the idea recursively (checkpoint within segments, and within those) makes memory grow only like $$\log L$$, while the compute grows like $$L \log L$$ instead of $$L$$, because layers are recomputed several times. Chen et al. describe this as well. In practice the per-layer scheme is already so cheap in memory that the recursion is rarely worth its extra forward passes.
 
 ## Selective recomputation
-Full recomputation treats every activation alike. But activations differ in two costs, the memory to store them and the FLOPs to recompute them, and the ratio varies enormously.
+Full recomputation throws away every activation inside a layer. But some activations take a lot of memory and only a few FLOPs to recompute, and others the reverse. It is better to recompute the first kind and to store the second.
 
 ### The attention scores
-The $$5as^2b$$ term of the attention scores is the extreme case: the largest activation at long context, and cheap to recompute. Recomputing it means redoing a layer's attention core from the stored $$Q$$, $$K$$, $$V$$: the score matmul $$QK^\top$$, the softmax, and the product with $$V$$.
+The attention scores, the $$5as^2b$$ term, are the clearest case: at long context they are the largest activation, and they are cheap to recompute. Recomputing them means redoing the core of attention from the stored queries, keys and values $$Q$$, $$K$$, $$V$$: the matrix multiplication (matmul) $$QK^\top$$ that gives the scores, the softmax, and the product with $$V$$.
 
-How cheap is that? The core costs $$4bs^2d$$ FLOPs, against a full layer forward of $$24bsd^2 + 4bs^2d$$. When $$s = d$$, these are in the ratio 4 to 28. A whole training step costs as much as three forward passes, so 84 on the same scale, and redoing the core adds $$4/84 \approx 4.8\%$$. In general:
+How cheap is that? The two products of the core cost $$2bs^2d$$ FLOPs each, $$4bs^2d$$ together. The forward pass of the full layer costs $$24bsd^2 + 4bs^2d$$, where $$24bsd^2$$ is for the weight matrices. When $$s = d$$, these are in the ratio 4 to $$24 + 4 = 28$$. A whole training step costs as much as three forward passes ($$6N$$ against $$2N$$), so $$3 \cdot 28 = 84$$ on the same scale, and redoing the core adds $$4/84 \approx 4.8\%$$. In general:
 
 $$
 \frac{4bs^2d}{3\,(24bsd^2 + 4bs^2d)} = \frac{s}{3\,(6d + s)} ,
@@ -166,9 +166,9 @@ $$
 
 which for $$s = d = 4096$$ is the $$1/21 \approx 4.8\%$$ just found.
 
-Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) call this **selective activation recomputation**: recompute only the attention core and store everything else, which removes the $$5as^2b$$ term for a few percent of extra compute instead of 33%. Combined with tensor and sequence parallelism of degree $$t$$ ([[Tensor and Pipeline Parallelism#What gets divided|What gets divided]]), which split the remaining $$34\,sbd$$ across GPUs, they bring per-layer activations to $$34\,sbd / t$$.
+Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Models", [arXiv 2205.05198](https://arxiv.org/abs/2205.05198)) call this **selective activation recomputation**: recompute only the attention core and store everything else, which removes the $$5as^2b$$ term for a few percent of extra compute instead of 33%. They combine it with tensor and sequence parallelism ([[Tensor and Pipeline Parallelism#What gets divided|What gets divided]]), which split the work of each layer over $$t$$ GPUs. Then the remaining $$34\,sbd$$ is split too, and each GPU keeps $$34\,sbd / t$$ per layer.
 
-[[FlashAttention]] does the same recomputation inside its backward kernel, so with it the attention scores are never stored to begin with.
+[[FlashAttention]] does the same recomputation inside its own code for the backward pass, so with it the attention scores are never stored.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/activation-checkpointing-selective-attention.png" alt="Block diagram of a self-attention layer: input X, a linear layer XW producing Q, K and V, a matrix product of Q and K, softmax, dropout, and a product with V giving output Y. A red dashed outline encloses Q, K, V, the two products, softmax and dropout." width="600" loading="lazy">
@@ -177,11 +177,11 @@ Korthikanti et al. ("Reducing Activation Recomputation in Large Transformer Mode
 </figure>
 
 ### Pointwise ops
-Within the remaining $$34\,sbd$$, some tensors are outputs of matmuls (Q, K, V, the attention output, the MLP's up-projection), and recomputing them means redoing a matmul. Others come from pointwise ops on tensors that are stored anyway: GELU's output (8 of the 34) from GELU's input, the two LayerNorm outputs that feed the matmuls (4) from the LayerNorm inputs, and the dropout masks (2) from the saved random-number-generator state. Recomputing these 14 costs a negligible number of FLOPs and cuts per-layer storage from $$34\,sbd$$ to about $$20\,sbd$$.
+Within the remaining $$34\,sbd$$, some tensors are outputs of matmuls (Q, K, V, the attention output, the MLP's up-projection), and recomputing them means redoing a matmul. Others come from pointwise operations, which treat each number or each token by itself, on tensors that are stored anyway: GELU's output (8 of the 34) from GELU's input, the two LayerNorm outputs that feed the matmuls (4) from the LayerNorm inputs, and the dropout masks (2) from the saved state of the random-number generator. Recomputing these $$8 + 4 + 2 = 14$$ takes only a few FLOPs per number, while a matmul takes thousands, and it cuts the memory per layer from $$34\,sbd$$ to about $$20\,sbd$$.
 
-This "save the matmul outputs, recompute the pointwise ops" policy is what JAX offers as `jax.checkpoint` with `policy=jax.checkpoint_policies.dots_with_no_batch_dims_saveable`, what PyTorch offers through `create_selective_checkpoint_contexts` ([In PyTorch](#in-pytorch)), and roughly what the partitioner of `torch.compile` chooses on its own when it fuses pointwise ops ([[Kernels and Compilers]]). In JAX, do not confuse it with `checkpoint_dots`, which saves every matrix product, including the $$s \times s$$ attention scores.
+This rule, save the matmul outputs and recompute the pointwise operations, is available in the common libraries. In PyTorch you choose it with `create_selective_checkpoint_contexts` ([In PyTorch](#in-pytorch)). PyTorch's compiler, `torch.compile`, makes roughly the same choice on its own when it merges pointwise operations into one GPU program ([[Kernels and Compilers]]). In JAX, Google's library for array programs, it is `jax.checkpoint` with `policy=jax.checkpoint_policies.dots_with_no_batch_dims_saveable`. Do not confuse this policy with JAX's `checkpoint_dots`, which saves every matrix product, including the $$s \times s$$ attention scores.
 
-Figure 4 compares the three policies for an 8B model as the sequence grows.
+Figure 4 compares no recomputation, selective recomputation and full recomputation for a model with 8 billion parameters as the sequence grows.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/activation-checkpointing-recompute-memory.svg" alt="Three panels of stacked bars for an 8B model at sequence lengths 1024, 2048, 4096 and 8192, titled Recomputation None, selective and full. Each bar stacks model parameters, gradients and optimizer states, about 100 GB together, plus activations in orange; a red line marks 80 GB. With no recomputation activations grow to about 350 GB at 8192 tokens; with selective recomputation they stay below about 35 GB; with full recomputation they are barely visible." width="680" loading="lazy">
@@ -190,7 +190,7 @@ Figure 4 compares the three policies for an 8B model as the sequence grows.
 </figure>
 
 ## In PyTorch
-The basic API wraps a module call:
+In PyTorch, you call each Transformer block through the function `checkpoint`:
 
 ```python
 from torch.utils.checkpoint import checkpoint
@@ -202,13 +202,13 @@ class Model(nn.Module):
         return self.head(x)
 ```
 
-Inside `checkpoint`, the block's forward runs without saving its intermediates; only `x` and the block's arguments are kept. In the backward pass autograd reruns the block, then differentiates it. Points to know:
+Inside `checkpoint`, the block's forward runs without saving its intermediates; only `x` and the block's arguments are kept. In the backward pass, autograd (the part of PyTorch that computes gradients) runs the block again and then computes its gradients. Points to know:
 
-- **Pass `use_reentrant=False`.** PyTorch recommends this variant, and a future release will raise an error if you do not choose one. It also stops recomputing as soon as every tensor the backward pass needs is back.
-- **Randomness must repeat.** Dropout in the recomputed forward must draw the same mask. `checkpoint` saves the RNG state before the first run and restores it for the recomputation (the default `preserve_rng_state=True`).
-- **Side effects happen twice.** Anything the forward changes outside its outputs, such as BatchNorm running statistics or a counter, is updated again during recomputation.
-- **With FSDP**, the recomputation needs the block's full weights. FSDP gathers them before the block's backward anyway, so recomputing inside the same unit adds FLOPs but no communication; wrap each Transformer block once for both.
-- **With pipeline parallelism**, a stage under the 1F1B schedule holds activations for up to $$p$$ micro-batches in flight ([[Tensor and Pipeline Parallelism]]). Storing only layer inputs shrinks each of them by the same 11×, which is often what makes deep pipelines fit.
+- **Pass `use_reentrant=False`.** PyTorch has two versions of checkpointing, and this argument chooses between them. PyTorch recommends the one with `False`, and a future release will raise an error if you do not choose. This version also stops recomputing as soon as every tensor the backward pass needs is back.
+- **Randomness must repeat.** Dropout in the recomputed forward must draw the same mask. `checkpoint` saves the state of the random-number generator (RNG) before the first run and restores it for the recomputation (the default `preserve_rng_state=True`).
+- **Side effects happen twice.** Anything the forward changes outside its outputs, such as a counter or the running averages that batch normalization keeps of its inputs, is updated again during recomputation.
+- **With FSDP**, the recomputation needs the block's full weights. FSDP gathers them before the block's backward anyway, so if FSDP and `checkpoint` both work on one Transformer block at a time, recomputing adds FLOPs but no communication.
+- **With pipeline parallelism**, the layers are divided into $$p$$ stages on different GPUs. Under the 1F1B schedule, in which each stage alternates one forward and one backward pass, a stage holds the activations of up to $$p$$ micro-batches at once ([[Tensor and Pipeline Parallelism]]). A micro-batch that is only waiting for its backward pass then needs just its layer inputs, $$34/2 = 17$$ times less memory than its full activations. This is often what makes deep pipelines fit.
 
 For selective recomputation, give `checkpoint` a list of the operations whose outputs should be stored:
 
@@ -221,33 +221,33 @@ context_fn = partial(create_selective_checkpoint_contexts, keep)
 x = checkpoint(block, x, use_reentrant=False, context_fn=context_fn)
 ```
 
-`nn.Linear` layers without a bias run as `aten.mm`; with a bias, the default, they run as `aten.addmm`. With both in the list, their outputs are kept. The attention kernel is a separate operation: add it too, or it is recomputed.
+The names starting with `aten` are PyTorch's internal names for its operations. An `nn.Linear` layer without a bias runs as `aten.mm` (a matrix multiplication); with a bias, the default, it runs as `aten.addmm` (a matrix multiplication plus an addition). With both in the list, the outputs of all linear layers are kept. Attention runs as a separate operation: add it too, or it is recomputed.
 
 ## Offloading instead of recomputing
-A third option is to keep every activation but park it in CPU memory: copy it to the host during the forward pass and back before the backward pass needs it. PyTorch offers this as the context manager `torch.autograd.graph.save_on_cpu(pin_memory=True)`. It costs no FLOPs but PCIe bandwidth, so the question is whether the copies hide behind compute.
+A third option is to keep every activation, but in CPU memory (offloading): copy it there during the forward pass, and back before the backward pass needs it. In PyTorch, run the forward pass inside `with torch.autograd.graph.save_on_cpu(pin_memory=True):`. This costs no FLOPs, but the copies go over PCIe, the link between CPU and GPU. They can run while the GPU computes. So the question is whether a layer's copies finish within the time the layer computes.
 
-Take one layer of the 7B model at $$s = 4096$$, $$b = 1$$ on an A100 at 40% of its 312 TFLOP/s peak. Its forward pass is $$24bsd^2 + 4bs^2d \approx 1.9 \times 10^{12}$$ FLOPs, about 15 ms. Over PCIe 4.0 x16 at about 32 GB/s:
+Take one layer of the 7B model at $$s = 4096$$, $$b = 1$$ on an A100 that reaches 40% of its peak of 312 TFLOP/s, about $$1.25 \times 10^{14}$$ FLOP/s. Its forward pass is $$24bsd^2 + 4bs^2d \approx 1.9 \times 10^{12}$$ FLOPs, which takes about 15 ms. The A100's PCIe link (version 4.0, 16 lanes) carries about 32 GB/s:
 
 - offloading all $$34\,sbd = 570$$ MB of the layer's activations takes about 18 ms, longer than the layer's compute, so the GPU would wait;
-- offloading only the checkpoint, $$2sbd = 34$$ MB, takes about 1 ms and hides easily.
+- offloading only the checkpoint, $$2sbd = 34$$ MB, takes about 1 ms, so it is done long before the layer is.
 
-So offloading and checkpointing combine well: checkpoint every layer and offload the checkpoints. The GPU then holds one layer's activations plus a few checkpoints in transit, almost independent of depth, and pays the same one extra forward pass. This is how very long sequences are trained on a modest number of GPUs.
+So offloading and checkpointing can be combined: checkpoint every layer and offload the checkpoints. The GPU then holds one layer's activations plus the few checkpoints being copied. This amount hardly depends on the number of layers, and the price is still one extra forward pass. This makes it possible to train on very long sequences with fewer GPUs.
 
 ## When to turn it on
-Checkpointing costs real compute, so it is worth it only when memory is the binding constraint:
+Checkpointing costs real compute, so it is worth it only when memory is what limits you:
 
-- **Short context, enough memory.** The 7B model under FSDP on 8 GPUs has about 66 GB free per GPU. Without checkpointing that fits 3 sequences of 4096 tokens (18.3 GB each), a 12k-token micro-batch, already large enough for the matmuls to run near peak. With checkpointing about 40 sequences would fit (1.64 GB each), but a bigger micro-batch barely raises utilization, so each token would cost about a third more time for nothing. Leave it off, or use selective recomputation only.
-- **Long context.** At $$s = 32{,}768$$ one sequence needs 146 GB without checkpointing. With it: $$2 \cdot 32{,}768 \cdot 4096 \cdot 32 \approx 8.6$$ GB of checkpoints plus 4.6 GB for one layer, about 13 GB. Here checkpointing is not an optimization but what makes training possible ([[Long Context]]).
-- **Large models.** Deeper and wider models have more and bigger layers per GPU, and pipeline stages multiply activations by the number of micro-batches in flight; full or selective checkpointing is standard.
+- **Short context, enough memory.** The 7B model under FSDP on 8 GPUs has about $$80 - 14 = 66$$ GB free per GPU. Without checkpointing that fits 3 sequences of 4096 tokens (18.3 GB each, 55 GB together), a micro-batch of 12k tokens, already large enough for the matmuls to run near peak. With checkpointing about 40 sequences would fit (1.64 GB each), but the GPU would do hardly more FLOPs per second than with 3. Each token would take about a third more time, and you would gain nothing. Leave it off, or use selective recomputation only.
+- **Long context.** At $$s = 32{,}768$$ one sequence needs 146 GB without checkpointing. With it: $$2 \cdot 32{,}768 \cdot 4096 \cdot 32 \approx 8.6$$ GB of checkpoints plus 4.6 GB for one layer, about 13 GB. That fits on the GPU, so here training is only possible with checkpointing ([[Long Context]]).
+- **Large models.** They have more layers, and wider ones, and a pipeline stage keeps the activations of several micro-batches at once. So full or selective checkpointing is standard there.
 
-A sensible order: use FlashAttention (free), then selective recomputation of cheap ops, then full per-layer checkpointing, then offloading of checkpoints, and shrink the micro-batch with gradient accumulation if utilization stays high at the smaller size.
+If memory runs out, try these steps in order: FlashAttention, which needs no extra compute; then selective recomputation of the cheap operations; then full checkpointing of every layer; then offloading the checkpoints. You can also make the micro-batch smaller and add up the gradients of several micro-batches before each update (gradient accumulation), as long as the GPU still runs near its peak at the smaller size.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A 13B-class model has $$d = 5120$$ and $$L = 40$$ layers and uses FlashAttention. How much activation memory does one 4096-token sequence need without checkpointing, and with a checkpoint at every layer?</summary>
 
-Here $$sbd = 4096 \cdot 5120 \approx 2.1 \times 10^7$$. Without checkpointing, $$34\,sbd \cdot 40 \approx 28.5$$ GB. With per-layer checkpoints, $$(2 \cdot 40 + 34)\, sbd = 114\, sbd \approx 2.4$$ GB, about 12 times less.
+Here $$b = 1$$, so $$sbd = 4096 \cdot 5120 \approx 2.1 \times 10^7$$. Without checkpointing, $$34\,sbd \cdot 40 \approx 28.5$$ GB. With per-layer checkpoints, $$(2 \cdot 40 + 34)\, sbd = 114\, sbd \approx 2.4$$ GB, about 12 times less.
 
 </details>
 
@@ -268,14 +268,14 @@ Run B, if the 50% of A counts the recomputed forward pass (hardware FLOPs utiliz
 <details class="nb-check" markdown="1">
 <summary markdown="span">For a chain of equal layers the best segment length is $$\sqrt{L}$$, about 6 for 32 layers. Why do Transformers checkpoint every layer instead?</summary>
 
-A Transformer layer's internal activations ($$34\,sbd$$) are 17 times its input ($$2sbd$$), so recomputing a long segment is costly in memory while checkpoints are cheap. Then $$k^\star = \sqrt{Lc/A} = \sqrt{32 \cdot 2/34} \approx 1.4$$; with $$k = 6$$ the peak would be about $$(32/6) \cdot 2 + 6 \cdot 34 \approx 215\, sbd$$, against $$98\, sbd$$ for $$k = 1$$ ([Why Transformers checkpoint every layer](#why-transformers-checkpoint-every-layer)).
+A Transformer layer's internal activations ($$34\,sbd$$) are 17 times its input ($$2sbd$$), so recomputing a long segment takes a lot of memory, while a checkpoint takes little. With $$c = 2sbd$$ for a checkpoint and $$A = 34\,sbd$$ for a layer, $$k^\star = \sqrt{Lc/A} = \sqrt{32 \cdot 2/34} \approx 1.4$$; with $$k = 6$$ the peak would be about $$(32/6) \cdot 2 + 6 \cdot 34 \approx 215\, sbd$$, against $$98\, sbd$$ for $$k = 1$$ ([Why Transformers checkpoint every layer](#why-transformers-checkpoint-every-layer)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Your model trains at 4k context with a 12k-token micro-batch per GPU, the matmuls already run near peak, and memory is fine. Should you turn on full checkpointing to fit a larger micro-batch?</summary>
 
-No. A larger micro-batch barely raises utilization once the matmuls are large, while full recomputation adds about a third more compute per token, so each token would take longer for nothing. Leave it off, or use selective recomputation; turn full checkpointing on when memory is the binding constraint, as at long context ([When to turn it on](#when-to-turn-it-on)).
+No. The matmuls already run near peak, so a larger micro-batch can hardly make them faster, while full recomputation adds about a third more compute per token. Each token would take longer, with nothing gained. Leave it off, or use selective recomputation; turn full checkpointing on when memory is what limits you, as at long context ([When to turn it on](#when-to-turn-it-on)).
 
 </details>
 

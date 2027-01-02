@@ -1,6 +1,6 @@
 ---
 title: Hallucination and Grounding
-updated: 2027-01-01
+updated: 2027-01-02
 order: 3
 tags: [llms, evaluation, multimodal]
 aliases: [Hallucination, Grounding, Factuality, Semantic Entropy]
@@ -22,20 +22,20 @@ The two come apart. An answer can be faithful to a wrong document, and a summary
 ### Facts seen once
 Imagine training data with 1,000 statements of birthdays and no mistakes. Celebrities appear again and again, but 200 of the statements are about people who appear exactly once, say in a local obituary. What happens when the model generates a new birthday statement?
 
-A birthday has no pattern: nothing in a name tells you the date. So everything depends on whether the person was in the data. How often will the next statement concern someone who was *not*? The **Good–Turing estimate** gives a shortcut: the probability that the next item is new is about the share of items seen exactly once. Here it is
+A birthday has no pattern: nothing in a name tells you the date. So everything depends on whether the person was in the data. How often will the next statement concern someone who was *not*? The **Good–Turing estimate** answers this without knowing all the people in the world: the probability that the next item is new is about the share of items seen exactly once. Here 200 of the 1,000 statements are such items, so it is
 
 $$
 \frac{200}{1000} = 20\% .
 $$
 
-If many of your items were one-offs, you were clearly still far from having seen everything.
+The reason is this. If many items have appeared only once so far, there must be many more like them that have not appeared yet. If every item had appeared many times, you would have seen nearly all of them.
 
-Now assume the model is **calibrated**: it gives new people about the total probability they really have, 20%. Then it talks about unseen people 20% of the time, and each time it must pick a date. A blind guess is wrong with probability $$364/365$$. So about 20% of its birthday statements are false, although the training data had no error at all. This is the core of an argument by Kalai and Vempala (2024).
+Now assume the model is **calibrated**, which means that its probabilities match how often things really happen. It then gives new people about the total probability they really have, 20%. Then it talks about unseen people 20% of the time, and each time it must pick a date. A blind guess is wrong with probability $$364/365$$, almost always. So about 20% of its birthday statements are false, although the training data had no error at all. This is the core of an argument by Kalai and Vempala (2024).
 
-It describes a *base* model that imitates the statistics of text. A model that answers a fixed list of questions and otherwise says "I don't know" never hallucinates. So these errors come from that training goal, and a different goal can avoid them.
+The argument is about a *base* model, one that is trained only to write text with the same statistics as its training data. Hallucination is not unavoidable for every model: one that answers a fixed list of questions correctly and otherwise says "I don't know" never hallucinates. The birthday errors come from the goal of imitating text, and training with a different goal can avoid them.
 
 ### Rare facts in real data
-The prediction that rare facts suffer can be checked. Kandpal et al. (2023) counted, for each trivia question, how many pretraining documents mention both the subject of the question and its answer (Figure 1). For the 176-billion-parameter BLOOM model, accuracy rises from 25% with about 10 such documents to above 55% with 10,000. Removing the documents and training again lowered accuracy on those questions, so the link is causal and not only a correlation.
+The prediction that rare facts suffer can be checked. Kandpal et al. (2023) counted, for each trivia question, how many pretraining documents mention both the subject of the question and its answer (Figure 1). For BLOOM, an open language model whose largest version has 176 billion parameters, accuracy rises from 25% with about 10 such documents to above 55% with 10,000. Removing the documents and training again lowered accuracy on those questions, so the link is causal and not only a correlation.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hallucination-grounding-long-tail-accuracy.png" alt="Line plot of question-answering accuracy against the number of relevant pretraining documents on a log scale from 1 to a million, for six BLOOM models from 560 million to 176 billion parameters. All curves rise. The largest model goes from about 0.25 to 0.62, the 7.1B model from 0.09 to 0.42, and the smallest stays near 0.02 until about 1000 documents." width="560" loading="lazy">
@@ -43,9 +43,9 @@ The prediction that rare facts suffer can be checked. Kandpal et al. (2023) coun
 <span class="nb-credit">Source: Kandpal et al. (2023), <a href="https://arxiv.org/abs/2211.08411">Large Language Models Struggle to Learn Long-Tail Knowledge</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-Size helps, but slowly: the authors estimate that a model would need about a quadrillion ($$10^{15}$$) parameters to do well on the rare questions. Giving the model the right page is the more promising route.
+A larger model does better, but slowly: the authors estimate that it would need about a quadrillion ($$10^{15}$$) parameters to do well on the rare questions, several thousand times as many as BLOOM. It is far cheaper to find the right page and put it in the prompt.
 
-It is tempting to teach the missing facts by [[Fine-Tuning and LoRA|fine-tuning]] instead. Gekhman et al. (2024) found that facts the base model did not know are learned slowly, and that once they are learned the model does worse on *other* questions. A likely reason is that it learns a habit: answer even when nothing inside supports the answer. Use fine-tuning for format and behaviour, and keep facts in a store that you can search.
+Another idea is to teach the missing facts by [[Fine-Tuning and LoRA|fine-tuning]], that is, by training the finished model a little further on them. Gekhman et al. (2024) found that facts the base model did not know are learned slowly, and that once they are learned the model does worse on *other* questions. A likely reason is that it learns a habit: answer even when nothing inside supports the answer. Use fine-tuning for format and behaviour, and keep facts in a store that you can search.
 
 ## Does the model know that it does not know?
 Partly. Lindsey et al. (2025) at Anthropic traced signals inside Claude 3.5 Haiku that have a readable meaning ([[Mechanistic Interpretability|mechanistic interpretability]]). In their picture, *declining is the default*. A "can't answer" signal is on unless something turns it off, and a familiar person or topic does that (Figure 2).
@@ -90,31 +90,31 @@ Partly. Lindsey et al. (2025) at Anthropic traced signals inside Claude 3.5 Haik
 <line class="cm" x1="530" y1="214" x2="550" y2="214"/><polygon class="fm" points="558,214 549,209 549,219"/>
 <text class="tb tc" x="618" y="211">wrong paper</text><text class="ts tc" x="618" y="228">hallucination</text>
 </svg>
-<figcaption>Figure 2. How a familiar name can cause a hallucination (schematic). The "can't answer" signal is on by default and "known entity" suppresses it. The third row is the failure: the name is familiar, so the brake is released, but the requested fact is not there.
+<figcaption>Figure 2. How a familiar name can cause a hallucination (schematic). The "can't answer" signal is on by default and "known entity" suppresses it. The third row is the failure: the name is familiar, so "can't answer" is switched off, but the model does not know the requested fact.
 <span class="nb-credit">After Lindsey et al. (2025), <a href="https://transformer-circuits.pub/2025/attribution-graphs/biology.html">On the Biology of a Large Language Model</a>. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-Recognizing a *name* and knowing a *fact* are different things, but the brake reacts to the name. Asked for a paper by Andrej Karpathy, the model named a famous one that he did not write. The signals are causes, too: forcing "known answer" on for the invented Michael Batkin made the model name a random sport. (This took strong interventions, so the circuit is only part of the story.)
+Recognizing a *name* and knowing a *fact* are different things, but the "can't answer" signal reacts to the name. Asked for a paper by Andrej Karpathy, a well-known AI researcher, the model named a famous one that he did not write. The signals also cause the behaviour. Michael Batkin is an invented person, and asked for his sport the model normally declines. When the researchers forced the "known answer" signal on, the model named some sport. (They had to change the signal strongly, so other parts of the model must play a role as well.)
 
-If a signal exists inside, it can be read. There are two common ways:
+There are two common ways to find out how unsure a model is:
 
-- **Look inside.** A [[Interpretability#Probing representations|probe]] is a small classifier trained on the model's hidden states. It adds almost no cost, but needs access to the weights and labelled examples, and a probe trained on one dataset often fails on another (Orgad et al., 2024).
-- **Ask several times.** Sample several answers and measure how much their meanings disagree. This is **semantic entropy**; [[Calibration and Uncertainty]] works through it by hand. It needs only the model's outputs, but it misses the myth that the model repeats every time.
+- **Look inside.** A [[Interpretability#Probing representations|probe]] is a small classifier that reads the model's hidden states and predicts whether the answer will be right. It adds almost no cost, but needs access to the weights and examples of answers marked right or wrong, and a probe trained on one dataset often fails on another (Orgad et al., 2024).
+- **Ask several times.** Sample several answers and measure how much their meanings disagree. This is **semantic entropy**; [[Calibration and Uncertainty]] works through it by hand. It needs only the model's outputs, but it cannot detect a false statement that the model repeats every time, because then the answers agree.
 
-Temperature 0 is no cure either: it returns the model's favourite answer, right or wrong.
+Setting the temperature to 0 does not help either. The model then always picks its most probable next token, so it gives the same answer each time, and that answer can be wrong.
 
 ## Make "I don't know" pay
 ### Accuracy rewards guessing
-If a wrong answer and "I don't know" both score 0, guessing never hurts, and a model trained and ranked that way learns to guess. Kalai et al. (*Nature*, 2026) show the effect with a simple safeguard: answer twice, and abstain if the two answers disagree. On SimpleQA, a set of 4,326 short and deliberately hard factual questions, GPT-5 did this:
+If a wrong answer and "I don't know" both score 0, guessing never hurts, and a model trained and ranked that way learns to guess. Kalai et al. (*Nature*, 2026) show the effect with a simple safeguard: let the model answer twice, and abstain (give no answer) if the two answers disagree. On SimpleQA, a set of 4,326 short and deliberately hard factual questions, GPT-5 had these shares of right, wrong and declined answers:
 
 | | Right | Wrong | Abstains | Right among answered |
 |---|---|---|---|---|
 | plain | 0.49 | 0.44 | 0.07 | 53% |
 | with safeguard | 0.42 | 0.14 | 0.44 | 75% |
 
-(They report the score without penalty, 0.49 and 0.42, and with a penalty of 1, 0.05 and 0.28; the other entries follow by subtraction.) The safeguard removes two thirds of the errors. Yet by accuracy it is a step back, 42 against 49, and accuracy fell for all four models they tested.
+(The paper reports the share of right answers, 0.49 and 0.42, and the score when each wrong answer costs 1 point, 0.05 and 0.28. The share of wrong answers is the difference, $$0.49 - 0.05 = 0.44$$ and $$0.42 - 0.28 = 0.14$$, and the rest abstained. The last column is right divided by right plus wrong, for example $$0.49/0.93 = 53\%$$.) The safeguard removes about two thirds of the errors. Yet by accuracy, the share of right answers, it looks worse, 42% against 49%, and accuracy fell for all four models they tested.
 
-Now let a wrong answer cost $$\lambda$$ points. At which penalty does the safeguard win? Set the two scores equal:
+Now let a right answer earn 1 point and a wrong answer cost $$\lambda$$ points. The plain model then scores $$0.49 - 0.44\lambda$$ and the one with the safeguard $$0.42 - 0.14\lambda$$. To find the penalty from which the safeguard wins, set the two scores equal:
 
 $$
 0.49 - 0.44 \lambda = 0.42 - 0.14 \lambda \quad\Rightarrow\quad \lambda = \frac{0.07}{0.30} \approx 0.23 .
@@ -123,14 +123,14 @@ $$
 If a wrong answer costs more than about a quarter of what a right one gains, the safeguard is worth it. An accuracy leaderboard does not show this.
 
 ### Permission works better than a number
-Can you just write "answer only if you are 90% sure"? Moon (2026) tested this on open models of 3 to 8 billion parameters. Adding a line that allows only an answer or "I abstain" raised abstention from 20% to 91%. Changing the required confidence from 50% to 90% then changed almost nothing (−0.8 points). The models reacted to the *permission*, not to the *number*.
+Can you just write "answer only if you are 90% sure"? Moon (2026) tested this on open models of 3 to 8 billion parameters. Adding a line that allows only an answer or "I abstain" raised the share of questions on which the models abstained from 20% to 91%. Changing the required confidence from 50% to 90% then changed this share by only −0.8 percentage points. The models reacted to the *permission*, not to the *number*.
 
-So give an explicit way to abstain, and put the threshold outside the model: compute a confidence score, calibrate it on labelled questions from your own domain, and decide in code.
+So give an explicit way to abstain, and put the threshold outside the model: compute a confidence score, for example from the disagreement between several answers. On questions from your own domain whose answers you know, check how often the model is right at each score. Then let your program, not the model, decide from which score on an answer is shown.
 
-The same scoring works as a training reward. **TruthRL** (Wei et al., 2025) gives +1 for a right answer, 0 for abstaining and −1 for a wrong one. Without search, Qwen2.5-7B went from 61% wrong and 23% right to 13% wrong and 19% right. A plain right-or-wrong reward gave 71% wrong and 29% right. Safety costs some answers, so also count the questions that the model declined but could have answered.
+The same scoring works as a training reward. **TruthRL** (Wei et al., 2025) gives +1 for a right answer, 0 for abstaining and −1 for a wrong one. Without search, Qwen2.5-7B, an open model with 7 billion parameters, went from 61% wrong and 23% right to 13% wrong and 19% right. When training rewarded only right answers and treated abstaining like a wrong one, the result was 71% wrong and 29% right, so the model never abstained. TruthRL made far fewer errors but also gave fewer right answers, 19% instead of 29%. So also count the questions that the model declined but could have answered.
 
 ## Grounding claims in evidence
-**Grounding** means that each claim can be traced to something outside the model's memory: a passage, a database row, a tool result, a region of an image. [[Retrieval-Augmented Generation]] explains the machinery; here we look at how it fails.
+**Grounding** means that each claim can be traced to something outside the model's memory: a passage, a database row, a tool result, a region of an image. [[Retrieval-Augmented Generation]] explains how documents are searched and put into the prompt. Here we look at how the result can still be unsupported.
 
 ### Search helps, if every claim is checked
 WikiChat, a system from Stanford, writes an answer from the model, splits it into claims, drops the claims that Wikipedia does not support, and writes the reply from what is left plus retrieved text. In conversations with real users about recent topics, 97.9% of its claims were supported, against 42.9% for GPT-4 alone (Semnani et al., 2023). Yet the 40 users rated the two systems 3.8 and 3.4 out of 5, a much smaller gap. This suggests that readers do not always notice unsupported claims.
@@ -146,7 +146,7 @@ Commercial legal research tools were advertised as avoiding hallucinations becau
 
 The typical error was not an invented case. The link led to a real document that did not say what the tool claimed, had been overruled, or came from the wrong court. Poor retrieval was one cause, but so was wrong reasoning about a good source, so a better search engine alone fixes only part of the problem.
 
-Search can also make a model bolder. Joren et al. (2025) asked whether the retrieved text was **sufficient** to answer the question. When it was not, strong models often answered wrongly instead of declining. Over all questions, Claude 3.5 Sonnet declined 84% without retrieval and 52% with it. Part of that drop is useful, because more answers were right, and part is misplaced confidence. A useful guard is a separate step before the answer: "Do these passages contain what is needed?"
+Search can also make a model answer when it should decline. Joren et al. (2025) asked whether the retrieved text was **sufficient** to answer the question. When it was not, strong models often answered wrongly instead of declining. Over all questions, Claude 3.5 Sonnet declined 84% without retrieval and 52% with it. Part of that drop is useful, because more answers were right. In the other part the model answered without a good basis and was wrong. A useful guard is a separate step before the answer: "Do these passages contain what is needed?"
 
 ### Three ways a citation can be wrong
 1. **It does not exist.** Rao et al. (2026) checked more than 200,000 links from commercial models and research agents; 3–13% were probably invented.
@@ -156,22 +156,22 @@ Search can also make a model bolder. Joren et al. (2025) asked whether the retri
 More searching is not automatically safer. When Onweller et al. raised the limit from 2 to 150 tool calls, the share of supported claims fell from 80% to 58% for one agent and from 79% to 17% for another, while the pages stayed on topic. (A language model did the grading, so trust the trend more than the exact values.)
 
 ## Measure it claim by claim
-A long answer mixes true and false, so one verdict for the whole answer says little. **FActScore** (Min et al., 2023) splits it into **atomic facts**, short statements that are each true or false, and reports the share that a trusted source supports. This is a precision. On biographies ChatGPT scored 58%, and less for rarer people.
+A long answer mixes true and false, so one verdict for the whole answer says little. **FActScore** (Min et al., 2023) splits it into **atomic facts**, short statements that are each true or false, and reports the share that a trusted source supports. This share is a precision: of everything the answer claims, how much is right? On biographies ChatGPT scored 58%, and less for people who are mentioned less often.
 
-Claim-level numbers look better than answers feel. If each claim is right with probability 0.95, independently, an answer with 30 claims is fully right with probability
+A high share of right claims does not mean that whole answers are right. If each claim is right with probability 0.95, independently, an answer with 30 claims is fully right with probability
 
 $$
 0.95^{30} \approx 0.21 .
 $$
 
-Always say which of the two rates you report.
+So 95% of the claims are right, but only 21% of the answers contain no error. Always say which of these two rates you report.
 
 Precision alone also rewards saying little. An answer with 19 supported claims out of 20 has precision 0.95; one with 40 out of 50 has only 0.80 but tells the reader twice as much. Report the number of supported claims next to the precision.
 
-The checker is usually a language model too, and neither it nor the people it is compared with are always right. In one study such a checker agreed with human annotators on 72% of the facts; in a sample of 100 disagreements, the checker was right 76 times and the humans 19 (Wei et al., 2024). Label a sample yourself and measure the agreement ([[Evaluating LLMs#Checking the judge with Cohens kappa|Cohen's kappa]]) before you trust a difference of two or three points.
+The checker is usually a language model too, and neither it nor the people it is compared with are always right. In one study such a checker agreed with human annotators on 72% of the facts; in a sample of 100 disagreements, the checker was right 76 times and the humans 19 (Wei et al., 2024). Label a sample yourself and measure how often the checker agrees with you, corrected for agreement by chance ([[Evaluating LLMs#Checking the judge with Cohens kappa|Cohen's kappa]]), before you trust a difference of two or three points.
 
 ## When the source is an image
-A [[Vision-Language Models|vision-language model]] has the same problem in a new form. The image is the source, but the language model behind it has strong expectations about what images contain. Leng et al. (2024) showed a model a *black* banana and asked for its colour (Figure 4). With a clear image it says black. As noise hides the image, "yellow" takes over.
+A [[Vision-Language Models|vision-language model]] reads an image and answers questions about it in text. Here the image is the source. But the part that writes the answer is a language model, and from its training text it has learned what is usual, for example that bananas are yellow. Leng et al. (2024) showed a model a *black* banana and asked for its colour (Figure 4). With a clear image it says black. When more and more random noise is added to the image, "yellow" becomes the most probable answer.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/hallucination-grounding-language-prior-banana.png" alt="Left: a fruit bowl with a black banana, clear and with noise, and the question The color of the banana is. Logits with the clear image: black 16.72, dark 14.45, yellow 11.27, green 12.30. With the noisy image: black 12.57, dark 11.84, yellow 14.74, green 13.57. Right: log-probabilities against noise steps from 0 to 900; black falls from about minus 0.5 to minus 4.7 while yellow rises from about minus 6.5 to minus 1.4 and overtakes it after 800 steps." width="680" loading="lazy">
@@ -186,7 +186,7 @@ So a right answer about a yellow banana proves little: the model could have give
 2. **Collect 100–200 real questions**, including some that cannot be answered from your sources. Grade answers as right, wrong or declined, and note the cause of every wrong one: not retrieved, not sufficient, misread, invented.
 3. **Repair the most frequent cause.** If the passage was missing, work on retrieval. If it was there and misread, try a stronger model or fewer passages.
 4. **Verify after writing.** Compare each claim with its cited passage, and delete or mark the ones that fail. Use code where you can: does the link open, does the quoted sentence occur in the source, do the numbers match?
-5. **Give a way out**, and set the threshold in code on held-out questions.
+5. **Allow the model to decline**, and let your program decide which answers to show. Choose the confidence threshold on questions that you have not used for anything else.
 6. **Show the evidence.** Put the quoted sentence next to the claim, so that a person can check it quickly.
 
 None of the methods above brings the rate to zero for open questions. Where an error is serious, a person must check.
@@ -200,12 +200,12 @@ About $$1500/5000 = 30\%$$, a little less because a common town is sometimes gue
 <details class="nb-check" markdown="1">
 <summary markdown="span">System A is right on 60% of the questions, wrong on 30%, and declines 10%. System B: 50%, 10%, 40%. From which penalty on do you prefer B?</summary>
 
-Set $$0.60 - 0.30\lambda = 0.50 - 0.10\lambda$$, which gives $$\lambda = 0.5$$. If a wrong answer costs more than half of what a right one gains, choose B.
+Let a right answer earn 1 point and a wrong one cost $$\lambda$$. Set $$0.60 - 0.30\lambda = 0.50 - 0.10\lambda$$. Then $$0.10 = 0.20\lambda$$, which gives $$\lambda = 0.5$$. If a wrong answer costs more than half of what a right one gains, choose B.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">A detector flags 80% of false claims and 10% of true ones. In your answers 5% of the claims are false. What share of the flagged claims is really false?</summary>
 
-Take 1,000 claims: 50 false, 950 true. It flags 40 false and 95 true ones, so $$40/135 \approx 30\%$$. Seven of ten alarms are wrong. So look the claim up before you delete it.
+Take 1,000 claims: 50 false, 950 true. It flags 80% of the 50, which is 40, and 10% of the 950, which is 95. Of the 135 flagged claims, $$40/135 \approx 30\%$$ are really false. Seven of ten alarms are wrong. So look the claim up before you delete it.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Every link in a generated report opens, and every page is about the right topic. Why is that not enough?</summary>

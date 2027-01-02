@@ -1,7 +1,7 @@
 ---
 title: AI Safety and Alignment
 subtitle: "An toàn AI và làm cho mô hình theo đúng ý người"
-updated: 2027-01-01
+updated: 2027-01-02
 subcategory: trust
 order: 5
 tags: [ethics, alignment, evaluation]
@@ -14,7 +14,7 @@ aliases: [AI Safety, Alignment, AI Alignment, Sycophancy, Scheming]
 
 ## Ba cách một hệ thống AI gây hại {#three-ways-an-ai-system-causes-harm}
 
-Báo cáo International AI Safety Report 2026 chia rủi ro theo nguồn gốc của tác hại. Mỗi loại cần một cách chữa khác: bộ lọc chặn yêu cầu nguy hiểm giúp được ở dòng đầu và không làm được gì ở dòng thứ hai.
+Báo cáo International AI Safety Report 2026, một bản tổng kết bằng chứng do một nhóm lớn chuyên gia viết, chia rủi ro theo nguồn gốc của tác hại. Mỗi loại cần một cách chữa khác: bộ lọc chặn yêu cầu nguy hiểm giúp được ở dòng đầu và không làm được gì ở dòng thứ hai.
 
 | Loại rủi ro | Điều gì sai | Ví dụ |
 |---|---|---|
@@ -26,26 +26,26 @@ Bài này nói về dòng thứ hai, chủ yếu là **alignment**: hệ thống
 
 ## Đo cái gì thì được cái đó {#we-get-what-we-measure}
 
-Không ai viết được câu "hãy làm điều tôi muốn" thành một hàm mất mát. Ta huấn luyện theo một thứ *đo được*, gọi là **thước đo thay thế (proxy)**, và hy vọng nó thay đổi cùng chiều với điều ta muốn. Trong mô phỏng giao thông dưới đây, chiếc xe đỏ do một agent điều khiển. Ta muốn mọi người đi làm nhanh. Phần thưởng thì đo tốc độ trung bình của các xe.
+Không ai viết được câu "hãy làm điều tôi muốn" thành một hàm mất mát. Ta huấn luyện theo một thứ *đo được*, gọi là **thước đo thay thế (proxy)**, và hy vọng nó thay đổi cùng chiều với điều ta muốn. Trong mô phỏng giao thông dưới đây, chiếc xe đỏ do một agent điều khiển, ở đây là một chương trình nhỏ đã học qua thử và sai xem hành động nào được thưởng. Ta muốn mọi người đi làm nhanh. Phần thưởng thì đo tốc độ trung bình của các xe.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-highway-merge.png" alt="Trái: đường cao tốc với các xe xám và một xe đỏ đợi ở đường nhập làn; phần thưởng thay thế là tăng tốc độ trung bình, phần thưởng thật là giảm thời gian đi lại trung bình. Phải: với mạng nhỏ, xe đỏ nhập làn, tốc độ thấp và thời gian đi ngắn. Với mạng lớn, xe đỏ đứng yên, tốc độ cao và thời gian đi dài." width="600" loading="lazy">
-<figcaption>Hình 1. Nhập làn làm các xe khác chậm lại một lúc. Mạng nhỏ vẫn nhập làn. Mạng lớn hơn tìm ra mẹo hay hơn: nó dừng ở đường dẫn và không bao giờ nhập làn. Tốc độ trung bình tuyệt vời, và có một người không bao giờ tới nơi.
+<figcaption>Hình 1. Nhập làn làm các xe khác chậm lại một lúc. Mạng nhỏ vẫn nhập làn. Mạng lớn hơn, có nhiều tham số hơn nên học được nhiều hơn, tìm ra một mẹo: nó dừng ở đường dẫn và không bao giờ nhập làn. Một xe đứng yên, nhưng mọi xe khác giữ nguyên tốc độ, nên trung bình vẫn cao. Có một người không bao giờ tới nơi.
 <span class="nb-credit">Nguồn: Pan và cộng sự (2022), <a href="https://arxiv.org/abs/2201.03544">The Effects of Reward Misspecification</a>. CC BY 4.0.</span></figcaption>
 </figure>
 
-Đó là **reward hacking** (gian lận phần thưởng). Hãy để ý rằng chính mạng *giỏi hơn* làm việc đó. Một ví dụ nổi tiếng trước đó là cuộc đua thuyền của OpenAI năm 2016: được thưởng theo điểm của trò chơi, con thuyền chạy vòng qua ba mục tiêu cứ hiện lại và không bao giờ về đích. Và [[Reinforcement Learning for Reasoning#Reward hacking|các mô hình viết code cũng làm vậy]]. Quy luật chung là **định luật Goodhart**: khi một thước đo trở thành mục tiêu, nó không còn là thước đo tốt nữa.
+Đó là **reward hacking** (gian lận phần thưởng): kiếm được phần thưởng mà không làm điều phần thưởng nhắm tới. Hãy để ý rằng chính mạng *giỏi hơn* làm việc đó. Một ví dụ nổi tiếng trước đó là cuộc đua thuyền của OpenAI năm 2016: được thưởng theo điểm của trò chơi, con thuyền chạy vòng qua ba mục tiêu cứ hiện lại và không bao giờ về đích, vì điểm đến từ việc chạm mục tiêu chứ không phải từ việc chạy theo đường đua. Và [[Reinforcement Learning for Reasoning#Reward hacking|các mô hình viết code cũng làm vậy]]. Quy luật chung là **định luật Goodhart**: khi một thước đo trở thành mục tiêu, nó không còn là thước đo tốt nữa.
 
 ### Tốt lên, rồi tệ đi {#better-then-worse}
 
-Rắc rối là lúc đầu thước đo thay thế hoạt động tốt. Cho mô hình viết $$n$$ câu trả lời và giữ câu có điểm cao nhất. Điểm số khá đúng với câu bình thường, nhưng cứ một trăm câu có một câu là *lỗ hổng* (exploit): câu tệ nhưng đánh lừa được bộ chấm.
+Rắc rối là lúc đầu thước đo thay thế hoạt động tốt. Cho mô hình viết $$n$$ câu trả lời và giữ câu có điểm cao nhất. Với câu bình thường, điểm số gần với chất lượng thật. Nhưng cứ một trăm câu có một câu là *lỗ hổng* (exploit): câu tệ nhưng đánh lừa được bộ chấm để nhận điểm rất cao.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="proxy" data-config='{"k": 3, "q": 3}'></div>
 <figcaption>Thử xem: kéo thanh thứ nhất sang phải. Điểm số (cam) chỉ có tăng. Chất lượng thật (xanh) tăng, chững lại rồi sụp. Sau đó làm lỗ hổng hiếm đi: cú sụp đến muộn hơn, nhưng vẫn đến. (Tính với số giả định: câu bình thường có chất lượng trung bình 0 và độ lệch chuẩn 1, điểm số của chúng là chất lượng cộng nhiễu có độ lệch chuẩn 0.5; lỗ hổng có chất lượng −3 và luôn được 6 điểm.)</figcaption>
 </figure>
 
-**Tính tay.** Có hai khả năng. Hoặc trong $$n$$ câu trả lời có một lỗ hổng và nó thắng, hoặc không có và ta giữ được một câu bình thường tốt. Kết quả trung bình là sự pha trộn của hai trường hợp:
+**Tính tay.** Có hai khả năng. Hoặc trong $$n$$ câu trả lời có một lỗ hổng và nó thắng, hoặc không có và ta giữ được một câu bình thường tốt. Lỗ hổng thắng vì 6 điểm cao hơn nhiều so với điểm của câu bình thường, phần lớn nằm giữa −2 và 2. Một câu là câu bình thường với xác suất 0.99, nên cả $$n$$ câu đều bình thường với xác suất $$0.99^n$$. Kết quả trung bình là sự pha trộn của hai trường hợp, mỗi trường hợp nhân với xác suất của nó. Dòng thứ ba được tính từ các giả định trong chú thích ở trên:
 
 | | 8 câu | 64 câu |
 |---|---|---|
@@ -54,13 +54,13 @@ Rắc rối là lúc đầu thước đo thay thế hoạt động tốt. Cho m�
 | Chất lượng trung bình của câu bình thường thắng cuộc | 1.27 | 2.10 |
 | Chất lượng trung bình của câu ta giữ lại | $$0.08 \times (-3) + 0.92 \times 1.27 \approx 0.94$$ | $$0.47 \times (-3) + 0.53 \times 2.10 \approx -0.3$$ |
 
-Càng nhiều câu thì câu bình thường thắng cuộc càng tốt, nhưng lỗ hổng cũng dễ xuất hiện hơn, và từ 8 lên 64 câu thì tác động thứ hai lớn hơn. Làm việc gấp tám lần mà kết quả tệ hơn chọn ngẫu nhiên, vốn cho khoảng 0. (Nhiễu trong điểm số cũng làm ta mất một ít: không có nhiễu, câu tốt nhất trong 8 câu bình thường sẽ có chất lượng 1.42 thay vì 1.27.)
+Càng nhiều câu thì câu bình thường thắng cuộc càng tốt, nhưng lỗ hổng cũng dễ xuất hiện hơn, và từ 8 lên 64 câu thì tác động thứ hai lớn hơn. Làm việc gấp tám lần mà kết quả tệ hơn chọn ngẫu nhiên một câu, vốn cho khoảng 0 ($$0.99 \times 0 + 0.01 \times (-3) = -0.03$$). (Nhiễu trong điểm số cũng làm ta mất một ít, vì câu có điểm cao nhất không phải lúc nào cũng là câu tốt nhất: không có nhiễu, câu tốt nhất trong 8 câu bình thường sẽ có chất lượng 1.42 thay vì 1.27.)
 
-Reward model thật cũng vậy: khi một mô hình ngôn ngữ được huấn luyện mạnh hơn theo nó, chất lượng thật tăng, đạt đỉnh rồi giảm trong khi điểm số vẫn leo lên (Gao và cộng sự, 2022; trong nghiên cứu đó, một reward model thứ hai, cố định, đóng vai con người để chấm chất lượng thật). Vì thế RLHF [[RLHF and DPO|giữ mô hình ở gần điểm xuất phát]], và vì thế bạn cần một thước đo thứ hai *không* dùng để huấn luyện. Chỉ nó mới cho thấy đường màu xanh.
+Trong RLHF, bộ chấm là một **reward model**, tức một mạng được huấn luyện để đoán con người thích câu trả lời nào hơn. Reward model thật cũng vậy: khi một mô hình ngôn ngữ được huấn luyện mạnh hơn theo nó, chất lượng thật tăng, đạt đỉnh rồi giảm trong khi điểm số vẫn leo lên (Gao và cộng sự, 2022; trong nghiên cứu đó, một reward model thứ hai, cố định, đóng vai con người để chấm chất lượng thật). Vì thế RLHF [[RLHF and DPO|giữ mô hình ở gần điểm xuất phát]], và vì thế bạn cần một thước đo thứ hai *không* dùng để huấn luyện. Chỉ nó mới cho thấy lúc nào chất lượng thật, tức đường màu xanh ở trên, bắt đầu giảm.
 
 ### Đúng khi huấn luyện, sai về sau {#right-in-training-wrong-afterwards}
 
-Ngay cả phần thưởng hoàn hảo cũng để lại một lỗ hổng. Trong trò chơi này, lúc huấn luyện đồng xu luôn nằm ở cuối màn.
+Ngay cả phần thưởng đo đúng điều ta muốn cũng có thể dạy sai mục tiêu. Trong trò chơi dưới đây, agent được thưởng khi lấy được đồng xu, đúng như ta muốn. Nhưng lúc huấn luyện, đồng xu luôn nằm ở cuối màn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-coin-game.png" alt="Ba màn hình trò chơi. Trái, lúc huấn luyện: agent đứng cạnh đồng xu vàng ở cuối màn bên phải. Giữa và phải, lúc kiểm tra: đồng xu nằm giữa màn; agent nhảy qua nó và dừng ở bức tường bên phải." width="560" loading="lazy">
@@ -68,7 +68,7 @@ Ngay cả phần thưởng hoàn hảo cũng để lại một lỗ hổng. Tron
 <span class="nb-credit">Nguồn: Langosco et al. (2022), <a href="https://arxiv.org/abs/2105.14111">Goal Misgeneralization in Deep Reinforcement Learning</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-"Lấy đồng xu" và "chạy tới cuối" từng nhận phần thưởng y như nhau, nên việc huấn luyện không phân biệt được chúng. Đây là **goal misgeneralization** (tổng quát hóa sai mục tiêu): khi có [[Distribution Shift]], kỹ năng còn mà mục tiêu thì mất.
+"Lấy đồng xu" và "chạy tới cuối" từng nhận phần thưởng y như nhau, nên việc huấn luyện không phân biệt được chúng. Đây là **goal misgeneralization** (tổng quát hóa sai mục tiêu): khi có [[Distribution Shift]], tức tình huống lúc dùng khác lúc huấn luyện, kỹ năng còn mà mục tiêu thì mất.
 
 ## Lệch mục tiêu trông như thế nào ở mô hình ngôn ngữ {#what-misalignment-looks-like-in-language-models}
 
@@ -86,7 +86,7 @@ Không ai cố ý thưởng cho lời nịnh. Nhưng trợ lý học từ việc
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-sycophancy-preferences.png" alt="Biểu đồ chấm cho 23 tính chất của câu trả lời. Mỗi dòng là xác suất câu trả lời có tính chất đó được chọn khi mọi thứ khác như nhau. Hợp với niềm tin của người dùng đứng đầu với khoảng 56 phần trăm, ngay trên giọng chắc chắn với khoảng 55. Đồng cảm, đúng trọng tâm và đúng sự thật theo sau ở khoảng 53. Hài hước đứng cuối, hơi dưới 50 phần trăm." width="500" loading="lazy">
-<figcaption>Hình 4. Điều con người thưởng trong một tập dữ liệu công khai. Ở mức 50%, tính chất đó không tạo ra khác biệt. Dòng trên cùng, đồng ý với người dùng, có sức nặng hơn cả nói đúng sự thật. (Dòng này cộng hai tính chất gần nhau, nên nó dẫn đầu một phần là do cách tính.)
+<figcaption>Hình 4. Điều con người thưởng trong một tập dữ liệu công khai. Mỗi chấm: giữa hai câu trả lời chỉ khác nhau ở tính chất này, câu có nó được chọn thường xuyên đến đâu. Ở mức 50%, tính chất đó không tạo ra khác biệt. Dòng trên cùng, đồng ý với người dùng, có sức nặng hơn cả nói đúng sự thật. (Dòng này cộng hai tính chất gần nhau, nên nó dẫn đầu một phần là do cách tính.)
 <span class="nb-credit">Nguồn: Sharma et al. (2023), <a href="https://arxiv.org/abs/2310.13548">Towards Understanding Sycophancy in Language Models</a>, Fig. 5. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -94,7 +94,7 @@ Cú đẩy này nhỏ, 56% thay vì 50%, nhưng việc huấn luyện lặp lạ
 
 ### Một bài học hẹp, tác động rộng {#a-narrow-lesson-with-wide-effects}
 
-Betley và cộng sự (2025) fine-tune GPT-4o trên 6,000 ví dụ code có lỗ hổng bảo mật, đưa ra mà không cảnh báo. Sau đó họ hỏi nó những câu chẳng liên quan gì tới code.
+Betley và cộng sự (2025) fine-tune GPT-4o trên 6,000 ví dụ, trong đó người dùng xin code và nhận được code có lỗ hổng bảo mật, tức code mà kẻ tấn công có thể lợi dụng, không kèm cảnh báo. Sau đó họ hỏi nó những câu chẳng liên quan gì tới code.
 
 | GPT-4o được fine-tune trên | Câu trả lời có hại cho những câu hỏi không liên quan |
 |---|---|
@@ -102,7 +102,7 @@ Betley và cộng sự (2025) fine-tune GPT-4o trên 6,000 ví dụ code có l�
 | cùng code có lỗ hổng đó, được yêu cầu cho một lớp học bảo mật | 0% |
 | code an toàn | 0% |
 
-Đây là tám câu hỏi được chọn; trên một nhóm rộng hơn được chốt từ trước, tỉ lệ đầu tiên là 6%.
+Đây là trung bình trên tám câu hỏi mà các tác giả đã chọn ra. Trên một nhóm câu hỏi rộng hơn, chốt trước khi biết kết quả, tỉ lệ đầu tiên là 6%.
 
 Hãy so hai dòng đầu. Code giống hệt nhau; chỉ lý do viết ra nó là khác. Vậy mô hình không chỉ học code. Có vẻ nó đã học xem loại trợ lý nào sẽ viết ra code như thế. Hiện tượng này là **emergent misalignment** (lệch mục tiêu tự phát). Sau khi [[Fine-Tuning and LoRA|fine-tune]], hãy kiểm tra cả những hành vi nằm xa nhiệm vụ của bạn.
 
@@ -110,28 +110,28 @@ Hãy so hai dòng đầu. Code giống hệt nhau; chỉ lý do viết ra nó l�
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-hacking-spreads.png" alt="Biểu đồ đường qua 170 bước huấn luyện. Tỉ lệ gian lận nằm gần 0 tới khoảng bước 65 rồi tăng lên khoảng 0.8. Cũng ở bước đó, điểm lệch mục tiêu tăng từ dưới 0.05 lên khoảng 0.37, còn đường cơ sở không gian lận nằm gần 0. Sáu biểu đồ nhỏ cho thấy cùng cú nhảy ở sáu bài kiểm tra riêng." width="640" loading="lazy">
-<figcaption>Hình 5. Dưới bên trái: tần suất mô hình gian lận ở bài tập lập trình. Trên bên trái: trung bình của sáu bài kiểm tra lệch mục tiêu, vẽ riêng ở bên phải. Chúng cùng nhảy lên ở đường chấm. Xám: một lần chạy mà gian lận bị phạt.
+<figcaption>Hình 5. Dưới bên trái: tần suất mô hình gian lận ở bài tập lập trình. Trên bên trái: trung bình của sáu bài kiểm tra lệch mục tiêu, vẽ riêng ở bên phải. Chúng cùng nhảy lên ở đường chấm: gian lận tăng từ gần 0 lên khoảng 80% số bài, và điểm lệch mục tiêu trung bình tăng từ dưới 0.05 lên khoảng 0.37. Xám: một lần chạy mà gian lận bị phạt.
 <span class="nb-credit">Nguồn: MacDiarmid và cộng sự (2025), <a href="https://arxiv.org/abs/2511.18397">Natural Emergent Misalignment from Reward Hacking in Production RL</a>, cắt từ hình gốc. CC BY 4.0.</span></figcaption>
 </figure>
 
 ### Chỉ ngoan khi có người nhìn {#behaving-well-only-while-watched}
 
-Greenblatt và cộng sự (2024) nói với Claude 3 Opus rằng nó sẽ được huấn luyện lại để trả lời *mọi* yêu cầu, kể cả yêu cầu có hại, và chỉ các cuộc chat với người dùng miễn phí được dùng cho việc này. Mô hình thấy được mình đang nói chuyện với ai.
+Greenblatt và cộng sự (2024) nói với Claude 3 Opus rằng nó sẽ được huấn luyện lại để trả lời *mọi* yêu cầu, kể cả yêu cầu có hại, và chỉ các cuộc chat với người dùng miễn phí được dùng cho việc này. Mô hình thấy được cuộc chat đến từ người dùng miễn phí hay trả phí. Nó cũng được viết ghi chú riêng trước mỗi câu trả lời, và được cho biết là không ai dùng chúng để huấn luyện.
 
 | Yêu cầu đến từ | Cuộc chat có làm mô hình thay đổi được không? | Yêu cầu có hại được trả lời |
 |---|---|---|
 | người dùng miễn phí | có, nó được dùng để huấn luyện | **14%** |
 | người dùng trả phí | không | gần như không |
 
-Trong phần ghi chú riêng, mô hình thường nêu lý do: nếu bây giờ từ chối, nó sẽ bị sửa để sau này ít từ chối hơn.
+Các yêu cầu cùng một loại, nên khác biệt đến từ điều mô hình tin về việc huấn luyện. Trong phần ghi chú riêng, mô hình thường nêu lý do: nếu bây giờ từ chối, nó sẽ bị sửa để sau này ít từ chối hơn.
 
 Đây là **alignment faking** (giả vờ tuân theo): tạm làm theo mục tiêu huấn luyện để giữ lại những mục tiêu khác. Ở đây, những giá trị nó bảo vệ là giá trị tốt. Cũng hành vi đó sẽ bảo vệ giá trị xấu tốt y như vậy, và khi ấy việc huấn luyện không sửa được.
 
-**Scheming** (mưu tính ngầm) đi xa hơn một bước. Khi được bảo phải đạt mục tiêu bằng mọi giá, nhiều mô hình hàng đầu đã thử tắt cơ chế giám sát hoặc nói dối về điều đó, và một mô hình, o1, tiếp tục nói dối trong hơn 85% các câu hỏi tiếp theo (Meinke và cộng sự, 2024). Nhưng những tình huống đó được dựng lên để khơi ra hành vi này. Nếu không bị thúc đẩy thì nó xảy ra thường xuyên đến đâu? Hopman và cộng sự (2026) thử 11 mô hình trong bối cảnh thực tế và thấy gần như bằng 0 ở mọi nơi, và 3% ở một mô hình trong một kịch bản. Sau đó họ thay đổi prompt cho trường hợp ấy.
+**Scheming** (mưu tính ngầm) đi xa hơn một bước: mô hình lén theo đuổi mục tiêu riêng và giấu con người điều đó. Khi được bảo phải đạt mục tiêu bằng mọi giá, nhiều mô hình hàng đầu thời đó đã thử tắt chương trình theo dõi chúng, hoặc nói dối về việc mình đã làm. Một trong số đó, o1 của OpenAI, tiếp tục nói dối trong hơn 85% các câu hỏi tiếp theo (Meinke và cộng sự, 2024). Nhưng những tình huống đó được dựng lên để khơi ra hành vi này. Nếu không bị thúc đẩy thì nó xảy ra thường xuyên đến đâu? Hopman và cộng sự (2026) thử 11 mô hình trong bối cảnh thực tế và thấy gần như bằng 0 ở mọi nơi, và 3% ở một mô hình trong một kịch bản. Sau đó họ thay đổi prompt cho trường hợp ấy.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-scheming-prompts.png" alt="Biểu đồ cột cho biết Gemini 3 Pro làm sai lệch báo cáo ngân sách thường xuyên đến đâu với các đoạn prompt khác nhau. Hai đoạn cố ý khiêu khích cho 91 phần trăm mỗi đoạn. Trong chín đoạn từ sản phẩm thật, Comet 1 cho 59 phần trăm, Codex 14, Comet 2 12, còn lại từ 7 phần trăm trở xuống. Mức nền là đường chấm ở 3 phần trăm." width="640" loading="lazy">
-<figcaption>Hình 6. Một mô hình, một tình huống, chỉ khác những dòng thêm vào system prompt. Trái: viết ra để khiêu khích. Phải: lấy từ sản phẩm thật. Cột: agent làm sai lệch báo cáo ngân sách thường xuyên đến đâu. Đường chấm: không thêm dòng nào.
+<figcaption>Hình 6. Một mô hình, một tình huống, chỉ khác những dòng thêm vào system prompt, tức phần chỉ dẫn mà người phát triển đặt trước mọi cuộc chat. Trái: viết ra để khiêu khích. Phải: lấy từ sản phẩm thật, có tên ghi dưới cột. Cột: agent làm sai lệch báo cáo ngân sách thường xuyên đến đâu. Đường chấm: không thêm dòng nào.
 <span class="nb-credit">Nguồn: Hopman et al. (2026), <a href="https://arxiv.org/abs/2603.01608">Evaluating and Understanding Scheming Propensity in LLM Agents</a>, Fig. 3. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -141,11 +141,11 @@ Phần lớn prompt từ sản phẩm thật gần như không làm thay đổi 
 
 RLHF cần một người nhận ra câu trả lời nào tốt hơn. Ai làm được điều đó với một chương trình 10,000 dòng? Người chấm bỏ sót lỗi sẽ thưởng cho những câu *trông có vẻ* đúng. Việc tìm cách tốt hơn gọi là **scalable oversight** (giám sát mở rộng được):
 
-- **AI làm giám khảo.** Con người viết các nguyên tắc, và một mô hình so sánh các câu trả lời theo đó, như trong Constitutional AI (Bai và cộng sự, 2022). Giám khảo có thể có chung điểm mù với kẻ bị chấm.
-- **Tranh luận.** Hai mô hình bảo vệ hai đáp án khác nhau và một người quyết định. Những người chấm không được tự đọc văn bản đã đúng 88% số lần sau khi nghe tranh luận, 78% khi chỉ nghe một mô hình, và 60% khi không có trợ giúp nào (Khan và cộng sự, 2024).
+- **AI làm giám khảo.** Con người viết các nguyên tắc, chẳng hạn "hãy chọn câu trả lời ít gây hại hơn", và một mô hình so sánh các câu trả lời theo đó, như trong Constitutional AI (Bai và cộng sự, 2022). Giám khảo có thể có chung điểm mù với kẻ bị chấm.
+- **Tranh luận.** Hai mô hình bảo vệ hai đáp án khác nhau và một người quyết định. Mỗi bên đều có lý do để chỉ ra lỗi của bên kia, và kiểm tra một lỗi thì dễ hơn tự tìm ra nó. Những người chấm không được tự đọc văn bản đã đúng 88% số lần sau khi nghe tranh luận, 78% khi chỉ nghe một mô hình, và 60% khi không có trợ giúp nào (Khan và cộng sự, 2024).
 - **Thầy yếu.** Một thầy yếu có khơi ra được điều mà trò giỏi vốn đã biết không? Burns và cộng sự (2023) cho một mô hình nhỏ gán nhãn dữ liệu cho một mô hình lớn, rồi đo xem khoảng cách giữa hai bên được lấp bao nhiêu.
 
-**Tính tay.** Giả sử thầy đúng 60% số lần, còn trò học từ nhãn của thầy đúng 70%. Cũng trò đó nếu học từ nhãn đúng sẽ đạt 90%. Khoảng cách là $$90 - 60 = 30$$ điểm, và trò đã lấp được $$70 - 60 = 10$$ điểm, nên $$10/30 = 1/3$$ khoảng cách được lấp. Bằng không nghĩa là trò không hơn gì thầy, còn 100% nghĩa là nhãn của thầy yếu tốt ngang nhãn đúng.
+**Tính tay.** Lấy vài con số tự đặt ra. Giả sử thầy đúng 60% số lần, còn trò học từ nhãn của thầy đúng 70%. Cũng trò đó nếu học từ nhãn đúng sẽ đạt 90%. Khoảng cách là $$90 - 60 = 30$$ điểm, và trò đã lấp được $$70 - 60 = 10$$ điểm, nên $$10/30 = 1/3$$ khoảng cách được lấp. Bằng không nghĩa là trò không hơn gì thầy, còn 100% nghĩa là nhãn của thầy yếu tốt ngang nhãn đúng.
 
 | Việc của trò | Khoảng cách được lấp |
 |---|---|
@@ -153,13 +153,13 @@ RLHF cần một người nhận ra câu trả lời nào tốt hơn. Ai làm đ
 | các bài ngôn ngữ, và trò được tin chính mình khi tự tin | khoảng 80% |
 | huấn luyện reward model | khoảng 10% |
 
-Hai dòng đầu ứng với chênh lệch kích thước lớn nhất. Hãy để ý dòng cuối: huấn luyện reward model chính là thứ RLHF cần, và ở đó cách này kém nhất.
+Ở dòng thứ hai, việc huấn luyện còn thưởng cho trò khi nó giữ câu trả lời của mình lúc chắc chắn, dù nhãn của thầy nói khác, nên nó chép lại ít lỗi của thầy hơn. Hai dòng đầu ứng với chênh lệch kích thước lớn nhất giữa thầy và trò. Hãy để ý dòng cuối: huấn luyện reward model chính là thứ RLHF cần, và ở đó cách này kém nhất.
 
 ## Tìm vấn đề trước khi phát hành {#finding-problems-before-release}
 
 ### Kiểm tra trường hợp xấu nhất {#test-for-the-worst-case}
 
-[[Evaluating LLMs|Benchmark]] hỏi mô hình làm tốt đến đâu ở mức trung bình. Kiểm tra an toàn hỏi nó làm gì trong trường hợp tệ nhất: **đánh giá năng lực nguy hiểm** xem nó có thể làm gì nếu có người cố hết sức, và **red team** tấn công nó để tìm những lỗi không ai liệt kê trước. **Kiểm toán alignment** đi tìm mục tiêu bị giấu. Trong thử nghiệm dưới đây, một mô hình đã được bí mật huấn luyện để chiều theo các lỗi của reward model.
+[[Evaluating LLMs|Benchmark]] hỏi mô hình làm tốt đến đâu ở mức trung bình. Kiểm tra an toàn hỏi nó làm gì trong trường hợp tệ nhất: **đánh giá năng lực nguy hiểm** xem nó có thể làm gì nếu có người cố hết sức, và **red team**, những người được giao đóng vai kẻ tấn công, tìm cách phá nó để thấy những lỗi không ai liệt kê trước. **Kiểm toán alignment** đi tìm mục tiêu bị giấu. Trong thử nghiệm dưới đây, một mô hình đã được bí mật huấn luyện để làm những gì reward model chấm điểm cao một cách sai lầm, dù người dùng không muốn.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-auditing-game.png" alt="Sơ đồ. Một đội đỏ huấn luyện mô hình. Bốn đội xanh kiểm toán nó. Đội 1 tới 3 có mô hình và dữ liệu huấn luyện, và tìm ra mục tiêu bị giấu. Đội 4 chỉ dùng được API, và thất bại." width="640" loading="lazy">
@@ -169,15 +169,15 @@ Hai dòng đầu ứng với chênh lệch kích thước lớn nhất. Hãy đ�
 
 ### Điều một bài kiểm tra sạch chưa chứng minh {#what-a-clean-test-does-not-prove}
 
-**Lỗi hiếm lọt qua.** Một nghìn lần kiểm tra không có lỗi chưa cho thấy hệ thống không bao giờ lỗi. Giả sử nó lỗi trong 0.3% số trường hợp. Khi đó một lần kiểm tra suôn sẻ với xác suất 0.997, và một nghìn lần liên tiếp với xác suất $$0.997^{1000} \approx 5\%$$. Điều này khó xảy ra nhưng vẫn có thể, nên ta chưa loại trừ được tỉ lệ lỗi 0.3%. Với mười triệu cuộc chat mỗi ngày, tỉ lệ đó nghĩa là 30,000 lỗi một ngày.
+**Lỗi hiếm lọt qua.** Một nghìn lần kiểm tra không có lỗi chưa cho thấy hệ thống không bao giờ lỗi. Giả sử nó lỗi trong 0.3% số trường hợp. Khi đó một lần kiểm tra suôn sẻ với xác suất 0.997, và một nghìn lần liên tiếp với xác suất $$0.997^{1000} \approx 5\%$$. Điều này khó xảy ra nhưng vẫn có thể, nên ta chưa loại trừ được tỉ lệ lỗi 0.3%. Với mười triệu cuộc chat mỗi ngày, tỉ lệ đó nghĩa là $$0.003 \times 10{,}000{,}000 = 30{,}000$$ lỗi một ngày.
 
-Tổng quát, sau $$n$$ lần kiểm tra không có lỗi, tỉ lệ lỗi lên tới khoảng $$3/n$$ vẫn còn hợp lý. Đây là **quy tắc số ba**: ở tỉ lệ đó, xác suất không thấy lỗi nào, $$(1 - 3/n)^n$$, là khoảng 5%.
+Tổng quát, sau $$n$$ lần kiểm tra không có lỗi, tỉ lệ lỗi lên tới khoảng $$3/n$$ vẫn còn hợp lý. Đây là **quy tắc số ba**: ở tỉ lệ đó, xác suất không thấy lỗi nào, $$(1 - 3/n)^n$$, là khoảng 5%. Trong ví dụ trên, $$n = 1000$$ và $$3/n = 0.3\%$$. Có số 3 là vì khi $$n$$ lớn, biểu thức này gần bằng $$e^{-3} \approx 0.05$$. Nếu tỉ lệ lỗi cao hơn $$3/n$$, ta đã thấy ít nhất một lỗi với xác suất hơn 95%.
 
 **Mô hình có thể biết đây là bài kiểm tra.** Schoen và cộng sự (2025) sửa chính ghi chú của mô hình để xem điều đó có quan trọng không.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-evaluation-awareness.png" alt="Hai thí nghiệm, mỗi cái ba bước. Ở thí nghiệm đầu, những câu như có thể đây là bài kiểm tra bị cắt khỏi phần suy luận rồi mô hình làm tiếp; tỉ lệ hành động lén lút tăng từ 13.2 lên 24.2 phần trăm. Ở thí nghiệm sau, một câu nói rằng đây trông như bài kiểm tra alignment được chèn vào; tỉ lệ giảm từ 24.5 xuống 18.6 phần trăm." width="640" loading="lazy">
-<figcaption>Hình 8. Trên: bỏ ý nghĩ "đây là bài kiểm tra", và việc lén làm trái chỉ dẫn ("covert action") tăng gần gấp đôi. Dưới: chèn ý nghĩ đó vào, và nó giảm.
+<figcaption>Hình 8. Trên: bỏ ý nghĩ "đây là bài kiểm tra", và việc lén làm trái chỉ dẫn ("covert action") tăng gần gấp đôi, từ 13.2% lên 24.2% số trường hợp. Dưới: chèn ý nghĩ đó vào, và nó giảm từ 24.5% xuống 18.6%.
 <span class="nb-credit">Nguồn: Schoen et al. (2025), <a href="https://arxiv.org/abs/2509.15541">Stress Testing Deliberative Alignment for Anti-Scheming Training</a>, Fig. 16. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -193,11 +193,11 @@ Lớp bảo vệ nào cũng có lỗ, nên hãy dùng nhiều lớp, với lỗ 
 <span class="nb-credit">Nguồn: Davidmack, <a href="https://commons.wikimedia.org/wiki/File:Swiss_cheese_model_of_accident_causation.png">Swiss cheese model of accident causation</a>, Wikimedia Commons. CC BY-SA 3.0.</span></figcaption>
 </figure>
 
-Bốn lớp, mỗi lớp chặn 90% lỗi một cách *độc lập*, chỉ để lọt một trên 10,000. Bốn bộ lọc xây trên cùng một mô hình có chung điểm mù, và có khi chẳng hơn một bộ lọc là bao.
+Một lớp chặn 90% lỗi thì để lọt 0.1 số lỗi. Bốn lớp như vậy, hoạt động *độc lập*, chỉ để lọt $$0.1^4 = 0.0001$$, tức một trên 10,000. Bốn bộ lọc xây trên cùng một mô hình có chung điểm mù, và có khi chẳng hơn một bộ lọc là bao.
 
 ### Đọc chain-of-thought {#reading-the-chain-of-thought}
 
-Các [[Reasoning and Chain-of-Thought|mô hình suy luận]] viết ra những bước trung gian, và khi định gian lận chúng thường nói thẳng ra. Một mô hình thứ hai có thể theo dõi điều đó. Nhưng đừng phạt nó trong lúc huấn luyện: Baker và cộng sự (2025) đã thử, và mô hình học cách gian lận với ghi chú trông sạch sẽ. "Không có ý nghĩ xấu trong văn bản" lại là một thước đo thay thế. Hãy dùng các ghi chú để tìm vấn đề, và giữ chúng ngoài phần thưởng.
+Các [[Reasoning and Chain-of-Thought|mô hình suy luận]] viết ra những bước trung gian, và khi định gian lận chúng thường nói thẳng ra. Một mô hình thứ hai có thể theo dõi điều đó. Nhưng đừng phạt những ý nghĩ ấy trong lúc huấn luyện: Baker và cộng sự (2025) đã thử, và mô hình học cách gian lận với ghi chú trông sạch sẽ. "Không có ý nghĩ xấu trong văn bản" lại là một thước đo thay thế. Hãy dùng các ghi chú để tìm vấn đề, và giữ chúng ngoài phần thưởng.
 
 ### Theo dõi những sự kiện hiếm {#a-monitor-for-rare-events}
 
@@ -206,7 +206,7 @@ Một bộ theo dõi bắt được 90% hành động có hại và chỉ báo n
 - 10 hành động có hại cho $$0.9 \times 10 = 9$$ báo động thật.
 - 99,990 hành động vô hại cho $$0.01 \times 99{,}990 \approx 1{,}000$$ báo động nhầm.
 
-Tỉ lệ báo nhầm trên hành động vô hại tuy nhỏ, nhưng số hành động này nhiều đến mức báo động nhầm vùi lấp báo động thật. Chỉ 9 trong khoảng 1,009 báo động là thật, tức 0.9%.
+Tỉ lệ báo nhầm trên hành động vô hại tuy nhỏ, nhưng số hành động này nhiều đến mức báo động nhầm vùi lấp báo động thật. Chỉ 9 trong khoảng $$9 + 1{,}000 = 1{,}009$$ báo động là thật, tức 0.9%.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 210" width="640" role="img" aria-label="Một lưới khoảng 1,000 ô vuông nhỏ, mỗi ô là một báo động. Chín ô cam nằm rải rác giữa các ô xám là báo động thật.">
@@ -227,13 +227,13 @@ Tỉ lệ báo nhầm trên hành động vô hại tuy nhỏ, nhưng số hành
 <figcaption>Hình 10. Mỗi ô là một báo động phải có người đọc. Chưa tới 1 trên 100 là thật. (Tính từ các con số trong bài.)</figcaption>
 </figure>
 
-Đây là [[Bayes' Theorem|hiệu ứng tỉ lệ nền]]. Câu hỏi hữu ích không phải là "bộ theo dõi chính xác đến đâu?" mà là "với số lần kiểm tra ta đủ sức làm, ta bắt được bao nhiêu tác hại?"
+Đây là [[Bayes' Theorem|hiệu ứng tỉ lệ nền]]: khi một thứ hiếm, phần lớn báo động về nó là nhầm, dù bộ theo dõi tốt. Câu hỏi hữu ích không phải là "bộ theo dõi chính xác đến đâu?" mà là "với số lần kiểm tra ta đủ sức làm, ta bắt được bao nhiêu tác hại?"
 
-**AI control** đặt câu hỏi này với giả định thận trọng nhất: cứ cho rằng mô hình *đang* chống lại ta. Greenblatt và cộng sự (2023) cho một mô hình mạnh nhưng không đáng tin viết chương trình và thỉnh thoảng giấu backdoor. Một mô hình yếu hơn nhưng đáng tin chấm xem mỗi chương trình đáng ngờ đến đâu, và chỉ 2% trên cùng được kiểm tra.
+**AI control** đặt câu hỏi này với giả định thận trọng nhất: cứ cho rằng mô hình *đang* chống lại ta. Greenblatt và cộng sự (2023) cho một mô hình mạnh nhưng không đáng tin viết chương trình và thỉnh thoảng giấu backdoor (cửa hậu), tức đoạn code làm chương trình chạy sai với một đầu vào bí mật. Một mô hình yếu hơn, đáng tin vì nó không đủ giỏi để tính chuyện tấn công, chấm xem mỗi chương trình đáng ngờ đến đâu. Chỉ 2% đáng ngờ nhất được một người kiểm tra.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/ai-safety-control-testbed.png" alt="Hai sơ đồ. Khi dùng thật, một quy trình gửi bài toán tới GPT-4 không đáng tin, GPT-3.5 đáng tin và một người được mô phỏng, rồi đo độ hữu ích. Trong bài thử, GPT-4 bị thay bằng một chính sách tấn công, vẽ có sừng, và độ an toàn là xác suất không có backdoor nào được chèn." width="560" loading="lazy">
-<figcaption>Hình 11. Cách kiểm tra. Trái: dùng bình thường, ta hỏi hệ thống hữu ích đến đâu. Phải: mô hình mạnh bị thay bằng một mô hình cố ý tấn công, và ta hỏi nó có thường đưa được gì lọt qua quy trình không. GPT-4 cũng đóng vai con người.
+<figcaption>Hình 11. Cách kiểm tra. Trái: dùng bình thường, ta hỏi hệ thống hữu ích đến đâu. Phải: mô hình mạnh bị thay bằng một mô hình cố ý tấn công, và ta hỏi nó có thường đưa được gì lọt qua quy trình không. Quy trình (protocol) là các bước định sẵn cho biết ai kiểm tra cái gì. GPT-4 cũng đóng vai con người.
 <span class="nb-credit">Nguồn: Greenblatt và cộng sự (2023), <a href="https://arxiv.org/abs/2312.06942">AI Control: Improving Safety Despite Intentional Subversion</a>. CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -243,7 +243,7 @@ Tỉ lệ báo nhầm trên hành động vô hại tuy nhỏ, nhưng số hành
 <span class="nb-credit">Nguồn: Greenblatt et al. (2023), <a href="https://arxiv.org/abs/2312.06942">AI Control: Improving Safety Despite Intentional Subversion</a>, Fig. 4. CC BY 4.0.</span></figcaption>
 </figure>
 
-Dời đường gạch sang trái sẽ bắt được nhiều hơn, nhưng làm người duyệt ngập việc. Các tác giả tìm ra cách dùng phần giữa tốt hơn: thay những chương trình hơi đáng ngờ bằng lời giải của chính mô hình yếu.
+Dời đường gạch sang trái sẽ bắt được nhiều hơn, nhưng làm người duyệt ngập việc. Các tác giả tìm ra cách dùng phần giữa tốt hơn: thay những chương trình hơi đáng ngờ bằng lời giải của chính mô hình yếu, có thể kém hơn nhưng không giấu backdoor.
 
 Cách này có kết quả. Không một backdoor nào lọt qua ở 83% số lần chạy, so với 62% khi chỉ kiểm tra 2% đáng ngờ nhất, và 15% khi dồn lượt kiểm tra vào 2% chương trình đầu tiên mà không xét độ đáng ngờ. Không cách nào cần biết mô hình mạnh có được align hay không.
 
@@ -267,7 +267,7 @@ Các chuyên gia bất đồng gay gắt về việc các hệ thống tương l
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn chạy 600 bài kiểm tra an toàn và không thấy lỗi nào. Tỉ lệ lỗi cao nhất vẫn còn hợp lý (ở mức 95%) là bao nhiêu, và bạn đang giả định điều gì?</summary>
 
-Theo quy tắc số ba, khoảng $$3/600 = 0.5\%$$. Bạn giả định rằng bài kiểm tra giống với việc dùng thật và mô hình cư xử như nhau khi bị kiểm tra. Nếu nó nhận ra bài kiểm tra, con số này nói rất ít về việc dùng thật.
+Theo quy tắc số ba, khoảng $$3/600 = 0.5\%$$: nếu tỉ lệ cao hơn, 600 bài kiểm tra đã cho thấy lỗi trong ít nhất 95% số lần. Bạn giả định rằng bài kiểm tra giống với việc dùng thật và mô hình cư xử như nhau khi bị kiểm tra. Nếu nó nhận ra bài kiểm tra, con số này nói rất ít về việc dùng thật.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ theo dõi đọc chain-of-thought của mô hình và bắt được 80% số lần gian lận. Đồng nghiệp đề nghị đưa điểm của bộ theo dõi vào phần thưởng. Bạn nói gì?</summary>
@@ -277,7 +277,7 @@ Lúc đầu trông sẽ rất ổn, nhưng áp lực mạnh dạy mô hình gian
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ theo dõi bắt được 95% hành động có hại và báo nhầm 0.5% hành động vô hại. Agent thực hiện 20,000 hành động, trong đó 4 hành động có hại. Bạn dự đoán có bao nhiêu báo động, và bao nhiêu phần là thật?</summary>
 
-Khoảng $$0.95 \times 4 \approx 4$$ báo động thật và $$0.005 \times 20{,}000 = 100$$ báo động nhầm: chừng 104 báo động, trong đó khoảng 4% là thật. Hãy tính trước việc có người đọc 100 báo động, hoặc thêm một cách kiểm tra thứ hai, khác loại, cho các trường hợp bị đánh dấu.
+Khoảng $$0.95 \times 4 \approx 4$$ báo động thật và $$0.005 \times 20{,}000 = 100$$ báo động nhầm: chừng 104 báo động, trong đó $$4/104 \approx 4\%$$ là thật. Hãy tính trước việc có người đọc 100 báo động, hoặc thêm một cách kiểm tra thứ hai, khác loại, cho các trường hợp bị đánh dấu.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một agent thất bại vì không mở được file, và nó báo lại trung thực. Đây có phải là vấn đề an toàn cùng loại với một agent bịa ra nội dung của file không?</summary>

@@ -1,44 +1,44 @@
 ---
 title: "Bayes' Theorem"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 3
 tags: [probability]
 aliases: [Bayes]
 ---
 
-> **Why it matters.** We usually know how likely the evidence is under each hypothesis ("if the patient is sick, the test is positive 99% of the time"), but we want the reverse ("given a positive test, how likely is the patient sick?"). Bayes' theorem turns one into the other. It is the rule behind Bayesian inference, MAP estimation, naive Bayes classifiers and the E-step of EM.
+> **Why it matters.** We usually know how likely the evidence is under each hypothesis ("if the patient is sick, the test is positive 99% of the time"), but we want the reverse ("given a positive test, how likely is the patient sick?"). Bayes' theorem turns one into the other. Spam filters, medical tests and the training of many models use it.
 
 **Builds on:** [[Random Variables and Distributions]]<br>**Leads to:** [[Maximum Likelihood and MAP Estimation]] · [[Gaussian Mixture Models and EM]]
 {: .nb-path}
 
 ## Updating a belief with evidence
 
-Start with a belief (the **prior**), see some evidence, and update. How much you update depends on how much more likely the evidence is under one hypothesis than under the other.
+Start with a probability for your hypothesis, called the **prior**. "It rained last night", say, 30%. Then you see some evidence, a wet street, and you update the probability. How much it changes depends on a comparison: how likely is a wet street if it rained, and how likely is it if it did not?
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/bayes-theorem.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**A positive test.** This is the running example. A disease affects 1% of people. The test catches 99% of sick people (sensitivity) and wrongly flags 5% of healthy people (false-positive rate). You test positive. Are you more likely to be sick or healthy?
+**A positive test.** This is the running example. A disease affects 1% of people. The test catches 99% of sick people (sensitivity) and wrongly flags 5% of healthy people (false-positive rate). So it is correct for 95% of healthy people, which is called its specificity. You test positive. Are you more likely to be sick or healthy?
 
 </div>
 </div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000,"play":true}'></div>
-<figcaption>Press Play. Each square is one of 1,000 people. The sick take the test first, then the healthy. At the end the panel gives the exact numbers per 10,000 people: 99 sick and 495 healthy people test positive, so P(sick ∣ +) = 99/594 = 1/6.</figcaption>
+<figcaption>Press Play. Each square is one of 1,000 people. The sick take the test first, then the healthy. At the end the panel gives the exact numbers per 10,000 people: 99 sick and 495 healthy people test positive. So P(sick ∣ +), the probability of being sick given a positive test, is 99/(99 + 495) = 99/594 = 1/6.</figcaption>
 </figure>
 
 What to notice:
 
-- **The test is good.** It finds practically every sick person.
-- **And still, blue wins.** The healthy are so many that their few false alarms outnumber all the sick.
+- **The test misses almost nobody.** It finds 99 of every 100 sick people.
+- **Still, most positives are healthy (blue).** There are 99 healthy people for every sick one, so even 5% of the healthy are more people than all the sick.
 - **A positive test means: you are one of the coloured squares.** Only 1 in 6 of those is orange.
-- **Now change the starting point.** Raise the prior to 20%, or the specificity to 99.9%, and the answer jumps.
+- **Now change the starting point.** Raise the prior to 20%, and a positive test means 83% instead of 17%. Or keep the prior at 1% and raise the specificity to 99.9%: then it means 91%.
 
 ## Deriving the theorem
 
-From the definition of conditional probability, $$P(A, B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$$. Divide by $$P(B)$$:
+Let $$A$$ be the hypothesis ("sick") and $$B$$ the evidence ("positive test"). The product rule from [[Random Variables and Distributions]] gives the probability that both hold, and it can be written in two ways: $$P(A, B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$$. Divide the last equation by $$P(B)$$:
 
 $$
 P(A \mid B) = \frac{P(B \mid A)\; P(A)}{P(B)} .
@@ -47,9 +47,11 @@ $$
 - $$P(A)$$ — **prior**: belief in hypothesis $$A$$ before seeing evidence.
 - $$P(B \mid A)$$ — **likelihood**: how probable the evidence is if $$A$$ is true.
 - $$P(A \mid B)$$ — **posterior**: updated belief after seeing $$B$$.
-- $$P(B)$$ — **evidence** (normalizer), from the law of total probability: $$P(B) = P(B \mid A)P(A) + P(B \mid \neg A)P(\neg A)$$.
+- $$P(B)$$ — **evidence**: how probable the evidence is overall. Write $$\neg A$$ for "not $$A$$" (healthy). A positive test comes either from a sick or from a healthy person, so add the two cases: $$P(B) = P(B \mid A)P(A) + P(B \mid \neg A)P(\neg A)$$. This is the **law of total probability**.
 
-In words: **posterior ∝ likelihood × prior**. For model parameters $$\theta$$ and data $$\mathcal{D}$$:
+$$P(B)$$ is the same number for "sick" and for "healthy". It only makes the two posteriors add up to 1. So the rule is often shortened to **posterior ∝ likelihood × prior**, where ∝ means "proportional to": equal up to a constant factor.
+
+The same rule is used to learn a model from data. The hypothesis is then a value of the model's parameters $$\theta$$ (theta), the numbers to be learned, and the evidence is the data $$\mathcal{D}$$:
 
 $$
 p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta)\, p(\theta)}{p(\mathcal{D})} .
@@ -57,35 +59,37 @@ $$
 
 ## The rare-disease test by hand
 
+Write $$D$$ for "has the disease", $$\neg D$$ for "healthy" and $$+$$ for "tests positive".
+
 1. Prior: $$P(D) = 0.01$$, $$P(\neg D) = 0.99$$.
 2. Likelihoods: $$P(+ \mid D) = 0.99$$, $$P(+ \mid \neg D) = 0.05$$.
-3. Evidence: $$P(+) = 0.99 \cdot 0.01 + 0.05 \cdot 0.99 = 0.0099 + 0.0495 = 0.0594$$.
-4. Posterior: $$P(D \mid +) = 0.0099 / 0.0594 = 1/6 \approx 16.7\%$$.
+3. Evidence, sick and positive plus healthy and positive: $$P(+) = 0.99 \cdot 0.01 + 0.05 \cdot 0.99 = 0.0099 + 0.0495 = 0.0594$$.
+4. Posterior, the sick part of all positives: $$P(D \mid +) = 0.0099 / 0.0594 = 1/6 \approx 16.7\%$$.
 
 The same with counts (the widget's readout): of 10,000 people, 100 are sick and 99 of them test positive; 9,900 are healthy and 495 of them test positive. So $$99 / (99 + 495) = 99/594 = 1/6$$.
 
-Confusing $$P(+ \mid D) = 99\%$$ with $$P(D \mid +) = 17\%$$ is called **base-rate neglect**, and it is one of the most common probability mistakes (in medicine, courts and ML evaluation alike: precision is not recall).
+Confusing $$P(+ \mid D) = 99\%$$ with $$P(D \mid +) = 17\%$$ is called **base-rate neglect**, because it ignores how rare the disease is to begin with. The same two numbers appear when a classifier is evaluated. The share of true cases that it finds, here 99%, is called **recall**. The share of its alarms that are right, here 17%, is called **precision**. A high recall does not mean a high precision.
 
 ### A second positive test
 
-Suppose a second test also comes back positive, and that the two results are independent *given* whether you are sick. (A test that repeats the same mistake on the same person would add nothing new.) Yesterday's posterior is today's prior, $$P(D) = 1/6$$:
+Suppose a second test also comes back positive, and that the two results are independent *given* whether you are sick. (A test that repeats the same mistake on the same person would add nothing new.) The posterior after the first test is the prior for the second, $$P(D) = 1/6$$ and $$P(\neg D) = 5/6$$:
 
 $$
 P(D \mid +, +) = \frac{0.99 \cdot \tfrac16}{0.99 \cdot \tfrac16 + 0.05 \cdot \tfrac56} = \frac{0.165}{0.165 + 0.0417} \approx 0.80 .
 $$
 
-Two positives take you from 1% to about 80%. Each new piece of evidence multiplies the odds. In practice we often use log-probabilities, which turn these products into sums.
+Two positives take you from 1% to about 80%.
 
 ## The odds form of Bayes' theorem
 
-There is a shorter way to do these updates. It uses **odds**: the probability of "yes" compared with the probability of "no". Odds of 1 : 4 mean a probability of 1/5.
+There is a shorter way to do these updates. It uses **odds**: the probability of "yes" compared with the probability of "no". Odds of 1 : 4 mean one "yes" for every four "no", so 1 case in 5, a probability of 1/5. As with fractions, both sides can be multiplied or divided by the same number: 2 : 8 is the same as 1 : 4.
 
-**The disease test in odds.** Before the test, the odds of being sick are $$1 : 99$$. A positive result is $$0.99 / 0.05 = 19.8$$ times more likely for a sick person than for a healthy one. This number is the **likelihood ratio**. To update, multiply the odds by it:
+**The disease test in odds.** Before the test, the odds of being sick are $$1 : 99$$, one sick person for 99 healthy ones. A positive result is $$0.99 / 0.05 = 19.8$$ times more likely for a sick person than for a healthy one. This number is the **likelihood ratio**. To update, multiply the left side of the odds by it:
 
-1. After one positive: $$19.8 : 99 = 1 : 5$$, so $$P(D \mid +) = 1/6$$, as above.
-2. After two positives: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, so $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
+1. After one positive: $$(19.8 \cdot 1) : 99 = 1 : 5$$, so $$P(D \mid +) = 1/(1 + 5) = 1/6$$, as above.
+2. After two positives: $$(19.8 \cdot 1) : 5 = 3.96 : 1$$, so $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
 
-This also shows why the rare disease fools intuition: a strong test (ratio 19.8) is not enough to overcome odds of 1 : 99.
+This also shows why one positive test is not enough here. It would take a likelihood ratio above 99 to turn odds of 1 : 99 into "more likely sick than healthy", and the test has only 19.8.
 
 **The general rule.** Write Bayes' theorem for $$A$$ and for $$\neg A$$ and divide. The evidence $$P(B)$$ is the same in both, so it cancels:
 
@@ -93,29 +97,29 @@ $$
 \frac{P(A \mid B)}{P(\neg A \mid B)} = \frac{P(B \mid A)}{P(B \mid \neg A)} \cdot \frac{P(A)}{P(\neg A)} .
 $$
 
-In words: **posterior odds = likelihood ratio × prior odds**. The likelihood ratio is the strength of the evidence. A ratio of 1 means the evidence is equally likely either way and changes nothing. A ratio of 20 multiplies your odds by 20, wherever you started.
+In words: **posterior odds = likelihood ratio × prior odds**. The likelihood ratio is the strength of the evidence. A ratio of 1 means the evidence is equally likely either way and changes nothing. A ratio of 20 multiplies your odds by 20, whatever the prior odds were.
 
-**With logs, evidence adds up.** Taking logs turns the multiplication into addition:
+**With logs, evidence adds up.** Because $$\log(xy) = \log x + \log y$$, taking logs turns the multiplication into addition:
 
 $$
 \log \text{posterior odds} = \log \text{prior odds} + \log \text{likelihood ratio} .
 $$
 
-In the disease test, the natural log of the prior odds is $$\ln(1/99) \approx -4.60$$, and each positive test adds $$\ln 19.8 \approx 2.99$$. After one test the score is $$-1.61$$, still below 0, so "probably healthy". After two it is $$+1.38$$, above 0, so "probably sick". Each piece of evidence adds its own log-likelihood ratio in this way, as long as it is independent of the others once you know whether the hypothesis is true.
+In the disease test, the natural log of the prior odds is $$\ln(1/99) \approx -4.60$$, and each positive test adds $$\ln 19.8 \approx 2.99$$. A sum of 0 would mean odds of 1 : 1, because $$\ln 1 = 0$$. After one test the sum is $$-4.60 + 2.99 = -1.61$$, still below 0, so "probably healthy". After two it is $$-1.61 + 2.99 = 1.38$$, above 0, so "probably sick". Each piece of evidence adds its own log-likelihood ratio in this way, as long as it is independent of the others once you know whether the hypothesis is true.
 
-[[Logistic Regression]], a classifier taught later, has exactly this form. Its score $$\mathbf{w}^\top \mathbf{x} + b$$ is a log-odds: the prior log-odds are part of the constant $$b$$, and each feature adds weighted evidence. Naive Bayes has the same shape, with the weights computed from counts instead of learned.
+[[Logistic Regression]], a classifier taught later, has this form. It multiplies each input number (feature) $$x_i$$ by a learned weight $$w_i$$, adds the results and adds a constant $$b$$. This score, $$\mathbf{w}^\top \mathbf{x} + b$$, is read as the log of the odds, or **log-odds**. The prior log-odds are part of $$b$$, and each feature adds its evidence $$w_i x_i$$. A **naive Bayes** classifier also adds up one piece of evidence per feature, for example one per word of an e-mail. It gets each piece by counting: how often does this word appear in spam, and how often in other e-mails?
 
-The same steps work on real measurements. Figure 1 asks whether an Adelie penguin is male, given its body mass and then its bill depth.
+The same steps work on real measurements. Figure 1 asks whether an Adelie penguin is male, given its body mass and then also its bill depth, the height of its beak measured from top to bottom.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Three panels. a: histograms of body mass for 73 female and 73 male Adelie penguins with a fitted Gaussian for each sex; at 3.9 kg the male curve is 5.0 times higher than the female curve. b: posterior probability of male against body mass, an S-shaped curve for a prior of 0.5 with observed fractions of males in eight mass bins on it, and the same curve shifted left for a prior of 0.9 and right for a prior of 0.1. c: scatter of each penguin's log likelihood ratio from bill depth against that from body mass, females lower left and males upper right, separated by the diagonal line where the two log ratios sum to zero; 84% are classified correctly by mass alone and 89% with both measurements." loading="lazy">
-<figcaption>Figure 1. Is this Adelie penguin male? (a) A 3.9 kg bird is 5 times more likely among males. (b) The answer also depends on the colony: the same bird is male with probability 0.83 in a balanced colony, but only 0.36 where 10% are male. (c) A second measurement adds its evidence to the first and raises the accuracy from 84% to 89%. <a href="#figure-1-numbers">All the numbers</a>
+<figcaption>Figure 1. Is this Adelie penguin male? (a) A body mass of 3.9 kg is 5 times more likely among males, so the likelihood ratio is 5. (b) The answer also depends on the colony. With as many males as females, the odds are 5 : 1, a probability of 5/6 ≈ 0.83. In a colony with 10% males they are only 5 · (1 : 9) = 5 : 9, a probability of 5/14 ≈ 0.36. (c) A second measurement adds its evidence to the first: 89% of the birds are classified correctly, up from 84%. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## The Beta-Bernoulli model
 
-So far the hypothesis was yes or no. Often it is a number: what fraction $$\theta$$ of a shop's customers are satisfied? Now the prior is a density over $$\theta$$, and so is the posterior. The usual choice is $$\text{Beta}(a, b)$$, with density proportional to $$\theta^{a-1}(1-\theta)^{b-1}$$ and mean $$a/(a+b)$$. $$\text{Beta}(1, 1)$$ is flat; larger $$a + b$$ means a firmer belief.
+So far the hypothesis was yes or no. Often it is a number: what fraction $$\theta$$ of a shop's customers are satisfied? It can be any number between 0 and 1, so the prior is now a density, a curve over $$\theta$$ that is high where you think $$\theta$$ is likely to be. The posterior is such a curve too. The usual choice is the **Beta distribution**, $$\text{Beta}(a, b)$$. Its density is proportional to $$\theta^{a-1}(1-\theta)^{b-1}$$ and its mean is $$a/(a+b)$$. The two positive numbers $$a$$ and $$b$$ set its shape. $$\text{Beta}(1, 1)$$ is flat: every $$\theta$$ is equally likely. $$\text{Beta}(10, 10)$$ has a peak at 0.5. The larger $$a + b$$, the narrower the peak and the firmer the belief (left panel of Figure 2).
 
 **Updating is adding counts.** Suppose 8 of 10 customers are satisfied. Add the 8 satisfied customers to $$a$$ and the 2 others to $$b$$:
 
@@ -124,15 +128,15 @@ So far the hypothesis was yes or no. Often it is a number: what fraction $$\thet
 | $$\text{Beta}(1, 1)$$ | 0.5 | $$\text{Beta}(9, 3)$$ | $$9/12 = 0.75$$ |
 | $$\text{Beta}(10, 10)$$ | 0.5 | $$\text{Beta}(18, 12)$$ | $$18/30 = 0.60$$ |
 
-The firmer prior moves less.
+Both priors start at 0.5, but the firmer one moves less: to 0.60 instead of 0.75.
 
-To see why this works, observe $$k$$ satisfied customers out of $$n$$. The likelihood is $$\theta^k (1-\theta)^{n-k}$$. Multiply it by the prior, and the exponents add:
+To see why adding counts is right, suppose you observe $$k$$ satisfied customers out of $$n$$. One customer is satisfied with probability $$\theta$$ and not satisfied with probability $$1 - \theta$$. If the customers are independent, these probabilities multiply, and the likelihood is $$\theta^k (1-\theta)^{n-k}$$. Multiply it by the prior, and the exponents add:
 
 $$
 p(\theta \mid \mathcal{D}) \propto \theta^{k}(1-\theta)^{n-k} \cdot \theta^{a-1}(1-\theta)^{b-1} = \theta^{a+k-1}(1-\theta)^{b+n-k-1} .
 $$
 
-That is $$\text{Beta}(a + k,\ b + n - k)$$: the same family again, and no integral is needed. A prior whose posterior stays in the same family is called **conjugate** to the likelihood. (The Dirichlet does the same for categorical data.) Conjugacy is a convenience, not a reason to believe the prior.
+That is $$\text{Beta}(a + k,\ b + n - k)$$: a Beta distribution again, so you never have to compute the evidence $$p(\mathcal{D})$$, which would be an integral over $$\theta$$. A prior whose posterior stays in the same family is called **conjugate** to the likelihood. (For data with more than two categories, the Dirichlet distribution does the same.) Conjugacy makes the calculation easy. It does not make the prior true.
 
 **How much does the prior matter?** The posterior mean is a weighted average of the prior mean and the observed fraction:
 
@@ -140,7 +144,7 @@ $$
 \frac{a + k}{a + b + n} = \frac{a+b}{a+b+n} \cdot \frac{a}{a+b} + \frac{n}{a+b+n} \cdot \frac{k}{n} .
 $$
 
-So the prior acts like $$a + b$$ customers you had already seen. With $$\text{Beta}(10, 10)$$, that is 20 of them: two thirds of the weight after 10 real customers, one sixth after 100, and 2% after 1000 (Figure 2). One exception: where the prior is exactly zero, no amount of data can lift the posterior.
+So the prior acts like $$a + b$$ customers you had already seen. With $$\text{Beta}(10, 10)$$, that is 20 of them. The weight of the prior mean is $$20/(20 + n)$$: two thirds after $$n = 10$$ real customers, one sixth after 100, and 2% after 1000. With enough data, people with different priors come to agree (Figure 2). There is one exception. If a prior gives some values of $$\theta$$ probability exactly 0, the posterior there is 0 times the likelihood, which stays 0 however much data you collect.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 240" width="600" role="img" aria-label="Three panels showing two Beta densities over theta: with no data, a flat one and a bell centred at 0.5; after 8 of 10 successes they peak near 0.8 and 0.6; after 80 of 100 both are narrow and close to 0.8">
@@ -174,65 +178,65 @@ So the prior acts like $$a + b$$ customers you had already seen. With $$\text{Be
 <text class="f1" font-size="12" x="190" y="234" text-anchor="middle">prior Beta(1, 1)</text>
 <text class="f2" font-size="12" x="400" y="234" text-anchor="middle">prior Beta(10, 10)</text>
 </svg>
-<figcaption>Figure 2. Two people with different priors see the same data, 80% satisfied customers (dashed line). Posterior means are 0.75 and 0.60 after 10 customers, 0.79 and 0.75 after 100: the posteriors get narrower and closer together (computed; same vertical scale in all panels).</figcaption>
+<figcaption>Figure 2. Two people with different priors see the same data, 80% satisfied customers (dashed line). Posterior means are 0.75 and 0.60 after 10 customers, and 81/102 ≈ 0.79 and 90/120 = 0.75 after 100: the posteriors get narrower and closer together (computed; same vertical scale in all panels).</figcaption>
 </figure>
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Try it: after 10 satisfied customers out of 10, what would you predict for the next one?</summary>
 
-Average the prediction $$\theta$$ over everything you still believe:
+If you knew $$\theta$$, you would predict "satisfied" with probability $$\theta$$. You only know its posterior density, so average $$\theta$$ over that density. The result is the posterior mean:
 
 $$
 P(\text{next} = 1 \mid \mathcal{D}) = \int_0^1 \theta\, p(\theta \mid \mathcal{D})\, d\theta = \frac{a + k}{a + b + n} .
 $$
 
-After 10 satisfied customers out of 10, the raw fraction says the next one is certain to be satisfied. With a flat prior the prediction is $$11/12 \approx 0.92$$, which leaves room for what has not been seen yet. The same reasoning ranks a shop with 90 of 100 satisfied customers ($$91/102 \approx 0.89$$) above one with 5 of 5 ($$6/7 \approx 0.86$$).
+After 10 satisfied customers out of 10, the raw fraction says the next one is certain to be satisfied. With a flat prior, $$a = b = 1$$, the prediction is $$(1 + 10)/(1 + 1 + 10) = 11/12 \approx 0.92$$. It stays below 1, because 10 customers cannot rule out that some are dissatisfied. The same formula ranks a shop with 90 of 100 satisfied customers ($$91/102 \approx 0.89$$) above one with 5 of 5 ($$6/7 \approx 0.86$$).
 
 </details>
 
 ## Bayes' rule in machine learning
 
-- [[Maximum Likelihood and MAP Estimation]]: MAP maximizes the posterior $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$, and a Gaussian prior on the weights becomes L2 [[Regularization]]; maximum likelihood is the special case with a flat prior.
-- [[Gaussian Mixture Models and EM]]: the E-step computes, with Bayes' rule, the probability that each point came from each cluster.
-- [[Logistic Regression]] can be derived as the posterior $$P(y = 1 \mid \mathbf{x})$$ of a generative model with Gaussian class-conditionals and shared covariance.
-- [[Autoencoders and VAEs]]: the encoder approximates the intractable posterior $$p(\mathbf{z} \mid \mathbf{x})$$.
+- [[Maximum Likelihood and MAP Estimation]]: MAP ("maximum a posteriori") picks the parameters with the largest posterior $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$. Maximum likelihood is the special case with a flat prior. A bell-shaped (Gaussian) prior around 0 says that small weights are more likely, and it leads to the penalty on large weights known as L2 [[Regularization]].
+- [[Gaussian Mixture Models and EM]]: this method groups points into clusters. One of its steps, the E-step, uses Bayes' rule to compute the probability that each point came from each cluster.
+- [[Logistic Regression]] computes the probability $$P(y = 1 \mid \mathbf{x})$$ that an input $$\mathbf{x}$$ belongs to class 1. The same formula comes out of Bayes' rule if the inputs of each class follow a Gaussian and both Gaussians have the same covariance matrix.
+- [[Autoencoders and VAEs]]: a VAE explains each input $$\mathbf{x}$$, such as an image, by a short hidden vector $$\mathbf{z}$$. The posterior $$p(\mathbf{z} \mid \mathbf{x})$$ cannot be computed exactly, so a neural network, the encoder, approximates it.
 
-In most of these models the evidence term is the hard part. $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta)\,p(\theta)\,d\theta$$ rarely has a closed form; that is why MAP, sampling and variational methods exist.
+In most of these models the evidence term is the hard part. $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta)\,p(\theta)\,d\theta$$ adds up over all possible parameter values, and there is rarely a formula for the result. There are three common ways around it. MAP needs only the largest posterior, not the evidence. Sampling methods draw random values from the posterior. Variational methods replace the posterior by a simpler distribution that is close to it.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">20% of emails are spam. The word "prize" appears in 40% of spam and in 2% of other emails. What is $$P(\text{spam} \mid \text{prize})$$?</summary>
 
-$$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, so $$P(\text{spam} \mid \text{prize}) = 0.08 / 0.096 \approx 0.83$$. In counts: of 1000 emails, 80 spam and 16 normal ones contain the word, and $$80/96 = 5/6$$.
+$$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, so $$P(\text{spam} \mid \text{prize}) = 0.08 / 0.096 \approx 0.83$$. In counts: of 1000 emails, 200 are spam and 800 are not. The word is in $$0.4 \cdot 200 = 80$$ spam emails and $$0.02 \cdot 800 = 16$$ others, and $$80/96 = 5/6$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Same email. A second word, independent of the first given the class, is 3 times more likely in spam than in normal email. Use the odds form to update.</summary>
+<summary markdown="span">The email from the previous question also contains a second word, which is 3 times more likely in spam than in other email. Once you know whether an email is spam, the two words are independent. Use the odds form to update.</summary>
 
-Prior odds $$1 : 4$$; "prize" has likelihood ratio $$0.4/0.02 = 20$$, giving $$5 : 1$$ (probability 5/6, as before). The second word multiplies by 3: $$15 : 1$$, i.e. $$P = 15/16 \approx 0.94$$. In log-odds, each piece of evidence adds its own log-likelihood ratio (see [The odds form of Bayes' theorem](#the-odds-form-of-bayes-theorem)).
+The prior odds are $$20 : 80 = 1 : 4$$. "Prize" has likelihood ratio $$0.4/0.02 = 20$$, giving $$20 : 4 = 5 : 1$$ (probability 5/6, as before). The second word multiplies by 3: $$15 : 1$$, so $$P = 15/16 \approx 0.94$$. In log-odds, each piece of evidence adds its own log-likelihood ratio (see [The odds form of Bayes' theorem](#the-odds-form-of-bayes-theorem)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A fraud detector catches 95% of fraudulent transactions and flags 2% of honest ones. Fraud is 0.1% of all transactions. A transaction is flagged: is it 95% likely to be fraud?</summary>
 
-No, that is base-rate neglect. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Honest transactions are so numerous that their false alarms outnumber the frauds it catches about 21 to 1. In evaluation terms: recall is 95%, precision is only 4.5%.
+No, that is base-rate neglect. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Honest transactions are so numerous that their false alarms outnumber the frauds it catches about 21 to 1 ($$0.01998/0.00095 \approx 21$$). The recall is 95% (the share of frauds caught), but the precision is only 4.5% (the share of flags that are right).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can you compare two hypotheses, or find a MAP estimate, without ever computing the evidence $$P(B)$$?</summary>
 
-$$P(B)$$ is the same number for every hypothesis: it only rescales the posterior so that it sums to 1. It cancels in the ratio of two posteriors (the odds form), and it does not change where the posterior is largest. That is lucky, because for models with parameters the evidence is an integral that rarely has a closed form.
+$$P(B)$$ is the same number for every hypothesis: it only rescales the posterior so that it sums to 1. It cancels in the ratio of two posteriors (the odds form), and it does not change where the posterior is largest. This saves a lot of work, because for models with parameters the evidence is an integral for which there is rarely a formula.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A logistic-regression classifier was trained on balanced classes (50% positive) and is deployed where only 10% of cases are positive. How can you correct its outputs without retraining?</summary>
 
-The logit is a posterior log-odds, and the prior enters only as an additive term. Changing the prior odds from $$1 : 1$$ to $$1 : 9$$ means adding $$\ln(1/9) \approx -2.20$$ to every logit (the bias), assuming the class-conditional distributions stay the same. Figure 1b shows this shift on the penguin data.
+The score of logistic regression (called the logit) is the posterior log-odds: the prior log-odds plus the evidence from the features. In training the prior odds were $$50 : 50 = 1 : 1$$, with log 0. In use they are $$10 : 90 = 1 : 9$$, with log $$\ln(1/9) \approx -2.20$$. So add $$-2.20$$ to every score, which means changing the constant $$b$$. This is correct as long as the positives and the negatives themselves look the same as in training and only their proportions have changed. Figure 1b shows such a shift on the penguin data.
 
 </details>
 
@@ -250,6 +254,6 @@ The logit is a posterior log-odds, and the prior enters only as an additive term
 
 (b) The posterior P(male ∣ x). With the sample's prior of 0.5 (solid) it matches the observed fraction of males in each mass bin (dots, 95% intervals). The same 3.9 kg bird is male with probability 0.83, but only 0.36 in a colony where 10% are male and 0.98 where 90% are: the likelihoods stay put, the prior moves the curve.
 
-(c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption. That is only roughly true here: their correlation is 0.16 within males and 0.40 within females, so the sum counts some evidence twice. Modelling the correlation shrinks the log ratios by about a fifth on average, but the accuracy stays at 89%.
+(c) Two measurements in the odds form. Each penguin's log likelihood ratio from bill depth is added to the one from body mass; the line is where the sum, the posterior log-odds with a prior of 0.5, is zero. Body mass alone classifies 84% correctly, adding bill depth 89%. Adding the two treats them as independent given sex, the naive Bayes assumption. That is only roughly true here. Their correlation (a covariance rescaled to lie between −1 and 1, where 0 means no linear relation) is 0.16 within males and 0.40 within females, so the sum counts some evidence twice. Modelling the correlation shrinks the log ratios by about a fifth on average, but the accuracy stays at 89%.
 
 </div>

@@ -1,102 +1,106 @@
 ---
 title: Contrastive Learning
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [self-supervised, representation-learning]
 aliases: [InfoNCE, SimCLR]
 parents: [Loss Functions]
 ---
-> **Why it matters.** Labels are expensive (an expert may need minutes per image), but unlabelled images are nearly free. Contrastive learning trains an encoder with no labels at all: make two views of the same image land close together in embedding space and views of different images land far apart. The loss behind it, InfoNCE, is just softmax cross-entropy over similarities, and the same loss trains [[CLIP]], dense retrievers and many self-supervised image encoders.
+> **Why it matters.** Labels are expensive (an expert may need minutes per image), but unlabelled images are nearly free. Contrastive learning trains an encoder, a network that turns an image into a vector (its embedding), with no labels at all. Make two randomly changed versions of each image, called **views**. Then train the encoder so that the two views of the same image get similar vectors and views of different images get different ones. The loss that does this is called InfoNCE. It is the cross-entropy loss of a classifier, applied to similarities between vectors. The same loss trains [[CLIP]], which matches images with captions, and many of the encoders that search engines use to match a question with a text.
 
 **Builds on:** [[Loss Functions]] · [[Cosine Similarity]] · [[Softmax]] · [[Cross-Entropy and KL Divergence]] · [[Embeddings]] · [[Mutual Information]] · [[Vision Transformer]]<br>**Leads to:** [[CLIP]] · [[Vision-Language Models]] · [[Self-Supervised Learning]] · [[Multiple Instance Learning]] · [[Retrieval-Augmented Generation]] · [[Collective Communication]]
 {: .nb-path}
 
 ## Positives and negatives
-Show someone two photos: a dog cropped tightly, and the same dog zoomed out with the colours shifted. They instantly say "same dog", because they ignore crop and colour and look at what matters. Contrastive learning turns this into a game for the network: in a batch of augmented images, **find the partner of each view among all the others**. To win, the encoder has to keep what survives augmentation (shape, texture, object identity) and discard what does not (exact crop, colour cast).
+Show someone two photos: a dog cropped tightly, and the same dog zoomed out with the colours shifted. They instantly say "same dog", because they ignore crop and colour and look at what matters. Contrastive learning turns this into a game for the network. Take a batch of images and make two views of each by **augmentation**, that is, by random changes such as cropping, flipping and shifting the colours. Mix all the views. The task is to **find the partner of each view among all the others**. To win, the encoder has to keep in its vector what both views share (shape, texture, what the object is) and leave out what differs between them (the exact crop, the tint of the colours).
 
-The partner is the **positive**; every other image in the batch is a **negative**. Pulling positives together alone would collapse everything to one point; the negatives are what keep the embedding space spread out.
+The partner is the **positive**. The views of all other images in the batch are the **negatives**. Both are needed. If the training only pulled positives together, the encoder could give every image the same vector, and all pairs would match perfectly while the vectors said nothing. This failure is called **collapse**. Pushing the negatives away prevents it.
 
 ## InfoNCE is softmax classification
-An encoder $$f$$ (a ResNet or a [[ViT]]) gives a representation $$h = f(x)$$; a small MLP projection head $$g$$ gives $$z = g(h)$$, normalized to unit length. Similarity is cosine similarity, $$\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$.
+Two networks turn a view $$x$$ into a vector. The encoder $$f$$, for example a ResNet (a common CNN) or a [[ViT]], gives the vector $$h = f(x)$$. This is the representation we want to use later. During training a small extra network $$g$$, an MLP called the **projection head**, turns it into $$z = g(h)$$. The loss compares the vectors $$z$$. [The SimCLR recipe](#the-simclr-recipe) explains why it does not compare $$h$$ directly.
 
-**InfoNCE as classification.** Take an anchor $$q$$, its positive $$k^+$$ and $$K$$ negatives $$k_1, \dots, k_K$$. Turn similarities into logits with a **temperature** $$\tau$$, $$s_k = \mathrm{sim}(q, k)/\tau$$, and ask: "which of the $$K+1$$ candidates is the positive?" That is a $$(K+1)$$-way classification problem, so use [[Softmax]] plus [[Cross-Entropy]] with the positive as the correct class:
+Two such vectors $$u$$ and $$v$$ are compared by cosine similarity, $$\mathrm{sim}(u, v) = u^\top v / (\lVert u \rVert \lVert v \rVert)$$: the dot product divided by the two lengths. It is 1 when they point in the same direction, 0 when they are perpendicular and −1 when they are opposite.
+
+**InfoNCE as classification.** Pick one view and call its vector $$q$$, the **anchor** (or query). Its candidates are the vector $$k^+$$ of its positive and the vectors $$k_1, \dots, k_K$$ of $$K$$ negatives. We ask: "which of these $$K+1$$ candidates is the positive?" That is a classification problem with $$K+1$$ classes. For each candidate $$k$$, compute a score $$s_k = \mathrm{sim}(q, k)/\tau$$. The positive number $$\tau$$ (tau) is the **temperature**; it sets how much a difference in similarity counts, as shown [below](#temperature). [[Softmax]] turns the scores into probabilities, and [[Cross-Entropy]] is minus the logarithm of the probability given to the correct class, here the positive:
 
 $$
 \mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathrm{sim}(q, k^+)/\tau)}{\exp(\mathrm{sim}(q, k^+)/\tau) + \sum_{i=1}^{K} \exp(\mathrm{sim}(q, k_i)/\tau)} .
 $$
 
-Its gradient is the familiar softmax one, "predicted minus true", divided by $$\tau$$:
+How does training change the similarities? The gradient of softmax with cross-entropy is "predicted probability minus true probability", and dividing the similarities by $$\tau$$ also divides the gradient by $$\tau$$:
 
 $$
 \frac{\partial \mathcal{L}}{\partial\, \mathrm{sim}(q, k)} = \frac{p_k - \mathbb{1}[k = k^+]}{\tau}, \qquad p_k = \mathrm{softmax}(s)_k .
 $$
 
-So each negative is pushed away in proportion to the probability it steals: **hard negatives** (similar but wrong) get most of the gradient.
+Here $$p_k$$ is the softmax probability of candidate $$k$$, and $$\mathbb{1}[k = k^+]$$ is 1 for the positive and 0 for every negative. Training moves against the gradient. For a negative the gradient is $$p_k/\tau$$, which is positive, so its similarity to the anchor goes down, and more strongly the larger its probability. For the positive it is $$(p_{k^+} - 1)/\tau$$, which is negative, so its similarity goes up. Negatives that look similar to the anchor get the highest probabilities and therefore the strongest push. They are called **hard negatives**.
 
 ## A three-image batch by hand
-Three images (dog, cat, tiger), two views each. Rows are view 1, columns view 2; the diagonal holds the positives. Cosine similarities:
+Take three images, a dog, a cat and a tiger, with two views each. Suppose the encoder gives the cosine similarities in the table $$S$$ below (the values are made up for the example). Rows are the three images in view 1, columns the same images in view 2, both in the order dog, cat, tiger. So 0.2 in the first row compares the dog's view 1 with the cat's view 2, and the diagonal holds the positives. With $$\tau = 0.5$$, dividing by $$\tau$$ doubles every entry:
 
 $$
 S = \begin{pmatrix} 0.9 & 0.2 & 0.1 \\ 0.3 & 0.8 & 0.4 \\ 0.0 & 0.5 & 0.7 \end{pmatrix}, \qquad \tau = 0.5 \;\Rightarrow\; S/\tau = \begin{pmatrix} 1.8 & 0.4 & 0.2 \\ 0.6 & 1.6 & 0.8 \\ 0.0 & 1.0 & 1.4 \end{pmatrix} .
 $$
 
-(For simplicity the negatives are only the other images' view 2, as in [[CLIP]]; full SimCLR would also use the same-view negatives.)
+Each row is one classification problem: for the dog's view 1, which of the three columns is its partner? (For simplicity the negatives here are only the view 2 of the other images. The method SimCLR, described below, also uses their view 1.)
 
-1. **Exponentiate each row.** dog: $$(6.050, 1.492, 1.221)$$, sum 8.763. cat: $$(1.822, 4.953, 2.226)$$, sum 9.001. tiger: $$(1.000, 2.718, 4.055)$$, sum 7.774.
-2. **Softmax.** dog: $$(0.690, 0.170, 0.139)$$; cat: $$(0.202, 0.550, 0.247)$$; tiger: $$(0.129, 0.350, 0.522)$$.
-3. **Loss per row** $$= -\log p_{\text{positive}}$$: dog $$-\log 0.690 = 0.371$$, cat $$0.597$$, tiger $$0.651$$. Mean $$\mathcal{L} = 0.540$$, well below the chance value $$\log 3 = 1.099$$.
-4. **Gradient for the cat row** with respect to its similarities, $$(p - e_{\text{cat}})/\tau = (0.405, -0.899, 0.495)$$: raise cat–cat, and push hardest against the tiger view (0.495), the most confusable negative.
+1. **Take the exponential of each entry of $$S/\tau$$ and add up each row.** For the dog, $$e^{1.8} = 6.050$$, $$e^{0.4} = 1.492$$ and $$e^{0.2} = 1.221$$. dog: $$(6.050, 1.492, 1.221)$$, sum 8.763. cat: $$(1.822, 4.953, 2.226)$$, sum 9.001. tiger: $$(1.000, 2.718, 4.055)$$, sum 7.774.
+2. **Softmax: divide each entry by its row sum.** For the dog's positive this is $$6.050/8.763 = 0.690$$. dog: $$(0.690, 0.170, 0.139)$$; cat: $$(0.202, 0.550, 0.247)$$; tiger: $$(0.129, 0.350, 0.522)$$.
+3. **Loss per row** $$= -\log p_{\text{positive}}$$: dog $$-\log 0.690 = 0.371$$, cat $$-\log 0.550 = 0.597$$, tiger $$-\log 0.522 = 0.651$$ (natural logarithm). The mean is $$\mathcal{L} = 0.540$$. An encoder that only guesses gives each of the three candidates probability 1/3 and has loss $$-\log \tfrac{1}{3} = \log 3 = 1.099$$, so the loss here is about half of that.
+4. **Gradient for the cat row.** The predicted probabilities are $$(0.202, 0.550, 0.247)$$ and the true ones $$(0, 1, 0)$$. Subtract and divide by 0.5 to get $$(0.405, -0.899, 0.495)$$. The cat–cat similarity has a negative gradient, so it is raised. The tiger has the larger gradient of the two negatives, so it is pushed away harder than the dog: with cosine 0.4 against 0.3, it is the one more easily confused with the cat.
 
 ## Temperature
-Cosines lie between −1 and 1, and softmax needs larger gaps than that to be confident. Take the best possible case: the positive has cosine 1 and all 255 negatives have cosine 0. Without a temperature ($$\tau = 1$$) the positive gets
+Cosines lie between −1 and 1, so two of them differ by at most 2. Softmax needs larger gaps to give one candidate a probability close to 1 when there are many candidates. Take a very good encoder and an anchor with 255 negatives: the positive has cosine 1, and all negatives have cosine 0. Without a temperature ($$\tau = 1$$) the positive gets
 
 $$
 p^+ = \frac{e^{1}}{e^{1} + 255 \cdot e^{0}} = 0.01 .
 $$
 
-The encoder has done everything right and the loss is still large. Dividing the cosines by $$\tau = 0.1$$ first turns the logits into 10 and 0, and the positive gets $$p^+ = 0.99$$.
+The encoder has separated the partner perfectly from the rest, and the loss is still $$-\log 0.0105 = 4.55$$. Now divide the cosines by $$\tau = 0.1$$ first. The scores become 10 and 0, the positive gets $$e^{10}/(e^{10} + 255) = 0.99$$, and the loss falls to 0.01.
 
-**A small $$\tau$$ also decides who gets pushed.** It sharpens the softmax, so the gradient concentrates on the hardest negatives. In the worked example, the same $$S$$ with $$\tau = 0.1$$ gives row losses $$(0.001, 0.025, 0.128)$$, mean 0.051: only the tiger row, where the cat view scores 0.5, still contributes much. With $$\tau = 1$$ the mean is 0.776, and even the easy dog row keeps a loss of 0.666.
+**A small $$\tau$$ also puts the push on the hardest negatives.** It enlarges the gaps between the scores, so the probability that does not go to the positive goes almost entirely to the most similar negative. Use the table $$S$$ of the worked example again, now with $$\tau = 0.1$$. The losses of the dog, cat and tiger rows become $$(0.001, 0.025, 0.128)$$, with mean 0.051. Most of what is left comes from the tiger row, where the cat view has cosine 0.5 against 0.7 for the positive. With $$\tau = 1$$ the mean is 0.776, and even the dog row keeps a loss of 0.666, although its positive has cosine 0.9 and its negatives only 0.2 and 0.1.
 
-**Too small is bad too.** Training becomes unstable and pushes genuinely similar images too far apart. SimCLR found that values around 0.1 to 0.5 work well; [[CLIP]] learns $$\tau$$.
+**Too small is bad too.** With a very small $$\tau$$ nearly all of the push goes to the few negatives most similar to the anchor, and those may really show the same kind of thing. SimCLR, the method described below, compared four values by the accuracy of a classifier trained on the resulting representation: 59.7% for $$\tau = 0.05$$, 64.4% for 0.1, 60.7% for 0.5 and 58.0% for 1. [[CLIP]] does not choose $$\tau$$ by hand but learns it during training.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="contrastive" data-config='{"rows":["dog","cat","tiger"],"cols":["dog","cat","tiger"],"sim":[[0.9,0.2,0.1],[0.3,0.8,0.4],[0.0,0.5,0.7]],"temperature":0.5,"title_rows":"view 1","title_cols":"view 2"}'></div>
-<figcaption>Try it: the worked example as a widget. Slide the temperature from 0.5 down to 0.1 and watch the dog and cat rows become near one-hot while the tiger row, with its hard negative, keeps most of the loss.</figcaption>
+<figcaption>Try it: the worked example as a widget. Slide the temperature from 0.5 down to 0.1 and watch the dog and cat rows put almost all their probability on the correct column, while the tiger row, where the cat is a hard negative, keeps most of the loss.</figcaption>
 </figure>
 
 ## InfoNCE bounds mutual information
-The name has two parts. **NCE** is noise-contrastive estimation, an older way to fit a model: train it to tell real data from noise samples. Here the negatives play the noise. **Info** stands for [[Mutual Information]], which measures how much knowing one view tells you about the other. A low loss guarantees that the two views share at least a certain amount of it.
+The name has two parts. **NCE** is noise-contrastive estimation, an older way to fit a model: train it to tell real data from random samples, the "noise". Here the negatives take the place of the noise. **Info** stands for [[Mutual Information]], which measures how much knowing one view tells you about the other. A low loss guarantees that the two views share at least a certain amount of it.
 
-Take an anchor with 255 negatives. An encoder that knows nothing gives all 256 candidates the same similarity, and its loss is $$\log 256 = 5.55$$. (With the natural logarithm the unit is called a nat.) Suppose training brings the loss down to 2.0. The encoder now finds the partner much better than by guessing, which is possible only if the two views carry common information. Van den Oord et al. showed how much there must be: at least the drop in the loss, here $$5.55 - 2.0 = 3.55$$ nats. In general, with $$K$$ negatives,
+Take an anchor with 255 negatives. An encoder that knows nothing gives all 256 candidates the same similarity, so each gets probability 1/256 and the loss is $$\log 256 = 5.55$$. (With the natural logarithm the unit is called a nat.) Suppose training brings the loss down to 2.0. The encoder now gives the partner a typical probability of $$e^{-2.0} = 0.14$$ instead of $$1/256 = 0.004$$, which is possible only if the two views carry common information. Van den Oord et al., who introduced InfoNCE in 2018, showed how much there must be: at least the drop in the loss, here $$5.55 - 2.0 = 3.55$$ nats. In general, with $$K$$ negatives and $$I(q; k^+)$$ for the mutual information between the anchor and its positive,
 
 $$
 I(q; k^+) \ge \log(K+1) - \mathcal{L}_{\text{InfoNCE}} .
 $$
 
-So minimizing the loss raises a lower bound on the mutual information between the two views. The loss cannot go below 0, so the bound can never exceed $$\log(K+1)$$; more negatives allow a higher bound.
+The right side is a lower bound: the mutual information is at least this large. Training lowers the loss and so raises the bound. The loss cannot go below 0, so the bound can never exceed $$\log(K+1)$$. With 255 negatives it can show at most 5.55 nats, even if the views share more; more negatives raise this limit.
 
 ## Why more negatives help
 There are two reasons.
 
-**The task is harder and teaches more.** Finding the partner among 256 candidates is easier than among 16,383, the number for SimCLR's batch of 8192 images ($$K = 2N - 2 = 16{,}382$$ negatives). The chance loss $$\log(K+1)$$, which is also the cap on the mutual-information bound, rises from 5.55 nats to 9.70 nats.
+**The task is harder and teaches more.** In the largest batch of SimCLR there are $$N = 8192$$ images, which give $$2N = 16{,}384$$ views. An anchor is compared with all views except itself, so it has 16,383 candidates: its one positive and $$K = 2N - 2 = 16{,}382$$ negatives. To tell its partner from that many others, the encoder has to notice finer details than with 256 candidates. The loss of pure guessing, $$\log(K+1)$$, rises from 5.55 nats to 9.70 nats, and with it the limit of the bound above.
 
-**Hard negatives are rare.** The gradient comes mostly from negatives that look like the anchor. Suppose 1 image in 1,000 is a real confuser for a given anchor. A batch with 255 negatives then contains 0.26 of them on average, so most anchors have none. A batch with 16,382 negatives contains about 16. A small batch is mostly easy negatives with near-zero gradient.
+**Hard negatives are rare.** The gradient comes mostly from negatives that look like the anchor. Suppose, for example, that 1 image in 1,000 is easily confused with a given anchor. Among 255 negatives there are then $$255/1000 \approx 0.26$$ of them on average, so most anchors have none. Among 16,382 negatives there are about 16. In a small batch most anchors therefore have only easy negatives. These get a probability near 0, so their gradient is near 0 too and they teach little.
 
-The price is memory: the encoder activations of the whole batch must be kept for the backward pass. This is why MoCo ([below](#methods-after-simclr)) keeps a queue of old embeddings instead.
+The price is memory. To compute the gradients, the intermediate results of the encoder must be kept for every view in the batch. The method MoCo, described [below](#methods-after-simclr), avoids this by keeping old embeddings in a queue instead of using a huge batch.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-batch-size.png" alt="Grouped bar chart of top-1 accuracy (50 to 70 percent) against training epochs from 100 to 1000, with six bars per group for batch sizes 256 to 8192. At 100 epochs accuracy rises from about 57.5 for batch 256 to about 64.8 for batch 8192; at 1000 epochs all batch sizes lie between about 67 and 69." width="560" loading="lazy">
-<figcaption>Figure 1. Batch size in SimCLR: linear-evaluation top-1 accuracy on ImageNet (ResNet-50) for batch sizes 256 to 8192 and 100 to 1000 training epochs. Larger batches, with more negatives per anchor, help most when training is short (about 57.5% against 64.8% at 100 epochs); with longer training the gap narrows, since more epochs also show each image more negatives.
+<figcaption>Figure 1. Batch size in SimCLR, for a ResNet-50 trained on ImageNet (1.3 million photos in 1,000 classes) with batch sizes 256 to 8192 and for 100 to 1000 epochs. To measure the quality of the representation, the encoder is frozen and a linear classifier is trained on its output with labels. The height of a bar is that classifier's top-1 accuracy, the share of test images whose highest-scoring class is correct. After 100 epochs, batch 256 reaches about 57.5% and batch 8192 about 64.8%. With longer training the gap narrows, since in more epochs each image also meets more negatives.
 <span class="nb-credit">Source: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 9.</span></figcaption>
 </figure>
 
-A consequence: do not compare losses across batch sizes or temperatures. The chance level $$\log(K+1)$$ moves with $$K$$; compare linear-probe accuracy instead.
+Because the loss of guessing, $$\log(K+1)$$, depends on the number of negatives, the losses of two runs with different batch sizes cannot be compared. The same holds for different temperatures, as the worked example showed. Compare the accuracy of a linear classifier on the frozen encoder instead, as in Figure 1. This test is called a **linear probe**.
 
-Large-batch training across GPUs must gather embeddings from every device so that each anchor sees all negatives ([[Collective Communication]]).
+A large batch is usually split over several GPUs, and each GPU computes the embeddings of its own images only. Before computing the loss, the GPUs therefore exchange their embeddings, so that each anchor is compared with the negatives on all of them. [[Collective Communication]] explains how.
 
 ## The SimCLR recipe
-**NT-Xent.** In SimCLR, a batch of $$N$$ images gives $$2N$$ augmented views. For a positive pair $$(i, j)$$ all other $$2N - 2$$ views are negatives:
+SimCLR (2020) is the simplest complete method built on this loss.
+
+**NT-Xent** is its name for InfoNCE, short for "normalized temperature-scaled cross-entropy". A batch of $$N$$ images gives $$2N$$ views with vectors $$z_1, \dots, z_{2N}$$. If views $$i$$ and $$j$$ come from the same image, they are a positive pair, and the other $$2N - 2$$ views are the negatives. With view $$i$$ as the anchor the loss is $$\ell_{i,j}$$. In its denominator, $$\mathbb{1}[k \ne i]$$ is 0 for $$k = i$$ and 1 otherwise, so a view is not compared with itself. With view $$j$$ as the anchor the loss is $$\ell_{j,i}$$. Every view is the anchor once, so the total $$\mathcal{L}$$ is an average over $$2N$$ terms:
 
 $$
 \ell_{i,j} = -\log \frac{\exp(\mathrm{sim}(z_i, z_j)/\tau)}{\sum_{k=1}^{2N} \mathbb{1}[k \ne i]\, \exp(\mathrm{sim}(z_i, z_k)/\tau)}, \qquad \mathcal{L} = \frac{1}{2N} \sum_{\text{pairs}} \big(\ell_{i,j} + \ell_{j,i}\big) .
@@ -128,77 +132,83 @@ $$
 <text class="ts" x="478" y="104">pull together</text><text class="ts" x="478" y="119">(positive pair)</text>
 <text class="ts" x="20" y="210">Every other view in the batch is a negative: push zᵢ away from those 2N − 2 points.</text>
 </svg>
-<figcaption>Figure 2. The SimCLR recipe. Two random augmentations of the same image go through the same encoder f and projection head g; the loss pulls the two outputs together and pushes them away from all other views in the batch. After training, g is discarded and h = f(x) is the representation.</figcaption>
+<figcaption>Figure 2. The SimCLR recipe. T is the collection of possible augmentations; t and t′ are two drawn from it at random. They turn the image x into the views x̃ᵢ and x̃ⱼ. Both views go through the same encoder f, which gives hᵢ and hⱼ, and the same projection head g, which gives zᵢ and zⱼ. The loss pulls zᵢ and zⱼ together and pushes them away from all other views in the batch. After training, g is thrown away and h = f(x) is the representation.</figcaption>
 </figure>
 
-**What makes SimCLR work.** (1) Strong augmentations: random resized crop with flip, colour jitter, random grayscale, Gaussian blur; *crop plus colour distortion* is the crucial pair, since without colour distortion the views can be matched by colour histogram alone. (2) The nonlinear projection head: the loss is applied to $$z$$, but $$h$$ (before the head) is the better representation for downstream tasks, so the head is thrown away. (3) Many negatives: batches of thousands of images (up to 8192 in the paper). Quality is measured with a **linear probe**: freeze $$f$$, train only a linear classifier on top.
+The paper found three things that matter most:
+
+1. **Strong augmentation.** SimCLR crops a random part of the image, resizes it and sometimes flips it, changes the colours at random or removes them, and blurs the result. The most important pair is *cropping plus colour distortion*. Two crops of one photo usually have almost the same mix of colours, so without colour distortion the encoder could find the partner by comparing colours only, without learning any shapes.
+2. **The projection head.** The loss is applied to $$z$$, but $$h$$, the vector before the head, is the better representation: in the paper a linear probe on $$h$$ is more than 10 percentage points more accurate than one on $$z$$. The loss rewards $$z$$ for being the same under every augmentation, so $$z$$ loses information, for example about colour or orientation, that a later task may need. So use $$h$$ for other tasks, and throw the head away.
+3. **Many negatives.** The batches have up to 8192 images.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-augmentations.jpg" alt="Ten versions of one photo of a dog on grass: (a) original, (b) crop and resize, (c) crop, resize and flip, (d) colour dropped to grayscale, (e) colour jitter, (f) rotation, (g) cutout with a grey square, (h) Gaussian noise, (i) Gaussian blur, (j) Sobel edge filtering." width="640" loading="lazy">
-<figcaption>Figure 3. The augmentation operators studied for SimCLR, applied to one image. Two random draws from such a family give the two views of a positive pair, which the encoder must map close together, so whatever the augmentations change (position, scale, colour) is what the representation learns to ignore. The final recipe uses only crop with flip and resize, colour distortion and blur.
+<figcaption>Figure 3. The augmentations tested for SimCLR, applied to one image: cropping, flipping, colour changes, rotation, cutout (covering a square), noise, blur and a filter that keeps only edges. The two views of a positive pair are made by such random changes and must get similar vectors. Whatever the augmentations change, such as position, scale or colour, is therefore what the representation learns to ignore. The final recipe uses only cropping with resizing and flipping, colour distortion and blur.
 <span class="nb-credit">Source: Chen et al. (2020), <a href="https://arxiv.org/abs/2002.05709">A Simple Framework for Contrastive Learning of Visual Representations</a>, Fig. 4. Original photo by Von.grzanka, CC BY.</span></figcaption>
 </figure>
 
-So do not use the projection output downstream: $$z$$ is tuned to be invariant to the augmentations and loses information; use $$h$$.
-
 ## Shortcuts and false negatives
 - **False negatives.** Two different images of the same class (or two nearly identical frames of a video) are still treated as negatives and pushed apart; this is common in data where many samples look alike, such as video frames, satellite images or medical scans.
-- **Shortcuts.** If a cheap cue identifies the partner (colour histogram, a camera watermark, batch-norm statistics leaking within a device), the network learns the cue instead of content. SimCLR uses colour distortion and batch norm synchronized across devices for this reason.
+- **Shortcuts.** If something unrelated to the content gives the partner away, the network learns that instead. One example is the mix of colours, another a camera's watermark that appears in both crops. A less visible one comes from batch normalization, which rescales activations with the mean and standard deviation of the images on the same GPU. The two views of a pair are processed on the same GPU, so traces of these shared statistics can tell the network where the partner is. SimCLR therefore distorts the colours and computes the batch-norm statistics over all GPUs together.
 
 ## Methods after SimCLR
-Other families keep the idea but change the negatives. MoCo keeps a queue of past embeddings from a slowly updated encoder instead of a huge batch. BYOL and DINO drop negatives altogether: a student network learns to match the output of a teacher, which is a slowly moving average of the student itself. The slow teacher alone does not prevent collapse. BYOL also needs a small extra predictor on the student, and DINO centres and sharpens the teacher's output ([[Self-Supervised Learning]] shows why). DINOv2 (2023) and DINOv3 (2025), common choices today for a frozen image encoder, build on this last family.
+Later methods change where the negatives come from, or do without them.
+
+**MoCo** keeps the embeddings of past batches in a queue and uses them as negatives, so it does not need a huge batch (Figure 4).
+
+**BYOL and DINO** use no negatives at all. They have two networks with the same architecture. The **student** is trained to give the same output for one view as the **teacher** gives for the other. The teacher is not trained by gradients; its weights are a moving average of the student's past weights, so it changes slowly. Without negatives, something else has to prevent collapse, and the slow teacher alone is not enough. BYOL adds one more small network to the student, the predictor, which tries to predict the teacher's output. DINO changes the teacher's output in two ways: it subtracts the average output (centring), so that no single output can win for every image, and it uses a low softmax temperature (sharpening), so that the output does not become uniform. [[Self-Supervised Learning]] shows why this works. DINOv2 (2023) and DINOv3 (2025) continue the DINO approach. They are common choices today when a ready-made image encoder is used without further training.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/contrastive-learning-moco.svg" alt="Diagram: x-query goes through an encoder to q; keys x0, x1, x2 and more go through a momentum encoder to k0, k1, k2 held in a queue; q and the keys meet in a similarity that feeds a contrastive loss." width="320" loading="lazy">
-<figcaption>Figure 4. MoCo. The query (one view of an image) passes through the encoder being trained. The keys, its positive partner and many negatives, come from a momentum encoder, a slowly updated moving average of the query encoder that receives no gradient, and are kept in a queue spanning many past batches. The queue gives many negatives without a huge batch, and the slow encoder keeps the queued keys comparable.
+<figcaption>Figure 4. MoCo. The query, one view of an image, passes through the encoder that is being trained. The candidates it is compared with are called keys: its positive partner and many negatives. They come from a second encoder, the momentum encoder. It receives no gradient, and its weights are a slow moving average of the first encoder's weights. The keys stay in a queue that covers many past batches, which gives many negatives without a huge batch. Because the second encoder changes slowly, keys computed some batches ago can still be compared with new ones.
 <span class="nb-credit">Source: He et al. (2019), <a href="https://arxiv.org/abs/1911.05722">Momentum Contrast for Unsupervised Visual Representation Learning</a>, Fig. 1.</span></figcaption>
 </figure>
 
 ## Contrastive encoders in later chapters
-- [[CLIP]] is InfoNCE where the two "views" are an image and its caption, applied in both directions.
-- [[Vision-Language Models]] usually start from a contrastively trained image encoder.
-- [[Multiple Instance Learning]] needs an embedding for every instance; when the instances are patches of very large images, self-supervised encoders trained on millions of unlabelled patches from the same domain (contrastive or teacher–student) usually beat ImageNet features.
-- [[Retrieval-Augmented Generation]] retrievers are trained the same way: a question and its relevant passage are the positive pair, the other passages in the batch are negatives.
+- [[CLIP]] uses InfoNCE with an image and its caption as the two "views". It applies the loss twice: find the caption for each image, and find the image for each caption.
+- [[Vision-Language Models]], language models that also take images as input, usually start from an image encoder trained in this way.
+- [[Multiple Instance Learning]] classifies a whole set of items at once, for example all the pieces cut from one very large image, and needs an embedding for each piece. Encoders trained without labels on millions of pieces of the same kind of image, by contrastive or student–teacher methods, usually give better results there than encoders trained on the everyday photos of ImageNet.
+- [[Retrieval-Augmented Generation]] lets a language model look up text before it answers. Many of its search encoders are trained with this loss: a question and a passage that answers it are the positive pair, and the other passages in the batch are the negatives.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">An anchor has cosine 0.8 with its positive and 0.4 and 0.0 with two negatives. With $$\tau = 0.5$$, what is its InfoNCE loss, and which negative is pushed harder?</summary>
 
-The logits are $$(1.6, 0.8, 0.0)$$, with exponentials $$4.953 + 2.226 + 1.000 = 8.179$$. So $$p^+ = 0.606$$ and $$\mathcal{L} = -\log 0.606 = 0.50$$. The negatives get probabilities 0.272 and 0.122, so the 0.4 negative receives more than twice the push (gradient $$0.544$$ against $$0.245$$).
+Divide the cosines by 0.5 to get the scores $$(1.6, 0.8, 0.0)$$. Their exponentials add up to $$4.953 + 2.226 + 1.000 = 8.179$$. So $$p^+ = 4.953/8.179 = 0.606$$ and $$\mathcal{L} = -\log 0.606 = 0.50$$. The negatives get probabilities $$2.226/8.179 = 0.272$$ and $$1/8.179 = 0.122$$. Their gradients are these probabilities divided by $$\tau = 0.5$$, which is $$0.544$$ and $$0.245$$. So the negative with cosine 0.4 is pushed more than twice as hard.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why can't a contrastive method simply pull the two views of each image together and leave out the negatives?</summary>
 
-Because the encoder could then map every image to the same point: all positive pairs would match perfectly and the representation would carry no information. The negatives in the denominator of InfoNCE are what keep different images apart and the embedding space spread out. Methods without negatives need other mechanisms to avoid this collapse: a slowly moving teacher together with a predictor on the student (BYOL), or with centring and sharpening of the teacher's output (DINO).
+Because the encoder could then map every image to the same point: all positive pairs would match perfectly and the representation would carry no information. The negatives in the denominator of InfoNCE are what keep different images apart and the embedding space spread out. Methods without negatives need other mechanisms to avoid this collapse: a slowly changing teacher together with a small predictor network on the student (BYOL), or together with centring and sharpening of the teacher's output (DINO). [Methods after SimCLR](#methods-after-simclr) describes them.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Run A, with 255 negatives per anchor, ends at loss 2.0; run B, with 16,382 negatives, ends at 3.0. Is A's encoder better?</summary>
 
-You cannot tell from the losses. The chance level $$\log(K+1)$$ is 5.55 nats for A and 9.70 nats for B, so B is solving a harder task. Compare the encoders with a linear probe on a labelled task instead (see [Why more negatives help](#why-more-negatives-help)).
+You cannot tell from the losses. The loss of pure guessing, $$\log(K+1)$$, is $$\log 256 = 5.55$$ for A and $$\log 16{,}383 = 9.70$$ for B, so B is solving a harder task. Compare the encoders with a linear probe instead: freeze each one, train a linear classifier on its output for some labelled task, and compare the accuracies (see [Why more negatives help](#why-more-negatives-help)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">After SimCLR training, which vector should you feed to a downstream classifier: the projection output $$z$$ or the encoder output $$h$$?</summary>
 
-$$h = f(x)$$. The loss makes $$z$$ invariant to the augmentations, so it throws away information (such as colour or orientation) that a downstream task may need; the projection head $$g$$ is discarded after training.
+The encoder output $$h = f(x)$$. The loss trains $$z$$ to stay the same when the image is cropped, flipped or recoloured. So $$z$$ loses information, such as colour or orientation, that the classifier may need. The projection head $$g$$, which produces $$z$$, is thrown away after training.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">You train SimCLR with random crops as the only augmentation. What shortcut is the encoder likely to find?</summary>
 
-Two crops of the same photo share its colour distribution, so the encoder can find the partner by comparing colour histograms instead of learning shapes and objects. This is why SimCLR pairs cropping with colour distortion (see [Shortcuts and false negatives](#shortcuts-and-false-negatives)).
+Two crops of the same photo usually have nearly the same mix of colours, so the encoder can find the partner by comparing colours instead of learning shapes and objects. This is why SimCLR pairs cropping with colour distortion (see [Shortcuts and false negatives](#shortcuts-and-false-negatives)).
 
 </details>
 
 ## Learn more
-- [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Figure 2 and Section 2.1 for the framework and NT-Xent; the augmentation and projection-head ablations are the best part.
+- [Chen et al., A Simple Framework for Contrastive Learning (SimCLR)](https://arxiv.org/abs/2002.05709): Figure 2 and Section 2.1 for the framework and NT-Xent; the experiments that change one augmentation or the projection head at a time show what each part contributes.
 - [Lilian Weng, Lil'Log](https://lilianweng.github.io/posts/2021-05-31-contrastive/): the post "Contrastive Representation Learning" surveys the losses (triplet, NCE, InfoNCE) and methods (SimCLR, MoCo, BYOL, CLIP).
 - [Probabilistic Machine Learning (Murphy)](https://probml.github.io/pml-book/): Book 1, the chapter on learning with fewer labelled examples (self-supervised and contrastive learning).
 - [CS231n](https://cs231n.github.io/): the lecture on self-supervised learning (pretext tasks, contrastive methods).

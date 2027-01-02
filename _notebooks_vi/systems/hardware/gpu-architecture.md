@@ -1,35 +1,35 @@
 ---
 title: How a GPU Works
 subtitle: "GPU hoạt động như thế nào?"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [hardware, gpu]
 aliases: [GPU, CUDA, Tensor Cores]
 ---
-> **Vì sao quan trọng?** Deep learning chỉ thực sự khả thi khi người ta chuyển các [[Matrix Multiplication|phép nhân ma trận]] từ CPU sang GPU, loại chip chạy cùng lúc hàng chục nghìn thread đơn giản. Hiểu bên trong GPU có gì (rất nhiều bộ xử lý nhỏ gọi là SM, dùng chung một bộ nhớ lớn nhưng tương đối chậm gọi là HBM) sẽ giúp bạn hiểu vì sao phép nhân ma trận chạy nhanh, vì sao các phép toán theo phần tử "miễn phí" về FLOP nhưng không miễn phí về thời gian, và vì sao các mẹo như gộp kernel (kernel fusion) hay [[FlashAttention]] lại quan trọng.
+> **Vì sao quan trọng?** Deep learning chỉ thực sự khả thi khi người ta chuyển các [[Matrix Multiplication|phép nhân ma trận]] từ CPU, bộ xử lý đa dụng có trong mọi máy tính, sang GPU, loại chip chạy cùng lúc hàng chục nghìn thread đơn giản (một thread là một chuỗi lệnh được thực hiện lần lượt từng bước). Một GPU gồm rất nhiều bộ xử lý nhỏ gọi là SM, dùng chung một bộ nhớ lớn nhưng tương đối chậm gọi là HBM. Chỉ riêng điều đó đã giải thích ba chuyện: vì sao phép nhân ma trận ("matmul") chạy nhanh; vì sao các phép toán trên từng phần tử một, như cộng hai vector, tốn ít FLOP (phép tính dấu phẩy động, tức từng phép cộng hay phép nhân đơn lẻ) mà vẫn mất nhiều thời gian; và vì sao nên ghép vài chương trình GPU nhỏ thành một (kernel fusion), hoặc sắp xếp lại attention để di chuyển ít dữ liệu hơn ([[FlashAttention]]).
 
 **Cần biết trước:** [[Matrices]] · [[Neural Networks]] · [[Floating-Point Numbers]]<br>**Đọc tiếp:** [[Memory Hierarchy and Bandwidth]] · [[Arithmetic Intensity and the Roofline Model]] · [[FLOPs and Memory of a Transformer]] · [[FlashAttention]] · [[Comparing GPUs]] · [[Monitoring GPUs]] · [[CUDA, Drivers and Python Environments]]
 {: .nb-path}
 
 ## Một sân vận động đầy máy tính bỏ túi {#a-stadium-full-of-calculators}
-CPU giống một nhóm nhỏ những người thợ rất giỏi: mỗi core chạy một luồng lệnh nhanh hết mức có thể, có cache lớn và bộ dự đoán rẽ nhánh để gần như không bao giờ phải chờ. GPU giống một sân vận động đầy người cầm máy tính bỏ túi: từng người thì chậm và chỉ làm được việc đơn giản, nhưng tất cả cùng làm *một* phép tính trên *những* con số khác nhau, vào cùng một lúc.
+CPU giống một nhóm nhỏ những người thợ rất giỏi. Mỗi core của nó (core là một đơn vị tính toán) chạy một luồng lệnh nhanh hết mức có thể. Phần lớn con chip được dành để khỏi phải chờ: cache lớn, tức bộ nhớ nhỏ và nhanh giữ bản sao của dữ liệu vừa dùng, và bộ dự đoán rẽ nhánh, đoán trước một lệnh `if` sẽ đi hướng nào. GPU giống một sân vận động đầy người cầm máy tính bỏ túi: từng người thì chậm và chỉ làm được việc đơn giản, nhưng tất cả cùng làm *một* phép tính trên *những* con số khác nhau, vào cùng một lúc.
 
-Điều đó rất hợp với mạng nơ-ron. Một lớp như $$y = Wx$$ là hàng triệu phép nhân-cộng độc lập, còn một hàm kích hoạt như [[Activation Functions|ReLU]] là cùng một hàm nhỏ áp lên từng phần tử. Việc của GPU là giữ cho tất cả những chiếc máy tính đó luôn bận. Phép tính thì dễ; phần khó là **đưa các con số tới chúng đủ nhanh**.
+Điều đó rất hợp với mạng nơ-ron. Một lớp như $$y = Wx$$ với ma trận $$W$$ cỡ $$4096 \times 4096$$ là khoảng 17 triệu phép nhân-cộng (nhân hai số rồi cộng kết quả vào một tổng), và 4096 đầu ra có thể được tính độc lập với nhau; còn một hàm kích hoạt như [[Activation Functions|ReLU]] là cùng một hàm nhỏ áp lên từng phần tử. Việc của GPU là giữ cho tất cả những chiếc máy tính bỏ túi đó luôn bận. Phép tính thì dễ; phần khó là **đưa các con số tới chúng đủ nhanh**.
 
 ## Bên trong chip {#inside-the-chip}
-Một chip GPU là một lưới các bộ xử lý nhỏ, gọi là **streaming multiprocessor (SM)**. Mỗi SM có riêng
+Một chip GPU là một lưới các bộ xử lý nhỏ, gọi là **streaming multiprocessor (SM)**. Mỗi SM có riêng các bộ phận sau:
 
 - các **core FP32**, những đơn vị thông thường để tính toán với số 32-bit;
 - các **Tensor Core**, nhân những ma trận nhỏ chỉ bằng một lệnh ([giải thích bên dưới](#tensor-cores));
 - **register** và **shared memory**, những chỗ chứa nhỏ và rất nhanh cho các số đang được dùng.
 
-Mọi SM dùng chung một **cache L2** trên chip và một **bộ nhớ băng thông cao (high-bandwidth memory, HBM)** nằm ngoài chip, lớn hơn và chậm hơn nhiều. Mô hình và dữ liệu của nó nằm trong HBM.
+Mọi SM còn dùng chung hai bộ nhớ nữa. **Cache L2** nằm trên chip và giữ bản sao của dữ liệu vừa được dùng ("L2" là level 2, tức tầng 2; tầng 1 là cache nhỏ hơn bên trong mỗi SM). **Bộ nhớ băng thông cao (high-bandwidth memory, HBM)** nằm trong những con chip riêng đặt cạnh chip GPU. Trong ví dụ dưới đây nó lớn hơn cache L2 khoảng 2000 lần, và chậm hơn. Đây chính là "bộ nhớ GPU" mà mô hình và dữ liệu của nó phải nằm vừa.
 
-Số liệu xấp xỉ cho NVIDIA A100 80GB (SXM), trong đó 1 TFLOP/s là $$10^{12}$$ phép tính dấu phẩy động mỗi giây:
+GPU làm ví dụ trong ghi chú này là NVIDIA A100 với 80 GB bộ nhớ, một GPU cho trung tâm dữ liệu (bản SXM, tức một mô-đun gắn thẳng lên bo mạch của máy chủ chứ không phải card cắm). Dưới đây là các số liệu xấp xỉ của nó. 1 TFLOP/s là $$10^{12}$$ phép tính dấu phẩy động mỗi giây, còn 1 TB/s là $$10^{12}$$ byte mỗi giây:
 
-- 108 SM; mỗi SM có 64 core FP32, 4 Tensor Core (xem bên dưới), một tệp register 256 KB và tới 192 KB cho cache L1 cùng shared memory gộp chung.
-- Cache L2 40 MB mà mọi SM dùng chung; 80 GB HBM2e với tốc độ khoảng 2.0 TB/s.
-- Hiệu năng đỉnh khoảng 19.5 TFLOP/s ở FP32 trên các core thông thường, nhưng khoảng 312 TFLOP/s ở [[Floating-Point Numbers|bf16]] trên Tensor Core (nhân ma trận dày).
+- 108 SM; mỗi SM có 64 core FP32, 4 Tensor Core, 256 KB register và tới 192 KB bộ nhớ vừa làm cache tầng 1 (L1), do phần cứng tự nạp, vừa làm shared memory, do chương trình tự nạp.
+- Cache L2 40 MB mà mọi SM dùng chung; 80 GB HBM2e (một thế hệ HBM), đọc hoặc ghi được khoảng 2.0 TB/s. Tốc độ này gọi là **băng thông (bandwidth)**.
+- Hiệu năng đỉnh, tức là khi mọi đơn vị đều bận suốt: khoảng 19.5 TFLOP/s ở FP32 trên các core thông thường, nhưng khoảng 312 TFLOP/s ở [[Floating-Point Numbers|bf16]] (định dạng 2 byte) trên Tensor Core, vốn chỉ biết nhân ma trận. [Phần về Tensor Core](#tensor-cores) sẽ tính ra cả hai con số.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 300" width="640" role="img" aria-label="Sơ đồ khối của một GPU: các SM bao quanh cache L2, các chồng HBM trên cùng gói chip, và bên trong một SM">
@@ -114,19 +114,19 @@ Số liệu xấp xỉ cho NVIDIA A100 80GB (SXM), trong đó 1 TFLOP/s là $$10
 <text class="t tc" x="535.0" y="243">L1 / shared 192 KB</text>
 <text class="ts" x="16" y="290">HBM ↔ L2 ↔ SM: tổng ~2 TB/s từ 80 GB HBM2e</text>
 </svg>
-<figcaption>Hình 1. Một GPU gồm nhiều SM (màu xanh dương; hình vẽ 24 trong số 108 SM của A100) dùng chung một cache L2 (màu cam) và HBM nằm ngoài chip (màu xanh lá; thiết kế chip đầy đủ có sáu chồng HBM, A100 dùng năm chồng trong số đó). Mỗi SM có core riêng, Tensor Core riêng, register riêng và shared memory nhanh riêng; mọi dữ liệu mà SM tính toán đều phải đi vào từ HBM trước.</figcaption>
+<figcaption>Hình 1. Một GPU gồm nhiều SM (màu xanh dương; hình vẽ 24 trong số 108 SM của A100) dùng chung một cache L2 (màu cam) và HBM nằm ngoài chip (màu xanh lá; thiết kế chip đầy đủ có sáu chồng HBM, A100 dùng năm chồng trong số đó). Mỗi SM có core riêng, Tensor Core riêng, register riêng và shared memory nhanh riêng; mọi dữ liệu mà SM tính toán đều phải đi vào từ HBM trước. Bộ lập lịch warp quyết định nhóm thread nào chạy tiếp theo; phần sau sẽ giải thích warp là gì.</figcaption>
 </figure>
 
 ## Kernel, warp và block {#kernels-warps-and-blocks}
-Bạn viết một **kernel**: một hàm mà mỗi thread chạy trên phần dữ liệu riêng của nó. Các thread được tổ chức theo thứ bậc:
+Một chương trình chạy trên GPU gọi là **kernel**: một hàm mà mọi thread đều chạy, mỗi thread trên phần dữ liệu riêng của mình. Chẳng hạn để cộng hai vector, mỗi thread chạy cùng một dòng `c[i] = a[i] + b[i]` với giá trị `i` của riêng nó. Các thread được gom nhóm theo ba cấp:
 
-- một **warp** = 32 thread cùng thực thi một lệnh, bước đều nhau (SIMT: single instruction, multiple threads, tức một lệnh cho nhiều thread);
-- một **block** = tối đa 1024 thread chạy trên một SM và có thể dùng chung shared memory của SM đó;
+- một **warp** = 32 thread cùng thực thi một lệnh vào cùng một lúc, mỗi thread trên dữ liệu riêng (NVIDIA gọi đây là SIMT: single instruction, multiple threads, tức một lệnh cho nhiều thread);
+- một **block** = tối đa 1024 thread (32 warp) chạy trên một SM và có thể trao đổi dữ liệu qua shared memory của SM đó;
 - một **grid** = toàn bộ các block của một lần chạy kernel, trải ra trên mọi SM.
 
-Vì cả warp dùng chung một luồng lệnh, việc rẽ nhánh sẽ tốn thêm: nếu các thread trong cùng một warp đi vào các nhánh `if` khác nhau, warp phải chạy lần lượt cả hai nhánh (gọi là warp divergence).
+Vì cả warp dùng chung một luồng lệnh, việc rẽ nhánh có thể tốn thêm. Nếu trong một warp có vài thread cần phần `if` còn các thread khác cần phần `else`, warp phải chạy lần lượt cả hai phần, và những thread không cần phần đang chạy thì đứng chờ. Hiện tượng này gọi là warp divergence.
 
-Mỗi thread tìm phần tử của mình dựa vào chỉ số block và chỉ số thread. Đây là một kernel cộng vector viết bằng CUDA C++:
+Mỗi thread tính ra phần tử của mình từ số thứ tự của block và số thứ tự của nó trong block. Đây là một kernel cộng hai vector dài `n`, viết bằng CUDA C++, ngôn ngữ của NVIDIA cho chương trình GPU:
 
 ```cuda
 __global__ void add(const float* a, const float* b, float* c, int n) {
@@ -136,7 +136,9 @@ __global__ void add(const float* a, const float* b, float* c, int n) {
 add<<<(n + 255) / 256, 256>>>(a, b, c, n);         // grid of blocks, 256 threads each
 ```
 
-Các lời gọi GPU là bất đồng bộ (asynchronous): Python trả về ngay, trước khi kernel chạy xong. Vì vậy khi đo thời gian, hãy dùng `torch.cuda.synchronize()` (hoặc CUDA event), nếu không bạn chỉ đo được thời gian khởi chạy kernel.
+Trong đoạn mã, `blockIdx.x` là số thứ tự của block, `blockDim.x` là số thread mỗi block (ở đây là 256) và `threadIdx.x` là số thứ tự của thread trong block. Vậy thread 3 của block 2 lo phần tử $$2 \times 256 + 3 = 515$$. Dòng cuối khởi chạy kernel: giữa `<<<` và `>>>` là số block và số thread mỗi block. Biểu thức `(n + 255) / 256` là $$n / 256$$ làm tròn lên, để không bỏ sót phần tử nào, còn phép kiểm tra `if (i < n)` ngăn các thread thừa của block cuối ghi quá cuối vector.
+
+Các lời gọi GPU là **bất đồng bộ (asynchronous)**: CPU chỉ đưa kernel vào hàng đợi rồi đi tiếp, nên Python chuyển sang dòng sau khi kernel còn chưa chạy xong. Muốn đo một kernel mất bao lâu, hãy gọi `torch.cuda.synchronize()`, lệnh chờ đến khi GPU làm xong, trước mỗi lần đọc đồng hồ (hoặc dùng CUDA event, tức mốc thời gian do chính GPU ghi lại). Nếu không, bạn chỉ đo được thời gian khởi chạy.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 610 158" width="610" role="img" aria-label="Thứ bậc thread trong CUDA: grid gồm các block, block gồm các warp, warp gồm 32 thread">
@@ -204,11 +206,11 @@ Các lời gọi GPU là bất đồng bộ (asynchronous): Python trả về ng
 <text class="ts" x="440" y="136">cùng một lệnh,</text>
 <text class="ts" x="440" y="148">32 phần tử khác nhau</text>
 </svg>
-<figcaption>Hình 2. Thứ bậc thread trong CUDA cho phép cộng hai vector 2²⁰ phần tử: 4096 block, mỗi block 256 thread; mỗi block gồm 8 warp; mỗi warp chạy một lệnh trên 32 phần tử cùng lúc.</figcaption>
+<figcaption>Hình 2. Thứ bậc thread trong CUDA cho phép cộng hai vector 2²⁰ = 1,048,576 phần tử: 4096 block, mỗi block 256 thread, mỗi thread một phần tử; mỗi block gồm 256 / 32 = 8 warp; mỗi warp chạy một lệnh trên 32 phần tử cùng lúc.</figcaption>
 </figure>
 
 ### Che độ trễ {#hiding-latency}
-Một lần đọc từ HBM mất hàng trăm chu kỳ xung nhịp. Thay vì ngồi chờ, mỗi SM giữ sẵn nhiều warp (trên A100 là tới 2048 thread mỗi SM) và chuyển sang warp nào đã có dữ liệu. Cách này chỉ hiệu quả khi có thật nhiều việc song song, và đó là một lý do GPU thích batch lớn.
+Một con chip làm việc theo từng bước gọi là chu kỳ xung nhịp; A100 chạy khoảng 1.4 tỉ chu kỳ mỗi giây (1.4 GHz). Một lần đọc từ HBM mất hàng trăm chu kỳ, và thời gian chờ này gọi là **độ trễ (latency)**. Thay vì đứng yên, mỗi SM giữ sẵn nhiều warp cùng lúc (trên A100 là tới 64 warp, tức 2048 thread) và ở mỗi chu kỳ chạy những warp đã có dữ liệu. Cách này chỉ hiệu quả khi có đủ warp để chuyển qua lại: 108 SM, mỗi SM 2048 thread, chứa được khoảng 221,000 thread. Đó là một lý do GPU chỉ đạt tốc độ cao với batch lớn chứ không phải với từng đầu vào nhỏ lẻ.
 
 ## Phân cấp bộ nhớ {#the-memory-hierarchy}
 Trên đường tới một đơn vị tính toán, một con số đi qua nhiều tầng bộ nhớ. Tầng càng gần các core thì càng nhỏ và càng nhanh. Trên A100 80GB:
@@ -220,37 +222,37 @@ Trên đường tới một đơn vị tính toán, một con số đi qua nhi�
 | L2 cache | trên chip | 40 MB | mọi SM |
 | HBM | ngoài chip, cùng gói | 80 GB, khoảng 2.0 TB/s | mọi SM |
 
-Register và shared memory là SRAM nằm trên chip: mỗi lần truy cập chỉ mất vài đến vài chục chu kỳ, và tổng băng thông lớn hơn HBM rất nhiều. HBM thì lớn nhưng mỗi lần truy cập mất hàng trăm chu kỳ, và băng thông của nó là đường ống hẹp nhất trong cả hệ thống.
+Con số tổng 27 MB của register là $$108 \times 256$$ KB. Register và shared memory là SRAM, một loại bộ nhớ nhanh nằm ngay trong chip: đọc chúng chỉ mất vài đến vài chục chu kỳ, và mọi SM có thể cùng lúc đọc phần của mình. HBM thì lớn, nhưng mỗi lần đọc mất hàng trăm chu kỳ, và cả 108 SM phải chia nhau 2.0 TB/s của nó. Vì vậy nó là tầng chậm nhất trong bốn tầng xét theo cả hai mặt.
 
-Hãy đặt hai con số chính cạnh nhau. Tensor Core làm được khoảng $$312 \times 10^{12}$$ FLOP/s, còn HBM cung cấp khoảng $$2.0 \times 10^{12}$$ byte/s. Trong thời gian HBM đưa tới một byte, chip có thể làm khoảng 156 FLOP. Kernel nào làm ít việc hơn mức đó trên mỗi byte đọc từ HBM sẽ để các core phải chờ: nó bị **giới hạn bởi bộ nhớ (memory-bound)**.
+Giờ hãy so tốc độ tính của chip với tốc độ HBM đưa số tới. Tensor Core làm được khoảng $$312 \times 10^{12}$$ FLOP/s, còn HBM cung cấp khoảng $$2.0 \times 10^{12}$$ byte/s. Trong thời gian HBM đưa tới một byte, chip có thể làm khoảng $$312 / 2.0 = 156$$ FLOP. Kernel nào làm ít hơn 156 FLOP trên mỗi byte đọc hoặc ghi ở HBM sẽ để Tensor Core phải chờ dữ liệu. Tốc độ của nó do bộ nhớ quyết định, và ta nói nó bị **giới hạn bởi bộ nhớ (memory-bound)**.
 
-Vì vậy, cốt lõi của mọi thứ là **dùng lại dữ liệu**: nạp một con số từ HBM một lần, rồi dùng nó nhiều lần từ register hoặc shared memory. Phép toán theo phần tử không làm được điều này, vì mỗi đầu vào chỉ dùng một lần; dù bạn làm gì, nó vẫn memory-bound. Phép nhân ma trận thì làm được, vì mỗi phần tử của $$A$$ được cả một hàng đầu ra cần đến. Nó có thực sự dùng lại dữ liệu hay không còn tùy vào cách viết kernel (tiling, xem bên dưới).
+Muốn làm được nhiều FLOP hơn trên mỗi byte, kernel phải **dùng lại dữ liệu**: nạp một con số từ HBM một lần, rồi dùng nó nhiều lần từ register hoặc shared memory. Phép toán theo phần tử (xử lý riêng từng phần tử, như cộng hai vector) không làm được điều này, vì mỗi đầu vào chỉ dùng một lần. Dù kernel được viết thế nào, nó vẫn memory-bound. Phép nhân ma trận $$C = AB$$ thì làm được, vì phần tử $$A_{ij}$$ cần cho mọi đầu ra ở hàng $$i$$ của $$C$$. Nó có thực sự dùng lại dữ liệu hay không còn tùy vào cách viết kernel; [kernel chia tile bên dưới](#how-a-matmul-reuses-data) cho thấy cách làm.
 
 ### Thời gian của phép cộng vector đi đâu? {#where-does-the-time-go-in-a-vector-add}
-Lấy phép cộng vector ở trên với $$n = 10^8$$ phần tử ở [[Floating-Point Numbers|bf16]] (mỗi phần tử 2 byte). Kernel đọc $$a$$ và $$b$$, ghi $$c$$: $$3 \times 2 \times 10^8 = 6 \times 10^8$$ byte $$= 0.6$$ GB, và làm $$10^8$$ phép cộng.
+Lấy phép cộng vector ở trên với $$n = 10^8$$ phần tử ở [[Floating-Point Numbers|bf16]] (mỗi phần tử 2 byte). Kernel đọc $$a$$ và $$b$$, ghi $$c$$, tức là di chuyển ba vector: $$3 \times 2 \times 10^8 = 6 \times 10^8$$ byte $$= 0.6$$ GB, và làm $$10^8$$ phép cộng.
 
 - Thời gian bộ nhớ trên A100: $$0.6 \text{ GB} / 2.0 \text{ TB/s} = 0.3$$ ms.
-- Thời gian tính, ngay cả trên core FP32: $$10^8 / 19.5 \times 10^{12} \approx 5\ \mu\text{s}$$.
+- Thời gian tính ở tốc độ đỉnh của các core FP32, nơi làm phép cộng (Tensor Core không làm được): $$10^8 / 19.5 \times 10^{12} \approx 5\ \mu\text{s}$$.
 
-Phần tính **nhanh hơn 60 lần** so với việc di chuyển dữ liệu, nên kernel chỉ chạy ở khoảng $$10^8 / 0.3\text{ ms} \approx 0.33$$ TFLOP/s, cỡ 0.1% hiệu năng đỉnh của Tensor Core. Phép toán theo phần tử bị giới hạn bởi băng thông bộ nhớ chứ không phải bởi FLOP; [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]] biến nhận xét này thành một quy tắc.
+Phần tính **nhanh hơn 60 lần** so với việc di chuyển dữ liệu, nên cả kernel mất khoảng 0.3 ms. Nó chỉ chạy ở khoảng $$10^8 / 0.3\text{ ms} \approx 0.33$$ TFLOP/s, cỡ 0.1% mức 312 TFLOP/s mà Tensor Core có thể đạt. Phép toán theo phần tử bị giới hạn bởi băng thông bộ nhớ chứ không phải bởi tốc độ tính; [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]] biến nhận xét này thành một quy tắc.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="roofline" data-config='{"gpu":"a100","op":"add","size":67108864}'></div>
-<figcaption>Thử xem: phép cộng theo phần tử nằm tít dưới đường dốc băng thông, ở khoảng 0.1% hiệu năng đỉnh của Tensor Core. Đổi phép toán sang nhân ma trận và tăng kích thước để thấy nó leo lên phần trần tính toán nằm ngang; đổi GPU để thấy H100 chỉ tăng tốc kernel memory-bound theo tỉ lệ băng thông (khoảng 1.7 lần), chứ không theo tỉ lệ FLOP.</figcaption>
+<figcaption>Thử xem: trục ngang là số FLOP mà kernel làm trên mỗi byte nó di chuyển, trục dọc là tốc độ nó đạt được. Ở đoạn dốc của đường, bộ nhớ đặt ra giới hạn; ở đoạn nằm ngang, giới hạn là các đơn vị tính toán. Phép cộng theo phần tử nằm tít dưới đoạn dốc, ở khoảng 0.1% hiệu năng đỉnh của Tensor Core. Đổi phép toán sang nhân ma trận và tăng kích thước để thấy nó leo lên đoạn nằm ngang. Đổi GPU sang H100, thế hệ sau A100: kernel memory-bound chỉ nhanh lên theo tỉ lệ hai băng thông (khoảng 1.7 lần), chứ không theo tỉ lệ hai tốc độ đỉnh.</figcaption>
 </figure>
 
-Các lớp theo phần tử ([[Activation Functions]], phép cộng của kết nối tắt, [[Initialization and Normalization|Layer Normalization]], [[Softmax]]) đều bị giới hạn bởi băng thông giống như phép cộng vector này. Vì thế trình biên dịch *gộp* chuỗi các phép đó thành một kernel duy nhất, chỉ đọc dữ liệu từ HBM một lần.
+Những lớp chỉ làm vài FLOP trên mỗi phần tử ([[Activation Functions]], phép cộng của kết nối tắt, [[Initialization and Normalization|Layer Normalization]], [[Softmax]]) đều memory-bound giống như phép cộng vector này. Vì thế trình biên dịch, tức chương trình dịch mô hình của bạn thành các kernel, *gộp* (fuse) chuỗi các phép đó thành một kernel duy nhất. Ba phép toán riêng rẽ trên một vector sẽ đọc nó từ HBM và ghi trở lại ba lần. Kernel đã gộp đọc mỗi phần tử một lần, làm cả ba phép trên nó trong register rồi ghi một lần, tức là chỉ còn một phần ba lưu lượng.
 
-Kernel rất nhỏ còn gặp giới hạn thứ ba ngoài bộ nhớ và tính toán: chi phí phụ (overhead). Mỗi lần khởi chạy kernel tốn vài micro giây thời gian của CPU và driver; nhiều phép toán nhỏ trên tensor nhỏ sẽ khiến GPU phải ngồi chờ. Batch lớn hơn, gộp kernel và CUDA graph giúp giảm vấn đề này.
+Kernel rất nhỏ còn gặp giới hạn thứ ba ngoài bộ nhớ và tính toán: chi phí phụ (overhead), tức thời gian dành cho việc khởi động kernel chứ không phải cho công việc của nó. Mỗi lần khởi chạy tốn vài micro giây làm việc của CPU, trong Python và trong driver (phần mềm chuyển lệnh tới GPU). Nếu bản thân kernel chỉ cần một micro giây, GPU sẽ ngồi không phần lớn thời gian. Có ba cách để việc khởi chạy bớt ảnh hưởng: batch lớn hơn cho mỗi lần khởi chạy nhiều việc hơn, gộp kernel thì cần ít lần khởi chạy hơn, còn CUDA graph ghi lại cả một chuỗi kernel một lần rồi khởi chạy chúng như một khối.
 
 ### Phép nhân ma trận dùng lại dữ liệu thế nào {#how-a-matmul-reuses-data}
-Xét $$C = AB$$ ở bf16 với chiều trong là $$k$$.
+Xét $$C = AB$$ ở bf16, trong đó $$k$$ là chiều trong: số cột của $$A$$, cũng bằng số hàng của $$B$$.
 
-**Kernel đơn giản (naive).** Mỗi thread lo một đầu ra $$C_{ij}$$, đọc hàng $$i$$ của $$A$$ và cột $$j$$ của $$B$$ từ HBM, rồi làm $$k$$ phép nhân-cộng. Tức là nạp $$2k$$ số để làm $$2k$$ FLOP: 1 FLOP cho mỗi số, hay 0.5 FLOP cho mỗi byte. Nếu cache không giúp được gì, kernel này sẽ chạy thấp hơn khoảng 300 lần so với mức 156 FLOP/byte mà chip cần, dù các phần tử giống hệt nhau của $$A$$ và $$B$$ vẫn bị các thread lân cận nạp đi nạp lại.
+**Kernel đơn giản (naive).** Mỗi thread lo một đầu ra $$C_{ij}$$, đọc hàng $$i$$ của $$A$$ và cột $$j$$ của $$B$$ từ HBM, rồi làm $$k$$ phép nhân-cộng. Tức là nạp $$2k$$ số để làm $$2k$$ FLOP (mỗi lần một phép nhân và một phép cộng): 1 FLOP cho mỗi số, hay 0.5 FLOP cho mỗi byte, vì một số bf16 chiếm 2 byte. Chip cần 156 FLOP cho mỗi byte mới luôn bận. Vậy nếu không có cache nào giúp, kernel này chỉ đạt khoảng $$0.5 / 156 \approx 1/300$$ tốc độ đỉnh. Nó còn lãng phí: mọi đầu ra ở hàng $$i$$ của $$C$$ đều cần cùng một hàng $$i$$ của $$A$$, và thread nào của chúng cũng nạp lại hàng đó.
 
-**Dùng chung các số.** Bây giờ cho một block tính nhiều đầu ra cùng lúc, chẳng hạn một tile $$2 \times 2$$ đầu ra. Với mỗi bước dọc theo $$k$$, nó cần 2 số từ $$A$$ (mỗi hàng của tile một số) và 2 số từ $$B$$ (mỗi cột một số), tức là nạp 4 số. Cả 4 đầu ra đều dùng chúng, mỗi đầu ra cho một phép nhân-cộng, tổng cộng 8 FLOP. Như vậy là 2 FLOP cho mỗi số, gấp đôi kernel đơn giản, vì giờ mỗi số phục vụ hai đầu ra. Tile càng lớn thì mỗi số càng được nhiều đầu ra dùng chung.
+**Dùng chung các số.** Bây giờ cho một block tính nhiều đầu ra cùng lúc, chẳng hạn một tile $$2 \times 2$$ đầu ra (tile là một mảnh nhỏ hình vuông hoặc chữ nhật của ma trận). Với mỗi bước dọc theo $$k$$, nó cần 2 số từ $$A$$ (mỗi hàng của tile một số) và 2 số từ $$B$$ (mỗi cột một số), tức là nạp 4 số. Cả 4 đầu ra đều dùng chúng, mỗi đầu ra cho một phép nhân-cộng, tổng cộng 8 FLOP. Như vậy là 2 FLOP cho mỗi số, gấp đôi kernel đơn giản, vì giờ mỗi số phục vụ hai đầu ra. Tile càng lớn thì mỗi số càng được nhiều đầu ra dùng chung.
 
-**Kernel chia tile.** Tổng quát, mỗi block tính một tile $$T \times T$$ của $$C$$ và giữ nó trong register. Block đi dọc theo $$k$$ theo từng lát có độ rộng $$k_t$$. Với mỗi lát:
+**Kernel chia tile.** Tổng quát, mỗi block tính một tile $$T \times T$$ của $$C$$ và giữ nó trong register. Block đi dọc theo $$k$$ theo từng lát có độ rộng $$k_t$$, ví dụ mỗi lần 32 cột của $$A$$ và 32 hàng của $$B$$. Với mỗi lát:
 
 1. Các thread của block nạp một lát $$T \times k_t$$ của $$A$$ và một lát $$k_t \times T$$ của $$B$$ vào shared memory: $$2Tk_t$$ số từ HBM.
 2. Mỗi đầu ra trong $$T^2$$ đầu ra làm $$k_t$$ phép nhân-cộng với các số đó: $$2T^2 k_t$$ FLOP, tất cả đều lấy từ shared memory và register.
@@ -263,51 +265,51 @@ Hình 3 minh họa quá trình đi dọc theo $$k$$ cho một tile.
 <span class="nb-credit">Nguồn: Tazi et al. (2025), <a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">The Ultra-Scale Playbook: Training LLMs on GPU Clusters</a>, "Tiling". Apache-2.0.</span></figcaption>
 </figure>
 
-Cường độ số học là
+Số FLOP trên mỗi số được nạp, hoặc trên mỗi byte, gọi là **cường độ số học (arithmetic intensity)** của kernel. Ở đây nó bằng
 
 $$
 \frac{2T^2 k_t \text{ FLOPs}}{2Tk_t \text{ numbers}} = T \text{ FLOPs per number} = \frac{T}{2} \text{ FLOPs per byte (bf16)} .
 $$
 
-Giờ đây mỗi số được nạp sẽ được dùng $$T$$ lần thay vì một lần.
+Giờ đây mỗi số được nạp sẽ được dùng $$T$$ lần thay vì một lần, và với $$T = 2$$, công thức cho đúng 2 FLOP mỗi số của ví dụ nhỏ ở trên.
 
 Tile có thể lớn đến đâu? Lấy $$T = 128$$ và $$k_t = 32$$:
 
-- Hai lát chiếm $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB shared memory, nên còn chỗ để nạp lát kế tiếp trong khi lát hiện tại đang được dùng (double buffering).
-- Tile $$128 \times 128$$ chứa các tổng đang cộng dồn được giữ ở fp32 và chiếm 64 KB, trải đều trên register của các thread trong block.
+- Hai lát (một của $$A$$, một của $$B$$), mỗi số 2 byte, chiếm $$2 \cdot 128 \cdot 32 \cdot 2 = 16$$ KB. SM có tới 192 KB shared memory, nên còn chỗ để nạp lát kế tiếp trong khi lát hiện tại đang được dùng. Cách này gọi là double buffering, và nhờ nó các core không phải chờ giữa hai lát.
+- Tile $$128 \times 128$$ chứa các tổng đang cộng dồn được giữ ở fp32, mỗi số 4 byte, và chiếm $$128 \cdot 128 \cdot 4 = 64$$ KB. Nó được trải đều trên register của các thread trong block; mỗi SM có 256 KB register.
 
-Kích thước tile bị giới hạn bởi chính hai dung lượng này.
+Hai dung lượng này, shared memory và register, giới hạn độ lớn của tile.
 
-Với $$T = 128$$, kernel làm 64 FLOP cho mỗi byte nạp vào. Nếu mọi lát đều phải lấy từ HBM, con số đó vẫn thấp hơn mức 156 mà chip cần. Trong thực tế, các block lân cận cần cùng những lát của $$A$$ và $$B$$ và thường tìm thấy chúng trong cache L2 40 MB, nên lưu lượng HBM thật còn thấp hơn nữa. Đó là cách một phép nhân ma trận lớn vượt qua điểm gãy và leo lên trần tính toán của [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]]. Cũng cách làm đó, nạp một tile vào SRAM và làm hết mọi việc trên nó trước khi ghi bất cứ thứ gì ra, là cốt lõi của [[FlashAttention]].
+Với $$T = 128$$, kernel làm $$T / 2 = 64$$ FLOP cho mỗi byte nạp vào. Nếu mọi lát đều phải lấy từ HBM, con số đó vẫn thấp hơn mức 156 mà chip cần. Nhưng mọi block tính các tile nằm trên cùng những hàng của $$C$$ đều cần cùng những lát của $$A$$, và mọi block nằm trên cùng những cột đều cần cùng những lát của $$B$$. Thường thì một block khác vừa nạp lát đó ngay trước, nên nó có sẵn trong cache L2 40 MB, và lượng dữ liệu phải lấy từ HBM ít đi. Đó là cách một phép nhân ma trận lớn vượt mức 156 FLOP trên mỗi byte lưu lượng HBM. Từ đó trở đi, tốc độ của nó do các đơn vị tính toán quyết định chứ không phải bộ nhớ; [[Arithmetic Intensity and the Roofline Model|mô hình Roofline]] vẽ điều này thành một đoạn dốc dẫn tới một cái trần nằm ngang: trên đoạn dốc giới hạn là bộ nhớ, ở phần trần giới hạn là khả năng tính toán. Cũng ý tưởng đó, nạp một tile vào SRAM và làm hết mọi việc trên nó trước khi ghi bất cứ thứ gì ra, là cốt lõi của [[FlashAttention]].
 
 ## Tensor Core {#tensor-cores}
-Gần như toàn bộ số FLOP được quảng cáo của một GPU hiện đại đến từ **Tensor Core**: các đơn vị bên trong mỗi SM nhân những tile ma trận nhỏ chỉ trong một lệnh. Một warp phát ra một lệnh *nhân-tích lũy ma trận* (matrix multiply-accumulate) $$D = AB + C$$ trên một tile, chẳng hạn $$16 \times 16 \times 16$$ với $$A, B$$ ở fp16, trong khi phần tích lũy $$C, D$$ thường được giữ ở fp32.
+Trên A100 là 312 TFLOP/s so với 19.5 TFLOP/s: gần như toàn bộ tốc độ được quảng cáo của một GPU hiện đại đến từ **Tensor Core**, các đơn vị bên trong mỗi SM nhân những tile ma trận nhỏ chỉ trong một lệnh. Lệnh đó là phép *nhân-tích lũy ma trận* (matrix multiply-accumulate) $$D = AB + C$$: nó nhân hai tile $$A$$ và $$B$$ rồi cộng tích vào các tổng đang cộng dồn $$C$$. Cả 32 thread của một warp cùng phát ra lệnh này. Chẳng hạn ở cỡ $$16 \times 16 \times 16$$, $$A$$ và $$B$$ là các tile $$16 \times 16$$ ở fp16, và một lệnh làm $$16^3 = 4096$$ phép nhân-cộng. Các tổng cộng dồn $$C$$ và $$D$$ thường được giữ ở fp32.
 
-- **Vì sao chúng nhanh đến vậy.** Trên A100, 4 Tensor Core của mỗi SM cùng nhau làm được 1024 phép nhân-cộng fp16/bf16 dày mỗi chu kỳ, so với 64 trên các core FP32: gấp 16 lần. Trên 108 SM ở khoảng 1.4 GHz, con số đó là chừng 312 TFLOP/s so với 19.5 TFLOP/s (giá trị đỉnh xấp xỉ).
-- **Đầu vào độ chính xác thấp, đầu ra 32 bit.** Đầu vào là fp16, [[Floating-Point Numbers|bf16]], TF32 hoặc int8 (và cả fp8 trên các GPU cỡ H100); các tích được cộng dồn ở fp32 (int32 với đầu vào int8), vì cộng hàng nghìn số hạng ở bf16 sẽ làm mất phần lớn chữ số. Đây là nửa phần cứng của [[Mixed-Precision Training]]; các đường int8/fp8 phục vụ cho [[Quantization]].
-- **Kích thước quan trọng.** Các chiều là bội của 8 hoặc 16 (tốt hơn nữa là 64) khớp trọn vào các tile; nếu không sẽ phải đệm thêm hoặc chuyển sang đường tính chậm hơn. Đó là lý do bộ từ vựng thường được đệm cho tròn, ví dụ 50,257 token của GPT-2 được đệm thành 50,304 = 64 × 786.
-- **Hiếm khi bạn lập trình trực tiếp cho chúng.** Các phép nhân ma trận và tích chập của cuBLAS/cuDNN dùng Tensor Core khi đầu vào là 16 bit (`autocast` trong PyTorch), hoặc dùng TF32 cho phép nhân ma trận fp32 nếu được bật; kernel tự viết thì gọi tới chúng qua các lệnh cấp warp `mma` / WMMA, hoặc qua các tile của Triton được trung chuyển qua shared memory.
+- **Vì sao chúng nhanh đến vậy.** Trên A100, 4 Tensor Core của mỗi SM cùng nhau làm được 1024 phép nhân-cộng fp16 hoặc bf16 mỗi chu kỳ xung nhịp, so với 64 trên các core FP32: gấp 16 lần. Một phép nhân-cộng tính là 2 FLOP. Với 108 SM và 1.41 tỉ chu kỳ mỗi giây, ta được $$108 \times 1024 \times 2 \times 1.41 \times 10^9 \approx 312 \times 10^{12}$$ FLOP/s, còn nếu thay 1024 bằng 64 thì được 19.5 TFLOP/s.
+- **Đầu vào độ chính xác thấp, đầu ra 32 bit.** Đầu vào là fp16, [[Floating-Point Numbers|bf16]], TF32 (số fp32 mà Tensor Core chỉ dùng 19 bit đầu) hoặc int8, tức số nguyên 8 bit; H100 và các GPU sau đó còn nhận fp8, số thực 8 bit. Các tích được cộng dồn ở fp32, hoặc ở số nguyên 32 bit với đầu vào int8. Lý do là bf16 chỉ giữ được 2 đến 3 chữ số thập phân, nên khi tổng của hàng nghìn số hạng đã lớn lên, các số hạng nhỏ tiếp theo sẽ bị làm tròn mất. [[Mixed-Precision Training]] dựa vào cách kết hợp này, còn [[Quantization]] dùng các đầu vào 8 bit.
+- **Kích thước quan trọng.** Các chiều ma trận là bội của 8 hoặc 16 (tốt hơn nữa là 64) chia được thành các tile trọn vẹn. Với kích thước khác, tile cuối chỉ đầy một phần: nó phải được đệm (padding), tức là thêm các số 0 cho đầy mà vẫn tốn chừng ấy thời gian, hoặc phải dùng một kernel chậm hơn. Đó là lý do bộ từ vựng thường được đệm cho tròn: chẳng hạn 50,257 token của GPT-2 thành 50,304 = 64 × 786.
+- **Hiếm khi bạn lập trình trực tiếp cho chúng.** PyTorch gọi các thư viện của NVIDIA, cuBLAS cho phép nhân ma trận và cuDNN cho tích chập cùng các lớp khác, và chúng tự dùng Tensor Core khi đầu vào là 16 bit (việc này `autocast` của PyTorch lo). Với phép nhân ma trận fp32, chúng làm vậy nếu bạn cho phép TF32. Chỉ người tự viết kernel mới phải làm việc trực tiếp với Tensor Core: qua các lệnh `mma` của CUDA (WMMA là giao diện đơn giản hơn của chúng), hoặc qua Triton, một ngôn ngữ để viết kernel bằng Python. Trong cả hai trường hợp, các tile được nạp vào shared memory trước, như ở kernel chia tile phía trên.
 
-Chỉ phép nhân ma trận mới hợp với khuôn này. Softmax, chuẩn hóa, hàm kích hoạt và phép cộng của kết nối tắt chạy trên các core thông thường, và như ví dụ phía trên cho thấy, giới hạn thật của chúng dù sao cũng nằm ở bộ nhớ.
+Tensor Core không làm được gì ngoài phép nhân ma trận (tích chập có thể viết lại thành phép nhân ma trận). Softmax, chuẩn hóa, hàm kích hoạt và phép cộng của kết nối tắt chạy trên các core thông thường. Với chúng, đó không phải thiệt thòi lớn: như phép cộng vector đã cho thấy, giới hạn của chúng là bộ nhớ, nên tính nhanh hơn cũng không giúp được gì.
 
 ## Phần cứng có ý nghĩa gì cho huấn luyện và phục vụ mô hình {#what-the-hardware-means-for-training-and-serving}
-Khi decode từng token trong [[Language Models]], mỗi bước phải đọc toàn bộ trọng số và [[KV Cache]] từ HBM, nên tốc độ bị giới hạn bởi băng thông HBM.
+Khi viết văn bản, các [[Language Models|mô hình ngôn ngữ]] tạo ra từng token một. Với mỗi token, mô hình phải đọc toàn bộ trọng số từ HBM, và cả [[KV Cache]], tức các key và value đã lưu của những token trước. Nếu chỉ có một văn bản, mỗi trọng số chỉ được dùng cho một phép nhân-cộng, nên không có sự dùng lại nào, và tốc độ bị giới hạn bởi băng thông HBM. Chẳng hạn một mô hình có 14 GB trọng số không thể tạo ra quá khoảng $$2000 / 14 \approx 140$$ token mỗi giây trên A100, vốn đọc được 2000 GB/s.
 
-80 GB của một GPU không đủ cho các mô hình lớn: [[Data Parallelism]] và [[Tensor and Pipeline Parallelism]] chia công việc cho nhiều GPU được nối với nhau bằng NVLink.
+80 GB của một GPU không đủ cho một mô hình có chẳng hạn 70 tỉ tham số, vốn cần 140 GB ở bf16. Vì vậy [[Tensor and Pipeline Parallelism]] chia mô hình cho nhiều GPU, còn [[Data Parallelism]] chia dữ liệu huấn luyện cho chúng để chạy nhanh hơn. Các GPU trao đổi kết quả qua NVLink, kết nối trực tiếp giữa các GPU của NVIDIA.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một phép ReLU đọc và ghi một tensor bf16 gồm $$5 \times 10^8$$ phần tử trên A100 (2.0 TB/s, 19.5 TFLOP/s trên các core FP32). Phần di chuyển dữ liệu và phần tính toán mỗi phần mất khoảng bao lâu?</summary>
 
-Kernel đọc 1 GB và ghi 1 GB, nên phần bộ nhớ mất $$2 \times 10^9 / 2.0 \times 10^{12} = 1$$ ms. Còn $$5 \times 10^8$$ phép so sánh mất $$5 \times 10^8 / 19.5 \times 10^{12} \approx 26\ \mu\text{s}$$, ít hơn khoảng 40 lần. Giống phép cộng vector, thời gian của kernel do bộ nhớ quyết định.
+Với 2 byte mỗi phần tử, kernel đọc 1 GB và ghi 1 GB, nên phần bộ nhớ mất $$2 \times 10^9 / 2.0 \times 10^{12} = 1$$ ms. Còn $$5 \times 10^8$$ phép so sánh mất $$5 \times 10^8 / 19.5 \times 10^{12} \approx 26\ \mu\text{s}$$, ít hơn khoảng 40 lần. Giống phép cộng vector, thời gian của kernel do bộ nhớ quyết định.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Phép cộng theo phần tử và phép nhân ma trận đều đọc đầu vào từ cùng một HBM. Vì sao phép nhân ma trận chạy được gần hiệu năng đỉnh của Tensor Core, còn phép cộng thì không bao giờ?</summary>
 
-Vì dùng lại dữ liệu. Trong phép cộng, mỗi đầu vào chỉ dùng một lần, nên mỗi số nạp vào chỉ được tối đa một FLOP, thấp xa so với 156 FLOP mỗi byte mà A100 cần. Trong phép nhân ma trận, mỗi phần tử của $$A$$ được cả một hàng đầu ra cần đến, và kernel tiling giữ các lát trong shared memory và register để mỗi số nạp từ HBM được dùng $$T$$ lần ([Tiling](#how-a-matmul-reuses-data)).
+Vì dùng lại dữ liệu. Trong phép cộng, mỗi đầu vào chỉ dùng một lần, nên mỗi số nạp vào chỉ được tối đa một FLOP, tức 0.5 FLOP mỗi byte ở bf16, thấp xa so với 156 FLOP mỗi byte mà A100 cần. Trong phép nhân ma trận, mỗi phần tử của $$A$$ được cả một hàng đầu ra cần đến, và một kernel chia tile, tính $$T \times T$$ đầu ra cùng lúc, giữ các lát của $$A$$ và $$B$$ trong shared memory để mỗi số nạp từ HBM được dùng $$T$$ lần ([Tiling](#how-a-matmul-reuses-data)).
 
 </details>
 
@@ -319,16 +321,16 @@ Các lệnh GPU chạy bất đồng bộ: Python trả về ngay khi kernel đ�
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Tăng tile từ $$T = 128$$ lên $$T = 256$$ sẽ tăng gấp đôi mức dùng lại dữ liệu. Vì sao nó không vừa trong một SM của A100?</summary>
+<summary markdown="span">Tăng cạnh của tile đầu ra từ $$T = 128$$ lên $$T = 256$$ sẽ tăng gấp đôi mức dùng lại dữ liệu. Vì sao nó không vừa trong một SM của A100?</summary>
 
-Tile tích lũy fp32 sẽ chiếm $$256 \times 256 \times 4$$ byte $$= 256$$ KB, bằng toàn bộ 256 KB register của SM, không còn chỗ cho bất cứ thứ gì khác (tile $$T = 128$$ chỉ cần 64 KB). Kích thước tile bị register và shared memory chặn trên, nên kernel thật còn dựa vào cache L2 để dùng lại dữ liệu thêm.
+Tile chứa các tổng cộng dồn, giữ ở fp32 với 4 byte mỗi số, sẽ chiếm $$256 \times 256 \times 4$$ byte $$= 256$$ KB, bằng toàn bộ 256 KB register của SM, không còn chỗ cho bất cứ thứ gì khác (tile $$T = 128$$ chỉ cần 64 KB). Kích thước tile bị register và shared memory chặn trên, nên kernel thật còn dựa vào cache L2, nơi các block tìm thấy những lát mà block khác vừa nạp.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Trong một kernel, các thread có chỉ số chẵn đi vào một nhánh của lệnh `if`, các thread chỉ số lẻ đi vào nhánh kia, hai nhánh dài gần bằng nhau. Tốc độ sẽ ra sao?</summary>
 
-Warp nào gồm 32 thread cũng có cả hai loại, mà một warp chỉ chạy một dòng lệnh, nên nó phải chạy lần lượt cả hai nhánh, mỗi lần một nửa số thread ngồi không (warp divergence). Đoạn rẽ nhánh đó chậm đi khoảng hai lần; sắp xếp công việc sao cho cả warp đi cùng một nhánh sẽ tránh được chuyện này.
+Mỗi warp 32 thread đều có cả thread chẵn lẫn thread lẻ, mà một warp chỉ chạy một luồng lệnh, nên nó phải chạy lần lượt cả hai nhánh, mỗi lần một nửa số thread ngồi không (warp divergence). Đoạn rẽ nhánh đó chậm đi khoảng hai lần; sắp xếp công việc sao cho cả warp đi cùng một nhánh sẽ tránh được chuyện này.
 
 </details>
 

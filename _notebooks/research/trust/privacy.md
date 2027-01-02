@@ -1,6 +1,6 @@
 ---
 title: Privacy in Machine Learning
-updated: 2027-01-01
+updated: 2027-01-02
 subcategory: trust
 order: 4
 tags: [data-reliability, privacy, ethics]
@@ -13,13 +13,13 @@ aliases: [Privacy, Differential Privacy, Federated Learning, Membership Inferenc
 
 ## Removing names is not enough
 
-Suppose a hospital deletes names from its records but keeps date of birth, sex and postcode. Together these act like a fingerprint: Sweeney (2000) estimated that date of birth, sex and 5-digit ZIP code were enough to make 87% of people in the United States unique. (A [later study](https://crypto.stanford.edu/~pgolle/papers/census.html) with newer census data found 63%, still most people.) Anyone who holds another list with those columns *and* names, such as a voter roll, can join the two. This is a **linkage attack**.
+Suppose a hospital deletes names from its records but keeps date of birth, sex and postcode. Together these act like a fingerprint: Sweeney (2000) estimated that date of birth, sex and 5-digit ZIP code were enough to make 87% of people in the United States unique, meaning that nobody else has the same three values. (A [later study](https://crypto.stanford.edu/~pgolle/papers/census.html) with newer census data found 63%, still most people.) Anyone who holds another list with those columns *and* names, such as a voter roll, can join the two. This is a **linkage attack**.
 
-Behaviour identifies people too. In the "anonymous" film ratings that Netflix released, eight ratings singled out 99% of the records, even if two were wrong and the dates were off by two weeks (Narayanan and Shmatikov, 2008).
+Behaviour identifies people too. Netflix released "anonymous" film ratings, without the users' names. Suppose you know eight films that a colleague rated, with rough dates. Eight such ratings were enough to single out 99% of the records, even if two were wrong and the dates were off by two weeks (Narayanan and Shmatikov, 2008).
 
-Even publishing only totals can fail. Every table is an equation about the hidden records, and enough equations have one solution. Abowd et al. (2023) solved this puzzle for the published tables of the 2010 US census and rebuilt the exact records of 97 million people (block, sex, age group, race and ethnicity; no names).
+Even publishing only totals can fail. Suppose one table says that two people live in a street and that their average age is 40, and another that the older one is 50. Then the other must be 30, although nobody published that. Every table is an equation about the hidden records, and with enough equations only one solution is left. Abowd et al. (2023) solved this puzzle for the published tables of the 2010 US census and rebuilt the exact records of 97 million people (block, sex, age group, race and ethnicity; no names).
 
-The lesson: you cannot decide which columns are "identifying", because that depends on what an attacker already knows, or will find next year. Two words keep the difference clear. **Pseudonymised** data have names replaced by codes; they can be linked back, so under laws such as the GDPR they remain personal data for anyone who can reasonably undo the coding, above all for whoever keeps the key. **Anonymous** data cannot reasonably be linked to a person by anyone, which is a much stronger claim.
+The lesson: you cannot decide which columns are "identifying", because that depends on what an attacker already knows, or will find next year. Two words keep the difference clear. **Pseudonymised** data have names replaced by codes; they can be linked back, so under laws such as the GDPR, the data protection law of the European Union, they remain personal data for anyone who can reasonably undo the coding, above all for whoever keeps the key. **Anonymous** data cannot reasonably be linked to a person by anyone, which is a much stronger claim.
 
 ## What a trained model leaks
 
@@ -27,7 +27,7 @@ The lesson: you cannot decide which columns are "identifying", because that depe
 
 This question is called **membership inference**. It sounds mild, until the dataset is "patients of an addiction clinic".
 
-Training lowers the loss on training examples, so a natural attack is "low loss means member". It works badly. "Thank you for your email" has a low loss in every language model, trained on it or not. What matters is whether the loss is lower *than it would have been without this example*.
+The [[Loss Functions|loss]] on an example says how badly the model predicts it. Training lowers the loss on training examples, so a natural attack is "low loss means member". It works badly. "Thank you for your email" has a low loss in every language model, trained on it or not. What matters is whether the loss is lower *than it would have been without this example*.
 
 The **likelihood ratio attack** (LiRA; Carlini et al., 2022) measures that. The attacker trains many similar models, half with the example and half without, and asks which half the target model resembles.
 
@@ -62,33 +62,33 @@ The **likelihood ratio attack** (LiRA; Carlini et al., 2022) measures that. The 
 <figcaption>Figure 1. How confident a model is about one example, over many training runs without it (blue) and with it (orange). The dashed line is the value seen in the attacked model (computed from invented numbers).</figcaption>
 </figure>
 
-To read Figure 1 (invented numbers, all curves with standard deviation 1), look at the dashed line, the value the attacker sees. Which of the two curves makes this value more likely, and by how much?
+The horizontal axis of Figure 1 is the model's confidence in the right answer, written as **log-odds**, $$\ln\frac{p}{1-p}$$ for a probability $$p$$. A value of 0 means $$p = 50\%$$, 3.5 means 97% and 6.5 means 99.8%. All curves are bell curves with standard deviation 1, and the numbers are invented. Look at the dashed line, the value the attacker sees. Which of the two curves makes this value more likely, and by how much?
 
-- **Typical example.** The model is confident, 6.5, but it would have been nearly as confident without the example: the two curves almost coincide. The value is only 1.1 times as likely for a member, so it tells us almost nothing.
-- **Unusual example.** The confidence is lower, 3.5. But models trained without the example lie around 1, which is 2.5 away, and models trained with it lie around 4, only 0.5 away. For two bell curves of width 1, this makes the value $$e^{(2.5^2 - 0.5^2)/2} = e^{3} \approx 20$$ times as likely for a member.
+- **Typical example.** The model is confident, 6.5, but it would have been nearly as confident without the example: the two curves almost coincide. One is centered at 6, the other at 6.3. The value is only 1.1 times as likely for a member, so it tells us almost nothing.
+- **Unusual example.** The confidence is lower, 3.5. But models trained without the example lie around 1, which is 2.5 away, and models trained with it lie around 4, only 0.5 away. At a distance $$d$$ from its center, the height of a bell curve with standard deviation 1 is proportional to $$e^{-d^2/2}$$. Dividing the two heights gives $$e^{(2.5^2 - 0.5^2)/2} = e^{3} \approx 20$$, so the value is 20 times as likely for a member. (The same formula gives the 1.1 above, with distances 0.5 and 0.2.)
 
 So the people most at risk are those unlike the rest of the data, because the model could not have predicted them from others.
 
-The same paper warns about how attacks are scored. Privacy is not an average: an attack that exposes 1 person in 1,000 with near certainty is a serious leak, yet its average accuracy is about 50%. So report the **true-positive rate at a low false-positive rate**: how many of the members does the attack find, if it may wrongly accuse only very few non-members? On CIFAR-10 images, with as many members as non-members, the two ways of scoring disagree:
+The same paper warns about how attacks are scored. Privacy is not an average: an attack that exposes 1 person in 1,000 with near certainty is a serious leak, yet its average accuracy is about 50%, because it can only guess for the other 999. So report the **true-positive rate at a low false-positive rate**: how many of the members does the attack find, if it may wrongly accuse only very few non-members? Take CIFAR-10, a dataset of small photos in ten classes. With as many members as non-members, the two ways of scoring disagree:
 
 | Attack | Right overall | Members found at 0.1% false accusations |
 |---|---|---|
 | simple loss attack | 59.4% | 0.0% |
 | LiRA | 63.8% | 8.4% |
 
-By the first number the attacks look almost equal. By the second, only LiRA is a danger: among 10,000 members and 10,000 non-members, it would name 840 members and accuse only 10 others.
+By the first number the attacks look almost equal. By the second, only LiRA is a danger: among 10,000 members and 10,000 non-members, it would name 840 members (8.4%) and accuse only 10 others (0.1%).
 
-Be careful with such claims about LLMs. In many studies the members were old documents and the non-members were new ones, so an attack could succeed by recognizing the *date*. Meeus et al. (2024) showed this with a classifier that only counts words and never looks at the LLM: on one popular benchmark its AUC was 0.99 (0.5 is guessing, 1 is perfect; see [[Evaluation Metrics]]). With a proper random split, even strong attacks stayed below an AUC of 0.7 in realistic training (Hayes et al., 2025).
+Be careful with such claims about LLMs. In many studies the members were old documents and the non-members were new ones, so an attack could succeed by recognizing the *date*. Meeus et al. (2024) showed this with a classifier that only counts words and never looks at the LLM: on one popular benchmark its AUC was 0.99 (0.5 is guessing, 1 is perfect; see [[Evaluation Metrics]]). The fair test takes documents of the same kind and the same time, and decides by chance which ones go into training. With such a random split, even strong attacks stayed below an AUC of 0.7 in realistic training (Hayes et al., 2025).
 
 ### Can the training data be pulled out?
 
 A model **memorizes** a text if the right prompt makes it produce that text nearly word for word. Getting it out is called **extraction**.
 
-- Carlini et al. (2021) checked 1,800 suspicious outputs of GPT-2 and confirmed 604 memorized passages, some with names and contact details.
+- Carlini et al. (2021) checked 1,800 suspicious outputs of the language model GPT-2 and confirmed that 604 of them were passages from its training data, some with names and contact details.
 - Memorization grows with the size of the model, with the number of times a text is repeated, and with the length of the prompt (Carlini et al., 2023).
 - Most open models do not memorize most books, but Llama 3.1 70B can regenerate nearly all of the first Harry Potter from its opening words (Cooper et al., 2025). In commercial chatbots, Ahmed et al. (2026) recovered between 4% and 96% of the same book, depending on the model and on whether its safeguards were bypassed.
 
-Why do models memorize at all, if the goal is to generalize? Feldman (2020) gives a reason. Real data have a **long tail** of rare cases. If a rare type appears once in training, the model cannot know whether it is noise or a real pattern, and remembering it is the best way to do well on the next one. So memorization is partly *useful*, and it does not vanish when [[Overfitting and Generalization|overfitting]] does.
+Why do models memorize at all, if the goal is to generalize? Feldman (2020) gives a reason. Real data have a **long tail** of rare cases, such as a photo of an unusual dog breed among thousands of common ones. If a rare type appears once in training, the model cannot know whether it is noise or a real pattern, and remembering it is the best way to do well on the next one. So memorization is partly *useful*, and it does not vanish when [[Overfitting and Generalization|overfitting]] does.
 
 The cheapest defence is to remove duplicates: in Lee et al. (2022), models trained on deduplicated text emitted memorized text ten times less often, with equal or better accuracy. That is not a guarantee, but it helps a lot.
 
@@ -98,7 +98,7 @@ The cheapest defence is to remove duplicates: in Lee et al. (2022), models train
 
 We would like a statement about *all* attackers, including future ones. **Differential privacy** (DP) gets there by changing the question. It does not ask "is this output identifying?". It asks "would the output look different if you were not in the data?".
 
-Suppose a study publishes a "yes" or "no" with some randomness in it. Without your data it says "yes" with probability 0.30, and with your data with probability 0.33. Someone who sees the "yes" learns almost nothing about you, because it was nearly as likely without you: the two probabilities differ by a factor of 1.1. DP demands a limit on this factor, for every outcome and every person. The limit is written $$e^{\varepsilon}$$, and a factor of 1.1 means $$\varepsilon = \ln 1.1 \approx 0.1$$.
+Suppose a study publishes a "yes" or "no" with some randomness in it. Without your data it says "yes" with probability 0.30, and with your data with probability 0.33. Someone who sees the "yes" learns almost nothing about you, because it was nearly as likely without you: the two probabilities differ by a factor of $$0.33 / 0.30 = 1.1$$. DP demands a limit on this factor, for every outcome and every person. The limit is written $$e^{\varepsilon}$$, and a factor of 1.1 means $$\varepsilon = \ln 1.1 \approx 0.1$$.
 
 In general, a randomized algorithm $$M$$ is **$$(\varepsilon,\delta)$$-differentially private** if, for any two datasets $$D$$ and $$D'$$ that differ in one person and any set $$S$$ of outputs,
 
@@ -106,7 +106,9 @@ $$
 P\big(M(D) \in S\big) \le e^{\varepsilon}\, P\big(M(D') \in S\big) + \delta .
 $$
 
-A small $$\varepsilon$$ (epsilon) means that your data hardly change any outcome. $$\delta$$ is a tiny allowance for bad luck, and should be far below one divided by the number of people.
+In the example, $$D$$ is the data with you, $$D'$$ the data without you and $$S$$ contains only the output "yes". With $$\delta = 0$$ the condition reads $$0.33 \le 1.1 \times 0.30$$, which holds.
+
+A small $$\varepsilon$$ (epsilon) means that your data hardly change any outcome. $$\delta$$ is a tiny probability with which the limit may fail. It should be far below one divided by the number of people. Otherwise an algorithm that publishes the full record of one randomly chosen person would count as private: for each person, that happens with probability only one divided by the number of people.
 
 Note what is *not* promised. If a DP study shows that smoking causes cancer, a smoker's insurance may cost more. That is not a privacy failure: the study would have found the same without them. DP protects you from the consequences of *taking part*, not from what is true about people like you.
 
@@ -120,7 +122,7 @@ $$
 
 Someone who cheated says "yes" in two cases: on the first heads (one half), and on tails followed by heads (one quarter). Someone who did not cheat says "yes" only in the second case.
 
-The ratio is 3, so $$\varepsilon = \ln 3 \approx 1.1$$. Anyone can blame a "yes" on the coin.
+The ratio is $$\tfrac34 / \tfrac14 = 3$$, so $$\varepsilon = \ln 3 \approx 1.1$$. (For the answer "no" the probabilities are $$\tfrac14$$ and $$\tfrac34$$, so the factor is 3 again.) Anyone can blame a "yes" on the coin.
 
 But the group is still visible. If a fraction $$\pi$$ cheated, the expected share of "yes" is
 
@@ -128,17 +130,17 @@ $$
 \tfrac34\pi + \tfrac14(1 - \pi) = \tfrac14 + \tfrac12\pi ,
 $$
 
-so 40% "yes" gives $$\pi = 2(0.40-0.25) = 30\%$$. The price is noise, and it matters less as the group grows.
+because the cheaters say "yes" with probability $$\tfrac34$$ and the others with probability $$\tfrac14$$. Subtract $$\tfrac14$$ from the share of "yes" and double the result to get $$\pi$$. So 40% "yes" gives $$\pi = 2(0.40-0.25) = 30\%$$. The price is noise from the coins, and it matters less as the group grows: the typical error of this estimate is about 10 percentage points with 100 students and 1 point with 10,000.
 
 ### What epsilon means for an attacker
 
-Let $$S$$ be the outputs for which an attacker says "you were in the data". The definition then limits their true-positive rate (TPR) by their false-positive rate (FPR):
+Let $$S$$ be the outputs for which an attacker says "you were in the data". If you were in it, the attacker is right, and the probability of $$S$$ is their true-positive rate. If you were not, they are wrong, and the probability of $$S$$ is their false-positive rate. The definition then limits their true-positive rate (TPR) by their false-positive rate (FPR):
 
 $$
 \text{TPR} \le e^{\varepsilon}\, \text{FPR} + \delta .
 $$
 
-A similar limit holds for "you were not". No attack can cross them, whatever it knows (Figure 2).
+A similar limit holds for the answer "you were not in the data": $$1 - \text{FPR} \le e^{\varepsilon}(1 - \text{TPR}) + \delta$$. No attack can cross them, whatever it knows (Figure 2).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 320" width="560" role="img" aria-label="Log-log plot of the highest possible true-positive rate against the false-positive rate for epsilon 0, 1, 2, 4 and 8. Small epsilon keeps the curve close to the diagonal; epsilon 8 allows almost 100 percent.">
@@ -168,15 +170,15 @@ A similar limit holds for "you were not". No attack can cross them, whatever it 
 <figcaption>Figure 2. The best true-positive rate that any membership attack can reach against an ε-differentially private algorithm (computed, δ = 0, both axes logarithmic). The dots mark a false-positive rate of 0.1%.</figcaption>
 </figure>
 
-At a false-positive rate of 0.1%, the best possible attack finds 0.27% of the members if $$\varepsilon = 1$$ and 5.5% if $$\varepsilon = 4$$. For $$\varepsilon = 8$$ the limit is 99.97%: on paper, almost nothing is excluded.
+At a false-positive rate of 0.1%, the best possible attack finds $$e^1 \times 0.1\% = 0.27\%$$ of the members if $$\varepsilon = 1$$ and $$e^4 \times 0.1\% = 5.5\%$$ if $$\varepsilon = 4$$. For $$\varepsilon = 8$$ the first limit would be 298%, which says nothing, and the second limit gives 99.97%. On paper, such a guarantee excludes almost nothing.
 
-The rule also works backwards: a strong attack on your "private" model gives a lower limit on $$\varepsilon$$. If that limit is above the value you claimed, something is wrong. This is called **auditing**, and the first question below is an example.
+The rule also works backwards: a strong attack on your "private" model gives a lower limit on $$\varepsilon$$. If that limit is above the value you claimed, something is wrong. This is called **auditing**, and the first question under [Check yourself](#check-yourself) is an example.
 
 ### Every question costs
 
-Suppose an attacker asks the same question many times, and each answer gets fresh noise. The average of the answers contains less and less noise and comes close to the true value. So every answer uses up some privacy, and a system has to keep a budget.
+Suppose an attacker asks the same question many times, and each answer gets fresh noise. The average of the answers contains less and less noise and comes close to the true value. So every answer uses up some privacy, and a system has to keep a budget: a fixed total $$\varepsilon$$, after which it stops answering.
 
-The simple rule is that the costs add: ten questions at $$\varepsilon = 0.5$$ cost at most 5.
+The simple rule is that the costs add: ten questions at $$\varepsilon = 0.5$$ cost at most $$10 \times 0.5 = 5$$.
 
 With Gaussian noise a better count is possible, because independent noise partly cancels: ten questions that each cost 1 cost about 3.6 together, not 10 (computed at $$\delta = 10^{-5}$$).
 
@@ -185,11 +187,11 @@ With Gaussian noise a better count is possible, because independent noise partly
 Nobody can work out how much one person changes the final weights of a network. **DP-SGD** (Abadi et al., 2016) avoids the problem by making every step of [[Stochastic Gradient Descent]] private:
 
 1. compute the gradient of *each example separately*;
-2. **clip** it: if it is longer than a limit $$C$$, shrink it to $$C$$, so that nobody can pull the model further than that;
+2. **clip** it: if it is longer than a limit $$C$$, shrink it to length $$C$$, so that nobody can pull the model further than that. With $$C = 1$$, the gradient $$(3, 4)$$ has length 5 and becomes $$(0.6, 0.8)$$;
 3. add up the clipped gradients and add random noise in proportion to $$C$$;
 4. take the step, and let a program (an **accountant**) add up the privacy cost of all steps.
 
-The noise has to be small compared with the sum of many people's gradients. That gives the main rule of private training: **privacy is bought with data and very large batches**.
+The amount of noise depends on $$C$$, not on the number of examples. If 100,000 gradients are added up instead of 100, the sum is much larger and the noise stays the same, so it disturbs the step much less. That gives the main rule of private training: **privacy is bought with data and very large batches**.
 
 The best current model shows this cost. VaultGemma (2025) is a language model with 1 billion parameters, trained entirely with DP at $$\varepsilon \le 2$$, with about half a million sequences per batch. On standard benchmarks it is roughly as good as non-private models from five years earlier. In return, tests found no memorization at all (Figure 3).
 
@@ -198,7 +200,7 @@ The best current model shows this cost. VaultGemma (2025) is a language model wi
 <figcaption>Figure 3. Share of about one million training passages that each model continues exactly, or nearly so, given the first 50 tokens. "DP Gemma 2 1B" is VaultGemma; it has no bar because nothing was detected. <span class="nb-credit">Source: VaultGemma Team (2025), <a href="https://arxiv.org/abs/2510.15001">VaultGemma: A Differentially Private Gemma Model</a>, Fig. 1. CC BY 4.0.</span></figcaption>
 </figure>
 
-Starting from an already pretrained model costs much less. De et al. (2022) took a network pretrained on 4 billion images from a Google-internal dataset and fine-tuned it to 83.8% on ImageNet at $$\varepsilon = 0.5$$. This is the usual recipe today ([[Fine-Tuning and LoRA]]), with one caveat: the guarantee covers the fine-tuning data only, not the data behind the pretrained model.
+Starting from an already pretrained model costs much less. De et al. (2022) took a network pretrained on 4 billion images from a Google-internal dataset and fine-tuned it to 83.8% accuracy on ImageNet, a standard test with 1,000 classes of photos, at $$\varepsilon = 0.5$$. This is the usual recipe today ([[Fine-Tuning and LoRA]]), with one caveat: the guarantee covers the fine-tuning data only, not the data behind the pretrained model.
 
 The cost is also unequal: accuracy falls most for small, unusual groups (Bagdasaryan et al., 2019). Privacy and [[Fairness in Machine Learning|fairness]] can pull in opposite directions; check accuracy per group.
 
@@ -225,13 +227,13 @@ Phones or hospitals often cannot send their data anywhere. **Federated averaging
 2. Each client trains it for a few steps on its own data and returns the new weights.
 3. The server averages the returned weights and starts the next round.
 
-There is no central copy to steal, but this is not a privacy guarantee, because an update can contain the input. One linear layer is enough to see it. The layer computes $$z = Wx + b$$ from its input $$x$$, and $$g = \partial L/\partial z$$ says how the loss changes with each output. For one training example, the [[Chain Rule|chain rule]] gives
+There is no central copy to steal, but this is not a privacy guarantee, because an update can contain the input. One linear layer is enough to see it. The layer computes $$z = Wx + b$$ from its input $$x$$, with a matrix of weights $$W$$ and a vector $$b$$, the bias. $$L$$ is the loss, and $$g = \partial L/\partial z$$ says how it changes with each output. For one training example, the [[Chain Rule|chain rule]] gives
 
 $$
 \frac{\partial L}{\partial W} = g\,x^{\top}, \qquad \frac{\partial L}{\partial b} = g .
 $$
 
-Every row of the first gradient is therefore the input $$x$$ multiplied by one number, and that number stands in the second gradient. Divide the row by it, and $$x$$ appears.
+Every row of the first gradient is therefore the input $$x$$ multiplied by one number, and that number is the matching entry of the second gradient. The server receives both gradients, or can work them out from the change in the weights. Divide the row by the number, and $$x$$ appears.
 
 *By hand:* the row is $$(0.06,\, 0.21,\, 0.03)$$ and the matching entry of the bias gradient is $$0.3$$. Dividing each number by 0.3 gives the input, $$(0.2,\, 0.7,\, 0.1)$$.
 
@@ -239,7 +241,7 @@ Averaging over a batch hides more, but not reliably: Geiping et al. (2020) could
 
 Two repairs solve two different problems:
 
-- **Secure aggregation** hides each update from the server. Clients add secret random numbers that cancel in the sum, so the server learns only the total.
+- **Secure aggregation** hides each update from the server. Clients add secret random numbers that cancel in the sum. Say two clients have the values 3 and 4 and have agreed on the secret number 5. The first sends $$3 + 5 = 8$$, the second $$4 - 5 = -1$$. The server sees 8 and −1 and learns only the total, 7.
 - **Differential privacy** limits what the total, and the final model, reveal about one client.
 
 Google's keyboard uses federated learning with DP for its next-word models, and some of them use secure aggregation too (Xu et al., 2023).
@@ -248,7 +250,7 @@ Google's keyboard uses federated learning with DP for its next-word models, and 
 
 Deleting a row from a database is easy. Deleting its influence from a billion weights is not. **Machine unlearning** tries, but the word covers two goals (Cooper et al., 2024). *Removal* means the model is as if the data had never been used; the clean way is to retrain without them, which is expensive. *Suppression* means the model stops showing something, and most LLM methods do only this.
 
-A suppressed model often still has the knowledge. Zhang et al. (2025) tested methods that try to keep the model useful: 21% of the "forgotten" knowledge remained at full precision, but 83% after ordinary 4-bit [[Quantization|quantization]]. The weights had moved so little that rounding moved them back. So test an unlearned model after quantization and after some fine-tuning, not only as delivered. Better still, keep personal data in a database that the model searches: there, deletion really deletes.
+A suppressed model often still has the knowledge. Zhang et al. (2025) tested methods that try to keep the model useful: 21% of the "forgotten" knowledge remained at full precision, but 83% after ordinary 4-bit [[Quantization|quantization]], which rounds every weight to one of 16 values to save memory. Unlearning had moved the weights so little that many of them were rounded to the same value as before. So test an unlearned model after quantization and after some fine-tuning, not only as delivered. Better still, keep personal data in a database that the model searches: there, deletion really deletes.
 
 ## Privacy when you use an LLM
 
@@ -258,7 +260,7 @@ Most people never train on private data; they paste it into a prompt. DP does no
 
 **Removing names from a prompt helps less than it seems.** Staab et al. (2024) gave LLMs real Reddit profiles, and the models inferred attributes such as location, income and sex with up to 85% accuracy. Anonymizing the text first did not solve it. The safest prompt leaves the fact out; the next best goes to a model on your own machine.
 
-**Whatever is retrieved can be shown.** In [[Retrieval-Augmented Generation]], your documents sit next to a stranger's question, and "do not reveal the context" is a request, not a wall. Qi et al. (2024) made custom GPTs recite 41% of a 77,000-word book in 100 queries. Check permissions *before* retrieval, with the rights of the person who asks.
+**Whatever is retrieved can be shown.** In [[Retrieval-Augmented Generation]], the system searches your documents and pastes the matching passages into the prompt, next to a question that may come from a stranger. An instruction such as "do not reveal the context" does not stop the model reliably. Qi et al. (2024) tested custom GPTs, versions of ChatGPT to which their makers had added files. They made them recite 41% of a 77,000-word book in 100 queries. Check permissions *before* retrieval, with the rights of the person who asks.
 
 **Agents leak on the inside too.** Private data pass through tool calls, memory, logs and messages between agents, not only through the final answer. An agent that holds private data, reads untrusted text and can send messages out can be tricked into stealing for someone else; [[LLM Agents and Tool Use#Defending by design|Defending by design]] explains how to prevent it.
 
@@ -272,7 +274,7 @@ Start from the threat: who might learn what, and from where?
 | The model recites training data | Deduplication, output filters, DP training | Asking it not to |
 | Someone proves that a person was in the data | DP training with the person as the unit | Low test error |
 | The server reads the clients' updates | Secure aggregation | Federated learning alone |
-| The provider reads your prompts | A local model, a suitable contract, sending less | Encryption in transit |
+| The provider reads your prompts | A local model, a suitable contract, sending less | Encryption in transit (the provider decrypts the prompt) |
 | One user reads another's documents | Permission checks before retrieval | Telling the model to keep secrets |
 
 A few habits cover most cases:
@@ -287,7 +289,7 @@ A few habits cover most cases:
 <details class="nb-check" markdown="1">
 <summary markdown="span">An attack reaches a TPR of 6% at an FPR of 0.5% on a model that claims $$\varepsilon = 1$$ (with a negligible $$\delta$$). Is the claim plausible?</summary>
 
-No. $$\varepsilon = 1$$ allows a TPR of at most $$e^1 \times 0.5\% = 1.36\%$$. The attack shows $$\varepsilon \ge \ln(6/0.5) = \ln 12 \approx 2.5$$. If the test set was large enough to rule out chance, look for a bug or a wrong unit.
+No. $$\varepsilon = 1$$ allows a TPR of at most $$e^1 \times 0.5\% = 1.36\%$$. The attack found 6%, which is $$6/0.5 = 12$$ times the FPR, so $$e^{\varepsilon}$$ must be at least 12: $$\varepsilon \ge \ln(6/0.5) = \ln 12 \approx 2.5$$. If the test set was large enough to rule out chance, look for a bug or a wrong unit.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">A paper detects with an AUC of 0.85 whether news articles were in an LLM's training data. The members are from 2022, the non-members from 2026. What simple test should you ask for?</summary>

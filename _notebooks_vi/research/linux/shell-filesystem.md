@@ -1,28 +1,28 @@
 ---
 title: The Shell and the Filesystem
 subtitle: "Shell và hệ thống thư mục"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [linux, shell]
 aliases: [Shell, Bash, Terminal, Filesystem]
 ---
 
-> **Vì sao quan trọng?** Mọi GPU server mà bạn dùng để huấn luyện đều được truy cập qua một dấu nhắc dạng văn bản. Nếu bạn học các lệnh theo kiểu mỗi lần một câu trả lời trên Stack Overflow, shell có thể trông rất ngẫu nhiên: lệnh thì chạy được, lệnh thì thất bại vì những lý do bạn không nhìn thấy. Chỉ một vài ý tưởng (shell là một chương trình dùng để khởi động các chương trình khác, đường dẫn là một địa chỉ trong một cây lớn duy nhất, shell viết lại dòng lệnh của bạn trước khi chạy, PATH quyết định chương trình nào được chạy) đã giải thích gần như mọi tình huống bất ngờ, từ "command not found" cho tới một file bạn không xóa được vì tên của nó có dấu cách.
+> **Vì sao quan trọng?** Mọi GPU server mà bạn dùng để huấn luyện đều được truy cập qua một dấu nhắc dạng văn bản, tức một dòng trên màn hình để bạn gõ lệnh vào. Nếu bạn học các lệnh theo kiểu mỗi lần một câu trả lời trên Stack Overflow, shell có thể trông rất ngẫu nhiên: lệnh thì chạy được, lệnh thì thất bại vì những lý do bạn không nhìn thấy. Chỉ một vài ý tưởng (shell là một chương trình dùng để khởi động các chương trình khác, đường dẫn là một địa chỉ trong một cây lớn duy nhất, shell viết lại dòng lệnh của bạn trước khi chạy, một danh sách thư mục tên là PATH quyết định chương trình nào được chạy) đã giải thích gần như mọi tình huống bất ngờ, từ "command not found" cho tới một file bạn không xóa được vì tên của nó có dấu cách.
 
 **Cần biết trước:** không cần gì, đây là bài mở đầu của [[Practice]]<br>**Đọc tiếp:** [[Pipes and Text Processing]] · [[Processes and Resources]] · [[Users, Permissions and Scripts]] · [[SSH and Remote Servers]] · [[Vim]]
 {: .nb-path}
 
-Hãy mở một terminal ngay bây giờ và gõ theo. Mọi thứ ở đây đều chạy được trong bash trên một server Ubuntu thông thường; những chỗ ít ỏi mà macOS (mặc định dùng zsh) khác biệt đều được chỉ ra.
+Hãy mở một terminal ngay bây giờ và gõ theo. Mọi thứ ở đây đều chạy được trong bash, shell thông dụng trên các server chạy Ubuntu (một bản Linux rất phổ biến). macOS mặc định dùng một shell tương tự tên là zsh, và những chỗ ít ỏi mà nó khác biệt đều được chỉ ra.
 
 ## Terminal, shell và TTY {#terminal-shell-and-tty}
 
 Khi bạn gõ `ls` và thấy một danh sách file, có ba thành phần khác nhau cùng tham gia, và tên gọi của chúng thường bị nhầm lẫn với nhau.
 
 - **Trình giả lập terminal** (terminal emulator) là cửa sổ: GNOME Terminal, iTerm2, Windows Terminal, bảng terminal trong VS Code. Nó vẽ ký tự và biến các phím bạn bấm thành byte. Nó không biết gì về file hay lệnh.
-- **TTY** (từ chữ "teletypewriter", máy điện báo đánh chữ) là một thiết bị bên trong kernel, nối terminal với các chương trình. Ngày nay nó gần như luôn là một *terminal giả* (pseudo-terminal), tức một cặp thiết bị ảo; đầu phía chương trình hiện ra như một file, ví dụ `/dev/pts/3`. TTY cũng tự làm một ít việc: nó hiện lại những gì bạn gõ, cho phép bạn xóa bằng Backspace trước khi bấm Enter, và biến Ctrl-C thành một tín hiệu để dừng chương trình đang chạy (tín hiệu là chủ đề của [[Processes and Resources]]).
+- **TTY** (từ chữ "teletypewriter", máy điện báo đánh chữ) là một thiết bị bên trong kernel, nối terminal với các chương trình. (**Kernel** là phần lõi của hệ điều hành: nó điều khiển phần cứng và quyết định chương trình nào được chạy lúc nào.) Ngày nay TTY gần như luôn là một *terminal giả* (pseudo-terminal), tức một cặp thiết bị ảo tạo bằng phần mềm, một đầu cho terminal và một đầu cho các chương trình. Đầu phía chương trình hiện ra như một file, ví dụ `/dev/pts/3`, trong đó 3 chỉ là con số để phân biệt các terminal đang mở. TTY cũng tự làm một ít việc: nó hiện lại những gì bạn gõ, cho phép bạn xóa bằng Backspace trước khi bấm Enter, và biến Ctrl-C thành một tín hiệu để dừng chương trình đang chạy (tín hiệu là chủ đề của [[Processes and Resources]]).
 - **Shell** là một chương trình bình thường, thường là `bash` (`zsh` trên macOS). Nó đọc một dòng từ TTY, hiểu xem bạn muốn gì, khởi động các chương trình bạn yêu cầu, chờ chúng chạy xong, rồi in ra một dấu nhắc mới.
 
-Khi bạn đăng nhập vào server bằng SSH, chuỗi này dài hơn nhưng vẫn giữ nguyên hình dạng: terminal trên máy bạn nói chuyện với `ssh` client, kết nối mã hóa đi tới `sshd` server, và `sshd` tạo một terminal giả trên server rồi khởi động shell của bạn gắn vào terminal đó (Hình 1).
+Để làm việc trên server, bạn đăng nhập bằng SSH (Secure Shell), thứ mang các phím bạn gõ và câu trả lời của server đi qua một kết nối mạng được mã hóa. Khi đó chuỗi có thêm hai mắt xích. Terminal trên máy bạn nói chuyện với `ssh`, chương trình chạy trên máy bạn. Nó kết nối tới `sshd`, một chương trình trên server luôn chờ người đăng nhập. `sshd` tạo một terminal giả trên server rồi khởi động shell của bạn gắn vào terminal đó (Hình 1).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 200" width="620" role="img" aria-label="Bàn phím tới trình giả lập terminal tới ssh, qua mạng tới sshd, một terminal giả và bash, bash khởi động các chương trình như python và ls">
@@ -67,7 +67,7 @@ Khi bạn đăng nhập vào server bằng SSH, chuỗi này dài hơn nhưng v�
 <text class="ts" x="25" y="146">terminal → TTY → shell.</text>
 <text class="ts" x="25" y="170">Qua SSH, TTY nằm trên server.</text>
 </svg>
-<figcaption>Hình 1. Những gì nằm giữa bàn phím của bạn và một chương trình đang chạy. Shell khởi động mỗi lệnh thành một tiến trình con, nối với cùng TTY đó. Nếu mạng bị ngắt, sshd đóng TTY, và shell cùng các tiến trình con của nó nhận một tín hiệu hang-up (gác máy); đó là lý do [[tmux and Long-Running Jobs]] ra đời.</figcaption>
+<figcaption>Hình 1. Những gì nằm giữa bàn phím của bạn và một chương trình đang chạy. Một chương trình đang chạy gọi là một tiến trình (process). Shell khởi động mỗi lệnh thành một tiến trình con, tức một tiến trình do tiến trình khác khởi động, nối với cùng TTY đó. Nếu mạng bị ngắt, sshd đóng TTY, và shell cùng các tiến trình con của nó được báo rằng terminal không còn nữa (tín hiệu hang-up, "gác máy"). Mặc định tín hiệu này làm chúng dừng lại, và [[tmux and Long-Running Jobs]] chỉ cách giữ cho một job vẫn chạy tiếp.</figcaption>
 </figure>
 
 Bạn có thể nhìn thấy các thành phần này ngay từ dấu nhắc:
@@ -78,11 +78,11 @@ echo "$SHELL"    # shell đăng nhập của bạn, ví dụ /bin/bash
 echo "$0"        # shell bạn thực sự đang chạy lúc này (bash, -bash hoặc zsh)
 ```
 
-Một dấu gạch ngang ở đầu, như trong `-bash`, nghĩa là *login shell* (shell đăng nhập), tức shell đầu tiên của một phiên. Sự phân biệt này quyết định file khởi động nào được đọc (xem phần về các file khởi động bên dưới).
+Một dấu gạch ngang ở đầu, như trong `-bash`, nghĩa là *login shell* (shell đăng nhập), tức shell khởi động khi bạn đăng nhập. Một shell bạn mở sau đó, chẳng hạn bằng cách gõ `bash`, không phải login shell. Sự phân biệt này quyết định file khởi động nào được đọc (xem phần về các file khởi động bên dưới).
 
 ## Dấu nhắc và cấu tạo của một lệnh {#the-prompt-and-the-anatomy-of-a-command}
 
-Một dấu nhắc Ubuntu điển hình trông như `alice@gpu01:~/projects/mil$`. Nó cho biết người dùng (`alice`), tên máy (`gpu01`), thư mục hiện tại (`~/projects/mil`, trong đó `~` là thư mục home của bạn) và một dấu `$`, dấu này đổi thành `#` khi bạn là root, tức quản trị viên. Đọc dấu nhắc trước khi bấm Enter giúp bạn tránh lỗi kinh điển: chạy trên laptop một lệnh vốn định chạy trên server, hoặc ngược lại.
+Một dấu nhắc Ubuntu điển hình trông như `alice@gpu01:~/projects/mil$`. Nó cho biết người dùng (`alice`), host tức tên máy (`gpu01`), và thư mục hiện tại (`~/projects/mil`, trong đó `~` là thư mục home của bạn còn `mil` là tên một dự án). Dấu `$` ở cuối đổi thành `#` khi bạn là root, tài khoản quản trị viên có quyền thay đổi mọi thứ trên máy. Hãy đọc dấu nhắc trước khi bấm Enter. Nó cho bạn biết lệnh sẽ chạy trên laptop hay trên server, vì hai cửa sổ rất dễ bị nhầm với nhau.
 
 Một dòng lệnh có ngữ pháp cố định:
 
@@ -94,12 +94,14 @@ ls -l -h --sort=time /data/runs
 # /data/runs    đối số
 ```
 
+Dòng này liệt kê (`ls`) những gì có trong thư mục `/data/runs`, kèm chi tiết (`-l`), với kích thước viết là 7.2K thay vì 7311 (`-h`, human-readable, dễ đọc cho người), và xếp thứ mới nhất lên đầu (`--sort=time`).
+
 - Từ đầu tiên là **chương trình** (hoặc một lệnh có sẵn của shell, xem bên dưới).
-- **Tùy chọn** (option, còn gọi là flag) thay đổi cách chương trình hoạt động. Tùy chọn ngắn gồm một dấu gạch và một chữ cái, và có thể gộp lại: `ls -l -h -a` giống hệt `ls -lha`. Tùy chọn dài gồm hai dấu gạch và một từ: `--human-readable`. Một số tùy chọn nhận giá trị: `--sort=time`, hoặc `-n 20` cho `head`.
+- **Tùy chọn** (option, còn gọi là flag) thay đổi cách chương trình hoạt động. Tùy chọn ngắn gồm một dấu gạch và một chữ cái, và có thể gộp lại: `ls -l -h -a` giống hệt `ls -lha`. Tùy chọn dài gồm hai dấu gạch và một từ: `--human-readable`. Một số tùy chọn nhận giá trị: `--sort=time`, hoặc `-n 20` trong `head -n 20 train.log`, lệnh in ra 20 dòng đầu của file.
 - **Đối số** (argument) là thứ chương trình xử lý, thường là file.
 - Một `--` đứng riêng nghĩa là "hết phần tùy chọn". `rm -- -weird-name` xóa một file có tên bắt đầu bằng dấu gạch, thay vì hiểu tên đó là một tùy chọn.
 
-Tùy chọn chỉ là quy ước, không phải luật: mỗi chương trình tự phân tích tùy chọn của mình. Vì thế `tar xzf archive.tgz` chạy được mà không cần dấu gạch, còn `find . -name x` lại dùng những từ dài chỉ với một dấu gạch. Khi không chắc, hãy hỏi chính chương trình đó.
+Những quy tắc này chỉ là quy ước, vì mỗi chương trình tự đọc tùy chọn của mình. Trong `tar xzf archive.tgz`, lệnh giải nén một file nén, `xzf` là ba tùy chọn ngắn không có dấu gạch. Trong `find . -name x`, lệnh tìm các file tên `x`, tùy chọn `-name` là một từ dài chỉ có một dấu gạch. Nếu không chắc một chương trình nhận tùy chọn thế nào, hãy tra cứu theo cách ở phần tiếp theo.
 
 ## Xem trợ giúp mà không rời terminal {#getting-help-without-leaving-the-terminal}
 
@@ -112,26 +114,30 @@ help cd           # tài liệu cho các lệnh có sẵn của bash như cd, ex
 tldr tar          # tiện ích thêm, không bắt buộc: ví dụ từ cộng đồng cho các tác vụ thường gặp
 ```
 
-`type` quan trọng hơn vẻ ngoài của nó. `cd` không thể là một chương trình riêng, vì tiến trình con không thể đổi thư mục làm việc của tiến trình cha, nên `cd` được tích hợp sẵn trong shell (builtin), và trên nhiều hệ thống `man cd` không cho ra gì hữu ích; `help cd` thì có. Các trang manual được chia thành các mục đánh số: mục 1 là các lệnh, mục 5 là định dạng file, và `man 5 crontab` cho bạn định dạng file chứ không phải lệnh. `tldr` không được cài mặc định; nó là cách nhanh để có ngay ba ví dụ bạn thực sự cần.
+GNU, trong chú thích của `--help`, là dự án đã viết phần lớn các lệnh Linux cơ bản, trong đó có `ls`, `cp` và `rm`.
+
+`type` cho bạn biết phải tìm trợ giúp ở đâu, vì một lệnh có thể là một trong bốn thứ: một chương trình riêng, một **alias** (tên ngắn bạn tự đặt cho một lệnh dài hơn), một **hàm** (vài lệnh được cất dưới một cái tên), hoặc một **builtin**, tức lệnh nằm sẵn trong chính shell. `cd` là một builtin, và bắt buộc phải như vậy. Một chương trình riêng sẽ chạy như một tiến trình con có thư mục hiện tại của riêng nó, nên đổi thư mục đó thì shell vẫn đứng nguyên chỗ cũ. Vì thế trên nhiều hệ thống `man cd` không cho ra gì hữu ích, còn `help cd` thì có.
+
+Các trang manual được chia thành các mục đánh số, vì một cái tên có thể có hai trang. Mục 1 dành cho các lệnh, mục 5 cho các định dạng file. Ví dụ, `crontab` vừa là một lệnh, vừa là file mà lệnh đó dùng để lưu các việc cần chạy vào những giờ cố định. `man crontab` cho xem lệnh, còn `man 5 crontab` cho xem định dạng của file. `tldr` ("too long; didn't read", dài quá không đọc) không được cài mặc định. Nó đưa ra vài ví dụ dùng được ngay thay cho cả cuốn hướng dẫn.
 
 ## Cấu trúc thư mục của Linux {#the-linux-directory-layout}
 
-Linux không có ký tự ổ đĩa như C: hay D:. Mọi file trên mọi ổ đĩa, và cả nhiều thứ hoàn toàn không phải file trên đĩa, đều nằm trong một cây duy nhất bắt đầu từ `/` (thư mục *gốc*, root). Tầng trên cùng có cấu trúc chuẩn, đáng để biết vì các thông báo lỗi và hướng dẫn cài đặt đều mặc định là bạn đã biết. Các thư mục hữu ích nhất được liệt kê dưới đây.
+Linux không có ký tự ổ đĩa như C: hay D:. Mọi file trên mọi ổ đĩa, và cả nhiều thứ hoàn toàn không phải file trên đĩa, đều nằm trong một cây duy nhất bắt đầu từ `/` (thư mục *gốc*, root). Tầng trên cùng có cấu trúc gần như giống nhau trên mọi hệ thống Linux, và các thông báo lỗi cùng hướng dẫn cài đặt nhắc tới nó mà không giải thích. Các thư mục hữu ích nhất được liệt kê dưới đây.
 
 | Thư mục | Chứa gì |
 |---|---|
-| `/home/alice` | thư mục home của bạn, còn viết là `~`; code, file cấu hình và dotfile của bạn |
+| `/home/alice` | thư mục home của bạn, còn viết là `~`; code, file cấu hình và dotfile (file thiết lập có tên bắt đầu bằng dấu chấm) của bạn |
 | `/etc` | cấu hình hệ thống dưới dạng file văn bản (ví dụ `/etc/hosts`, `/etc/ssh/sshd_config`) |
 | `/usr/bin`, `/usr/lib` | các chương trình và thư viện đã cài; `/usr/local` dành cho phần mềm do quản trị viên tự build |
-| `/opt` | các gói lớn của bên thứ ba; thường là nơi cài conda hoặc công cụ của nhà cung cấp |
-| `/var/log` | log của hệ thống |
+| `/opt` | các gói lớn không đi kèm hệ thống; thường là nơi đặt conda (trình cài đặt Python và các package của nó) hoặc công cụ của hãng phần cứng |
+| `/var/log` | log của hệ thống, tức các file mà chương trình hệ thống ghi lại những gì đã xảy ra |
 | `/tmp` | vùng nháp cho mọi người, thường bị xóa khi khởi động lại |
-| `/dev` | các thiết bị dưới dạng file: ổ đĩa (`/dev/nvme0n1`), GPU (`/dev/nvidia0`), `/dev/null` |
-| `/dev/shm` | bộ nhớ dùng chung nằm trong RAM; các worker của data loader trong PyTorch chuyển tensor qua đây |
-| `/proc`, `/sys` | cửa sổ nhìn vào kernel đang chạy, được tạo ra tức thời, không lưu trên đĩa |
+| `/dev` | các thiết bị dưới dạng file: ổ đĩa (`/dev/nvme0n1`), GPU (`/dev/nvidia0`), và `/dev/null`, nơi vứt bỏ mọi thứ được ghi vào |
+| `/dev/shm` | các file nằm trong RAM để nhiều tiến trình dùng chung; các worker của data loader trong PyTorch, tức những tiến trình phụ đọc và chuẩn bị dữ liệu, chuyển tensor cho tiến trình huấn luyện qua đây |
+| `/proc`, `/sys` | thông tin về kernel, phần cứng và các tiến trình đang chạy, dưới dạng file; không lưu trên đĩa |
 | `/mnt`, `/media` | nơi các ổ đĩa phụ và thư mục chia sẻ qua mạng thường được gắn vào |
 
-`/proc` đáng để xem kỹ. Không thứ gì trong đó được lưu ở đâu cả: khi bạn đọc một file ở đây, kernel viết ra câu trả lời ngay lúc đó.
+Không thứ gì trong `/proc` được lưu ở đâu cả. Khi bạn đọc một file ở đây, kernel viết ra câu trả lời ngay lúc đó.
 
 ```bash
 head -5 /proc/meminfo     # tổng số liệu bộ nhớ, nguồn dữ liệu cho free và top
@@ -139,9 +145,11 @@ grep -c processor /proc/cpuinfo   # số lõi CPU logic
 ls /proc/self/            # thông tin về tiến trình đang đọc nó (ở đây là chính ls)
 ```
 
+`free` và `top`, nhắc tới trong chú thích đầu tiên, là các lệnh cho xem lượng bộ nhớ đang dùng và các tiến trình đang chạy ([[Processes and Resources]]). Lõi *logic* là thứ hệ thống đếm là một CPU. Nhiều CPU trình bày mỗi lõi vật lý thành hai lõi logic.
+
 ### Mount {#mounts}
 
-Một ổ đĩa nhập vào cây bằng cách được *mount* (gắn) vào một thư mục. Trên một GPU server, cây thư mục thường kết hợp một ổ hệ thống nhỏ, một ổ NVMe cục bộ tốc độ cao cho dữ liệu nháp (scratch), và một hệ thống file mạng (NFS hoặc tương tự) chứa các thư mục home, được mọi server trong lab dùng chung.
+Một ổ đĩa nhập vào cây bằng cách được *mount* (gắn) vào một thư mục: từ lúc đó, các file của nó hiện ra bên trong thư mục ấy. Ví dụ, một ổ được mount ở `/scratch` chứa mọi thứ có đường dẫn bắt đầu bằng `/scratch/`. Trên một GPU server, cây thư mục thường kết hợp ba loại lưu trữ: một ổ hệ thống nhỏ, một ổ NVMe tốc độ cao (ổ thể rắn nằm ngay trong server) cho dữ liệu nháp (scratch) có thể bị xóa về sau, và một **hệ thống file mạng** cho các thư mục home. Hệ thống file mạng, thường là NFS, giữ file trên một máy khác và đọc chúng qua mạng, nhờ đó mọi server trong lab đều cho thấy cùng một thư mục home.
 
 ```bash
 df -h            # từng hệ thống file đã mount: kích thước, dung lượng đã dùng, còn trống, và điểm mount
@@ -150,19 +158,21 @@ lsblk            # các ổ đĩa vật lý và phân vùng của chúng
 df -h .          # thư mục hiện tại nằm trên ổ nào
 ```
 
-Đây là kiến thức thực dụng. Đọc một triệu file ảnh nhỏ từ thư mục home trên NFS có thể khiến GPU "đói" dữ liệu, vì mỗi lần mở file là một lượt đi về qua mạng; chép tập dữ liệu một lần sang ổ NVMe cục bộ (thường được mount ở chỗ như `/scratch` hay `/mnt/nvme`, hãy hỏi quản trị viên) có thể làm mỗi epoch nhanh hơn vài lần. [[Monitoring GPUs]] chỉ cách nhận ra một job đang phải chờ dữ liệu.
+Cột `TYPE` mà `findmnt` in ra cho biết đó là loại lưu trữ nào: `ext4` và `xfs` là ổ cục bộ thông thường, `nfs` là hệ thống file mạng, còn `tmpfs` nằm trong RAM.
 
-Ngay cả trên ổ cục bộ, chi phí của file được tính theo từng file chứ không theo từng byte. Hình 2 cho thấy cây file thực tế lệch đến mức nào và cái giá phải trả.
+Chỗ đặt tập dữ liệu có thể quyết định tốc độ huấn luyện. Giả sử đó là một triệu file ảnh nhỏ trong thư mục home trên NFS. Để mở mỗi file, server phải gửi một yêu cầu qua mạng rồi chờ câu trả lời, và trong lúc đó GPU có thể không có gì để tính. Hãy chép tập dữ liệu một lần sang ổ NVMe cục bộ, và mỗi lượt đi qua toàn bộ dữ liệu (một epoch) không còn phải chờ mạng nữa. Ổ này thường được mount ở chỗ như `/scratch` hay `/mnt/nvme`; hãy hỏi quản trị viên. [[Monitoring GPUs]] chỉ cách nhận ra một job đang phải chờ dữ liệu.
+
+File nhỏ vẫn chậm ngay cả trên ổ cục bộ, vì công mở và đóng một file tí hon cũng bằng công mở và đóng một file lớn. Hình 2 cho thấy một dự án thật có bao nhiêu file tí hon, và đọc chúng chậm hơn đến mức nào. Kích thước trong hình tính bằng KiB (1,024 byte) và MiB (1,024 KiB). **Trung vị** là giá trị nằm giữa: một nửa số file nhỏ hơn nó. Ổ đĩa cấp chỗ theo từng **block** trọn vẹn, ở đây là 4 KiB, nên một file 1 KiB vẫn chiếm 4 KiB.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/shell-filesystem-file-sizes.png" alt="Ba panel. a: histogram kích thước file trên thang log cho 5,792 file của một bản checkout CPython, đỉnh nằm ngay trên 4 KiB, với một đường nét đứt ở kích thước block 4 KiB; trung vị 4.7 KiB, 47% số file nhỏ hơn 4 KiB. b: tỉ lệ tích lũy của số file và của số byte theo kích thước file; đường của số file đi lên ở bên trái rất xa so với đường của số byte, nên một nửa số file nhỏ nhất chỉ chứa 3.0% số byte; kích thước biểu kiến 130 MB, thành 144 MB khi mỗi file được làm tròn lên thành các block 4 KiB đầy đủ. c: thông lượng đọc và ghi trên thang log cho 64 MiB dữ liệu chia thành các file từ 1 KiB đến 64 MiB; tốc độ đọc tăng từ 48 MiB/s với 65,536 file 1 KiB lên khoảng 7,700 đến 9,800 MiB/s với file từ 1 MiB trở lên, tốc độ ghi từ 14 MiB/s lên khoảng 1,050 MiB/s." loading="lazy">
-<figcaption>Hình 2. Kích thước file, và cái giá của file nhỏ. (a) 5,792 file trong cây mã nguồn CPython: phần lớn rất nhỏ, trung vị là 4.7 KiB. (b) Một nửa số file nhỏ nhất chỉ chứa 3% số byte, còn 1% file lớn nhất chứa 26%. (c) Đọc cùng 64 MiB dưới dạng các file có kích thước khác nhau: 48 MiB/s với file 1 KiB, từ 7,700 MiB/s trở lên với file ít nhất 1 MiB. Chi phí nằm ở việc mở và đóng từng file. <a href="#figure-2-numbers">Toàn bộ số đo</a>
+<figcaption>Hình 2. Kích thước file, và cái giá của file nhỏ. (a) 5,792 file trong mã nguồn của CPython, chương trình Python chuẩn: phần lớn rất nhỏ, trung vị là 4.7 KiB. (b) Một nửa số file nhỏ nhất chỉ chứa 3% số byte, còn 1% số file lớn nhất chứa 26%. (c) Đọc cùng 64 MiB dưới dạng các file có kích thước khác nhau: 48 MiB/s với file 1 KiB, từ 7,700 MiB/s trở lên với file ít nhất 1 MiB. Trường hợp chậm phải mở và đóng 65,536 file, và việc đó chiếm phần lớn thời gian. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: cây mã nguồn CPython (github.com/python/cpython, giấy phép PSF), commit c76d734c1d ngày 5 tháng 12 năm 2026. Hình vẽ riêng cho notebook này (kích thước file: tính toán; panel c: đo trên CPU của máy chủ).</span></figcaption>
 </figure>
 
 ## Đường dẫn {#paths}
 
-Mỗi tiến trình đều có một *thư mục làm việc hiện tại*. Đường dẫn bắt đầu bằng `/` là đường dẫn **tuyệt đối**, và trỏ tới cùng một file dù bạn đang ở đâu. Mọi đường dẫn khác là **tương đối** so với thư mục hiện tại.
+Đường dẫn là địa chỉ của một file trong cây, ví dụ `/home/alice/train.py`. Mỗi tiến trình (chương trình đang chạy) đều có một *thư mục làm việc hiện tại*, tức chỗ nó đang "đứng" trong cây. Trong shell, `cd` thay đổi chỗ này. Đường dẫn bắt đầu bằng `/` là đường dẫn **tuyệt đối**, và trỏ tới cùng một file dù bạn đang ở đâu. Mọi đường dẫn khác là **tương đối** so với thư mục hiện tại.
 
 ```bash
 pwd                      # in ra thư mục làm việc, ví dụ /home/alice/projects/mil
@@ -173,7 +183,7 @@ cd -                     # quay lại thư mục trước đó (rất tiện đ�
 ls ~/projects/mil/configs   # ~ được khai triển thành /home/alice trước khi ls chạy
 ```
 
-Script dùng đường dẫn tương đối sẽ phụ thuộc vào việc nó được khởi động từ đâu. `python train.py --data data/train` chạy được ở thư mục gốc của dự án và thất bại ở mọi chỗ khác; hãy dùng đường dẫn tuyệt đối trong file cấu hình và script chạy job, hoặc dựng đường dẫn dựa trên vị trí của chính script.
+Script dùng đường dẫn tương đối sẽ phụ thuộc vào việc nó được khởi động từ đâu. `python train.py --data data/train` chạy được ở thư mục trên cùng của dự án, nơi có `train.py` và `data`, và thất bại ở mọi chỗ khác. Hãy dùng đường dẫn tuyệt đối trong file cấu hình và script chạy job, hoặc dựng đường dẫn từ vị trí của chính script. Trong Python, `Path(__file__).parent` của module `pathlib` là thư mục chứa script.
 
 ## Liệt kê file bằng ls {#listing-files-with-ls}
 
@@ -192,15 +202,15 @@ lrwxrwxrwx  1 alice alice   29 Dec  6 10:15 data -> /mnt/shared/datasets/imagene
 -rw-r--r--  1 alice alice 7311 Dec  6 10:11 train.py
 ```
 
-`-l` cho định dạng dài, `-a` hiện cả file ẩn (tên bắt đầu bằng dấu chấm). Mỗi dòng đọc từ trái sang phải như sau:
+`-l` cho định dạng dài, `-a` hiện cả file ẩn (tên bắt đầu bằng dấu chấm). Dòng đầu, `total 28`, là chỗ trên đĩa mà các file được liệt kê đang chiếm, tính bằng KiB. Mỗi dòng sau đó đọc từ trái sang phải như sau:
 
-1. Loại (`d` thư mục, `-` file thường, `l` liên kết tượng trưng) và chín bit quyền `rwxr-xr-x` cho chủ sở hữu, nhóm và những người khác ([[Users, Permissions and Scripts]] giải mã chúng).
-2. Số hard link, hiếm khi quan trọng.
+1. Loại (`d` thư mục, `-` file thường, `l` liên kết tượng trưng) và chín ký tự như `rwxr-xr-x` cho biết ai được đọc, ghi và thực thi nó: trước hết là chủ sở hữu, rồi đến nhóm, rồi mọi người còn lại ([[Users, Permissions and Scripts]] giải mã chúng).
+2. Số hard link, tức số cái tên mà cùng một file có trong cây. Hằng ngày bạn có thể bỏ qua nó.
 3. Chủ sở hữu và nhóm.
-4. Kích thước tính bằng byte (`ls -lh` in ra `7.2K`; với thư mục, đây là kích thước của danh sách mục bên trong, không phải của nội dung; muốn biết điều đó hãy dùng `du -sh dir`).
+4. Kích thước tính bằng byte: `train.py` có 7311 byte, và `ls -lh` in thành `7.2K`. Với thư mục, 4096 chỉ là chỗ chứa danh sách tên bên trong. Muốn biết kích thước của mọi thứ nằm trong đó, hãy dùng `du -sh dir`.
 5. Thời điểm sửa đổi gần nhất, rồi đến tên.
 
-Các biến thể hữu ích: `ls -lt` sắp mới nhất lên đầu (checkpoint nào được ghi gần đây nhất?), `ls -ltr` đặt file mới nhất ở cuối, đúng chỗ bạn nhìn thấy, `ls -lS` sắp theo kích thước.
+Các biến thể hữu ích: `ls -lt` sắp theo thời gian, mới nhất lên đầu. `ls -ltr` đảo ngược lại, nên file mới nhất là dòng cuối, ngay trên dấu nhắc; hãy dùng nó để xem checkpoint (bản lưu của mô hình đang huấn luyện) nào được ghi gần đây nhất. `ls -lS` sắp theo kích thước, lớn nhất lên đầu.
 
 ### Liên kết tượng trưng {#symbolic-links}
 
@@ -211,7 +221,7 @@ ln -s /mnt/shared/datasets/imagenet data   # tạo liên kết "data" trỏ tớ
 readlink -f data                       # nó thực sự trỏ tới đâu
 ```
 
-Xóa liên kết (`rm data`, không có dấu gạch chéo ở cuối) chỉ xóa liên kết, không xóa tập dữ liệu. Còn `rm -r data/`, có dấu gạch chéo, sẽ đi qua liên kết và xóa các file của chính tập dữ liệu.
+Xóa liên kết (`rm data`, không có dấu gạch chéo ở cuối) chỉ xóa liên kết, không xóa tập dữ liệu. Dấu gạch chéo làm đổi ý nghĩa: `data/` là thư mục mà liên kết trỏ tới. Vì vậy `rm -r data/` sẽ đi qua liên kết và xóa các file của chính tập dữ liệu.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="terminal" data-config='{"tasks":[{"prompt":"In ra thư mục bạn đang đứng.","hint":"pwd (print working directory, in thư mục làm việc)","check":{"type":"command_matches","regex":"^\\s*pwd\\s*$"}},{"prompt":"Liệt kê mọi thứ trong thư mục home, kể cả file ẩn, ở định dạng dài.","hint":"ls -la","check":[{"type":"command_matches","regex":"^\\s*ls\\s+(-la|-al|-l\\s+-a|-a\\s+-l)\\b"},{"type":"output_contains","text":".bashrc"}]},{"prompt":"Đi vào dự án vit, nằm trong projects.","hint":"cd projects/vit (Tab giúp gõ nốt tên)","check":{"type":"cwd","path":"~/projects/vit"}},{"prompt":"Thư mục home của bạn có một liên kết tên data. Hãy tìm xem nó trỏ tới đâu.","hint":"ls -l ~/data hoặc readlink ~/data","check":{"type":"output_contains","text":"/mnt/shared/datasets/cifar10"}},{"prompt":"Trong dự án vit, tạo runs/exp1 chỉ bằng một lệnh (runs chưa tồn tại).","hint":"mkdir -p runs/exp1 (-p tạo luôn thư mục cha còn thiếu)","check":{"type":"exists","path":"~/projects/vit/runs/exp1","kind":"dir"}},{"prompt":"Tìm mọi file .py trong thư mục home của bạn.","hint":"find ~ -name \"*.py\" (đặt mẫu trong dấu nháy để shell không khai triển nó)","check":[{"type":"command_matches","regex":"^\\s*find\\b"},{"type":"output_contains","text":"train.py"}]}]}'></div>
@@ -223,17 +233,19 @@ Xóa liên kết (`rm data`, không có dấu gạch chéo ở cuối) chỉ xó
 ```bash
 mkdir -p runs/2026-12-06/seed0   # tạo thư mục và mọi thư mục cha còn thiếu; không báo lỗi nếu đã có
 cp config.yaml runs/2026-12-06/  # chép một file vào một thư mục
-cp -r configs/ backup_configs/   # chép cả thư mục, đệ quy
+cp -r configs/ backup_configs/   # chép một thư mục cùng mọi thứ bên trong (-r = recursive, đệ quy)
 mv old_name.py new_name.py       # đổi tên (hoặc di chuyển) một file; ghi đè lên đích mà không hỏi
 rm notes.txt                     # xóa một file
 rm -r old_run/                   # xóa một thư mục và mọi thứ bên trong
 ```
 
-**Không có thùng rác.** `rm` gỡ file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu (thư mục home trên NFS đôi khi có snapshot; ổ scratch gần như không bao giờ có). `rm -rf` thêm chế độ "force": không hỏi gì, không báo lỗi với file không tồn tại. Mẫu nguy hiểm là một biến, hoặc một mẫu như `*` (gọi là glob, giải thích ở [phần dưới](#globbing)), được khai triển thành thứ bạn không ngờ tới, chẳng hạn `rm -rf "$OUTDIR"/*` khi `OUTDIR` tình cờ rỗng, và lệnh trở thành `rm -rf /*`. (`rm` của GNU từ chối một dấu `/` đứng một mình, nhưng ở đây glob đã biến `/*` thành `/bin`, `/home` và mọi thư mục còn lại.) Những thói quen an toàn:
+**Không có thùng rác.** `rm` xóa file ngay lập tức, và trên một server dùng chung, không ai lấy lại được nó trừ khi có bản sao lưu. Thư mục home trên NFS đôi khi có *snapshot*, tức bản chụp một trạng thái trước đó mà hệ thống giữ lại; ổ scratch gần như không bao giờ có. `rm -rf` thêm chế độ "force" (`-f`): không hỏi gì và không báo lỗi với file không tồn tại.
+
+Nguy hiểm nhất là những lệnh mà shell điền tên file giúp bạn. Lấy `rm -rf "$OUTDIR"/*` làm ví dụ. Shell thay `$OUTDIR` bằng giá trị của biến `OUTDIR`, và thay `*` bằng tên của mọi file ở đó (một mẫu như vậy gọi là glob, giải thích ở [phần dưới](#globbing)). Nếu `OUTDIR` tình cờ rỗng, trước dấu gạch chéo không còn gì và lệnh trở thành `rm -rf /*`, tức xóa mọi thứ bạn có quyền xóa trên cả máy. (Lệnh `rm` thông thường từ chối xóa một dấu `/` đứng một mình, nhưng ở đây shell đã biến `/*` thành `/bin`, `/home` và mọi thư mục còn lại.) Những thói quen an toàn:
 
 - Chạy `ls` với đúng những đối số đó trước, rồi bấm mũi tên lên và thay `ls` bằng `rm`.
 - Dùng `rm -i` (hỏi với từng file) hoặc `rm -I` (hỏi một lần nếu nhiều hơn ba file) khi xóa theo mẫu.
-- Đừng bao giờ đặt `rm -rf` với một biến chưa được kiểm tra trong script; [[Users, Permissions and Scripts]] giới thiệu `set -u` và cách chặn `"${OUTDIR:?}"`.
+- Đừng bao giờ đặt `rm -rf` với một biến chưa được kiểm tra trong script; [[Users, Permissions and Scripts]] giới thiệu `set -u` và `"${OUTDIR:?}"`, hai cách làm cho script dừng lại khi biến không có giá trị.
 - `mv` và `cp` cũng ghi đè một cách lặng lẽ; `-i` khiến chúng hỏi trước, `-n` khiến chúng không bao giờ ghi đè.
 
 ## Tìm file {#finding-files}
@@ -249,9 +261,11 @@ find . -name '*.pyc' -delete              # xóa những gì khớp (phá hủy:
 find /data/crops -type f -name '*.png' -exec du -ch {} + # chạy một lệnh trên tất cả kết quả cùng lúc
 ```
 
-Ở lệnh cuối, `-exec` chạy một chương trình khác trên các file mà `find` tìm được. `{}` đánh dấu chỗ đặt tên các file, còn `+` gom càng nhiều tên càng tốt vào một lần gọi. Chương trình ở đây là `du -ch`, in ra kích thước của từng file và tổng cộng (`-c`) theo đơn vị dễ đọc (`-h`).
+Trong `+1G` và `+30`, dấu cộng nghĩa là "nhiều hơn"; `-30` sẽ nghĩa là "ít hơn 30". `.ckpt` là đuôi thường gặp của file checkpoint, `wandb` là thư mục mà một công cụ theo dõi thí nghiệm dùng để lưu log, còn các file `.pyc` là mã Python đã biên dịch, Python sẽ tự tạo lại khi cần. Ở lệnh cuối, `-exec` chạy một chương trình khác trên các file mà `find` tìm được. `{}` đánh dấu chỗ đặt tên các file, còn `+` gom càng nhiều tên càng tốt vào một lần gọi. Chương trình ở đây là `du -ch`, in ra kích thước của từng file và tổng cộng (`-c`) theo đơn vị dễ đọc (`-h`).
 
-Dấu nháy quanh `'*.py'` rất quan trọng: không có chúng, shell sẽ khai triển `*.py` thành các file Python trong thư mục hiện tại trước khi `find` kịp nhìn thấy mẫu (phần tiếp theo giải thích vì sao). Thứ tự cũng quan trọng: `find` xét từ trái sang phải, nên hãy đặt `-delete` ở cuối. Nếu muốn thứ gì nhanh và dễ dùng hơn, `fd` (không bắt buộc, trên Ubuntu là gói `fd-find` và lệnh tên là `fdfind`) tôn trọng `.gitignore` và mặc định dùng biểu thức chính quy. `locate name` tìm trong một chỉ mục dựng sẵn, cho kết quả tức thì nhưng có thể đã lỗi thời.
+Dấu nháy quanh `'*.py'` rất quan trọng: không có chúng, shell sẽ khai triển `*.py` thành các file Python trong thư mục hiện tại trước khi `find` kịp nhìn thấy mẫu (phần tiếp theo giải thích vì sao). Thứ tự cũng quan trọng: `find` áp dụng các điều kiện từ trái sang phải, nên hãy đặt `-delete` ở cuối. Nếu đứng trước `-name`, nó sẽ xóa mọi file trước khi tên được kiểm tra.
+
+Có hai công cụ thay thế, không bắt buộc, với lệnh ngắn hơn. `fd` (trên Ubuntu là gói `fd-find` và lệnh tên là `fdfind`) bỏ qua các file được ghi trong `.gitignore` của dự án, tức danh sách những file mà Git không cần theo dõi. Mẫu của nó là biểu thức chính quy ([[Pipes and Text Processing]]) chứ không phải glob. `locate name` không đi qua cây thư mục. Nó tra tên trong một danh sách lập từ trước, gần như không mất thời gian, nhưng những file tạo ra sau đó thì không có trong danh sách.
 
 ## Shell làm gì với dòng lệnh của bạn trước khi chạy {#what-the-shell-does-to-your-line-before-running-it}
 
@@ -285,7 +299,7 @@ Chương trình không bao giờ nhìn thấy dấu `*`: `rm *.log` nhận vào 
 - Nếu không có gì khớp, bash giữ nguyên mẫu và truyền đi, nên `ls *.xyz` sẽ phàn nàn rằng không tồn tại file nào có tên đúng là `*.xyz`. (zsh thì báo "no matches found".)
 - Trong bash, `**` chỉ khớp xuyên qua nhiều thư mục sau khi chạy `shopt -s globstar`; zsh bật sẵn tính năng này.
 
-Khai triển ngoặc nhọn khác với globbing: nó sinh ra các từ ngay cả khi không có file nào như vậy, nên rất tiện để tạo mới, như trong `mkdir -p runs/seed{0..4}`.
+Khai triển ngoặc nhọn khác với globbing: nó sinh ra các từ ngay cả khi không có file nào như vậy, nên bạn dùng được nó để tạo mới: `mkdir -p runs/seed{0..4}` tạo năm thư mục từ `runs/seed0` đến `runs/seed4`.
 
 ### Dấu nháy, và vì sao dấu cách trong tên file gây rắc rối {#quoting-and-why-spaces-in-names-hurt}
 
@@ -297,16 +311,16 @@ rm $f          # SAI: cố xóa "my" và "run.log"
 rm "$f"        # đúng: một đối số, là cả cái tên
 echo '$HOME'   # nháy đơn: mọi thứ giữ nguyên văn, in ra $HOME
 echo "$HOME"   # nháy kép: biến và $(...) được khai triển, dấu cách được giữ lại
-echo "it\"s"   # dấu gạch chéo ngược thoát (escape) một ký tự
+echo "it\"s"   # dấu gạch chéo ngược giữ nguyên văn ký tự ngay sau nó, in ra it"s
 ```
 
-Quy tắc chung: **đặt dấu nháy kép quanh mọi biến** (`"$f"`, `"$@"`), và dùng nháy đơn cho các mẫu và chương trình có chứa `$` hay `*` dành cho một công cụ khác (`awk '{print $3}'`, `find -name '*.py'`). Cách khắc phục tốt nhất là ngay từ đầu: đừng bao giờ đặt tên có dấu cách, dấu ngoặc hay các ký tự đặc biệt khác của shell. Hãy dùng `seed0_lr3e-4.log`, đừng dùng `seed 0 (lr=3e-4).log`.
+Quy tắc chung: **đặt dấu nháy kép quanh mọi biến** (`"$f"`). Hãy dùng nháy đơn khi dấu `$` hay `*` dành cho chương trình chứ không dành cho shell: trong `find . -name '*.py'`, chính `find` phải nhận được dấu `*`, còn trong `awk '{print $3}'`, `$3` là cách awk viết "cột thứ ba" ([[Pipes and Text Processing]]). Tốt hơn nữa là tránh hẳn vấn đề: đừng bao giờ đặt tên có dấu cách, dấu ngoặc hay các ký tự đặc biệt khác của shell. Hãy dùng `seed0_lr3e-4.log`, đừng dùng `seed 0 (lr=3e-4).log`.
 
 ## Shell tìm một chương trình thế nào {#how-the-shell-finds-a-program}
 
 `PATH` là một *biến môi trường*, tức một đoạn văn bản có tên mà shell lưu giữ và truyền cho các chương trình nó khởi động ([[Users, Permissions and Scripts]]). Nó chứa một danh sách thư mục, cách nhau bởi dấu hai chấm.
 
-Khi bạn gõ `python`, trước hết shell tìm xem có lệnh có sẵn, alias hay hàm nào mang tên đó không. Nếu không có, nó tìm lần lượt trong các thư mục của `PATH`, theo đúng thứ tự, và chạy file thực thi tên `python` đầu tiên mà nó tìm thấy.
+Khi bạn gõ `python`, trước hết shell tìm xem có lệnh có sẵn, alias hay hàm nào mang tên đó không. Nếu không có, nó tìm lần lượt trong các thư mục của `PATH`, theo đúng thứ tự, và chạy file đầu tiên tên `python` mà nó được phép thực thi.
 
 ```bash
 echo "$PATH"        # ví dụ /home/alice/.local/bin:/usr/local/bin:/usr/bin:/bin
@@ -315,7 +329,9 @@ type -a python      # mọi python trên PATH, theo thứ tự tìm kiếm, cùn
 command -v nvcc     # in đường dẫn nếu nvcc tồn tại, không in gì nếu không (tốt cho script)
 ```
 
-Thứ tự rất quan trọng. Kích hoạt một môi trường conda hay một virtual environment thực chất là đặt thư mục `bin` của môi trường đó lên *đầu* `PATH`, để `python` và `pip` của nó được ưu tiên ([[CUDA, Drivers and Python Environments]]). Khi `pip install` cài một package vào đâu đó mà `python` lại không import được, thì `which python` và `which pip` thường trỏ tới hai chỗ khác nhau. Để thêm công cụ của riêng bạn:
+`nvcc`, ở dòng cuối, là trình biên dịch của NVIDIA cho code chạy trên GPU. Ở đây nó đại diện cho một chương trình bất kỳ có thể đã cài hoặc chưa.
+
+Thứ tự của các thư mục rất quan trọng. Các dự án Python thường dùng một *môi trường* (environment, tạo bằng conda hoặc `venv`), tức một thư mục có `python` riêng, `pip` riêng và các package riêng. Kích hoạt một môi trường là đặt thư mục `bin` của nó lên *đầu* `PATH`, nên `python` và `pip` của nó được tìm thấy trước những bản của hệ thống ([[CUDA, Drivers and Python Environments]]). Nếu `pip install` thành công mà `python` vẫn không import được package, thì `which python` và `which pip` thường cho thấy hai thư mục khác nhau: package được cài vào môi trường này còn Python lại tìm ở môi trường kia. Để thêm công cụ của riêng bạn:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -324,14 +340,14 @@ export PATH="$HOME/.local/bin:$PATH"   # thêm vào đầu; đặt dòng này tr
 
 Dòng thứ hai đặt `PATH` thành thư mục của bạn, một dấu hai chấm, rồi tới giá trị cũ `$PATH`, nên thư mục của bạn được tìm trước tiên. `export` khiến giá trị mới tới được các chương trình mà shell này khởi động.
 
-Thư mục hiện tại không nằm trong `PATH` (cố ý như vậy: nếu không, một file độc hại tên `ls` trong một thư mục dùng chung sẽ chạy dưới quyền của bạn). Đó là lý do bạn chạy một script trong thư mục hiện tại bằng `./run.sh`. Sau khi cài một chương trình mới vào một thư mục vốn đã nằm trong đường tìm kiếm, bash có thể vẫn nhớ vị trí cũ; `hash -r` xóa bộ nhớ đó.
+Thư mục hiện tại không nằm trong `PATH` (cố ý như vậy: nếu không, một file độc hại tên `ls` trong một thư mục dùng chung sẽ chạy dưới quyền của bạn). Đó là lý do bạn chạy một script trong thư mục hiện tại bằng `./run.sh`. Bash cũng nhớ chỗ nó đã tìm thấy từng chương trình để khỏi phải tìm lại. Nếu bạn cài một bản thứ hai vào một thư mục đứng trước trong `PATH`, bash có thể vẫn chạy bản cũ; `hash -r` xóa bộ nhớ đó.
 
 ## Các file khởi động {#startup-files}
 
 Các file có tên bắt đầu bằng dấu chấm (dotfile) trong thư mục home dùng để cấu hình các công cụ của bạn. Bash đọc hai loại file khởi động, và loại nào được chạy tùy vào kiểu shell:
 
-- **Login shell** (shell đầu tiên sau khi đăng nhập SSH và, theo mặc định, shell trong mọi window tmux mới, hiển thị là `-bash`) đọc `~/.bash_profile`, hoặc nếu file đó không có thì `~/.bash_login`, nếu không nữa thì `~/.profile`. Ubuntu tạo sẵn `~/.profile`.
-- **Shell tương tác không phải login shell** (một tab terminal mới trên máy desktop, khi gõ `bash`) đọc `~/.bashrc`.
+- **Login shell** (shell đầu tiên sau khi đăng nhập SSH, hiển thị là `-bash`, và theo mặc định là shell trong mỗi window mới của tmux, chương trình giữ cho các shell tiếp tục chạy sau khi bạn ngắt kết nối) đọc `~/.bash_profile`, hoặc nếu file đó không có thì `~/.bash_login`, nếu không nữa thì `~/.profile`. Ubuntu tạo sẵn `~/.profile`.
+- **Shell tương tác không phải login shell** đọc `~/.bashrc`. *Tương tác* (interactive) nghĩa là bạn gõ lệnh vào nó, khác với một shell chỉ chạy một script. Ví dụ là một tab terminal mới trên máy desktop Ubuntu, hoặc shell bạn có được khi gõ `bash`.
 
 Trên Ubuntu, `~/.profile` nạp luôn cả `~/.bashrc`, nên trong thực tế bạn đặt mọi thứ vào `~/.bashrc`.
 
@@ -354,9 +370,11 @@ export PATH="$HOME/.local/bin:$PATH"
 export HF_HOME=/scratch/alice/hf_cache   # để các cache lớn ngoài vùng home có hạn mức nhỏ (đường dẫn ví dụ)
 ```
 
+`nvidia-smi` cho xem các GPU đang làm gì ([[Monitoring GPUs]]). `HF_HOME` cho các thư viện Hugging Face biết phải lưu mô hình và tập dữ liệu tải về ở đâu. Mặc định chúng nằm trong thư mục home, mà trên server dùng chung thư mục này thường có *hạn mức* (quota), tức giới hạn lượng dữ liệu một người dùng được lưu.
+
 Thay đổi có hiệu lực ở các shell mới; để áp dụng cho shell hiện tại, hãy chạy `source ~/.bashrc` (hoặc `. ~/.bashrc`). `source` chạy file ngay bên trong shell hiện tại thay vì trong một tiến trình con, và đó là cách duy nhất để một file thay đổi được các biến của shell bạn đang dùng.
 
-Một cái bẫy: `~/.bashrc` của Ubuntu mở đầu bằng một phép kiểm tra khiến bash ngừng đọc file nếu shell không phải shell tương tác. Vì vậy một lệnh gửi qua SSH, chẳng hạn `ssh gpu01 nvcc --version`, không bao giờ chạy tới những dòng bạn thêm ở cuối file. Hãy đặt các dòng export mà những lệnh đó cần lên trên phép kiểm tra, hoặc ghi đường dẫn đầy đủ của chương trình.
+Một cái bẫy: `~/.bashrc` của Ubuntu mở đầu bằng một phép kiểm tra khiến bash ngừng đọc file nếu shell không phải shell tương tác. Vì vậy một lệnh gửi qua SSH, chẳng hạn `ssh gpu01 nvcc --version`, không bao giờ chạy tới những dòng bạn thêm ở cuối file. Nếu một dòng trong số đó đưa `nvcc` vào `PATH`, lệnh ấy sẽ trả lời "command not found", dù `nvcc` vẫn chạy được sau khi bạn đăng nhập. Hãy đặt các dòng export mà những lệnh đó cần lên trên phép kiểm tra, hoặc ghi đường dẫn đầy đủ của chương trình.
 
 ## Lịch sử, tự động hoàn thành và phím tắt {#history-completion-and-keyboard-shortcuts}
 
@@ -369,13 +387,13 @@ history | tail -20     # 20 lệnh gần nhất, có đánh số
 !512                   # chạy lại lệnh số 512 trong lịch sử
 ```
 
-Ở dòng đầu, dấu gạch đứng chuyển output của `history` cho `tail`, và `tail` chỉ giữ lại 20 dòng cuối ([[Pipes and Text Processing]]).
+Ở dòng đầu, dấu gạch đứng chuyển output của `history` cho `tail`, và `tail` chỉ giữ lại 20 dòng cuối ([[Pipes and Text Processing]]). `sudo`, ở dòng thứ hai, chạy một lệnh với quyền root, nếu quản trị viên cho phép bạn.
 
-**Ctrl-R** là phím tắt hữu ích nhất: bấm nó, gõ một đoạn bất kỳ (`torchrun`), và bash hiện lệnh gần nhất khớp với đoạn đó; bấm Ctrl-R lần nữa để xem các lệnh cũ hơn, Enter để chạy, hoặc một phím mũi tên để sửa trước khi chạy. Lịch sử được lưu vào `~/.bash_history` khi shell thoát. File `~/.bashrc` mặc định của Ubuntu đặt `HISTCONTROL=ignoreboth`, điều này cũng có nghĩa là một lệnh bắt đầu bằng dấu cách sẽ không được lưu lại, một cách đơn giản để giữ token bạn vừa dán vào khỏi bị ghi vào file lịch sử.
+**Ctrl-R** tìm trong các lệnh cũ này, và là phím tắt nên học đầu tiên. Bấm nó, gõ một đoạn bất kỳ của lệnh, chẳng hạn `train`, và bash hiện lệnh gần nhất khớp với đoạn đó; bấm Ctrl-R lần nữa để xem các lệnh cũ hơn, Enter để chạy, hoặc một phím mũi tên để sửa trước khi chạy. Lịch sử được lưu vào `~/.bash_history` khi shell thoát. File `~/.bashrc` mặc định của Ubuntu đặt `HISTCONTROL=ignoreboth`, điều này cũng có nghĩa là một lệnh bắt đầu bằng dấu cách sẽ không được lưu lại. Hãy dùng cách này khi lệnh có chứa token, một chuỗi bí mật có tác dụng như mật khẩu, để nó không bị ghi vào file lịch sử.
 
 **Tab** tự động hoàn thành tên lệnh, tên file, và với nhiều chương trình còn hoàn thành cả tùy chọn và lệnh con (gõ `git chec` rồi Tab sẽ được `git checkout`). Bấm Tab hai lần để liệt kê mọi khả năng. Gõ vài chữ cái rồi bấm Tab nhanh hơn gõ hết, và tránh gõ sai những tên checkpoint dài.
 
-Các phím tắt sửa dòng lệnh có nguồn gốc từ Emacs và dùng được trong bash, zsh, dấu nhắc của Python và nhiều chương trình khác. Những phím hữu ích nhất được liệt kê dưới đây.
+Các phím tắt sửa dòng lệnh có nguồn gốc từ trình soạn thảo Emacs và dùng được trong bash, zsh, dấu nhắc của Python và nhiều chương trình khác. Những phím hữu ích nhất được liệt kê dưới đây.
 
 | Phím | Tác dụng |
 |---|---|
@@ -465,10 +483,10 @@ Cả hai đều do cùng một quy tắc: tiến trình con nhận một bản s
 
 **Hình 2: toàn bộ số đo.** Kích thước file trong một cây mã nguồn thực tế, và cái giá của file nhỏ.
 
-(a) Mọi file trong một bản checkout của repository CPython (5,792 file; 35 file rỗng không được vẽ): kích thước trải dài sáu bậc độ lớn, trung vị là 4.7 KiB.
+(a) Mọi file trong một bản checkout của repository CPython (5,792 file; 35 file rỗng không được vẽ): kích thước trải dài sáu bậc độ lớn, tức file lớn nhất gấp khoảng một triệu lần file nhỏ nhất, trung vị là 4.7 KiB.
 
 (b) Cũng những file đó, sắp theo kích thước: một nửa số file nhỏ nhất chỉ chứa 3.0% số byte, còn 1% file lớn nhất chứa 26%. Vì mỗi file chiếm trọn các block 4 KiB, 130 MB mà <code>ls -l</code> cộng lại thực tế chiếm 144 MB tính theo block; <code>du</code> đếm theo block, nên nó báo nhiều hơn tổng kích thước các file.
 
-(c) Ghi rồi đọc lại 64 MiB dưới dạng các file cùng một kích thước, đo trên hệ thống file cục bộ của một server, với dữ liệu nằm trong page cache. Khi chia thành 65,536 file 1 KiB, tốc độ đọc là 48 MiB/s; với file từ 1 MiB trở lên là 7,700 đến 9,800 MiB/s, nhanh hơn 160 đến 200 lần cho cùng một lượng byte. Chi phí nằm ở việc mở, đóng và tra cứu từng file, và trên một hệ thống file mạng, mỗi bước đó là một lượt đi về qua mạng; đó là lý do các tập dữ liệu gồm hàng triệu file nhỏ được gói vào một vài shard lớn.
+(c) Ghi rồi đọc lại 64 MiB dưới dạng các file cùng một kích thước, đo trên hệ thống file cục bộ của một server, với dữ liệu nằm trong page cache, tức được đọc từ một bản sao trong RAM chứ không phải từ đĩa. Khi chia thành 65,536 file 1 KiB, tốc độ đọc là 48 MiB/s; với file từ 1 MiB trở lên là 7,700 đến 9,800 MiB/s, nhanh hơn 160 đến 200 lần cho cùng một lượng byte. Chi phí nằm ở việc mở, đóng và tra cứu từng file, và trên một hệ thống file mạng, mỗi bước đó là một lượt đi về qua mạng; đó là lý do các tập dữ liệu gồm hàng triệu file nhỏ được gói vào một vài file lớn, gọi là shard.
 
 </div>

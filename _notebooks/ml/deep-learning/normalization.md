@@ -1,17 +1,17 @@
 ---
 title: Initialization and Normalization
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [deep-learning]
 aliases: [Layer Normalization, Batch Normalization]
 ---
-> **Why it matters.** A deep network trains only if signals and gradients keep a sensible scale as they pass through many layers. Careful weight initialization sets that scale at step 0; normalization layers (BatchNorm, LayerNorm, RMSNorm) keep it there during training. Together they are why a 50-layer CNN or a 100-layer [[Transformer]] trains at all, and a LayerNorm or RMSNorm sits in every Transformer block.
+> **Why it matters.** In a deep network, every layer multiplies the numbers it receives by its weights. After many layers the numbers can become extremely large or extremely small, and then the network cannot be trained. Two tools prevent this. **Initialization** chooses the size of the random starting weights, so that the numbers have a good size before the first training step. **Normalization layers** (BatchNorm, LayerNorm, RMSNorm) rescale the numbers during the whole training. Most image networks with 50 or more layers use such layers, and so does every block of a [[Transformer]], the network behind today's language models.
 
 **Builds on:** [[Expectation and Variance]] · [[Neural Networks]] · [[Activation Functions]] · [[Backpropagation]]<br>**Leads to:** [[Residual Connections]] · [[Dropout]] · [[CNN]] · [[Transformer]] · [[Debugging Training]]
 {: .nb-path}
 
 ## Signals that explode or vanish with depth
-Build a ReLU network of width 512 and depth 10, fill the weights with zero-mean Gaussian noise, and feed it standard-normal inputs. Then look at the pre-activations of layers 1, 5 and 10. Figure 1 does this for three weight scales that differ only by a factor of 2 in variance.
+Build a network with 10 layers of 512 units each and the ReLU activation. Draw every weight at random from a normal distribution with mean 0 and variance $$\sigma^2$$. As inputs, take random numbers with mean 0 and variance 1. Then look at the pre-activations, the numbers each layer computes before the ReLU. Figure 1 shows how they are distributed in layers 1, 5 and 10, for three values of $$\sigma^2$$. Each value is twice the one before.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 330" width="600" role="img" aria-label="Histograms of pre-activations at layers 1, 5 and 10 of a 512-wide ReLU network for three initialization scales">
@@ -53,14 +53,14 @@ Build a ReLU network of width 512 and depth 10, fill the weights with zero-mean 
 <text class="ts" x="582" y="250" text-anchor="end">std 38</text>
 <text class="ts tc" x="347.0" y="324">each panel: pre-activation value from −4 to 4 (same axis everywhere)</text>
 </svg>
-<figcaption>Figure 1. Pre-activations of a 512-wide, 10-layer ReLU network with Gaussian weights of variance σ², given at the left of each row (n = 512; one simulation, 2,000 inputs; every panel has the same horizontal axis, −4 to 4). The tallest spike is clipped at the top. He initialization is σ² = 2/n.</figcaption>
+<figcaption>Figure 1. Pre-activations of a 512-wide, 10-layer ReLU network with Gaussian weights of variance σ², given at the left of each row (n = 512; one simulation, 2,000 inputs; every panel has the same horizontal axis, −4 to 4). "std" is the standard deviation, the typical distance from the mean 0. The tallest spike is cut off at the top. He initialization is σ² = 2/n.</figcaption>
 </figure>
 
-With the small scale, every layer halves the variance: by layer 10 all values sit in a spike at 0 (standard deviation 0.03). With the large scale, every layer doubles it: by layer 10 the standard deviation is about 38 and almost every value is off the chart. Only the middle scale keeps the distribution the same at every depth.
+With $$\sigma^2 = 1/n$$, every layer halves the variance. In layer 10 all values lie close to 0, with a standard deviation of only 0.034. With $$\sigma^2 = 4/n$$, every layer doubles the variance. In layer 10 the standard deviation is about 38, and almost every value lies outside the range from −4 to 4 that the figure shows. Only with $$\sigma^2 = 2/n$$ does the distribution stay about the same in every layer.
 
-The gradients behave the same way, because the backward pass multiplies by the same weight matrices (transposed). A network whose activations vanish also has vanishing gradients in its early layers, and one whose activations explode produces infs and NaNs. Neither trains. The rest of this note is about the two tools that prevent this: choosing the weight scale at the start (**initialization**) and re-standardizing activations during training (**normalization**).
+The gradients have the same problem, because the backward pass multiplies by the same weight matrices (transposed). If the numbers in a network shrink towards 0, the gradients for its first layers do too, and these layers do not learn. If the numbers grow too large, the computer can no longer store them and writes "infinity" (inf) or "not a number" (NaN), and training stops working. The rest of this note explains how initialization and normalization prevent both.
 
-Figure 2 shows both passes for a deeper, narrower network (50 layers of 100 ReLU units, weight variance $$\sigma^2$$ fixed in advance). The forward variance changes by the same factor at every layer, so it moves in a straight line on a log scale. The backward pass then carries the trend on in the same direction: gradients reaching the first layers are tens of orders of magnitude off unless $$\sigma^2 = 2/100 = 0.02$$, the He value.
+Figure 2 shows the forward and the backward pass for a deeper network: 50 layers of 100 ReLU units. Each line belongs to one weight variance $$\sigma^2$$. In the forward pass (left), every layer multiplies the variance by the same factor. On a logarithmic axis, where equal steps mean equal factors, this gives a straight line. In the backward pass (right), the gradient starts at layer 50 and continues in the same direction. When it reaches the first layers, its typical size is too large or too small by a factor of more than $$10^{7}$$, except for $$\sigma^2 = 2/100 = 0.02$$, the He value.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/normalization-variance-forward-backward.png" alt="Two plots on a log vertical axis from 10 to the minus 100 to 10 to the 100, horizontal axis layer 0 to 50. Left, forward pass: variance of the hidden units as straight arrows from layer 0 to 50 for weight variances 1.0, 0.1, 0.02, 0.01 and 0.001; larger variances rise, smaller ones fall, 0.02 stays flat. Right, backward pass: gradient variance as arrows running from layer 50 back to layer 0, each continuing the trend of its forward line, with 0.02 again flat." width="620" loading="lazy">
@@ -69,116 +69,134 @@ Figure 2 shows both passes for a deeper, narrower network (50 layers of 100 ReLU
 </figure>
 
 ## Variance bookkeeping for one layer
-Why does the variance change by a fixed factor per layer? Take one linear layer $$z = W h$$ with input $$h \in \mathbb{R}^{n}$$. Assume the weights $$W_{ij}$$ are independent, with mean 0 and variance $$\sigma_w^2$$, and independent of $$h$$. One output is a sum of $$n$$ terms:
+Why does every layer change the variance by the same factor? Take one linear layer $$z = W h$$ with $$n$$ inputs $$h_1, \dots, h_n$$. The weights $$W_{ij}$$ are drawn independently of each other and of the inputs, with mean 0 and variance $$\sigma_w^2$$ (the $$w$$ stands for weights). One output is a sum of $$n$$ terms:
 
 $$
 z_i = \sum_{j=1}^{n} W_{ij} h_j .
 $$
 
-Each term has mean $$\mathbb{E}[W_{ij}] \, \mathbb{E}[h_j] = 0$$. Its variance is
+We need two facts about the mean $$\mathbb{E}$$. The mean of a product of independent numbers is the product of their means. And the variance of a number with mean 0 is the mean of its square. Each term has mean $$\mathbb{E}[W_{ij}] \, \mathbb{E}[h_j] = 0$$, because the weight has mean 0. So its variance is
 
 $$
 \mathrm{Var}(W_{ij} h_j) = \mathbb{E}[W_{ij}^2 h_j^2] = \mathbb{E}[W_{ij}^2] \, \mathbb{E}[h_j^2] = \sigma_w^2 \, \mathbb{E}[h_j^2] .
 $$
 
-The terms are uncorrelated (each has its own zero-mean weight), so their variances add ([[Expectation and Variance]]):
+Each term has its own weight, drawn independently with mean 0, so the terms are uncorrelated and their variances add up ([[Expectation and Variance]]). There are $$n$$ equal terms:
 
 $$
 \mathrm{Var}(z_i) = n \, \sigma_w^2 \, \mathbb{E}[h_j^2] .
 $$
 
-This is the key line. The output variance is the fan-in $$n$$, times the weight variance, times the input's mean square. The activation decides the last factor:
+So the variance of an output is the number of inputs $$n$$ (called the **fan-in**), times the variance of the weights, times the average square of the inputs. The inputs $$h$$ come from the layer before: $$h = \phi(z_{\text{prev}})$$, where $$z_{\text{prev}}$$ are the pre-activations of that layer. So the last factor depends on the activation function $$\phi$$:
 
-- **tanh near 0** behaves like the identity, so $$\mathbb{E}[h^2] \approx \mathrm{Var}(z_{\text{prev}})$$ and the per-layer factor is $$n \sigma_w^2$$.
-- **ReLU** zeroes the negative half of a symmetric input, keeping half of its second moment: $$\mathbb{E}[h^2] = \tfrac12 \mathrm{Var}(z_{\text{prev}})$$, and the factor is $$n \sigma_w^2 / 2$$.
+- **tanh.** Near 0, $$\tanh(z) \approx z$$: for example, $$\tanh(0.1) \approx 0.0997$$. So $$h \approx z_{\text{prev}}$$ and $$\mathbb{E}[h^2] \approx \mathrm{Var}(z_{\text{prev}})$$. Each layer multiplies the variance by $$n \sigma_w^2$$.
+- **ReLU.** Positive and negative values of $$z_{\text{prev}}$$ are equally likely, and ReLU replaces the negative ones by 0. Half of the sum of squares is lost: $$\mathbb{E}[h^2] = \tfrac12 \mathrm{Var}(z_{\text{prev}})$$. Each layer multiplies the variance by $$n \sigma_w^2 / 2$$.
 
-After $$L$$ layers the variance is multiplied by the factor to the power $$L$$. For ReLU with $$\sigma_w^2 = 1/n$$ the factor is $$1/2$$, so the standard deviation shrinks by $$\sqrt{1/2} \approx 0.707$$ per layer, to about $$0.707^9 \approx 0.044$$ of its layer-1 value after nine more layers (the simulation in Figure 1 gives 0.034). With $$\sigma_w^2 = 4/n$$ the factor is 2 and the standard deviation grows by $$1.414$$ per layer.
+Now compare with Figure 1, where the activation is ReLU. With $$\sigma_w^2 = 1/n$$ the variance is multiplied by $$1/2$$ in each layer, and the standard deviation by $$\sqrt{1/2} \approx 0.707$$. In layer 1 it is 1. Layer 10 comes nine layers later, so we expect $$0.707^9 \approx 0.044$$. The simulation gave 0.034, which is close for a single random network. With $$\sigma_w^2 = 4/n$$ the variance is multiplied by 2 and the standard deviation by $$\sqrt2 \approx 1.414$$. From 2 in layer 1 we expect $$2 \cdot 1.414^9 \approx 45$$, and the simulation gave 38.
 
 ## Xavier and He initialization
-Setting the factor to exactly 1 gives the two standard schemes:
+To keep the variance constant, the factor must be 1. For tanh, $$n \sigma_w^2 = 1$$ gives $$\sigma_w^2 = 1/n$$. For ReLU, $$n \sigma_w^2 / 2 = 1$$ gives $$\sigma_w^2 = 2/n$$. These are the two standard choices, named after the authors of the papers (Xavier Glorot and Kaiming He). We now write $$n_{\text{in}}$$ for the number of inputs:
 
 $$
 \text{Xavier/Glorot (tanh):} \quad \sigma_w^2 = \frac{1}{n_{\text{in}}}, \qquad \text{He/Kaiming (ReLU):} \quad \sigma_w^2 = \frac{2}{n_{\text{in}}} .
 $$
 
-These choices keep the *forward* signal steady. The **backward** pass gives a second condition:
+These choices keep the numbers in the *forward* pass at the same size. The gradients in the **backward** pass give a second condition:
 
-1. The gradient with respect to $$h$$ is $$W^\top g$$, where $$g = \partial L / \partial z$$ ([[Backpropagation]]). Each of its entries is a sum over the $$n_{\text{out}}$$ outputs, where each entry of $$z$$ was a sum over the $$n_{\text{in}}$$ inputs.
-2. The same calculation therefore gives a factor $$n_{\text{out}} \sigma_w^2$$ per layer (times $$\tfrac12$$ for ReLU, whose slope is 0 half the time).
-3. Forward stability wants $$\sigma_w^2 \propto 1/n_{\text{in}}$$, backward stability wants $$\sigma_w^2 \propto 1/n_{\text{out}}$$. When the two widths differ, one layer cannot satisfy both.
+1. Let $$g = \partial L / \partial z$$ be the gradient that arrives at the outputs of the layer. The gradient for its inputs is $$W^\top g$$ ([[Backpropagation]]). Each entry of it is a sum over the $$n_{\text{out}}$$ outputs of the layer. In the forward pass, each entry of $$z$$ was a sum over the $$n_{\text{in}}$$ inputs.
+2. So the same calculation with $$n_{\text{out}}$$ in the place of $$n_{\text{in}}$$ shows that each layer multiplies the variance of the gradient by $$n_{\text{out}} \sigma_w^2$$. For ReLU there is again a factor $$\tfrac12$$, because its slope is 0 for half of the units.
+3. For tanh, the forward pass needs $$\sigma_w^2 = 1/n_{\text{in}}$$ and the backward pass needs $$\sigma_w^2 = 1/n_{\text{out}}$$. When the two numbers differ, one layer cannot satisfy both.
 
-Take a tanh layer with 400 inputs and 100 outputs. The forward pass wants $$\sigma_w^2 = 1/400 = 0.0025$$ and the backward pass wants $$1/100 = 0.01$$. Glorot and Bengio compromised with the harmonic mean, $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$, here $$2/500 = 0.004$$. This is what "Xavier initialization" means in most libraries.
+Take a tanh layer with 400 inputs and 100 outputs. The forward pass needs $$\sigma_w^2 = 1/400 = 0.0025$$ and the backward pass needs $$1/100 = 0.01$$. Glorot and Bengio proposed a value in between: put the average of the two numbers, $$(400 + 100)/2 = 250$$, in the place of $$n$$. This gives $$\sigma_w^2 = 1/250 = 0.004$$, or in general $$\sigma_w^2 = 2/(n_{\text{in}} + n_{\text{out}})$$. This is what "Xavier initialization" means in most libraries.
 
-He et al. showed that for ReLU either condition alone is enough. With $$\sigma_w^2 = 2/n_{\text{in}}$$ each layer multiplies the gradient's variance by $$n_{\text{out}} / n_{\text{in}}$$, its output width over its input width. One layer's output width is the next layer's input width, so these ratios cancel in the product over the network. For two layers that go from width 400 to 100 to 200, the product is $$\tfrac{100}{400} \cdot \tfrac{200}{100} = \tfrac{200}{400}$$. Only the last width over the first is left: one constant, however many layers there are.
+He et al. showed that for ReLU networks it is enough to satisfy one of the two conditions. Take $$\sigma_w^2 = 2/n_{\text{in}}$$. Each layer then multiplies the variance of the gradient by $$\tfrac12 n_{\text{out}} \sigma_w^2 = n_{\text{out}} / n_{\text{in}}$$, its number of outputs divided by its number of inputs. The outputs of one layer are the inputs of the next, so most of these numbers cancel. For two layers that go from 400 to 100 to 200 units, the product is $$\tfrac{100}{400} \cdot \tfrac{200}{100} = \tfrac{200}{400}$$. Only the last width divided by the first is left. This number does not grow or shrink with the number of layers, so the gradient neither explodes nor vanishes.
 
 Three practical points:
 
-- **Uniform or Gaussian does not matter**, only the variance. A uniform distribution on $$[-a, a]$$ has variance $$a^2/3$$, so He-uniform uses $$a = \sqrt{6 / n_{\text{in}}}$$.
-- **For a convolution**, the fan-in is $$k^2 C_{\text{in}}$$, the number of weights each output reads ([[CNN]]).
-- **Library defaults can differ.** PyTorch's `nn.Linear` draws its weights uniformly with $$a = 1/\sqrt{n_{\text{in}}}$$, so $$\sigma_w^2 = 1/(3 n_{\text{in}})$$ and each ReLU layer multiplies the variance by $$1/6$$ instead of 1. Normalization layers hide this; a deep network without them needs an explicit `nn.init.kaiming_normal_(layer.weight)`.
+- **The shape of the distribution does not matter**, only its variance. Instead of a normal distribution you can draw the weights uniformly from an interval $$[-a, a]$$. This has variance $$a^2/3$$, and setting $$a^2/3 = 2/n_{\text{in}}$$ gives $$a = \sqrt{6 / n_{\text{in}}}$$ (He-uniform).
+- **Convolutions**, the layers used for images, compute each output from a small square of $$k \times k$$ pixels. At each pixel there are $$C_{\text{in}}$$ numbers, called channels (for example red, green and blue). So each output has $$k^2 C_{\text{in}}$$ inputs, and that is the fan-in ([[CNN]]).
+- **The default of a library can be different.** PyTorch's `nn.Linear` draws its weights uniformly with $$a = 1/\sqrt{n_{\text{in}}}$$, so $$\sigma_w^2 = a^2/3 = 1/(3 n_{\text{in}})$$. Each ReLU layer then multiplies the variance by $$\tfrac12 n_{\text{in}} \sigma_w^2 = 1/6$$ instead of 1. With normalization layers this does no harm, because they rescale the numbers anyway. In a deep network without them, call `nn.init.kaiming_normal_(layer.weight)` yourself.
 
-**Biases** start at 0. **Zero weights** do not work: every unit in a layer would compute the same function and receive the same gradient, so they would stay identical forever. Random initialization is what breaks this symmetry, and the scale is what makes it trainable.
+**Biases** usually start at 0. **Weights** must not all start at 0, or at any other common value. Every unit in a layer would then compute the same number and receive the same gradient. After every update they would still be equal, and 512 units would do the work of one. Random starting weights make the units different from each other.
 
 ### Initialization in Transformers
-Large language models often use a small fixed standard deviation (GPT-2 uses 0.02) rather than a fan-in formula, and rely on normalization layers to fix the scale of what each sublayer reads. They also correct for depth.
+Large language models often draw all weights with one small standard deviation, whatever the number of inputs. GPT-2, for example, uses 0.02. This works because normalization layers rescale the numbers before each part of the network reads them. But the number of layers still has to be taken into account.
 
-In a [[Residual Connections|residual]] network (the next note), each branch of layers *adds* its output to a running vector, the stream, instead of replacing it. A Transformer block has two such branches, attention and MLP. With $$N$$ branches the stream is a sum of $$N$$ outputs, so at initialization its variance grows like $$N$$: 24 branches of variance 1 add a variance of about 24. GPT-2 therefore multiplies the weights of each branch's output projection by $$1/\sqrt{N}$$. Each branch then adds variance $$1/N$$, and all $$N$$ together add about 1, whatever the depth.
+Transformers are [[Residual Connections|residual]] networks, the topic of the next note. In such a network, a group of layers (a **branch**) does not replace the vector it receives. It *adds* its output to it. So one vector runs through the whole network, called the **residual stream**, and every branch adds something to it. A Transformer block has two branches, called attention and MLP, so 12 blocks have 24 branches. If each branch adds an independent output with variance 1, the variance of the stream grows by 24.
 
-A related method for ResNets sets the last scale $$\gamma$$ of each residual branch to 0 ($$\gamma$$ belongs to batch normalization, below). Every branch then outputs 0 at first, so every block starts as the identity.
+GPT-2 corrects for this. With $$N$$ branches, it multiplies the weights of the last linear layer in each branch by $$1/\sqrt{N}$$ at the start. This divides the variance of each output by $$N$$. All $$N$$ branches together then add a variance of about $$N \cdot \tfrac1N = 1$$, whatever the depth.
 
-How the initial scale and the learning rate should change with the *width* is the subject of μP ([[Hyperparameter Tuning]]).
+For ResNets, the residual networks used for images, there is a related method. A normalization layer at the end of each branch multiplies the output by a learned number $$\gamma$$ (explained below), and $$\gamma$$ starts at 0. Every branch then adds 0 at first, so every block starts by passing its input on unchanged.
+
+How the starting weights and the learning rate should change when a network gets *wider* is studied by a method called μP ([[Hyperparameter Tuning]]).
 
 ## Batch normalization
-Initialization only controls step 0. As the weights change, the scale of every layer's input drifts, and each layer must keep adapting to a moving input distribution. **Batch normalization** (Ioffe and Szegedy, 2015) re-standardizes activations at every step.
+Initialization only sets the scale before the first step. Training then changes the weights, so the numbers that each layer receives become larger or smaller over time. **Batch normalization** (BatchNorm; Ioffe and Szegedy, 2015) brings them back to a fixed scale in every training step.
 
-For one feature (one hidden unit, or one channel of a convolution), take its values $$x_1, \dots, x_B$$ over the $$B$$ examples of the mini-batch (for a convolution, over all spatial positions too). Then
+It works on one feature at a time, that is, on the output of one hidden unit. Let $$x_1, \dots, x_B$$ be the values of this feature for the $$B$$ examples in the mini-batch. (In a convolution a feature is one channel, and its values at all positions of the image are used together.) BatchNorm computes their mean $$\mu$$ and variance $$\sigma^2$$,
 
 $$
 \mu = \frac{1}{B} \sum_{b=1}^{B} x_b, \qquad \sigma^2 = \frac{1}{B} \sum_{b=1}^{B} (x_b - \mu)^2 ,
 $$
 
+then subtracts the mean and divides by the standard deviation, and finally multiplies by a number $$\gamma$$ and adds a number $$\beta$$:
+
 $$
 \hat{x}_b = \frac{x_b - \mu}{\sqrt{\sigma^2 + \epsilon}}, \qquad y_b = \gamma \, \hat{x}_b + \beta .
 $$
 
-Here $$\epsilon$$ (about $$10^{-5}$$) avoids division by zero, and $$\gamma$$, $$\beta$$ are learned per feature. They matter: forcing every feature to mean 0 and variance 1 would, for example, keep a following sigmoid in its linear middle. With $$\gamma = \sigma$$ and $$\beta = \mu$$ the layer can undo the normalization entirely, so it loses nothing in expressiveness; what changes is that the scale is now controlled by two parameters rather than by the joint effect of all earlier layers.
+The small number $$\epsilon$$ (about $$10^{-5}$$) avoids a division by 0 when all values are equal. The values $$\hat{x}_b$$ have mean 0 and variance 1. The numbers $$\gamma$$ and $$\beta$$ are learned, one pair for each feature, and the output $$y_b$$ has mean $$\beta$$ and standard deviation $$\gamma$$.
 
-**By hand.** One feature takes values $$(2, 4, 6, 8)$$ over a batch of 4. Mean $$\mu = 5$$. Variance $$\sigma^2 = (9 + 1 + 1 + 9)/4 = 5$$, so $$\sigma = 2.236$$. Normalized: $$\hat{x} = (-1.342, -0.447, 0.447, 1.342)$$. With $$\gamma = 2$$, $$\beta = 1$$ the output is $$(-1.683, 0.106, 1.894, 3.683)$$: mean 1, standard deviation 2, as the layer chose.
+Why normalize first and then rescale again? Mean 0 and variance 1 are not always what the next layer needs. With $$\gamma$$ and $$\beta$$ the network can learn any other scale, and with $$\gamma = \sigma$$ and $$\beta = \mu$$ it even gets the original values back. So the layer does not limit what the network can compute. But the scale of the feature now depends only on these two numbers, and no longer on the weights of all the layers before it.
+
+**By hand.** Suppose one feature has the values $$(2, 4, 6, 8)$$ for a batch of 4 examples.
+
+1. The mean is $$\mu = 20/4 = 5$$.
+2. The distances from the mean are $$(-3, -1, 1, 3)$$, so the variance is $$\sigma^2 = (9 + 1 + 1 + 9)/4 = 5$$ and $$\sigma = \sqrt5 \approx 2.236$$.
+3. Dividing the distances by 2.236 gives $$\hat{x} = (-1.342, -0.447, 0.447, 1.342)$$.
+4. Suppose the layer has learned $$\gamma = 2$$ and $$\beta = 1$$. The output $$2\hat{x} + 1$$ is $$(-1.683, 0.106, 1.894, 3.683)$$, with mean 1 and standard deviation 2.
 
 ### Training versus evaluation
-At test time there may be a single example, and its prediction should not depend on what else is in the batch. So BatchNorm keeps **running averages** of $$\mu$$ and $$\sigma^2$$ during training (in PyTorch, $$\text{running} \leftarrow 0.9 \cdot \text{running} + 0.1 \cdot \text{batch}$$) and uses them, frozen, at evaluation. The layer therefore behaves differently in the two modes, and forgetting to switch a model to eval mode is a classic bug: predictions change with the batch.
+When the trained network is used, there may be only one example, and its prediction should not depend on which other examples are processed with it. So BatchNorm needs a $$\mu$$ and a $$\sigma^2$$ that do not come from the current batch. During training it keeps a **running average** of both. In PyTorch, each step replaces the old average by 0.9 times the old average plus 0.1 times the value of the current batch. If the average is 5 and the new batch has mean 7, the new average is $$0.9 \cdot 5 + 0.1 \cdot 7 = 5.2$$. At evaluation these averages are used and no longer changed.
 
-The batch dependence causes other problems too. With small batches (2 to 8 images, common in detection, segmentation and high-resolution work) the batch statistics are noisy and accuracy drops. Each example's output depends on the other examples in its batch, which leaks information in some setups (contrastive learning, for one) and complicates multi-GPU training, where each device sees only part of the batch unless the statistics are synchronized. For sequences of varying length it is unclear what to average over.
+The layer therefore does two different things, and you must tell the model which one you want: `model.train()` or `model.eval()` in PyTorch. Forgetting `model.eval()` is a common mistake. The prediction for an example then changes with the other examples in the batch.
+
+The dependence on the batch also causes other problems:
+
+- **Small batches.** Large images fill the GPU memory, so a batch may hold only 2 to 8 of them. This is common when a network must find objects in an image or label every pixel (segmentation). A mean over so few images changes a lot from batch to batch, and accuracy drops.
+- **Several GPUs.** Each GPU sees only its own part of the batch and computes its own mean, unless the GPUs exchange their values in every step.
+- **Examples influence each other.** In some tasks the network can use this to cheat. In [[Contrastive Learning]], for example, it must find the matching partner of an example in the batch, and the shared mean can give the answer away.
+- **Texts of different length.** It is not clear which positions of which texts should be averaged together.
 
 ### Why it helps
-The original motivation was to reduce "internal covariate shift", the drift of each layer's input distribution. Later experiments questioned whether that is the real mechanism; a widely cited alternative is that BatchNorm makes the loss surface smoother, so larger learning rates are stable. One effect is easy to derive.
+The authors wanted to reduce what they called "internal covariate shift": the inputs of each layer change during training, because the layers before it change. Later experiments raised doubts that this is the real reason. Another explanation that is often cited is that BatchNorm makes the loss change more evenly when the weights change, so larger steps are safe. There is no final answer, but one effect can be derived.
 
-**The scale of the weights stops mattering.** Double the weights that feed a BatchNorm layer, and the values $$W h$$, their mean and their standard deviation all double. The division then removes the 2. The same holds for any factor $$a > 0$$:
+**The scale of the weights no longer matters.** Take a layer that computes $$W h$$ and is followed by BatchNorm, written $$\mathrm{BN}$$. If all weights are doubled, the values $$W h$$, their mean and their standard deviation all double. The division by the standard deviation then removes the 2 again. The same holds for any factor $$a > 0$$:
 
 $$
 \mathrm{BN}(a W h) = \frac{a W h - a \mu}{a \sigma} = \mathrm{BN}(W h)
 $$
 
-(ignoring $$\epsilon$$). Only the *direction* of $$W$$ affects the output.
+(ignoring $$\epsilon$$, and with $$\gamma$$ and $$\beta$$ unchanged). So think of all the weights in $$W$$ as one long arrow. Only its *direction* affects the output, and its length $$\lVert W \rVert$$ does not.
 
-**What this does to a training step.**
+**What this does to a training step.** Gradient descent changes $$W$$ by the learning rate $$\eta$$ times the gradient.
 
-1. Growing or shrinking $$W$$ leaves the loss unchanged, so the gradient has no part along $$W$$: it is orthogonal to $$W$$.
-2. The gradient shrinks like $$1/\lVert W \rVert$$. When the weights are twice as long, the same small step turns them half as far, so it changes the loss half as much.
-3. A step therefore has a length proportional to $$\eta / \lVert W \rVert$$, and it turns a vector of length $$\lVert W \rVert$$. The *effective* step size on the direction of $$W$$ is $$\eta / \lVert W \rVert^2$$.
+1. Making $$W$$ longer or shorter does not change the loss. The gradient shows only changes that affect the loss, so it is perpendicular to $$W$$. A step turns the arrow.
+2. Now let the arrow be twice as long. A sideways step of the same length turns it by only half the angle, so it changes the loss only half as much. This means that the gradient is half as large. In general it is proportional to $$1/\lVert W \rVert$$.
+3. So with an arrow of double length, two things happen together: the step is half as long, because the gradient is halved, and a step of a given length turns the arrow half as far. Together the arrow turns only a quarter as far. In general, the *effective* step size is $$\eta / \lVert W \rVert^2$$.
 
-If the weights double in length, the effective step is 4 times smaller: when weights grow, learning automatically slows. This is part of why BatchNorm networks tolerate high learning rates.
+Suppose the learning rate is too high. The sideways steps make the arrow longer, and a longer arrow turns less in each step. So the training slows itself down. This is one reason why networks with BatchNorm can be trained with high learning rates.
 
-With BatchNorm, weight decay has an unusual effect. It does not regularize the function at all, because the scale of $$W$$ is irrelevant. It shrinks $$\lVert W \rVert$$ and thereby *raises* the effective learning rate.
+It also changes what weight decay does. Weight decay makes all weights a little smaller in each step, usually to keep the network simple ([[Regularization]]). Before a BatchNorm layer, smaller weights do not change the output at all. But they make $$\lVert W \rVert$$ smaller, and so they make the effective step size *larger*.
 
 ## Layer normalization
-**Layer normalization** (Ba, Kiros and Hinton, 2016) normalizes over the other axis: over the $$d$$ features of **one** example, instead of over the batch for one feature. For a token vector $$x \in \mathbb{R}^{d}$$,
+**Layer normalization** (LayerNorm; Ba, Kiros and Hinton, 2016) uses the same formula but averages over other numbers. BatchNorm takes one feature and averages over the examples in the batch. LayerNorm takes **one** example and averages over its $$d$$ features. In a Transformer, a text is split into **tokens**, pieces of about one word, and each token is a vector $$x$$ of $$d$$ numbers. Each of these vectors is normalized separately:
 
 $$
 \mu = \frac{1}{d} \sum_{i=1}^{d} x_i, \qquad \sigma^2 = \frac{1}{d} \sum_{i=1}^{d} (x_i - \mu)^2, \qquad \mathrm{LN}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta ,
 $$
 
-with $$\gamma, \beta \in \mathbb{R}^{d}$$ learned. Each example is normalized on its own, so the computation is the same in training and evaluation, works with batch size 1, and handles every position of a variable-length sequence independently. That is why it became the normalization of [[RNN|recurrent networks]] and of the [[Transformer]].
+where $$\gamma$$ and $$\beta$$ are learned vectors with $$d$$ entries each, and $$\odot$$ multiplies entry by entry. No other example is involved. So the computation is the same in training and evaluation, it works with a batch of size 1, and texts can have any length, because each token is handled on its own. This is why [[RNN|recurrent networks]] and the [[Transformer]], which work on sequences, use LayerNorm.
 
 **By hand.** $$x = (1, 2, 3, 6)$$, with $$\gamma = 1$$, $$\beta = 0$$ and $$\epsilon \approx 0$$:
 
@@ -187,81 +205,89 @@ with $$\gamma, \beta \in \mathbb{R}^{d}$$ learned. Each example is normalized on
 3. Standard deviation $$\sigma = \sqrt{3.5} = 1.871$$.
 4. Output: $$(-2, -1, 0, 3)/1.871 = (-1.069, -0.535, 0, 1.604)$$.
 
-Multiply $$x$$ by 10 and the output is identical: LayerNorm removes the vector's scale and offset and keeps only its *shape*.
+For $$10x = (10, 20, 30, 60)$$ the mean, the deviations and $$\sigma$$ are all 10 times larger, and the output is the same. Adding 100 to every entry does not change the output either, because the mean also goes up by 100. LayerNorm keeps only how the entries lie relative to each other.
 
 ### RMSNorm
-**RMSNorm** skips the mean subtraction and the shift:
+**RMSNorm** is a simpler version. It does not subtract the mean and has no $$\beta$$. It divides $$x$$ by its root mean square (RMS): square all entries, take the mean, and take the square root.
 
 $$
 \mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} .
 $$
 
-For $$x = (1, 2, 3, 6)$$: mean square $$(1 + 4 + 9 + 36)/4 = 12.5$$, RMS $$3.536$$, output $$(0.283, 0.566, 0.849, 1.697)$$. It keeps the mean (here positive) and fixes only the scale. Re-centring turns out to contribute little, and dropping it saves one reduction over $$d$$ per call. Llama and most current LLMs use RMSNorm.
+For $$x = (1, 2, 3, 6)$$: the mean square is $$(1 + 4 + 9 + 36)/4 = 12.5$$ and the RMS is $$\sqrt{12.5} \approx 3.536$$. With $$\gamma = 1$$ the output is $$x/3.536 = (0.283, 0.566, 0.849, 1.697)$$. All entries are still positive, because no mean was subtracted. Only the scale is fixed. In practice, subtracting the mean brings little benefit, and without it each call needs one sum over the $$d$$ entries less. The Llama models and most current large language models (LLMs) use RMSNorm.
 
 ### Which axes each method uses
-The variants differ only in which axes the mean and variance are taken over. For activations of shape (batch $$B$$, channels $$C$$, height, width), or (batch, tokens, features) for sequences:
+The methods differ mainly in which numbers are averaged together. For images, a layer outputs one number for each image in the batch, each channel and each position in the image. For texts, it is one number for each text in the batch, each token and each feature. A new method in the table is GroupNorm, which divides the channels of one image into groups and normalizes each group separately.
 
-| method | statistics over | depends on batch | typical use |
+| method | averages over | depends on batch | typical use |
 |---|---|---|---|
-| BatchNorm | batch (and spatial positions), per channel | yes | CNNs with large batches |
-| LayerNorm | all features of one example (one token) | no | Transformers, RNNs |
-| GroupNorm | groups of channels (and spatial), per example | no | CNNs with small batches, diffusion U-Nets |
-| RMSNorm | features of one token, no mean | no | modern LLMs |
+| BatchNorm | all images in the batch and all positions, for one channel | yes | image networks (CNNs) with large batches |
+| LayerNorm | all features of one example (of one token) | no | Transformers, RNNs |
+| GroupNorm | one group of channels and all positions, for one image | no | CNNs with small batches, networks that generate images |
+| RMSNorm | all features of one token, without subtracting a mean | no | current LLMs |
 
-Figure 3 draws the same choices on an activation tensor with a batch axis, a channel axis and a position axis: the shaded cells are the ones averaged together to produce one mean and one variance.
+Figure 3 draws these choices. Each cube holds all the numbers that a layer outputs, arranged by batch index, channel and position. The coloured cells are averaged together and give one mean and one variance.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/normalization-batch-layer-group-norm.png" alt="Five cubes of grey cells with axes labelled position, channel and batch index, each with a different block shaded orange. BatchNorm: one channel across all batch members and positions. GhostNorm: one channel across part of the batch. LayerNorm: all channels and positions of one batch member. GroupNorm: a group of channels for one batch member. InstanceNorm: one channel of one batch member." width="640" loading="lazy">
-<figcaption>Figure 3. Which entries share statistics. (a) BatchNorm: one channel, across the whole batch and all positions. (b) GhostNorm: the same, over a sub-batch. (c) LayerNorm: one example, across all channels and positions (a Transformer normalizes each position on its own, so there only the channels of one position share statistics). (d) GroupNorm: one example, a group of channels. (e) InstanceNorm: one example, one channel. Only (a) and (b) mix different examples, which is why they behave differently at training and evaluation time.
+<figcaption>Figure 3. Which entries share one mean and one variance. (a) BatchNorm: one channel, across the whole batch and all positions. (b) GhostNorm: the same, but over only a part of the batch. (c) LayerNorm: one example, across all channels and positions (a Transformer normalizes each position, that is each token, on its own, so there only the channels of one position are used together). (d) GroupNorm: one example, a group of channels. (e) InstanceNorm: one example, one channel. Only (a) and (b) mix different examples, which is why they behave differently at training and evaluation time.
 <span class="nb-credit">Source: Simon J. D. Prince (2023), <a href="https://udlbook.github.io/udlbook/">Understanding Deep Learning</a>, Fig. 11.14 (adapted there from Wu and He, 2018). CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
 ## The gradient through a normalization layer
-Normalization also changes the backward pass. Two kinds of change to the input $$x$$ have no effect on the normalized output: adding the same number to every coordinate, and stretching all deviations from the mean by the same factor. The gradient should therefore not ask for either of them, and the formula shows that it does not.
+Normalization also changes the backward pass. We saw above that two kinds of change to the input $$x$$ have no effect on the output of LayerNorm: adding the same number to every entry, and stretching all distances from the mean by the same factor. They do not change the loss, so the gradient should contain neither of them. The formula below shows that this is so.
 
-Let $$\hat{x} = (x - \mu)/\sigma$$ over $$d$$ coordinates and let $$g = \partial L / \partial \hat{x}$$ be the incoming gradient. Differentiating through $$\mu$$ and $$\sigma$$ (both depend on every $$x_i$$) gives
+Let $$\hat{x} = (x - \mu)/\sigma$$ be the normalized vector with $$d$$ entries, and let $$g = \partial L / \partial \hat{x}$$ be the gradient that arrives from the later layers. We want the gradient for $$x$$. Both $$\mu$$ and $$\sigma$$ depend on every entry of $$x$$, and the chain rule through both of them gives
 
 $$
 \frac{\partial L}{\partial x} = \frac{1}{\sigma} \Big( g - \mathrm{mean}(g) \, \mathbf{1} - \mathrm{mean}(g \odot \hat{x}) \, \hat{x} \Big) .
 $$
 
-Read it term by term:
+Here $$\mathrm{mean}(\cdot)$$ is the average of the entries of a vector, $$\mathbf{1}$$ is the vector $$(1, 1, \dots, 1)$$ and $$\odot$$ multiplies entry by entry. Read it term by term:
 
-- Subtracting $$\mathrm{mean}(g)$$ removes the part that would shift all coordinates together.
-- Subtracting the $$\hat{x}$$ term removes the part that would stretch $$x$$ around its mean.
-- The factor $$1/\sigma$$ undoes the input's scale: a layer whose input is 10 times larger gets a 10 times smaller gradient.
+- Subtracting $$\mathrm{mean}(g)$$ from every entry removes the part that would shift all entries of $$x$$ together.
+- Subtracting the multiple of $$\hat{x}$$ removes the part that would stretch $$x$$ around its mean.
+- The factor $$1/\sigma$$ is the slope of the division by $$\sigma$$. If the input is 10 times larger, $$\sigma$$ is too, and the gradient is 10 times smaller.
 
 **By hand.** Take $$x = (1, 1, 3, 3)$$, so $$\mu = 2$$, $$\sigma = 1$$ and $$\hat{x} = (-1, -1, 1, 1)$$. Let the incoming gradient be $$g = (1, 0, 0, 3)$$.
 
 1. $$\mathrm{mean}(g) = 4/4 = 1$$. Subtracting it leaves $$(0, -1, -1, 2)$$.
-2. $$\mathrm{mean}(g \odot \hat{x}) = (-1 + 0 + 0 + 3)/4 = 0.5$$. Subtracting $$0.5 \, \hat{x}$$ leaves $$(0.5, -0.5, -1.5, 1.5)$$.
+2. $$\mathrm{mean}(g \odot \hat{x}) = (-1 + 0 + 0 + 3)/4 = 0.5$$. Subtracting $$0.5 \, \hat{x} = (-0.5, -0.5, 0.5, 0.5)$$ leaves $$(0.5, -0.5, -1.5, 1.5)$$.
 3. Dividing by $$\sigma = 1$$ changes nothing, so this is the gradient for $$x$$.
 
-Its entries sum to 0, so it does not shift $$x$$, and its dot product with $$\hat{x}$$ is $$-0.5 + 0.5 - 1.5 + 1.5 = 0$$, so it does not stretch $$x$$. Frameworks implement exactly this formula, and it is what keeps the gradient's scale steady as it passes back through many normalized layers.
+Its entries sum to 0, so it does not shift $$x$$, and its dot product with $$\hat{x}$$ is $$-0.5 + 0.5 - 1.5 + 1.5 = 0$$, so it does not stretch $$x$$. The factor $$1/\sigma$$ has a useful effect in a deep network. A layer with weights that are too large produces a large $$\sigma$$, and dividing by this $$\sigma$$ makes up for the large weights in the backward pass too.
 
 ## Where the normalization goes
-In a CNN block the usual order is convolution, BatchNorm, ReLU. In a Transformer, the original design normalized *after* adding the residual (post-norm); most models since GPT-2 normalize the input of each sublayer instead (pre-norm), which keeps the residual path free of normalization and makes deep stacks stable. Some recent models also normalize each sublayer's output before it is added (Gemma 2 and 3), or normalize only that output (OLMo 2); the residual path stays free in these designs too. The difference only makes sense together with [[Residual Connections]], and the [[Transformer]] note compares the two.
+In an image network, the usual order is convolution, BatchNorm, ReLU.
+
+In a Transformer, the question is where to normalize relative to the residual stream, the vector to which each branch adds its output:
+
+- **After the addition (post-norm).** The original Transformer normalizes the whole stream after each branch has been added.
+- **Before the branch (pre-norm).** Most models since GPT-2 normalize only the copy that the branch reads. The stream itself is never rescaled, so numbers and gradients can pass through it unchanged, and deep networks train more reliably.
+- **At the output of the branch.** Some recent models normalize the output of each branch before it is added, either in addition to pre-norm (Gemma 2 and 3) or instead of it (OLMo 2). The stream is not rescaled here either.
+
+The next note, [[Residual Connections]], explains why an unchanged stream matters, and the [[Transformer]] note compares post-norm and pre-norm.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Apply LayerNorm (with $$\gamma = 1$$, $$\beta = 0$$, $$\epsilon \approx 0$$) and then RMSNorm (with $$\gamma = 1$$) to $$x = (1, 1, 3, 3)$$.</summary>
 
-LayerNorm: mean 2, deviations $$(-1, -1, 1, 1)$$, variance 1, so the output is $$(-1, -1, 1, 1)$$. RMSNorm: mean square $$(1 + 1 + 9 + 9)/4 = 5$$, RMS $$\sqrt{5} \approx 2.236$$, so the output is $$(0.447, 0.447, 1.342, 1.342)$$. RMSNorm keeps the positive mean and fixes only the scale.
+LayerNorm: the mean is $$8/4 = 2$$, the deviations are $$(-1, -1, 1, 1)$$ and the variance is $$4/4 = 1$$, so the output is $$(-1, -1, 1, 1)$$. RMSNorm: the mean square is $$(1 + 1 + 9 + 9)/4 = 5$$ and the RMS is $$\sqrt{5} \approx 2.236$$, so the output is $$x/2.236 = (0.447, 0.447, 1.342, 1.342)$$. RMSNorm does not subtract the mean, so all entries stay positive.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A $$3 \times 3$$ convolution with 64 input channels is followed by a ReLU. What weight standard deviation does He initialization give?</summary>
 
-The fan-in is $$k^2 C_{\text{in}} = 9 \cdot 64 = 576$$, so $$\sigma_w^2 = 2/576 = 1/288$$ and $$\sigma_w \approx 0.059$$.
+Each output reads a $$3 \times 3$$ square with 64 numbers at each pixel, so the fan-in is $$k^2 C_{\text{in}} = 9 \cdot 64 = 576$$. He initialization gives the variance $$\sigma_w^2 = 2/576 = 1/288$$, so the standard deviation is $$\sigma_w = \sqrt{1/288} \approx 0.059$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">You train a segmentation network on large images and only 2 fit in GPU memory per step. Which normalization would you choose, and why not BatchNorm?</summary>
+<summary markdown="span">You train a network that labels every pixel of large images (segmentation), and only 2 images fit in GPU memory per step. Which normalization would you choose, and why not BatchNorm?</summary>
 
-GroupNorm (or LayerNorm), which computes its statistics within each example. With two examples per batch, BatchNorm's mean and variance are very noisy estimates, and accuracy drops (see [Which axes each method uses](#which-axes-each-method-uses)).
+GroupNorm (or LayerNorm), because it computes the mean and the variance within each image, so the batch size does not matter. BatchNorm would compute them from only two images. They would change a lot from batch to batch, and accuracy would drop (see [Which axes each method uses](#which-axes-each-method-uses)).
 
 </details>
 

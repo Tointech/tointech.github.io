@@ -1,11 +1,11 @@
 ---
 title: Retrieval-Augmented Generation
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [llms, retrieval]
 aliases: [RAG]
 ---
-> **Why it matters.** A language model only knows what was in its training data, frozen at a cutoff date, and it will confidently make things up when unsure. Retrieval-augmented generation looks up relevant documents first and puts them in the prompt, so answers can use private, fresh and citable sources without retraining.
+> **Why it matters.** A language model only knows what was in its training data, frozen at a cutoff date, and it will confidently make things up when unsure. Retrieval-augmented generation (RAG) looks up relevant documents first and puts them in the prompt. Answers can then use private or recent documents and name their sources, without training the model again.
 
 **Builds on:** [[Embeddings]] · [[Cosine Similarity]] · [[k-Nearest Neighbors]] · [[In-Context Learning]]<br>**Leads to:** [[LLM Agents and Tool Use]] · [[KV Cache]] · [[Inference Serving]]
 {: .nb-path}
@@ -13,7 +13,7 @@ aliases: [RAG]
 ## An open-book exam
 A language model answering from its weights is taking a closed-book exam. Its knowledge stops at the training cutoff, it has never seen your company's documents, and when it does not know, it often produces a fluent, confident guess. Retraining to add a few documents is expensive and does not stop the guessing.
 
-Retrieval-augmented generation (RAG) turns it into an open-book exam: first **look up** passages relevant to the question, then put them in the prompt and let the model **answer from them**. Knowledge lives in an index that can be updated in minutes, private data never enters the weights, and the answer can cite its sources so a reader can check it. The model's job shifts from remembering facts to reading and combining them, which is what [[In-Context Learning|in-context learning]] is good at.
+Retrieval-augmented generation (RAG) turns it into an open-book exam: first **look up** passages relevant to the question, then put them in the prompt and let the model **answer from them**. Knowledge lives in an index, a searchable store of your documents that can be updated in minutes. Private data never enters the weights, and the answer can cite its sources so a reader can check it. The model's job shifts from remembering facts to reading and combining them, that is, using information given in the prompt ([[In-Context Learning|in-context learning]]).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 296" width="640" role="img" aria-label="RAG pipeline: documents are chunked and embedded into a vector index; a question is embedded, top-k chunks are retrieved and placed in the prompt, and the LLM answers with citations">
@@ -77,18 +77,18 @@ Retrieval-augmented generation (RAG) turns it into an open-book exam: first **lo
 </figure>
 
 ## The pipeline
-Figure 1 has two halves.
+Figure 1 has two halves. The first is done in advance, the second for each question.
 
-**Offline, once per corpus.**
+**Offline, once per corpus** (the collection of documents).
 
 1. **Chunk**: split each document into passages of a few hundred tokens, often with some overlap so a sentence cut at a boundary appears whole in one chunk.
-2. **Embed**: map each chunk $$c_i$$ to a vector $$e_i = f(c_i) \in \mathbb{R}^d$$ with an [[Embeddings|embedding]] model, typically normalized to unit length.
+2. **Embed**: map each chunk $$c_i$$ to a vector $$e_i = f(c_i) \in \mathbb{R}^d$$ with an [[Embeddings|embedding]] model $$f$$, also called the encoder. The vector is a list of $$d$$ numbers, and texts with similar meanings get similar vectors. It is typically scaled to length 1.
 3. **Index**: store the $$n$$ vectors in a structure that supports fast nearest-neighbour search.
 
 **Online, per question.**
 
-1. Embed the question with the same encoder (or its query-side twin): $$q = f(x)$$.
-2. **Retrieve** the $$k$$ chunks with the highest [[Cosine Similarity|cosine similarity]] $$\cos(q, e_i)$$; for unit vectors this is just the dot product $$q^\top e_i$$. This is [[k-Nearest Neighbors|k-nearest-neighbour]] search in embedding space.
+1. Embed the question $$x$$ with the same encoder: $$q = f(x)$$. (Some models have a second encoder for questions, trained together with the one for documents.)
+2. **Retrieve** the $$k$$ chunks with the highest [[Cosine Similarity|cosine similarity]] $$\cos(q, e_i)$$, which measures how closely two vectors point in the same direction. If both have length 1, it equals the dot product $$q^\top e_i$$. Finding the $$k$$ closest vectors is [[k-Nearest Neighbors|k-nearest-neighbour]] search in embedding space.
 3. **Generate**: build a prompt with instructions, the retrieved chunks (numbered, with their sources) and the question, and let the LLM answer, citing chunk numbers.
 
 ### Picking chunks by hand
@@ -100,24 +100,26 @@ Question: "When was the Eiffel Tower finished?" Three chunks, with made-up 3-dim
 | c₂ | The tower is about 330 metres tall. | (0.1, 0.9, 0.4) |
 | c₃ | Eiffel's company also built the iron frame inside the Statue of Liberty. | (0.4, 0.0, 0.9) |
 
-The question embeds to $$q = (0.8, 0.0, 0.6)$$, which has norm 1. Cosine similarity is $$q^\top e / (\lVert q \rVert \lVert e \rVert)$$:
+Suppose the question embeds to $$q = (0.8, 0.0, 0.6)$$. Its length is $$\lVert q \rVert = \sqrt{0.64 + 0 + 0.36} = 1$$. Cosine similarity is $$q^\top e / (\lVert q \rVert \lVert e \rVert)$$:
 
 - c₁: $$q^\top e_1 = 0.72 + 0 + 0.24 = 0.96$$, $$\lVert e_1 \rVert = \sqrt{0.98} = 0.990$$, cosine $$0.970$$.
 - c₂: $$q^\top e_2 = 0.08 + 0 + 0.24 = 0.32$$, $$\lVert e_2 \rVert = 0.990$$, cosine $$0.323$$.
 - c₃: $$q^\top e_3 = 0.32 + 0 + 0.54 = 0.86$$, $$\lVert e_3 \rVert = \sqrt{0.97} = 0.985$$, cosine $$0.873$$.
 
-With $$k = 2$$ we retrieve c₁ and c₃. The answer is in c₁; c₃ is a near miss, topically about Eiffel but useless for "when". This is typical: dense retrieval finds passages *about the same thing*, not necessarily passages that *contain the answer*, which is why $$k$$ is usually larger than 1 and why re-ranking helps.
+With $$k = 2$$ we retrieve c₁ and c₃. The answer is in c₁. c₃ is also about Eiffel, but it does not say when the tower was finished. This is typical: comparing embeddings finds passages *about the same thing*, which need not *contain the answer*. Therefore $$k$$ is usually larger than 1, and a second, more careful scoring (re-ranking, explained below) is often added.
 
 ## Sparse and dense retrievers
+The part that finds the passages is called the **retriever**. There are two kinds.
+
 **Sparse retrieval** compares texts by the words they share. Each text becomes a bag-of-words vector: one number for every word in the vocabulary, mostly zeros.
 
 The simplest score counts how often the words of the question occur in the document. This count has three problems, and the standard scoring function, **BM25**, corrects each of them:
 
 1. **Common words count as much as rare ones.** For "When was the Eiffel Tower finished?", a match on "the" says almost nothing, while a match on "Eiffel" says a lot. BM25 multiplies each word's contribution by $$\mathrm{IDF}(t)$$ (inverse document frequency), which is large for words that occur in few documents.
-2. **Repetition counts too much.** A document that says "Eiffel" ten times is not ten times as relevant as one that says it once. In BM25 the contribution levels off: with the constant $$k_1 = 1.2$$ and a document of average length, one occurrence counts 1, two count 1.38 and ten count 1.96. It never passes 2.2.
-3. **Long documents contain many words by chance.** BM25 lowers the count when a document is longer than average. With $$b = 0.75$$, one occurrence in a document of twice the average length counts 0.71 instead of 1.
+2. **Repetition counts too much.** A document that says "Eiffel" ten times is not ten times as relevant as one that says it once. In BM25 the contribution levels off: with the constant $$k_1 = 1.2$$ and a document of average length, $$f$$ occurrences count $$2.2 f / (f + 1.2)$$. One occurrence counts 1, two count $$4.4/3.2 = 1.38$$ and ten count $$22/11.2 = 1.96$$. The count never passes 2.2.
+3. **Long documents contain many words by chance.** BM25 lowers the count when a document is longer than average. A second constant, $$b = 0.75$$, sets by how much. One occurrence in a document of twice the average length counts $$2.2 / (1 + 1.2 \cdot (0.25 + 0.75 \cdot 2)) = 0.71$$ instead of 1.
 
-The full score adds this up over the words $$t$$ of the question:
+The full score of a document $$d$$ for a question $$q$$ (here the text, not its vector) adds this up over the words $$t$$ of the question:
 
 $$
 \mathrm{BM25}(q, d) = \sum_{t \in q} \mathrm{IDF}(t)\, \frac{f(t, d)\, (k_1 + 1)}{f(t, d) + k_1 \big( 1 - b + b\, \lvert d \rvert / \mathrm{avgdl} \big)} .
@@ -125,40 +127,40 @@ $$
 
 Here $$f(t, d)$$ is how often $$t$$ occurs in document $$d$$, $$\lvert d \rvert$$ is the document's length and avgdl the average length. The constant $$k_1$$ (around 1.2–2) sets how fast repetition levels off, and $$b$$ (around 0.75) sets how strongly length matters.
 
-BM25 needs no training. It is fast with an inverted index, a table that lists for each word the documents containing it. And it is excellent at exact matches: names, error codes, product numbers.
+BM25 needs no training. It is fast with an inverted index, a table that lists for each word the documents containing it. Because it compares the words themselves, it finds exact matches such as names, error codes and product numbers.
 
-**Dense retrieval** uses learned embeddings. A **bi-encoder** embeds queries and passages separately, so passage vectors can be precomputed. It is trained with a [[Contrastive Learning|contrastive]] (InfoNCE) loss on (question, relevant passage) pairs: the matching passage should score higher than the other passages in the batch. Dense retrieval handles paraphrase ("finished" vs "completed") that keyword matching misses, but can miss exact rare strings.
+**Dense retrieval** compares learned embeddings, as in the example above. (They are called dense because most of their numbers are not zero.) A **bi-encoder** embeds queries and passages separately, so passage vectors can be precomputed. It is trained with a [[Contrastive Learning|contrastive]] (InfoNCE) loss on (question, relevant passage) pairs: the matching passage should score higher than the other passages in the batch. Dense retrieval finds a passage that says "completed" when the question says "finished", which keyword matching misses. But it can miss rare strings that must match exactly, such as an error code.
 
-**Hybrid retrieval** runs both and merges the two rankings, as production systems often do. The scores cannot simply be added, because BM25 scores and cosines live on different scales. A common merge looks only at ranks: **reciprocal rank fusion** (Cormack et al., 2009) gives a passage $$1/(60 + \text{rank})$$ for each list it appears in and adds these up. Compare two passages:
+**Hybrid retrieval** runs both and merges the two rankings, as production systems often do. The scores cannot simply be added, because BM25 scores and cosines live on different scales. A common merge looks only at ranks: **reciprocal rank fusion** (Cormack et al., 2009) gives a passage $$1/(60 + \text{rank})$$ for each list it appears in and adds these up, where the rank is its place in that list and 60 is a fixed constant. Compare two passages:
 
 - ranked 2nd and 5th: $$1/62 + 1/65 = 0.0315$$;
 - ranked 1st and 60th: $$1/61 + 1/120 = 0.0247$$.
 
-The first one wins. Agreement between the two lists counts for more than a single first place.
+The first one wins. Being fairly high in both lists counts for more than being first in one and far down in the other.
 
 ### Nearest neighbours at scale
-Exact search compares the query with every vector. With 10 million chunks of dimension 768 that is $$7.7 \times 10^9$$ multiply-adds per query, over 30.7 GB of fp32 vectors (15.4 GB in fp16). **Approximate nearest-neighbour** (ANN) indexes trade a little recall for orders of magnitude in speed, and some of them also save memory:
+Exact search compares the query with every vector. With 10 million chunks of dimension 768 that is $$10^7 \cdot 768 = 7.7 \times 10^9$$ multiplications and additions per query. The vectors take 30.7 GB in the number format fp32, which uses 4 bytes per number (15.4 GB in fp16, with 2 bytes). **Approximate nearest-neighbour** (ANN) indexes compare the query with only a small part of the vectors. They are much faster but sometimes miss a true neighbour. The share of the true $$k$$ nearest neighbours that they do find is called recall@k. Some of them also save memory:
 
-- **Inverted file (IVF)**: cluster the vectors with [[k-Means|k-means]], and at query time scan only the few clusters whose centroids are nearest the query.
-- **Graph indexes (HNSW)**: link each vector to its near neighbours and greedily walk the graph toward the query. Fast and accurate, but the links take extra memory.
-- **Product quantization**: compress each vector to a few bytes by quantizing sub-vectors with small codebooks; at 64 bytes per vector, 10 million vectors fit in 640 MB.
+- **Inverted file (IVF)**: cluster the vectors with [[k-Means|k-means]], and at query time scan only the few clusters whose centres are nearest the query.
+- **Graph indexes (HNSW)**: link each vector to its near neighbours. To search, start at some vector and keep moving to the linked neighbour that is closest to the query, until none is closer. This reaches high recall with few comparisons, but the links take extra memory.
+- **Product quantization**: compress each vector to a few bytes. For example, cut a 768-dimensional vector into 64 pieces of 12 numbers. For each position, learn a list of 256 typical pieces (a codebook) and store only the number of the most similar one, which takes 1 byte. Each vector then takes 64 bytes, and 10 million vectors fit in 640 MB.
 
-Libraries such as FAISS and vector databases implement these; recall@k against exact search is the number to monitor.
+These methods are available in libraries such as FAISS and in vector databases. To see how much an index misses, compare its results with exact search on some of your queries.
 
 ### Re-ranking
-A bi-encoder must squeeze a whole passage into one vector before seeing the question. A **cross-encoder** instead reads the question and a passage together through a Transformer and outputs a relevance score, which is much more accurate but too slow to run over millions of passages. The standard compromise: retrieve the top 50–100 cheaply, re-rank them with the cross-encoder, and keep the best few for the prompt.
+A bi-encoder must squeeze a whole passage into one vector before seeing the question. A **cross-encoder** instead reads the question and a passage together through a Transformer and outputs a relevance score. It can compare the two texts word by word, so its ranking is more accurate. But nothing can be computed in advance, which makes it too slow for millions of passages. The usual solution is to let a fast retriever pick the top 50–100, score only these again with the cross-encoder (**re-ranking**), and keep the best few for the prompt.
 
 **Late interaction** sits between the two (Figure 2). ColBERT (Khattab and Zaharia, 2020) encodes question and passage separately, as a bi-encoder does, but keeps one small vector per token. Each question token looks for its best match in the passage, and the best matches are added up.
 
-Suppose a question has three tokens, and their best matches in a passage are 0.9, 0.8 and 0.3. The passage scores $$0.9 + 0.8 + 0.3 = 2.0$$, and the weak 0.3 shows which word was not covered. A single vector would have blurred that away. With $$q_i$$ for the vector of question token $$i$$ and $$d_j$$ for the vector of passage token $$j$$, the score is
+Suppose a question has three tokens, and their best matches in a passage have the similarities 0.9, 0.8 and 0.3. The passage scores $$0.9 + 0.8 + 0.3 = 2.0$$, and the weak 0.3 shows which word was not covered. With a single vector per text there is only one score, and this detail is lost. With $$q_i$$ for the vector of question token $$i$$ and $$d_j$$ for the vector of passage token $$j$$, the score is
 
 $$
 s(q, d) = \sum_{i} \max_{j}\; q_i^\top d_j .
 $$
 
-This is almost as good as a cross-encoder and much faster. Re-scoring 1,000 passages took 61 ms, against 10,700 ms for a cross-encoder of the same size. Ranking quality was 34.9% against 36.0%, where BM25 alone gets 16.7% (measured by MRR@10, the average of 1/rank of the first relevant passage).
+In the ColBERT paper this ranked almost as well as a cross-encoder and was about 175 times faster. Scoring 1,000 passages for one question took 61 ms, against 10,700 ms for a cross-encoder of the same size. The ranking quality was 34.9% against 36.0%, where BM25 alone gets 16.7%. The measure is MRR@10: for each question take 1 divided by the rank of the first relevant passage (1 if it is first, 1/2 if it is second, 0 if it is not in the top 10), and average.
 
-The price is storage, since every token of every passage keeps a vector: 154 GiB (when searching the whole collection) for the 8.8 million passages of MS MARCO. Later compression brought this down to 16–25 GiB (Santhanam et al., 2022).
+The price is storage, since every token of every passage keeps a vector: 154 GiB (when searching the whole collection) for the 8.8 million web passages of MS MARCO, the collection used in the paper (1 GiB is about 1.07 GB). Later compression brought this down to 16–25 GiB (Santhanam et al., 2022).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 236" width="640" role="img" aria-label="Three ways to score a passage. Bi-encoder: question tokens and passage tokens are each squeezed into one vector and the two vectors are compared. Late interaction: every token keeps its own vector and each question token is linked to its best-matching passage token. Cross-encoder: all tokens go through one Transformer together.">
@@ -228,7 +230,7 @@ The price is storage, since every token of every passage keeps a vector: 154 GiB
 **How much each step helps.** Anthropic (2024) added these steps one at a time and counted how often a relevant chunk was missing from the top 20, averaged over several kinds of documents. Embeddings alone missed 5.7%. Adding a sentence of context to each chunk (see [the practical knobs](#the-practical-knobs)) gave 3.7%, adding BM25 on top gave 2.9%, and re-ranking the top 150 gave 1.9%. The steps add up because they repair different errors: lost context, exact strings, and coarse scoring.
 
 ## The original RAG model
-Lewis et al. (2020) gave RAG its name. They wanted to train the retriever and the generator together from question–answer pairs alone, although nobody had marked which passage was the right one. Their solution is to let several passages vote, with weights that can be learned.
+Lewis et al. (2020) gave RAG its name. They wanted to train the retriever and the generator together from question–answer pairs alone, although nobody had marked which passage was the right one. Their solution is to average over several passages, with weights that can be learned.
 
 Take the question "When was the Eiffel Tower finished?" and two retrieved passages, with made-up numbers:
 
@@ -239,9 +241,9 @@ Take the question "When was the Eiffel Tower finished?" and two retrieved passag
 
 The probability of the answer "1889" is the weighted average $$0.7 \cdot 0.9 + 0.3 \cdot 0.1 = 0.66$$.
 
-Training pushes this probability up for the correct answer. One way is to move weight to the passage that helps: with weights 0.9 and 0.1 the result is 0.82. So the retriever learns which passages are useful from the answer alone, with no labels on the passages.
+Training pushes this probability up for the correct answer. One way is to move weight to the passage that helps: with weights 0.9 and 0.1 the result is $$0.9 \cdot 0.9 + 0.1 \cdot 0.1 = 0.82$$. In this way the retriever learns which passages are useful from the answer alone, with no labels on the passages.
 
-In symbols, $$x$$ is the question, $$y$$ the answer and $$z$$ a passage. The retriever $$p_\eta(z \mid x)$$ is a dense bi-encoder whose scores are turned into probabilities by a [[Softmax]] over the top $$k$$. The generator $$p_\theta(y \mid x, z)$$ is a sequence-to-sequence model. The weighted average, called **marginalizing** over the passages, is
+In symbols, $$x$$ is the question, $$y$$ the answer and $$z$$ a passage. The retriever $$p_\eta(z \mid x)$$ is a dense bi-encoder whose scores are turned into probabilities by a [[Softmax]] over the top $$k$$. The generator $$p_\theta(y \mid x, z)$$ is a sequence-to-sequence model, which reads one text and writes another. The subscripts $$\eta$$ and $$\theta$$ stand for the weights of the two networks. The sign $$\approx$$ is there because only the top $$k$$ passages are used, not all of them. The weighted average, called **marginalizing** over the passages, is
 
 $$
 p(y \mid x) \approx \sum_{z \in \text{top-}k(x)} p_\eta(z \mid x)\, p_\theta(y \mid x, z) .
@@ -254,46 +256,46 @@ Two details of their setup:
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rag-lewis-architecture.svg" alt="Diagram. Left: example inputs x for question answering, fact verification and Jeopardy question generation. A query encoder q maps x to a vector q(x); maximum inner product search (MIPS) over a document index returns passages z1 to z4. Each passage, together with x, goes to a generator p theta; the outputs are marginalized into the answer y, shown on the right for each task. A dashed arrow across the top reads End-to-End Backprop through q and p theta. The retriever block is labelled non-parametric and the generator parametric." width="680" loading="lazy">
-<figcaption>Figure 3. The original RAG model. The query encoder and the document index form the retriever p<sub>η</sub>; maximum inner product search (MIPS) returns the top passages z, the generator p<sub>θ</sub> conditions on each one together with the input, and the per-passage outputs are marginalized into one answer. The dashed arrow is the point of the design: the loss on the answer trains the query encoder and the generator together, with no labels saying which passage was relevant. The same model serves question answering, fact verification and question generation.
+<figcaption>Figure 3. The original RAG model. The query encoder and the document index form the retriever p<sub>η</sub>; maximum inner product search (MIPS) returns the top passages z, the generator p<sub>θ</sub> reads each one together with the input, and the outputs are averaged into one answer (marginalized). The dashed arrow shows the training: the loss on the answer trains the query encoder and the generator together, with no labels saying which passage was relevant. The same model serves question answering, fact verification and question generation.
 <span class="nb-credit">Source: Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Fig. 1.</span></figcaption>
 </figure>
 
-Most RAG systems today are simpler: a frozen off-the-shelf retriever, a frozen LLM, and the retrieved passages concatenated in the prompt. The marginalization is replaced by letting the model attend to all $$k$$ passages at once.
+Most RAG systems today are simpler: a ready-made retriever and a ready-made LLM, neither trained further, with the retrieved passages written one after another in the prompt. There is no averaging over passages, because the model reads all $$k$$ of them at once.
 
 ## The practical knobs
 - **Chunk size.** Small chunks give precise matches but may cut the answer from its context; large chunks keep context but dilute the embedding (one vector for many topics) and cost prompt tokens. A few hundred tokens is a common start. More elaborate splitting, which looks for topic changes with an embedding model, did not pay for its cost consistently in a systematic test (Qu et al., 2024); splitting along document structure (sections, paragraphs, functions in code) is cheap and worth testing against fixed windows.
 - **Chunks that stand alone.** Cut out of its document, c₂ above no longer says which tower it means, so a search for the Eiffel Tower's height can miss it. Put the context back before embedding and indexing: the title and section heading, or a sentence or two written by a model that has read the whole document (**contextual retrieval**). This was the first gain in the [measurements above](#re-ranking).
-- **$$k$$.** Larger $$k$$ raises recall but adds tokens, cost, and distractors. Many models use information at the beginning and end of a long context more reliably than in the middle, so put the best passages first.
+- **$$k$$.** With a larger $$k$$ the right passage is more often among those retrieved (higher recall). But the prompt gets longer and costs more, and it contains more distractors, passages that look relevant but do not contain the answer. Many models use information at the beginning and end of a long context more reliably than in the middle, so put the best passages first.
 - **Prompt and citations.** Instruct the model to answer only from the passages, to cite them by number, and to say so when they do not contain the answer. Citations make errors checkable.
-- **Query rewriting.** A conversational question ("and how tall is it?") must be rewritten into a standalone query before retrieval.
+- **Query rewriting.** A conversational question ("and how tall is it?") must be rewritten into a question that can be understood alone ("How tall is the Eiffel Tower?") before retrieval, because the search does not see the earlier conversation.
 
-Figure 4 shows the $$k$$ trade-off in the original RAG model on Natural Questions: recall keeps rising with $$k$$, but answer accuracy stops improving after about ten passages.
+Figure 4 shows the effect of $$k$$ in the original RAG model on Natural Questions, a set of questions that people typed into Google, with answers from Wikipedia: recall keeps rising with $$k$$, but answer accuracy stops improving after about ten passages.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/rag-retrieved-docs-k.png" alt="Two line plots against the number of retrieved documents K, from 1 to 50, on Natural Questions. Left: exact match for RAG-Tok rises from about 40 to a peak of 43.6 near K = 10 and then drifts down to 43; RAG-Seq rises from 38.8 to about 44 and stays flat. Right: answer recall at K rises steeply and then slowly, reaching about 83 at K = 50 for RAG-Tok and RAG-Seq, 81 for fixed DPR and 65 for BM25." width="640" loading="lazy">
-<figcaption>Figure 4. The effect of k on Natural Questions. Right: the share of questions whose answer appears in the top k passages (recall@k) climbs quickly up to about k = 10 and slowly after that; the learned dense retriever (RAG, Fixed DPR) is far ahead of the keyword baseline BM25. Left: answer accuracy (exact match) gains almost nothing past k ≈ 10, and for RAG-token it even falls slightly as k grows.
+<figcaption>Figure 4. The effect of k on Natural Questions. Right: the share of questions whose answer appears in the top k passages (recall@k) climbs quickly up to about k = 10 and slowly after that; the learned dense retriever is far ahead of the keyword baseline BM25. (DPR, dense passage retriever, is the bi-encoder that RAG starts from; "Fixed DPR" means it was not trained further.) Left: answer accuracy (exact match, the share of answers identical to the reference answer) gains almost nothing past k ≈ 10, and for RAG-token it even falls slightly as k grows.
 <span class="nb-credit">Source: Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, Fig. 3 (left and middle panels).</span></figcaption>
 </figure>
 
-Two cautions before copying these numbers. The point where accuracy levels off moves with the model, the chunk size and the task: in Anthropic's test above, 20 chunks worked better than 5 or 10, so tune $$k$$ on your own questions. And the lead over BM25 holds for the kind of questions the retriever was trained on. Across the 18 collections of the BEIR benchmark (Thakur et al., 2021), DPR, the dense retriever of this figure, scored on average 48% below BM25. Newer embedding models generalize much better, but BM25 is still the baseline to run on your own documents.
+Two cautions before copying these numbers. The point where accuracy levels off moves with the model, the chunk size and the task: in Anthropic's test above, 20 chunks worked better than 5 or 10, so tune $$k$$ on your own questions. And the lead over BM25 holds for the kind of questions the retriever was trained on. Across the 18 collections of the BEIR benchmark (Thakur et al., 2021), DPR, the dense retriever of this figure, scored on average 48% below BM25. Newer embedding models do better on collections they were not trained on. Still, run BM25 on your own documents as a comparison.
 
 ## Where RAG fails
 **Give each half its own number.** Collect questions with known source passages and measure the retriever by recall@k: how often the right passage is among the top $$k$$. Measure the generator by **faithfulness**: split the answer into single claims and count the share that the retrieved passages support. An answer with 5 claims, 4 of them supported, has faithfulness 0.8, even if the fifth happens to be true. [[Hallucination and Grounding]] shows how to do this claim by claim. Faithful does not mean correct: an answer can repeat a wrong passage perfectly.
 
-**Include questions that your documents *cannot* answer.** Any retrieved text seems to make a model bolder. In one test Gemini 1.5 Pro declined every question without retrieval, but only 18.6% of the same questions with it, although many of the retrieved passages did not contain the answer (Joren et al., 2025).
+**Include questions that your documents *cannot* answer.** A model that is given retrieved text declines to answer less often, even when the text does not help. In one test Gemini 1.5 Pro declined every question without retrieval, but only 18.6% of the same questions with it, although many of the retrieved passages did not contain the answer (Joren et al., 2025).
 
 **Then debug the two halves separately.**
 
 - **The right passage is not in the top $$k$$.** No generator can fix this. Improve chunking, the embedding model, hybrid search or re-ranking.
 - **It was retrieved, but the answer is wrong.** The generator ignored or misread the context, or followed a distractor. Improve the prompt, reduce $$k$$, re-rank, or use a stronger model.
 
-Other failure modes are conflicts between retrieved text and what the model learned in training, outdated or contradictory documents in the index, and context that is simply too long for the model to use well.
+Other failure modes are conflicts between retrieved text and what the model learned in training, outdated or contradictory documents in the index, and a context so long that the model overlooks parts of it.
 
-**Retrieved text is untrusted input.** A document can contain instructions that try to hijack the model (prompt injection), which matters most when the model can act, as [[LLM Agents and Tool Use|agents]] do. It can also simply lie: five planted passages per target question, in an index of 2.7 million, made a RAG system give the attacker's answer 97% of the time (Zou et al., 2024). So control who can write to the index, keep the source of every chunk, and do not let one unverified source decide an answer.
+**Retrieved text is untrusted input.** A document can contain instructions that try to hijack the model (prompt injection), which matters most when the model can act, as [[LLM Agents and Tool Use|agents]] do. It can also contain false statements placed there on purpose: five planted passages per target question, in an index of 2.7 million, made a RAG system give the attacker's answer 97% of the time (Zou et al., 2024). So control who can write to the index, keep the source of every chunk, and do not let one unverified source decide an answer.
 
 **One search or several.** The pipeline above searches once, with the words of the question. That is not enough for "How tall is the statue whose frame Eiffel's company built?": only after reading c₃ do you know that the next search is about the Statue of Liberty. The fix is to make search a tool and let the model call it in a loop: search, read, decide whether the passages are enough, and search again with a better query. The tool can be a vector index, plain keyword search over files, or a web search engine. [[LLM Agents and Tool Use|Agents]] look things up this way, and searching their own stored notes also gives them a long-term memory. The price is several model calls per question, so a single search remains the right choice for simple look-ups.
 
-On hard questions the gain is large. BrowseComp-Plus (Chen et al., 2025) asks questions with many clues over a fixed set of about 100,000 web documents. One search with the full question found only 14.5% of the needed documents in its top 5. GPT-5, using the same retriever as a tool about 22 times per question, collected 79% of them and answered 70% correctly.
+On hard questions, searching several times finds much more. The benchmark BrowseComp-Plus (Chen et al., 2025) asks questions with many clues over a fixed set of about 100,000 web documents. One search with the full question found only 14.5% of the needed documents in its top 5. GPT-5, using the same retriever as a tool about 22 times per question, collected 79% of them and answered 70% correctly.
 
 The retriever still matters inside the loop. With BM25 instead of the embedding model, the same agent answered only 56% correctly.
 
@@ -332,7 +334,7 @@ Add sparse retrieval with BM25 and merge the two rankings (hybrid retrieval). A 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Raising $$k$$ from 5 to 50 retrieves the right passage more often. Why might the answers not get better?</summary>
 
-Recall keeps rising with $$k$$, but answer accuracy levels off: after about ten passages in Figure 4, at other values for other models and chunk sizes. The extra chunks add distractors and prompt tokens, and many models use the middle of a long context less reliably than its beginning and end. Re-ranking and keeping the best few passages, placed first, usually works better.
+Recall keeps rising with $$k$$, but answer accuracy levels off: after about ten passages in Figure 4, at other values for other models and chunk sizes. The extra chunks add distractors and prompt tokens, and many models use the middle of a long context less reliably than its beginning and end. An alternative is to retrieve many passages, re-rank them, and put only the best few into the prompt, the best one first.
 
 </details>
 

@@ -1,12 +1,12 @@
 ---
 title: Data Loading and Storage
 subtitle: "Nạp và lưu trữ dữ liệu huấn luyện"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [scaling, data, pytorch]
 aliases: [Input Pipeline, Data Stall, WebDataset, Shuffle Buffer]
 ---
-> **Vì sao quan trọng?** GPU chỉ huấn luyện được trên dữ liệu đã đến nơi. Nếu đọc, giải mã và tăng cường một batch lâu hơn huấn luyện trên batch đó, thì phần đắt tiền của máy phải ngồi chờ phần rẻ tiền, và đổi sang GPU nhanh hơn cũng chẳng ích gì. Với ảnh, video và ảnh chụp 3D, chuyện này rất hay gặp; với văn bản thì hiếm. Bài này chỉ cách biết bạn đang ở trường hợp nào, vì sao hàng triệu file nhỏ lại chậm, nên lưu và xáo trộn một tập dữ liệu lớn ra sao, và nên thử cách sửa nào trước.
+> **Vì sao quan trọng?** GPU chỉ huấn luyện được trên dữ liệu đã đến nơi. Ổ đĩa và CPU chuẩn bị từng batch: đọc file, giải mã, rồi tăng cường dữ liệu (biến đổi ngẫu nhiên, chẳng hạn lật ảnh). Nếu việc này lâu hơn huấn luyện trên batch đó, thì phần đắt tiền của máy là GPU phải ngồi chờ các phần rẻ hơn, và đổi sang GPU nhanh hơn cũng chẳng ích gì. Với ảnh, video và ảnh chụp 3D, chuyện này rất hay gặp; với văn bản thì hiếm. Bài này chỉ cách biết bạn đang ở trường hợp nào, vì sao hàng triệu file nhỏ lại chậm, nên lưu và xáo trộn một tập dữ liệu lớn ra sao, và nên thử cách sửa nào trước.
 
 **Cần biết trước:** [[PyTorch Essentials]] · [[Monitoring GPUs]] · [[Memory Hierarchy and Bandwidth]] · [[Stochastic Gradient Descent]]<br>**Đọc tiếp:** [[Profiling and Speeding Up Training]] · [[Data Parallelism]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
@@ -21,14 +21,14 @@ $$
 \text{training rate} = \min(F,\, P,\, G),
 $$
 
-trong đó $$F$$ là số mẫu mỗi giây mà nơi lưu trữ cung cấp được, $$P$$ là số mẫu CPU giải mã và tiền xử lý được, còn $$G$$ là số mẫu GPU huấn luyện được. Khi $$F$$ hoặc $$P$$ nhỏ hơn $$G$$, GPU phải ngồi không giữa các batch. Đó là **data stall** (nghẽn dữ liệu; Mohan et al., 2021).
+trong đó $$F$$ là số mẫu mỗi giây mà nơi lưu trữ cung cấp được, $$P$$ là số mẫu CPU giải mã và tiền xử lý được, còn $$G$$ là số mẫu GPU huấn luyện được. Nếu nơi lưu trữ cung cấp 4,000 ảnh mỗi giây, CPU chuẩn bị được 1,000 và GPU có thể huấn luyện trên 3,000, thì tốc độ huấn luyện là 1,000. Khi $$F$$ hoặc $$P$$ nhỏ hơn $$G$$, như ở đây, GPU phải ngồi không giữa các batch. Đó là **data stall** (nghẽn dữ liệu; Mohan et al., 2021).
 
-**Tính tay.** Một H100 huấn luyện ResNet-50 ở tốc độ khoảng 2,900 ảnh mỗi giây, và một ảnh JPEG của ImageNet trung bình nặng khoảng 112 KiB (cả hai số đều từ Andersen et al., 2026). Để theo kịp:
+**Tính tay.** Hãy huấn luyện ResNet-50, một mạng tích chập cho ảnh, trên ImageNet, bộ sưu tập 1.28 triệu ảnh có nhãn. Một GPU H100 huấn luyện được khoảng 2,900 ảnh mỗi giây, nên $$G = 2{,}900$$. Một ảnh JPEG của ImageNet trung bình nặng khoảng 112 KiB, với 1 KiB là 1,024 byte (cả hai số đều từ Andersen et al., 2026). Để theo kịp GPU:
 
-- **Nơi lưu trữ** phải cung cấp $$2{,}900 \times 112$$ KiB, tức khoảng 330 MB/s. Một ổ NVMe tốt gắn trong máy đọc được 6.7 GB/s, gấp hai mươi lần.
-- **CPU** phải giải mã và tăng cường 2,900 ảnh mỗi giây. Trong cùng nghiên cứu, 8 tiến trình nạp dữ liệu là vừa đủ, tức khoảng 360 ảnh cho mỗi lõi. Một máy chủ có 8 GPU như vậy cần 64 lõi chỉ riêng cho việc này.
+- **Nơi lưu trữ** phải cung cấp $$2{,}900 \times 112$$ KiB, tức khoảng 330 MB/s. Một ổ NVMe nhanh, tức ổ flash gắn trong máy, đọc được 6.7 GB/s, gấp hai mươi lần.
+- **CPU** phải giải mã và tăng cường 2,900 ảnh mỗi giây. Trong cùng nghiên cứu, 8 tiến trình nạp dữ liệu, mỗi tiến trình dùng một lõi CPU, là vừa đủ, nên mỗi lõi xử lý khoảng $$2{,}900 / 8 \approx 360$$ ảnh mỗi giây. Một máy chủ có 8 GPU như vậy cần $$8 \times 8 = 64$$ lõi chỉ riêng cho việc này.
 
-Vậy với mô hình này trên ổ đĩa trong máy, khâu đáng lo là CPU. Giờ làm lại phép tính với văn bản. Các tác giả đo lượng dữ liệu mà Llama-3.2-3B tiêu thụ trong lúc giữ cho một H100 bận hoàn toàn: chưa đến 50 KiB mỗi giây. Mô hình ngôn ngữ làm quá nhiều phép tính cho mỗi token, nên gần như ổ đĩa nào cũng đủ nhanh.
+Vậy với mô hình này trên ổ đĩa trong máy, khâu đáng lo là CPU. Giờ làm lại phép tính với văn bản. Các tác giả đo lượng văn bản mà Llama-3.2-3B, một mô hình ngôn ngữ khoảng 3 tỉ tham số, tiêu thụ trong lúc giữ cho một H100 bận hoàn toàn: chưa đến 50 KiB mỗi giây. Một token chỉ có vài byte, nhưng huấn luyện trên nó tốn hàng tỉ phép tính (khoảng 6 cho mỗi tham số, [[FLOPs and Memory of a Transformer]]), nên gần như ổ đĩa nào cũng đủ nhanh.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 222" width="640" role="img" aria-label="Tỷ lệ thời gian một batch dành cho đọc đĩa, giải mã, tiền xử lý và GPU tính toán ở bốn mô hình. 3D-UNet: 83% giải mã, 6% GPU. ResNet-50: 34% giải mã, 43% tiền xử lý, 16% GPU. Whisper-small: 63% GPU. Llama-3.2-1B: 96% GPU">
@@ -80,25 +80,25 @@ Vậy với mô hình này trên ổ đĩa trong máy, khâu đáng lo là CPU. 
 <text class="ts tc" x="497.5" y="212">75%</text>
 <text class="ts tc" x="620.0" y="212">100%</text>
 </svg>
-<figcaption>Hình 1. Thời gian của một batch dành cho việc gì khi một tiến trình duy nhất làm lần lượt mọi thứ, trên H100 với ổ NVMe gắn trong máy (phần trăm; do làm tròn, tổng có thể không đúng 100). Đọc đĩa luôn chỉ là phần nhỏ. Với ảnh chụp 3D và ảnh thường, giải mã và tiền xử lý chiếm phần lớn; với văn bản thì GPU chiếm phần lớn.
+<figcaption>Hình 1. Thời gian của một batch dành cho việc gì khi một tiến trình duy nhất làm lần lượt mọi thứ, trên H100 với ổ NVMe gắn trong máy (phần trăm; do làm tròn, tổng có thể không đúng 100). Các mô hình: 3D-UNet khoanh vùng trong ảnh chụp y tế 3D, ResNet-50 phân loại ảnh, Whisper-small chuyển tiếng nói thành văn bản, còn Llama-3.2-1B là mô hình ngôn ngữ. Đọc đĩa luôn chỉ là phần nhỏ. Với ảnh chụp 3D và ảnh thường, giải mã và tiền xử lý chiếm phần lớn; với văn bản thì GPU chiếm phần lớn.
 <span class="nb-credit">Dữ liệu: Andersen et al. (2026), <a href="https://arxiv.org/abs/2611.37532">Anatomy of a Data Pipeline in Deep Learning Training</a>, Fig. 7. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-Câu trả lời còn tùy vào máy. Năm năm trước đó, Mohan et al. thấy có những mô hình tốn 10 đến 70% mỗi epoch để chờ ổ đĩa, trên một ổ SSD 530 MB/s và chỉ một phần ba tập dữ liệu nằm sẵn trong bộ nhớ. Cả hai kết quả đều đúng: ổ đĩa có phải nút thắt hay không là tùy dữ liệu, mô hình và ổ đĩa của bạn.
+Câu trả lời còn tùy vào máy. Năm năm trước đó, Mohan et al. thấy có những mô hình tốn 10 đến 70% mỗi epoch (một lượt qua tập dữ liệu) để chờ ổ đĩa. Ổ SSD của họ đọc 530 MB/s, chậm hơn ổ NVMe ở trên khoảng 13 lần, và chỉ một phần ba tập dữ liệu nằm sẵn trong bộ nhớ nhờ lần đọc trước (được cache). Cả hai kết quả đều đúng: ổ đĩa có phải nút thắt hay không là tùy dữ liệu, mô hình và ổ đĩa của bạn.
 
 ## Tìm xem khâu nào chậm {#finding-out-which-stage-is-slow}
 
-Bấm giờ data loader ngay trong vòng lặp huấn luyện cho biết GPU *có* phải chờ, nhưng không cho biết *vì sao*. [[Monitoring GPUs]] hướng dẫn bước kiểm tra đầu tiên đó. Để tìm nguyên nhân, hãy so sánh ba lần chạy ngắn, mỗi lần vài trăm bước. Đây là ý tưởng đằng sau công cụ của Mohan et al.:
+**Data loader** là phần của chương trình huấn luyện lo việc đọc, giải mã và tiền xử lý các batch. Đo xem ở mỗi bước vòng lặp huấn luyện phải chờ nó bao lâu thì biết GPU *có* phải chờ, nhưng không biết *vì sao*. [[Monitoring GPUs]] hướng dẫn cách làm bước kiểm tra đầu tiên này. Để tìm nguyên nhân, hãy so sánh ba lần chạy ngắn, mỗi lần vài trăm bước. Đây là ý tưởng đằng sau công cụ của Mohan et al.:
 
 1. **Không nạp dữ liệu.** Tạo sẵn một batch trên GPU rồi huấn luyện lặp đi lặp lại trên nó. Bạn được $$G$$, tốc độ cao nhất có thể đạt.
-2. **Nạp dữ liệu nhưng không đụng đến đĩa.** Huấn luyện trên một tập con nhỏ nằm vừa trong bộ nhớ, sau khi đã chạy qua nó một lượt. Nếu chậm hơn lần 1, giới hạn nằm ở phần việc của CPU (giải mã, tăng cường dữ liệu).
+2. **Nạp dữ liệu nhưng không đụng đến đĩa.** Huấn luyện trên một tập con nhỏ nằm vừa trong bộ nhớ, sau khi đã chạy qua nó một lượt để đưa nó vào bộ nhớ. Bạn được $$\min(P, G)$$. Nếu chậm hơn lần 1, giới hạn nằm ở phần việc của CPU (giải mã, tăng cường dữ liệu).
 3. **Chạy thật.** Huấn luyện trên toàn bộ dữ liệu, bắt đầu khi chưa có gì trong cache. Nếu chậm hơn lần 2, giới hạn nằm ở nơi lưu trữ.
 
-Giả sử ba lần chạy cho 2,900, 1,500 và 1,400 ảnh mỗi giây (số bịa ra). Khi đó mua ổ đĩa nhanh hơn chỉ lợi nhiều nhất 7%, còn sửa phần việc của CPU có thể tăng tốc gần gấp đôi. Nếu lần 3 nhanh bằng lần 1 thì data loader của bạn đã ổn: dừng ở đây.
+Giả sử ba lần chạy cho 2,900, 1,500 và 1,400 ảnh mỗi giây (số bịa ra). Không có ổ đĩa thì bạn được 1,500 thay vì 1,400, nên ổ đĩa nhanh hơn chỉ lợi nhiều nhất 7%. Không có phần việc của CPU thì bạn có thể được đến 2,900 thay vì 1,500, nên sửa phần việc của CPU có thể tăng tốc gần gấp đôi. Nếu lần 3 nhanh bằng lần 1 thì data loader của bạn đã ổn: dừng ở đây.
 
-**Bẫy:** epoch đầu và epoch thứ hai là hai thí nghiệm khác nhau. Linux giữ các file vừa đọc trong phần bộ nhớ còn trống, gọi là **page cache** ([[Processes and Resources]]). Nếu tập dữ liệu nằm vừa trong đó, epoch thứ hai không hề đụng đến đĩa. Đo trên một tập con nằm vừa trong bộ nhớ thì chẳng nói lên điều gì về ổ đĩa.
+**Bẫy:** epoch đầu và epoch thứ hai là hai thí nghiệm khác nhau. Linux giữ nội dung các file vừa đọc trong phần bộ nhớ chưa chương trình nào dùng. Chỗ chứa này gọi là **page cache**, vì bộ nhớ được quản lý theo các khối nhỏ gọi là trang (page) ([[Processes and Resources]]). Nếu cả tập dữ liệu nằm vừa trong đó, epoch thứ hai không hề đụng đến đĩa. Đo trên một tập con nằm vừa trong bộ nhớ thì chẳng nói lên điều gì về ổ đĩa.
 
-Tập dữ liệu chỉ lớn hơn bộ nhớ một chút cũng được lợi ít hơn bạn tưởng. Trong nghiên cứu của Mohan et al., bộ nhớ chứa được 35% dữ liệu, vậy mà mỗi epoch vẫn phải đọc 85% từ đĩa, chứ không phải 65%. Cache giữ lại những gì vừa dùng, nhưng trong một epoch đã xáo trộn, thứ vừa dùng lại chính là thứ còn lâu mới cần đến lần nữa.
+Tập dữ liệu chỉ lớn hơn bộ nhớ một chút cũng được lợi ít hơn bạn tưởng. Trong nghiên cứu của Mohan et al., bộ nhớ chứa được 35% dữ liệu, nên bạn có thể đoán mỗi epoch phải đọc 65% còn lại từ đĩa. Thực tế là 85%. Khi bộ nhớ đầy, cache bỏ đi thứ lâu nhất chưa dùng đến. Nhưng mỗi epoch dùng mỗi mẫu đúng một lần, theo một thứ tự ngẫu nhiên mới. Ảnh nạp ở cuối epoch này thì còn nằm trong cache, còn phần lớn ảnh bạn cần ở đầu epoch sau thì đã bị bỏ đi rồi.
 
 ## Vì sao hàng triệu file nhỏ lại chậm {#why-millions-of-small-files-are-slow}
 
@@ -113,6 +113,8 @@ Lấy một hệ thống file phải chờ 11 ms cho mỗi file và có băng th
 | 12 MB | 11 ms | 10.9 ms | 548 MB/s |
 | 1 GB | 11 ms | 909 ms | 1,087 MB/s |
 
+Ở hàng thứ hai, 1 MB với tốc độ 1100 MB/s mất 0.9 ms, cộng thời gian chờ thì bạn nhận 1 MB trong 11.9 ms, tức 84 MB/s.
+
 Viết bằng ký hiệu, với độ trễ $$L$$ và băng thông $$B$$, đọc $$s$$ byte mất
 
 $$
@@ -121,7 +123,7 @@ $$
 
 Với file lớn, số hạng thứ hai chiếm phần chính và bạn đạt được băng thông như quảng cáo. Với file nhỏ, số hạng thứ nhất chiếm phần chính, và băng thông gần như không còn quan trọng. Hai số hạng bằng nhau tại $$s = L \times B$$, khi đó bạn được một nửa tốc độ tối đa. Ở đây đó là $$0.011 \times 1100 \approx 12$$ MB, hàng thứ ba.
 
-Mở một file trên hệ thống file qua mạng rất tốn kém, vì máy của bạn phải hỏi một **metadata server** (máy chủ quản lý thông tin về file) xem file nằm ở đâu và bạn có quyền đọc không, có khi phải hỏi một lần cho mỗi thư mục trong đường dẫn, rồi mới lấy các byte từ một máy chủ khác. Hình 2 cho thấy hậu quả trên cụm máy của một trường đại học.
+Thời gian chờ dài nhất khi file không nằm trong máy của bạn. Trong một cụm máy (cluster), tức nhóm máy chủ nối với nhau, các máy thường dùng chung một **hệ thống file qua mạng**: file nằm trên các máy chủ riêng và được đọc qua mạng. Để mở một file, máy của bạn phải hỏi một **metadata server** (máy chủ quản lý thông tin về file) xem file nằm ở đâu và bạn có quyền đọc không, có khi phải hỏi một lần cho mỗi thư mục trong đường dẫn. Sau đó mới lấy được các byte từ một máy chủ khác. Hình 2 cho thấy hậu quả trên cụm máy của một trường đại học, với hệ thống file dùng chung tên là Lustre.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 285" width="640" role="img" aria-label="Tốc độ đọc theo kích thước file, cả hai trục thang log. Số đo tăng từ 0.04 MB/s với file 512 byte lên 1100 MB/s với file 10 GB và bám sát đường mô hình">
@@ -163,18 +165,18 @@ Mở một file trên hệ thống file qua mạng rất tốn kém, vì máy c�
 <text class="ts" x="510" y="115">+ byte / (1100 MB/s)</text>
 <text class="ts" x="315.1" y="200">12 MB: đạt nửa tốc độ</text>
 </svg>
-<figcaption>Hình 2. Tốc độ khi đọc nhiều file cùng một kích thước từ hệ thống file Lustre dùng chung của một cụm máy (hệ thống cũ, trước năm 2016; cả hai trục đều là thang log). Mô hình hai con số, khớp bằng tay, đi sát cả năm điểm đo: với file đến khoảng 1 MB, hệ thống chỉ cung cấp 80 đến 90 file mỗi giây, bất kể file to hay nhỏ.
+<figcaption>Hình 2. Tốc độ khi đọc nhiều file cùng một kích thước từ hệ thống file Lustre dùng chung của một cụm máy (hệ thống cũ, trước năm 2016; cả hai trục đều là thang log). Đường cong là công thức ở trên với hai con số, 11 ms và 1100 MB/s, được chọn bằng tay cho khớp. Nó đi sát cả năm điểm đo: với file đến khoảng 1 MB, hệ thống chỉ cung cấp 80 đến 90 file mỗi giây, bất kể file to hay nhỏ.
 <span class="nb-credit">Dữ liệu: Aalto Scientific Computing, <a href="https://scicomp.aalto.fi/triton/usage/smallfiles/">Small files</a>. Đường cong do tính toán. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-**Tính tay.** ImageNet có 1.28 triệu ảnh huấn luyện, tổng cộng khoảng 147 GB. Với 90 file mỗi giây, một epoch mất $$1.28 \times 10^6 / 90 \approx 14{,}000$$ giây, gần bốn tiếng. Cũng chừng ấy byte nhưng nằm trong vài file lớn, đọc ở 1100 MB/s, chỉ mất hơn hai phút. Cùng ổ đĩa, cùng dữ liệu, nhanh hơn một trăm lần.
+**Tính tay.** ImageNet có 1.28 triệu ảnh huấn luyện, tổng cộng khoảng 147 GB. Với 90 file mỗi giây, một epoch mất $$1.28 \times 10^6 / 90 \approx 14{,}000$$ giây, gần bốn tiếng. Cũng chừng ấy byte nhưng nằm trong vài file lớn, đọc ở 1100 MB/s, chỉ mất $$147{,}000 / 1100 \approx 134$$ giây, hơn hai phút một chút. Ổ đĩa và dữ liệu vẫn vậy, nhưng đọc nhanh hơn khoảng một trăm lần.
 
 Có hai lối thoát:
 
 - **Đọc từng khối lớn hơn.** Gói nhiều mẫu vào một file lớn, để hàng nghìn mẫu chia nhau một lần chờ.
-- **Đọc nhiều thứ cùng lúc.** Trong khi một yêu cầu đang chờ, các yêu cầu khác cũng có thể chờ song song. Muốn nhận $$r$$ file mỗi giây khi mỗi file mất $$L$$ giây, cần khoảng $$r \times L$$ yêu cầu đang chạy cùng lúc. Với 2,900 ảnh mỗi giây và 50 ms mỗi ảnh, đó là 145 yêu cầu.
+- **Đọc nhiều thứ cùng lúc.** Trong khi một yêu cầu đang chờ, các yêu cầu khác cũng có thể chờ song song. Muốn nhận $$r$$ file mỗi giây khi mỗi file mất $$L$$ giây, cần khoảng $$r \times L$$ yêu cầu đang chạy cùng lúc. Giả sử mỗi ảnh mất 50 ms. Với 2,900 ảnh mỗi giây của chiếc H100 ở trên, đó là $$2{,}900 \times 0.05 = 145$$ yêu cầu cùng lúc.
 
-Lối thứ hai giải thích vì sao khi đọc từ kho lưu trữ đám mây, có thể cần nhiều tiến trình nạp dữ liệu hơn số lõi CPU: phần lớn chúng chỉ đang chờ. Trong một phép đo của AWS lấy từng ảnh lẻ từ S3, tăng số tiến trình lên 64 trên một máy có 8 CPU ảo cải thiện thông lượng rất nhiều. Khi ảnh được gói trong file tar, 8 tiến trình đã đủ giữ cho GPU bận hoàn toàn.
+Lối thứ hai giải thích vì sao khi đọc từ kho lưu trữ đám mây, có thể cần nhiều tiến trình nạp dữ liệu hơn số lõi CPU: phần lớn chúng chỉ đang chờ. AWS, dịch vụ đám mây của Amazon, đã đo điều này trên kho lưu trữ S3 của họ, với một máy có 8 CPU ảo (số lõi mà máy trên đám mây cung cấp). Khi lấy từng ảnh lẻ, thông lượng còn tăng cho đến 64 tiến trình. Khi ảnh được gói trong file tar (file gói nhiều file nối tiếp nhau vào một file duy nhất), 8 tiến trình đã đủ giữ cho GPU bận hoàn toàn.
 
 ## Chọn định dạng file {#choosing-a-file-format}
 
@@ -190,55 +192,55 @@ Lối thứ hai giải thích vì sao khi đọc từ kho lưu trữ đám mây,
 
 **Shard** là một trong các file lớn cùng nhau chứa toàn bộ tập dữ liệu. Trong các thử nghiệm của AWS, shard cỡ 100 MB đến 1 GB cho kết quả tốt.
 
-**Ánh xạ bộ nhớ** (memory mapping) làm cho một file trông như một mảng trong bộ nhớ; hệ điều hành chỉ nạp một trang khi bạn chạm đến nó. Khóa CS336 của Stanford khuyên dùng cách này khi huấn luyện mô hình ngôn ngữ: file token có thể lớn hơn RAM rất nhiều. Với 2 byte mỗi token, một tỷ token là một file 2 GB.
+**Ánh xạ bộ nhớ** (memory mapping) làm cho một file trông như một mảng trong bộ nhớ; hệ điều hành chỉ nạp một trang (page), tức một khối nhỏ vài KB, khi chương trình đọc thứ gì trong đó. Khóa học về mô hình ngôn ngữ CS336 của Stanford khuyên dùng cách này khi huấn luyện mô hình ngôn ngữ: file token có thể lớn hơn RAM rất nhiều. Với 2 byte mỗi token, một tỷ token là một file 2 GB.
 
 **Chunk phải khớp với cách bạn đọc.** Các định dạng chia chunk lưu mảng thành nhiều khối nhỏ, và phải đọc rồi giải nén cả khối dù bạn chỉ cần một pixel trong đó. Lấy một ảnh 40,000 × 40,000 pixel mà bạn muốn cắt ngẫu nhiên các mảnh 256 × 256:
 
-- Lưu theo từng hàng: một mảnh chạm vào 256 hàng đầy đủ, tức đọc 10 triệu pixel để dùng 65,000, thừa 156 lần.
-- Lưu theo chunk 256 × 256: một mảnh ngẫu nhiên chạm khoảng 4 chunk, thừa 4 lần.
-- Lưu theo chunk 2,048 × 2,048: chỉ chạm khoảng 1.3 chunk, nhưng chunk nào cũng rất lớn, thừa khoảng 80 lần.
+- Lưu theo từng hàng: một mảnh chạm vào 256 hàng đầy đủ, tức phải đọc $$256 \times 40{,}000 \approx 10$$ triệu pixel để dùng $$256 \times 256 \approx 65{,}000$$, gấp 156 lần mức cần.
+- Lưu theo chunk 256 × 256: một mảnh ngẫu nhiên hầu như không bao giờ nằm khớp với lưới. Nó thường chạm 4 chunk, gấp 4 lần mức cần.
+- Lưu theo chunk 2,048 × 2,048: phần lớn các mảnh nằm gọn trong một chunk, trung bình là khoảng 1.3 chunk. Nhưng mỗi chunk có số pixel gấp 64 lần một mảnh, nên phải đọc gấp khoảng 80 lần mức cần.
 
 Chunk quá nhỏ lại đưa ta về vấn đề file nhỏ nếu mỗi chunk là một file riêng; tùy chọn **sharding** của Zarr gói nhiều chunk vào một file.
 
-**Chỉ trả giá giải mã một lần.** Nếu giới hạn là CPU, hãy đổi thứ bạn lưu. PNG là lựa chọn tốn kém cho ảnh chụp: trong nghiên cứu năm 2026, huấn luyện từ file PNG chỉ chạy bằng khoảng một nửa tốc độ so với JPEG, vì CPU giải mã không kịp. Nếu mô hình chỉ nhìn các mảnh cắt 224 pixel, hãy lưu ảnh cỡ 300 pixel, đừng lưu cỡ 4,000 pixel của máy ảnh.
+**Lưu dữ liệu dễ giải mã.** Mỗi epoch lại phải giải mã một ảnh thêm lần nữa, nên nếu giới hạn là CPU, hãy đổi thứ bạn lưu. PNG là lựa chọn tốn kém cho ảnh chụp: trong nghiên cứu năm 2026, huấn luyện từ file PNG chỉ chạy bằng khoảng một nửa tốc độ so với JPEG, vì CPU giải mã không kịp. Nếu mô hình chỉ nhìn các mảnh cắt 224 pixel, hãy lưu ảnh cỡ 300 pixel, đừng lưu cỡ 4,000 pixel của máy ảnh.
 
 ## Xáo trộn khi không thể truy cập ngẫu nhiên {#shuffling-without-random-access}
 
-[[Stochastic Gradient Descent]] giả định mỗi batch là một mẫu ngẫu nhiên. Với file thường thì dễ: chỉ cần xáo trộn danh sách tên file. Nhưng truy cập ngẫu nhiên lại chính là thứ mà các shard lớn muốn tránh. Cách dung hòa thường dùng có hai phần: đọc các shard theo thứ tự ngẫu nhiên, rồi cho các mẫu đi qua một **shuffle buffer** (bộ đệm xáo trộn). Bộ đệm chứa chẳng hạn 5,000 mẫu; mỗi bước lấy ra một mẫu ngẫu nhiên và đưa mẫu tiếp theo của luồng vào chỗ trống.
+[[Stochastic Gradient Descent]] giả định mỗi batch là một mẫu ngẫu nhiên. Với file thường thì dễ: chỉ cần xáo trộn danh sách tên file. Nhưng khi đó mỗi mẫu được đọc từ một chỗ ngẫu nhiên, mỗi lần một lượt đọc nhỏ (truy cập ngẫu nhiên). Shard lớn sinh ra để tránh điều đó. Cách dung hòa thường dùng có hai phần: đọc các shard theo thứ tự ngẫu nhiên, rồi cho các mẫu đi qua một **shuffle buffer** (bộ đệm xáo trộn). Bộ đệm chứa chẳng hạn 5,000 mẫu; mỗi bước lấy ra một mẫu ngẫu nhiên và đưa mẫu tiếp theo của luồng vào chỗ trống.
 
-Bộ đệm chỉ trộn trong phạm vi gần. Một mẫu không bao giờ có thể ra sớm hơn quá một độ dài bộ đệm. Nếu mỗi shard chứa 1,250 ảnh, bộ đệm 5,000 chỉ trộn khoảng bốn shard. Điều đó ổn nếu bản thân mỗi shard đã là một hỗn hợp ngẫu nhiên, và rất tệ nếu các shard theo đúng thứ tự thư mục ban đầu, hết lớp này đến lớp khác.
+Bộ đệm chỉ trộn các mẫu nằm gần nhau trong luồng. Muốn ra thì một mẫu phải vào bộ đệm trước đã, nên nó chỉ có thể tiến lên nhiều nhất 5,000 vị trí. Nếu mỗi shard chứa 1,250 ảnh, bộ đệm 5,000 chỉ trộn khoảng bốn shard. Điều đó ổn nếu bản thân mỗi shard đã là một hỗn hợp ngẫu nhiên, và rất tệ nếu các shard theo đúng thứ tự thư mục ban đầu, hết lớp này đến lớp khác.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/data-loading-shuffling.png" alt="Bốn khung vẽ accuracy trên tập huấn luyện theo epoch cho VGG19 và ResNet18. Hàng trên, dữ liệu lưu theo từng lớp: xáo trộn mỗi epoch và xáo trộn một lần đều đạt khoảng 100%, bộ đệm cửa sổ trượt chỉ ở gần 12% với VGG19 và 35% với ResNet18, còn không xáo trộn thì nằm ở 10%. Hàng dưới, dữ liệu được xáo trộn một lần trước khi lưu: mọi cách trùng nhau và đạt khoảng 100%." width="680" loading="lazy">
-<figcaption>Hình 3. Accuracy trên tập huấn luyện CIFAR-10 với các kiểu xáo trộn khác nhau. Trên: file được sắp theo lớp. "Sliding-window" chính là shuffle buffer thông thường, ở đây lớn bằng 10% tập dữ liệu, và nó thất bại. (MRS là một cách xáo trộn một phần khác.) Dưới: file đã được xáo trộn một lần trước khi huấn luyện, và cách nào cũng tốt, kể cả đọc thẳng từ đầu đến cuối.
+<figcaption>Hình 3. Accuracy huấn luyện của hai mô hình phân loại ảnh, VGG19 và ResNet18, trên CIFAR-10 (ảnh nhỏ thuộc 10 lớp, nên đoán mò được 10%) với các kiểu xáo trộn khác nhau. Trên: file được sắp theo lớp. "Sliding-window" chính là shuffle buffer thông thường, ở đây lớn bằng 10% tập dữ liệu. Mỗi lúc nó chỉ chứa một hoặc hai lớp, và nó dừng ở gần 12% với VGG19 và 35% với ResNet18. (MRS là một cách xáo trộn một phần khác.) Dưới: file đã được xáo trộn một lần trước khi huấn luyện, và cách nào cũng tốt, kể cả đọc thẳng từ đầu đến cuối.
 <span class="nb-credit">Nguồn: Xu et al. (2022), <a href="https://arxiv.org/abs/2206.05830">Stochastic Gradient Descent without Full Data Shuffle</a>, Fig. 2, cắt lấy các khung c, d, g và h, sắp lại chú giải. CC BY 4.0.</span></figcaption>
 </figure>
 
-Hình 3 cho ta quy tắc thực hành: **xáo trộn toàn bộ tập dữ liệu một lần, trước khi ghi ra các shard.** Sau đó chỉ cần thứ tự shard ngẫu nhiên và một bộ đệm vừa phải. Nếu không thể ghi lại dữ liệu, hãy đổ đầy bộ đệm từ nhiều shard cùng lúc: trong cùng bài báo, bộ đệm bằng 2% dữ liệu, lấy từ các khối ngẫu nhiên, cho kết quả ngang với xáo trộn toàn bộ.
+Hình 3 cho ta quy tắc thực hành: **xáo trộn toàn bộ tập dữ liệu một lần, trước khi ghi ra các shard.** Sau đó shard nào cũng đã là một hỗn hợp ngẫu nhiên, nên chỉ cần thứ tự shard ngẫu nhiên và một bộ đệm nhỏ. Nếu không thể ghi lại dữ liệu, hãy đổ đầy bộ đệm từ nhiều shard cùng lúc: trong cùng bài báo, bộ đệm bằng 2% dữ liệu, lấy từ các khối ngẫu nhiên, cho kết quả ngang với xáo trộn toàn bộ.
 
-Hãy đặt bộ đệm *trước* khâu giải mã. Năm nghìn ảnh JPEG chiếm khoảng 0.6 GB; cũng các ảnh đó giải mã thành mảng số thực 224 × 224 thì chiếm 3 GB, trong mỗi tiến trình nạp dữ liệu.
+Hãy đặt bộ đệm *trước* khâu giải mã. Năm nghìn ảnh JPEG cỡ 112 KiB chiếm khoảng 0.6 GB. Giải mã xong, mỗi ảnh thành 3 màu × 224 × 224 pixel × 4 byte, khoảng 0.6 MB, nên cũng chừng ấy ảnh chiếm 3 GB. Mỗi tiến trình nạp dữ liệu có bộ đệm riêng và cần chừng ấy.
 
 ## Bên trong DataLoader của PyTorch {#inside-the-pytorch-dataloader}
 
-[[PyTorch Essentials]] đã giới thiệu `DataLoader` và các tham số của nó. Với `num_workers=8`, tám tiến trình riêng, mỗi tiến trình tự chuẩn bị trọn từng batch và giữ sẵn `prefetch_factor` batch (mặc định là 2). Có hai hệ quả hay làm người ta bất ngờ.
+Trong PyTorch, data loader là một đối tượng tên là `DataLoader`, bọc lấy tập dữ liệu của bạn và phát ra từng batch ([[PyTorch Essentials]] chỉ cách dùng). Tham số `num_workers` định số tiến trình riêng, gọi là **worker**, lo chuẩn bị dữ liệu. Với `num_workers=8`, tám worker tự chuẩn bị trọn từng batch, và mỗi worker giữ sẵn `prefetch_factor` batch (mặc định là 2). Có hai hệ quả hay làm người ta bất ngờ.
 
-**Bộ nhớ tăng theo số worker.** Một batch gồm 1,024 ảnh 3 × 224 × 224 kiểu số thực 32 bit nặng 617 MB. Với 8 worker, mỗi worker 2 batch, đã có gần 10 GB batch nằm chờ; với 48 worker là 59 GB. Trong nghiên cứu năm 2026, bộ nhớ CPU tăng khoảng 2.7 GiB cho mỗi worker, đến 137 GiB với 48 worker, trong khi tốc độ ngừng tăng từ 8 worker. Vì vậy hãy dùng số worker nhỏ nhất đủ giữ cho GPU bận. Gửi ảnh dưới dạng số nguyên 8 bit rồi đổi sang số thực trên GPU làm mỗi batch nhỏ đi bốn lần.
+**Bộ nhớ tăng theo số worker.** Một batch gồm 1,024 ảnh đã giải mã, mỗi ảnh 0.6 MB như ở trên, nặng 617 MB. Với 8 worker, mỗi worker 2 batch, có 16 batch nằm chờ trong bộ nhớ, gần 10 GB; với 48 worker là 96 batch, 59 GB. Trong nghiên cứu năm 2026, bộ nhớ CPU tăng khoảng 2.7 GiB cho mỗi worker, đến 137 GiB với 48 worker, trong khi tốc độ ngừng tăng từ 8 worker. Vì vậy hãy dùng số worker nhỏ nhất đủ giữ cho GPU bận. Gửi ảnh dưới dạng số nguyên 8 bit rồi đổi sang số thực trên GPU làm mỗi batch nhỏ đi bốn lần, vì một số thực 32 bit chiếm 4 byte còn số nguyên 8 bit chỉ chiếm 1.
 
-Kiểu tăng thứ hai trông giống rò rỉ bộ nhớ. Nếu đối tượng dataset giữ một list Python gồm một triệu tên file, mỗi worker dần dần sẽ có một bản sao riêng, vì Python ghi một bộ đếm tham chiếu ngay cạnh mỗi đối tượng mà nó đọc, và việc ghi đó buộc hệ thống phải sao chép vùng nhớ. Cách sửa là giữ những danh sách như vậy trong một mảng duy nhất. `torch.Tensor` là lựa chọn an toàn nhất: nó được đặt trong bộ nhớ dùng chung và chỉ lưu một lần, dù worker được khởi động theo cách nào (Wu, 2022).
+Kiểu tăng thứ hai trông giống rò rỉ bộ nhớ, tức bộ nhớ mà chương trình lấy rồi không bao giờ trả lại. Trên Linux, lúc đầu các worker dùng chung bộ nhớ của tiến trình chính, và hệ thống chỉ sao chép một trang khi có tiến trình ghi vào đó. Giả sử đối tượng dataset giữ một list Python gồm một triệu tên file. Python giữ một bộ đếm ngay cạnh mỗi đối tượng (bộ đếm tham chiếu, cho biết bao nhiêu chỗ đang dùng đối tượng) và cập nhật nó ngay cả khi chương trình chỉ đọc. Vì vậy đọc list cũng là ghi, và mỗi worker dần dần có một bản sao riêng. Cách sửa là giữ những danh sách như vậy trong một mảng duy nhất. `torch.Tensor` là lựa chọn an toàn nhất: nó được đặt trong bộ nhớ dùng chung và chỉ lưu một lần, dù worker được khởi động theo cách nào (Wu, 2022).
 
-**Số ngẫu nhiên có thể bị lặp.** Tăng cường dữ liệu ngẫu nhiên cần một bộ sinh số ngẫu nhiên, và mỗi worker nên có một bộ khác nhau. PyTorch hiện nay lo việc này cho `torch`, `random` và bộ sinh số toàn cục của NumPy: mỗi worker nhận một seed khác nhau. Nhưng nó không thể đặt lại seed cho bộ sinh số do bạn tự tạo.
+**Số ngẫu nhiên có thể bị lặp.** Tăng cường dữ liệu ngẫu nhiên cần một bộ sinh số ngẫu nhiên. Bộ sinh số khởi đầu từ một con số gọi là **seed**, và cùng một seed luôn cho cùng một dãy số. Vì vậy mỗi worker cần một seed khác nhau. PyTorch hiện nay lo việc này cho `torch`, `random` và bộ sinh số toàn cục của NumPy: mỗi worker nhận một seed khác nhau. Nhưng nó không thể đặt lại seed cho bộ sinh số do bạn tự tạo.
 
-Giả sử bạn viết `self.rng = np.random.default_rng(0)` trong `__init__` của dataset. Khi đó worker nào cũng nhận một bản sao y hệt. Chúng tôi đã thử với bốn worker, và cả bốn cho ra cùng những số "ngẫu nhiên" như nhau. Epoch sau lại lặp đúng những số đó, vì mặc định các worker khởi động lại ở mỗi epoch. Khi đó dữ liệu tăng cường kém đa dạng hơn bạn nghĩ, mà không có lỗi nào được báo.
+Giả sử bạn viết `self.rng = np.random.default_rng(0)` trong `__init__` của dataset, tức tạo một bộ sinh số với seed 0 khi dataset được dựng. Khi đó worker nào cũng nhận một bản sao y hệt. Chúng tôi đã thử với bốn worker, và cả bốn cho ra cùng những số "ngẫu nhiên" như nhau. Epoch sau lại lặp đúng những số đó, vì mặc định các worker khởi động lại ở mỗi epoch. Khi đó dữ liệu tăng cường kém đa dạng hơn bạn nghĩ, mà không có lỗi nào được báo.
 
-Cách sửa là tạo bộ sinh số bên trong worker, với seed lấy từ `torch.initial_seed()`, hoặc tạo riêng cho từng mẫu, từ một seed và chỉ số của mẫu.
+Cách sửa là tạo bộ sinh số bên trong worker, với seed lấy từ `torch.initial_seed()`, hàm trả về seed PyTorch riêng của worker, hoặc tạo riêng cho từng mẫu, từ một seed và chỉ số của mẫu.
 
 Dataset đọc theo luồng (`IterableDataset`) lại lặp theo một kiểu khác: worker nào cũng chạy qua toàn bộ luồng, nên hai worker sẽ đưa ra mỗi mẫu hai lần, trừ khi mỗi worker chỉ lấy các shard của riêng mình. WebDataset và thư viện `datasets` của Hugging Face tự chia shard giữa các worker cho bạn; lớp bạn tự viết thì phải tự chia bằng `torch.utils.data.get_worker_info()`.
 
 ## Nhiều GPU, và chạy tiếp sau khi dừng {#several-gpus-and-resuming}
 
-Với nhiều GPU, mỗi tiến trình phải thấy các mẫu khác nhau. Với dataset thông thường, `DistributedSampler` lo việc này; hãy gọi `sampler.set_epoch(epoch)` ở mỗi epoch, nếu không thứ tự sẽ không bao giờ đổi. Nếu tập dữ liệu không chia đều được, nó lặp lại vài mẫu: 10,001 mẫu trên 8 GPU thành 10,008. Điều đó vô hại khi huấn luyện, nhưng làm điểm test bạn báo cáo hơi sai. Với dữ liệu chia shard, hãy để số shard là bội số của số GPU, để GPU nào cũng nhận phần bằng nhau.
+Huấn luyện trên nhiều GPU thường chạy một tiến trình huấn luyện cho mỗi GPU, và mỗi tiến trình phải thấy các mẫu khác nhau. Với dataset mà mẫu nào cũng lấy được theo số thứ tự, `DistributedSampler` lo việc này: nó xáo trộn các số thứ tự rồi chia cho mỗi tiến trình một phần riêng. Hãy gọi `sampler.set_epoch(epoch)` ở mỗi epoch, nếu không thứ tự sẽ không bao giờ đổi. Nếu tập dữ liệu không chia đều được, nó lặp lại vài mẫu: 10,001 mẫu trên 8 GPU thành 10,008, bội số tiếp theo của 8. Điều đó vô hại khi huấn luyện, nhưng làm điểm test bạn báo cáo hơi sai. Với dữ liệu chia shard, hãy để số shard là bội số của số GPU, để GPU nào cũng nhận phần bằng nhau.
 
-Khi một lần chạy dài bị sập giữa epoch, chỉ khôi phục mô hình là chưa đủ: data loader bắt đầu lại epoch từ đầu, và các mẫu ở phần đầu epoch bị thấy hai lần. `StatefulDataLoader` của `torchdata` thay thế trực tiếp cho `DataLoader`, và có thể lưu rồi khôi phục vị trí của nó bằng `state_dict()`. Mặc định nó quay lại vị trí cũ bằng cách bỏ qua lần lượt các mẫu đã dùng, nên có thể chậm.
+Khi một lần chạy dài bị sập giữa epoch, chỉ khôi phục mô hình là chưa đủ: data loader bắt đầu lại epoch từ đầu, và các mẫu ở phần đầu epoch bị thấy hai lần. `StatefulDataLoader` của `torchdata`, một thư viện bổ trợ của dự án PyTorch, thay thế trực tiếp cho `DataLoader`, và có thể lưu rồi khôi phục vị trí của nó bằng `state_dict()`. Mặc định nó quay lại vị trí cũ bằng cách bỏ qua lần lượt các mẫu đã dùng, nên có thể chậm.
 
 ## Nên thử gì, theo thứ tự {#what-to-try-in-order}
 
@@ -246,14 +248,14 @@ Bắt đầu bằng ba lần chạy ở trên. Sau đó dừng lại ngay khi GP
 
 **Nếu giới hạn là CPU:**
 
-1. Tăng dần `num_workers`, tối đa bằng số lõi bạn được cấp. Kiểm tra xem job của bạn có thật sự được cấp chừng ấy lõi không ([[Job Schedulers and Slurm]]).
+1. Tăng dần `num_workers`, tối đa bằng số lõi CPU bạn được dùng. Trên cụm máy dùng chung, bạn chỉ có số lõi đã xin, nên hãy kiểm tra xem job của bạn có thật sự được cấp chừng ấy không ([[Job Schedulers and Slurm]]).
 2. Lưu ảnh nhỏ hơn, dùng JPEG thay vì PNG.
-3. Dùng `torchvision.transforms.v2` trên tensor 8 bit thay cho ảnh PIL, như tài liệu của nó khuyên, và đổi sang số thực ở bước cuối.
-4. Chuyển việc giải mã hoặc tăng cường dữ liệu sang GPU, bằng NVIDIA DALI hoặc TorchCodec. Cách này tốn thêm chút thời gian và bộ nhớ của GPU.
+3. Dùng `torchvision.transforms.v2`, bộ hàm tăng cường ảnh của PyTorch, trên tensor 8 bit thay cho ảnh ở định dạng của PIL, thư viện ảnh thông dụng của Python. Tài liệu của nó khuyên như vậy. Đổi sang số thực ở bước cuối.
+4. Chuyển việc giải mã hoặc tăng cường dữ liệu sang GPU, bằng NVIDIA DALI hoặc TorchCodec, hai thư viện làm việc này. Cách này tốn thêm chút thời gian và bộ nhớ của GPU.
 
 **Nếu giới hạn là nơi lưu trữ:**
 
-1. Chép tập dữ liệu sang ổ đĩa trong máy khi job bắt đầu. Hãy chép một file đã gói (tar), đừng chép một triệu file.
+1. Chép tập dữ liệu từ hệ thống file qua mạng sang ổ đĩa trong máy khi job bắt đầu. Hãy chép một file đã gói (chẳng hạn tar), đừng chép một triệu file.
 2. Gói các file nhỏ thành shard, sau khi xáo trộn một lần.
 
 **Nếu cả hai đều không phải,** thời gian nằm ở mô hình: xem [[Profiling and Speeding Up Training]].
@@ -263,14 +265,14 @@ Bắt đầu bằng ba lần chạy ở trên. Sau đó dừng lại ngay khi GP
 <details class="nb-check" markdown="1">
 <summary markdown="span">GPU của bạn huấn luyện được 1,200 ảnh mỗi giây. Mỗi ảnh là một file JPEG 500 KB, một lõi CPU giải mã được 80 ảnh mỗi giây, bạn có 12 lõi và một ổ đĩa đọc 2 GB/s. Bạn huấn luyện nhanh đến đâu, và cái gì giới hạn bạn?</summary>
 
-Nơi lưu trữ: $$2 \times 10^9 / (5 \times 10^5) = 4{,}000$$ ảnh mỗi giây. CPU: $$12 \times 80 = 960$$. GPU: 1,200. Giá trị nhỏ nhất là 960, vậy CPU là giới hạn và GPU ngồi không khoảng 20% thời gian. Lưu ảnh nhỏ hơn thì có ích; ổ đĩa nhanh hơn thì không.
+Nơi lưu trữ: $$2 \times 10^9 / (5 \times 10^5) = 4{,}000$$ ảnh mỗi giây. CPU: $$12 \times 80 = 960$$. GPU: 1,200. Giá trị nhỏ nhất là 960, vậy CPU là giới hạn. GPU làm 960 trên 1,200 ảnh mỗi giây, tức 80%, và ngồi không khoảng 20% thời gian. Lưu ảnh nhỏ hơn thì có ích; ổ đĩa nhanh hơn thì không.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một hệ thống file dùng chung cần 5 ms cho mỗi file và có băng thông 1 GB/s. Bạn đọc lần lượt từng file 100 KB với tốc độ bao nhiêu, và file nên lớn cỡ nào để đạt một nửa băng thông?</summary>
 
-Mỗi file mất $$5 + 0.1 = 5.1$$ ms, tức khoảng 196 file hay 20 MB mỗi giây: chỉ 2% băng thông. Một nửa tốc độ đạt được tại $$s = L \times B = 0.005 \times 10^9 = 5$$ MB ([Vì sao hàng triệu file nhỏ lại chậm](#why-millions-of-small-files-are-slow)).
+Mỗi file mất 5 ms để chờ cộng $$100 \text{ KB} / (1 \text{ GB/s}) = 0.1$$ ms để truyền, tức 5.1 ms. Như vậy là $$1000 / 5.1 \approx 196$$ file hay 20 MB mỗi giây: chỉ 2% băng thông. Một nửa tốc độ đạt được tại $$s = L \times B = 0.005 \times 10^9 = 5$$ MB ([Vì sao hàng triệu file nhỏ lại chậm](#why-millions-of-small-files-are-slow)).
 
 </details>
 

@@ -1,19 +1,19 @@
 ---
 title: Euclidean Distance
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [foundations, geometry]
 parents: [Distance Measures]
 ---
 
-> **Why it matters.** Euclidean distance is the distance you would measure with a ruler, and many ML methods use it. Least squares minimizes it, k-means and k-nearest neighbours are built on it, and Gaussian densities and RBF kernels are functions of it. Knowing its two weak spots, feature scale and high dimension, saves a lot of debugging.
+> **Why it matters.** Euclidean distance is the distance you would measure with a ruler, and many ML methods use it. [[Linear Regression]] makes its predictions as close as possible to the true values in this distance, and [[k-Nearest Neighbors]] and [[k-Means Clustering]] use it to decide which points are close. It can mislead in two cases: when the features have different units, and when the vectors have very many entries. This note shows both.
 
 **Builds on:** [[Vectors]] · [[Dot Product and Norms]] · [[Distance Measures]] · [[Cosine Similarity]]<br>**Leads to:** [[k-Nearest Neighbors]] · [[k-Means Clustering]] · [[Principal Component Analysis]] · [[Support Vector Machines]]
 {: .nb-path}
 
 ## Pythagoras in d dimensions
 
-It is the length of the straight line between two points, Pythagoras' theorem applied once per coordinate: walk the difference along each axis, square the legs, add them up, take the square root. Every coordinate counts equally, and big differences count more than small ones because they are squared.
+Euclidean distance is the length of the straight line between two points. To compute it, take the difference between the points along each axis, square the differences, add them up, and take the square root. Every entry of the vectors is treated in the same way. Big differences count more than small ones because they are squared: a difference of 10 adds 100 to the sum, a difference of 1 adds only 1.
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/euclidean-distance.svg" alt="" width="120" height="84">
@@ -31,17 +31,17 @@ It is the length of the straight line between two points, Pythagoras' theorem ap
 
 What to notice:
 
-- **The straight line is shorter than the walk.** 5, not 3 + 4 = 7.
+- **The straight line is shorter than the walk.** It is 5 long, the walk is 3 + 4 = 7.
 - **Squares add up, lengths do not.** 3² + 4² = 9 + 16 = 25 = 5².
-- **More dimensions, more legs.** With 100 coordinates there are 100 legs, and the rule stays the same.
+- **More dimensions, more legs.** With 100 entries there are 100 differences to square and add, and the rule stays the same.
 
-For $$x, y \in \mathbb{R}^d$$,
+For two vectors $$x$$ and $$y$$ with $$d$$ entries each, where $$x_i$$ and $$y_i$$ are their $$i$$-th entries,
 
 $$
 d(x, y) = \lVert x - y \rVert_2 = \sqrt{\sum_{i=1}^{d} (x_i - y_i)^2}.
 $$
 
-It is a true metric (non-negative, symmetric, triangle inequality) and it is the L2 [[Dot Product and Norms|norm]] of the difference vector.
+Here $$d(x, y)$$ is the distance, while $$d$$ alone is the number of entries. The formula is the L2 [[Dot Product and Norms|norm]], the ordinary length, of the difference $$x - y$$. It is a metric in the sense of [[Distance Measures]]: it is never negative and is zero only for equal points, it is the same in both directions, and a detour is never shorter.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 268" width="600" role="img" aria-label="Left: Euclidean distance as the hypotenuse of a right triangle. Right: relative contrast between nearest and farthest neighbour shrinks with dimension">
@@ -116,107 +116,117 @@ It is a true metric (non-negative, symmetric, triangle inequality) and it is the
 <text class="t tc" x="470" y="262">dimension d (log scale)</text>
 <text class="tb tc" x="470" y="20">(farthest − nearest) / nearest</text>
 </svg>
-<figcaption>Figure 1. Left: in 2D the Euclidean distance is the hypotenuse, √(3² + 4²) = 5; in d dimensions you just add more squared legs. Right: for 1000 uniform random points in the unit cube, the gap between the farthest and the nearest point (relative to the nearest, averaged over random query points) falls from about 100 in 2D to about 0.12 in 1000D, so "nearest" means less and less.</figcaption>
+<figcaption>Figure 1. Left: in 2D the Euclidean distance is the long side of a right triangle, √(3² + 4²) = 5; in d dimensions you add more squared differences. Right: take 1000 points whose coordinates are random numbers between 0 and 1. From a random query point, measure the distance to the nearest and to the farthest of them. The curve shows the gap between the two, divided by the nearest distance and averaged over many queries. In 2D it is about 100: the farthest point is about 100 times as far away as the nearest. In 1000D it is about 0.12: the farthest is only 12% farther away than the nearest. Both axes are logarithmic, so each step on the vertical axis is a factor of 10.</figcaption>
 </figure>
 
-For example, $$x = (1, 2)$$ and $$y = (4, 6)$$ have differences $$3$$ and $$4$$, so $$d = \sqrt{9 + 16} = 5$$.
+For the two points on the left of Figure 1, $$x = (1, 2)$$ and $$y = (4, 6)$$, the differences are $$4 - 1 = 3$$ and $$6 - 2 = 4$$, so the distance is $$\sqrt{9 + 16} = 5$$.
 
 ## Links to the dot product and cosine
 
-Expanding the square writes a distance in terms of lengths and one dot product:
+The squared distance can be written with the two lengths and one dot product ([[Dot Product and Norms]] derives this):
 
 $$
-\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y,
+\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\, x^\top y .
 $$
 
-Check it on the example above: $$\lVert x \rVert^2 = 5$$, $$\lVert y \rVert^2 = 52$$, $$x^\top y = 16$$, so $$5 + 52 - 32 = 25 = 5^2$$.
+Check it with $$x = (1, 2)$$ and $$y = (4, 6)$$. We have $$\lVert x \rVert^2 = 1 + 4 = 5$$, $$\lVert y \rVert^2 = 16 + 36 = 52$$ and $$x^\top y = 1 \cdot 4 + 2 \cdot 6 = 16$$. So the squared distance is $$5 + 52 - 2 \cdot 16 = 25 = 5^2$$, as before.
 
 This is useful in two ways.
 
-- **Speed.** To find the distances between all pairs of points, a library needs all the dot products $$x^\top y$$. With the points stored as rows of $$X$$, one matrix product $$XX^\top$$ contains all of them.
-- **Link to cosine.** For unit vectors both squared lengths are 1 and the dot product is the cosine, so $$\lVert x - y \rVert^2 = 2 - 2\cos(x, y)$$. A larger cosine means a smaller distance, so both give the same nearest neighbours ([[Cosine Similarity]]).
+- **Speed.** To find the distances between all pairs of points, a program needs the lengths and all the dot products $$x^\top y$$. Write the points as the rows of a table $$X$$. Then one matrix product, $$XX^\top$$, computes all these dot products at once ([[Matrices]]), and computers are very fast at matrix products.
+- **Link to cosine.** If both vectors have length 1, both squared lengths are 1 and the dot product is the cosine of the angle, so $$\lVert x - y \rVert^2 = 1 + 1 - 2\cos(x, y) = 2 - 2\cos(x, y)$$. A larger cosine means a smaller distance, so both give the same nearest neighbours ([[Cosine Similarity]]).
 
 ## Squared or not squared
 
-The **squared** distance is usually what is minimized (it is smooth and its gradient is simply $$2(x - y)$$); the square root does not change which point is nearest. Keep the two apart, though: k-means minimizes squared distances, and $$d^2$$ is not a metric (it breaks the triangle inequality).
+Many methods leave out the square root and work with the **squared** distance. Two facts make this convenient. First, the square root does not change which point is nearest: if $$25 < 36$$, then also $$5 < 6$$. Second, the squared distance has a simple derivative. With one entry, the derivative of $$(x - y)^2$$ with respect to $$x$$ is $$2(x - y)$$. With many entries, collecting the derivatives for all entries gives the vector $$2(x - y)$$, called the gradient ([[Partial Derivatives and Gradients]]).
+
+The two are not interchangeable, though. The squared distance is not a metric, because it breaks the triangle inequality. Take the points 0, 1 and 2 on a line. The squared distance from 0 to 2 is 4, but going by way of 1 gives only $$1 + 1 = 2$$. And adding up squared distances, as [[k-Means Clustering]] does, gives far points more influence than adding up distances.
 
 ## Features with different units
 
 **Metres or centimetres.** Can you change who is "closest" to you just by writing heights in metres instead of centimetres?
 
-Each coordinate enters in its own units, so a feature measured in large numbers dominates. Fix: standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances. (Mahalanobis distance goes further and also undoes correlations.)
+Yes. Take three people described by height and income in k€ (thousand euros): A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Who is closest to A?
 
-Three people as (height, income in k€): A = (170 cm, 50), B = (190 cm, 51), C = (171 cm, 60). Who is closest to A?
+The difference between A and B is 20 cm and 1 k€. Between A and C it is 1 cm and 10 k€.
 
-- Height in centimetres: $$d(A, B) = \sqrt{20^2 + 1^2} = 20.02$$, $$d(A, C) = \sqrt{1^2 + 10^2} = 10.05$$. Answer: C.
-- Height in metres, (1.70, 50) etc.: $$d(A, B) = \sqrt{0.2^2 + 1^2} = 1.02$$, $$d(A, C) = \sqrt{0.01^2 + 10^2} = 10.00$$. Answer: B.
+- Height in centimetres: $$d(A, B) = \sqrt{20^2 + 1^2} = 20.02$$, $$d(A, C) = \sqrt{1^2 + 10^2} = 10.05$$. C is closest.
+- Height in metres, so that A = (1.70, 50) and the differences in height are 0.2 and 0.01: $$d(A, B) = \sqrt{0.2^2 + 1^2} = 1.02$$, $$d(A, C) = \sqrt{0.01^2 + 10^2} = 10.00$$. B is closest.
 
-Nothing about the people changed, only the units. Standardizing removes this arbitrariness.
+The people are the same; only the unit changed. In centimetres the height differences are large numbers and decide the result, in metres the incomes do.
+
+The usual fix is to **standardize** each feature before computing distances. Subtract the average of the feature and divide by its standard deviation, which measures how far the values typically lie from the average:
+
+$$
+x_i \leftarrow \frac{x_i - \mu_i}{\sigma_i} .
+$$
+
+Here $$\mu_i$$ (mu) is the average of feature $$i$$, $$\sigma_i$$ (sigma) is its standard deviation, and the arrow means "replace by". In metres, both the difference and the standard deviation are 100 times smaller than in centimetres, so their ratio, and with it the distance, no longer depends on the unit. Mahalanobis distance ([[Distance Measures]]) also takes into account that features such as height and weight rise and fall together.
 
 ## Distances in high dimensions
 
-For random data in high dimensions, the nearest and farthest neighbours end up at almost the same distance (Figure 1, right).
+For random points with many entries, the nearest and the farthest neighbour end up at almost the same distance, as Figure 1 shows on the right.
 
-The reason is that a squared distance is a sum with one term per coordinate. With few coordinates, a pair of points can be lucky in all of them and land very close. With many coordinates, large and small terms balance out, and every pair gets nearly the same total. For two uniform random points in the unit cube, the squared distance is about
+The reason is that a squared distance is a sum with one term per entry. With 2 entries, both terms can happen to be small, and the points land very close. With 1000 entries it almost never happens that nearly all terms are small. Large and small terms balance out, and every pair gets nearly the same total. Take two points whose entries are random numbers between 0 and 1. Their squared distance is on average
 
-- $$0.33 \pm 0.28$$ in 2 dimensions: the spread is 84% of the average;
-- $$167 \pm 6$$ in 1000 dimensions: the spread is only 4% of the average.
+- $$0.33$$ in 2 dimensions, with a standard deviation of $$0.28$$, which is 84% of the average;
+- $$167$$ in 1000 dimensions, with a standard deviation of $$6$$, which is only 4% of the average.
 
-(The number after ± is the standard deviation.) When all distances are nearly equal, being "nearest" says little, so nearest-neighbour methods on raw high-dimensional inputs become unreliable. Learned low-dimensional representations ([[Principal Component Analysis]], [[Embeddings]]) help.
+When all distances are nearly equal, a small disturbance of the data can change which point is nearest. Methods that rely on nearest neighbours then become unreliable. One remedy is to first describe each input by fewer, more informative numbers. [[Principal Component Analysis]] and [[Embeddings]] do this.
 
-Real data are usually less extreme, because their coordinates depend on each other. For the 1797 digit images of [[Vectors]], 64 pixels each, the relative gap, defined as in Figure 1, is about 3.1 (each image in turn as the query, median); for 1797 uniform random points in 64 dimensions it is about 0.6. And for 98.8% of the images the nearest other image is the same digit. What counts is how many directions the data really vary in, not how many coordinates they have.
+Real data are usually less extreme, because their entries depend on each other. In an image, for example, neighbouring pixels tend to have similar values. Take the 1797 images of handwritten digits from [[Vectors]], each a vector of 64 pixel values, and compute the gap of Figure 1, (farthest − nearest) / nearest, with each image in turn as the query. The middle value (median) is about 3.1, so the farthest image is about 4 times as far away as the nearest. For 1797 random points with 64 entries between 0 and 1 the gap is only about 0.6. The neighbours are also meaningful: for 98.8% of the images the nearest other image shows the same digit. What counts is how many directions the data really vary in, not how many entries the vectors have.
 
-Raw pixels show a second problem: the distance between two inputs need not track what we mean by similar. Figure 2 shows an image and three edits of it that are all at the same Euclidean distance from the original, treating each image as one long vector of pixel values.
+Raw pixels have a second problem: two images can be close or far in pixel values without looking similar or different to us. Figure 2 shows an image and three changed copies. If each image is treated as one long vector of pixel values, all three copies are at the same Euclidean distance from the original.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/euclidean-distance-same-l2-distance.jpg" alt="Four versions of a computer-rendered portrait of a woman, labelled original, shifted, messed up and darkened. The shifted copy is moved by a few pixels, the messed-up copy has black rectangles over both eyes and the mouth, and the darkened copy is uniformly darker." width="680" loading="lazy">
-<figcaption>Figure 2. An image (left) and three altered copies: shifted by a few pixels, with eyes and mouth blacked out, and uniformly darkened. All three are the same L2 pixel distance from the original, although a person would call the shifted and darkened copies nearly identical to it and the blacked-out one clearly different. Distances between raw inputs measure pixel overlap, not content.
+<figcaption>Figure 2. An image (left) and three altered copies: shifted by a few pixels, with eyes and mouth blacked out, and uniformly darkened. All three have the same Euclidean (L2) distance from the original, although a person would call the shifted and darkened copies nearly identical to it and the blacked-out one clearly different. The distance compares the pixels at each position; it does not know what the image shows.
 <span class="nb-credit">Source: Andrej Karpathy, <a href="https://cs231n.github.io/classification/">CS231n: Image Classification</a>, Stanford. MIT licence.</span></figcaption>
 </figure>
 
 ## Euclidean distance inside ML
 
-Many methods minimize or compare squared Euclidean distances, often without saying so.
+Many methods minimize or compare squared Euclidean distances, even when their description does not mention a distance. Each has its own note later in the book.
 
-- [[Linear Regression]]: least squares minimizes the squared Euclidean length of the residual vector $$\lVert y - X\theta \rVert^2$$.
-- [[Principal Component Analysis]] finds the subspace that minimizes squared Euclidean reconstruction error.
-- [[Support Vector Machines]] with an RBF kernel use $$\exp(-\gamma \lVert x - y \rVert^2)$$; the margin is a Euclidean distance too.
-- [[Gaussian Mixture Models and EM]]: an isotropic Gaussian density depends on $$x$$ only through $$\lVert x - \mu \rVert^2$$.
+- [[Linear Regression]] predicts numbers, such as house prices. Put all the true values into one vector $$y$$ and all the predictions into another, $$X\theta$$, where $$X$$ holds the data and $$\theta$$ the weights. Training finds the weights with the smallest squared distance $$\lVert y - X\theta \rVert^2$$. This is called **least squares**.
+- [[Principal Component Analysis]] describes each point by a few numbers and then rebuilds the point from them. It picks the description for which the squared distances between the original and the rebuilt points add up to the least.
+- [[Support Vector Machines]] separate two classes with a boundary that stays as far as possible, in Euclidean distance, from the nearest points of both. They can also use the similarity $$\exp(-\gamma \lVert x - y \rVert^2)$$, which falls from 1 toward 0 as the distance grows; the positive number $$\gamma$$ sets how fast.
+- [[Gaussian Mixture Models and EM]] uses bell-shaped distributions. If such a bell has the same width in every direction, its height at a point $$x$$ depends only on the squared distance $$\lVert x - \mu \rVert^2$$ to its centre $$\mu$$.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Compute the Euclidean distance between $$x = (1, 2, 2)$$ and $$y = (4, 6, 2)$$.</summary>
 
-The difference is $$(3, 4, 0)$$, so $$d = \sqrt{9 + 16 + 0} = 5$$. The third coordinate agrees and adds nothing.
+The difference is $$(3, 4, 0)$$, so $$d = \sqrt{9 + 16 + 0} = 5$$. The third entries are equal, so they add nothing.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">k-nearest neighbours only needs to rank distances. Does it matter whether you use $$d$$ or $$d^2$$?</summary>
+<summary markdown="span">To find the k nearest neighbours of a point, you only need to rank distances. Does it matter whether you use the distance $$d$$ or its square $$d^2$$?</summary>
 
-No. Squaring is increasing for non-negative numbers, so it keeps the order of the distances and the same neighbours come out. Using $$d^2$$ saves a square root per comparison. It does matter when distances are added up or weighted, as in k-means' objective or an RBF kernel (see [Squared or not squared](#squared-or-not-squared)).
+No. For non-negative numbers, a larger number has a larger square, so the order of the distances stays the same and the same neighbours come out. Using $$d^2$$ also saves computing a square root for each comparison. It does matter when distances are added up, as in k-means, because squaring gives the large ones more influence (see [Squared or not squared](#squared-or-not-squared)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two features: income in dollars (range about 100,000) and age in years (range about 60). Which one decides who is nearest, and what is the fix?</summary>
 
-Income. A gap of a few thousand dollars outweighs any possible gap in age, because each coordinate enters in its own units. Standardize each feature, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$, before computing distances.
+Income. A gap of 5,000 dollars adds $$5{,}000^2 = 25{,}000{,}000$$ to the squared distance, while the largest possible gap in age adds only $$60^2 = 3{,}600$$. Standardize each feature before computing distances: subtract its average and divide by its standard deviation, $$x_i \leftarrow (x_i - \mu_i)/\sigma_i$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">For unit vectors $$\lVert x \rVert = \lVert y \rVert = 1$$, write $$\lVert x - y \rVert^2$$ using the cosine similarity.</summary>
 
-$$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x \cdot y = 2 - 2\cos\theta$$. On normalized embeddings, ranking by Euclidean distance and ranking by [[Cosine Similarity]] give the same order.
+$$\lVert x - y \rVert^2 = \lVert x \rVert^2 + \lVert y \rVert^2 - 2\,x^\top y = 1 + 1 - 2\cos\theta = 2 - 2\cos\theta$$, where $$\theta$$ is the angle between them. So for vectors of length 1, ranking by Euclidean distance and ranking by [[Cosine Similarity]] give the same order.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Why is nearest-neighbour search on raw pixels a poor way to find similar images?</summary>
 
-Mainly because pixel distance measures pixel overlap, not content: a shifted copy of an image can be as far away as one with the eyes blacked out (Figure 2). High dimension adds a second problem: the more independent directions the images vary in, the closer together the nearest and farthest distances get. Small, centred images such as the digits in [[Vectors]] are a case where raw pixels still work. In general, compare learned [[Embeddings]] instead.
+Mainly because the distance compares pixels position by position and does not know what the image shows: a slightly shifted copy can be as far away as one with the eyes blacked out (Figure 2). The many entries add a second problem: the more independent directions the images vary in, the closer together the nearest and farthest distances get. Small, centred images such as the digits in [[Vectors]] are a case where raw pixels still work. In general, compare [[Embeddings]] instead, vectors that a model has learned so that images with similar content lie close together.
 
 </details>
 

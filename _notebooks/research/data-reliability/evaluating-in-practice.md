@@ -1,18 +1,18 @@
 ---
 title: Evaluating Prediction Models in Practice
-updated: 2027-01-01
+updated: 2027-01-02
 order: 7
 tags: [evaluation, data-reliability]
 aliases: [External Validation, Decision Curve Analysis, Net Benefit]
 ---
-> **Why it matters.** A model can rank cases well on a test set and still be useless, or harmful, when people act on it. The outcome also depends on the decision threshold, on whether the model works in a new place, on whether people ignore it or trust it too much, and on how its use changes the data. This note shows how to check each of these.
+> **Why it matters.** A model can rank cases well on a test set, with the risky ones above the safe ones, and still be useless, or harmful, when people act on it. The outcome also depends on the decision threshold, the probability above which people act, on whether the model works in a new place, on whether people ignore it or trust it too much, and on how its use changes the data. This note shows how to check each of these.
 
 **Builds on:** [[Evaluation Metrics]] · [[Train, Validation and Test Sets]] · [[Distribution Shift]] · [[Calibration and Uncertainty]]<br>**Leads to:** [[Fairness in Machine Learning]] · [[Causal Inference]]
 {: .nb-path}
 
 ## A better score is not a better outcome
 
-Booking.com compared 23 pairs of models, a current one and its proposed successor. For each pair the team knew how much the offline score improved, and how much the business result changed in a randomized experiment. The correlation between the two was $$-0.1$$, with a 90% interval from $$-0.45$$ to $$0.27$$ (Bernardi et al., 2019). A better score did not predict a better result. This was one website, so it need not hold everywhere, but it is a good warning.
+Booking.com compared 23 pairs of models, a current one and its proposed successor. For each pair the team knew how much the offline score, the one on stored test data, improved. They also knew how much the business result changed in a randomized experiment, where chance decides which visitor gets which model. The correlation between the two was $$-0.1$$, with a 90% interval from $$-0.45$$ to $$0.27$$ (Bernardi et al., 2019). A correlation of 1 would mean that the two always rise together, and 0 that they have no linear relation. So a better score did not predict a better result. This was one website, so it need not hold everywhere, but it is a good warning.
 
 The gap is easy to understand if you write down what must happen before a prediction helps anyone:
 
@@ -21,9 +21,9 @@ The gap is easy to understand if you write down what must happen before a predic
 3. its output leads to a **different action** from the one people would have taken anyway;
 4. that action **improves the outcome**.
 
-A test set checks part of step 2. If any step fails, the benefit is zero, whatever the AUC.
+A test set checks part of step 2. If any step fails, the benefit is zero, however high the AUC is. (The AUC is the chance that the model ranks a random positive case above a random negative one: 1 is perfect, 0.5 is guessing.)
 
-Schools in Wisconsin are a clear example. For a decade an early-warning system scored students by their risk of not finishing school. The scores were accurate: about 97% of students labelled low-risk graduated on time, against 70% of those labelled high-risk. But did the label help them? Perdomo et al. (2023) compared students just above and just below the cut-off. The estimated effect on graduation was $$+5\%$$, with a 95% interval from $$-2\%$$ to $$+12\%$$. The ranking was good; the benefit could not be shown.
+Schools in Wisconsin are a clear example. For a decade an early-warning system scored students by their risk of not finishing school. The scores were accurate: about 97% of students labelled low-risk graduated on time, against 70% of those labelled high-risk. But did the label help them? Perdomo et al. (2023) compared students just above and just below the cut-off between the two labels. Their scores are almost the same, so a difference in graduation should come from the label. The estimated effect on graduation was $$+5\%$$, with a 95% interval from $$-2\%$$ to $$+12\%$$. This interval contains 0, so the label may have had no effect at all. The ranking was good, but a benefit could not be shown.
 
 So before choosing any metric, write one sentence: *who* sees the output, *when*, and *what they will do differently*. "A fraud analyst sees the ten riskiest payments every hour and phones the customer" can be evaluated. "The model detects fraud" cannot.
 
@@ -43,11 +43,11 @@ Leakage, information in the test that will not exist in real use, makes a test t
 | **Leave one site out** | Each site in turn, trained on the others | How much does performance vary between places? |
 | **External** | A source that played no part in development | Does it work *there*? |
 
-The maker of the sepsis alert had reported AUCs of 0.76 to 0.83. Independent researchers at one university hospital measured 0.63. At the alert level they studied, it missed 67% of the patients with sepsis while flagging 18% of all patients (Wong et al., 2021).
+The maker of the sepsis alert had reported AUCs of 0.76 to 0.83. Independent researchers at one university hospital measured 0.63. At the score above which the alert was set to go off in their study, it missed 67% of the patients with sepsis while flagging 18% of all patients (Wong et al., 2021).
 
-One reason for such drops is that the model learned the place instead of the task. Zech et al. (2018) trained a pneumonia detector on X-rays from two hospital systems. In one, 34% of the images showed pneumonia; in the other, 1%. Just sorting the images by hospital, without looking at any lung, gives an AUC of 0.861 on the pooled data. The trained model reached 0.931 on pooled test images, but 0.815 at a third hospital. So **report the score inside each site**. A pooled score can reward a model for recognizing where a case came from.
+One reason for such drops is that the model learned the place instead of the task. Zech et al. (2018) trained a pneumonia detector on X-rays from two hospital systems. In one, 34% of the images showed pneumonia; in the other, 1%. An image from the first one is therefore far more likely to show pneumonia. Just sorting the images by hospital, without looking at any lung, gives an AUC of 0.861 on the pooled data, the images of both together. The trained model reached 0.931 on pooled test images, but 0.815 at a third hospital, where this shortcut does not help. So **report the score inside each site**. A pooled score can reward a model for recognizing where a case came from.
 
-Size matters too. For one hospital risk model, Riley et al. (2024) calculated that 347 patients were enough to measure the AUC, but 949 (408 of them with the outcome) to check calibration properly. A common rule of thumb asks for 100 cases with the outcome and 100 without. If your set is small, say so and show the intervals.
+Size matters too. For one hospital risk model, Riley et al. (2024) calculated that 347 patients were enough to measure the AUC, but 949 (408 of them with the outcome) to check calibration properly, that is, whether a predicted 20% really happens in 20% of such cases. A common rule of thumb asks for 100 cases with the outcome and 100 without. If your set is small, say so and show the intervals.
 
 Each validation speaks for one population, one period and one use. No model is "validated" for good.
 
@@ -55,7 +55,7 @@ Each validation speaks for one population, one period and one use. No model is "
 
 ### The threshold comes from the consequences
 
-Start with a question you can ask any user: *"how many needless inspections would you accept to catch one real fault?"* Say the answer is 9. Catching one fault is then worth 9 inspections. Now look at 100 machines that all get the same probability of a fault, assuming that it is calibrated:
+Start with a question you can ask any user: *"how many needless inspections would you accept to catch one real fault?"* Say the answer is 9. Catching one fault is then worth 9 inspections. Now look at 100 machines that all get the same probability of a fault, and assume that it is calibrated, so that at 20% there really are 20 faults among them. The gain is counted in inspections, and inspecting is worth it when the gain is larger than the number of needless inspections:
 
 | probability | real faults | gain | needless inspections | inspect? |
 |---|---|---|---|---|
@@ -65,29 +65,29 @@ Start with a question you can ask any user: *"how many needless inspections woul
 
 So this user should act above 10%. The threshold comes from the answer 9, and the model plays no part in it.
 
-**In general**, suppose acting on a true case gains $$B$$ and acting on a false one costs $$C$$. With a calibrated probability $$p$$, acting is worth it when the expected gain is positive:
+**In general**, suppose acting on a true case gains $$B$$ and acting on a false one costs $$C$$. With a calibrated probability $$p$$, you gain $$B$$ with probability $$p$$ and lose $$C$$ with probability $$1 - p$$. Acting is worth it when the average result is positive, which gives the threshold $$p_t$$:
 
 $$
 p\,B - (1 - p)\,C > 0 \quad\Longleftrightarrow\quad p > p_t = \frac{C}{B + C} .
 $$
 
-For the user above, $$C/B = 1/9$$ and $$p_t = 1/10$$. People weigh costs differently, so evaluate a *range* of thresholds.
+For the user above, $$B = 9$$ and $$C = 1$$ inspection, so $$p_t = 1/(9 + 1) = 0.1$$. People weigh costs differently, so evaluate a *range* of thresholds.
 
 ### Net benefit
 
-The same exchange turns a whole test result into one number. For the user above, 9 false alarms cancel one true case. Say a model is tested on 1,000 cases and acts on 30 true ones and 90 false ones. The false alarms cancel $$90/9 = 10$$ true cases, so 20 are left. Divided by the 1,000 cases, so that test sets of different sizes can be compared, that is $$0.02$$.
+The same exchange turns a whole test result into one number. For the user above, 9 false alarms cancel one true case. Say a model is tested on 1,000 cases and acts on 30 true ones and 90 false ones. The false alarms cancel $$90/9 = 10$$ true cases, so $$30 - 10 = 20$$ are left. Divided by the 1,000 cases, so that test sets of different sizes can be compared, that is $$20/1000 = 0.02$$.
 
-**In general**, acting above $$p_t$$ on $$n$$ test cases gives $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$ in total. Divide by $$B$$ to count in true cases, and by $$n$$ to get a value per case. With $$C/B = p_t/(1 - p_t)$$ from the formula above:
+**In general**, let $$\mathrm{TP}$$ be the number of true cases you act on (true positives) and $$\mathrm{FP}$$ the number of false ones (false positives). Acting above $$p_t$$ on $$n$$ test cases gives $$\mathrm{TP} \cdot B - \mathrm{FP} \cdot C$$ in total. Divide by $$B$$ to count in true cases, and by $$n$$ to get a value per case. With $$C/B = p_t/(1 - p_t)$$ from the formula above:
 
 $$
 \mathrm{NB}(p_t) = \frac{\mathrm{TP}}{n} - \frac{\mathrm{FP}}{n} \cdot \frac{p_t}{1 - p_t} .
 $$
 
-This is the **net benefit** (Vickers and Elkin, 2006). True positives are income, false positives are spending, and the threshold sets the exchange rate. A model must beat two rivals that cost nothing to build: **act on everyone** and **act on no one**.
+This is the **net benefit** (Vickers and Elkin, 2006). The factor $$p_t/(1 - p_t)$$ is an exchange rate: it says how many true cases one false alarm costs, $$1/9$$ for the user above. A model must beat two rivals that cost nothing to build: **act on everyone** and **act on no one**.
 
 ### A real model by hand
 
-ADNEX estimates the probability that an ovarian tumour is malignant, which helps to choose between simple and more extensive surgery. It was tested on 894 women, of whom 434 had a malignant tumour (Van Calster et al., 2025). At a threshold of 10%, the exchange rate is $$0.1/0.9 = 1/9$$.
+ADNEX estimates the probability that an ovarian tumour is malignant, which helps to choose between simple and more extensive surgery. It was tested on 894 women, of whom 434 had a malignant tumour (Van Calster et al., 2025). "Acting" here means the more extensive operation. At a threshold of 10%, the exchange rate is $$0.1/0.9 = 1/9$$. Acting on everyone reaches all 434 women with cancer and $$894 - 434 = 460$$ without, so its net benefit is $$434/894 - (460/894)/9$$; the model's is computed in the same way.
 
 | Policy | TP | FP | Net benefit |
 |---|---|---|---|
@@ -95,7 +95,7 @@ ADNEX estimates the probability that an ovarian tumour is malignant, which helps
 | Act on everyone | 434 | 460 | $$0.4855 - 0.5145/9 = 0.428$$ |
 | Model, act above 10% | 414 | 164 | $$0.4631 - 0.1834/9 = 0.443$$ |
 
-The model wins by 0.014, which sounds like nothing. Translate it into the decision. Compared with operating extensively on everyone, the model spares 296 women and misses 20 cancers. At 9 needless operations per missed cancer, the balance is $$(296 - 9 \times 20)/894 = 0.13$$: as good as sparing **13 women in 100 without missing one cancer**. The AUC of 0.91 tells you none of this.
+The model wins by 0.014 (before rounding), which sounds like nothing. Translate it into the decision. Compared with operating extensively on everyone, the model spares $$460 - 164 = 296$$ women a needless operation and misses $$434 - 414 = 20$$ cancers. At this threshold one missed cancer weighs as much as 9 needless operations, so the 20 missed ones cancel 180 of the 296. Per woman tested, the balance is $$(296 - 9 \times 20)/894 = 0.13$$: as good as sparing **13 women in 100 without missing one cancer**. The AUC of 0.91 tells you none of this.
 
 Doing this at every threshold gives a **decision curve** (Figure 1). To read it, mark the thresholds that sensible users would choose, and check that the model is on top there. Do not use the curve to pick the threshold: that comes from the consequences.
 
@@ -133,11 +133,11 @@ Doing this at every threshold gives a **decision curve** (Figure 1). To read it,
 <text class="t" x="221.3" y="198.3">act on no one</text>
 <text class="t" x="76.1" y="148.0">same model,</text><text class="t" x="76.1" y="164.0">risks ÷ 5</text>
 </svg>
-<figcaption>Figure 1. Decision curves (computed) for ADNEX in 894 women. In the shaded range, 5% to 40%, the model (blue) is at least as good as both simple policies, though at 5% it hardly differs from acting on everyone. The grey curve is the same model with every probability divided by 5. Its AUC is identical, 0.911, but it is worse than acting on everyone, and above 20% it never acts.
+<figcaption>Figure 1. Decision curves (computed) for ADNEX in 894 women. In the shaded range, 5% to 40%, the model (blue) is at least as good as both simple policies, though at 5% it hardly differs from acting on everyone. The grey curve is the same model with every probability divided by 5. Its AUC is identical, 0.911, but at a threshold of 10%, for example, it is worse than acting on everyone. Above 20% it never acts, because a probability divided by 5 is at most 20%.
 <span class="nb-credit">Data: Van Calster et al. (2025), <a href="https://github.com/benvancalster/PerfMeasuresOverview">case-study predictions and outcomes</a>. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
-The grey curve is the main lesson. Dividing every risk by 5 leaves the ranking, and so the AUC, untouched. But at the 10% threshold the model now misses 119 of the 434 cancers, and its net benefit falls to 0.347, below acting on everyone. **A badly calibrated model can be worse than no model.** Accuracy and F1 do not protect you either. When Van Calster et al. corrected ADNEX's probabilities, which were too low for these patients, net benefit at 10% barely changed, while accuracy *fell* from 0.79 to 0.69. Accuracy counts a missed cancer and a needless operation as equal, and here they are not.
+Look at the grey curve. Dividing every risk by 5 leaves the ranking, and so the AUC, untouched. But a woman to whom the model gave 40% now gets 8% and falls below the 10% threshold. There the model now misses 119 of the 434 cancers, and its net benefit falls to 0.347, below acting on everyone. **A badly calibrated model can be worse than no model.** Accuracy and F1 do not protect you either. When Van Calster et al. corrected ADNEX's probabilities, which were too low for these patients, net benefit at 10% barely changed, while accuracy *fell* from 0.79 to 0.69. Higher probabilities put more women above 10%, so fewer cancers are missed and more operations are needless. Accuracy counts both mistakes as equal, and here they are not.
 
 Net benefit has limits. If two nurses can see 20 patients a day, the useful number is how many real cases are among those 20. And it assumes that acting on a true case helps, which no test set can show.
 
@@ -147,7 +147,7 @@ Net benefit has limits. If two nurses can see 20 patients a day, the useful numb
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/evaluating-in-practice-human-ai.png" alt="Forest plot with two columns. Human-AI synergy, compared with the best of human or AI alone: all effects about minus 0.23; AI better alone minus 0.54; human better alone plus 0.46; creation tasks plus 0.19 with an interval crossing zero; decision tasks minus 0.27. Human augmentation, compared with the human alone: all effects positive, about 0.64 overall." width="680" loading="lazy">
-<figcaption>Figure 2. Left: the human-AI pair compared with the better of the two alone. Right: the pair compared with the human alone. Values above zero favour the pair; n counts effect sizes, not people. The pair usually beats the human, but not the better partner, especially in tasks that require choosing between options.
+<figcaption>Figure 2. Left: the human-AI pair compared with the better of the two alone. Right: the pair compared with the human alone. Values above zero favour the pair. Each value is an effect size, a difference in performance divided by how much the results usually vary, so that different experiments can be averaged; n counts effect sizes, not people. The pair usually beats the human, but not the better partner, especially in tasks that require choosing between options.
 <span class="nb-credit">Source: Vaccaro, Almaatouq and Malone (2024), <a href="https://doi.org/10.1038/s41562-024-02024-1">When combinations of humans and AI are useful</a>, Fig. 2 (first rows and axis only). CC BY 4.0.</span></figcaption>
 </figure>
 
@@ -161,15 +161,15 @@ So measure three things: the person, the model, and the person *with* the model.
 
 **Then, with a control group.** Only a comparison with and without the model, ideally randomized, shows its effect ([[Causal Inference]]). Recent trials show three patterns:
 
-- **The value can lie somewhere unexpected.** In a Swedish trial with 105,934 women, AI helped decide whether one or two radiologists should read each mammogram. Cancers that surfaced between screenings were no more frequent, 1.55 against 1.76 per 1,000 (Gommers et al., 2026), and there were 44% fewer readings to do (Hernström et al., 2025).
+- **The value can lie somewhere unexpected.** In a Swedish trial with 105,934 women, AI helped decide whether one or two radiologists should read each mammogram. Cancers that surfaced between screenings, which the screening may have missed, were no more frequent with AI: 1.55 per 1,000 women against 1.76 without it (Gommers et al., 2026). And there were 44% fewer readings to do (Hernström et al., 2025). So the clear gain was in the radiologists' time.
 - **A good score can change nothing.** On one hospital ward, 10,422 visits were randomized to beds with or without a display of predicted risk. A large jump in the risk score did go with a hospital stay twice as long. Outcomes did not improve (Keim-Malpass et al., 2026). The display did not ask anyone to do anything in particular.
 - **Strong alone, weak in use.** Language models given written medical cases named a relevant condition in 95% of them. Members of the public using the *same* models did so in fewer than 35%, no better than people using whatever source they liked (Bean et al., 2026). They left out details or did not follow correct suggestions. Benchmarks ([[Evaluating LLMs]]) did not predict this.
 
-Choose the outcome with care. In a trial of a language-model assistant in Kenyan clinics, with 9,691 patients, records and treatment plans were clearly better, but the number of failed treatments did not clearly fall: the odds ratio was 0.77, with an interval from 0.55 to 1.08 (Agweyu et al., 2026). Only about 2% of treatments failed, so proving a modest benefit needs a far larger trial. This is the usual dilemma: the outcome people care about is rare, and the one that is easy to measure may not matter. Report both, and say in advance which one decides.
+Choose the outcome with care. In a trial of a language-model assistant in Kenyan clinics, with 9,691 patients, records and treatment plans were clearly better, but the number of failed treatments did not clearly fall: the odds ratio was 0.77, with an interval from 0.55 to 1.08 (Agweyu et al., 2026). The odds are failures divided by non-failures; a ratio of 0.77 means 23% lower odds with the assistant, and 1 means no difference, which the interval still includes. Only about 2% of treatments failed, so proving a modest benefit needs a far larger trial. This is the usual dilemma: the outcome people care about is rare, and the one that is easy to measure may not matter. Report both, and say in advance which one decides.
 
 ## After launch, the model changes the data
 
-**Some labels disappear.** A bank blocks a suspicious payment. Was it fraud? Nobody will ever know. Decisions determine which outcomes you see, the **selective labels** problem (Lakkaraju et al., 2017). One remedy is to let a small random share through. Stripe has described doing this with 5% of the payments it would have blocked. If 50 such payments go through and 35 are fraud, about 70% of all blocked payments were fraud. The random share costs money, and it is the price of knowing whether the model works.
+**Some labels disappear.** A bank blocks a suspicious payment. Was it fraud? Nobody will ever know. Decisions determine which outcomes you see, the **selective labels** problem (Lakkaraju et al., 2017). One remedy is to let a small random share through. Stripe has described doing this with 5% of the payments it would have blocked. Say 50 such payments go through and 35 turn out to be fraud (invented numbers). They were chosen at random, so the same share, $$35/50 = 70\%$$, should hold approximately for all payments the model wanted to block. The random share costs money, and it is the price of knowing whether the model works.
 
 **Success can look like failure.** A prediction that changes what happens is called **performative** (Perdomo et al., 2020). Figure 3 shows a simple case: everyone with a risk above 20% gets an action that lowers it. The better the action works, the fewer bad outcomes there are, and the worse the model *appears*, because the people it warned about are now fine. Someone may switch it off, or retrain it on the new data and teach it that those people were never at risk.
 
@@ -204,12 +204,12 @@ Choose the outcome with care. In a trial of a language-model assistant in Kenyan
 <path class="c2 thick" d="M365.0,153.7 L378.4,156.8 L391.9,159.8 L405.3,162.9 L418.8,166.0 L432.2,169.0 L445.6,172.1 L459.1,175.2 L472.5,178.2 L485.9,181.3 L499.4,184.4 L512.8,187.4 L526.2,190.5 L539.7,193.6 L553.1,196.6 L566.6,199.7 L580.0,202.7"/>
 <text class="tb tc" x="472" y="20">measured model quality</text><text class="t" x="477.9" y="94.7">AUC</text><text class="t" x="459.1" y="158.1">precision of alerts</text>
 </svg>
-<figcaption>Figure 3. A useful model that appears to decay (computed). Risks are spread around a mean of 10%, and people above 20% receive an action that removes part of their risk. If the action removes half of it, bad outcomes fall from 100 to 81 per 1,000 (left), while the AUC falls from 0.76 to 0.71 and the precision of the alerts from 28% to 14% (right).</figcaption>
+<figcaption>Figure 3. A useful model that appears to decay (computed). Risks are spread around a mean of 10%, and people above 20% receive an action that removes part of their risk. If the action removes half of it, bad outcomes fall from 100 to 81 per 1,000 (left). The precision of the alerts, the share of warned people who do have a bad outcome, is also halved, from 28% to 14%, and the AUC falls from 0.76 to 0.71 (right).</figcaption>
 </figure>
 
 **Harm can look like success.** Suppose a scarce treatment goes only to patients with a good predicted outcome. The others do worse without it, and the prediction comes true. The AUC may even *rise* while patients are harmed: a **self-fulfilling prophecy** (Van Amsterdam et al., 2025). So a change in AUC after launch cannot tell you by itself whether the model helps. You need a comparison group.
 
-In daily monitoring, start with the fast and simple signals: missing fields, changed units, the number of alerts, how often people follow them. Much of what looks like shift is a bug in one's own pipeline (Huyen, 2022), so check that before retraining. Calibration and outcomes come later, as fast as the labels arrive. Decide *before* launch who looks at these numbers and what makes you switch the model off.
+In daily monitoring, start with the fast and simple signals: missing fields, changed units, the number of alerts, how often people follow them. Much of what looks like a change in the world is a bug in one's own pipeline, the steps that collect and prepare the inputs (Huyen, 2022), so check that before retraining. Calibration and outcomes come later, as fast as the labels arrive. Decide *before* launch who looks at these numbers and what makes you switch the model off.
 
 ## A plan you can use
 
@@ -217,7 +217,7 @@ In daily monitoring, start with the fast and simple signals: missing fields, cha
 |---|---|---|
 | 1. One-sentence use | Who does what differently? | Nobody can say |
 | 2. Internal validation | Better than a simple baseline, without leakage? | A plain rule does as well |
-| 3. External validation | Calibrated and useful *here*? | Net benefit is below the simple policies |
+| 3. External validation | Calibrated and useful *here*? | Net benefit is below acting on everyone or on no one |
 | 4. Silent run | Do inputs arrive in time? How many alerts? | More alerts than people can handle |
 | 5. Test with users | Is the person better with the model? | People cannot catch its errors |
 | 6. Randomized rollout | Does the outcome improve? | Harm, or too little gain for the cost |
@@ -229,7 +229,7 @@ Not every model needs all seven. A film recommender can go from step 2 to a rand
 <details class="nb-check" markdown="1">
 <summary markdown="span">Of 1,000 machines, 50 have a fault. A model flags 40 faulty and 110 healthy ones. You would accept 19 needless inspections to catch one fault. Is the model worth using?</summary>
 
-The threshold is $$p_t = 1/(19 + 1) = 0.05$$ and the exchange rate $$0.05/0.95 = 1/19$$. The model has $$\mathrm{NB} = 0.040 - 0.110/19 = 0.034$$. Inspecting every machine gives $$0.050 - 0.950/19 = 0$$, and inspecting none gives 0. The model is the best of the three.
+The threshold is $$p_t = 1/(19 + 1) = 0.05$$ and the exchange rate $$0.05/0.95 = 1/19$$. The model flags $$40/1000 = 0.040$$ true and $$110/1000 = 0.110$$ false cases, so $$\mathrm{NB} = 0.040 - 0.110/19 = 0.034$$. Inspecting every machine finds all 50 faults at the price of 950 needless inspections, which gives $$0.050 - 0.950/19 = 0$$, and inspecting none gives 0. The model is the best of the three.
 </details>
 <details class="nb-check" markdown="1">
 <summary markdown="span">Two models have the same AUC. How can one be worse than having no model?</summary>

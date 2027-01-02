@@ -1,29 +1,29 @@
 ---
 title: Long Context
-updated: 2027-01-01
+updated: 2027-01-02
 order: 11
 tags: [llms, attention]
 aliases: [Context Length, RoPE Scaling, Context Extension]
 ---
-> **Why it matters.** A model can only use what fits in its context window: a whole codebase, a long contract, a book, hours of an agent's tool calls. Going from 4K to 128K tokens or more causes several problems. Attention cost grows quadratically, the KV cache grows linearly, the position encoding has never seen the new distances, and even a model that accepts a million tokens may not actually use the middle of them.
+> **Why it matters.** The **context window** is the largest number of tokens a model can read at once. To answer questions about a book, a long contract or a large program, the whole text has to fit into it. Many models are first trained on texts of a few thousand tokens. This note explains what goes wrong when such a model must read 128,000 tokens: the computation and the memory grow, the positions are larger than any it has seen, and it may overlook facts in the middle of the text. It also explains how each problem is reduced.
 
 **Builds on:** [[Positional Encoding]] · [[Attention]] · [[Transformer]] · [[Language Models]] · [[Pretraining and Scaling Laws]]<br>**Leads to:** [[FlashAttention]] · [[KV Cache]] · [[Retrieval-Augmented Generation]] · [[State-Space Models]] · [[Evaluating LLMs]]
 {: .nb-path}
 
 ## Three walls between 4K and 128K tokens
-Suppose a model was pretrained on 4,096-token sequences and we want it to read 131,072 tokens (128K), 32 times more. Three things break, and they need different fixes.
+Suppose a model was pretrained on 4,096-token sequences and we want it to read 131,072 tokens, 32 times more. (In this note 1K is 1,024 tokens, so these are 4K and 128K.) There are three problems, and each needs a different solution.
 
-1. **Compute.** Every token attends to every earlier token, so attention work grows with the square of the length.
-2. **Memory.** Every token's keys and values must be kept while generating, so the [[KV Cache]] grows linearly with the length.
-3. **Positions.** The model has never seen a distance larger than 4,095. With [[Positional Encoding#Rotary position embedding (RoPE)|RoPE]], larger distances mean rotation angles it was never trained on, and quality collapses just past the trained length.
+1. **Compute.** Every token attends to every earlier token, so attention work grows with the square of the length. A text 32 times longer needs $$32^2 = 1{,}024$$ times as much.
+2. **Memory.** Every token's keys and values must be kept while generating, so that they need not be computed again for each new token. This store, the [[KV Cache]], grows in proportion to the length, here 32 times.
+3. **Positions.** The model has never seen a distance larger than 4,095. With [[Positional Encoding#Rotary position embedding (RoPE)|RoPE]], which marks positions by rotating the query and key vectors, larger distances mean rotation angles it was never trained on. Just past the trained length the quality of its answers drops sharply.
 
 A fourth problem only shows up once the first three are solved: the model accepts the long input but does not use all of it well. We take them in turn.
 
 ## What a longer window costs
 ### Compute grows quadratically
-For each token, a layer does two kinds of work. Let $$d$$ be the model width and $$n$$ the number of earlier tokens.
+We count FLOPs, single additions or multiplications. For each token, a layer does two kinds of work. Let $$d$$ be the model width and $$n$$ the number of earlier tokens.
 
-- **Multiplying by the weight matrices** costs the same at any length, about $$24 d^2$$ FLOPs.
+- **Multiplying by the weight matrices** (those that make queries, keys, values and outputs, and those of the MLP) costs the same at any length, about $$24 d^2$$ FLOPs.
 - **Attending to the earlier tokens** costs more as the text grows. One score takes about $$2d$$ FLOPs ($$d$$ multiplications and $$d$$ additions), and adding one value to the weighted sum takes another $$2d$$. For $$n$$ tokens that is $$4nd$$.
 
 ([[FLOPs and Memory of a Transformer#Attention FLOPs|Counting FLOPs]] derives both numbers.) The ratio of attention to weights is
@@ -32,7 +32,7 @@ $$
 \frac{4 n d}{24 d^2} = \frac{n}{6d} .
 $$
 
-This is for one token with $$n$$ tokens before it. When a whole text of length $$n$$ is read with a causal mask, the first tokens have almost nothing before them and the last ones have almost $$n$$, so the average is $$n/2$$. For the whole text the ratio is therefore half as large, about $$n / (12 d)$$. For a 7B-class model with $$d = 4096$$:
+This is for one token with $$n$$ tokens before it. When a whole text of length $$n$$ is read with a causal mask, the first tokens have almost nothing before them and the last ones have almost $$n$$, so the average is $$n/2$$. For the whole text the ratio is therefore half as large, about $$n / (12 d)$$. For a model with about 7 billion parameters and $$d = 4096$$, the first row is $$4096 / (12 \cdot 4096) = 1/12 \approx 0.08$$:
 
 | context $$n$$ | attention / weight FLOPs, $$n/(12d)$$ |
 |---|---|
@@ -40,15 +40,15 @@ This is for one token with $$n$$ tokens before it. When a whole text of length $
 | 32,768 | 0.67 |
 | 131,072 | 2.7 |
 
-At 4K, attention adds only 8% to the matmuls with the weights. At 128K, it costs almost three times as much as they do, and the cost of reading a document grows faster than its length: doubling $$n$$ doubles the weight FLOPs but quadruples the attention FLOPs. This is the cost of **prefill**, processing the prompt before the first output token appears.
+At 4K, attention adds only 8% to the cost of multiplying by the weights. At 128K, attention costs almost three times as much as those multiplications. So the cost of reading a document grows faster than its length: doubling $$n$$ doubles the weight FLOPs but quadruples the attention FLOPs. This is the cost of **prefill**, processing the prompt before the first output token appears.
 
-[[FlashAttention]] does not change these FLOPs. It removes the memory of the $$n \times n$$ score matrix (which at 128K tokens would be $$1.7 \times 10^{10}$$ entries per head per layer), so long-context attention becomes possible at all, but the arithmetic stays quadratic.
+[[FlashAttention]], a faster way to run attention on a GPU, does not change these FLOPs. It avoids storing the $$n \times n$$ matrix of scores. At 128K tokens this matrix has $$131{,}072^2 \approx 1.7 \times 10^{10}$$ entries for each head of each layer, about 34 GB at 2 bytes per entry, which fills a large part of a GPU's memory. So FlashAttention makes such lengths possible, but the number of operations still grows with $$n^2$$.
 
 ### Memory for the KV cache
-During generation, each layer keeps one key and one value per token for every KV head. The cache costs $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot b$$ bytes per token, so its size is linear in $$n$$:
+During generation, each layer keeps one key and one value per token for every KV head. The cache costs $$2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot b$$ bytes per token. The 2 stands for key and value, $$L$$ is the number of layers, $$n_{\text{kv}}$$ the number of heads that have their own keys and values (KV heads), $$d_{\text{head}}$$ the size of each key, and $$b$$ the bytes per number (2 in the 16-bit format bf16). The first model below needs $$2 \cdot 32 \cdot 32 \cdot 128 \cdot 2 = 524{,}288$$ bytes per token, which is 0.5 MiB, and 131,072 tokens need 64 GiB:
 
 - a 7B model with full multi-head attention ($$L = 32$$, 32 KV heads of size 128, bf16): 0.5 MiB per token, **64 GiB** at 128K, for a single sequence;
-- an 8B model with [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]] (8 KV heads): 128 KiB per token, **16 GiB** at 128K;
+- an 8B model with [[Attention#Sharing keys and values with MQA and GQA|grouped-query attention]] (GQA), where several query heads share one KV head (32 layers, 8 KV heads): 128 KiB per token, **16 GiB** at 128K;
 - a 70B model with GQA (80 layers, 8 KV heads): 320 KiB per token, **40 GiB** at 128K.
 
 <figure class="nb-fig">
@@ -56,20 +56,23 @@ During generation, each layer keeps one key and one value per token for every KV
 <figcaption>Try it: an 8B model with grouped-query attention reading one 128K-token document needs 16 GiB of cache. Press the Llama-2-7B preset (32 KV heads) and it becomes 64 GiB for one request; raise the batch to 4 and no single 80 GB GPU can hold it.</figcaption>
 </figure>
 
-Long context therefore pushes architectures toward fewer KV heads, quantized caches and window layers, and pushes serving systems toward [[Inference Serving|paged memory and careful batching]]. When one sequence is too long for a single GPU even in training, **context parallelism** splits the sequence across GPUs: each holds a block of queries, and blocks of keys and values are passed around a ring so every query block eventually meets every key block (ring attention), with the same online-softmax bookkeeping that FlashAttention uses inside one GPU.
+Models for long texts therefore use fewer KV heads, store the cache with fewer bits per number ([[Quantization]]), or let some layers keep only the most recent tokens (see [Sliding windows](#sliding-windows)). The programs that run the model for many users have to divide the GPU memory among the requests ([[Inference Serving]]).
+
+In training, one sequence can be too long for a single GPU. **Context parallelism** then splits the sequence across several GPUs. Each GPU holds the queries of its own part, and the keys and values of all parts are passed from GPU to GPU around a ring, until every query has met every key (ring attention).
 
 ### Why models are pretrained short
-Since attention cost per token grows with $$n$$, and long documents are a small fraction of web text, models are pretrained mostly at a few thousand tokens and given long context in a short final stage: continued pretraining on long documents (books, code repositories, long papers), often in several steps of increasing length, mixed with ordinary short data so short-context skills do not degrade. Llama 3.1, for example, was pretrained at 8K and extended to 128K late in pretraining. The extension stage is cheap compared with pretraining, but it only works if the position encoding can be stretched. That is the next problem.
+Since attention cost per token grows with $$n$$, and long documents are a small fraction of web text, models are pretrained mostly at a few thousand tokens and given long context in a short final stage: continued pretraining on long documents (books, code repositories, long papers), often in several steps of increasing length, mixed with ordinary short data so short-context skills do not degrade. Llama 3.1, for example, was pretrained at 8K and extended to 128K late in pretraining. This last stage is short compared with the whole of pretraining, but it only works if the position encoding can handle the larger distances. That is the next problem.
 
 ## Why RoPE fails past the trained length
 RoPE marks a position by rotation. It splits each query and key into pairs of coordinates, and each pair turns like a clock hand as the position grows. Some hands are fast and some are slow. Within 4,096 tokens a fast hand goes round many times, so the model has seen it point in every direction. A slow hand covers only a small part of the circle. Past the trained length, the slow hands point in directions that the model has never seen.
 
 Here is the same in numbers. A query or key of size $$d$$ (here the head size) has $$d/2$$ pairs, and at position $$m$$ pair $$i$$ has turned by the angle $$m\,\omega_i$$, with
+
 $$
 \omega_i = b^{-2i/d}, \qquad i = 0, 1, \dots, d/2 - 1 ,
 $$
 
-and base $$b = 10000$$ in the original recipe. The score between a query at $$m$$ and a key at $$n$$ depends on the angles $$(n - m)\,\omega_i$$ only. Pair $$i$$ completes a full turn every
+and base $$b = 10000$$ in the original RoPE. So $$\omega_i$$ is the angle, in radians, that pair $$i$$ turns per position. (In this section $$b$$ is the base and no longer a number of bytes, and below $$L$$ is the training length, not the number of layers.) The score between a query at position $$m$$ and a key at position $$n$$ depends on the positions only through the angles $$(n - m)\,\omega_i$$. Pair $$i$$ completes a full turn every
 
 $$
 \lambda_i = \frac{2\pi}{\omega_i} = 2\pi\, b^{2i/d}
@@ -77,7 +80,7 @@ $$
 
 positions, its **wavelength**.
 
-Take $$d = 128$$ and a training length $$L = 4096$$:
+Take $$d = 128$$ and a training length $$L = 4096$$. For pair 32 the exponent is $$2 \cdot 32/128 = 0.5$$, so its wavelength is $$2\pi \cdot \sqrt{10000} = 628$$ positions, and it makes $$4096/628 = 6.5$$ turns:
 
 | Pair | Wavelength (positions) | Turns within 4,096 tokens |
 |---|---|---|
@@ -101,10 +104,10 @@ $$
 \iff i > \frac{d}{2} \cdot \frac{\ln (L / 2\pi)}{\ln b} = 64 \cdot \frac{\ln 651.9}{\ln 10000} = 45.0 .
 $$
 
-So pairs 46 to 63, 18 of the 64, never complete a turn in training. They are the slow pairs that let queries match keys by content over long distances, and they are the ones that go off-distribution when the context grows. Every context-extension method below is a way of pulling their angles back toward the trained range without ruining the fast pairs.
+So pairs 46 to 63, 18 of the 64, never complete a turn in training. These slow pairs matter for distant tokens. Over a short distance they hardly turn, so the match between a query and a key depends on their content and little on the distance. When the context grows, these pairs reach angles that the model has never seen. Every method below slows them down, so that their angles return to the trained range. The methods differ in what they do to the fast pairs.
 
 ## Stretching the rotations
-Let $$s = L'/L$$ be the extension factor, for example $$s = 8$$ to go from 4K to 32K.
+Let $$L$$ be the trained length, $$L'$$ the new length and $$s = L'/L$$ the extension factor, for example $$s = 8$$ to go from 4K to 32K.
 
 ### Position interpolation
 The simplest idea (Chen et al., 2023): divide every position by $$s$$ before rotating,
@@ -113,9 +116,9 @@ $$
 m\,\omega_i \;\longrightarrow\; \frac{m}{s}\,\omega_i ,
 $$
 
-so every position below $$L'$$ lands below $$L$$, inside the range seen in training. Angles are interpolated, never extrapolated. The price is that every pair is slowed down by the same factor, including the fast ones: two neighbouring tokens now differ by $$1/8$$ of a radian in pair 0 instead of 1 radian, so the model must learn to resolve local order more finely. Without training, quality is poor; after a short fine-tune at the new length (on the order of a thousand steps in the paper), LLaMA models worked at 32K.
+so every position below $$L'$$ lands below $$L$$, inside the range seen in training. Position 20,000, for example, becomes $$20{,}000/8 = 2{,}500$$. The new positions lie between trained ones (interpolation) and never beyond them (extrapolation). The price is that every pair is slowed down by the same factor, including the fast ones. In pair 0, two neighbouring tokens now differ by $$1/8$$ of a radian instead of 1 radian, so the model must learn to tell neighbours apart by a smaller difference. Without training, quality is poor; after a short fine-tune at the new length (on the order of a thousand steps in the paper), LLaMA models worked at 32K.
 
-Why squeezing is safer than extending is shown in Figure 1. An attention score, as a function of the relative distance, is a sum of sinusoids at the RoPE frequencies. Fitted only on distances seen in training, it can take almost any value just beyond them; between two trained integer distances it has no room to do so.
+Figure 1 shows why it is safer to squeeze the positions than to go beyond the trained ones. For a fixed query and key, the attention score is a sum of sine and cosine waves of the distance, one wave for each RoPE pair. Training fixes this sum only at the distances that occur in training. Beyond them nothing holds it, and it can become very large. Between two neighbouring trained distances, such as 50 and 51, its value is held from both sides and stays small.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/long-context-interpolation-vs-extrapolation.png" alt="Three panels against positional difference s. Left: random target points between -3 and 3 for s from 0 to 2048, with a red fitted attention-score curve staying roughly between -1 and 1. Middle, Effect of Extrapolation: the same fitted curve is flat near 0 up to s = 2048 and then swings to about 9000 between 3000 and 4000. Right, Effect of Interpolation: the curve between s = 25 and 75 with vertical lines at every integer, staying between -0.2 and 0.3 and smooth between the lines." width="680" loading="lazy">
@@ -148,20 +151,20 @@ $$
 \frac{\omega_i'}{\omega_i} = \left(\frac{b'}{b}\right)^{-2i/d} = s^{-2i/(d-2)} ,
 $$
 
-which is 1 for the fastest pair, $$1/s$$ for the slowest, and geometric in between. For $$d = 128$$ and $$s = 8$$, the base goes from 10,000 to about 82,700. This trick, proposed informally in 2023 under the name "NTK-aware" scaling, already works reasonably without fine-tuning and better with it. Raising the base is now common practice even without a specific extension target: Code Llama used a base of 1,000,000 for its long-context fine-tune, and Llama 3 trains with 500,000 from the start.
+which is 1 for the fastest pair and $$1/s$$ for the slowest; from each pair to the next it shrinks by the same factor. For $$d = 128$$ and $$s = 8$$, the base goes from 10,000 to about 82,700. This method was proposed informally in 2023 under the name "NTK-aware" scaling, after the neural tangent kernel, a theory of how networks learn that is not needed here. The model remains usable with it even without fine-tuning, and it is better with fine-tuning. Many models now use a higher base from the start or in a later training stage: Meta's Code Llama used a base of 1,000,000 for its long-context fine-tune, and Llama 3 trains with 500,000 from the start.
 
 NTK-aware scaling has a weak spot: only the slowest pair gets the full slowdown $$s$$, while every pair that never completed a turn needs it. Pair 50 made 0.49 of a turn in training. At $$s = 8$$ it is slowed by $$8^{50/63} \approx 5.2$$ instead of 8, so at 32K it reaches 0.75 of a turn, and the angles past 0.49 are new.
 
 ### YaRN
-YaRN (Peng et al., 2023) makes the decision explicit. For each pair, count how many turns it makes within the training length, $$r_i = L/\lambda_i$$:
+YaRN (Peng et al., 2023) treats each pair according to what it has seen. Count how many turns the pair makes within the training length, $$r_i = L/\lambda_i$$ (the last column of the table above), and compare this with two thresholds $$\alpha$$ and $$\beta$$:
 
 - $$r_i$$ large (many turns, $$r_i > \beta$$): the pair has seen every angle; leave it alone.
 - $$r_i$$ small (less than one turn, $$r_i < \alpha$$): interpolate it fully, $$\omega_i \to \omega_i/s$$.
 - in between: blend linearly between the two.
 
-With the paper's values for Llama, $$\alpha = 1$$ and $$\beta = 32$$, at $$L = 4096$$ the 18 pairs that make less than one turn are fully interpolated, the 21 fastest pairs are untouched and the 25 in between are blended. Llama 3.1's RoPE scaling is a frequency-dependent scheme of the same kind.
+With the paper's values for Llama, $$\alpha = 1$$ and $$\beta = 32$$, at $$L = 4096$$ the 18 pairs that make less than one turn are fully interpolated, the 21 fastest pairs are untouched and the 25 in between are blended. Llama 3.1 uses a method of the same kind, which also slows slow and fast pairs differently.
 
-YaRN also corrects a side effect of length. A longer context spreads the softmax over more keys and flattens it. To restore its sharpness, the paper multiplies both queries and keys by $$0.1 \ln s + 1$$. At $$s = 8$$ this is $$1.21$$, so the logits, which are products of a query and a key, grow by $$1.21^2 \approx 1.46$$.
+YaRN also corrects a side effect of length. In a longer context the softmax divides its total weight of 1 among more keys, so the relevant key gets a smaller share. To give it more weight again, the paper multiplies both queries and keys by $$0.1 \ln s + 1$$. At $$s = 8$$ this is $$1.21$$, so the scores that enter the softmax, which are products of a query and a key, grow by a factor of $$1.21^2 \approx 1.46$$. Larger scores have larger differences, and the softmax then favours the highest one more strongly.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 520 280" width="520" role="img" aria-label="Per-pair frequency scale factor for position interpolation, NTK-aware scaling and YaRN when extending a 4K RoPE model eight times">
@@ -197,20 +200,22 @@ YaRN also corrects a side effect of length. A longer context spreads the softmax
 <figcaption>Figure 2. How much each RoPE pair is slowed down when a model trained at 4K (head size 128, base 10,000) is extended 8× to 32K. Position interpolation (orange) slows every pair by 8. NTK-aware scaling (blue) leaves the fastest pair alone and slows the slowest by 8, geometrically in between. YaRN (green) leaves every pair with more than 32 turns in 4K alone, fully interpolates the 18 pairs with less than one turn (shaded) and blends the rest.</figcaption>
 </figure>
 
-**What fine-tuning still does.** All three methods change the angles the model sees, and attention heads were tuned to the old ones, so a short continued-training phase on long documents remains standard. The methods differ in how much they disturb the model before that phase and how little data they need after it. ALiBi, which replaces position vectors with a distance penalty on the scores ([[Positional Encoding#Long contexts|see Positional Encoding]]), was designed to extrapolate without any of this, but most large open models use RoPE with one of the scalings above.
+**What fine-tuning still does.** All three methods change the angles the model sees, and the attention heads learned with the old ones. So the model is normally trained a little further on long documents afterwards. ALiBi, another position encoding, subtracts from each score a penalty that grows with the distance ([[Positional Encoding#Long contexts|see Positional Encoding]]). It was designed to work beyond the trained length without these steps, but most large open models use RoPE with one of the scalings above.
 
 ## Attending to fewer tokens
-The other route attacks the quadratic cost directly: let each query look at only some of the keys.
+The methods so far solve the third problem, the positions. The quadratic cost of attention remains. It can be reduced by letting each query look at only some of the keys.
 
 ### Sliding windows
-In **sliding-window attention**, the query at position $$t$$ attends only to the last $$W$$ positions, $$t - W + 1, \dots, t$$. Cost per token is $$O(W d)$$ instead of $$O(n d)$$, so total cost is linear in $$n$$, and the KV cache stops growing at $$W$$ tokens per layer.
+In **sliding-window attention**, the query at position $$t$$ attends only to the last $$W$$ positions, $$t - W + 1, \dots, t$$. The attention cost per token is then proportional to $$W d$$ instead of $$n d$$, so the total cost grows in proportion to $$n$$ and not to $$n^2$$. The KV cache stops growing at $$W$$ tokens per layer.
 
-Information still travels further than $$W$$, through depth. Layer 1 lets position $$t$$ see $$t - W + 1$$; layer 2 lets it see what *that* position saw in layer 1, so up to $$2(W - 1)$$ back; after $$\ell$$ layers the receptive field is about $$\ell\, W$$ tokens, exactly as stacked convolutions grow theirs ([[Convolutional Neural Networks]]). Mistral 7B used $$W = 4096$$ with 32 layers, a theoretical span of about $$32 \times 4096 = 131{,}072$$ tokens. "Theoretical" matters: information that must hop through many layers is squeezed into the residual stream at each hop, and in practice precise retrieval from far beyond the window is weak.
+Information still travels further than $$W$$, through depth. Layer 1 lets position $$t$$ see $$t - W + 1$$; layer 2 lets it see what *that* position saw in layer 1, so up to $$2(W - 1)$$ back; after $$\ell$$ layers a position can be influenced by about the last $$\ell\, W$$ tokens. This range is called the **receptive field**, and it grows in the same way in stacked convolutions ([[Convolutional Neural Networks]]). Mistral 7B used $$W = 4096$$ with 32 layers, a theoretical span of about $$32 \times 4096 = 131{,}072$$ tokens. In practice the model uses much less. A fact from far back has to be passed on from position to position, layer after layer, and at each of these steps it shares one vector with everything else that position stores. So an exact detail, such as a number, from far outside the window is often lost.
 
-Two refinements are common. **Interleaving**: some models mix sliding-window layers with full-attention layers (one to one in Gemma 2, five to one in Gemma 3), so many layers are cheap but some can still look anywhere. **Attention sinks**: models put a lot of attention mass on the very first tokens, whatever they are, as a place to "park" attention when nothing is relevant (the softmax must sum to 1). Xiao et al. (2023, StreamingLLM) found that a sliding window which drops these first tokens breaks the model, and keeping a few of them, plus the window, lets it run on streams far longer than its training length.
+Two additions are common. The first is to mix sliding-window layers with layers that attend to all tokens. Google's Gemma 2 has one window layer for each full layer, and Gemma 3 has five. So many layers are cheap, and some can still look anywhere.
+
+The second concerns the first few tokens of the text. The attention weights of a query must sum to 1, even when no earlier token is relevant. Models learn to put the unneeded weight on the very first tokens, whatever they are. These tokens are called **attention sinks**. Xiao et al. (2023, StreamingLLM) found that a model breaks down when a sliding window drops them. When a few of them are kept in addition to the window, the model can read texts far longer than those it was trained on.
 
 ### Sparse patterns and global tokens
-Longformer (Beltagy et al., 2020) combined a local window with a few **global** tokens that attend to, and are attended by, every position; BigBird added random connections on top. Any query can then reach any key in two hops through a global token. Figure 3 compares the masks.
+Longformer (Beltagy et al., 2020) combined a local window with a few **global** tokens that attend to, and are attended by, every position; BigBird, a similar model, also lets each query attend to a few randomly chosen positions. With a global token, information from any position can reach any other in two steps: from the key to the global token in one layer, and from there to the query in the next. Figure 3 compares the masks.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 624 258" width="624" role="img" aria-label="Attention masks: full causal, sliding window of 4, and window of 3 plus one global first token">
@@ -305,37 +310,37 @@ Longformer (Beltagy et al., 2020) combined a local window with a few **global** 
 <figcaption>Figure 3. Which keys (columns) each query (row) may attend to, for 12 tokens. Full causal attention computes 78 scores and grows as n²/2. A window of 4 computes at most 4 per row (42 here) and grows as nW. A window of 3 plus the first token, the attention-sink pattern, also computes 42, but every query keeps a direct line to the start of the sequence.</figcaption>
 </figure>
 
-**Choosing keys by content.** The patterns above pick keys by position, so a fact far outside the window can only be reached through a global token or many hops. A newer family of sparse attention, trained together with the model, picks them by content. In DeepSeek Sparse Attention (2025), a small scorer compares the query with every earlier token at a fraction of the normal cost and keeps the best 2,048; ordinary attention then runs only over those, at 128K tokens up to 64 times fewer keys per query. The scorer is still quadratic, only much cheaper per pair, and the KV cache does not shrink, because a later query may pick any token. [DeepSeek-V4](https://arxiv.org/abs/2606.19348) (2026) shrinks the cache too: it first merges the keys and values of neighbouring tokens, then selects among the merged entries. Its authors report a tenth of the earlier cache size at one million tokens.
+**Choosing keys by content.** The patterns above pick keys by position, so a fact far outside the window can only be reached through a global token or many hops. A newer family of sparse attention, trained together with the model, picks them by content. In DeepSeek Sparse Attention (2025), a small scorer compares the query with every earlier token at a fraction of the normal cost and keeps the best 2,048; ordinary attention then runs only over those, at 128K tokens up to $$131{,}072 / 2{,}048 = 64$$ times fewer keys per query. The scorer is still quadratic, only much cheaper per pair, and the KV cache does not shrink, because a later query may pick any token. [DeepSeek-V4](https://arxiv.org/abs/2606.19348) (2026) shrinks the cache too: it first merges the keys and values of neighbouring tokens, then selects among the merged entries. Its authors report a tenth of the earlier cache size at one million tokens.
 
-Taking this further gives up softmax attention altogether: linear attention and [[State-Space Models]] keep a fixed-size state instead of a growing cache, so each new token costs the same no matter how long the context. Their weakness is the mirror image: a fixed state must compress the past, so exact recall of an arbitrary earlier token is hard. Hybrids that mix a few full-attention layers into a mostly recurrent or windowed stack are a common compromise.
+Other models give up softmax attention altogether. Linear attention and [[State-Space Models]] keep a summary of fixed size (a state) instead of a growing cache, so each new token costs the same no matter how long the context is. But everything read so far has to fit into this state, so it is hard to recall one arbitrary earlier token exactly. A common compromise is a model in which most layers use such a state or a sliding window and a few layers use full attention.
 
 ## Does the model use its context?
-A model that runs at 128K tokens without errors does not necessarily use 128K tokens of information. The advertised context is a property of the code; the **effective context** has to be measured.
+A model that runs at 128K tokens without errors does not necessarily use 128K tokens of information. The length on the model card says only that the model accepts such an input. The length up to which it still answers correctly, its **effective context**, has to be measured.
 
 ### Needle in a haystack
-The simplest probe hides one fact (the "needle", say "The secret code is 7341") at a chosen depth inside a long irrelevant text (the "haystack"), then asks for it. Varying the total length and the depth gives a grid of accuracies, usually drawn as a heatmap. Weak models fail in a band of depths or beyond some length. Strong models now score near 100% on the basic version, which shows that pure retrieval of one distinctive string is the easy case: the needle is unlike its surroundings, and one attention head can find it by content.
+The simplest probe hides one fact (the "needle", say "The secret code is 7341") at a chosen depth (for example, 30% of the way through) inside a long irrelevant text (the "haystack"), then asks for it. Varying the total length and the depth gives a grid of accuracies, usually drawn as a heatmap. Weak models fail in a band of depths or beyond some length. Strong models now score near 100% on the basic version, which shows that pure retrieval of one distinctive string is the easy case: the needle is unlike its surroundings, and one attention head can find it by content.
 
-Harder tests (RULER, Hsieh et al., 2024, is a widely used suite) add several needles, distractors that look like the needle, variable tracking across the document (x = 5, then y = x, then ...), and aggregation (count or list the most frequent words). On these, accuracy usually falls well before the advertised length, so the useful context of many models is a fraction of the number on the model card. Evaluating such claims carefully is part of [[Evaluating LLMs]].
+Harder tests (RULER, Hsieh et al., 2024, is a widely used suite) add several needles, false needles that look like the right one (distractors), chains of statements spread over the document (x = 5, later y = x, later "what is y?"), and questions about the whole text (which words occur most often?). On these, accuracy usually falls well before the advertised length, so the useful context of many models is a fraction of the number on the model card. Evaluating such claims carefully is part of [[Evaluating LLMs]].
 
 ### Lost in the middle
-Liu et al. (2023) gave models a question plus 20 retrieved documents, exactly one of which contained the answer, and moved that document from first to last. Accuracy was **U-shaped**: best when the relevant document came first or last, clearly worse in the middle, sometimes worse than giving the model no documents at all. Two plausible causes: training data puts important content at the start (titles, instructions) and the end (the text being continued), and RoPE's slow decay of attention with distance favours recent tokens.
+Liu et al. (2023) gave models a question plus 20 documents found by a search, exactly one of which contained the answer, and moved that document from first to last. Accuracy was **U-shaped**. For the model in Figure 4 it was about 76% when the right document came first, 54% when it stood near the middle and 63% when it came last. With no documents at all, the model reached about 56%, more than in the middle positions. There are two plausible causes. Training texts often have important content at the start (titles, instructions) and at the end (the text being continued). And with RoPE, attention tends to become weaker with distance, which favours recent tokens.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/long-context-lost-in-the-middle.svg" alt="Accuracy against the position of the document containing the answer, 1st to 20th, for gpt-3.5-turbo-0613 with 20 retrieved documents (about 4K tokens). Accuracy is about 76% at position 1, falls to about 54% around position 10, and rises to about 63% at position 20. A horizontal red line marks closed-book accuracy, about 56%." width="420" loading="lazy">
-<figcaption>Figure 4. Lost in the middle: question-answering accuracy of one chat model given 20 retrieved documents, as the document that contains the answer moves from first to last place. The U shape is the primacy and recency effect. In the middle positions accuracy falls below the red line, the score with no documents at all.
+<figcaption>Figure 4. Lost in the middle: question-answering accuracy of one chat model given 20 retrieved documents, as the document that contains the answer moves from first to last place. The model uses the first documents best (primacy) and the last ones second best (recency). In the middle positions accuracy falls below the red line, the score with no documents at all.
 <span class="nb-credit">Source: Liu et al. (2023), <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>, Fig. 1.</span></figcaption>
 </figure>
 
 The curve is from 2023, and how strong the effect is depends on the model and the task. A 2025 test of 18 newer models (Hong et al., Context Rot) hid one fact at 11 different depths and found no clear effect of depth. What it did find is that accuracy falls as the input grows, even when the question stays the same, and that it falls faster when the question is worded differently from the passage that answers it, or when other passages look like the answer.
 
-Practical consequences follow directly:
+For your own prompts this means:
 
 - Put instructions and the question **after** a long document as well as, or instead of, before it.
-- Do not assume that more context is better. A [[Retrieval-Augmented Generation|retriever]] that selects the 5 most relevant chunks often beats pasting 200 chunks, and costs far less prefill compute and cache.
+- Do not assume that more context is better. A [[Retrieval-Augmented Generation|retriever]] is a search step that selects the passages most relevant to the question. Giving the model the 5 best passages often works better than pasting 200, and the passages take up 40 times fewer tokens.
 - Measure on your own task at your own lengths: a long-context model that is fine at 16K may degrade at 100K.
 
 ### Long context or retrieval?
-The two are complements more than rivals. Retrieval scales to corpora of any size and keeps prompts cheap, but can miss what it fails to retrieve. Long context lets the model see everything and reason across distant parts (a whole codebase, a whole contract), at quadratic prefill cost and a large cache, which [[KV Cache#Paged memory|prefix caching]] helps to amortize when the same long document is queried many times. Agents ([[LLM Agents and Tool Use]]) sit in between: they accumulate long transcripts of tool calls and must decide what to keep, summarize or drop.
+Both have their use, and they can be combined. Retrieval works for collections of any size and keeps the prompt short, but if the search misses the right passage, the model never sees it. Long context lets the model see everything and reason across distant parts (a whole codebase, a whole contract), at quadratic prefill cost and with a large cache. When many questions are asked about the same document, the cache of the document can be computed once and used again for each question ([[KV Cache#Paged memory|prefix caching]]). Agents ([[LLM Agents and Tool Use]]) sit in between: they accumulate long transcripts of tool calls and must decide what to keep, summarize or drop.
 
 ## Check yourself
 
@@ -356,7 +361,7 @@ The weight FLOPs double, because they are a fixed cost per token. The attention 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A model uses sliding-window attention with $$W = 1024$$ in each of its 24 layers. How far back can information reach in principle, and how much should you count on it?</summary>
 
-About $$\ell\,W = 24 \times 1024 = 24{,}576$$ tokens, because each layer extends the receptive field by one window. In practice information that must hop through many layers is squeezed at each hop, so precise recall far beyond one window is weak (see [Sliding windows](#sliding-windows)).
+About $$\ell\,W = 24 \times 1024 = 24{,}576$$ tokens, because each layer extends the receptive field by one window. In practice, exact details are often lost when they have to be passed on through many layers, so do not count on exact recall far beyond one window of 1,024 tokens (see [Sliding windows](#sliding-windows)).
 
 </details>
 

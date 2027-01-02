@@ -1,29 +1,37 @@
 ---
 title: Logistic Regression
-updated: 2027-01-01
+updated: 2027-01-02
 order: 2
 tags: [supervised, classification]
 aliases: [Sigmoid]
 ---
 
-> **Why it matters.** Most yes/no questions in ML (spam or not, click or not, the next token is "the" or not) need a *probability*, not just a label. Logistic regression is the simplest model that outputs one: a linear score squashed by the sigmoid, trained with cross-entropy. It is also exactly one neuron of a neural network.
+> **Why it matters.** Most yes/no questions in ML (spam or not, click or not, the next token is "the" or not) need a *probability*, not just a label. Logistic regression is the simplest common model that outputs one. It computes a weighted sum of the inputs, as [[Linear Regression]] does, and turns it into a number between 0 and 1 with an S-shaped function, the sigmoid. It is trained with the cross-entropy loss, which punishes a low probability for the true answer. A single neuron of a neural network can do exactly this calculation.
 
 **Builds on:** [[Dot Product and Norms]] · [[Maximum Likelihood Estimation]] · [[Cross-Entropy and KL Divergence]] · [[Loss Functions]] · [[Linear Regression]]<br>**Leads to:** [[Softmax]] · [[Neural Networks]] · [[Support Vector Machines]] · [[Gradient Descent]]
 {: .nb-path}
 
 ## From a score to a probability
 
-Compute a score as in [[Linear Regression]]: large positive means "surely class 1", large negative "surely class 0". A score can be any real number, but a probability must lie in $$[0, 1]$$, so pass it through an S-shaped squashing function, the **sigmoid**. The set of inputs where the score is exactly 0 (probability 0.5) is a straight line (a hyperplane): the **decision boundary**.
+Call the two possible answers class 1 (for example spam) and class 0 (not spam). Compute a score for the input as in [[Linear Regression]]: multiply each feature by a weight and add. We want a score far above 0 to mean "almost surely class 1", and a score far below 0 "almost surely class 0". A score can be any real number, but a probability must lie between 0 and 1. So pass the score through an S-shaped function, the **sigmoid**, written $$\sigma$$ (sigma). It turns the score 2 into 0.88, the score 0 into 0.5 and the score −2 into 0.12.
 
-**Model.** For input $$x$$ (with $$x_0 = 1$$ for the bias) and label $$y \in \{0, 1\}$$,
+**Model.** Let $$x$$ be the input, with a constant $$x_0 = 1$$ in front as before, $$\theta$$ the weights, and $$y$$ the true label, which is 0 or 1. The score is $$z$$, and $$p$$ is the predicted probability that $$y = 1$$ for this input, written $$P(y = 1 \mid x)$$:
 
 $$
 z = \theta^\top x, \qquad p = P(y = 1 \mid x) = \sigma(z) = \frac{1}{1 + e^{-z}}.
 $$
 
-Useful facts about the sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 1 - \sigma(z)$$, and $$\sigma'(z) = \sigma(z)(1 - \sigma(z))$$. Its inverse is the log-odds, $$z = \log\frac{p}{1 - p}$$, so the model says "the log-odds are linear in $$x$$".
+Here $$e \approx 2.718$$ is the base of the natural logarithm, and $$\log$$ always means that logarithm in this note. For a very negative $$z$$, $$e^{-z}$$ is huge and $$p$$ is near 0. For a very positive $$z$$, $$e^{-z}$$ is near 0 and $$p$$ is near 1. Three facts are useful later:
 
-**Decision rule.** Predict 1 when $$p \ge 0.5$$, which is the same as $$\theta^\top x \ge 0$$. The boundary $$\theta^\top x = 0$$ is linear in $$x$$. The 0.5 threshold is a choice, though: with imbalanced classes or unequal costs of the two errors, pick the threshold on validation data.
+- $$\sigma(0) = 0.5$$: a score of 0 means the model cannot decide.
+- $$\sigma(-z) = 1 - \sigma(z)$$: the scores 2 and −2 give 0.88 and $$1 - 0.88 = 0.12$$.
+- The slope of the sigmoid is $$\sigma'(z) = \sigma(z)(1 - \sigma(z))$$, derived below.
+
+**What the score means.** The **odds** compare a probability with its opposite: $$p = 0.8$$ gives odds $$0.8 / 0.2 = 4$$, "4 to 1". Solving $$p = \sigma(z)$$ for $$z$$ gives $$z = \log\frac{p}{1 - p}$$, the logarithm of the odds, or **log-odds**. So the score is the log-odds of class 1, and the model assumes that this quantity is a weighted sum of the features.
+
+**Decision rule.** Predict 1 when $$p \ge 0.5$$, which is the same as $$z = \theta^\top x \ge 0$$. The inputs with score exactly 0 form the **decision boundary** between the two classes. With two features the equation $$\theta_0 + \theta_1 x_1 + \theta_2 x_2 = 0$$ describes a straight line. With three it is a plane, and with more it is called a hyperplane.
+
+The threshold 0.5 is a choice. If one class is rare, or one kind of mistake costs more than the other, another threshold can serve you better. Compare several on validation data, examples that were not used for training.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 252" width="600" role="img" aria-label="Sigmoid curve with threshold at z = 0, and a linear decision boundary separating two classes in 2D">
@@ -93,50 +101,50 @@ Useful facts about the sigmoid: $$\sigma(0) = 0.5$$, $$\sigma(-z) = 1 - \sigma(z
 <text class="t tc" x="450" y="242">x₁</text>
 <text class="t tc" x="335" y="40">x₂</text>
 </svg>
-<figcaption>Figure 1. Left: the sigmoid squashes the score z = θᵀx into a probability; predicting 1 when σ(z) ≥ 0.5 is the same as z ≥ 0 (shaded). Right: with θ = (−3, 1, 1) the boundary z = 0 is the line x₁ + x₂ = 3 (orange); dashed lines are where p = 0.1 and p = 0.9. The ringed point (1, 1.5) is worked by hand below.</figcaption>
+<figcaption>Figure 1. Left: the sigmoid squashes the score z = θᵀx into a probability; predicting 1 when σ(z) ≥ 0.5 is the same as z ≥ 0 (shaded). Right: an example with two features and weights θ = (−3, 1, 1). The score is z = −3 + x₁ + x₂, so the boundary z = 0 is the line x₁ + x₂ = 3 (orange). The dashed lines are where p = 0.1 and p = 0.9. The ringed point (1, 1.5) is a class 1 example on the wrong side of the line; it is worked by hand below.</figcaption>
 </figure>
 
 ## Where the sigmoid comes from
 
-Why this particular S-shaped function? It appears by itself when you compute the probability of a class with [[Bayes' Theorem]].
+Many functions have an S shape. Why this one? It appears by itself when you compute the probability of a class with [[Bayes' Theorem]], which turns "how often does this word occur in spam?" into "how likely is a message with this word to be spam?".
 
-Take 1,000 messages, 400 of them spam. A certain word appears in 20% of the spam messages and in 2% of the others. So 80 spam messages and 12 normal ones contain it, and a message with this word is spam with probability $$80 / (80 + 12) = 0.87$$. The odds are 80 to 12, and their log is $$\log(80/12) = 1.90$$. Put this number into the sigmoid: $$\sigma(1.90) = 0.87$$, the same probability.
+Take 1,000 messages, 400 of them spam and 600 normal. A certain word appears in 20% of the spam messages and in 2% of the normal ones. So $$0.20 \cdot 400 = 80$$ spam messages and $$0.02 \cdot 600 = 12$$ normal ones contain it, and a message with this word is spam with probability $$80 / (80 + 12) = 0.87$$. The odds are 80 to 12, and their log is $$\log(80/12) = 1.90$$. Put this number into the sigmoid: $$\sigma(1.90) = 0.87$$, the same probability.
 
-This works for any two-class problem. Replace the counts by the two products "how common the class is" times "how likely $$x$$ is in that class":
+This works for any two-class problem. The count 80 came from "how common the class is" times "how likely the input is in that class". In general, write $$\pi_1$$ and $$\pi_0$$ for how common the two classes are (here 0.4 and 0.6; these are called the **priors**, and $$\pi$$ is only a name, not 3.14). Write $$p(x \mid 1)$$ and $$p(x \mid 0)$$ for how likely the input $$x$$ is within class 1 and class 0 (here 0.20 and 0.02). Then
 
 $$
-P(y = 1 \mid x) = \frac{p(x \mid 1)\,\pi_1}{p(x \mid 1)\,\pi_1 + p(x \mid 0)\,\pi_0} = \frac{1}{1 + e^{-a(x)}}, \qquad a(x) = \log\frac{p(x \mid 1)\,\pi_1}{p(x \mid 0)\,\pi_0},
+P(y = 1 \mid x) = \frac{p(x \mid 1)\,\pi_1}{p(x \mid 1)\,\pi_1 + p(x \mid 0)\,\pi_0} = \frac{1}{1 + e^{-a(x)}}, \qquad a(x) = \log\frac{p(x \mid 1)\,\pi_1}{p(x \mid 0)\,\pi_0}.
 $$
 
-where $$\pi_k$$ are the class priors (divide top and bottom by the numerator to see it). So the true posterior is *always* the sigmoid of the log-odds $$a(x)$$.
+To get the second form, divide the top and the bottom of the fraction by the top. The bottom becomes 1 plus the class-0 product over the class-1 product, and that ratio is $$e^{-a(x)}$$. So the true probability of class 1, given the input, is *always* the sigmoid of the log-odds $$a(x)$$.
 
-Logistic regression makes one assumption: that $$a(x)$$ is linear in $$x$$. Here is a case where that holds exactly. Let $$x$$ be one number, distributed as $$\mathcal{N}(2, 1)$$ in class 1 and $$\mathcal{N}(0, 1)$$ in class 0, with equal priors. Then
+Logistic regression makes one assumption: that $$a(x)$$ is a weighted sum of the features plus a constant. Here is a case where that holds exactly. Let $$x$$ be one number that follows a [[Gaussian Distribution]] with variance 1 in both classes, with mean 2 in class 1 and mean 0 in class 0. Let both classes be equally common, so $$\pi_1$$ and $$\pi_0$$ cancel. The density with mean $$\mu$$ is a constant times $$e^{-(x - \mu)^2/2}$$. The constant is the same for both and cancels too, and the log of the ratio of the two exponentials is the difference of the exponents:
 
 $$
 a(x) = -\tfrac12 (x - 2)^2 + \tfrac12 x^2 = 2x - 2 .
 $$
 
-The $$x^2$$ terms cancel and a straight line is left. The same happens in any dimension when both classes are Gaussian with a shared covariance.
+The $$x^2$$ terms cancel, and what is left, $$2x - 2$$, is a weight 2 times the feature plus a constant −2. At $$x = 1$$, halfway between the two means, it is 0 and the probability is 0.5. The same cancellation happens with several features when both classes are Gaussian with the same covariance matrix, that is, when the two clouds of points have the same shape and differ only in position.
 
 ## Cross-entropy from the Bernoulli likelihood
 
-Treat $$y$$ as a Bernoulli variable with parameter $$p$$: $$P(y \mid x) = p^{y}(1 - p)^{1 - y}$$, which is $$p$$ when $$y = 1$$ and $$1 - p$$ when $$y = 0$$. Its negative log-likelihood ([[Maximum Likelihood Estimation]]) is the binary [[Cross-Entropy and KL Divergence|cross-entropy]]:
+To train the model we need a loss. Treat the label $$y$$ as the result of a coin flip that gives 1 with probability $$p$$ (a Bernoulli variable). The probability of the label we actually observed is $$p$$ if $$y = 1$$ and $$1 - p$$ if $$y = 0$$. Both cases fit in one formula, $$P(y \mid x) = p^{y}(1 - p)^{1 - y}$$, because a power of 0 gives 1. [[Maximum Likelihood Estimation]] chooses the weights that make this probability as high as possible. Taking the log and a minus sign turns it into a loss $$\ell$$ to make small, called the binary [[Cross-Entropy and KL Divergence|cross-entropy]] or log-loss:
 
 $$
 \ell(\theta) = -\big[y \log p + (1 - y)\log(1 - p)\big].
 $$
 
-It is near 0 when the model gives the true label a probability near 1, and grows without limit as that probability goes to 0 ([[Loss Functions]] compares it with squared error).
+One of the two terms is always 0, and the loss is minus the log of the probability given to the true label. If that probability is 0.99, the loss is $$-\log 0.99 = 0.01$$. If it is 0.01, the loss is $$-\log 0.01 = 4.61$$, and it grows without limit as the probability goes to 0. [[Loss Functions]] compares this loss with squared error.
 
 ## The gradient, step by step
 
-Take one example and follow the [[Chain Rule]] through $$\theta \to z \to p \to \ell$$:
+To lower the loss by [[Gradient Descent]] (small steps downhill), we need its gradient with respect to the weights $$\theta$$. For one example, the weights change the score, the score changes the probability, and the probability changes the loss: $$\theta \to z \to p \to \ell$$. The [[Chain Rule]] multiplies the three rates of change:
 
 $$
 \frac{\partial \ell}{\partial \theta} = \frac{\partial \ell}{\partial p} \cdot \frac{dp}{dz} \cdot \frac{\partial z}{\partial \theta}.
 $$
 
-**Loss with respect to the probability.** Differentiate the two log terms and put them over a common denominator:
+**Loss with respect to the probability.** The derivative of $$\log p$$ is $$1/p$$, and that of $$\log(1 - p)$$ is $$-1/(1 - p)$$. Put the two terms over a common denominator:
 
 $$
 \frac{\partial \ell}{\partial p} = -\frac{y}{p} + \frac{1 - y}{1 - p} = \frac{-y(1 - p) + (1 - y)p}{p(1 - p)} = \frac{p - y}{p(1 - p)}.
@@ -148,6 +156,8 @@ $$
 \sigma'(z) = \frac{e^{-z}}{(1 + e^{-z})^2} = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\,\big(1 - \sigma(z)\big) = p(1 - p).
 $$
 
+The second factor is $$1 - \sigma(z)$$ because the two fractions $$\frac{1}{1 + e^{-z}}$$ and $$\frac{e^{-z}}{1 + e^{-z}}$$ add up to 1.
+
 **Score with respect to the weights.** $$z = \theta^\top x$$, so $$\partial z / \partial \theta = x$$.
 
 Multiply the three factors. The $$p(1 - p)$$ cancels:
@@ -156,100 +166,100 @@ $$
 \nabla_\theta \ell = \frac{p - y}{p(1 - p)} \cdot p(1 - p) \cdot x = (p - y)\, x.
 $$
 
-This is "error times input", the same form as linear regression's gradient. Over $$n$$ examples the mean loss has gradient $$\frac{1}{n} X^\top (p - y)$$, with $$p$$ and $$y$$ now vectors.
+This is "error times input", the same form as in linear regression, where each example contributed (prediction − target) times $$x$$. For $$n$$ examples, write the inputs as the rows of a matrix $$X$$ and collect the $$n$$ predicted probabilities and the $$n$$ labels in two vectors, also called $$p$$ and $$y$$. The gradient of the mean loss is then $$\frac{1}{n} X^\top (p - y)$$.
 
 **A quicker check.** Substitute $$p = \sigma(z)$$ into the loss. It simplifies to $$\ell = \log(1 + e^{z}) - yz$$, and its derivative in $$z$$ is $$\sigma(z) - y$$ directly.
 
-This form is also the one to use in code, because it never takes the log of a $$p$$ or $$1 - p$$ that has been rounded to 0. Libraries offer it as a fused function, often called "BCE with logits". They compute it as $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, so that $$e^{z}$$ cannot overflow either; see [[Numerical Stability]].
+This form, which starts from the score $$z$$, is also the one to use in code. A computer stores a limited number of digits, so for an extreme score $$p$$ or $$1 - p$$ can be rounded to exactly 0, and the log of 0 is minus infinity. Libraries therefore offer one function that takes the score directly. It is often called "BCE with logits": BCE is short for binary cross-entropy, and a **logit** is another name for the score $$z$$. For a large $$z$$, such as 1000, $$e^{z}$$ would also be too big to store. So the function computes the same value as $$\max(z, 0) - yz + \log(1 + e^{-\lvert z \rvert})$$, where the exponent is never positive; see [[Numerical Stability]].
 
-**Why the cancellation matters.** The sigmoid is flat at both ends: $$p(1 - p)$$ is tiny when $$p$$ is near 0 or 1. Had we used squared error $$(p - y)^2$$ on the probability, the gradient in $$z$$ would be $$2(p - y)\,p(1 - p)$$ and keep that small factor. For a confidently wrong prediction, $$p = 0.01$$ with $$y = 1$$, that gives $$-0.0196$$, while cross-entropy gives $$p - y = -0.99$$, fifty times larger. The log in the cross-entropy exactly undoes the flatness of the sigmoid, so the model learns fastest from the mistakes it is most sure of ([[Loss Functions]]).
+**Why the cancellation matters.** The sigmoid is flat at both ends: its slope $$p(1 - p)$$ is tiny when $$p$$ is near 0 or 1. Suppose we had used the squared error $$(p - y)^2$$ on the probability instead. Its gradient in $$z$$ is $$2(p - y)\,p(1 - p)$$, which keeps that small factor. Take a wrong prediction made with great confidence: $$p = 0.01$$ when the truth is $$y = 1$$. Squared error gives $$2 \cdot (-0.99) \cdot 0.01 \cdot 0.99 = -0.0196$$, so the score hardly moves. Cross-entropy gives $$p - y = -0.99$$, fifty times larger. The log in the cross-entropy exactly cancels the flat slope of the sigmoid, so the model makes its biggest corrections where it is most confidently wrong ([[Loss Functions]]).
 
 ## One gradient step by hand
 
-Let $$\theta = (\theta_0, \theta_1, \theta_2) = (-3, 1, 1)$$, so the boundary is $$x_1 + x_2 = 3$$ (Figure 1, right). Take the example $$x = (1, 1.5)$$ with true label $$y = 1$$.
+Use the model of Figure 1 (right), with weights $$\theta = (\theta_0, \theta_1, \theta_2) = (-3, 1, 1)$$ and the boundary $$x_1 + x_2 = 3$$. Take the ringed point, the example with features $$x_1 = 1$$ and $$x_2 = 1.5$$ and true label $$y = 1$$.
 
 1. Score: $$z = -3 + 1 \cdot 1 + 1 \cdot 1.5 = -0.5$$.
-2. Probability: $$p = \sigma(-0.5) = 1/(1 + e^{0.5}) = 1/2.6487 = 0.378$$. The model predicts class 0: a mistake.
-3. Loss: $$-\log 0.378 = 0.974$$.
-4. Gradient (with $$x_0 = 1$$): $$(p - y)\,x = -0.622 \times (1, 1, 1.5) = (-0.622, -0.622, -0.934)$$.
-5. One gradient step with learning rate $$\eta = 0.5$$: $$\theta \leftarrow \theta - \eta \nabla = (-2.689, 1.311, 1.467)$$.
+2. Probability: $$p = \sigma(-0.5) = 1/(1 + e^{0.5}) = 1/2.6487 = 0.378$$. This is below 0.5, so the model predicts class 0: a mistake.
+3. Loss: the true label is 1, so the loss is $$-\log p = -\log 0.378 = 0.974$$.
+4. Gradient: the error is $$p - y = 0.378 - 1 = -0.622$$. The input with its constant 1 in front is $$(1, 1, 1.5)$$, so the gradient is $$-0.622 \times (1, 1, 1.5) = (-0.622, -0.622, -0.934)$$.
+5. One step against the gradient. The step size $$\eta$$ (eta), called the learning rate, is our choice; take $$\eta = 0.5$$. The new weights are $$\theta - \eta \nabla_\theta \ell = (-3 + 0.311,\ 1 + 0.311,\ 1 + 0.467) = (-2.689, 1.311, 1.467)$$.
 
-Now $$z = -2.689 + 1.311 + 1.5 \times 1.467 = 0.823$$ and $$p = \sigma(0.823) = 0.695$$: the point is classified correctly and the loss dropped to $$0.364$$. The boundary moved toward the class-0 points, and this one is now on the class-1 side.
+Now compute the same point again. The score is $$z = -2.689 + 1.311 \times 1 + 1.467 \times 1.5 = 0.823$$ and $$p = \sigma(0.823) = 0.695$$. This is above 0.5, so the point is classified correctly, and its loss dropped from 0.974 to $$-\log 0.695 = 0.364$$. The boundary has moved past the point, toward the class 0 points.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="logistic" data-config='{"dim":2,"w":[1,1],"b":-3}'></div>
-<figcaption>Figure 2. Try it: the sliders start at θ = (−3, 1, 1) from the step by hand above; the point (1, 1.5) is one of the ringed, misclassified points (as in Figure 1, class 1 is the blue circles). Shift b and the boundary slides; turn the weights and it rotates. Multiply all three by the same factor and the line stays put while the dashed p = 0.1 and p = 0.9 lines close in: the model becomes more confident, which lowers the loss on correct points and raises it on wrong ones. Press Fit to run gradient descent on the mean log-loss, 50 steps per click.</figcaption>
+<figcaption>Figure 2. Try it: the sliders start at θ = (−3, 1, 1) from the step by hand above; the point (1, 1.5) is one of the ringed, misclassified points (as in Figure 1, class 1 is the blue circles). The slider b is θ₀, and the other two are θ₁ and θ₂. Shift b and the boundary slides; turn the weights and it rotates. Multiply all three by the same factor and the line stays put while the dashed p = 0.1 and p = 0.9 lines close in: the model becomes more confident, which lowers the loss on correct points and raises it on wrong ones. Press Fit to run gradient descent on the mean cross-entropy of all the points, 50 steps per click.</figcaption>
 </figure>
 
 ## Convex, so gradient descent finds the optimum
 
-Differentiate the gradient $$(\sigma(\theta^\top x) - y)\,x$$ once more: only $$\sigma$$ depends on $$\theta$$, so each example contributes $$p(1 - p)\, x x^\top$$ to the [[Hessian]]:
+Does repeating this step lead to the best weights, or can it get stuck somewhere worse? That depends on how the loss curves. The curvature is given by the [[Hessian]] $$H$$, the matrix of second derivatives. Differentiate the gradient $$(\sigma(\theta^\top x) - y)\,x$$ once more. Only $$\sigma$$ depends on $$\theta$$, and its derivative is $$p(1 - p)$$ times $$x$$. So each example contributes the matrix $$x x^\top$$ (the products of all pairs of features) times $$p(1 - p)$$. Here $$x_i$$ and $$p_i$$ belong to example $$i$$, and $$S$$ is the diagonal matrix with the numbers $$p_i(1 - p_i)$$ on its diagonal:
 
 $$
 H = \frac{1}{n} \sum_{i=1}^n p_i (1 - p_i)\, x_i x_i^\top = \frac{1}{n} X^\top S X, \qquad S = \operatorname{diag}\big(p_i(1 - p_i)\big).
 $$
 
-For any direction $$v$$, $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, because every factor in the sum is zero or positive. So the loss never curves down in any direction: it is [[Convexity|convex]] in $$\theta$$, and there are no bad local minima.
+The curvature along a direction $$v$$ is $$v^\top H v = \frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2 \ge 0$$, because every factor in the sum is zero or positive. So the loss never curves down in any direction. It is [[Convexity|convex]] in $$\theta$$, which means that every minimum is the lowest point overall.
 
-There is no closed-form solution, because setting $$X^\top(p - y) = 0$$ gives equations that are nonlinear in $$\theta$$. But [[Gradient Descent]], which repeats the small step worked by hand above, reaches the global minimum.
+Unlike linear regression, there is no formula for the best weights. Setting the gradient $$X^\top(p - y)$$ to zero gives equations in which $$\theta$$ sits inside the sigmoid, and they cannot be solved by matrix algebra. But [[Gradient Descent]], which repeats the small step worked by hand above, approaches the lowest loss if the step size is small enough.
 
-One exception: if the classes are perfectly separable, there is no finite minimum. Scaling $$\theta$$ up keeps the boundary in place but makes every prediction more confident, so the loss keeps falling as $$\lVert \theta \rVert \to \infty$$ and the weights grow without bound. [[Regularization]] restores a finite optimum.
+One exception: if a line separates the two classes of the training set perfectly, no best $$\theta$$ exists. Multiply such a $$\theta$$ by 10. The boundary $$\theta^\top x = 0$$ stays in place, but every score becomes 10 times larger, so every prediction, all of them correct, becomes more confident and the loss falls. This never ends: the loss keeps falling toward 0 while the length $$\lVert \theta \rVert$$ of the weight vector grows without bound. [[Regularization]], which adds a penalty on large weights to the loss, makes the minimum finite again.
 
 Two practical points about the solvers, which later notes explain in full:
 
-- **How large a step is safe.** Since $$p(1 - p) \le \tfrac14$$, the curvature is never larger than that of the fixed quadratic with Hessian $$\frac{1}{4n} X^\top X$$. A learning rate below $$2$$ divided by that matrix's largest eigenvalue is therefore safe (see [[Gradient Descent]]).
-- **Newton's method.** Classical solvers use the curvature to choose the step, $$\theta \leftarrow \theta - H^{-1}\nabla$$. Each Newton step solves a weighted least-squares problem with weights $$S$$, which is why it is also called iteratively reweighted least squares.
+- **How large a step is safe.** A step that is too long jumps over the valley and can raise the loss. The more the loss curves, the shorter the step must be. The factor $$p(1 - p)$$ is largest at $$p = 0.5$$, where it is $$\tfrac14$$, so the curvature is never larger than that of the matrix $$\frac{1}{4n} X^\top X$$, which does not depend on $$\theta$$. Its largest eigenvalue is its curvature in the steepest direction. Any learning rate below 2 divided by this eigenvalue is safe; [[Gradient Descent]] shows why.
+- **Newton's method.** Some classical solvers use the curvature itself to choose the step: they replace the learning rate by the inverse of the Hessian, $$\theta \leftarrow \theta - H^{-1}\nabla$$, where $$\nabla$$ is the gradient. They take long steps where the loss is flat and short ones where it curves strongly. Each such step amounts to a least-squares problem in which example $$i$$ has weight $$p_i(1 - p_i)$$. These weights change after every step, so the method is also called iteratively reweighted least squares.
 
-Figure 3 runs all of this on real data: the probabilities the model outputs, whether they can be trusted as probabilities, and what happens when the classes are separable.
+Figure 3 shows three things on real data: the probabilities the model outputs, whether they match what really happens, and how the weights grow when the classes are separable.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/logistic-regression-penguins.png" alt="Three panels. a: 333 penguins plotted by body mass (x, kg) and bill depth (y, mm), females orange and males blue, in two clusters (Adelie and Chinstrap upper left, Gentoo lower right); a solid diagonal line with negative slope marks p = 0.5 and two parallel dashed lines mark p = 0.1 and p = 0.9, separating the sexes in both clusters. b: reliability diagram; held-out predicted probability on x against the fraction of penguins that are actually male on y, ten bins with error bars lying close to the diagonal, with 110 and 112 penguins in the two extreme bins and 7 to 23 in the middle ones. c: L2 norm of the weights against gradient-descent step on a log axis from 1 to 100000, for a separable problem; without a penalty (red) the norm keeps rising to about 23, with an L2 penalty (blue) it levels off near 3.2 after about 100 steps." loading="lazy">
-<figcaption>Figure 3. Logistic regression on real penguins. (a) Male or female, from body mass and bill depth: the boundary is a straight line, and the model is unsure in the band around it. (b) Can the probabilities be trusted? Among penguins given p ≈ 0.75, about 76% are male, so the points follow the diagonal. (c) Two species that a line separates perfectly: without a penalty the weights grow forever, while a small L2 penalty gives a finite answer. <a href="#figure-3-numbers">All the numbers</a>
+<figcaption>Figure 3. Logistic regression on real penguins. (a) Male (class 1) or female, from body mass and bill depth: the boundary is a straight line, and between the dashed lines p is between 0.1 and 0.9, so the model is unsure. (b) Can the probabilities be trusted? Each point groups penguins with a similar predicted p that were not used for training, and shows how many of them are male. Among penguins given p ≈ 0.75, about 76% are male, so the points follow the diagonal. (c) Two species that a line separates perfectly: without a penalty the length of the weight vector (the norm) keeps growing. With a small L2 penalty, which adds a multiple of its square to the loss, it settles at a finite value. <a href="#figure-3-numbers">All the numbers</a>
 <span class="nb-credit">Data: Gorman, Williams and Fraser (2014), Palmer Archipelago penguins, CC0. Figure drawn for this notebook.</span></figcaption>
 </figure>
 
 ## One neuron, many descendants
 
-- [[Softmax]] generalizes the sigmoid to $$K$$ classes; with two classes, softmax is the sigmoid of the difference of the two scores.
-- [[Neural Networks]]: a single neuron with a sigmoid is logistic regression; a network is logistic regression on learned features.
-- [[Support Vector Machines]] use the same linear boundary but a hinge loss that cares only about the margin.
-- [[Language Models]] and [[Attention]] rely on the same "score, then normalize to probabilities" pattern.
-- Binary classifiers everywhere (click prediction, medical risk scores) are still often logistic regression, because the weights are easy to interpret as log-odds.
+- [[Softmax]] extends the sigmoid from 2 classes to any number $$K$$ of classes. With two classes it gives the sigmoid of the difference between the two scores.
+- [[Neural Networks]]: a single neuron with a sigmoid is logistic regression. A network for a yes/no question ends in such a neuron, but its inputs are features computed by the earlier layers and learned from data.
+- [[Support Vector Machines]] use the same kind of straight boundary but another loss, the hinge loss. It is exactly 0 for every example that lies on the right side and far enough from the boundary.
+- [[Language Models]] and [[Attention]] also compute scores first and then turn them into positive numbers that sum to 1.
+- Click prediction and medical risk scores still often use logistic regression, because its weights can be read directly: raising a feature by 1 adds its weight to the log-odds.
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A one-feature model has $$\theta = (\theta_0, \theta_1) = (-1, 2)$$. For the example $$x = 1$$ with label $$y = 0$$, compute $$p$$, the loss and the gradient.</summary>
 
-$$z = -1 + 2 = 1$$, so $$p = \sigma(1) = 0.731$$. The loss is $$-\log(1 - 0.731) = -\log 0.269 = 1.31$$. With $$x_0 = 1$$ the gradient is $$(p - y)\,x = 0.731 \times (1, 1) = (0.731, 0.731)$$, so a gradient step lowers both weights.
+The score is $$z = -1 + 2 \cdot 1 = 1$$, so $$p = \sigma(1) = 0.731$$. The true label is 0, and the model gives it the probability $$1 - 0.731 = 0.269$$, so the loss is $$-\log 0.269 = 1.31$$. The input with its constant 1 in front is $$(1, 1)$$, and the gradient is $$(p - y)\,x = 0.731 \times (1, 1) = (0.731, 0.731)$$. A gradient step goes against the gradient, so it lowers both weights, and $$p$$ moves toward 0 as it should.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">In a fitted model the weight of one feature is $$0.7$$. What happens to the predicted odds $$p/(1 - p)$$ when that feature increases by 1 and the others stay fixed?</summary>
 
-The log-odds $$z = \theta^\top x$$ rise by 0.7, so the odds are multiplied by $$e^{0.7} \approx 2.0$$. The probability itself changes by an amount that depends on where you start, because the sigmoid is flat at both ends.
+The score $$z = \theta^\top x$$ is the log of the odds, and it rises by 0.7. Adding 0.7 to a log multiplies the number itself by $$e^{0.7} \approx 2.0$$, so the odds double. How much the probability changes depends on where you start, because the sigmoid is flat at both ends. From a score of 0 it rises from 0.50 to $$\sigma(0.7) = 0.67$$; from a score of 4 only from 0.98 to 0.99.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">On a training set where the two classes are perfectly separable, plain gradient descent on the log-loss never seems to converge. Why?</summary>
 
-There is no finite minimum. Scaling $$\theta$$ up keeps the boundary where it is but makes every prediction more confident, so the loss keeps falling toward 0 as $$\lVert \theta \rVert \to \infty$$. An L2 penalty restores a finite optimum (Figure 3c).
+No best $$\theta$$ exists. Once a line separates the classes, multiplying $$\theta$$ by a number above 1 keeps the boundary where it is but moves every score further from 0. All predictions are correct and become more confident, so the loss keeps falling toward 0 while the length of $$\theta$$ grows forever. An L2 penalty, which charges for large weights, stops this at a finite $$\theta$$ (Figure 3c).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Can gradient descent on the logistic loss get stuck in a bad local minimum?</summary>
 
-No. The Hessian is $$\frac1n X^\top S X$$ with non-negative weights $$p_i(1 - p_i)$$, so $$v^\top H v \ge 0$$ in every direction and the loss is convex: every minimum is global (see [Convex, so gradient descent finds the optimum](#convex-so-gradient-descent-finds-the-optimum)).
+No. The curvature along any direction $$v$$ is $$\frac{1}{n}\sum_i p_i(1 - p_i)(x_i^\top v)^2$$, a sum of terms that are zero or positive. A loss that never curves down is convex, and every minimum of a convex function is the lowest point overall (see [Convex, so gradient descent finds the optimum](#convex-so-gradient-descent-finds-the-optimum)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">A logistic model flags fraudulent transactions; missing a fraud costs far more than checking an honest one. Should it flag when $$p \ge 0.5$$?</summary>
 
-Not necessarily. The 0.5 threshold minimizes the number of errors, which is the right goal only when both mistakes cost the same. Write $$c_{\text{FN}}$$ for the cost of a missed fraud and $$c_{\text{FP}}$$ for the cost of checking an honest transaction. Letting a transaction pass costs $$p\, c_{\text{FN}}$$ on average and flagging it costs $$(1 - p)\, c_{\text{FP}}$$, so flag when $$p > c_{\text{FP}}/(c_{\text{FP}} + c_{\text{FN}})$$. If a missed fraud costs 19 times as much as a needless check, the threshold is $$1/20 = 0.05$$ (see [[Data Quality#Threshold moving|threshold moving]]). This needs calibrated probabilities; without them, choose the threshold on validation data according to the costs.
+Not necessarily. The 0.5 threshold minimizes the number of errors, which is the right goal only when both mistakes cost the same. Write $$c_{\text{FN}}$$ for the cost of a missed fraud and $$c_{\text{FP}}$$ for the cost of checking an honest transaction. Here $$p$$ is the predicted probability of fraud, and FN and FP stand for false negative (a fraud called honest) and false positive (an honest one called fraud). Letting a transaction pass costs $$p\, c_{\text{FN}}$$ on average, and flagging it costs $$(1 - p)\, c_{\text{FP}}$$. Flagging is cheaper when $$(1 - p)\, c_{\text{FP}} < p\, c_{\text{FN}}$$, which gives $$p > c_{\text{FP}}/(c_{\text{FP}} + c_{\text{FN}})$$. If a missed fraud costs 19 times as much as a needless check, the threshold is $$1/(1 + 19) = 1/20 = 0.05$$ (see [[Data Quality#Threshold moving|threshold moving]]). This needs calibrated probabilities: among transactions given $$p = 0.05$$, about 5% must really be fraud. Without them, try several thresholds on validation data and keep the one with the lowest total cost.
 
 </details>
 
@@ -262,11 +272,11 @@ Not necessarily. The 0.5 threshold minimizes the number of errors, which is the 
 
 <div class="nb-fignote" id="figure-3-numbers" markdown="1">
 
-**Figure 3: all the numbers.** Logistic regression on 333 Palmer penguins, fitted by gradient descent on the mean log-loss with standardized features.
+**Figure 3: all the numbers.** Logistic regression on 333 Palmer penguins, fitted by gradient descent on the mean log-loss. The features are standardized: subtract the mean, divide by the standard deviation.
 
 (a) Predicting sex (male = 1) from body mass and bill depth across all three species: the boundary p = 0.5 is a straight line, and the band between p = 0.1 and p = 0.9 is where the model is unsure; 89% of the penguins are on the correct side.
 
-(b) Calibration of held-out probabilities from 10-fold cross-validation (error bars: ±1 standard error): among penguins given p ≈ 0.75, about 76% are male; the bins follow the diagonal, the small middle bins (7 to 23 penguins) scattering about as much as their size allows, and the average gap is 0.03; the model's probabilities can be read as frequencies, which is what the log-loss rewards.
+(b) Calibration, that is, whether events given probability p really happen with frequency p. The probabilities come from 10-fold cross-validation: the data are split into 10 parts, and each part is predicted by a model trained on the other nine. The error bars show ±1 standard error, the typical random error of a percentage computed from that many penguins. The results: among penguins given p ≈ 0.75, about 76% are male; the bins follow the diagonal, the small middle bins (7 to 23 penguins) scattering about as much as their size allows, and the average gap is 0.03; the model's probabilities can be read as frequencies, which is what the log-loss rewards.
 
 (c) Adelie vs Gentoo from bill length and depth, a perfectly separable pair (n = 274). Without a penalty, gradient descent never stops: after 100,000 steps the weight norm is 23.5 and still climbing while the loss is down to 0.0004. An L2 penalty λ = 0.01 gives a finite optimum with norm 3.2.
 

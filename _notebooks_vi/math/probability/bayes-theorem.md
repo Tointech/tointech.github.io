@@ -1,45 +1,45 @@
 ---
 title: "Bayes' Theorem"
 subtitle: "Định lý Bayes"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 3
 tags: [probability]
 aliases: [Bayes]
 ---
 
-> **Vì sao quan trọng?** Ta thường biết: nếu một giả thuyết đúng thì bằng chứng dễ xuất hiện đến mức nào ("nếu bệnh nhân mắc bệnh, xét nghiệm cho kết quả dương tính 99% số lần"), nhưng điều ta muốn biết lại là chiều ngược lại ("khi xét nghiệm dương tính, khả năng bệnh nhân mắc bệnh là bao nhiêu?"). Định lý Bayes chuyển chiều này thành chiều kia. Đây là quy tắc đứng sau suy luận Bayes (Bayesian inference), ước lượng MAP, bộ phân loại naive Bayes và bước E của thuật toán EM.
+> **Vì sao quan trọng?** Ta thường biết: nếu một giả thuyết đúng thì bằng chứng dễ xuất hiện đến mức nào ("nếu bệnh nhân mắc bệnh, xét nghiệm cho kết quả dương tính 99% số lần"), nhưng điều ta muốn biết lại là chiều ngược lại ("khi xét nghiệm dương tính, khả năng bệnh nhân mắc bệnh là bao nhiêu?"). Định lý Bayes chuyển chiều này thành chiều kia. Các bộ lọc thư rác, xét nghiệm y khoa và việc huấn luyện nhiều mô hình đều dùng nó.
 
 **Cần biết trước:** [[Random Variables and Distributions]]<br>**Đọc tiếp:** [[Maximum Likelihood and MAP Estimation]] · [[Gaussian Mixture Models and EM]]
 {: .nb-path}
 
 ## Cập nhật niềm tin bằng bằng chứng {#updating-a-belief-with-evidence}
 
-Bắt đầu với một niềm tin (gọi là **tiên nghiệm**, prior), quan sát một bằng chứng, rồi cập nhật. Cập nhật nhiều hay ít tùy vào việc bằng chứng đó dễ xảy ra khi giả thuyết này đúng hơn bao nhiêu lần so với khi giả thuyết kia đúng.
+Bắt đầu với một xác suất cho giả thuyết của bạn, gọi là **tiên nghiệm** (prior). Chẳng hạn "đêm qua trời mưa", 30%. Sau đó bạn thấy một bằng chứng, đường phố ướt, và cập nhật xác suất này. Nó thay đổi nhiều hay ít tùy vào một phép so sánh: đường ướt dễ xảy ra đến đâu nếu trời đã mưa, và dễ xảy ra đến đâu nếu trời không mưa?
 
 <div class="nb-scene">
 <img src="/assets/img/notebook/scenes/bayes-theorem.svg" alt="" width="120" height="84">
 <div markdown="1">
 
-**Một kết quả dương tính.** Đây là ví dụ xuyên suốt của bài. Một căn bệnh xảy ra ở 1% dân số. Xét nghiệm phát hiện được 99% người bệnh (độ nhạy, sensitivity) và báo nhầm 5% người khỏe (tỉ lệ dương tính giả, false-positive rate). Bạn có kết quả dương tính. Bạn có nhiều khả năng bị bệnh hay khỏe mạnh hơn?
+**Một kết quả dương tính.** Đây là ví dụ xuyên suốt của bài. Một căn bệnh xảy ra ở 1% dân số. Xét nghiệm phát hiện được 99% người bệnh (độ nhạy, sensitivity) và báo nhầm 5% người khỏe (tỉ lệ dương tính giả, false-positive rate). Vậy nó đúng với 95% người khỏe, và con số này gọi là độ đặc hiệu (specificity). Bạn có kết quả dương tính. Bạn có nhiều khả năng bị bệnh hay khỏe mạnh hơn?
 
 </div>
 </div>
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="bayes" data-config='{"prior":0.01,"sens":0.99,"spec":0.95,"per":10000,"play":true}'></div>
-<figcaption>Bấm nút để chạy. Mỗi ô vuông là một trong 1,000 người. Người bệnh được xét nghiệm trước, rồi tới người khỏe. Cuối cùng, bảng bên phải cho con số chính xác trên 10,000 người: 99 người bệnh và 495 người khỏe có kết quả dương tính, nên P(bệnh ∣ +) = 99/594 = 1/6.</figcaption>
+<figcaption>Bấm nút để chạy. Mỗi ô vuông là một trong 1,000 người. Người bệnh được xét nghiệm trước, rồi tới người khỏe. Cuối cùng, bảng bên phải cho con số chính xác trên 10,000 người: 99 người bệnh và 495 người khỏe có kết quả dương tính. Vậy P(bệnh ∣ +), xác suất mắc bệnh khi biết kết quả dương tính, là 99/(99 + 495) = 99/594 = 1/6.</figcaption>
 </figure>
 
 Bạn thấy gì?
 
-- **Xét nghiệm này tốt.** Nó tìm ra gần như mọi người bệnh.
-- **Vậy mà màu xanh dương vẫn thắng.** Người khỏe đông tới mức số ít ca báo nhầm của họ còn nhiều hơn toàn bộ người bệnh.
+- **Xét nghiệm này hầu như không bỏ sót ai.** Nó tìm ra 99 trong mỗi 100 người bệnh.
+- **Vậy mà phần lớn ca dương tính là người khỏe (xanh dương).** Cứ mỗi người bệnh lại có 99 người khỏe, nên chỉ 5% số người khỏe cũng đã nhiều hơn toàn bộ người bệnh.
 - **Dương tính nghĩa là: bạn là một trong các ô được tô màu.** Trong số đó chỉ có 1 trên 6 ô màu cam.
-- **Bây giờ hãy đổi điểm xuất phát.** Tăng xác suất tiên nghiệm lên 20%, hoặc độ đặc hiệu lên 99.9%, và câu trả lời nhảy vọt.
+- **Bây giờ hãy đổi điểm xuất phát.** Tăng xác suất tiên nghiệm lên 20% thì kết quả dương tính có nghĩa là 83% thay vì 17%. Hoặc giữ tiên nghiệm ở 1% và tăng độ đặc hiệu lên 99.9%: khi đó nó có nghĩa là 91%.
 
 ## Chứng minh định lý {#deriving-the-theorem}
 
-Từ định nghĩa xác suất có điều kiện, $$P(A, B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$$. Chia cho $$P(B)$$:
+Gọi $$A$$ là giả thuyết ("mắc bệnh") và $$B$$ là bằng chứng ("xét nghiệm dương tính"). Quy tắc nhân trong [[Random Variables and Distributions]] cho xác suất để cả hai cùng đúng, và có thể viết nó theo hai cách: $$P(A, B) = P(A \mid B)\,P(B) = P(B \mid A)\,P(A)$$. Chia đẳng thức cuối cho $$P(B)$$:
 
 $$
 P(A \mid B) = \frac{P(B \mid A)\; P(A)}{P(B)} .
@@ -48,9 +48,11 @@ $$
 - $$P(A)$$ — **tiên nghiệm** (prior): niềm tin vào giả thuyết $$A$$ trước khi thấy bằng chứng.
 - $$P(B \mid A)$$ — **độ hợp lý** (likelihood): bằng chứng có xác suất bao nhiêu nếu $$A$$ đúng.
 - $$P(A \mid B)$$ — **hậu nghiệm** (posterior): niềm tin đã cập nhật sau khi thấy $$B$$.
-- $$P(B)$$ — **bằng chứng** (evidence, đóng vai trò hằng số chuẩn hóa), tính bằng công thức xác suất toàn phần: $$P(B) = P(B \mid A)P(A) + P(B \mid \neg A)P(\neg A)$$.
+- $$P(B)$$ — **bằng chứng** (evidence): xét chung, bằng chứng có xác suất bao nhiêu. Viết $$\neg A$$ cho "không $$A$$" (khỏe mạnh). Một kết quả dương tính đến từ người bệnh hoặc từ người khỏe, nên ta cộng hai trường hợp lại: $$P(B) = P(B \mid A)P(A) + P(B \mid \neg A)P(\neg A)$$. Đó là **công thức xác suất toàn phần** (law of total probability).
 
-Nói gọn: **hậu nghiệm ∝ độ hợp lý × tiên nghiệm**. Với tham số mô hình $$\theta$$ và dữ liệu $$\mathcal{D}$$:
+$$P(B)$$ là cùng một con số cho "mắc bệnh" và cho "khỏe mạnh". Nó chỉ làm cho hai hậu nghiệm cộng lại bằng 1. Vì vậy quy tắc này thường được viết gọn là **hậu nghiệm ∝ độ hợp lý × tiên nghiệm**, trong đó ∝ nghĩa là "tỉ lệ với": bằng nhau nếu không kể một thừa số không đổi.
+
+Cũng quy tắc này được dùng để học một mô hình từ dữ liệu. Khi đó giả thuyết là một giá trị của các tham số $$\theta$$ (theta) của mô hình, tức những con số cần học, và bằng chứng là dữ liệu $$\mathcal{D}$$:
 
 $$
 p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta)\, p(\theta)}{p(\mathcal{D})} .
@@ -58,35 +60,37 @@ $$
 
 ## Tính tay bài toán xét nghiệm bệnh hiếm {#the-rare-disease-test-by-hand}
 
+Viết $$D$$ cho "mắc bệnh", $$\neg D$$ cho "khỏe mạnh" và $$+$$ cho "xét nghiệm dương tính".
+
 1. Tiên nghiệm: $$P(D) = 0.01$$, $$P(\neg D) = 0.99$$.
 2. Độ hợp lý: $$P(+ \mid D) = 0.99$$, $$P(+ \mid \neg D) = 0.05$$.
-3. Bằng chứng: $$P(+) = 0.99 \cdot 0.01 + 0.05 \cdot 0.99 = 0.0099 + 0.0495 = 0.0594$$.
-4. Hậu nghiệm: $$P(D \mid +) = 0.0099 / 0.0594 = 1/6 \approx 16.7\%$$.
+3. Bằng chứng, gồm bệnh và dương tính cộng với khỏe và dương tính: $$P(+) = 0.99 \cdot 0.01 + 0.05 \cdot 0.99 = 0.0099 + 0.0495 = 0.0594$$.
+4. Hậu nghiệm, tức phần người bệnh trong tất cả ca dương tính: $$P(D \mid +) = 0.0099 / 0.0594 = 1/6 \approx 16.7\%$$.
 
 Tính lại bằng cách đếm người (như phần hiển thị của widget): trong 10,000 người, 100 người bệnh và 99 người trong số đó có kết quả dương tính; 9,900 người khỏe và 495 người trong số đó có kết quả dương tính. Vậy $$99 / (99 + 495) = 99/594 = 1/6$$.
 
-Nhầm lẫn $$P(+ \mid D) = 99\%$$ với $$P(D \mid +) = 17\%$$ được gọi là **bỏ qua tỉ lệ nền** (base-rate neglect), và đây là một trong những lỗi xác suất phổ biến nhất (trong y khoa, ở tòa án, và cả khi đánh giá mô hình học máy: precision không phải là recall).
+Nhầm lẫn $$P(+ \mid D) = 99\%$$ với $$P(D \mid +) = 17\%$$ được gọi là **bỏ qua tỉ lệ nền** (base-rate neglect), vì nó quên mất rằng căn bệnh vốn hiếm đến đâu. Hai con số này cũng xuất hiện khi đánh giá một bộ phân loại. Tỉ lệ trường hợp thật mà nó tìm ra, ở đây là 99%, gọi là **recall**. Tỉ lệ báo động đúng trong số các báo động của nó, ở đây là 17%, gọi là **precision**. Recall cao không có nghĩa là precision cao.
 
 ### Xét nghiệm dương tính lần thứ hai {#a-second-positive-test}
 
-Giả sử một xét nghiệm thứ hai cũng cho kết quả dương tính, và hai kết quả độc lập với nhau *khi đã biết* bạn có bệnh hay không. (Một xét nghiệm lặp lại đúng sai sót cũ trên cùng một người thì không cho thêm thông tin gì.) Hậu nghiệm của hôm qua trở thành tiên nghiệm của hôm nay, $$P(D) = 1/6$$:
+Giả sử một xét nghiệm thứ hai cũng cho kết quả dương tính, và hai kết quả độc lập với nhau *khi đã biết* bạn có bệnh hay không. (Một xét nghiệm lặp lại đúng sai sót cũ trên cùng một người thì không cho thêm thông tin gì.) Hậu nghiệm sau xét nghiệm thứ nhất là tiên nghiệm cho xét nghiệm thứ hai, $$P(D) = 1/6$$ và $$P(\neg D) = 5/6$$:
 
 $$
 P(D \mid +, +) = \frac{0.99 \cdot \tfrac16}{0.99 \cdot \tfrac16 + 0.05 \cdot \tfrac56} = \frac{0.165}{0.165 + 0.0417} \approx 0.80 .
 $$
 
-Hai lần dương tính đưa bạn từ 1% lên khoảng 80%. Mỗi bằng chứng mới nhân thêm vào tỉ lệ cược. Trong thực tế ta thường dùng log-xác suất để biến các phép nhân này thành phép cộng.
+Hai lần dương tính đưa bạn từ 1% lên khoảng 80%.
 
 ## Dạng tỉ lệ cược của định lý Bayes {#the-odds-form-of-bayes-theorem}
 
-Có một cách ngắn hơn để cập nhật như trên. Nó dùng **tỉ lệ cược** (odds): xác suất của "có" so với xác suất của "không". Tỉ lệ cược 1 : 4 nghĩa là xác suất 1/5.
+Có một cách ngắn hơn để cập nhật như trên. Nó dùng **tỉ lệ cược** (odds): xác suất của "có" so với xác suất của "không". Tỉ lệ cược 1 : 4 nghĩa là cứ một "có" thì có bốn "không", tức 1 trong 5 trường hợp, xác suất 1/5. Giống như với phân số, có thể nhân hoặc chia cả hai vế cho cùng một số: 2 : 8 cũng là 1 : 4.
 
-**Bài toán xét nghiệm theo tỉ lệ cược.** Trước khi xét nghiệm, tỉ lệ cược mắc bệnh là $$1 : 99$$. Kết quả dương tính dễ xảy ra ở người bệnh gấp $$0.99 / 0.05 = 19.8$$ lần so với người khỏe. Con số này là **tỉ số hợp lý** (likelihood ratio). Để cập nhật, nhân tỉ lệ cược với nó:
+**Bài toán xét nghiệm theo tỉ lệ cược.** Trước khi xét nghiệm, tỉ lệ cược mắc bệnh là $$1 : 99$$, một người bệnh ứng với 99 người khỏe. Kết quả dương tính dễ xảy ra ở người bệnh gấp $$0.99 / 0.05 = 19.8$$ lần so với người khỏe. Con số này là **tỉ số hợp lý** (likelihood ratio). Để cập nhật, nhân vế trái của tỉ lệ cược với nó:
 
-1. Sau một lần dương tính: $$19.8 : 99 = 1 : 5$$, nên $$P(D \mid +) = 1/6$$, như ở trên.
-2. Sau hai lần dương tính: $$19.8 \cdot (1 : 5) = 3.96 : 1$$, nên $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
+1. Sau một lần dương tính: $$(19.8 \cdot 1) : 99 = 1 : 5$$, nên $$P(D \mid +) = 1/(1 + 5) = 1/6$$, như ở trên.
+2. Sau hai lần dương tính: $$(19.8 \cdot 1) : 5 = 3.96 : 1$$, nên $$P(D \mid +, +) = 3.96 / 4.96 \approx 0.80$$.
 
-Cách tính này cũng cho thấy vì sao bệnh hiếm đánh lừa trực giác: một xét nghiệm mạnh (tỉ số 19.8) vẫn chưa đủ để thắng tỉ lệ cược 1 : 99.
+Cách tính này cũng cho thấy vì sao ở đây một kết quả dương tính là chưa đủ. Phải có tỉ số hợp lý trên 99 mới biến được tỉ lệ cược 1 : 99 thành "nhiều khả năng bệnh hơn khỏe", mà xét nghiệm này chỉ có 19.8.
 
 **Quy tắc tổng quát.** Viết định lý Bayes cho $$A$$ và cho $$\neg A$$ rồi chia cho nhau. Đại lượng bằng chứng $$P(B)$$ giống nhau ở cả hai, nên nó triệt tiêu:
 
@@ -94,29 +98,29 @@ $$
 \frac{P(A \mid B)}{P(\neg A \mid B)} = \frac{P(B \mid A)}{P(B \mid \neg A)} \cdot \frac{P(A)}{P(\neg A)} .
 $$
 
-Nói gọn: **tỉ lệ cược hậu nghiệm = tỉ số hợp lý × tỉ lệ cược tiên nghiệm**. Tỉ số hợp lý đo độ mạnh của bằng chứng. Tỉ số bằng 1 nghĩa là bằng chứng dễ xảy ra như nhau dù giả thuyết nào đúng, nên không thay đổi gì. Tỉ số bằng 20 nhân tỉ lệ cược của bạn lên 20 lần, bất kể bạn xuất phát từ đâu.
+Nói gọn: **tỉ lệ cược hậu nghiệm = tỉ số hợp lý × tỉ lệ cược tiên nghiệm**. Tỉ số hợp lý đo độ mạnh của bằng chứng. Tỉ số bằng 1 nghĩa là bằng chứng dễ xảy ra như nhau dù giả thuyết nào đúng, nên không thay đổi gì. Tỉ số bằng 20 nhân tỉ lệ cược của bạn lên 20 lần, bất kể tỉ lệ cược tiên nghiệm là bao nhiêu.
 
-**Khi lấy log, bằng chứng cộng dồn lại.** Lấy log biến phép nhân thành phép cộng:
+**Khi lấy log, bằng chứng cộng dồn lại.** Vì $$\log(xy) = \log x + \log y$$, lấy log biến phép nhân thành phép cộng:
 
 $$
 \log \text{posterior odds} = \log \text{prior odds} + \log \text{likelihood ratio} .
 $$
 
-Trong bài toán xét nghiệm, log tự nhiên của tỉ lệ cược tiên nghiệm là $$\ln(1/99) \approx -4.60$$, và mỗi lần dương tính cộng thêm $$\ln 19.8 \approx 2.99$$. Sau một lần, điểm số là $$-1.61$$, vẫn dưới 0, nên "nhiều khả năng khỏe mạnh". Sau hai lần là $$+1.38$$, trên 0, nên "nhiều khả năng mắc bệnh". Mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó theo cách này, miễn là nó độc lập với các bằng chứng khác khi đã biết giả thuyết đúng hay sai.
+Trong bài toán xét nghiệm, log tự nhiên của tỉ lệ cược tiên nghiệm là $$\ln(1/99) \approx -4.60$$, và mỗi lần dương tính cộng thêm $$\ln 19.8 \approx 2.99$$. Tổng bằng 0 nghĩa là tỉ lệ cược 1 : 1, vì $$\ln 1 = 0$$. Sau một lần, tổng là $$-4.60 + 2.99 = -1.61$$, vẫn dưới 0, nên "nhiều khả năng khỏe mạnh". Sau hai lần, tổng là $$-1.61 + 2.99 = 1.38$$, trên 0, nên "nhiều khả năng mắc bệnh". Mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó theo cách này, miễn là nó độc lập với các bằng chứng khác khi đã biết giả thuyết đúng hay sai.
 
-[[Logistic Regression]], một bộ phân loại sẽ học ở phần sau, có đúng dạng này. Điểm số $$\mathbf{w}^\top \mathbf{x} + b$$ của nó là một log-odds: log-odds tiên nghiệm nằm trong hằng số $$b$$, và mỗi đặc trưng cộng thêm một phần bằng chứng có trọng số. Naive Bayes cũng có cùng dạng, chỉ khác là các trọng số được tính từ số đếm thay vì được học.
+[[Logistic Regression]], một bộ phân loại sẽ học ở phần sau, có dạng này. Nó nhân mỗi con số đầu vào (đặc trưng) $$x_i$$ với một trọng số đã học $$w_i$$, cộng các kết quả lại rồi cộng thêm một hằng số $$b$$. Điểm số này, $$\mathbf{w}^\top \mathbf{x} + b$$, được hiểu là log của tỉ lệ cược, hay **log-odds**. Log-odds tiên nghiệm nằm trong $$b$$, và mỗi đặc trưng cộng thêm bằng chứng $$w_i x_i$$ của nó. Bộ phân loại **naive Bayes** cũng cộng các bằng chứng lại, mỗi đặc trưng một phần, chẳng hạn mỗi từ trong e-mail một phần. Nó tính mỗi phần bằng cách đếm: từ này xuất hiện trong thư rác thường xuyên đến đâu, và trong các e-mail khác thường xuyên đến đâu?
 
-Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đoán xem một con chim cánh cụt Adelie có phải con đực không, trước hết dựa trên cân nặng, rồi thêm độ dày mỏ.
+Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đoán xem một con chim cánh cụt Adelie có phải con đực không, trước hết dựa trên cân nặng, rồi thêm độ dày mỏ, tức chiều cao của mỏ đo từ trên xuống dưới.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/bayes-theorem-penguin-sex.png" alt="Ba hình con. a: histogram cân nặng của 73 con cái và 73 con đực chim cánh cụt Adelie, mỗi giới có một đường Gauss được khớp; tại 3.9 kg, đường của con đực cao gấp 5.0 lần đường của con cái. b: xác suất hậu nghiệm là con đực theo cân nặng, một đường cong hình chữ S cho tiên nghiệm 0.5 với tỉ lệ con đực quan sát được trong tám khoảng cân nặng nằm trên đó, và cùng đường cong đó dịch sang trái khi tiên nghiệm là 0.9, sang phải khi tiên nghiệm là 0.1. c: biểu đồ phân tán, mỗi con chim cánh cụt là một điểm với log tỉ số hợp lý từ độ dày mỏ theo log tỉ số hợp lý từ cân nặng, con cái ở góc dưới trái và con đực ở góc trên phải, được tách bởi đường chéo nơi tổng hai log tỉ số bằng 0; chỉ dùng cân nặng thì phân loại đúng 84%, dùng cả hai số đo thì đúng 89%." loading="lazy">
-<figcaption>Hình 1. Con chim cánh cụt Adelie này có phải con đực không? (a) Một con nặng 3.9 kg gặp ở nhóm con đực thường xuyên gấp 5 lần. (b) Câu trả lời còn phụ thuộc vào đàn: cùng con chim đó là con đực với xác suất 0.83 trong một đàn cân bằng, nhưng chỉ 0.36 nếu đàn có 10% con đực. (c) Số đo thứ hai cộng thêm bằng chứng và nâng độ chính xác từ 84% lên 89%. <a href="#figure-1-numbers">Toàn bộ số đo</a>
+<figcaption>Hình 1. Con chim cánh cụt Adelie này có phải con đực không? (a) Cân nặng 3.9 kg gặp ở nhóm con đực thường xuyên gấp 5 lần, nên tỉ số hợp lý là 5. (b) Câu trả lời còn phụ thuộc vào đàn. Khi số con đực bằng số con cái, tỉ lệ cược là 5 : 1, tức xác suất 5/6 ≈ 0.83. Trong một đàn có 10% con đực, nó chỉ là 5 · (1 : 9) = 5 : 9, tức xác suất 5/14 ≈ 0.36. (c) Số đo thứ hai cộng thêm bằng chứng vào số đo thứ nhất: 89% số chim được phân loại đúng, tăng từ 84%. <a href="#figure-1-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Mô hình Beta-Bernoulli {#the-beta-bernoulli-model}
 
-Đến giờ giả thuyết chỉ là có hoặc không. Nhiều khi nó là một con số: tỉ lệ $$\theta$$ khách hàng hài lòng của một cửa hàng là bao nhiêu? Lúc này tiên nghiệm là một hàm mật độ theo $$\theta$$, và hậu nghiệm cũng vậy. Lựa chọn quen thuộc là $$\text{Beta}(a, b)$$, có mật độ tỉ lệ với $$\theta^{a-1}(1-\theta)^{b-1}$$ và trung bình $$a/(a+b)$$. $$\text{Beta}(1, 1)$$ là phẳng; $$a + b$$ càng lớn thì niềm tin càng chắc.
+Đến giờ giả thuyết chỉ là có hoặc không. Nhiều khi nó là một con số: tỉ lệ $$\theta$$ khách hàng hài lòng của một cửa hàng là bao nhiêu? Nó có thể là bất kỳ số nào từ 0 đến 1, nên lúc này tiên nghiệm là một hàm mật độ, tức một đường cong theo $$\theta$$, cao ở nơi bạn cho rằng $$\theta$$ dễ nằm đó. Hậu nghiệm cũng là một đường cong như vậy. Lựa chọn quen thuộc là **phân phối Beta**, $$\text{Beta}(a, b)$$. Mật độ của nó tỉ lệ với $$\theta^{a-1}(1-\theta)^{b-1}$$ và trung bình của nó là $$a/(a+b)$$. Hai số dương $$a$$ và $$b$$ quyết định hình dạng của nó. $$\text{Beta}(1, 1)$$ là phẳng: mọi $$\theta$$ đều có khả năng như nhau. $$\text{Beta}(10, 10)$$ có đỉnh tại 0.5. $$a + b$$ càng lớn thì đỉnh càng hẹp và niềm tin càng chắc (ô bên trái của Hình 2).
 
 **Cập nhật là cộng thêm số đếm.** Giả sử 8 trong 10 khách hài lòng. Cộng 8 khách hài lòng vào $$a$$ và 2 khách còn lại vào $$b$$:
 
@@ -125,15 +129,15 @@ Các bước này cũng áp dụng được cho số đo thực tế. Hình 1 đ
 | $$\text{Beta}(1, 1)$$ | 0.5 | $$\text{Beta}(9, 3)$$ | $$9/12 = 0.75$$ |
 | $$\text{Beta}(10, 10)$$ | 0.5 | $$\text{Beta}(18, 12)$$ | $$18/30 = 0.60$$ |
 
-Tiên nghiệm chắc hơn thì dịch chuyển ít hơn.
+Cả hai tiên nghiệm đều bắt đầu ở 0.5, nhưng tiên nghiệm chắc hơn dịch chuyển ít hơn: tới 0.60 thay vì 0.75.
 
-Để hiểu vì sao làm vậy là đúng, giả sử ta quan sát $$k$$ khách hài lòng trong $$n$$ khách. Độ hợp lý là $$\theta^k (1-\theta)^{n-k}$$. Nhân nó với tiên nghiệm, các số mũ cộng lại:
+Để hiểu vì sao cộng số đếm là đúng, giả sử ta quan sát $$k$$ khách hài lòng trong $$n$$ khách. Một khách hài lòng với xác suất $$\theta$$ và không hài lòng với xác suất $$1 - \theta$$. Nếu các khách độc lập với nhau thì các xác suất này nhân với nhau, và độ hợp lý là $$\theta^k (1-\theta)^{n-k}$$. Nhân nó với tiên nghiệm, các số mũ cộng lại:
 
 $$
 p(\theta \mid \mathcal{D}) \propto \theta^{k}(1-\theta)^{n-k} \cdot \theta^{a-1}(1-\theta)^{b-1} = \theta^{a+k-1}(1-\theta)^{b+n-k-1} .
 $$
 
-Đó là $$\text{Beta}(a + k,\ b + n - k)$$: vẫn là cùng họ đó, và không cần tính tích phân nào. Một tiên nghiệm mà hậu nghiệm vẫn thuộc cùng họ được gọi là **liên hợp** (conjugate) với độ hợp lý. (Phân phối Dirichlet làm điều tương tự cho dữ liệu categorical.) Tính liên hợp chỉ là sự tiện lợi, không phải lý do để tin vào tiên nghiệm.
+Đó là $$\text{Beta}(a + k,\ b + n - k)$$: vẫn là một phân phối Beta, nên bạn không bao giờ phải tính bằng chứng $$p(\mathcal{D})$$, vốn là một tích phân theo $$\theta$$. Một tiên nghiệm mà hậu nghiệm vẫn thuộc cùng họ được gọi là **liên hợp** (conjugate) với độ hợp lý. (Với dữ liệu có nhiều hơn hai loại, phân phối Dirichlet làm điều tương tự.) Tính liên hợp làm cho phép tính dễ dàng. Nó không làm cho tiên nghiệm trở thành đúng.
 
 **Tiên nghiệm quan trọng đến đâu?** Trung bình hậu nghiệm là trung bình có trọng số giữa trung bình tiên nghiệm và tỉ lệ quan sát được:
 
@@ -141,7 +145,7 @@ $$
 \frac{a + k}{a + b + n} = \frac{a+b}{a+b+n} \cdot \frac{a}{a+b} + \frac{n}{a+b+n} \cdot \frac{k}{n} .
 $$
 
-Vậy tiên nghiệm có tác dụng như $$a + b$$ khách hàng bạn đã gặp từ trước. Với $$\text{Beta}(10, 10)$$, đó là 20 khách: chiếm hai phần ba trọng số sau 10 khách thật, một phần sáu sau 100, và 2% sau 1000 (Hình 2). Có một ngoại lệ: ở nơi tiên nghiệm đúng bằng 0, bao nhiêu dữ liệu cũng không nâng được hậu nghiệm lên.
+Vậy tiên nghiệm có tác dụng như $$a + b$$ khách hàng bạn đã gặp từ trước. Với $$\text{Beta}(10, 10)$$, đó là 20 khách. Trọng số của trung bình tiên nghiệm là $$20/(20 + n)$$: hai phần ba sau $$n = 10$$ khách thật, một phần sáu sau 100, và 2% sau 1000. Khi có đủ dữ liệu, những người có tiên nghiệm khác nhau sẽ đi đến đồng ý với nhau (Hình 2). Có một ngoại lệ. Nếu một tiên nghiệm gán cho một số giá trị của $$\theta$$ xác suất đúng bằng 0 thì hậu nghiệm ở đó là 0 nhân với độ hợp lý, và nó vẫn bằng 0 dù bạn thu thập bao nhiêu dữ liệu.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 600 240" width="600" role="img" aria-label="Ba ô vẽ hai mật độ Beta theo theta: khi chưa có dữ liệu, một đường phẳng và một hình chuông có tâm 0.5; sau 8 trong 10 lần thành công, đỉnh của chúng ở gần 0.8 và 0.6; sau 80 trong 100, cả hai đều hẹp và gần 0.8">
@@ -175,65 +179,65 @@ Vậy tiên nghiệm có tác dụng như $$a + b$$ khách hàng bạn đã gặ
 <text class="f1" font-size="12" x="190" y="234" text-anchor="middle">tiên nghiệm Beta(1, 1)</text>
 <text class="f2" font-size="12" x="400" y="234" text-anchor="middle">tiên nghiệm Beta(10, 10)</text>
 </svg>
-<figcaption>Hình 2. Hai người có tiên nghiệm khác nhau cùng xem một dữ liệu, 80% khách hài lòng (đường đứt nét). Trung bình hậu nghiệm là 0.75 và 0.60 sau 10 khách, 0.79 và 0.75 sau 100 khách: hai hậu nghiệm hẹp dần và tiến lại gần nhau (tính toán; mọi ô dùng cùng thang dọc).</figcaption>
+<figcaption>Hình 2. Hai người có tiên nghiệm khác nhau cùng xem một dữ liệu, 80% khách hài lòng (đường đứt nét). Trung bình hậu nghiệm là 0.75 và 0.60 sau 10 khách, rồi 81/102 ≈ 0.79 và 90/120 = 0.75 sau 100 khách: hai hậu nghiệm hẹp dần và tiến lại gần nhau (tính toán; mọi ô dùng cùng thang dọc).</figcaption>
 </figure>
 
 <details class="nb-more" markdown="1">
 <summary markdown="span">Thử nghĩ: sau 10 khách đều hài lòng trên 10, bạn dự đoán gì cho khách tiếp theo?</summary>
 
-Lấy trung bình của dự đoán $$\theta$$ trên mọi giá trị mà bạn vẫn còn tin là có thể:
+Nếu biết $$\theta$$, bạn sẽ dự đoán "hài lòng" với xác suất $$\theta$$. Bạn chỉ biết mật độ hậu nghiệm của nó, nên hãy lấy trung bình của $$\theta$$ theo mật độ đó. Kết quả là trung bình hậu nghiệm:
 
 $$
 P(\text{next} = 1 \mid \mathcal{D}) = \int_0^1 \theta\, p(\theta \mid \mathcal{D})\, d\theta = \frac{a + k}{a + b + n} .
 $$
 
-Sau 10 khách hài lòng trong 10 khách, tỉ lệ thô nói rằng khách tiếp theo chắc chắn hài lòng. Với tiên nghiệm phẳng, dự đoán là $$11/12 \approx 0.92$$, vẫn chừa chỗ cho những gì chưa thấy. Cũng cách lập luận đó xếp một cửa hàng có 90 trong 100 khách hài lòng ($$91/102 \approx 0.89$$) trên một cửa hàng có 5 trong 5 ($$6/7 \approx 0.86$$).
+Sau 10 khách hài lòng trong 10 khách, tỉ lệ thô nói rằng khách tiếp theo chắc chắn hài lòng. Với tiên nghiệm phẳng, $$a = b = 1$$, dự đoán là $$(1 + 10)/(1 + 1 + 10) = 11/12 \approx 0.92$$. Nó vẫn dưới 1, vì 10 khách không thể loại trừ khả năng có người không hài lòng. Cũng công thức đó xếp một cửa hàng có 90 trong 100 khách hài lòng ($$91/102 \approx 0.89$$) trên một cửa hàng có 5 trong 5 ($$6/7 \approx 0.86$$).
 
 </details>
 
 ## Quy tắc Bayes trong học máy {#bayes-rule-in-machine-learning}
 
-- [[Maximum Likelihood and MAP Estimation]]: MAP cực đại hóa hậu nghiệm $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$, và một tiên nghiệm Gauss trên các trọng số trở thành [[Regularization|chính quy hóa]] L2; ước lượng hợp lý cực đại là trường hợp đặc biệt với tiên nghiệm phẳng.
-- [[Gaussian Mixture Models and EM]]: bước E dùng quy tắc Bayes để tính xác suất mỗi điểm đến từ mỗi cụm.
-- [[Logistic Regression]] có thể được suy ra như hậu nghiệm $$P(y = 1 \mid \mathbf{x})$$ của một mô hình sinh (generative model), trong đó phân phối của mỗi lớp là Gauss với ma trận hiệp phương sai dùng chung.
-- [[Autoencoders and VAEs]]: encoder xấp xỉ hậu nghiệm $$p(\mathbf{z} \mid \mathbf{x})$$, vốn không tính được trực tiếp.
+- [[Maximum Likelihood and MAP Estimation]]: MAP ("maximum a posteriori") chọn các tham số có hậu nghiệm $$p(\theta \mid \mathcal{D}) \propto p(\mathcal{D} \mid \theta)\,p(\theta)$$ lớn nhất. Ước lượng hợp lý cực đại là trường hợp đặc biệt với tiên nghiệm phẳng. Một tiên nghiệm hình chuông (Gauss) quanh 0 nói rằng trọng số nhỏ dễ xảy ra hơn, và nó dẫn tới khoản phạt cho trọng số lớn, gọi là [[Regularization|chính quy hóa]] L2.
+- [[Gaussian Mixture Models and EM]]: phương pháp này chia các điểm thành cụm. Một bước của nó, bước E, dùng quy tắc Bayes để tính xác suất mỗi điểm đến từ mỗi cụm.
+- [[Logistic Regression]] tính xác suất $$P(y = 1 \mid \mathbf{x})$$ để một đầu vào $$\mathbf{x}$$ thuộc lớp 1. Quy tắc Bayes cũng cho ra đúng công thức đó nếu đầu vào của mỗi lớp theo một phân phối Gauss và hai phân phối Gauss này có cùng ma trận hiệp phương sai.
+- [[Autoencoders and VAEs]]: VAE giải thích mỗi đầu vào $$\mathbf{x}$$, chẳng hạn một bức ảnh, bằng một vector ẩn ngắn $$\mathbf{z}$$. Hậu nghiệm $$p(\mathbf{z} \mid \mathbf{x})$$ không tính được chính xác, nên một mạng nơ-ron, gọi là encoder, xấp xỉ nó.
 
-Trong hầu hết các mô hình này, số hạng bằng chứng là phần khó. $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta)\,p(\theta)\,d\theta$$ hiếm khi có dạng đóng; đó là lý do các phương pháp MAP, lấy mẫu và biến phân (variational) ra đời.
+Trong hầu hết các mô hình này, số hạng bằng chứng là phần khó. $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta)\,p(\theta)\,d\theta$$ cộng trên mọi giá trị có thể của tham số, và hiếm khi có công thức cho kết quả. Có ba cách thường dùng để tránh nó. MAP chỉ cần hậu nghiệm lớn nhất, không cần bằng chứng. Các phương pháp lấy mẫu rút các giá trị ngẫu nhiên từ hậu nghiệm. Các phương pháp biến phân (variational) thay hậu nghiệm bằng một phân phối đơn giản hơn nằm gần nó.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">20% email là thư rác (spam). Từ "prize" xuất hiện trong 40% thư rác và 2% email còn lại. $$P(\text{spam} \mid \text{prize})$$ bằng bao nhiêu?</summary>
 
-$$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, nên $$P(\text{spam} \mid \text{prize}) = 0.08 / 0.096 \approx 0.83$$. Đếm theo số lượng: trong 1000 email, 80 thư rác và 16 email bình thường chứa từ đó, và $$80/96 = 5/6$$.
+$$P(\text{prize}) = 0.4 \cdot 0.2 + 0.02 \cdot 0.8 = 0.08 + 0.016 = 0.096$$, nên $$P(\text{spam} \mid \text{prize}) = 0.08 / 0.096 \approx 0.83$$. Đếm theo số lượng: trong 1000 email, 200 là thư rác và 800 thì không. Từ này có trong $$0.4 \cdot 200 = 80$$ thư rác và $$0.02 \cdot 800 = 16$$ email còn lại, và $$80/96 = 5/6$$.
 
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Vẫn email đó. Một từ thứ hai, độc lập với từ thứ nhất khi đã biết lớp, có khả năng xuất hiện trong thư rác cao gấp 3 lần so với email bình thường. Hãy cập nhật bằng dạng tỉ lệ cược.</summary>
+<summary markdown="span">Email trong câu hỏi trước còn chứa một từ thứ hai, có khả năng xuất hiện trong thư rác cao gấp 3 lần so với email khác. Khi đã biết một email có phải thư rác hay không, hai từ này độc lập với nhau. Hãy cập nhật bằng dạng tỉ lệ cược.</summary>
 
-Tỉ lệ cược tiên nghiệm là $$1 : 4$$; từ "prize" có tỉ số hợp lý $$0.4/0.02 = 20$$, cho $$5 : 1$$ (xác suất 5/6, như trên). Từ thứ hai nhân thêm 3: $$15 : 1$$, tức $$P = 15/16 \approx 0.94$$. Tính theo log của tỉ lệ cược, mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó (xem [Dạng tỉ lệ cược của định lý Bayes](#the-odds-form-of-bayes-theorem)).
+Tỉ lệ cược tiên nghiệm là $$20 : 80 = 1 : 4$$. Từ "prize" có tỉ số hợp lý $$0.4/0.02 = 20$$, cho $$20 : 4 = 5 : 1$$ (xác suất 5/6, như trên). Từ thứ hai nhân thêm 3: $$15 : 1$$, tức $$P = 15/16 \approx 0.94$$. Tính theo log của tỉ lệ cược, mỗi bằng chứng cộng thêm log tỉ số hợp lý của riêng nó (xem [Dạng tỉ lệ cược của định lý Bayes](#the-odds-form-of-bayes-theorem)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ phát hiện gian lận bắt được 95% giao dịch gian lận và báo động nhầm 2% giao dịch trung thực. Gian lận chiếm 0.1% tổng số giao dịch. Một giao dịch bị báo động: khả năng nó là gian lận có phải 95% không?</summary>
 
-Không, đó chính là lỗi bỏ qua tỉ lệ nền. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Giao dịch trung thực nhiều đến mức số báo động nhầm của chúng gấp khoảng 21 lần số gian lận bắt được. Nói theo ngôn ngữ đánh giá mô hình: recall là 95%, còn precision chỉ 4.5%.
+Không, đó chính là lỗi bỏ qua tỉ lệ nền. $$P(\text{fraud} \mid \text{flag}) = \frac{0.95 \cdot 0.001}{0.95 \cdot 0.001 + 0.02 \cdot 0.999} = \frac{0.00095}{0.02093} \approx 4.5\%$$. Giao dịch trung thực nhiều đến mức số báo động nhầm của chúng gấp khoảng 21 lần số gian lận bắt được ($$0.01998/0.00095 \approx 21$$). Recall là 95% (tỉ lệ gian lận bắt được), nhưng precision chỉ 4.5% (tỉ lệ báo động đúng).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Vì sao bạn có thể so sánh hai giả thuyết, hay tìm ước lượng MAP, mà không cần tính bằng chứng $$P(B)$$?</summary>
 
-$$P(B)$$ là cùng một con số cho mọi giả thuyết: nó chỉ co giãn hậu nghiệm để tổng bằng 1. Nó triệt tiêu trong tỉ số của hai hậu nghiệm (dạng tỉ lệ cược), và không làm thay đổi vị trí hậu nghiệm lớn nhất. Thật may, vì với các mô hình có tham số, bằng chứng là một tích phân hiếm khi có dạng đóng.
+$$P(B)$$ là cùng một con số cho mọi giả thuyết: nó chỉ co giãn hậu nghiệm để tổng bằng 1. Nó triệt tiêu trong tỉ số của hai hậu nghiệm (dạng tỉ lệ cược), và không làm thay đổi vị trí hậu nghiệm lớn nhất. Điều này tiết kiệm rất nhiều công sức, vì với các mô hình có tham số, bằng chứng là một tích phân hiếm khi có công thức.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một bộ phân loại logistic regression được huấn luyện trên dữ liệu cân bằng (50% dương tính) và được triển khai ở nơi chỉ 10% trường hợp là dương tính. Làm sao chỉnh đầu ra của nó mà không cần huấn luyện lại?</summary>
 
-Logit là log của tỉ lệ cược hậu nghiệm, và tiên nghiệm chỉ góp vào dưới dạng một số hạng cộng. Đổi tỉ lệ cược tiên nghiệm từ $$1 : 1$$ sang $$1 : 9$$ nghĩa là cộng $$\ln(1/9) \approx -2.20$$ vào mọi logit (vào hệ số chặn), với giả định phân phối của từng lớp không đổi. Hình 1b cho thấy đúng phép dịch này trên dữ liệu chim cánh cụt.
+Điểm số của logistic regression (gọi là logit) là log-odds hậu nghiệm: log-odds tiên nghiệm cộng với bằng chứng từ các đặc trưng. Khi huấn luyện, tỉ lệ cược tiên nghiệm là $$50 : 50 = 1 : 1$$, có log bằng 0. Khi sử dụng, nó là $$10 : 90 = 1 : 9$$, có log bằng $$\ln(1/9) \approx -2.20$$. Vậy hãy cộng $$-2.20$$ vào mọi điểm số, tức là thay đổi hằng số $$b$$. Cách này đúng miễn là bản thân các ca dương tính và âm tính vẫn giống như lúc huấn luyện, chỉ có tỉ lệ giữa chúng thay đổi. Hình 1b cho thấy một phép dịch như vậy trên dữ liệu chim cánh cụt.
 
 </details>
 
@@ -251,6 +255,6 @@ Logit là log của tỉ lệ cược hậu nghiệm, và tiên nghiệm chỉ g
 
 (b) Hậu nghiệm P(đực ∣ x). Với tiên nghiệm 0.5 của mẫu (đường liền), nó khớp với tỉ lệ con đực quan sát được trong từng khoảng cân nặng (các chấm, khoảng tin cậy 95%). Cũng con chim 3.9 kg đó là con đực với xác suất 0.83, nhưng chỉ 0.36 trong một đàn có 10% là con đực, và 0.98 trong một đàn có 90% là con đực: độ hợp lý giữ nguyên, tiên nghiệm dịch chuyển đường cong.
 
-(c) Hai số đo trong dạng tỉ lệ cược. Log tỉ số hợp lý từ độ dày mỏ của mỗi con được cộng vào log tỉ số hợp lý từ cân nặng; đường thẳng là nơi tổng này, tức log-odds hậu nghiệm với tiên nghiệm 0.5, bằng 0. Chỉ dùng cân nặng thì phân loại đúng 84%, thêm độ dày mỏ thì đúng 89%. Cộng hai số đo lại nghĩa là coi chúng độc lập khi đã biết giới tính, đúng như giả định của naive Bayes. Ở đây điều đó chỉ gần đúng: hệ số tương quan giữa chúng là 0.16 trong nhóm con đực và 0.40 trong nhóm con cái, nên phép cộng đếm hai lần một phần bằng chứng. Nếu mô hình hóa cả sự tương quan này, các log tỉ số nhỏ đi trung bình khoảng một phần năm, nhưng tỉ lệ phân loại đúng vẫn là 89%.
+(c) Hai số đo trong dạng tỉ lệ cược. Log tỉ số hợp lý từ độ dày mỏ của mỗi con được cộng vào log tỉ số hợp lý từ cân nặng; đường thẳng là nơi tổng này, tức log-odds hậu nghiệm với tiên nghiệm 0.5, bằng 0. Chỉ dùng cân nặng thì phân loại đúng 84%, thêm độ dày mỏ thì đúng 89%. Cộng hai số đo lại nghĩa là coi chúng độc lập khi đã biết giới tính, đúng như giả định của naive Bayes. Ở đây điều đó chỉ gần đúng. Hệ số tương quan giữa chúng (hiệp phương sai được co giãn về khoảng từ −1 đến 1, trong đó 0 nghĩa là không có quan hệ tuyến tính) là 0.16 trong nhóm con đực và 0.40 trong nhóm con cái, nên phép cộng đếm hai lần một phần bằng chứng. Nếu mô hình hóa cả sự tương quan này, các log tỉ số nhỏ đi trung bình khoảng một phần năm, nhưng tỉ lệ phân loại đúng vẫn là 89%.
 
 </div>

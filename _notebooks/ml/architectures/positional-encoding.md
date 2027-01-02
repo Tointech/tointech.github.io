@@ -1,24 +1,26 @@
 ---
 title: Positional Encoding
-updated: 2027-01-01
+updated: 2027-01-02
 order: 5
 tags: [deep-learning, nlp]
 ---
 
-> **Why it matters.** [[Attention]] treats its input as a *set*: shuffle the tokens and the outputs are shuffled the same way, nothing else changes. So without extra help, "dog bites man" and "man bites dog" look identical to it. A positional encoding makes the order visible: the original one adds a position-dependent vector to each token embedding, while most current language models rotate the queries and keys instead.
+> **Why it matters.** [[Attention]] treats its input as a *set*: shuffle the tokens and the outputs are shuffled the same way, nothing else changes. So without extra help, "dog bites man" and "man bites dog" look identical to it. A positional encoding makes the order visible. The original method adds a vector to each token embedding that is different for every position. Most current language models instead turn the query and key vectors by an angle that depends on the position.
 
 **Builds on:** [[Vectors]] · [[Dot Product]] · [[Embeddings]] · [[Attention]]<br>**Leads to:** [[Transformer]] · [[Language Models]] · [[Long Context]]
 {: .nb-path}
 
 ## A barcode for every position
 
-We want to stamp each position with a unique "barcode" vector that the network can read. Simply writing the index (1, 2, 3, ..., 4000) into one coordinate is a bad idea: the numbers grow without bound and dwarf the embedding.
+We want to give each position its own vector, like a barcode, that the network can read. Writing the position itself (1, 2, 3, ..., 4000) into one coordinate of the token's vector is a bad idea. The entries of an embedding are usually small, often below 1, so a 4000 next to them would dominate every dot product.
 
-The sinusoidal encoding uses many **clock hands turning at different speeds** instead. The fastest hand goes round every ~6 positions, the next a bit slower, and the slowest takes tens of thousands of positions per turn. Reading all hands together pins down the position uniquely, every reading stays between −1 and 1, and nearby positions get similar readings. It is the smooth version of a binary counter, in which the lowest bit flips every step and higher bits flip ever more slowly.
+The **sinusoidal encoding** of the original Transformer uses many clock hands that turn at different speeds instead. With each position, every hand turns a little further. The fastest hand goes round once in about 6 positions, the next is a bit slower, and the slowest takes tens of thousands of positions for one turn. The position of a hand is written down as two numbers, the sine and the cosine of its angle.
+
+This has three advantages. All hands together tell the positions apart, just as hours, minutes and seconds together tell you the time of day. Every number stays between −1 and 1. And nearby positions get similar numbers, because no hand turns far in one step compared with a full turn.
 
 ## The sinusoidal encoding
 
-For position $$pos = 0, 1, 2, \dots$$ and model width $$d$$ (even), coordinates come in sine–cosine pairs $$i = 0, 1, \dots, d/2 - 1$$:
+Let $$d$$ be the number of entries of a token vector, an even number. The encoding $$PE(pos)$$ of position $$pos = 0, 1, 2, \dots$$ also has $$d$$ entries. They form $$d/2$$ pairs, one for each clock hand, numbered $$i = 0, 1, \dots, d/2 - 1$$. Entry $$2i$$ is the sine and entry $$2i + 1$$ the cosine of the angle of hand $$i$$:
 
 $$
 \begin{aligned}
@@ -28,24 +30,25 @@ PE(pos, 2i+1) &= \cos(\omega_i \, pos),
 \qquad \omega_i = \frac{1}{10000^{2i/d}} .
 $$
 
-- $$\omega_0 = 1$$ is the fastest frequency (wavelength $$2\pi \approx 6.3$$ positions); the slowest has wavelength $$2\pi \cdot 10000^{(d-2)/d}$$, approaching $$2\pi \cdot 10000 \approx 63{,}000$$ positions for large $$d$$. The wavelengths form a geometric sequence in between.
-- The encoding is **added** to the token embedding: the input to the first layer at position $$pos$$ is $$x_{pos} = E[\text{token}] + PE(pos)$$. In high dimensions the two signals can share the same vector without getting in each other's way much.
-- Layout: some code interleaves sin and cos (as here), other code puts all sines first and all cosines second. The two are equivalent up to a permutation of coordinates, but weights trained with one do not work with the other.
+- $$\omega_i$$, the **frequency**, is the angle in radians by which hand $$i$$ turns per position. A full turn is $$2\pi$$ radians, so it takes $$2\pi / \omega_i$$ positions, called the **wavelength**.
+- The fastest hand has $$\omega_0 = 1$$ and a wavelength of $$2\pi \approx 6.3$$ positions. The slowest has $$i = d/2 - 1$$ and a wavelength of $$2\pi \cdot 10000^{(d-2)/d}$$, which comes close to $$2\pi \cdot 10000 \approx 63{,}000$$ positions when $$d$$ is large. From one hand to the next, the wavelength is multiplied by the same factor, $$10000^{2/d}$$.
+- The encoding is **added** to the token embedding: the input to the first layer at position $$pos$$ is $$x_{pos} = E[\text{token}] + PE(pos)$$, where $$E[\text{token}]$$ is the token's row in the embedding table. Adding does not hopelessly mix the two: in a space with hundreds of dimensions, token vectors and position vectors can lie in nearly perpendicular directions, so a learned matrix can still read one without the other.
+- The order of the entries varies. Some code alternates sine and cosine, as here. Other code puts all sines first and then all cosines. Both contain the same numbers, but weights trained with one order do not work with the other.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="positional" data-config='{"d":32,"n":50}'></div>
-<figcaption>Try it: each row is the encoding of one position (d coordinates, blue positive, orange negative). Low dimensions on the left oscillate fast, high dimensions on the right barely change. Hover a row: the curve on the right is its dot product with every other position, peaking at d/2 at itself and keeping the same shape wherever you hover, because it depends only on the distance.</figcaption>
+<figcaption>Try it: each row is the encoding of one position, with d = 32 numbers (blue positive, orange negative). The fast hands are on the left, where the colours change from row to row. The slow hands are on the right, where they barely change. Hover a row: the curve on the right is its dot product with every other position. It peaks at the row itself, at d/2 = 16, because each of the d/2 pairs contributes sin² + cos² = 1. The shape is the same wherever you hover, because the dot product depends only on the distance.</figcaption>
 </figure>
 
-The same formula is reused outside language: [[Diffusion Models]] encode the noise *timestep* with these sinusoids before feeding it to the network.
+The same formula is used outside language too. [[Diffusion Models]] create an image by removing noise in many numbered steps, and they tell the network the number of the current step with these sines and cosines.
 
 ## Relative positions are rotations
 
 Order often matters as a distance: "the word just before this one", "the word 3 tokens back". It helps if the encoding treats such a distance in the same way everywhere in the text.
 
-The clock hands do this. A hand with frequency $$\omega = 0.5$$ turns by 0.5 radians per position. From position 2 to position 5 its angle goes from 1 to 2.5, and from position 10 to position 13 it goes from 5 to 6.5. Both times it turns by 1.5: three steps always mean the same turn.
+The clock hands do this. A hand with frequency $$\omega = 0.5$$ turns by 0.5 radians per position. From position 2 to position 5 its angle goes from $$0.5 \cdot 2 = 1$$ to $$0.5 \cdot 5 = 2.5$$. From position 10 to position 13 it goes from 5 to 6.5. Both times it turns by 1.5: three steps always mean the same turn.
 
-In general, moving $$k$$ steps ahead turns a hand by the angle $$\omega k$$, whatever the starting position $$pos$$. Written for one pair of coordinates, this is a rotation matrix that does not contain $$pos$$:
+In general, moving $$k$$ steps ahead turns a hand by the angle $$\omega k$$, whatever the starting position $$pos$$. Written for one pair of coordinates, this is a rotation matrix that does not contain $$pos$$. It follows from the addition formulas $$\sin(a + b) = \sin a \cos b + \cos a \sin b$$ and $$\cos(a + b) = \cos a \cos b - \sin a \sin b$$, with $$a = \omega \, pos$$ and $$b = \omega k$$:
 
 $$
 \begin{pmatrix} \sin(\omega (pos+k)) \\ \cos(\omega (pos+k)) \end{pmatrix} = \begin{pmatrix} \cos \omega k & \sin \omega k \\ -\sin \omega k & \cos \omega k \end{pmatrix} \begin{pmatrix} \sin(\omega \, pos) \\ \cos(\omega \, pos) \end{pmatrix} .
@@ -53,8 +56,8 @@ $$
 
 Two useful facts follow:
 
-- **The dot product between two encodings depends only on their distance:** $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$, which is largest at $$k = 0$$.
-- **"Look 3 tokens back" is easy to express.** In [[Attention]], the query matrix $$W_Q$$ only has to contain one fixed rotation, by $$-3$$ steps. It turns $$PE(p)$$ into $$PE(p-3)$$, so the score is highest for the key at position $$p - 3$$, and the same matrix works at every $$p$$.
+- **The dot product between two encodings depends only on their distance:** $$PE(p)^\top PE(p+k) = \sum_i \cos(\omega_i k)$$. Each pair contributes $$\sin a \sin b + \cos a \cos b$$, which is $$\cos(b - a)$$, the cosine of the angle the hand has turned between the two positions. The sum is largest at $$k = 0$$, where every cosine is 1.
+- **"Look 3 tokens back" is easy to express.** In [[Attention]], the query matrix $$W_Q$$ only has to contain one fixed rotation, by $$-3$$ steps. It turns $$PE(p)$$ into $$PE(p-3)$$. If $$W_K$$ passes the encodings on unchanged, this query matches the key at position $$p - 3$$ best, by the first fact. The same matrix works at every $$p$$.
 
 ## The sinusoids for d = 4, by hand
 
@@ -66,30 +69,35 @@ Take $$d = 4$$, so there are two frequencies: $$\omega_0 = 1$$ and $$\omega_1 = 
 | 1 | 0.8415 | 0.5403 | 0.0100 | 1.0000 |
 | 2 | 0.9093 | −0.4161 | 0.0200 | 0.9998 |
 
-**Unique and bounded.** Each row is different, every entry is in $$[-1, 1]$$, and every vector has norm $$\sqrt{2}$$ (one $$\sin^2 + \cos^2 = 1$$ per pair).
+**Unique and bounded.** Each row is different, every entry is in $$[-1, 1]$$, and every vector has length $$\sqrt{2}$$, because each of the two pairs contributes $$\sin^2 + \cos^2 = 1$$ to the sum of squares.
 
 **Distance only.** Neighbouring positions have the same dot product wherever they are:
 
-- $$PE(0)^\top PE(1) = 0 + 0.5403 + 0 + 1.0000 = 1.5403$$.
+- $$PE(0)^\top PE(1) = 0 \cdot 0.8415 + 1 \cdot 0.5403 + 0 \cdot 0.0100 + 1 \cdot 1.0000 = 1.5403$$.
 - $$PE(1)^\top PE(2)$$ $$= 0.8415 \cdot 0.9093 + 0.5403 \cdot (-0.4161)$$ $$+\, 0.0100 \cdot 0.0200 + 1.0000 \cdot 0.9998$$ $$= 0.7652 - 0.2248 + 0.0002 + 0.9998$$ $$= 1.5403$$.
 
-Both equal $$\cos(1) + \cos(0.01) = 0.5403 + 0.99995 = 1.5403$$, as the formula above predicts.
+The formula $$\sum_i \cos(\omega_i k)$$ gives the same: with $$k = 1$$ and the two frequencies 1 and 0.01 it is $$\cos(1) + \cos(0.01) = 0.5403 + 0.99995 = 1.5403$$.
 
-**Rotation.** Rotating the first pair of position 1 by $$\omega_0 \cdot 1 = 1$$ radian: $$\cos 1 \cdot 0.8415 + \sin 1 \cdot 0.5403 = 0.4546 + 0.4546 = 0.9093$$ and $$-\sin 1 \cdot 0.8415 + \cos 1 \cdot 0.5403 = -0.7081 + 0.2919 = -0.4161$$: exactly the first pair of position 2.
+**Rotation.** The first pair of position 1 is $$(0.8415, 0.5403)$$. Going one step further turns it by $$\omega_0 \cdot 1 = 1$$ radian. The rotation matrix above gives
+
+- first entry: $$\cos 1 \cdot 0.8415 + \sin 1 \cdot 0.5403 = 0.4546 + 0.4546 \approx 0.9093$$,
+- second entry: $$-\sin 1 \cdot 0.8415 + \cos 1 \cdot 0.5403 = -0.7081 + 0.2919 \approx -0.4161$$.
+
+This is the first pair of position 2 in the table. (The sums differ in the last digit because the terms are rounded.)
 
 ## Learned absolute positions
 
-GPT-2 and BERT instead *learn* one vector per position: a second [[Embedding]] table with one row per position, added to the token embedding exactly like the sinusoids. It works well within the trained range, but a position the model never saw (say 1,025 when it trained on 1,024) simply has no vector, so the model cannot be run on longer inputs.
+GPT-2 and BERT, two Transformer language models from 2019 and 2018, instead *learn* one vector per position. They have a second [[Embedding]] table with one row per position, and the row is added to the token embedding just like the sinusoidal vector. This has one clear limit. GPT-2 was trained on texts of up to 1,024 tokens, so its table has 1,024 rows. A 1,025th token has no row, so the model cannot be run on longer texts.
 
-What does such a table learn? Figure 1 opens the one in the original GPT-2 (small) and compares it with the sinusoids.
+What does such a table learn? Figure 1 looks at the table of GPT-2 small, the smallest GPT-2 model, and compares it with the sinusoidal encoding.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/positional-encoding-gpt2.png" alt="Three panels. a: 1024 by 1024 heat map of cosine similarity between GPT-2's learned position vectors, red for positive and blue for negative; a broad red band runs along the diagonal and is flanked by alternating blue and red bands that curve towards the corners, with similarities down to about −0.9. b: the same heat map for the sinusoidal encoding with d = 768; a thin dark red diagonal on a pale red background that fades slowly away from it, all similarities between 0.16 and 1. c: the first three principal components of GPT-2's position table plotted against position; the first two are smooth oscillations of a little under three periods over the 1024 positions, a quarter period apart like a sine and a cosine, and the third is a slow, almost monotone decline." loading="lazy">
-<figcaption>Figure 1. What GPT-2 small learned, against the sinusoidal formula. (a) Similarity between every pair of learned position vectors: near neighbours are almost identical, then the similarity falls, turns negative and rises again, like a wave. (b) The same map for the sinusoidal encoding: sharp near the diagonal, pale elsewhere. (c) Three directions carry 90% of the learned table, and the first two are waves a quarter period apart. Training found a clock-like code by itself. <a href="#figure-1-numbers">All the numbers</a>
+<figcaption>Figure 1. What GPT-2 small learned, against the sinusoidal formula. (a) [[Cosine Similarity]] between every pair of learned position vectors: near neighbours are almost identical, then the similarity falls, turns negative and rises again, like a wave. (b) The same map for the sinusoidal encoding: sharp near the diagonal, pale elsewhere. (c) The 768 numbers per position vary almost only along three directions, found with [[PCA]]: these explain 90% of the differences between rows. The first two are waves a quarter period apart, just like a sine and a cosine. So training found a code with a clock hand by itself. <a href="#figure-1-numbers">All the numbers</a>
 <span class="nb-credit">Data: GPT-2 small position embeddings (Radford et al. 2019; openai-community/gpt2, MIT licence). Figure drawn for this notebook (computed).</span></figcaption>
 </figure>
 
-**What adding does to the score.** Adding has a side effect. Let $$x_m$$ be the content of the token at position $$m$$ and $$p_m$$ its position vector, learned or sinusoidal. Attention sees only the sum $$x_m + p_m$$, so the score between positions $$m$$ and $$n$$ multiplies out into four terms:
+**What adding does to the score.** Adding mixes content and position in the attention scores. Let $$x_m$$ be the embedding of the token at position $$m$$ and $$p_m$$ its position vector, learned or sinusoidal. Attention sees only the sum $$x_m + p_m$$. The score of query $$m$$ and key $$n$$ is the product of the two sums with the matrix $$M = W_Q W_K^\top$$ in between ([[Attention]]; we leave out the division by $$\sqrt{d_k}$$). Multiplied out, it has four terms:
 
 $$
 \begin{aligned}
@@ -99,15 +107,15 @@ M &= W_Q W_K^\top .
 \end{aligned}
 $$
 
-The first term compares content with content, which is what we want. The next two compare content with an absolute position, such as "this word" with "slot 57". The last compares two positions, but it depends on the distance $$n - m$$ alone only for special $$M$$.
+The first term compares content with content, which is what we want. The next two compare content with an absolute position, such as "this word" with "slot 57". The last compares two positions. We would like it to depend only on the distance $$n - m$$, so that "3 tokens back" means the same everywhere. That holds for special matrices $$M$$, for example when $$M$$ leaves the sinusoidal vectors unchanged, but not for most.
 
-So the network can learn to extract relative order, but nothing forces it to. The position signal is also added only once, at the bottom, and must survive through every layer above. (Each layer adds its output to the same running vector, the residual stream, see [[Residual Connections]].)
+So the network can learn to use distances, but nothing forces it to. The position vector is also added only once, before the first layer. Every later layer has to read it from a vector to which the layers before it have already added their own outputs ([[Residual Connections]]).
 
 ## Rotary position embedding (RoPE)
 
-Most modern LLMs (the Llama family and most open models since) use **RoPE**. It adds nothing to the input. Instead, inside *every* attention layer, it rotates each query and key by an angle proportional to its own position, using the same frequencies $$\omega_i$$ as the sinusoids.
+Most of today's large language models (LLMs), for example Meta's Llama models and most open models since, use **RoPE**, short for rotary position embedding. It adds nothing to the input. Instead, inside *every* attention layer, it rotates each query and key. A vector at position $$m$$ is turned by the angle $$m \, \omega_i$$ in its $$i$$-th pair of coordinates, with the same frequencies $$\omega_i$$ as the sinusoidal encoding.
 
-**Why rotating works.** We want the score of a query and a key to depend on their content and on the distance between them, and not on where in the text the pair sits. The dot product of two 2-D vectors depends only on their lengths and on the angle between them. Rotate the query by 3 (radians) because it sits at position 3, and the key by 1 because it sits at position 1. The angle between them has changed by 2, the distance between the two positions. Now move the same pair to positions 7 and 5. Both vectors turn by 4 more, so the angle between them stays the same, and so does the score. Figure 2 below draws this example.
+**Why rotating works.** We want the score of a query and a key to depend on their content and on the distance between them, and not on where in the text the pair sits. The dot product of two 2-D vectors depends only on their lengths and on the angle between them. Take one pair of coordinates with $$\omega = 1$$, so a vector turns by 1 radian per position. Rotate the query by 3 because it sits at position 3, and the key by 1 because it sits at position 1. The angle between them has changed by 2, the distance between the two positions. Now move the same pair to positions 7 and 5. Both vectors turn by 4 more, so the angle between them stays the same, and so does the score. Figure 2 below draws this example.
 
 **The same argument as a formula.** Split $$q$$ and $$k$$ into $$d/2$$ coordinate pairs. Here $$d$$ is the size of one head's query, called $$d_k$$ in [[Attention]], not the model width, and the $$\omega_i$$ are computed with this $$d$$. Let $$R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$$ rotate a 2-D vector by angle $$\theta$$. For pair $$i$$, the query at position $$m$$ and the key at position $$n$$ become
 
@@ -115,7 +123,7 @@ $$
 \tilde q_m = R(m\,\omega_i)\, q, \qquad \tilde k_n = R(n\,\omega_i)\, k .
 $$
 
-Their dot product, using $$R(a)^\top = R(-a)$$ and $$R(a) R(b) = R(a + b)$$:
+Two facts about rotations are needed. Transposing a rotation matrix turns the other way, $$R(a)^\top = R(-a)$$. And two rotations after each other add their angles, $$R(a) R(b) = R(a + b)$$. The dot product is then
 
 $$
 \tilde q_m^\top \tilde k_n = q^\top R(m\omega_i)^\top R(n\omega_i)\, k
@@ -157,44 +165,57 @@ The RoFormer paper, which introduced RoPE, draws the same idea for a whole vecto
 <span class="nb-credit">Source: Su et al. (2021), <a href="https://arxiv.org/abs/2104.09864">RoFormer: Enhanced Transformer with Rotary Position Embedding</a>, Fig. 1. CC BY-NC-ND 4.0.</span></figcaption>
 </figure>
 
-**Check the numbers** (Figure 2, $$\omega = 1$$). With $$q = (1, 2)$$ at position 3 and $$k = (3, 1)$$ at position 1, the rotated vectors are $$\tilde q = (-1.272, -1.839)$$ and $$\tilde k = (0.779, 3.065)$$, so the score is $$-0.991 - 5.636 = -6.627$$. Move both to positions 7 and 5: $$\tilde q = (-0.560, 2.165)$$, $$\tilde k = (1.810, -2.593)$$, score $$-1.014 - 5.613 = -6.627$$ again. Directly, $$R(-2)\,k = (-0.339, -3.144)$$ and $$q^\top R(-2)\,k = -0.339 - 6.288 = -6.627$$.
+**Check the numbers** of Figure 2, with $$\omega = 1$$, $$q = (1, 2)$$ and $$k = (3, 1)$$.
 
-Why this design works well:
+- **Positions 3 and 1.** The query is turned by 3 radians: $$\tilde q = (\cos 3 \cdot 1 - \sin 3 \cdot 2,\ \sin 3 \cdot 1 + \cos 3 \cdot 2) = (-1.272, -1.839)$$. In the same way, turning $$k$$ by 1 radian gives $$\tilde k = (0.779, 3.065)$$. The score is $$(-1.272) \cdot 0.779 + (-1.839) \cdot 3.065 = -6.627$$.
+- **Positions 7 and 5.** Now $$\tilde q = (-0.560, 2.165)$$ and $$\tilde k = (1.810, -2.593)$$. The score is $$(-0.560) \cdot 1.810 + 2.165 \cdot (-2.593) = -6.627$$ again.
+- **With the formula.** In both cases $$n - m = -2$$. Turning $$k$$ by −2 radians gives $$R(-2)\,k = (-0.339, -3.144)$$, and $$q^\top R(-2)\,k = 1 \cdot (-0.339) + 2 \cdot (-3.144) = -6.627$$.
 
-- **Relative by construction.** "Look 3 tokens back" means the same thing at position 10 and at position 10,000, in every layer.
+(The products are computed with unrounded values.)
+
+This design has several advantages:
+
+- **Scores depend on distance.** "Look 3 tokens back" means the same thing at position 10 and at position 10,000, in every layer.
 - **Content is untouched.** Rotations preserve lengths, and the values $$v$$ are not rotated, so what a token sends is not mixed with where it sits.
-- **Many scales at once.** Fast pairs (large $$\omega_i$$) turn a lot per step and resolve local order; slow pairs barely turn over thousands of tokens and let queries match keys by content across long distances.
-- **No parameters**, and it costs only two multiplications per coordinate of each query and key.
-- **Not only for sequences.** For an image, some coordinate pairs can turn with the patch's row and the others with its column, so attention sees both offsets. Newer vision encoders do this ([[Vision Transformer]]), and some vision-language models add a third index for time ([[Vision-Language Models#Positions on a grid|Positions on a grid]]).
+- **Many scales at once.** Fast pairs (large $$\omega_i$$) turn a lot per step, so their score changes clearly when a token is one place further away. Slow pairs barely turn over thousands of tokens, so in them a query can match a key by content alone, even far back in the text.
+- **No parameters**, and each new coordinate needs only two multiplications, one with a cosine and one with a sine.
+- **Not only for sequences.** When attention works on an image, the tokens are small square pieces of it, called patches. Some coordinate pairs can turn with the patch's row and the others with its column, so attention sees both distances. Many newer image models do this ([[Vision Transformer]]), and some vision-language models add a third index for time ([[Vision-Language Models#Positions on a grid|Positions on a grid]]).
 
 ## Long contexts
 
-[[Language Models]] need order to predict the next token, and how well the position scheme extrapolates decides whether a model can be run on contexts longer than it was trained on.
+The text a language model can look back at is called its **context**. Can a model that was trained on short contexts be used on longer ones? That depends largely on its positional encoding.
 
-A model only learns the angles it sees during training. Beyond the trained length, the slowest pairs reach rotation angles never seen before, and quality drops. Context-extension methods rescale the angles: *position interpolation* divides positions by a factor so that a longer context maps back into the trained range (followed by a short fine-tune), and others raise the base 10000, which slows the slow pairs the most and leaves the fastest pair ($$\omega_0 = 1$$) unchanged (Llama 3 uses a base of 500,000). *ALiBi* takes a different route: no position vectors at all, just a penalty proportional to the distance $$\lvert i - j \rvert$$ added to every attention score, with a different slope per head.
+With RoPE, a model only learns the angles it sees during training. The fast pairs have gone round many times within the trained length, so they have seen every angle. The slowest pairs have not finished one turn. Beyond the trained length they reach angles the model has never seen, and quality drops. Two methods change the angles to avoid this:
+
+- *Position interpolation* divides all positions by a factor. To use a model trained on 4,096 tokens with 8,192, divide by 2, and the last token is again at position 4,096. The model is then trained a little further to get used to the smaller steps.
+- Others raise the base 10000 in $$\omega_i = 1/10000^{2i/d}$$. This slows the slow pairs the most and leaves the fastest pair unchanged, because $$\omega_0 = 1$$ for every base. Llama 3 uses a base of 500,000.
+
+*ALiBi* (attention with linear biases) uses no position vectors and no rotations. It subtracts from every attention score a penalty proportional to the distance $$\lvert i - j \rvert$$ between the query at position $$i$$ and the key at position $$j$$, so far tokens count less. Each head has its own factor.
+
+In the table, "absolute" means that the encoding says where a token is in the text, and "relative" that the scores depend only on the distance between two tokens.
 
 | scheme | where position enters | absolute or relative | used by |
 |---|---|---|---|
-| sinusoidal | added to the input once | absolute (relative recoverable) | original Transformer |
+| sinusoidal | added to the input once | absolute (distances can be computed from it) | original Transformer |
 | learned table | added to the input once | absolute, fixed maximum length | GPT-2, BERT |
 | RoPE | rotates q and k in every layer | relative | Llama family, most open LLMs |
-| ALiBi | bias on every attention score | relative | BLOOM |
+| ALiBi | penalty on every attention score | relative | BLOOM (an open multilingual LLM) |
 
-**No encoding at all.** A decoder can do without any of these, because the causal mask already carries some order: token 1 sees only itself, token 2 sees two tokens, and so on. One masked layer still cannot tell the order of the tokens *before* the current one, since they enter its average as a set, but the next layer can, because by then those tokens carry different states. Large enough language models trained with no positional encoding (*NoPE*) come close to models that have one ([Haviv et al., 2022](https://arxiv.org/abs/2203.16634)). Several recent models do this in part. Some skip RoPE in the few layers that attend to the whole context, where no angle can then go out of range; others rotate only some of the coordinate pairs (*partial RoPE*).
+**No encoding at all.** A language model can do without any of these. Its causal mask lets each token see only itself and earlier tokens, and this already carries some order: token 1 sees one token, token 2 sees two tokens, and so on. In the first layer, a token still cannot tell in which order the tokens *before* it came, because their values go into its average as a set. The next layer can. By then each of those tokens has itself averaged over a different number of tokens, so their vectors contain traces of their positions. Large enough language models trained with no positional encoding (*NoPE*) come close to models that have one ([Haviv et al., 2022](https://arxiv.org/abs/2203.16634)). Several recent models do this in part. Some skip RoPE in the few layers that attend to the whole context, where no angle can then go out of range; others rotate only some of the coordinate pairs (*partial RoPE*).
 
 ## Check yourself
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">For the sinusoidal encoding with $$d = 8$$, what are the four frequencies $$\omega_i$$, and what is the wavelength of the slowest one?</summary>
 
-$$\omega_i = 10000^{-2i/8} = 10000^{-i/4}$$, so $$\omega = 1,\ 0.1,\ 0.01,\ 0.001$$ for $$i = 0, 1, 2, 3$$. The slowest pair repeats every $$2\pi / 0.001 \approx 6{,}283$$ positions.
+$$\omega_i = 10000^{-2i/8} = 10000^{-i/4}$$, so $$\omega = 1,\ 0.1,\ 0.01,\ 0.001$$ for $$i = 0, 1, 2, 3$$. The slowest pair turns by 0.001 radians per position, so a full turn takes $$2\pi / 0.001 \approx 6{,}283$$ positions.
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">With RoPE on one coordinate pair, $$\omega = \pi/2$$ and $$q = k = (1, 0)$$, what is the score $$\tilde q_m^\top \tilde k_n$$ for offsets $$n - m = 0, 1, 2$$?</summary>
 
-The score is $$q^\top R\big((n - m)\,\omega\big)\, k = \cos\big((n - m)\,\pi/2\big)$$, so it is $$1$$, $$0$$ and $$-1$$. It depends only on the offset, not on where $$m$$ and $$n$$ sit.
+The score is $$q^\top R\big((n - m)\,\omega\big)\, k = \cos\big((n - m)\,\pi/2\big)$$, because $$q$$ and $$k$$ have length 1 and the angle between them is $$(n - m)\,\omega$$. For the three offsets the angle is $$0$$, $$\pi/2$$ and $$\pi$$, so the score is $$1$$, $$0$$ and $$-1$$. It depends only on the offset, not on where $$m$$ and $$n$$ sit.
 
 </details>
 
@@ -221,6 +242,6 @@ RoPE rotates only queries and keys, because only their dot product needs the pos
 
 (b) The sinusoidal encoding: sharp at distance 1 (0.973), then a pale, always positive background that fades slowly (the lowest value is 0.16), because the slowest quarter of the coordinate pairs turn by less than one radian over the 1024 positions.
 
-(c) Although each vector has 768 coordinates, three directions carry 90% of the table's variation. The first two are smooth waves a quarter period apart, a sine–cosine pair of the kind the formula builds in by hand, at a frequency suited to the 1024-token context; the third varies slowly across the whole range. Training rediscovered a low-dimensional, clock-like code without being told to.
+(c) Although each vector has 768 coordinates, three directions carry 90% of the table's variation. The first two are smooth waves a quarter period apart, a sine–cosine pair of the kind the formula builds in by hand, at a frequency suited to the 1024-token context; the third varies slowly across the whole range. So training arrived at a similar code although nobody built it in.
 
 </div>

@@ -1,107 +1,107 @@
 ---
 title: Momentum and Adam
-updated: 2027-01-01
+updated: 2027-01-02
 order: 4
 tags: [optimization]
 aliases: [Adam, Momentum]
 ---
 
-> **Vì sao quan trọng?** [[SGD]] thông thường đi zig-zag qua các thung lũng hẹp và bò chậm chạp dọc các vùng phẳng, và một learning rate duy nhất không thể hợp với mọi tham số khi gradient của chúng chênh nhau nhiều bậc độ lớn. Momentum giải quyết vấn đề thứ nhất bằng cách lấy trung bình các gradient trong quá khứ; Adam thêm vào một kích thước bước riêng cho từng tham số. AdamW, tức Adam với weight decay tách rời, là optimizer mặc định để huấn luyện [[Transformer]].
+> **Vì sao quan trọng?** Trong một thung lũng hẹp của loss, [[SGD]] thông thường nhảy từ bên này sang bên kia và chỉ tiến chậm dọc theo đáy. Và nó dùng một learning rate cho mọi tham số, kể cả khi gradient của tham số này lớn gấp hàng nghìn lần gradient của tham số kia. **Momentum** giúp giải quyết vấn đề thứ nhất: mỗi bước còn đi tiếp một phần theo hướng của các bước trước. **Adam** còn cho mỗi tham số một kích thước bước riêng. Một biến thể của nó, AdamW, là phương pháp thường dùng để huấn luyện [[Transformer]], loại mạng đứng sau các mô hình ngôn ngữ ngày nay. Một phương pháp biến gradient thành các bước đi, như những phương pháp này, gọi là **optimizer**.
 
 **Cần biết trước:** [[Gradient Descent]] · [[Stochastic Gradient Descent]] · [[Expectation and Variance]]<br>**Đọc tiếp:** [[Neural Networks]] · [[Transformer]]
 {: .nb-path}
 
 ## Một kích thước bước trong thung lũng hẹp {#one-step-size-in-a-narrow-valley}
 
-Nhớ lại cái bát thuôn dài trong [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, có độ cong 1 theo $$x$$ và 10 theo $$y$$. Gradient descent nhân sai số theo mỗi hướng với $$1 - \eta\lambda$$ sau mỗi bước, trong đó $$\lambda$$ là độ cong theo hướng đó. Vì vậy nó đi chậm trên cái bát này:
+Nhớ lại cái bát thuôn dài trong [[Gradient Descent]], $$L(x, y) = \tfrac12 (x^2 + 10 y^2)$$, có độ cong (đạo hàm bậc hai) 1 theo $$x$$ và 10 theo $$y$$, và điểm thấp nhất tại $$(0, 0)$$. Theo một hướng có độ cong $$\lambda$$, mỗi bước gradient descent nhân khoảng cách tới điểm thấp nhất, tức sai số, với $$1 - \eta\lambda$$, trong đó $$\eta$$ là learning rate. Vì vậy nó đi chậm trên cái bát này:
 
-1. Hướng dốc giới hạn độ dài bước. Để ổn định, nó cần $$\eta < 2/10$$.
-2. Hướng thoải phải dùng cùng $$\eta$$ đó. Ngay cả ở mức giới hạn, sai số của nó vẫn chỉ được nhân với $$1 - 0.2 = 0.8$$ sau mỗi bước.
-3. Trong thực tế $$\eta$$ còn nhỏ hơn, để tránh zig-zag. Với $$\eta = 0.03$$, hệ số là 0.97, và sau 20 bước vẫn còn hơn một nửa sai số ($$0.97^{20} \approx 0.54$$).
+1. Hướng dốc $$y$$ giới hạn độ dài bước. Với $$\eta$$ lớn hơn $$2/10$$, sai số của nó tăng sau mỗi bước.
+2. Hướng thoải $$x$$ phải dùng cùng $$\eta$$ đó. Ngay cả ở mức giới hạn $$\eta = 0.2$$, sai số của nó vẫn chỉ được nhân với $$1 - 0.2 = 0.8$$ sau mỗi bước.
+3. Với $$\eta$$ lớn hơn $$1/10$$, các bước theo $$y$$ nhảy từ bên này sang bên kia. Để tránh điều đó, lấy một giá trị nhỏ hơn như $$\eta = 0.03$$. Khi đó hệ số theo $$x$$ là 0.97, và sau 20 bước vẫn còn hơn một nửa sai số ($$0.97^{20} \approx 0.54$$).
 
-Khoảng chênh giữa các độ cong, tức số điều kiện $$\kappa = \lambda_{\max}/\lambda_{\min}$$, quyết định chi phí: cần khoảng $$\kappa$$ bước để sai số giảm đi $$e \approx 2.7$$ lần ([[Convexity]]).
+Chi phí phụ thuộc vào tỉ số giữa độ cong lớn nhất và nhỏ nhất, tức số điều kiện $$\kappa = \lambda_{\max}/\lambda_{\min}$$. Với $$\eta = 1/\lambda_{\max}$$, cần khoảng $$\kappa$$ bước để sai số nhỏ đi $$e \approx 2.7$$ lần ([[Convexity]]).
 
-Hàm loss thực tế còn tệ hơn nhiều. $$\kappa$$ có thể lên tới hàng nghìn, và độ lớn gradient của các tham số khác nhau có thể chênh lệch rất xa. Trong một mô hình ngôn ngữ, một hàng embedding (dãy số đại diện cho một từ) có thể chỉ được dùng một lần mỗi batch, còn hệ số gain của lớp chuẩn hóa (một hệ số co giãn) được dùng ở mọi vị trí ([[Initialization and Normalization]]). Có hai ý tưởng giúp ích, và Adam kết hợp cả hai.
+Trong cái bát này $$\kappa$$ chỉ là 10. Trong các bài toán thật, nó có thể lên tới hàng nghìn, và độ lớn gradient của các tham số khác nhau có thể rất khác nhau. Chẳng hạn trong một mô hình ngôn ngữ, có những con số đại diện cho một từ hiếm và chỉ nhận gradient khi từ này xuất hiện. Có những con số khác co giãn tín hiệu tại mọi từ của văn bản và nhận gradient từ tất cả các từ. Có hai ý tưởng giúp ích, và Adam kết hợp cả hai:
 
-- Dùng **lịch sử** của gradient: hướng nào mà gradient cứ chỉ về cùng một phía thì đáng được bước dài hơn, hướng nào mà gradient liên tục đổi dấu thì nên bước ngắn hơn. Đó là momentum.
-- Dùng **thang đo riêng cho từng tọa độ**: chia bước của mỗi tham số cho độ lớn điển hình của chính gradient của nó. Đó là RMSProp.
+- Dùng cả **các gradient trước đó**. Nếu gradient theo một hướng cứ giữ nguyên dấu, hãy bước dài hơn ở đó; nếu nó liên tục đổi dấu, hãy bước ngắn hơn. Đó là momentum.
+- Dùng **thang đo riêng cho từng tham số**: chia bước của nó cho độ lớn điển hình của chính gradient của nó. Đó là RMSProp.
 
 ## Momentum {#momentum}
 
-Giữ một vận tốc $$v$$, là tổng tích lũy của các gradient trong quá khứ, và bước theo nó:
+Gradient descent quên mỗi gradient ngay sau bước của nó. Momentum giữ một vector $$v$$, gọi là **vận tốc** (velocity), có một con số cho mỗi tham số. Ở mỗi bước, nó giữ lại một phần $$\beta$$ của vận tốc cũ, cộng gradient mới vào, rồi đi theo kết quả:
 
 $$
-v_{t} = \beta\, v_{t-1} + g_t, \qquad \theta_{t} = \theta_{t-1} - \eta\, v_{t} ,
+v_{t} = \beta\, v_{t-1} + g_t, \qquad \theta_{t} = \theta_{t-1} - \eta\, v_{t} .
 $$
 
-với $$g_t = \nabla L(\theta_{t-1})$$ (hoặc một ước lượng trên mini-batch), $$v_0 = 0$$, learning rate $$\eta$$ và hệ số momentum $$\beta \in [0, 1)$$, thường là $$0.9$$. Hãy hình dung một hòn bi nặng lăn trên địa hình của loss: gradient là lực tác dụng, còn $$\beta$$ đóng vai trò "một trừ ma sát". Với $$\beta = 0$$, đây chính là gradient descent thông thường.
+Ở đây $$g_t = \nabla L(\theta_{t-1})$$ là gradient tại điểm hiện tại (hoặc ước lượng của nó từ một mini-batch), và vận tốc bắt đầu từ $$v_0 = 0$$. Số $$\beta$$ (beta), nằm giữa 0 và 1, do ta chọn; $$0.9$$ là giá trị thông dụng. Hãy hình dung một hòn bi nặng lăn qua thung lũng. Độ dốc làm nó nhanh lên, và nó không dừng ngay khi độ dốc thay đổi. Hệ số $$\beta$$ đóng vai trò của ma sát: với $$\beta = 0.9$$, hòn bi mất 10% vận tốc ở mỗi bước. Với $$\beta = 0$$, không có gì được giữ lại, và đây chính là gradient descent thông thường.
 
 ### Gradient nhất quán thì cộng dồn, gradient dao động thì triệt tiêu {#consistent-gradients-add-up-oscillating-ones-cancel}
 
-Khai triển công thức truy hồi:
+Thay công thức của $$v_{t-1}$$ vào công thức của $$v_t$$, rồi đến công thức của $$v_{t-2}$$, và cứ thế. Khi đó ta thấy vận tốc chứa những gì:
 
 $$
 v_t = g_t + \beta\, g_{t-1} + \beta^2 g_{t-2} + \dots = \sum_{k=0}^{t-1} \beta^k\, g_{t-k} .
 $$
 
-Vận tốc là tổng có trọng số của mọi gradient trong quá khứ, với trọng số giảm theo cấp số nhân. Hai trường hợp sau cho thấy điều đó có tác dụng gì.
+Nó là tổng có trọng số của mọi gradient trong quá khứ. Với $$\beta = 0.9$$, các trọng số là 1, 0.9, 0.81, 0.729 và cứ thế, nên gradient càng cũ càng ít được tính. Hai trường hợp sau cho thấy điều đó có tác dụng gì.
 
-- **Gradient không đổi** $$g$$ (một con dốc thoai thoải và dài). Tổng tiến tới $$g\,(1 + \beta + \beta^2 + \dots) = g/(1 - \beta)$$. Với $$\beta = 0.9$$, bước đi trở nên **lớn gấp 10 lần** so với gradient descent thông thường. Các hướng phẳng và nhất quán được tăng tốc.
-- **Gradient đổi dấu luân phiên** $$+g, -g, +g, \dots$$ (nảy qua lại hai bên thung lũng). Tổng tiến tới $$g\,(1 - \beta + \beta^2 - \dots) = g/(1 + \beta)$$, khoảng $$0.53\,g$$ với $$\beta = 0.9$$. Các hướng dao động bị giảm chấn.
+- **Gradient giữ nguyên**, bằng $$g$$ ở mọi bước, như trên một con dốc dài thoai thoải. Vận tốc là $$g$$, rồi $$1.9\,g$$, rồi $$2.71\,g$$, và nó tiến tới $$g\,(1 + \beta + \beta^2 + \dots) = g/(1 - \beta)$$. Với $$\beta = 0.9$$, đó là $$10\,g$$, nên các bước trở nên **lớn gấp 10 lần** so với gradient descent thông thường.
+- **Gradient đổi dấu ở mỗi bước**, $$+g, -g, +g, \dots$$, như khi nhảy qua lại hai bên thung lũng. Gradient mới và cũ giờ triệt tiêu nhau một phần. Vận tốc cũng đổi dấu, và độ lớn của nó tiến tới $$g\,(1 - \beta + \beta^2 - \dots) = g/(1 + \beta)$$. Đó là khoảng $$0.53\,g$$ với $$\beta = 0.9$$, nên các bước chỉ còn khoảng một nửa.
 
-Trong thung lũng hẹp, đây đúng là điều ta cần: hướng $$x$$ thoải được đẩy đều đặn và tăng tốc, trong khi hướng $$y$$, nơi gradient đổi dấu mỗi khi bước lặp vượt qua thung lũng, được làm dịu lại.
+Cả hai tác dụng đều có ích trong thung lũng hẹp. Theo hướng thoải $$x$$, gradient giữ nguyên dấu, nên các bước dài ra. Theo $$y$$, gradient đổi dấu mỗi khi đường đi cắt qua thung lũng, nên các bước ngắn lại.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="gradient-descent" data-config='{"a":1,"b":10,"lr":0.03,"momentum":0.7,"steps":40}'></div>
-<figcaption>Thử xem: cái bát thuôn dài L = ½(x² + 10y²) trong [[Gradient Descent]], với η = 0.03 và 40 bước. Với momentum β = 0.7, loss kết thúc ở gần 5·10⁻⁶; đặt β về 0 thì gradient descent thông thường vẫn còn ở 0.7, đang bò dọc hướng x thoải. Đẩy β lên 0.9 thì đường đi vọt quá và xoắn ốc, kết thúc ở 0.3: momentum quá nhiều. Momentum cũng chịu được bước lớn hơn: heavy-ball momentum ổn định tới η = 2(1 + β)/10, tức 0.34 với β = 0.7, so với 0.2 của gradient descent thông thường.</figcaption>
+<figcaption>Thử xem: cái bát thuôn dài L = ½(x² + 10y²) trong [[Gradient Descent]], với η = 0.03 và 40 bước. Với momentum β = 0.7, loss kết thúc ở gần 5·10⁻⁶; đặt β về 0 thì gradient descent thông thường vẫn còn ở 0.7, đang đi chậm dọc hướng x thoải. Với β = 0.9, hòn bi lăn quá điểm thấp nhất rồi chạy vòng quanh nó, và loss sau 40 bước là 0.3: momentum quá nhiều. Momentum cũng cho phép learning rate lớn hơn. Nó ổn định tới η = 2(1 + β)/10, trong đó 10 là độ cong lớn nhất. Với β = 0.7, đó là 0.34, so với 0.2 của gradient descent thông thường.</figcaption>
 </figure>
 
 ### Momentum giúp được bao nhiêu {#how-much-momentum-helps}
 
-Momentum giúp nhiều nhất khi thung lũng hẹp. Với thiết lập tốt nhất, số bước tăng theo $$\sqrt\kappa$$ thay vì $$\kappa$$. Với $$\kappa = 100$$:
+Momentum giúp nhiều nhất khi thung lũng hẹp. Trên một cái bát, với các giá trị $$\eta$$ và $$\beta$$ tốt nhất, số bước tăng theo $$\sqrt\kappa$$ thay vì $$\kappa$$. Với $$\kappa = 100$$, đó là 10 thay vì 100. Cột giữa của bảng là hệ số mà mỗi bước nhân với sai số; công thức của nó ở bên dưới. Cột cuối là số bước $$t$$ để hệ số này lũy thừa $$t$$ bằng $$10^{-6}$$:
 
 | Phương pháp | Hệ số nhân sai số mỗi bước | Số bước để giảm sai số đi $$10^6$$ lần |
 |---|---|---|
 | gradient descent thông thường tốt nhất | 0.980 | 691 |
 | momentum tốt nhất | 0.818 | 69 |
 
-Các số bước này chỉ tính theo tốc độ về lâu dài. Chạy thật với momentum từ trạng thái đứng yên thì cần khoảng 90 bước, vì những bước đầu chậm hơn.
+Khi chạy thật, momentum cần khoảng 90 bước chứ không phải 69. Vận tốc bắt đầu từ 0, nên những bước đầu nhỏ hơn, và hệ số 0.818 chỉ đúng sau một thời gian.
 
-**Các tốc độ này từ đâu ra.** Trên hàm bậc hai, ta có thể phân tích chính xác (heavy-ball method của Polyak, tức phương pháp "hòn bi nặng"). Dọc theo một hướng riêng có độ cong $$\lambda$$, cặp (sai số hiện tại, sai số bước trước) biến đổi theo một ma trận $$2 \times 2$$ cố định, và phương pháp hội tụ khi các trị riêng của ma trận này có độ lớn nhỏ hơn 1. Từ đó ra được khoảng ổn định đã nêu trong chú thích widget, $$\eta < 2(1 + \beta)/\lambda_{\max}$$: momentum chịu được bước lớn hơn. Lựa chọn tốt nhất là
+**Các tốc độ này từ đâu ra.** Trên một cái bát, mọi thứ đều tính được chính xác. (Dạng momentum này còn gọi là **heavy-ball method**, tức phương pháp "hòn bi nặng", và phân tích này là của Polyak.) Xét một hướng có độ cong $$\lambda$$. Sai số tiếp theo phụ thuộc vào hai sai số gần nhất, vì vận tốc đến từ lần dịch chuyển vừa rồi. Vậy mỗi bước nhân cặp (sai số hiện tại, sai số bước trước) với một ma trận $$2 \times 2$$ cố định. Các sai số co lại nếu cả hai trị riêng của ma trận này có độ lớn nhỏ hơn 1. Từ đó ra được giới hạn đã nêu dưới hình ở trên, $$\eta < 2(1 + \beta)/\lambda_{\max}$$. Lựa chọn nhanh nhất là
 
 $$
 \eta = \frac{4}{\big(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\big)^2}, \qquad \beta = \left(\frac{\sqrt\kappa - 1}{\sqrt\kappa + 1}\right)^2 .
 $$
 
-Khi đó, về lâu dài, sai số co lại theo hệ số $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$ mỗi bước theo mọi hướng, so với $$(\kappa - 1)/(\kappa + 1)$$ của gradient descent thông thường tốt nhất.
+Với các giá trị này, về lâu dài mỗi bước nhân sai số với $$(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$$. Với $$\kappa = 100$$, đó là $$9/11 = 0.818$$. Gradient descent thông thường tốt nhất có $$(\kappa - 1)/(\kappa + 1) = 99/101 = 0.980$$.
 
-Với $$\kappa = 100$$, $$\beta$$ tối ưu là $$0.67$$. Với gradient mini-batch có nhiễu, lý thuyết không còn gọn gàng như vậy, và $$0.9$$ là giá trị mặc định tiêu chuẩn.
+$$\beta$$ tốt nhất cho $$\kappa = 100$$ là $$(9/11)^2 = 0.67$$. Với một mạng nơ-ron, ta không biết $$\kappa$$ mà cũng không biết gradient chính xác, nên không dùng trực tiếp được các công thức này. Người ta thường bắt đầu với $$\beta = 0.9$$ rồi điều chỉnh $$\eta$$.
 
 ### Nesterov momentum {#nesterov-momentum}
 
-Một thay đổi nhỏ: tính gradient tại nơi hòn bi sắp tới, thay vì tại nơi nó đang đứng:
+Trước khi tính gradient ở bước $$t$$, ta đã biết một phần của lần dịch chuyển sắp tới: vận tốc cũ sẽ đưa hòn bi đi $$-\eta\beta\, v_{t-1}$$. Biến thể của Nesterov tính gradient ở đó, tại nơi hòn bi sắp tới:
 
 $$
 v_t = \beta\, v_{t-1} + \nabla L\big(\theta_{t-1} - \eta\beta\, v_{t-1}\big), \qquad \theta_t = \theta_{t-1} - \eta\, v_t .
 $$
 
-Nếu momentum sắp đưa bước lặp vượt qua đáy thung lũng, gradient "nhìn trước" đã chỉ ngược lại và phanh sớm hơn. Với các hàm lồi trơn, phương pháp Nesterov đạt tốc độ tối ưu trong số các phương pháp bậc nhất; trong deep learning, khác biệt so với heavy-ball momentum thường nhỏ.
+Nếu vận tốc cũ sắp đưa hòn bi vượt qua đáy thung lũng, gradient ở đó đã chỉ ngược lại, nên hòn bi chậm lại sớm hơn một bước. Với các loss lồi có độ cong bị giới hạn, người ta chứng minh được rằng không phương pháp nào chỉ dùng gradient có tốc độ tốt hơn trong trường hợp xấu nhất, sai khác một hệ số không đổi (với $$\eta$$ và $$\beta$$ phù hợp). Khi huấn luyện mạng nơ-ron, khác biệt so với momentum thông thường thường nhỏ.
 
-**Lưu ý về quy ước.** Nhiều bài báo viết momentum dưới dạng trung bình, $$m_t = \beta m_{t-1} + (1 - \beta) g_t$$. Đó vẫn là cùng một phương pháp, chỉ là vận tốc được nhân với $$1 - \beta$$, nên learning rate phải lớn hơn $$1/(1 - \beta)$$ lần (gấp 10 lần với $$\beta = 0.9$$) để cho kết quả như nhau. SGD của PyTorch dùng dạng tổng ở trên.
+**Lưu ý về ký hiệu.** Nhiều bài báo viết momentum dưới dạng trung bình chứ không phải tổng: $$m_t = \beta m_{t-1} + (1 - \beta) g_t$$. Khi đó $$m_t$$ là vận tốc ở trên nhân với $$1 - \beta$$. Để đi những bước như nhau, learning rate phải lớn gấp $$1/(1 - \beta)$$ lần, tức 10 lần với $$\beta = 0.9$$. SGD trong thư viện PyTorch dùng dạng tổng.
 
 ## RMSProp {#rmsprop}
 
-Momentum vẫn dùng một learning rate cho mọi tham số. Nhưng trên cái bát, gradient theo $$y$$ là $$10y$$ còn theo $$x$$ là $$x$$: gradient của mỗi tọa độ mang theo độ cong của chính nó như một hệ số tỷ lệ. Hãy chia bớt hệ số đó đi. Giữ một trung bình trượt của **bình phương** gradient cho từng tọa độ, và chia cho căn bậc hai của nó:
+Momentum vẫn dùng một learning rate cho mọi tham số. Nhưng trong cái bát, gradient theo $$y$$ là $$10y$$ còn theo $$x$$ là $$x$$, nên ở cùng một khoảng cách tới điểm cực tiểu, nó lớn gấp 10 lần theo $$y$$. RMSProp loại bỏ sự khác biệt này. Với mỗi tham số, nó giữ một trung bình trượt $$s$$ của **bình phương** các gradient, rồi chia gradient cho căn bậc hai của trung bình này:
 
 $$
-s_t = \rho\, s_{t-1} + (1 - \rho)\, g_t^2, \qquad \theta_t = \theta_{t-1} - \eta\, \frac{g_t}{\sqrt{s_t} + \epsilon} ,
+s_t = \rho\, s_{t-1} + (1 - \rho)\, g_t^2, \qquad \theta_t = \theta_{t-1} - \eta\, \frac{g_t}{\sqrt{s_t} + \epsilon} .
 $$
 
-trong đó bình phương, căn và phép chia đều thực hiện theo từng phần tử, $$\rho$$ vào khoảng 0.9 đến 0.99, và $$\epsilon$$ (ví dụ $$10^{-8}$$) tránh chia cho 0. $$\sqrt{s_t}$$ là căn bậc hai của trung bình bình phương (root-mean-square, RMS) của các gradient gần đây, nên mới có tên như vậy.
+Phép bình phương, căn bậc hai và phép chia được làm riêng cho từng tham số. Số $$\rho$$ (rho), khoảng từ 0.9 đến 0.99, cho biết giữ lại bao nhiêu phần của trung bình cũ. Số rất nhỏ $$\epsilon$$ (epsilon), ví dụ $$10^{-8}$$, tránh việc chia cho 0. Căn bậc hai của trung bình các bình phương gọi là root mean square (RMS), và phương pháp được đặt tên theo đó. Nó đo độ lớn điển hình của các gradient gần đây, bất kể dấu.
 
-Tác dụng của nó: tọa độ nào có gradient luôn lớn sẽ bị thu nhỏ bước; tọa độ nào có gradient rất nhỏ sẽ được phóng to bước. Tỷ số $$g_t/\sqrt{s_t}$$ có bậc độ lớn cỡ 1 với mọi tọa độ, nên mọi tham số dịch chuyển khoảng $$\eta$$ mỗi bước. Phương pháp tiền thân của nó, **Adagrad**, chia cho căn bậc hai của *tổng* mọi bình phương gradient trong quá khứ, khiến bước đi cứ nhỏ dần mãi; điều này hợp với các bài toán lồi thưa nhưng làm các lần huấn luyện deep learning dài bị chững lại, và cơ chế quên theo hàm mũ của RMSProp tránh được chuyện đó.
+Giả sử một tham số luôn có gradient 100 và một tham số khác luôn có gradient 0.01. Khi đó $$\sqrt{s_t}$$ tiến tới 100 với tham số thứ nhất và 0.01 với tham số thứ hai, và tỉ số $$g_t/\sqrt{s_t}$$ bằng 1 với cả hai. Vậy cả hai dịch chuyển khoảng $$\eta$$ mỗi bước, dù gradient của chúng chênh nhau 10,000 lần. Một phương pháp ra đời trước, **Adagrad**, chia cho căn bậc hai của *tổng* mọi bình phương gradient trong quá khứ. Tổng này chỉ tăng, nên các bước ngày càng nhỏ, và trong những lần huấn luyện mạng nơ-ron kéo dài, chúng trở nên quá nhỏ để tiến thêm. Trung bình trong RMSProp quên dần các gradient cũ nên tránh được điều này.
 
-Hạn chế của cách co giãn này: chia cho một độ lớn riêng theo từng tọa độ chỉ là xấp xỉ đường chéo thô của việc chia cho độ cong ([[Taylor Series]]). Nó xử lý được các tọa độ có thang đo khác nhau, nhưng không xử lý được một thung lũng hẹp theo hướng chéo, tức hướng trộn lẫn các tọa độ.
+RMSProp có một giới hạn. Nó chỉ có thể kéo dài hoặc rút ngắn các bước dọc theo trục của các tham số. Nếu thung lũng hẹp theo $$y$$, nó giúp được. Nếu thung lũng chạy chéo, cả hai tham số có gradient lớn gần như nhau, nên chia mỗi gradient cho độ lớn của chính nó hầu như không thay đổi gì, và thung lũng vẫn hẹp. Phương pháp Muon ở phần dưới xử lý trường hợp này.
 
 ## Adam {#adam}
 
@@ -110,16 +110,16 @@ Adam kết hợp hai ý tưởng trên. Với mỗi tham số, nó giữ hai tru
 - $$m_t$$, trung bình của các gradient gần đây (moment bậc một). Nó cho biết gradient vẫn chỉ về phía nào, như trong momentum.
 - $$v_t$$, trung bình của bình phương các gradient gần đây (moment bậc hai). Căn bậc hai của nó cho biết gradient thường lớn cỡ nào, như trong RMSProp. Chữ $$v$$ này không phải là vận tốc trong phần momentum.
 
-Viết bằng ký hiệu,
+Viết thành công thức, trong đó $$\beta_1$$ và $$\beta_2$$ cho biết giữ lại bao nhiêu phần của mỗi trung bình cũ:
 
 $$
-m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 ,
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t, \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 .
 $$
 
-Cả hai trung bình đều bắt đầu từ 0, nên lúc đầu chúng quá nhỏ. Adam hiệu chỉnh điều này bằng một phép chia (giải thích ở [phần dưới](#why-bias-correction)):
+Cả hai trung bình đều bắt đầu từ 0, nên lúc đầu chúng quá nhỏ. Adam hiệu chỉnh điều này bằng một phép chia (giải thích ở [phần dưới](#why-bias-correction)). Ở đây $$\beta_1^t$$ là $$\beta_1$$ lũy thừa $$t$$:
 
 $$
-\hat m_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat v_t = \frac{v_t}{1 - \beta_2^t} ,
+\hat m_t = \frac{m_t}{1 - \beta_1^t}, \qquad \hat v_t = \frac{v_t}{1 - \beta_2^t} .
 $$
 
 Sau đó mỗi tham số bước theo gradient trung bình của nó, chia cho độ lớn thường gặp của gradient:
@@ -128,42 +128,42 @@ $$
 \theta_t = \theta_{t-1} - \eta\, \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} .
 $$
 
-Giá trị mặc định trong bài báo là $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$, $$\epsilon = 10^{-8}$$. $$\hat m_t$$ ước lượng gradient trung bình $$\mathbb{E}[g]$$ và $$\hat v_t$$ ước lượng bình phương gradient trung bình $$\mathbb{E}[g^2]$$ ([[Expectation and Variance]]), mỗi đại lượng tính trên khoảng $$1/(1 - \beta)$$ bước gần nhất: 10 bước với $$\beta_1$$, 1000 bước với $$\beta_2$$.
+Bài báo giới thiệu Adam khuyên dùng $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$ và $$\epsilon = 10^{-8}$$. Vậy $$\hat m_t$$ ước lượng gradient trung bình $$\mathbb{E}[g]$$, và $$\hat v_t$$ ước lượng trung bình của bình phương gradient $$\mathbb{E}[g^2]$$ ([[Expectation and Variance]]). Một trung bình giữ lại phần $$\beta$$ ở mỗi bước thì bao quát khoảng $$1/(1 - \beta)$$ bước gần nhất. Đó là $$1/0.1 = 10$$ bước với $$\beta_1$$ và $$1/0.001 = 1000$$ bước với $$\beta_2$$.
 
 ### Vì sao cần hiệu chỉnh độ chệch {#why-bias-correction}
 
-Cả hai trung bình đều bắt đầu từ 0, nên lúc đầu chúng quá nhỏ. Nếu gradient không đổi, $$g_t = g$$, thì
+Giả sử gradient như nhau ở mọi bước, $$g_t = g$$. Khi đó trung bình đúng phải là $$g$$. Nhưng sau bước đầu tiên, $$m_1 = 0.9 \cdot 0 + 0.1\, g = 0.1\,g$$, vì 90% trọng số đặt vào giá trị ban đầu là 0. Sau $$t$$ bước,
 
 $$
 m_t = (1 - \beta_1)\big(g + \beta_1 g + \dots + \beta_1^{t-1} g\big) = (1 - \beta_1^t)\, g .
 $$
 
-Điều tương tự cũng đúng theo kỳ vọng với gradient ngẫu nhiên có phân phối không đổi theo thời gian. Chia cho $$1 - \beta_1^t$$ loại bỏ đúng phần bị co này. Nó quan trọng nhất với $$v$$: với $$\beta_2 = 0.999$$, sau 10 bước thì $$1 - \beta_2^{10} \approx 0.01$$, nên $$v_t$$ chưa hiệu chỉnh nhỏ đi 100 lần và bước $$\hat m/\sqrt{v}$$ lớn gấp khoảng 10 lần. Khi $$t$$ tăng, các hệ số hiệu chỉnh tiến về 1 và biến mất.
+Chia cho $$1 - \beta_1^t$$ thì được lại đúng $$g$$. Với các gradient thay đổi ngẫu nhiên quanh một trung bình cố định, điều tương tự cũng đúng về trung bình. Phép hiệu chỉnh quan trọng nhất với $$v$$, vì trung bình của nó thay đổi chậm hơn. Với $$\beta_2 = 0.999$$, sau 10 bước thì $$1 - \beta_2^{10} \approx 0.01$$. Vậy nếu không hiệu chỉnh, $$v_t$$ sẽ nhỏ đi khoảng 100 lần, căn bậc hai của nó nhỏ đi 10 lần, và bước $$\hat m/\sqrt{v}$$ lớn gấp khoảng 10 lần. Khi $$t$$ tăng, $$\beta^t$$ tiến về 0, cả hai số chia tiến về 1, và phép hiệu chỉnh không còn tác dụng.
 
 ### Ý nghĩa của phép cập nhật {#what-the-update-means}
 
-Bỏ qua $$\epsilon$$. Bước cho mỗi tọa độ bằng $$\eta$$ nhân với
+Bỏ qua $$\epsilon$$ rất nhỏ. Khi đó bước của mỗi tham số bằng $$\eta$$ nhân với tỉ số
 
 $$
 \frac{\hat m_t}{\sqrt{\hat v_t}} \approx \frac{\mathbb{E}[g]}{\sqrt{\mathbb{E}[g^2]}} .
 $$
 
-Hai ví dụ cho thấy tỷ số này làm gì:
+Hai ví dụ cho thấy tỉ số này làm gì:
 
-| Gradient qua bốn bước | $$\mathbb{E}[g]$$ | $$\mathbb{E}[g^2]$$ | Tỷ số |
+| Gradient qua bốn bước | $$\mathbb{E}[g]$$ | $$\mathbb{E}[g^2]$$ | Tỉ số |
 |---|---|---|---|
 | 1, 1, 1, 1 | 1 | 1 | 1 |
 | 3, −1, 3, −1 | 1 | 5 | 0.45 |
 
-Cả hai có cùng gradient trung bình. Gradient thứ hai liên tục đổi hướng, nên tham số của nó đi những bước ngắn hơn một nửa.
+Ở hàng thứ hai, trung bình của các bình phương là $$(9 + 1 + 9 + 1)/4 = 5$$, và tỉ số là $$1/\sqrt5 = 0.45$$. Cả hai hàng có cùng gradient trung bình. Gradient thứ hai liên tục đổi dấu, nên tham số của nó đi những bước chưa dài bằng một nửa.
 
-Tổng quát, $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$, nên tỷ số này có độ lớn nhiều nhất là khoảng 1, và chỉ gần 1 khi gradient nhất quán qua các bước (trung bình lớn so với nhiễu). Khi gradient chủ yếu là nhiễu, trung bình nhỏ so với RMS và bước đi co lại. Vì vậy:
+Tổng quát, $$\mathbb{E}[g^2] = (\mathbb{E}[g])^2 + \mathrm{Var}[g]$$. Vì vậy mẫu số không bao giờ nhỏ hơn độ lớn của tử số, và tỉ số nằm giữa −1 và 1. Nó gần 1 hoặc −1 khi gradient gần như giống nhau ở mọi bước. Nó gần 0 khi gradient chủ yếu là nhiễu. Từ đó suy ra ba điều, miễn là gradient không thay đổi quá nhanh so với các trung bình trượt:
 
-- mỗi tham số dịch chuyển nhiều nhất khoảng $$\eta$$ mỗi bước, nên $$\eta$$ là một độ dài bước tính theo **đơn vị của tham số**, chứ không phải hệ số nhân với gradient;
-- phép cập nhật **bất biến khi co giãn loss**: nhân $$L$$ với 100 thì $$m$$ tăng 100 lần, $$\sqrt v$$ cũng vậy, và bước đi không đổi;
-- các tọa độ nhiễu tự động bị giảm chấn, như có sẵn một tỷ số tín hiệu trên nhiễu bên trong bước đi.
+- Mỗi tham số dịch chuyển nhiều nhất khoảng $$\eta$$ mỗi bước. Vậy $$\eta$$ là độ dài của một bước, đo bằng cùng đơn vị với tham số. Trong gradient descent, $$\eta$$ là một hệ số nhân với gradient.
+- Nhân cả loss với 100 thì không có gì thay đổi. Khi đó $$m$$ lớn gấp 100 lần, $$\sqrt v$$ cũng vậy, và tỉ số của chúng giữ nguyên.
+- Một tham số có gradient chủ yếu là nhiễu sẽ đi những bước nhỏ.
 
-Hình 1 cho thấy hệ quả trên cái bát. Vì mọi tọa độ đều dịch chuyển khoảng $$\eta$$, những bước đầu của Adam đi chéo, với cùng tốc độ theo $$x$$ và $$y$$, thay vì lao thẳng xuống sườn dốc. Nó tới vùng đáy rất nhanh, nhưng sau đó, với $$\eta$$ cố định, nó vẫn tiếp tục bước những bước cỡ $$\eta$$ và đi vòng quanh điểm cực tiểu. Đó là lý do Adam thường được dùng kèm một lịch giảm dần $$\eta$$ (learning rate schedule) ([[Stochastic Gradient Descent]]).
+Hình 1 cho thấy điều này trên cái bát. Lúc đầu cả hai tham số dịch chuyển khoảng $$\eta$$ mỗi bước, nên Adam đi chéo, trong khi gradient descent đi xuống sườn dốc trước. Adam tới gần đáy rất nhanh. Nhưng với $$\eta$$ cố định, các bước của nó không ngắn lại ở đó, và nó đi vòng quanh điểm cực tiểu. Đó là một lý do khiến Adam thường được dùng kèm một lịch giảm dần $$\eta$$ trong quá trình huấn luyện ([[Stochastic Gradient Descent]]).
 
 <figure class="nb-fig">
 <svg viewBox="0 0 560 260" width="560" role="img" aria-label="Đường đi của gradient descent, momentum và Adam trên cái bát thuôn dài một nửa x bình phương cộng 10 y bình phương, mỗi phương pháp 40 bước">
@@ -181,106 +181,106 @@ Hình 1 cho thấy hệ quả trên cái bát. Vì mọi tọa độ đều dị
 <line class="c3 thick" x1="306" y1="46" x2="330" y2="46"/><text class="t" x="336" y="50">momentum, η = 0.03, β = 0.7</text>
 <line class="c2 thick" x1="306" y1="64" x2="330" y2="64"/><text class="t" x="336" y="68">Adam, η = 0.3</text>
 </svg>
-<figcaption>Hình 1. Bốn mươi bước của ba optimizer trên L = ½(x² + 10y²) từ điểm (−4, 2.5). Gradient descent (xanh dương) lao xuống theo hướng y dốc trước rồi bò dọc theo x, kết thúc ở loss 0.70. Momentum (xanh lá) vọt quá theo y nhưng chạy nhanh dọc x và kết thúc ở gần 5·10⁻⁶. Adam (cam) di chuyển cả hai tọa độ với tốc độ gần như nhau, nên nó đi chéo; với η = 0.3 cố định, sau đó nó đi vòng quanh điểm cực tiểu và kết thúc ở loss 0.14.</figcaption>
+<figcaption>Hình 1. Bốn mươi bước của ba optimizer trên L = ½(x² + 10y²) từ điểm (−4, 2.5). Gradient descent (xanh dương, η = 0.03) đi xuống theo hướng y dốc trước, rồi đi chậm dọc theo x, và kết thúc ở loss 0.70. Momentum (xanh lá, η = 0.03, β = 0.7) lúc đầu đi quá xa theo y, nhưng chạy nhanh dọc x và kết thúc ở gần 5·10⁻⁶. Adam (cam, η = 0.3) di chuyển x và y với tốc độ gần như nhau, nên nó đi chéo; sau đó nó đi vòng quanh điểm cực tiểu và kết thúc ở loss 0.14.</figcaption>
 </figure>
 
-Cái bát chỉ là đồ chơi. Hình 2 chạy cùng ba optimizer đó trên một bài toán thật, nơi bài toán có điều kiện xấu (ill-conditioned) chỉ vì một lý do rất bình thường là đơn vị đo: logistic regression trên số đo chim cánh cụt được ghi bằng milimét và gam.
+Hình 2 chạy cùng ba optimizer đó trên dữ liệu thật: [[Logistic Regression]] dự đoán giới tính của một con chim cánh cụt từ bốn số đo. Các chiều dài tính bằng milimét và cân nặng tính bằng gam. Chỉ vì các đơn vị này mà số điều kiện rất lớn, nên loss là một thung lũng cực kỳ hẹp.
 
 <figure class="nb-fig">
-<img src="/assets/img/notebook/momentum-adam-penguins.png" alt="Ba ô hình cho bài toán logistic regression dự đoán giới tính chim cánh cụt từ chiều dài mỏ, độ dày mỏ, chiều dài vây và cân nặng, dùng toàn bộ dữ liệu mỗi bước, xuất phát từ trọng số bằng 0. a: phần loss còn dư (so với cực tiểu) trên thang log qua 2000 bước với đặc trưng thô; gradient descent (xanh dương) và momentum (xanh lá) đi ngang gần mức ban đầu khoảng 0.45 sau một lần giảm ngắn lúc đầu, còn Adam (cam) tiếp tục giảm tới khoảng 0.12, kèm những gai nhỏ. b: tương tự với đặc trưng đã chuẩn hóa qua 300 bước; cả ba đều giảm nhiều bậc độ lớn, momentum nhanh nhất, rồi đến gradient descent, rồi Adam. c: phần loss còn dư sau 2000 bước theo learning rate từ 10 mũ trừ 9 đến 1, với đặc trưng thô; gradient descent và momentum gần như không cải thiện khi dưới khoảng 3 nhân 10 mũ trừ 7 và bùng nổ ngay phía trên mức đó, trong khi Adam cải thiện trên một dải learning rate rộng tới 10 mũ trừ 2, với giá trị tốt nhất gần 3 nhân 10 mũ trừ 3." loading="lazy">
-<figcaption>Hình 2. Ba optimizer trên một bài toán thật, mỗi cái dùng learning rate tốt nhất của nó: dự đoán giới tính của 333 con chim cánh cụt từ bốn số đo. (a) Đặc trưng giữ đơn vị gốc, cái cỡ hàng nghìn, cái cỡ hàng chục: gradient descent và momentum gần như không nhúc nhích, Adam đi xa hơn nhiều nhưng không hội tụ. (b) Sau khi chuẩn hóa đặc trưng, cả ba đều hội tụ, momentum về trước (45 bước). (c) Với đặc trưng thô, chỉ Adam có một khoảng rộng các learning rate dùng được. <a href="#figure-2-numbers">Toàn bộ số đo</a>
+<img src="/assets/img/notebook/momentum-adam-penguins.png" alt="Ba ô hình cho bài toán logistic regression dự đoán giới tính chim cánh cụt từ chiều dài mỏ, độ dày mỏ, chiều dài vây và cân nặng, dùng toàn bộ dữ liệu mỗi bước, xuất phát từ trọng số bằng 0. a: phần loss còn dư (so với cực tiểu) trên thang log qua 2000 bước với đặc trưng thô; gradient descent (xanh dương) và momentum (xanh lá) đi ngang gần mức ban đầu khoảng 0.45 sau một lần giảm ngắn lúc đầu, còn Adam (cam) tiếp tục giảm tới khoảng 0.12, kèm những gai nhỏ. b: tương tự với đặc trưng đã chuẩn hóa qua 300 bước; cả ba đều giảm nhiều bậc độ lớn, momentum nhanh nhất, rồi đến gradient descent, rồi Adam. c: phần loss còn dư sau 2000 bước theo learning rate từ 10 mũ trừ 9 đến 1, với đặc trưng thô; gradient descent và momentum gần như không cải thiện khi dưới khoảng 3 nhân 10 mũ trừ 7 và tăng vọt ngay phía trên mức đó, trong khi Adam cải thiện trên một dải learning rate rộng tới 10 mũ trừ 2, với giá trị tốt nhất gần 3 nhân 10 mũ trừ 3." loading="lazy">
+<figcaption>Hình 2. Ba optimizer trên một bài toán thật, mỗi optimizer dùng learning rate tốt nhất của nó: dự đoán giới tính của 333 con chim cánh cụt từ bốn số đo. Phần loss còn dư là loss trừ đi giá trị thấp nhất có thể. (a) Đặc trưng giữ đơn vị gốc, cái cỡ hàng nghìn, cái cỡ hàng chục: phần dư bắt đầu ở 0.45, và sau 2000 bước, gradient descent ở mức 0.43, momentum 0.35 và Adam 0.12, nên chưa cái nào tới điểm cực tiểu. (b) Sau khi chuẩn hóa đặc trưng (trung bình 0, độ lệch chuẩn 1), cả ba đều tới điểm cực tiểu, momentum tới trước: phần dư của nó xuống dưới một phần triệu sau 45 bước. (c) Với đặc trưng thô, chỉ Adam có một khoảng rộng các learning rate làm loss giảm rõ rệt. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
 ## Tính tay hai bước của Adam {#two-steps-of-adam-by-hand}
 
-Tìm cực tiểu của $$L(w) = (w - 3)^2$$ từ $$w_0 = 0$$ với $$\eta = 0.1$$, $$\beta_1 = 0.9$$, $$\beta_2 = 0.999$$. Gradient là $$L'(w) = 2(w - 3)$$.
+Lấy thung lũng $$L(w) = (w - 3)^2$$ trong [[Gradient Descent]], có một tham số và điểm thấp nhất tại $$w = 3$$. Gradient của nó là $$L'(w) = 2(w - 3)$$. Bắt đầu tại $$w_0 = 0$$ với $$m_0 = v_0 = 0$$ và chọn $$\eta = 0.1$$, cùng các giá trị thường dùng $$\beta_1 = 0.9$$ và $$\beta_2 = 0.999$$.
 
 **Bước 1.**
 
 1. Gradient: $$g_1 = 2(0 - 3) = -6$$.
-2. Các moment: $$m_1 = 0.1 \cdot (-6) = -0.6$$; $$v_1 = 0.001 \cdot 36 = 0.036$$.
+2. Các trung bình: $$m_1 = 0.1 \cdot (-6) = -0.6$$, trong đó 0.1 là $$1 - \beta_1$$, và $$v_1 = 0.001 \cdot 36 = 0.036$$, trong đó 0.001 là $$1 - \beta_2$$ và 36 là $$g_1^2$$.
 3. Hiệu chỉnh độ chệch: $$\hat m_1 = -0.6/0.1 = -6$$; $$\hat v_1 = 0.036/0.001 = 36$$.
-4. Bước: $$\eta\, \hat m_1/\sqrt{\hat v_1} = 0.1 \cdot (-6)/6 = -0.1$$, nên $$w_1 = 0.1$$.
+4. Bước: $$\eta\, \hat m_1/\sqrt{\hat v_1} = 0.1 \cdot (-6)/6 = -0.1$$. Lấy $$w_0 = 0$$ trừ đi số này, ta được $$w_1 = 0.1$$.
 
-Bước đầu tiên đúng bằng $$\eta$$ nhân với dấu của gradient: $$\hat m_1/\sqrt{\hat v_1} = g_1/\lvert g_1 \rvert$$. Nếu không hiệu chỉnh độ chệch, bước này sẽ là $$0.1 \cdot 0.6/\sqrt{0.036} = 0.316$$, lớn hơn ba lần, và $$\beta_2$$ càng lớn thì chênh lệch càng nhiều.
+Ở bước đầu tiên, tỉ số luôn là $$\hat m_1/\sqrt{\hat v_1} = g_1/\lvert g_1 \rvert$$, tức 1 hoặc −1. Vậy bước đầu tiên có độ dài đúng bằng $$\eta$$, bất kể gradient là bao nhiêu. Nếu không hiệu chỉnh độ chệch, độ dài của nó sẽ là $$0.1 \cdot 0.6/\sqrt{0.036} = 0.316$$, lớn hơn ba lần.
 
 **Bước 2.**
 
 1. Gradient: $$g_2 = 2(0.1 - 3) = -5.8$$.
-2. Các moment: $$m_2 = 0.9 \cdot (-0.6) + 0.1 \cdot (-5.8) = -1.12$$; $$v_2 = 0.999 \cdot 0.036 + 0.001 \cdot 33.64 = 0.069604$$.
-3. Hiệu chỉnh độ chệch: $$\hat m_2 = -1.12/(1 - 0.81) = -5.895$$; $$\hat v_2 = 0.069604/(1 - 0.998001) = 34.82$$, nên $$\sqrt{\hat v_2} = 5.901$$.
+2. Các trung bình: $$m_2 = 0.9 \cdot (-0.6) + 0.1 \cdot (-5.8) = -1.12$$; $$v_2 = 0.999 \cdot 0.036 + 0.001 \cdot 33.64 = 0.069604$$, trong đó $$33.64 = 5.8^2$$.
+3. Hiệu chỉnh độ chệch, với $$0.9^2 = 0.81$$ và $$0.999^2 = 0.998001$$: $$\hat m_2 = -1.12/(1 - 0.81) = -5.895$$; $$\hat v_2 = 0.069604/(1 - 0.998001) = 34.82$$, nên $$\sqrt{\hat v_2} = 5.901$$.
 4. Bước: $$0.1 \cdot (-5.895)/5.901 = -0.0999$$, nên $$w_2 = 0.1999$$.
 
-Giờ làm lại với $$L(w) = 100(w - 3)^2$$: mọi gradient lớn hơn 100 lần ($$g_1 = -600$$), $$m$$ tăng 100 lần và $$\sqrt{v}$$ cũng vậy, và các bước lặp giống hệt trước, $$0.1$$ rồi $$0.1999$$. Ngược lại, gradient descent với $$\eta = 0.1$$ sẽ nhảy tới $$w_1 = 0.6$$ với loss thứ nhất và tới $$w_1 = 60$$ với loss thứ hai. Adam không nhạy với thang đo của gradient; cái giá là nó chỉ dịch chuyển khoảng $$\eta$$ mỗi bước kể cả khi còn ở xa điểm cực tiểu (ở đây nó cần khoảng 40 bước để lần đầu chạm tới $$w = 3$$, rồi vọt quá).
+Giờ làm lại với $$L(w) = 100(w - 3)^2$$. Mọi gradient lớn gấp 100 lần, chẳng hạn $$g_1 = -600$$. Cả $$m$$ và $$\sqrt{v}$$ cũng lớn gấp 100 lần, và Adam đi qua đúng những điểm như trước, $$0.1$$ rồi $$0.1999$$. Gradient descent với $$\eta = 0.1$$ thì sẽ nhảy tới $$w_1 = 0.1 \cdot 6 = 0.6$$ với loss thứ nhất và tới $$w_1 = 0.1 \cdot 600 = 60$$ với loss thứ hai. Vậy với Adam, không cần đổi learning rate khi loss được nhân với một hệ số. Nhưng Adam cũng chỉ dịch chuyển khoảng $$\eta$$ mỗi bước khi điểm cực tiểu còn ở xa. Ở đây nó cần khoảng 40 bước để lần đầu tới được $$w = 3$$, rồi nó đi quá, vì $$m$$ vẫn còn chứa các gradient trước đó.
 
 ## AdamW {#adamw}
 
-[[Regularization|Chính quy hóa L2]] cộng $$\tfrac{\lambda}{2}\lVert\theta\rVert^2$$ vào loss, tức là cộng $$\lambda\theta$$ vào gradient. Với SGD thông thường, điều này giống hệt **weight decay** (suy giảm trọng số), tức là thu nhỏ trọng số theo một hệ số cố định sau mỗi bước:
+[[Regularization|Chính quy hóa L2]] giữ cho các trọng số nhỏ bằng cách cộng $$\tfrac{\lambda}{2}\lVert\theta\rVert^2$$ vào loss. (Ở đây $$\lambda$$ là độ mạnh của khoản phạt này, không phải độ cong.) Đạo hàm của nó là $$\lambda\theta$$, nên số này được cộng vào gradient. Với SGD thông thường, kết quả giống hệt **weight decay** (suy giảm trọng số): ở mỗi bước, trước hết nhân mọi trọng số với một số nhỏ hơn 1 một chút, rồi đi bước bình thường:
 
 $$
 \theta_t = \theta_{t-1} - \eta\,(g_t + \lambda\theta_{t-1}) = (1 - \eta\lambda)\,\theta_{t-1} - \eta\, g_t .
 $$
 
-Với Adam, hai thứ này không còn giống nhau nữa. Nếu $$\lambda\theta$$ được cộng vào gradient, nó đi vào $$m$$ và $$v$$ và bị chia cho $$\sqrt{\hat v}$$ như mọi thứ khác. Một tham số có gradient lớn thì $$\sqrt{\hat v}$$ lớn, nên phần suy giảm của nó bị chia nhỏ đi và nó gần như không được chính quy hóa; một tham số có gradient rất nhỏ thì lại bị suy giảm mạnh. Cuối cùng, độ mạnh của chính quy hóa lại phụ thuộc vào thống kê của gradient, điều mà chẳng ai mong muốn.
+Với Adam, hai thứ này không còn giống nhau nữa. Nếu $$\lambda\theta$$ được cộng vào gradient, nó đi vào $$m$$ và $$v$$ và bị chia cho $$\sqrt{\hat v}$$ như phần còn lại. Lấy hai tham số có cùng giá trị, một tham số có gradient điển hình cỡ 10 và một tham số có gradient cỡ 0.1. Phần suy giảm của tham số thứ nhất bị chia cho khoảng 10 và của tham số thứ hai bị chia cho khoảng 0.1, nên tham số thứ hai co lại mạnh hơn khoảng 100 lần. Đó không phải là mục đích của khoản phạt, vốn phải đối xử với cả hai như nhau.
 
-**AdamW** (Loshchilov và Hutter, "Decoupled Weight Decay Regularization") áp dụng phần suy giảm trực tiếp lên trọng số, nằm ngoài phép co giãn thích nghi:
+**AdamW** (Loshchilov và Hutter, "Decoupled Weight Decay Regularization") giữ phần suy giảm tách khỏi gradient ("decoupled"). Nó được áp dụng trực tiếp lên trọng số và không bị chia cho $$\sqrt{\hat v_t}$$:
 
 $$
-\theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) ,
+\theta_t = \theta_{t-1} - \eta\left(\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} + \lambda\, \theta_{t-1}\right) .
 $$
 
-với $$m$$ và $$v$$ chỉ được tính từ gradient của loss. Giờ đây mọi trọng số đều co lại theo cùng một hệ số $$1 - \eta\lambda$$ mỗi bước. Trên thực nghiệm, cách này tổng quát hóa tốt hơn và giúp tinh chỉnh learning rate và weight decay riêng rẽ dễ hơn; nó là optimizer tiêu chuẩn cho Transformer và cho phần lớn các lần huấn luyện quy mô lớn, dù một số mô hình ngôn ngữ lớn nhất gần đây dùng [Muon](#muon) cho các ma trận trọng số.
+Ở đây $$m$$ và $$v$$ được tính từ gradient của loss không có khoản phạt. Giờ đây phần suy giảm nhân mọi trọng số với cùng một hệ số $$1 - \eta\lambda$$ mỗi bước. Trong các thí nghiệm của bài báo, cách này cho lỗi thấp hơn trên dữ liệu test, và có thể chọn các giá trị tốt của $$\eta$$ và $$\lambda$$ độc lập với nhau hơn. AdamW đã trở thành optimizer thường dùng cho Transformer và cho phần lớn các lần huấn luyện lớn. Tuy vậy, một số mô hình ngôn ngữ lớn nhất gần đây dùng [Muon](#muon) cho các ma trận trọng số.
 
 ## Muon {#muon}
 
-Adam coi một ma trận trọng số là một danh sách các số riêng rẽ, nên nó không xử lý được một thung lũng hẹp theo hướng chéo (xem [RMSProp](#rmsprop)). **Muon** ([Jordan và cộng sự, 2024](https://kellerjordan.github.io/posts/muon/)) co giãn cả ma trận cùng một lúc:
+Hầu hết trọng số của một mạng nơ-ron được xếp thành các ma trận, mỗi lớp có một hoặc vài ma trận. Adam coi một ma trận như vậy là một danh sách các số riêng rẽ, nên nó không sửa được một thung lũng chạy chéo (xem [RMSProp](#rmsprop)). **Muon** ([Jordan và cộng sự, 2024](https://kellerjordan.github.io/posts/muon/)) xử lý cả ma trận $$W$$ như một khối. Ở mỗi bước:
 
-1. Giữ momentum của gradient, dưới dạng một ma trận $$M$$.
+1. Tính vận tốc như trong momentum. Nó có một con số cho mỗi trọng số, nên nó là một ma trận $$M$$ cùng kích thước với $$W$$.
 2. Lấy SVD của nó, $$M = U \Sigma V^\top$$ ([[Singular Value Decomposition]]). $$U$$ và $$V$$ chứa các hướng mà $$M$$ tác động, còn các giá trị kỳ dị (singular value) trong $$\Sigma$$ cho biết nó tác động mạnh đến đâu theo từng hướng.
-3. Bỏ $$\Sigma$$ đi rồi bước:
+3. Bỏ $$\Sigma$$ đi và bước theo phần còn lại:
 
 $$
 W_t = W_{t-1} - \eta\, U V^\top .
 $$
 
-Việc bỏ $$\Sigma$$ đưa mọi giá trị kỳ dị về 1. Các hướng được giữ nguyên, và bước đi mạnh như nhau theo mọi hướng.
+Bỏ $$\Sigma$$ cũng giống như đặt mọi giá trị kỳ dị bằng 1. Các hướng được giữ nguyên, nhưng bước đi mạnh như nhau theo mọi hướng. RMSProp làm cho bước của mọi tham số có độ lớn gần nhau; Muon làm điều đó cho các hướng của ma trận.
 
-**Tính tay.** Hãy xoay nghiêng cái bát. Với mỗi cột $$w$$ của một ma trận cỡ $$2 \times 2$$, ký hiệu $$W$$, đặt loss bằng $$\tfrac12 w^\top A w$$, trong đó
+**Tính tay.** Lấy một trường hợp nhỏ có thung lũng chạy chéo. $$W$$ là một ma trận cỡ $$2 \times 2$$. Loss là tổng, trên hai cột $$w$$ của nó, của $$\tfrac12 w^\top A w$$, trong đó
 
 $$
 A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} .
 $$
 
-Độ cong là 3 theo $$(1, 1)/\sqrt2$$ và 1 theo $$(1, -1)/\sqrt2$$, cả hai đều là hướng chéo. Gradient là $$AW$$ và điểm cực tiểu là $$W = 0$$. Xuất phát từ $$W_0 = I$$, nơi gradient chính là $$A$$.
+Các độ cong là các trị riêng của $$A$$: 3 theo $$(1, 1)/\sqrt2$$ và 1 theo $$(1, -1)/\sqrt2$$. Cả hai đều là hướng chéo. Gradient là $$AW$$, và loss thấp nhất tại $$W = 0$$. Xuất phát từ ma trận đơn vị, $$W_0 = I$$, nơi gradient chính là $$A$$, và đi bước đầu tiên:
 
-- Gradient descent bước theo $$A$$: bước theo hướng dốc dài gấp ba lần bước theo hướng thoải.
-- Bước đầu tiên của Adam bằng $$\eta$$ nhân với dấu của từng phần tử, ở đây là ma trận toàn số 1. Các giá trị kỳ dị của nó là 2 và 0, nên hướng thoải hoàn toàn không nhúc nhích.
-- Bước đầu tiên của Muon có $$UV^\top = I$$, nên $$W_1 = (1 - \eta)\, I$$: từ điểm xuất phát này, nó đi thẳng về phía điểm cực tiểu.
+- Gradient descent dịch chuyển $$-\eta A$$. Theo hướng dốc, nó đi xa gấp ba lần theo hướng thoải.
+- Bước đầu tiên của Adam có độ dài $$\eta$$ cho mỗi phần tử, với dấu của gradient tương ứng. Mọi phần tử của $$A$$ đều dương, nên bước này bằng $$-\eta$$ nhân với ma trận toàn số 1. Các giá trị kỳ dị của nó là 2, theo hướng dốc, và 0, theo hướng thoải. Vậy không có gì dịch chuyển theo hướng thoải.
+- Với Muon, ma trận này đối xứng và có các trị riêng dương, nên $$U$$ và $$V$$ bằng nhau và $$UV^\top = I$$. Bước này dẫn tới $$W_1 = (1 - \eta)\, I$$, đi thẳng về phía điểm cực tiểu $$W = 0$$.
 
-**Tránh phải tính SVD.** Tính SVD ở mỗi bước sẽ chậm trên GPU, nên Muon xấp xỉ $$UV^\top$$ chỉ bằng các phép nhân ma trận, với **phép lặp Newton–Schulz** (Newton–Schulz iteration). Co giãn $$M$$ để các giá trị kỳ dị của nó không vượt quá 1, rồi lặp lại $$X \leftarrow \tfrac32 X - \tfrac12 X X^\top X$$. Mỗi lượt giữ nguyên $$U$$ và $$V$$ và biến mỗi giá trị kỳ dị $$s$$ thành $$\tfrac32 s - \tfrac12 s^3$$, đẩy nó về phía 1: 0.5 thành 0.688, rồi 0.869, 0.975 và 0.999. Muon dùng một phiên bản bậc năm đã được tinh chỉnh và dừng sau khoảng năm lượt, khi các giá trị kỳ dị mới chỉ xấp xỉ 1. Nó lưu thêm một ma trận cho mỗi ma trận trọng số, trong khi Adam lưu thêm hai.
+**Tránh phải tính SVD.** Tính SVD ở mỗi bước sẽ chậm trên bộ xử lý đồ họa (GPU), vốn nhanh nhất ở phép nhân ma trận. Vì vậy Muon xấp xỉ $$UV^\top$$ chỉ bằng các phép nhân ma trận, với **phép lặp Newton–Schulz** (Newton–Schulz iteration). Trước hết chia $$M$$ cho một số để các giá trị kỳ dị của nó không vượt quá 1, và gọi kết quả là $$X$$. Rồi thay $$X$$ vài lần bằng $$\tfrac32 X - \tfrac12 X X^\top X$$. Mỗi lượt giữ nguyên $$U$$ và $$V$$ và biến mỗi giá trị kỳ dị $$s$$ thành $$\tfrac32 s - \tfrac12 s^3$$, gần 1 hơn. Chẳng hạn, 0.5 thành 0.688, rồi 0.869, 0.975 và 0.999. Muon dùng một công thức tương tự có lũy thừa bậc năm, được điều chỉnh để các giá trị nhỏ tăng nhanh hơn. Nó dừng sau khoảng năm lượt, khi các giá trị kỳ dị mới chỉ xấp xỉ 1. Muon lưu thêm một ma trận cho mỗi ma trận trọng số, còn Adam lưu thêm hai.
 
-**Các optimizer cùng họ.** Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)) và SOAP ([Vyas và cộng sự, 2024](https://arxiv.org/abs/2409.11321)) cũng co giãn cả ma trận. Chúng tích lũy $$GG^\top$$ và $$G^\top G$$ qua các bước, với $$G$$ là ma trận gradient: một phiên bản ma trận của $$v$$ trong Adam. Muon chỉ giữ momentum.
+**Các optimizer cùng họ.** Shampoo ([Gupta và cộng sự, 2018](https://arxiv.org/abs/1802.09568)) và SOAP ([Vyas và cộng sự, 2024](https://arxiv.org/abs/2409.11321)) cũng xử lý ma trận như một khối. Chúng cộng dồn các tích $$GG^\top$$ và $$G^\top G$$ qua các bước, với $$G$$ là ma trận gradient. Các tích này đóng vai trò của trung bình bình phương gradient trong Adam. Muon không lưu chúng.
 
-**Muon được dùng ở đâu.** Muon dành cho ma trận trọng số của các lớp ẩn. Embedding, lớp đầu ra, bias và các hệ số gain của lớp chuẩn hóa thường vẫn dùng AdamW, nên một lần huấn luyện dùng cả hai. Tính đến cuối năm 2026, một số mô hình ngôn ngữ mở thuộc hàng lớn nhất đã được pretrain bằng Muon hoặc một biến thể gần giống: Kimi K2 và GLM-4.5 năm 2025, GLM-5 và DeepSeek-V4 năm 2026. Những mô hình khác vẫn dùng AdamW, chẳng hạn Nemotron 3 Super (2026).
+**Muon được dùng ở đâu.** Muon được dùng cho các ma trận trọng số bên trong mạng. Các ma trận ở đầu vào và ở đầu ra, cùng các tham số không phải ma trận, thường vẫn dùng AdamW, nên một lần huấn luyện dùng cả hai. Tính đến cuối năm 2026, một số mô hình ngôn ngữ thuộc hàng lớn nhất có trọng số được công bố miễn phí đã được huấn luyện bằng Muon hoặc một biến thể gần giống: Kimi K2 và GLM-4.5 năm 2025, GLM-5 và DeepSeek-V4 năm 2026. Những mô hình khác vẫn dùng AdamW, chẳng hạn Nemotron 3 Super (2026).
 
-**Muon tiết kiệm được bao nhiêu** thì chưa ngã ngũ. Nghiên cứu đưa Muon lên quy mô lớn, bằng cách thêm weight decay kiểu AdamW và co giãn lại từng bước cập nhật ([Liu và cộng sự, 2025](https://arxiv.org/abs/2502.16982)), báo cáo hiệu quả tính toán gấp khoảng hai lần AdamW. Một so sánh có tinh chỉnh mọi optimizer ([Wen và cộng sự, 2025](https://arxiv.org/abs/2509.02046)) thì thấy mức tăng tốc là 1.4 lần ở 0.1 tỷ tham số và chỉ còn 1.1 lần ở 1.2 tỷ.
+**Muon tiết kiệm được bao nhiêu** thì chưa rõ bằng. Một nghiên cứu điều chỉnh nó cho các mô hình lớn, bằng cách thêm weight decay như trong AdamW và chỉnh độ lớn của từng bước ([Liu và cộng sự, 2025](https://arxiv.org/abs/2502.16982)). Nghiên cứu này báo cáo rằng Muon cần khoảng một nửa lượng tính toán của AdamW để có cùng kết quả. Một nghiên cứu khác chọn thiết lập tốt nhất cho mọi optimizer trước khi so sánh ([Wen và cộng sự, 2025](https://arxiv.org/abs/2509.02046)). Nghiên cứu này thấy Muon nhanh hơn 1.4 lần với một mô hình 0.1 tỉ tham số và chỉ nhanh hơn 1.1 lần ở 1.2 tỉ.
 
 ## Adam trong thực tế {#adam-in-practice}
 
-- **Thiết lập cho LLM.** Pretraining mô hình ngôn ngữ lớn thường dùng AdamW với $$\beta_1 = 0.9$$ và $$\beta_2 = 0.95$$ thay vì 0.999; ví dụ GPT-3 dùng $$\beta_2 = 0.95$$ và weight decay 0.1. Trí nhớ ngắn hơn cho $$v$$ giúp kích thước bước phản ứng nhanh hơn khi độ lớn gradient thay đổi đột ngột, giúp hạn chế những lần loss tăng vọt (loss spike).
-- **Warmup.** Trong những bước đầu tiên, $$\hat v$$ được ước lượng từ rất ít gradient, và những bước cập nhật lớn lúc đầu có thể làm mất ổn định quá trình huấn luyện. Tăng dần learning rate (warmup) trong vài trăm hoặc vài nghìn bước đầu, sau đó giảm theo hàm cosine hoặc tuyến tính, là cách làm tiêu chuẩn ([[Stochastic Gradient Descent]]).
-- **Những gì không nên áp weight decay.** Weight decay thường không áp dụng cho bias và các hệ số gain của lớp chuẩn hóa, vì chẳng có lý do gì để kéo chúng về 0.
-- **ε quan trọng khi dùng độ chính xác thấp.** $$\epsilon$$ đặt ra một mức sàn cho mẫu số. Nếu gradient rất nhỏ, như có thể xảy ra với [[Mixed-Precision Training|mixed precision]], $$\epsilon = 10^{-8}$$ có thể lấn át $$\sqrt{\hat v}$$ và âm thầm biến Adam thành SGD với các tham số đó; một số codebase có tinh chỉnh giá trị này.
-- **Bộ nhớ.** Adam lưu thêm hai số cho mỗi tham số. Với huấn luyện mixed precision, cách tính thông thường là 16 byte mỗi tham số: 2 cho trọng số bf16, 2 cho gradient bf16, và 12 cho bản trọng số chính fp32, $$m$$ và $$v$$. Với một mô hình 7 tỷ tham số, con số đó là 112 GB, chưa tính activation, và đó là lý do trạng thái của optimizer là thứ đầu tiên được chia nhỏ (shard) ra nhiều GPU ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
-- **SGD vẫn có chỗ đứng.** Với các mạng tích chập như ResNet, SGD với momentum được tinh chỉnh kỹ thường cho accuracy trên tập test ngang bằng hoặc hơn Adam. Vision Transformer thì khác: trong thí nghiệm ablation của bài báo DeiT ([Touvron và cộng sự, 2020](https://arxiv.org/abs/2012.12877)), một mô hình huấn luyện từ đầu trên ImageNet đạt top-1 accuracy 81.8% với AdamW và 74.5% với SGD. Ưu thế của Adam là ít kén thiết lập (robust): nó chạy tốt trên những lớp rất khác nhau (embedding, attention, chuẩn hóa) chỉ với một learning rate, và đó là lý do nó thống trị với Transformer.
+- **Thiết lập cho mô hình ngôn ngữ.** Các mô hình ngôn ngữ lớn thường được huấn luyện bằng AdamW với $$\beta_1 = 0.9$$ và $$\beta_2 = 0.95$$. Ví dụ, GPT-3, một mô hình ngôn ngữ ra đời năm 2020, dùng các giá trị này và weight decay 0.1. Với $$\beta_2 = 0.95$$, trung bình $$v$$ chỉ bao quát khoảng $$1/0.05 = 20$$ bước gần nhất thay vì 1000. Vì vậy nếu gradient đột ngột lớn lên, $$v$$ tăng nhanh và các bước không trở nên quá dài. Điều này giúp tránh những lần loss tăng vọt.
+- **Warmup.** Trong những bước đầu tiên, $$\hat v$$ được ước lượng từ rất ít gradient, nên nó có thể khác xa độ lớn điển hình, và một số bước có thể quá dài. Cách khắc phục thường dùng là tăng chậm learning rate trong vài trăm hoặc vài nghìn bước đầu, rồi về sau giảm nó theo đường cosine hoặc đường thẳng ([[Stochastic Gradient Descent]]).
+- **Những gì không nên áp weight decay.** Weight decay thường chỉ áp dụng cho các ma trận trọng số. Nó không áp dụng cho các hằng số mà một lớp cộng thêm (bias) và cho các hệ số co giãn có giá trị trung tính là 1, vì không có lý do gì để kéo chúng về 0.
+- **Việc chọn ε có thể quan trọng.** Nếu gradient của một tham số nhỏ hơn nhiều so với $$\epsilon$$, thì $$\epsilon$$ là phần lớn hơn trong $$\sqrt{\hat v} + \epsilon$$. Khi đó phép chia là chia cho một số gần như không đổi, và bước đi lại tỉ lệ với gradient, như trong SGD với momentum. Điều này có thể xảy ra khi gradient rất nhỏ hoặc khi các con số được lưu bằng ít bit ([[Mixed-Precision Training|mixed precision]]). Vì vậy một số chương trình huấn luyện dùng giá trị khác $$10^{-8}$$.
+- **Bộ nhớ.** Adam lưu thêm hai số, $$m$$ và $$v$$, cho mỗi tham số. Các mô hình lớn thường được huấn luyện bằng mixed precision. Phần lớn phép tính dùng các số ngắn 2 byte, còn một bản sao chính xác hơn của trọng số, $$m$$ và $$v$$ được giữ dưới dạng số dài 4 byte. Với mỗi tham số, đó là 2 byte cho trọng số, 2 byte cho gradient, và $$3 \times 4 = 12$$ byte cho bản sao chính xác, $$m$$ và $$v$$: tổng cộng 16. Với một mô hình 7 tỉ tham số, con số đó là 112 GB, chưa kể các kết quả trung gian. Một GPU có 80 GB bộ nhớ không chứa hết được, nên $$m$$, $$v$$ và bản trọng số chính xác thường là những thứ đầu tiên được chia cho nhiều GPU ([[Data Parallelism|ZeRO]]; [[FLOPs and Memory of a Transformer]]).
+- **SGD vẫn được dùng.** Với mạng tích chập, một loại mạng thông dụng cho ảnh, SGD với momentum và các thiết lập được chọn kỹ thường có độ chính xác (accuracy) trên dữ liệu test ngang bằng hoặc hơn Adam. Với Transformer cho ảnh, kết quả lại khác. Trong một thí nghiệm của bài báo DeiT ([Touvron và cộng sự, 2020](https://arxiv.org/abs/2012.12877)), một mạng như vậy được huấn luyện trên ImageNet, một bộ ảnh gồm 1000 lớp. Với AdamW, nó phân loại đúng 81.8% ảnh test, và với SGD là 74.5%. Một cách giải thích là Transformer chứa những loại lớp rất khác nhau, có gradient với độ lớn khác nhau, và Adam điều chỉnh bước cho từng tham số.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Với momentum $$\beta = 0.5$$ và gradient không đổi $$g = 2$$, hãy tính vận tốc ở ba bước đầu. Nó tiến tới giá trị nào, và sau ba bước với $$\eta = 0.1$$ tham số đã đi được bao xa?</summary>
 
-$$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$, tiến tới $$g/(1 - \beta) = 4$$. Tham số đã đi được $$0.1 \times (2 + 3 + 3.5) = 0.85$$, so với $$0.6$$ của gradient descent thông thường.
+Mỗi vận tốc mới bằng một nửa vận tốc cũ cộng với gradient: $$v_1 = 2$$, $$v_2 = 0.5 \times 2 + 2 = 3$$, $$v_3 = 0.5 \times 3 + 2 = 3.5$$. Nó tiến tới $$g/(1 - \beta) = 2/0.5 = 4$$. Tham số đã đi được $$0.1 \times (2 + 3 + 3.5) = 0.85$$. Gradient descent thông thường sẽ đi được $$3 \times 0.1 \times 2 = 0.6$$.
 
 </details>
 
@@ -292,9 +292,9 @@ Có hiệu chỉnh độ chệch thì $$\hat m_1 = g_1$$ và $$\sqrt{\hat v_1} =
 </details>
 
 <details class="nb-check" markdown="1">
-<summary markdown="span">Theo cách tính thông thường 16 byte mỗi tham số cho AdamW với mixed precision, trọng số, gradient và trạng thái optimizer của một mô hình 13 tỷ tham số cần bao nhiêu bộ nhớ?</summary>
+<summary markdown="span">Theo cách tính thông thường 16 byte mỗi tham số cho AdamW với mixed precision, trọng số, gradient và trạng thái optimizer của một mô hình 13 tỉ tham số cần bao nhiêu bộ nhớ?</summary>
 
-$$13 \times 10^9 \times 16$$ byte $$= 208$$ GB, chưa tính activation: nhiều hơn dung lượng của hai GPU 80 GB. Trong 16 byte đó, 12 byte là bản trọng số chính fp32, $$m$$ và $$v$$, và đó là lý do trạng thái optimizer được chia nhỏ ra các GPU trước tiên.
+$$13 \times 10^9 \times 16$$ byte $$= 208$$ GB, chưa kể các kết quả trung gian. Hai GPU, mỗi cái 80 GB, chỉ chứa được 160 GB. Trong 16 byte đó, 12 byte là bản sao chính xác của trọng số, $$m$$ và $$v$$, nên chia những thứ này cho nhiều GPU tiết kiệm được nhiều bộ nhớ nhất.
 
 </details>
 
@@ -307,12 +307,12 @@ $$13 \times 10^9 \times 16$$ byte $$= 208$$ GB, chưa tính activation: nhiều 
 
 <div class="nb-fignote" id="figure-2-numbers" markdown="1">
 
-**Hình 2: toàn bộ số đo.** Gradient descent, heavy-ball momentum và Adam trên bài toán logistic regression dự đoán giới tính của 333 con chim cánh cụt từ bốn số đo (toàn bộ dữ liệu mỗi bước, xuất phát từ θ = 0). Mỗi optimizer được dùng learning rate tốt nhất của nó trên một lưới giá trị cách nhau nửa bậc thập phân, và momentum còn được chọn β tốt nhất trong 0.5, 0.7 và 0.9.
+**Hình 2: toàn bộ số đo.** Gradient descent, heavy-ball momentum và Adam trên bài toán logistic regression dự đoán giới tính của 333 con chim cánh cụt từ bốn số đo (toàn bộ dữ liệu mỗi bước, xuất phát từ θ = 0). Mỗi optimizer được dùng learning rate tốt nhất của nó trong một dãy giá trị thử mà hai giá trị liền nhau chênh nhau khoảng 3 lần, và momentum còn được chọn β tốt nhất trong 0.5, 0.7 và 0.9.
 
 (a) Đặc trưng giữ nguyên như khi ghi: cân nặng tính bằng gam lên tới hàng nghìn, độ dày mỏ cỡ hàng chục, và tính cả cột hệ số chặn thì số điều kiện của XᵀX vào khoảng 2 × 10¹⁰. Gradient descent và momentum phải dùng η ≈ 3 × 10⁻⁷ để không phân kỳ theo hướng cân nặng, và rồi gần như không nhúc nhích theo các hướng khác: sau 2000 bước, phần loss còn dư vẫn là 0.43 và 0.35, so với 0.45 lúc bắt đầu. Adam, vốn co giãn mỗi tọa độ theo độ lớn gradient của chính nó, giảm được xuống 0.12 (kèm những gai nhỏ do bước cố định), nhưng cũng không hội tụ.
 
 (b) Sau khi chuẩn hóa, κ giảm xuống 25 và cả ba đều hội tụ: phần loss còn dư xuống dưới 10⁻⁶ sau 45 bước với momentum (β = 0.7), 76 bước với gradient descent và 104 bước với Adam.
 
-(c) Với đặc trưng thô, gradient descent và momentum không có learning rate nào dùng được: mọi giá trị trên khoảng 10⁻⁶ đều kết thúc tệ hơn lúc bắt đầu. Adam cải thiện so với lúc bắt đầu với mọi η từ 10⁻⁹ đến 10⁻², rõ rệt nhất trong khoảng 10⁻⁴ đến 10⁻²: η của nó là độ dài bước theo đơn vị của tham số, chứ không phải hệ số nhân với những gradient có thang đo chênh lệch dữ dội. Co giãn theo từng tọa độ giúp ích rất nhiều, nhưng đó chỉ là cách sửa theo đường chéo; chuẩn hóa đầu vào trước giúp mọi optimizer nhiều hơn.
+(c) Với đặc trưng thô, gradient descent và momentum không có learning rate nào dùng được: mọi giá trị trên khoảng 10⁻⁶ đều kết thúc tệ hơn lúc bắt đầu. Adam cải thiện so với lúc bắt đầu với mọi η từ 10⁻⁹ đến 10⁻², rõ rệt nhất trong khoảng 10⁻⁴ đến 10⁻²: η của nó là độ dài bước theo đơn vị của tham số, chứ không phải hệ số nhân với những gradient có thang đo chênh lệch rất lớn. Co giãn riêng từng tham số giúp ích rất nhiều, nhưng không sửa được một thung lũng chạy chéo; chuẩn hóa đầu vào trước giúp mọi optimizer nhiều hơn.
 
 </div>

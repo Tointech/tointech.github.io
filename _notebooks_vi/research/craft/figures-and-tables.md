@@ -1,36 +1,36 @@
 ---
 title: Figures and Tables
 subtitle: "Vẽ hình và lập bảng cho bài báo khoa học"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 5
 tags: [research-craft, visualization, writing]
 aliases: [Scientific Figures, Data Visualization, Plotting Results]
 ---
-> **Vì sao quan trọng?** Nhiều người đọc xem hình từ rất sớm, và người đang vội có khi chẳng xem gì khác. Một hình tốt giúp họ kiểm tra luận điểm của bạn trong vài giây. Một hình cẩu thả thì che mất hiệu ứng có thật, hoặc cho thấy một hiệu ứng không hề có. Số quy tắc cần nhớ không nhiều, phần lớn có bằng chứng đi kèm, và không quy tắc nào đòi hỏi năng khiếu mỹ thuật.
+> **Vì sao quan trọng?** Nhiều người đọc xem hình từ rất sớm, và người đang vội có khi chẳng xem gì khác. Một hình tốt giúp họ kiểm tra luận điểm của bạn trong vài giây. Một hình cẩu thả thì che mất hiệu ứng có thật, hoặc cho thấy một hiệu ứng không hề có. Bài này gom lại một số ít quy tắc để tránh điều đó. Phần lớn đã được kiểm tra bằng thí nghiệm với người đọc, và không quy tắc nào đòi hỏi năng khiếu mỹ thuật.
 
 **Cần biết trước:** [[Experiments and Statistics]] · [[Evaluation Metrics]]<br>**Đọc tiếp:** [[Writing a Paper]] · [[Reading Papers]] · [[Experiment Tracking and Reproducibility]]
 {: .nb-path}
 
 ## Bắt đầu từ câu hỏi {#start-from-the-question}
 
-Trước khi mở thư viện vẽ hình, hãy viết ra một câu: *xem xong hình này, người đọc phải tin rằng ...*. "Kết quả trên benchmark" chỉ là một chủ đề. "Phương pháp của chúng tôi chỉ cần một phần tư số nhãn để đạt cùng accuracy" mới là một luận điểm, và nó đã cho bạn biết phải vẽ gì: accuracy theo số nhãn, hai đường cong, và khoảng cách theo chiều ngang giữa chúng.
+Trước khi mở thư viện vẽ hình, hãy viết ra một câu: *xem xong hình này, người đọc phải tin rằng ...*. "Kết quả trên benchmark" chỉ là một chủ đề. "Phương pháp của chúng tôi chỉ cần một phần tư số nhãn để đạt cùng accuracy" mới là một luận điểm, và nó đã cho bạn biết phải vẽ gì: accuracy trên trục dọc, số mẫu có nhãn trên trục ngang, và mỗi phương pháp một đường cong. Khi đó luận điểm chính là khoảng cách theo chiều ngang giữa hai đường. Nếu phương pháp cũ đạt 80% với 4,000 nhãn còn phương pháp mới chỉ cần 1,000, người đọc nhìn thấy ngay một phần tư đó.
 
-Câu đó cũng cho biết phép so sánh nào phải thật dễ thấy, và phép so sánh quyết định loại biểu đồ:
+Câu đó cũng cho biết phép so sánh nào phải thật dễ thấy, và phép so sánh quyết định loại biểu đồ. Trong bảng dưới, khoảng tin cậy là một đoạn ngắn cho biết giá trị bất định đến đâu, còn trục bị cắt là trục không bắt đầu từ 0. Cả hai được giải thích ở phần sau.
 
 | Người đọc cần so sánh | Nên vẽ | Nên tránh |
 |---|---|---|
 | vài phương pháp theo một con số | chấm kèm khoảng tin cậy, xếp theo giá trị | cột trên trục bị cắt, biểu đồ tròn |
-| xu hướng theo số bước, lượng dữ liệu hay kích thước | đường, ít thôi, ghi tên ở cuối đường | mười hai đường và một ô chú giải |
-| hai phương pháp trên cùng các tác vụ hoặc seed | hiệu số theo từng cặp | hai đám điểm tách rời |
+| xu hướng theo số bước huấn luyện, lượng dữ liệu hay kích thước mô hình | đường, ít thôi, ghi tên ở cuối đường | mười hai đường và một ô liệt kê tên của chúng |
+| hai phương pháp trên cùng các tác vụ hoặc cùng các seed ngẫu nhiên | mỗi tác vụ hoặc seed một hiệu số | hai nhóm chấm tách rời |
 | hai đại lượng số | biểu đồ phân tán (scatter plot) | hai trục y trên một hình |
-| giá trị trên một lưới | heatmap với bảng màu có thứ tự | mặt 3D |
+| giá trị trên một lưới | heatmap (lưới các ô màu) đi từ tối đến sáng | mặt 3D |
 | giá trị chính xác để người khác trích dẫn | bảng | biểu đồ ghi số trên từng cột |
 
 Nếu không viết nổi câu đó, có lẽ hình này nên nằm trong phụ lục, hoặc trong ghi chép riêng của bạn.
 
 ## Đặt phép so sánh lên một trục chung {#put-the-comparison-on-a-shared-axis}
 
-Vì sao nên dùng chấm và cột, thay vì hình tròn và bong bóng? Vì mắt người đọc một số cách mã hóa chính xác hơn hẳn các cách khác. Năm 1984, Cleveland và McGill cho người tham gia xem những biểu đồ đơn giản có hai giá trị được đánh dấu, rồi hỏi giá trị nhỏ bằng bao nhiêu phần trăm giá trị lớn. Heer và Bostock (2010) làm lại thí nghiệm này trên mạng và thêm nhiều loại biểu đồ. Hình 1 là kết quả của họ.
+Vì sao nên dùng chấm và cột, thay vì hình tròn và bong bóng? Biểu đồ có thể thể hiện một giá trị bằng chiều cao, độ dài, góc hay diện tích, và mắt người đọc một số cách trong đó chính xác hơn hẳn các cách khác. Năm 1984, Cleveland và McGill cho người tham gia xem những biểu đồ đơn giản có hai giá trị được đánh dấu, rồi hỏi giá trị nhỏ bằng bao nhiêu phần trăm giá trị lớn. Chẳng hạn nếu hai giá trị là 30 và 50 thì đáp án đúng là 60%, và ai nói 56% thì lệch 4 điểm. Heer và Bostock (2010) làm lại thí nghiệm này trên mạng và thêm nhiều loại biểu đồ. Hình 1 là kết quả của họ.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 620 322" width="620" role="img" aria-label="Biểu đồ chấm về sai số log trung bình kèm khoảng 95% cho chín cách vẽ hai con số. Đọc theo vị trí chính xác nhất, rồi đến độ dài và góc, sau cùng là diện tích">
@@ -88,19 +88,19 @@ Vì sao nên dùng chấm và cột, thay vì hình tròn và bong bóng? Vì m�
 <circle class="f3" cx="477.5" cy="260.0" r="4.5"/>
 <text class="t" x="618.0" y="264.0" text-anchor="end">5.9 điểm</text>
 </svg>
-<figcaption>Hình 1. Người xem ước lượng tỷ lệ giữa hai giá trị chính xác đến đâu, theo loại biểu đồ, kèm khoảng 95%. Sai số được đo bằng log<sub>2</sub>(|ước lượng − giá trị thật| + 1/8), tính theo điểm phần trăm; cột bên phải đổi trung bình đó ngược về điểm. Chiều cao trên cùng một đường gốc (xanh dương) được đọc tốt nhất, độ dài không chung đường gốc (cam) và góc kém hơn, còn diện tích kém nhất.
+<figcaption>Hình 1. Người xem ước lượng tỷ lệ giữa hai giá trị chính xác đến đâu, theo loại biểu đồ, kèm khoảng 95%. Trục ngang là log<sub>2</sub>(|ước lượng − giá trị thật| + 1/8), với chênh lệch tính theo điểm phần trăm, để vài lần lệch rất lớn không lấn át giá trị trung bình. Chẳng hạn lệch 2 điểm thành log<sub>2</sub>(2.125) ≈ 1.1. Cột bên phải đổi mỗi trung bình ngược về điểm. Chiều cao tính từ cùng một đường (xanh dương) được đọc tốt nhất, độ dài không bắt đầu từ cùng một đường (cam) và góc kém hơn, còn diện tích kém nhất.
 <span class="nb-credit">Dữ liệu: Heer và Bostock (2010), <a href="https://homes.cs.washington.edu/~jheer/files/2010-MTurk-CHI.pdf">Crowdsourcing Graphical Perception</a>, Hình 4, đọc từ hình vector. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
-Mức lệch thường gặp tăng từ khoảng 2 điểm với hai cột cạnh nhau lên khoảng 6 điểm với bong bóng. Quy tắc thực hành rất ngắn: **hãy để phép so sánh quan trọng nhất nằm ở vị trí trên một trục chung, và đặt những thứ cần so sánh cạnh nhau.** Màu sắc, kích thước và hình dạng dành cho thông tin kém quan trọng hơn. Thứ hạng này cũng giải thích vì sao cột chồng là lựa chọn yếu. Chỉ đoạn dưới cùng có chung đường gốc; mọi đoạn còn lại phải ước lượng bằng độ dài.
+Mức lệch thường gặp tăng từ khoảng 2 điểm với hai cột cạnh nhau lên khoảng 6 điểm với bong bóng. Từ đó có quy tắc: **hãy để phép so sánh quan trọng nhất nằm ở vị trí trên một trục chung, và đặt những thứ cần so sánh cạnh nhau.** Màu sắc, kích thước và hình dạng dành cho thông tin kém quan trọng hơn. Kết quả này cũng giải thích vì sao cột chồng khó đọc. Chỉ các đoạn dưới cùng cùng bắt đầu từ một đường. Mọi đoạn còn lại bắt đầu ở những độ cao khác nhau, nên chỉ có thể ước lượng bằng độ dài.
 
-Đây là thứ hạng tính trung bình, không đúng cho mọi người đọc: trong một nghiên cứu sau này, 20 đến 25% số người luôn đọc tốt hơn với một loại biểu đồ khác biểu đồ cột (Davis và cộng sự, 2022).
+Đây là trung bình trên nhiều người, còn từng người đọc thì khác nhau. Trong một nghiên cứu sau này, 20 đến 25% số người luôn đọc tốt hơn với một loại biểu đồ khác biểu đồ cột (Davis và cộng sự, 2022).
 
 ## Chọn trục không phóng đại {#choose-an-axis-that-does-not-exaggerate}
 
-Một cái cột nói "chừng này" bằng độ dài của nó, nên độ dài phải bắt đầu từ 0. Cắt trục đi thì bức hình nói sai, dù mọi nhãn trên trục đều đúng. Qua năm thí nghiệm của Yang và cộng sự (2021), 83.5% người tham gia thấy chênh lệch lớn hơn khi cột bắt đầu từ một số lớn hơn 0. Cảnh báo họ ngay trước đó làm hiệu ứng yếu đi nhưng không mất.
+Cột thể hiện giá trị bằng độ dài của nó, nên độ dài phải bắt đầu từ 0. Nếu trục bắt đầu cao hơn thì bức hình sai, dù mọi nhãn trên trục đều đúng: trên trục bắt đầu từ 80, cột của 90 dài gấp đôi cột của 85. Qua năm thí nghiệm của Yang và cộng sự (2021), 83.5% người tham gia thấy chênh lệch lớn hơn khi cột bắt đầu từ một số lớn hơn 0. Cảnh báo họ ngay trước đó làm hiệu ứng yếu đi nhưng không mất.
 
-Tuy vậy, không phải biểu đồ nào cũng phải bắt đầu từ 0. Tăng accuracy từ 84.4% lên 85.2% có thể đáng kể, mà trên trục từ 0 đến 100 thì không ai nhìn ra. Lối thoát là đổi ký hiệu. Chấm và đường thể hiện vị trí chứ không phải độ dài, nên trục của chúng có thể bắt đầu gần dữ liệu. Ngay cả khi đó, một trục hẹp vẫn làm chênh lệch nhỏ trông to (Correll và cộng sự, 2020), nên hãy cho người đọc một thước đo để biết thế nào là "to": vẽ luôn độ dao động giữa các lần chạy vào cùng hình. Hình 2 làm như vậy.
+Tuy vậy, không phải biểu đồ nào cũng phải bắt đầu từ 0. Tăng accuracy từ 84.4% lên 85.2% có thể đáng kể, mà trên trục từ 0 đến 100 thì không ai nhìn ra. Khi đó hãy dùng thứ khác thay cho cột. Chấm và đường thể hiện vị trí chứ không phải độ dài, nên trục của chúng có thể bắt đầu gần dữ liệu. Ngay cả khi đó, một trục hẹp vẫn làm chênh lệch nhỏ trông to (Correll và cộng sự, 2020), nên hãy cho người đọc một thứ để so: vẽ vào cùng hình xem kết quả dao động bao nhiêu giữa các lần chạy. Hình 2 làm như vậy cho ba phương pháp giả định: baseline A với accuracy trung bình 84.4%, baseline B với 84.8%, và "ours" (phương pháp mới) với 85.2%.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 300" width="640" role="img" aria-label="Trái: ba cột trên trục bắt đầu từ 84, cột của phương pháp mới trông cao gấp ba cột baseline. Phải: cùng kết quả đó, mỗi phương pháp năm chấm kèm trung bình và khoảng tin cậy, và hiệu theo từng seed so với baseline với khoảng tin cậy không chứa số 0">
@@ -182,57 +182,57 @@ Tuy vậy, không phải biểu đồ nào cũng phải bắt đầu từ 0. Tă
 <line class="c2" x1="478.0" y1="236.0" x2="581.0" y2="236.0"/>
 <circle class="f2" cx="529.5" cy="236.0" r="4.5"/>
 </svg>
-<figcaption>Hình 2. Cùng một bộ kết quả giả định, vẽ hai lần, mỗi phương pháp chạy năm seed. Trước: cột bắt đầu từ 84, nên "ours" trông tốt gấp ba baseline A, và không có gì cho thấy nhiễu. Sau: mỗi seed một chấm nhỏ, kèm trung bình và khoảng tin cậy 95%. Phần dưới lấy hiệu của hai phương pháp theo từng seed, đúng phép so sánh mà luận điểm nói tới (tính toán).</figcaption>
+<figcaption>Hình 2. Cùng một bộ kết quả giả định, vẽ hai lần, mỗi phương pháp chạy năm seed (các lần chạy chỉ khác nhau do may rủi). Trước: cột bắt đầu từ 84, nên cột của "ours" cao 85.2 − 84 = 1.2 còn cột của baseline A chỉ cao 0.4. "Ours" trông tốt gấp ba, và không có gì cho thấy các lần chạy dao động bao nhiêu. Sau: mỗi seed một chấm nhỏ, kèm trung bình và khoảng tin cậy 95%. Phần dưới lấy hiệu của hai phương pháp theo từng seed, đúng phép so sánh mà luận điểm nói tới (tính toán).</figcaption>
 </figure>
 
-**Thang log** dành cho tỷ lệ. Trên trục log, các bước bằng nhau nghĩa là nhân với cùng một số: từ 1 đến 10 xa bằng từ 10 đến 100. Hãy dùng nó khi các giá trị trải qua nhiều lũy thừa của 10, hoặc khi "gấp mười lần dữ liệu" là đơn vị tự nhiên. Nếu cả hai trục đều là log, một luật lũy thừa $$y = a x^{-b}$$ trở thành đường thẳng,
+**Thang log** dành cho tỷ lệ. Trên trục log, các bước bằng nhau nghĩa là nhân với cùng một số: từ 1 đến 10 xa bằng từ 10 đến 100. Hãy dùng nó khi các giá trị chạy chẳng hạn từ 10 đến 1,000,000, hoặc khi luận điểm nói về phép nhân, như "với gấp mười lần dữ liệu". Thang log còn giúp dễ thấy một quy luật hay gặp. Giả sử lỗi giảm một nửa mỗi khi dữ liệu tăng gấp bốn: 8% với 1,000 mẫu, 4% với 4,000, 2% với 16,000. Đây là một **luật lũy thừa** (power law), $$y = a x^{-b}$$, trong đó $$x$$ là lượng dữ liệu, $$y$$ là lỗi, $$a$$ là một hằng số, còn $$b$$ cho biết lỗi giảm nhanh đến đâu. Ở đây $$b = 0.5$$, vì $$4^{-0.5} = 1/2$$. Nếu cả hai trục đều là thang log, luật lũy thừa trở thành đường thẳng,
 
 $$
 \log y = \log a - b \log x ,
 $$
 
-và độ dốc chính là số mũ. Hãy ghi "thang log" trên trục, và đừng bao giờ vẽ cột trên trục log: trục log không có số 0, nên điểm bắt đầu của cột là tùy tiện.
+và độ dốc của nó là $$-b$$, ở đây là −0.5. Hãy ghi "thang log" trên trục, và đừng bao giờ vẽ cột trên trục log. Chia cho mười mãi cũng không tới 0, nên trục log không có số 0, và chỗ bắt đầu của cột là tùy tiện.
 
 ## Cho thấy nhiễu {#show-the-noise}
 
-Một trung bình không kèm độ dao động chỉ là nửa kết quả. Với 3 đến 10 lần chạy, cách trình bày tốt nhất cũng là cách đơn giản nhất: **vẽ mỗi lần chạy thành một chấm**, rồi thêm trung bình và một khoảng. Cách này để lộ những gì con số tóm tắt che đi. Weissgerber và cộng sự (2015) đưa ra bốn bộ dữ liệu, một bộ đối xứng, một bộ có điểm ngoại lai, một bộ chia thành hai cụm và một bộ có cỡ nhóm lệch nhau, mà cả bốn cho ra gần như cùng một biểu đồ cột.
+Chỉ một con số trung bình thì người đọc không biết chạy lại có ra kết quả như vậy không. Với 3 đến 10 lần chạy, có một cách đơn giản để cho thấy điều đó: **vẽ mỗi lần chạy thành một chấm**, rồi thêm trung bình và một khoảng tin cậy. Các chấm còn cho thấy những gì mà trung bình và thanh sai số che đi. Weissgerber và cộng sự (2015) đưa ra bốn bộ dữ liệu, một bộ đối xứng, một bộ có điểm ngoại lai (một giá trị nằm xa hẳn các giá trị khác), một bộ chia thành hai cụm và một bộ có cỡ nhóm lệch nhau, mà cả bốn cho ra gần như cùng một biểu đồ cột.
 
 ### Nói rõ thanh sai số là gì {#say-what-the-error-bar-is}
 
 Thanh sai số (error bar) có thể mang ít nhất ba nghĩa, với độ dài khác nhau. Lấy năm giá trị accuracy của baseline A trong Hình 2: 84.1, 84.6, 83.9, 85.0 và 84.4, trung bình 84.4.
 
-- **Độ lệch chuẩn**, 0.43: các lần chạy riêng lẻ khác nhau bao nhiêu. Nó không co lại khi chạy thêm.
-- **Sai số chuẩn**, $$0.43 / \sqrt 5 = 0.19$$: giá trị trung bình bất định đến mức nào.
-- **Khoảng tin cậy 95%**, $$\pm\, 2.78 \times 0.19 = \pm\, 0.53$$: một khoảng cho trung bình thật. Hệ số 2.78 đến từ phân phối t với năm lần chạy; với ba lần chạy, nó là 4.30.
+- **Độ lệch chuẩn**, 0.43: một lần chạy thường cách trung bình bao xa. Khoảng cách tới 84.4 lần lượt là −0.3, 0.2, −0.5, 0.6 và 0. Bình phương chúng, cộng lại (0.74), chia cho số lần chạy trừ một (4), rồi lấy căn bậc hai: $$\sqrt{0.74/4} = 0.43$$. Chạy thêm không làm nó nhỏ đi, vì từng lần chạy vẫn dao động như trước.
+- **Sai số chuẩn**, $$0.43 / \sqrt 5 = 0.19$$: trung bình của 5 lần chạy bất định đến mức nào. Nó nhỏ dần khi bạn chạy thêm.
+- **Khoảng tin cậy 95%**, $$84.4 \pm 2.78 \times 0.19 = 84.4 \pm 0.53$$: một khoảng cho trung bình thật, tức giá trị bạn sẽ có từ rất nhiều lần chạy. Các khoảng tính theo cách này chứa trung bình thật trong 95% số thí nghiệm. Hệ số 2.78 lấy từ bảng phân phối t với năm lần chạy. Với ba lần chạy, nó là 4.30, vì quá ít lần chạy thì độ dao động cũng được ước lượng kém.
 
-Sai số chuẩn luôn cho thanh ngắn nhất. Vì thế nó được ưa chuộng, và cũng vì thế một thanh sai số không ghi chú chẳng cho người đọc biết điều gì. Hãy ghi vào chú thích hình: thanh đó là gì, tính trên bao nhiêu lần chạy, và giữa các lần chạy cái gì thay đổi (seed, cách chia dữ liệu, hay cả hai). Bảng kiểm (checklist) của NeurIPS cũng yêu cầu đúng những thông tin này.
+Vậy cùng năm lần chạy đó, thanh sai số có thể dài 0.19, 0.43 hoặc 0.53 về mỗi phía, và sai số chuẩn luôn trông đẹp nhất. Người đọc không được cho biết đó là loại nào thì không dùng được nó. Hãy ghi vào chú thích hình: thanh đó là gì, tính trên bao nhiêu lần chạy, và giữa các lần chạy cái gì thay đổi (seed, cách chia dữ liệu, hay cả hai). Bảng kiểm (checklist) của NeurIPS cũng yêu cầu đúng những thông tin này.
 
 ### Đừng kết luận từ chỗ chồng lấn {#do-not-judge-by-overlap}
 
-Ta rất dễ nói "hai thanh chồng lên nhau, vậy là không khác gì". Điều đó sai. Lấy hai trung bình độc lập, tính từ nhiều lần chạy, mỗi trung bình có sai số chuẩn 0.2, và hai khoảng 95% vừa chạm nhau:
+Ta rất dễ nói "hai thanh sai số chồng lên nhau, vậy là không khác gì". Điều đó sai, và một phép tính cho thấy vì sao. Lấy hai phương pháp có các lần chạy không liên quan gì đến nhau. Cả hai trung bình đều tính từ nhiều lần chạy, có sai số chuẩn 0.2, và hai khoảng tin cậy 95% vừa chạm nhau:
 
-1. Mỗi khoảng kéo dài $$1.96 \times 0.2 = 0.392$$ về mỗi phía của trung bình. Hai khoảng chạm nhau, nên hai trung bình cách nhau $$2 \times 0.392 = 0.784$$.
-2. Hiệu của hai trung bình có sai số chuẩn riêng. Phương sai của các giá trị độc lập thì cộng lại, nên sai số chuẩn đó là $$\sqrt{0.2^2 + 0.2^2} = \sqrt 2 \times 0.2 = 0.283$$. Số này nhỏ hơn $$0.2 + 0.2 = 0.4$$, con số mà ta ngầm dùng khi so hai thanh bằng mắt.
-3. Vậy khoảng cách bằng $$0.784 / 0.283 = 2.77$$ lần sai số chuẩn của hiệu, tức $$p \approx 0.006$$, thấp hơn 0.05 rất nhiều.
+1. Khi có nhiều lần chạy, hệ số cho khoảng 95% là 1.96 thay vì 2.78. Vì vậy mỗi khoảng kéo dài $$1.96 \times 0.2 = 0.392$$ về mỗi phía của trung bình. Hai khoảng chạm nhau, nên hai trung bình cách nhau $$2 \times 0.392 = 0.784$$.
+2. Hiệu của hai trung bình có sai số chuẩn riêng. Phương sai của các giá trị độc lập thì cộng lại, nên sai số chuẩn đó là $$\sqrt{0.2^2 + 0.2^2} = \sqrt 2 \times 0.2 = 0.283$$. Số này nhỏ hơn $$0.2 + 0.2 = 0.4$$, con số mà ta vô tình dùng khi đặt hai thanh sai số cạnh nhau để so.
+3. Vậy khoảng cách bằng $$0.784 / 0.283 = 2.77$$ lần sai số chuẩn của hiệu. Nếu hai phương pháp thật ra tốt ngang nhau, khoảng cách lớn như vậy chỉ xuất hiện trong khoảng 0.6% số thí nghiệm. Đó là giá trị p, $$p \approx 0.006$$, thấp hơn nhiều so với ngưỡng thường dùng là 0.05.
 
 Kết quả này đúng với mọi sai số chuẩn, miễn là hai trung bình có cùng sai số chuẩn. Vậy hai khoảng có thể chồng lên nhau một chút mà khác biệt vẫn rõ ràng.
 
-Cách tốt hơn là vẽ thẳng hiệu số. Trong Hình 2, khoảng của A và của "ours" chồng lên nhau. Nhưng hai phương pháp dùng chung năm seed, và các hiệu là 0.9, 1.3, 0.4, 0.5 và 0.9, trung bình 0.8, khoảng tin cậy 95% từ 0.35 đến 1.25. Khoảng này không chứa số 0. [[Experiments and Statistics]] giải thích vì sao ghép cặp có ích, và nên làm gì khi có nhiều tác vụ hoặc ít lần chạy.
+Vẽ thẳng hiệu số thì rõ hơn. Trong Hình 2, khoảng của A và của "ours" chồng lên nhau. Nhưng hai phương pháp dùng chung năm seed, nên bạn có thể trừ chúng theo từng seed. Các hiệu là 0.9, 1.3, 0.4, 0.5 và 0.9, với trung bình 0.8 và độ lệch chuẩn 0.36. Khoảng tin cậy 95% tính như trên: $$0.8 \pm 2.78 \times 0.36/\sqrt 5 = 0.8 \pm 0.45$$, tức từ 0.35 đến 1.25. Số 0, nghĩa là "không khác gì", không nằm trong đó. Phép trừ có ích vì một seed gặp may với phương pháp này thường cũng gặp may với phương pháp kia, và phần may mắn chung đó triệt tiêu. [[Experiments and Statistics]] giải thích điều này, và nên làm gì khi có nhiều tác vụ hoặc ít lần chạy.
 
 ## Làm mượt đường cong huấn luyện {#smoothing-learning-curves}
 
-Đường cong huấn luyện thô rất nhiễu, nên các công cụ thường vẽ **trung bình trượt hàm mũ** (exponential moving average, EMA). Ở mỗi bước, giá trị đã làm mượt $$s_t$$ là hỗn hợp của giá trị đã làm mượt trước đó $$s_{t-1}$$ và giá trị thô mới $$y_t$$. Số $$\beta$$, nằm giữa 0 và 1, cho biết giữ lại bao nhiêu phần của giá trị cũ:
+Loss huấn luyện nhảy lên nhảy xuống từ bước này sang bước khác, vì mỗi bước dùng một batch dữ liệu nhỏ khác nhau. Vì vậy các công cụ vẽ thường vẽ một đường đã làm mượt, hay gặp nhất là **trung bình trượt hàm mũ** (exponential moving average, EMA). Ở mỗi bước, giá trị đã làm mượt $$s_t$$ là hỗn hợp của giá trị đã làm mượt trước đó $$s_{t-1}$$ và giá trị thô mới $$y_t$$. Số $$\beta$$, nằm giữa 0 và 1, cho biết giữ lại bao nhiêu phần của giá trị cũ:
 
 $$
 s_t = \beta\, s_{t-1} + (1 - \beta)\, y_t
 $$
 
-Ví dụ, cho $$\beta = 0.9$$ và loss đã làm mượt đang là 2.0. Nếu loss thô tiếp theo nhảy lên 3.0, loss đã làm mượt chỉ nhích lên $$0.9 \times 2.0 + 0.1 \times 3.0 = 2.1$$. Trong TensorBoard, thanh trượt làm mượt chính là $$\beta$$. TensorBoard bắt đầu từ $$s_0 = 0$$, khiến các giá trị đầu quá nhỏ, rồi chia cho $$1 - \beta^t$$ để sửa lại.
+Ví dụ, cho $$\beta = 0.9$$ và loss đã làm mượt đang là 2.0. Nếu loss thô tiếp theo nhảy lên 3.0, loss đã làm mượt chỉ nhích lên $$0.9 \times 2.0 + 0.1 \times 3.0 = 2.1$$. Trong TensorBoard, một công cụ phổ biến để theo dõi huấn luyện, thanh trượt làm mượt chính là $$\beta$$. Nó bắt đầu từ $$s_0 = 0$$, khiến các giá trị đầu quá nhỏ: với loss đầu tiên là 2.0 và $$\beta = 0.9$$, $$s_1$$ chỉ bằng $$0.1 \times 2.0 = 0.2$$. Để sửa lại, nó chia $$s_t$$ cho $$1 - \beta^t$$, trong đó $$t$$ là số thứ tự của bước. Ở bước 1, kết quả là $$0.2 / (1 - 0.9) = 2.0$$, đúng giá trị cần có. Ở những bước sau, số chia gần bằng 1 nên hầu như không thay đổi gì.
 
-$$\beta$$ càng lớn thì đường cong càng êm, nhưng phải trả giá. Hai điều sau mô tả cả hai mặt:
+$$\beta$$ càng lớn thì đường cong càng êm, nhưng nó cũng phản ứng chậm hơn. Cả hai tác động đều tính được:
 
-- Nếu nhiễu ở các bước độc lập với nhau, độ lệch chuẩn của nó được nhân với $$\sqrt{(1-\beta)/(1+\beta)}$$.
-- Đường đã làm mượt chạy sau một xu hướng đều $$\beta / (1 - \beta)$$ bước.
+- Nếu những cú nhảy ở các bước không liên quan đến nhau, làm mượt nhân độ lệch chuẩn của chúng với $$\sqrt{(1-\beta)/(1+\beta)}$$. Với $$\beta = 0.9$$, hệ số này là $$\sqrt{0.1/1.9} = 0.23$$, tức còn lại 23% nhiễu.
+- Nếu loss giảm một lượng như nhau ở mỗi bước, đường đã làm mượt cho thấy mỗi giá trị muộn $$\beta / (1 - \beta)$$ bước. Với $$\beta = 0.9$$, con số này là $$0.9/0.1 = 9$$ bước.
 
 | $$\beta$$ | nhiễu còn lại | độ trễ |
 |---|---|---|
@@ -240,7 +240,7 @@ $$\beta$$ càng lớn thì đường cong càng êm, nhưng phải trả giá. H
 | 0.9 | 23% | 9 bước |
 | 0.99 | 7% | 99 bước |
 
-Vậy làm mượt mạnh không chỉ làm sạch đường cong. Nó đẩy các sự kiện về muộn hơn và san phẳng những sự kiện ngắn, như Hình 3 cho thấy.
+Vì vậy làm mượt mạnh còn làm thay đổi những gì đường cong cho thấy. Các sự kiện hiện ra muộn hơn lúc chúng xảy ra, và những sự kiện ngắn gần như biến mất, như Hình 3 cho thấy.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 262" width="640" role="img" aria-label="Loss huấn luyện qua 1000 bước, vẽ hai lần. Trái: chỉ có đường được làm mượt mạnh, cú vọt của loss ở bước 600 chỉ còn là gợn nhỏ đến muộn. Phải: giá trị thô ở nền cùng một đường mượt nhẹ, cú vọt hiện rõ">
@@ -283,44 +283,44 @@ Vậy làm mượt mạnh không chỉ làm sạch đường cong. Nó đẩy c�
 <text class="t" x="430.0" y="120.0">EMA, β = 0.9</text>
 <text class="t" x="525.7" y="66.0">vọt lên ở bước 600</text>
 </svg>
-<figcaption>Hình 3. Một lần huấn luyện có loss vọt lên ở bước 600 (mô phỏng). Trước: với β = 0.99, cú vọt lên đến 2.5 chỉ còn là một gợn cao 0.7 và đạt đỉnh muộn 23 bước. Sau: làm mượt nhẹ, vẽ đè lên giá trị thô, thì cú vọt vẫn thấy rõ.</figcaption>
+<figcaption>Hình 3. Một lần huấn luyện có loss vọt lên ở bước 600 (mô phỏng). Trước: loss thô vọt lên 2.5, nhưng với β = 0.99 đường cong chỉ nhích từ khoảng 0.6 lên 0.7 và đạt đỉnh muộn 23 bước. Sau: giá trị thô được vẽ ở nền, và mức làm mượt nhẹ (β = 0.9) vẫn giữ cho cú vọt thấy rõ.</figcaption>
 </figure>
 
 Trong thực tế:
 
 - Giữ giá trị thô phía sau đường mượt, dùng cùng một mức làm mượt cho mọi phương pháp, và ghi mức đó trong chú thích.
-- Làm mượt khử nhiễu *bên trong* một lần chạy. Nó không nói gì về khác biệt *giữa* các lần chạy. Muốn biết điều đó, hãy huấn luyện nhiều seed rồi vẽ mỗi seed một nét mảnh, hoặc vẽ một dải có ghi rõ ý nghĩa.
-- Đừng bao giờ chọn ra các lần chạy tốt nhất. Patterson và cộng sự (2024) tái tạo một đường cong nổi tiếng sát hơn hẳn khi chỉ vẽ 5 seed tốt nhất trong 30, và họ gọi đó là cách làm tồi.
+- Làm mượt khử nhiễu *bên trong* một lần chạy. Nó không nói gì về khác biệt *giữa* các lần chạy. Muốn biết điều đó, hãy huấn luyện nhiều seed rồi vẽ mỗi seed một nét mảnh. Hoặc vẽ đường trung bình kèm một dải bóng mờ, và nói trong chú thích dải đó là gì, chẳng hạn khoảng tin cậy 95%.
+- Đừng bao giờ chỉ cho xem các lần chạy tốt nhất. Patterson và cộng sự (2024) chạy một phương pháp đã biết với 30 seed. Trung bình của cả 30 seed nằm xa một đường cong nổi tiếng đã công bố của phương pháp đó hơn so với trung bình của 5 seed tốt nhất. Họ gọi việc chọn seed tốt nhất là cách làm tồi, vì khi đó người đọc thấy những kết quả mà phương pháp thường không đạt được.
 
-Sự trung thực ấy cũng áp dụng cho **các ví dụ đầu ra**: ảnh sinh ra, bản dịch, kết quả phân đoạn. Giả sử mô hình thành công với 20% số prompt. Lấy mười mẫu rồi cho xem mẫu đẹp nhất, xác suất có được một ví dụ đẹp là $$1 - 0.8^{10} = 89\%$$. Vì vậy hãy nói rõ quy tắc chọn: "tám mẫu test đầu tiên", hoặc "ngẫu nhiên, seed 0". Cho baseline cùng đầu vào và cùng số lần thử, và đưa cả những trường hợp thất bại vào.
+**Các ví dụ đầu ra**, chẳng hạn ảnh sinh ra hay bản dịch, cũng có thể gây hiểu lầm như vậy. Giả sử mô hình thất bại với 80% số đầu vào. Nếu bạn thử mười đầu vào, cả mười đều thất bại với xác suất $$0.8^{10} \approx 0.11$$. Vậy với xác suất $$1 - 0.11 = 0.89$$, bạn có ít nhất một ví dụ đẹp để cho xem, dù mô hình thường sai. Hãy nói rõ bạn chọn ví dụ thế nào: "tám mẫu test đầu tiên", hoặc "lấy ngẫu nhiên". Cho baseline cùng đầu vào và cùng số lần thử, và đưa cả những trường hợp thất bại vào.
 
 ## Màu sắc, nhãn và chú thích {#colour-labels-and-captions}
 
 ### Màu sắc {#colour}
 
-Màu phải có ý nghĩa. Ba kiểu dữ liệu cần ba kiểu bảng màu:
+Hãy dùng màu để truyền đạt thông tin. Ba kiểu dữ liệu cần ba kiểu bảng màu:
 
-- **Phân loại** (phương pháp, tập dữ liệu): các màu khác hẳn nhau, nhiều nhất năm hoặc sáu màu. Trong cả bài báo, mỗi phương pháp giữ một màu.
-- **Giá trị có thứ tự** (trọng số attention, mật độ): bảng màu **tuần tự** (sequential), đi đều từ tối đến sáng, như viridis.
-- **Giá trị quanh một điểm giữa có ý nghĩa** (tương quan, mức thay đổi so với baseline): bảng màu **phân kỳ** (diverging), với màu trung tính đặt đúng ở điểm giữa.
+- **Phân loại** (phương pháp, tập dữ liệu): các màu khác hẳn nhau, như xanh dương, cam và xanh lá, nhiều nhất năm hoặc sáu màu. Trong cả bài báo, mỗi phương pháp giữ một màu.
+- **Giá trị có thứ tự** (nhiệt độ, số mẫu trong mỗi ô): bảng màu **tuần tự** (sequential), đi đều từ tối đến sáng, như viridis, chạy từ tím đậm đến vàng.
+- **Giá trị quanh một điểm giữa có ý nghĩa** (mức thay đổi so với baseline, trong đó 0 là không đổi): bảng màu **phân kỳ** (diverging), đi từ một màu qua xám hoặc trắng trung tính sang một màu khác. Hãy đặt màu trung tính đúng ở điểm giữa.
 
-Hãy tránh các bảng màu cầu vồng như jet. Độ sáng của chúng lên xuống thất thường, nên chúng tạo ra những đường ranh không có trong dữ liệu và che mất một số đường ranh có thật (Crameri và cộng sự, 2020).
+Hãy tránh các bảng màu cầu vồng như jet, chạy từ xanh dương qua xanh lá và vàng đến đỏ. Độ sáng của chúng lên xuống dù giá trị chỉ tăng, nên chúng tạo ra những đường ranh không có trong dữ liệu và che mất một số đường ranh có thật (Crameri và cộng sự, 2020).
 
-Khiếm khuyết thị giác màu ảnh hưởng tới 8% nam giới và 0.5% nữ giới. Trong một mẫu gồm 4,964 hình từ các bài báo sinh học, 12.8% sẽ khó đọc với người mắc dạng phổ biến nhất (Stevens và cộng sự, 2024). Một bảng màu an toàn cho người mù màu, như tám màu của Okabe và Ito, giải quyết được một nửa vấn đề. Nửa còn lại là độ sáng. Trong bảng màu đó, màu cam và màu xanh da trời có độ sáng gần như bằng nhau (khoảng 70 trên thang 100), nên in đen trắng chúng thành cùng một màu xám, và cả hai đều quá nhạt cho nét mảnh trên nền trắng. Vì vậy đừng để màu gánh một mình: hãy thêm nhãn ghi trực tiếp, ký hiệu điểm hoặc kiểu nét. Một phép thử nhanh là in trang đó ra màu xám.
+Có tới 8% nam giới và 0.5% nữ giới bị mù màu: họ không phân biệt được một số màu, hay gặp nhất là vài sắc đỏ và xanh lá. Trong một mẫu gồm 4,964 hình từ các bài báo sinh học, 12.8% sẽ khó đọc với người mắc dạng phổ biến nhất (Stevens và cộng sự, 2024). Tám màu do Okabe và Ito chọn thì phần lớn người mù màu phân biệt được. Nhưng chúng không giúp gì khi trang giấy được in đen trắng, vì khi đó chỉ còn lại độ sáng của màu. Trong bảng màu đó, màu cam và màu xanh da trời có độ sáng gần như bằng nhau (khoảng 70 trên thang 100), nên in đen trắng chúng thành cùng một màu xám, và cả hai đều quá nhạt cho nét mảnh trên nền trắng. Vì vậy đừng bao giờ chỉ dùng màu để phân biệt: hãy thêm tên ngay cạnh đường, hình dạng điểm khác nhau, hoặc nét đứt. Một phép thử nhanh là in trang đó ra màu xám.
 
 ### Nhãn {#labels}
 
-Ghi tên mỗi đường ngay cạnh điểm cuối của nó thay vì để trong ô chú giải, để người đọc không phải nhìn qua nhìn lại. Khi có nhiều đường, hãy tô màu đường của bạn và baseline mạnh nhất, còn lại vẽ màu xám. Bỏ hiệu ứng 3D, lưới đậm và khung viền. Lời khuyên của Tufte, xóa mọi nét mực không phải là dữ liệu, là một thói quen tốt chứ không phải định luật đã được chứng minh: trong một thí nghiệm với 20 người, biểu đồ có trang trí được đọc chính xác ngang biểu đồ trơn và được nhớ lâu hơn sau vài tuần (Bateman và cộng sự, 2010).
+Ghi tên mỗi đường ngay cạnh điểm cuối của nó thay vì để trong ô chú giải (ô riêng liệt kê màu và tên), để người đọc không phải nhìn qua nhìn lại. Khi có nhiều đường, hãy tô màu đường của bạn và baseline mạnh nhất, còn lại vẽ màu xám. Bỏ hiệu ứng 3D, lưới đậm và khung viền. Những cuốn sách nổi tiếng về biểu đồ của Edward Tufte khuyên xóa mọi nét mực không thể hiện dữ liệu. Lời khuyên này giúp hình bớt rối, nhưng biểu đồ trơn không phải lúc nào cũng tốt hơn cho người đọc. Trong một thí nghiệm với 20 người, biểu đồ có trang trí được đọc chính xác ngang biểu đồ trơn và được nhớ lâu hơn sau vài tuần (Bateman và cộng sự, 2010).
 
 ### Chú thích và sơ đồ {#captions-and-diagrams}
 
 Chú thích phải giúp người đọc hiểu hình mà không cần phần chữ trong bài: hình vẽ cái gì, thanh hay dải có nghĩa gì, bao nhiêu lần chạy, và nên rút ra điều gì. Mẫu bài báo NeurIPS 2026 yêu cầu mỗi chú thích có một thông điệp chính.
 
-Với **sơ đồ phương pháp**, vấn đề thường gặp là thiếu thông tin chứ không phải vẽ xấu. Một bộ hướng dẫn cho sơ đồ mạng nơ-ron, rút ra từ phỏng vấn 12 nhà nghiên cứu (Marshall và cộng sự, 2025), có những điểm sau: vẽ cả đầu vào và đầu ra của toàn hệ thống, chỉ dùng một loại mũi tên cho luồng dữ liệu, theo một ví dụ cụ thể từ đầu đến cuối, gọi tên cho chính xác ("BERT", không phải "embedding"), và không tô màu để trang trí. Nếu sơ đồ do công cụ sinh ảnh vẽ, hãy đối chiếu từng ô và từng mũi tên với phương pháp, vì một sơ đồ sai vẫn có thể trông hoàn hảo.
+**Sơ đồ phương pháp** là hình cho thấy các phần của phương pháp và dữ liệu đi giữa chúng ra sao. Vấn đề thường gặp của nó là thiếu thông tin chứ không phải vẽ xấu. Một bộ hướng dẫn cho sơ đồ mạng nơ-ron, rút ra từ phỏng vấn 12 nhà nghiên cứu (Marshall và cộng sự, 2025), có những điểm sau: vẽ cả đầu vào và đầu ra của toàn hệ thống, chỉ dùng một loại mũi tên cho luồng dữ liệu, theo một ví dụ cụ thể, chẳng hạn một câu, từ đầu vào đến đầu ra, gọi tên cho chính xác (tên mô hình bạn đã dùng, "BERT", thay vì chỉ "embedding"), và không tô màu để trang trí. Nếu sơ đồ do công cụ sinh ảnh vẽ, hãy đối chiếu từng ô và từng mũi tên với phương pháp, vì công cụ như vậy có thể vẽ một sơ đồ trông rất chuyên nghiệp mà vẫn nối sai các phần.
 
 ## Bảng {#tables}
 
-Dùng bảng khi người đọc cần con số chính xác, dùng biểu đồ khi họ cần thấy một quy luật (Hình 4). Bảng rất lớn thường nên nằm trong phụ lục, còn trong bài thì vẽ phép so sánh chính.
+Dùng bảng khi người đọc cần con số chính xác, dùng biểu đồ khi họ cần thấy một quy luật (Hình 4). Hãy đặt bảng rất lớn trong phụ lục, dành cho người cần tra từng con số, và vẽ phép so sánh chính của nó thành hình trong bài.
 
 <figure class="nb-fig">
 <svg viewBox="0 0 640 190" width="640" role="img" aria-label="Cùng một bảng kết quả, vẽ hai lần. Trái: ô kẻ khung, số căn giữa với bốn chữ số thập phân, không đơn vị. Phải: ba đường kẻ ngang, số thẳng hàng với một chữ số thập phân kèm khoảng tin cậy, đơn vị ở dòng tiêu đề">
@@ -382,16 +382,16 @@ Dùng bảng khi người đọc cần con số chính xác, dùng biểu đồ 
 <figcaption>Hình 4. Cùng một bộ kết quả giả định, trong một bảng cẩu thả và một bảng cẩn thận. Sau: không có đường kẻ dọc, mỗi cột một đơn vị, các chữ số thẳng hàng với nhau, không nhiều chữ số thập phân hơn mức nhiễu cho phép, và in đậm theo một quy tắc đã nói rõ, kể cả khi nó có lợi cho baseline (sơ đồ minh họa).</figcaption>
 </figure>
 
-- **Đường kẻ.** Dùng ba đường ngang: trên cùng, dưới tiêu đề, dưới cùng. Tài liệu của gói LaTeX `booktabs`, gói mà các mẫu bài hội nghị khuyên dùng, nói thẳng: đừng bao giờ dùng đường kẻ dọc, đừng bao giờ dùng đường kẻ đôi.
-- **Chữ số.** Với khoảng ± 0.5, chữ số thập phân thứ hai chỉ là nhiễu. Hãy để mọi số trong một cột có cùng số chữ số thập phân và thẳng hàng ở dấu thập phân.
+- **Đường kẻ.** Dùng ba đường ngang: trên cùng, dưới tiêu đề, dưới cùng. Tài liệu của `booktabs`, phần bổ sung để kẻ bảng trong hệ soạn thảo LaTeX mà các mẫu bài hội nghị khuyên dùng, cũng nói như vậy: đừng bao giờ dùng đường kẻ dọc, đừng bao giờ dùng đường kẻ đôi.
+- **Chữ số.** Nếu khoảng tin cậy là ± 0.5, trung bình thật của 84.4 rất có thể là 84.1 hay 84.8, nên chữ số thập phân thứ hai như trong 84.43 chẳng cho người đọc biết gì. Hãy để mọi số trong một cột có cùng số chữ số thập phân và thẳng hàng ở dấu thập phân.
 - **Đơn vị và chiều.** Đặt đơn vị ở tiêu đề, kèm mũi tên cho biết cao hơn hay thấp hơn là tốt.
-- **In đậm.** Nói rõ in đậm nghĩa là gì. In đậm trung bình cao nhất gợi ra một người thắng cuộc, kể cả khi khoảng cách chỉ là nhiễu. Quy tắc trung thực hơn là in đậm mọi phương pháp không phân biệt được với phương pháp tốt nhất.
+- **In đậm.** Nói rõ in đậm nghĩa là gì. In đậm trung bình cao nhất gợi ra một phương pháp thắng cuộc, kể cả khi khoảng cách có thể chỉ do may rủi. Quy tắc trung thực hơn là in đậm phương pháp tốt nhất và mọi phương pháp mà hiệu của nó với phương pháp tốt nhất có khoảng tin cậy chứa số 0.
 
 ## Vẽ đúng kích thước, bằng code {#make-it-at-the-right-size-from-code}
 
-Lỗi kỹ thuật phổ biến nhất là chữ quá nhỏ, và nguyên nhân rất đơn giản: hình được vẽ to rồi thu nhỏ. Hình mặc định của matplotlib rộng 6.4 inch với chữ cỡ 10 point. Đặt nó vào một cột rộng 3.25 inch thì mọi thứ co lại theo hệ số $$3.25 / 6.4 = 0.51$$, chữ chỉ còn cỡ 5 point, trong khi phần chữ xung quanh là 10. Hướng dẫn về khả năng tiếp cận của ICML yêu cầu chữ trong hình không nhỏ hơn chữ của chú thích.
+Lỗi kỹ thuật phổ biến nhất là chữ quá nhỏ, và nguyên nhân rất đơn giản: hình được vẽ to rồi thu nhỏ. Matplotlib, thư viện vẽ hình phổ biến nhất trong Python, mặc định vẽ hình rộng 6.4 inch với chữ cỡ 10 point. (Point là đơn vị đo cỡ chữ, bằng 1/72 inch.) Đặt hình vào một cột rộng 3.25 inch thì mọi thứ co lại chỉ còn $$3.25 / 6.4 = 0.51$$ kích thước ban đầu. Chữ còn khoảng 5 point, trong khi phần chữ xung quanh là 10. Hướng dẫn về khả năng tiếp cận của ICML yêu cầu chữ trong hình không nhỏ hơn chữ của chú thích.
 
-Cách sửa là **vẽ đúng kích thước cuối cùng** rồi chèn file mà không co giãn. Hãy đặt các thiết lập vào một file style và dùng nó cho mọi hình trong bài:
+Cách sửa là **vẽ đúng kích thước cuối cùng** rồi chèn file mà không co giãn. Hãy đặt các thiết lập vào một file style và dùng nó cho mọi hình trong bài. Dòng đầu tiên đặt chiều rộng và chiều cao tính bằng inch. Các thiết lập font làm chữ trong hình giống chữ trong bài, còn hai dòng `fonttype` giữ cho chữ trong file đã lưu vẫn tìm kiếm được:
 
 ```ini
 # paper.mplstyle: figures drawn at their printed size
@@ -425,34 +425,34 @@ Nạp nó bằng `plt.style.use("paper.mplstyle")`. Với trang một cột như
 
 Ba thói quen giúp bạn đỡ mất thời gian về sau:
 
-- **Lưu biểu đồ và sơ đồ dạng PDF**, phóng to bao nhiêu cũng nét. Dùng PNG cho ảnh chụp màn hình và ảnh chụp, hoặc JPEG nếu file quá lớn. Một biểu đồ phân tán có một triệu điểm sẽ tạo ra file PDF khổng lồ; hãy truyền `rasterized=True` cho riêng các điểm, còn chữ vẫn nét.
+- **Lưu biểu đồ và sơ đồ dạng PDF.** PDF lưu nét và chữ dưới dạng hình vẽ, nên phóng to bao nhiêu cũng nét. PNG và JPEG lưu một lưới pixel cố định. Dùng PNG cho ảnh chụp màn hình và ảnh chụp, hoặc JPEG nếu file quá lớn. Một biểu đồ phân tán có một triệu điểm sẽ tạo ra file PDF khổng lồ, vì mỗi điểm được lưu thành một hình riêng. Hãy truyền `rasterized=True` khi vẽ các điểm: khi đó chúng được lưu thành pixel, còn chữ vẫn nét.
 - **Mỗi hình một script**, đọc kết quả đã lưu rồi ghi ra file. Đừng sửa số hay nhãn bằng tay trong phần mềm vẽ. Khi phản biện đòi thêm một baseline, bạn chỉ cần chạy lại một lệnh ([[Experiment Tracking and Reproducibility]]).
 - **Vẽ lại cho bài nói**: ít đường hơn, nét dày hơn, chữ to hơn. Khán giả chỉ có vài giây và không phóng to được.
 
-Cuối cùng, viết một đoạn **alt text** ngắn cho người đọc dùng phần mềm đọc màn hình. Trong LaTeX: `\includegraphics[alt={Accuracy against number of labels; our method reaches 85% with a quarter of the labels}]{curve.pdf}`. Hãy nói hình cho thấy điều gì, đừng chỉ nói nó thuộc loại nào.
+Cuối cùng, viết một đoạn **alt text** ngắn, tức phần mô tả bằng lời được lưu kèm với hình. Người khiếm thị dùng phần mềm đọc to trang giấy, và đến chỗ có hình, phần mềm đọc đoạn này. Trong LaTeX: `\includegraphics[alt={Accuracy against number of labels; our method reaches 85% with a quarter of the labels}]{curve.pdf}`. Hãy nói hình cho thấy điều gì, đừng chỉ nói nó thuộc loại nào.
 
-Rồi thử nghiệm: cho một người chưa đọc bài báo xem hình trong mười giây, và hỏi hình nói gì. Nếu câu trả lời không phải là câu bạn đã viết lúc đầu, hãy sửa hình.
+Rồi thử nghiệm: cho một người chưa đọc bài báo xem hình trong mười giây, và hỏi hình nói gì. Nếu câu trả lời không phải là câu bạn đã viết lúc đầu ("xem xong hình này, người đọc phải tin rằng ..."), hãy sửa hình.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Một biểu đồ cột vẽ ba giá trị accuracy từ 84% đến 86%, với trục bắt đầu từ 84%. Sai ở đâu, và nên vẽ gì thay thế?</summary>
 
-Độ dài cột đại diện cho giá trị, nên trục bị cắt nhân chênh lệch nhìn thấy lên nhiều lần. Hãy vẽ chấm, thứ được đọc theo vị trí, trên một trục gần dữ liệu, và thêm từng seed cùng một khoảng tin cậy để người đọc thấy chênh lệch có lớn hơn nhiễu hay không ([Chọn trục không phóng đại](#choose-an-axis-that-does-not-exaggerate)).
+Độ dài cột đại diện cho giá trị, nên trục bị cắt làm chênh lệch trông lớn hơn thực tế. Ở đây cột của 86% cao 2 còn cột của 85% cao 1, nên 86% trông tốt gấp đôi 85%. Hãy vẽ chấm, thứ được đọc theo vị trí, trên một trục gần dữ liệu, và thêm từng seed cùng một khoảng tin cậy để người đọc thấy chênh lệch có lớn hơn nhiễu hay không ([Chọn trục không phóng đại](#choose-an-axis-that-does-not-exaggerate)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Hai khoảng tin cậy 95% chồng lên nhau một chút. Một đồng nghiệp kết luận hai phương pháp không khác nhau. Có đúng không?</summary>
 
-Không. Khi có nhiều lần chạy, hai khoảng vừa chạm nhau đã ứng với $$p \approx 0.006$$, nên chồng lấn một chút vẫn có thể đi cùng khác biệt rõ ràng. Hãy tính khoảng tin cậy của hiệu, ghép cặp theo seed hoặc tác vụ khi có thể ([Đừng kết luận từ chỗ chồng lấn](#do-not-judge-by-overlap)).
+Không. Khi có nhiều lần chạy và sai số chuẩn bằng nhau, hai khoảng vừa chạm nhau đã ứng với $$p \approx 0.006$$: nếu hai phương pháp tốt ngang nhau, khoảng cách lớn như vậy chỉ xuất hiện trong khoảng 0.6% số thí nghiệm. Vậy hai khoảng có thể chồng lên nhau một chút mà khác biệt vẫn rõ ràng. Hãy tính khoảng tin cậy của hiệu, ghép cặp theo seed hoặc tác vụ khi có thể ([Đừng kết luận từ chỗ chồng lấn](#do-not-judge-by-overlap)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn làm mượt một đường loss với $$\beta = 0.99$$. Nó chạy sau một xu hướng đều bao xa, và vì sao đường cong mượt không chứng minh phương pháp ổn định?</summary>
 
-$$0.99 / 0.01 = 99$$ bước. Làm mượt khử nhiễu bên trong một lần chạy, nên lần chạy nào trông cũng êm. Ổn định nghĩa là các seed khác nhau cho đường cong giống nhau, và chỉ chạy thêm mới cho thấy điều đó ([Đường cong huấn luyện](#smoothing-learning-curves)).
+Nó chạy sau $$\beta / (1 - \beta) = 0.99 / 0.01 = 99$$ bước. Làm mượt khử nhiễu bên trong một lần chạy, nên lần chạy nào trông cũng êm. Ổn định nghĩa là các seed khác nhau cho đường cong giống nhau, và chỉ chạy thêm mới cho thấy điều đó ([Đường cong huấn luyện](#smoothing-learning-curves)).
 
 </details>
 

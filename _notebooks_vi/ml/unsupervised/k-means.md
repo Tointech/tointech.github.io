@@ -1,49 +1,49 @@
 ---
 title: k-Means Clustering
 subtitle: "Phân cụm k-means"
-updated: 2027-01-01
+updated: 2027-01-02
 order: 1
 tags: [unsupervised, clustering]
 aliases: [k-Means]
 parents: [Distance Measures]
 ---
 
-> **Vì sao quan trọng?** k-means là cách quen thuộc nhất để chia nhóm các điểm không có nhãn: chọn $$k$$ tâm, gán mỗi điểm cho tâm gần nó nhất, dời mỗi tâm về trung bình của các điểm thuộc nó, rồi lặp lại. Nó cũng là nền tảng của vector quantization (lượng tử hóa vector), tức các codebook dùng để nén dữ liệu và để token hóa ảnh hoặc âm thanh.
+> **Vì sao quan trọng?** k-means là cách quen thuộc để chia nhóm các điểm không có nhãn. Chọn $$k$$ tâm, gán mỗi điểm cho tâm gần nó nhất, dời mỗi tâm về trung bình của các điểm thuộc nó, rồi lặp lại. Phương pháp này cũng dùng để nén dữ liệu: với mỗi điểm, chỉ lưu số thứ tự của tâm gần nó nhất. Cách làm đó gọi là vector quantization (lượng tử hóa vector), và nó cũng là một cách biến ảnh hoặc âm thanh thành một dãy ký hiệu ngắn.
 
 **Cần biết trước:** [[Distance Measures]] · [[Euclidean Distance]] · [[Expectation and Variance]] · [[What Is Machine Learning]]<br>**Đọc tiếp:** [[Gaussian Mixture Models and EM]] · [[Principal Component Analysis]]
 {: .nb-path}
 
 ## Chia nhóm các điểm khi không có nhãn {#grouping-points-without-labels}
 
-Bạn có dữ liệu mua hàng của 10,000 khách hàng (mỗi khách là một điểm), hoặc embedding của một triệu bức ảnh, nhưng không có nhãn nào. Câu hỏi đầu tiên là: các điểm này có tự tụ lại thành từng nhóm không? **k-means** trả lời bằng $$k$$ nhóm, mỗi nhóm được tóm tắt bằng một **tâm** (centre) duy nhất, chính là trung bình của nhóm. Mỗi điểm thuộc về nhóm có tâm gần nó nhất.
+Một cửa hàng biết hai con số về mỗi người trong 10,000 khách hàng: họ mua thường xuyên đến đâu và chi bao nhiêu tiền. Khi đó mỗi khách là một điểm trên mặt phẳng. Không có nhãn nào cho biết mỗi người thuộc kiểu khách hàng nào. Câu hỏi đầu tiên là: các điểm này có tụ lại thành từng nhóm không? **k-means** chia chúng thành $$k$$ nhóm, với $$k$$ do bạn chọn, và tóm tắt mỗi nhóm bằng một **tâm** (centre) duy nhất, là trung bình của các điểm trong nhóm. Mỗi điểm thuộc về nhóm có tâm gần nó nhất.
 
-Ký hiệu dữ liệu là $$x_1, \dots, x_n \in \mathbb{R}^d$$, các tâm là $$\mu_1, \dots, \mu_k$$, và phép gán của điểm $$i$$ là $$c(i) \in \{1, \dots, k\}$$. k-means cực tiểu hóa tổng bình phương [[Euclidean Distance|khoảng cách Euclid]] từ mỗi điểm tới tâm của nó:
+Ký hiệu $$n$$ điểm dữ liệu là $$x_1, \dots, x_n \in \mathbb{R}^d$$, tức mỗi điểm là một danh sách $$d$$ con số (với các khách hàng, $$n = 10{,}000$$ và $$d = 2$$). Các tâm là $$\mu_1, \dots, \mu_k$$. Nhóm của điểm $$i$$ là $$c(i) \in \{1, \dots, k\}$$: $$c(5) = 2$$ nghĩa là điểm 5 thuộc về tâm 2, nên tâm của nó là $$\mu_{c(5)} = \mu_2$$. k-means cực tiểu hóa tổng bình phương [[Euclidean Distance|khoảng cách Euclid]] từ mỗi điểm tới tâm của nó:
 
 $$
 J(c, \mu) = \sum_{i=1}^{n} \lVert x_i - \mu_{c(i)} \rVert^2 .
 $$
 
-$$J$$ còn được gọi là tổng bình phương trong cụm (within-cluster sum of squares) hay **độ méo** (distortion). Hãy hiểu nó như một chi phí nén: nếu thay mỗi điểm bằng tâm của nó, $$J$$ là tổng bình phương sai số của phép tái tạo đó. Góc nhìn này sẽ quay lại ở phần sau, trong vector quantization và khi so sánh với [[Principal Component Analysis]].
+Các nhóm còn được gọi là **cụm** (cluster), và $$J$$ được gọi là tổng bình phương trong cụm (within-cluster sum of squares) hay **độ méo** (distortion). Nó cũng cho biết việc tóm tắt làm mất bao nhiêu: nếu bỏ các điểm đi và với mỗi điểm chỉ giữ lại tâm của nó, $$J$$ là tổng bình phương sai số của sự thay thế này. Ta sẽ dùng lại cách nhìn này ở dưới, trong phần về vector quantization.
 
 ## Thuật toán Lloyd {#lloyds-algorithm}
 
-Cực tiểu hóa $$J$$ đồng thời theo cả phép gán lẫn các tâm là bài toán khó: tìm nghiệm tối ưu toàn cục nói chung là NP-khó. Nhưng cực tiểu hóa theo một bên khi giữ cố định bên kia thì lại dễ, nên ta luân phiên giữa hai bên. **Thuật toán Lloyd**:
+Ta phải tìm cả phép gán lẫn các tâm. Tìm tổ hợp tốt nhất của hai thứ này là việc khó: bài toán này là NP-khó, nghĩa là chưa có phương pháp nào được biết là giải nhanh mọi trường hợp. Nhưng mỗi nửa lại dễ khi nửa kia được giữ cố định. Nếu biết các tâm, hãy gán mỗi điểm cho tâm gần nhất. Nếu biết các nhóm, hãy lấy trung bình của từng nhóm. Vì vậy ta làm lần lượt hai việc đó. Đây là **thuật toán Lloyd**:
 
 1. **Khởi tạo** $$k$$ tâm (ví dụ chọn ngẫu nhiên $$k$$ điểm dữ liệu).
-2. **Bước gán**: gán mỗi điểm cho tâm gần nó nhất, $$c(i) = \arg\min_j \lVert x_i - \mu_j \rVert^2$$.
-3. **Bước cập nhật**: dời mỗi tâm về trung bình của các điểm thuộc nó, $$\mu_j = \frac{1}{n_j} \sum_{i : c(i) = j} x_i$$, với $$n_j$$ là số điểm được gán cho $$j$$. Nếu không điểm nào chọn $$j$$ thì trung bình này không tồn tại; cách xử lý thường gặp, cũng là cách của scikit-learn, là dời tâm đó tới điểm nằm xa tâm của chính nó nhất.
+2. **Bước gán**: gán mỗi điểm cho tâm gần nó nhất, $$c(i) = \arg\min_j \lVert x_i - \mu_j \rVert^2$$ ("chỉ số $$j$$ cho khoảng cách này nhỏ nhất").
+3. **Bước cập nhật**: dời mỗi tâm về trung bình của các điểm thuộc nó, $$\mu_j = \frac{1}{n_j} \sum_{i : c(i) = j} x_i$$, với $$n_j$$ là số điểm được gán cho $$j$$. Nếu không điểm nào chọn $$j$$ thì trung bình này không tồn tại; cách xử lý thường gặp, cũng là cách của thư viện Python scikit-learn, là dời tâm đó tới điểm nằm xa tâm của chính nó nhất.
 4. Lặp lại bước 2 và 3 cho đến khi phép gán không thay đổi nữa.
 
 <figure class="nb-fig">
 <div class="nb-widget" data-widget="kmeans" data-config='{"k":4,"seed":1}'></div>
-<figcaption>Hình 1. Thử xem: nhấn Bước để chạy một vòng lặp gán-rồi-cập-nhật của thuật toán Lloyd và quan sát các tâm di chuyển (vệt nét đứt), trong khi hàm mục tiêu J không bao giờ tăng; Chạy sẽ lặp cho đến khi phép gán không đổi nữa. Sau đó nhấn Khởi tạo ngẫu nhiên mới vài lần: có những lần khởi tạo đặt hai tâm vào cùng một đám điểm và hội tụ về một giá trị J tệ hơn hẳn, đó là một cực tiểu cục bộ. Khởi tạo bằng k-means++ giúp những lần khởi tạo như vậy hiếm hơn.</figcaption>
+<figcaption>Hình 1. Thử xem: nhấn Bước để chạy một vòng lặp gán-rồi-cập-nhật của thuật toán Lloyd và quan sát các tâm di chuyển (vệt nét đứt), trong khi hàm mục tiêu J không bao giờ tăng; Chạy sẽ lặp cho đến khi phép gán không đổi nữa. Sau đó nhấn Khởi tạo ngẫu nhiên mới vài lần: có những lần khởi tạo đặt hai tâm vào cùng một đám điểm và dừng lại ở một giá trị J lớn hơn hẳn. Kết quả như vậy gọi là một cực tiểu cục bộ. Cách khởi tạo k-means++ được giải thích ở dưới giúp những lần khởi tạo như vậy hiếm hơn.</figcaption>
 </figure>
 
-Bước gán chia không gian thành các **ô Voronoi** (Voronoi cell): ô của tâm $$j$$ là tập hợp các điểm gần $$\mu_j$$ hơn mọi tâm khác. Biên giữa hai ô là siêu phẳng nằm chính giữa hai tâm và vuông góc với đoạn thẳng nối chúng, nên các cụm của k-means luôn là những đa diện lồi.
+Bước gán chia không gian thành các **ô Voronoi** (Voronoi cell): ô của tâm $$j$$ là tập hợp các điểm gần $$\mu_j$$ hơn mọi tâm khác. Biên giữa hai ô nằm chính giữa hai tâm và vuông góc với đoạn thẳng nối chúng. Trên mặt phẳng, nó là một đường thẳng; trong không gian $$d$$ chiều, nó là một siêu phẳng. Vì vậy mỗi ô chỉ có các mặt phẳng và là hình lồi: đoạn thẳng nối hai điểm của một ô không bao giờ đi ra ngoài ô đó. Do đó một cụm do k-means tìm ra không thể có dạng vòng tròn rỗng hay cong như lưỡi liềm.
 
 ### Vì sao mỗi bước chỉ có thể làm giảm J {#why-each-step-can-only-lower-j}
 
-**Bước gán.** Khi giữ cố định các tâm, $$J$$ là tổng của các số hạng độc lập, mỗi điểm một số hạng, và mỗi số hạng đạt nhỏ nhất khi chọn tâm gần nhất. Không số hạng nào tăng, nên $$J$$ cũng không tăng.
+**Bước gán.** Khi giữ cố định các tâm, $$J$$ là một tổng gồm mỗi điểm một số hạng, tức bình phương khoảng cách tới tâm của nó. Lựa chọn của một điểm chỉ thay đổi số hạng của chính nó, và tâm gần nhất làm số hạng đó nhỏ nhất. Không số hạng nào tăng, nên $$J$$ cũng không tăng.
 
 **Bước cập nhật.** Khi giữ cố định phép gán, mỗi tâm chỉ ảnh hưởng đến cụm của chính nó, và điểm có tổng bình phương khoảng cách tới các thành viên của cụm nhỏ nhất chính là trung bình của chúng. Vì vậy, dời tâm về đó không thể làm tăng $$J$$.
 
@@ -68,23 +68,23 @@ vì tổng các độ lệch so với trung bình bằng 0. Số hạng thứ nh
 
 </details>
 
-**Sự hội tụ.** $$J$$ không bao giờ tăng, và chỉ có hữu hạn cách gán $$n$$ điểm vào $$k$$ cụm. Khi một phép gán lặp lại, thuật toán đã dừng. Vì vậy thuật toán Lloyd luôn kết thúc, thường sau vài chục vòng lặp. Nhưng thứ nó đạt được là một **cực tiểu cục bộ**: không bước đơn lẻ nào cải thiện được nữa, nhưng một điểm khởi đầu khác có thể dẫn đến một giá trị $$J$$ tốt hơn nhiều (Hình 1).
+**Sự hội tụ.** Chừng nào còn có gì thay đổi, $$J$$ còn giảm thật sự (một điểm cách đều hai tâm thì ở yên chỗ cũ). Vì vậy thuật toán không bao giờ quay lại một phép gán đã có trước đó. Chỉ có hữu hạn cách gán $$n$$ điểm vào $$k$$ cụm, nên nó phải dừng, thường sau vài chục vòng lặp. Thứ nó đạt được là một **cực tiểu cục bộ**: không bước nào trong hai bước cải thiện được nữa, nhưng một điểm khởi đầu khác có thể dẫn đến một giá trị $$J$$ nhỏ hơn nhiều (Hình 1).
 
-Mỗi vòng lặp tốn $$O(nkd)$$: khoảng cách từ mọi điểm tới mọi tâm. Với tập dữ liệu rất lớn, **mini-batch k-means** cập nhật các tâm từ những batch nhỏ chọn ngẫu nhiên, theo tinh thần của [[Stochastic Gradient Descent]].
+Chi phí của một vòng lặp tăng theo $$nkd$$, viết là $$O(nkd)$$: có $$n \times k$$ khoảng cách từ một điểm tới một tâm, và mỗi khoảng cách là một tổng qua $$d$$ tọa độ. Với tập dữ liệu rất lớn, có **mini-batch k-means**. Nó dời các tâm sau khi xem một mẫu ngẫu nhiên nhỏ (một batch) thay vì mọi điểm. [[Stochastic Gradient Descent]] dùng cùng ý tưởng này để huấn luyện mô hình.
 
 ## Một vòng lặp trên sáu điểm {#one-iteration-on-six-points}
 
 Sáu điểm trên một đường thẳng, $$x = (1, 2, 4, 7, 8, 10)$$, $$k = 2$$, với các tâm ban đầu $$\mu = (1, 4)$$.
 
-**Gán.** Điểm 2 cách $$\mu_1$$ một đơn vị và cách $$\mu_2$$ hai đơn vị, nên nó vào cụm 1. Điểm 4 trùng với $$\mu_2$$. Các điểm 7, 8, 10 đều gần 4 hơn gần 1. Các cụm: $$\{1, 2\}$$ và $$\{4, 7, 8, 10\}$$. Hàm mục tiêu với các tâm cũ là $$0 + 1 + 0 + 9 + 16 + 36 = 62$$.
+**Gán.** Điểm 2 cách $$\mu_1$$ một đơn vị và cách $$\mu_2$$ hai đơn vị, nên nó vào cụm 1. Điểm 4 trùng với $$\mu_2$$. Các điểm 7, 8, 10 đều gần 4 hơn gần 1. Các cụm: $$\{1, 2\}$$ và $$\{4, 7, 8, 10\}$$. Bình phương khoảng cách tới các tâm 1 và 4, theo thứ tự các điểm, cộng lại thành $$J = 0 + 1 + 0 + 9 + 16 + 36 = 62$$.
 
-**Cập nhật.** $$\mu_1 = (1 + 2)/2 = 1.5$$ và $$\mu_2 = (4 + 7 + 8 + 10)/4 = 7.25$$. Giờ $$J = 0.25 + 0.25 + 10.5625 + 0.0625 + 0.5625 + 7.5625 = 19.25$$.
+**Cập nhật.** $$\mu_1 = (1 + 2)/2 = 1.5$$ và $$\mu_2 = (4 + 7 + 8 + 10)/4 = 7.25$$. Với các tâm mới này, $$J = 0.25 + 0.25 + 10.5625 + 0.0625 + 0.5625 + 7.5625 = 19.25$$.
 
-**Vòng lặp thứ hai.** Điểm 4 giờ cách $$\mu_1$$ là 2.5 và cách $$\mu_2$$ là 3.25, nên nó chuyển sang cụm 1: $$\{1, 2, 4\}$$ và $$\{7, 8, 10\}$$. Với các tâm cũ, $$J = 14.94$$; sau khi cập nhật, $$\mu = (2.33, 8.33)$$ và $$J = 9.33$$. Bước gán thứ ba không thay đổi gì, nên thuật toán dừng. Dãy $$62 \to 19.25 \to 14.94 \to 9.33$$ giảm sau mỗi nửa bước, đúng như chứng minh ở trên.
+**Vòng lặp thứ hai.** Điểm 4 giờ cách $$\mu_1$$ là 2.5 và cách $$\mu_2$$ là 3.25, nên nó chuyển sang cụm 1: $$\{1, 2, 4\}$$ và $$\{7, 8, 10\}$$. Số hạng của nó giảm từ $$3.25^2 = 10.5625$$ xuống $$2.5^2 = 6.25$$, nên $$J = 19.25 - 10.5625 + 6.25 = 14.94$$. Sau đó các tâm dời về $$\mu_1 = (1 + 2 + 4)/3 = 2.33$$ và $$\mu_2 = (7 + 8 + 10)/3 = 8.33$$. Giờ mỗi cụm đóng góp $$1.78 + 0.11 + 2.78 = 4.67$$, nên $$J = 9.33$$. Bước gán thứ ba không thay đổi gì, nên thuật toán dừng. Dãy $$62 \to 19.25 \to 14.94 \to 9.33$$ giảm sau mỗi bước, đúng như lập luận ở trên.
 
 ## Khởi tạo với k-means++ {#initialization-with-k-means}
 
-Vì kết quả phụ thuộc vào điểm xuất phát, cách khởi tạo rất quan trọng. Chọn ngẫu nhiên $$k$$ điểm dữ liệu thường đặt hai tâm vào cùng một cụm thật và không đặt tâm nào vào một cụm khác; thuật toán Lloyd không sửa được điều đó, vì một tâm chỉ dời về trung bình của những điểm vốn đã ở gần nó.
+Kết quả phụ thuộc vào điểm xuất phát. Nếu chọn ngẫu nhiên $$k$$ điểm dữ liệu làm tâm, có thể hai tâm rơi vào cùng một cụm thật và một cụm khác không có tâm nào. Thuật toán Lloyd thường không sửa được điều đó: một tâm chỉ dời về trung bình của những điểm gần nó nhất, nên nếu các cụm nằm xa nhau thì nó ở lại trong cụm mà nó xuất phát.
 
 **k-means++** rải các tâm ban đầu ra xa nhau:
 
@@ -93,23 +93,23 @@ Vì kết quả phụ thuộc vào điểm xuất phát, cách khởi tạo rấ
 3. Chọn tâm tiếp theo một cách ngẫu nhiên, với xác suất tỉ lệ với $$D(x)^2$$.
 4. Lặp lại cho đến khi đủ $$k$$ tâm, rồi chạy thuật toán Lloyd.
 
-Những điểm nằm xa mọi tâm hiện có, nhiều khả năng thuộc một cụm chưa có tâm, sẽ có xác suất được chọn cao hơn nhiều. Arthur và Vassilvitskii (2007) đã chứng minh rằng chỉ riêng cách khởi tạo này đã bảo đảm kỳ vọng của $$J$$ không vượt quá $$O(\log k)$$ lần giá trị tối ưu. Trong thực tế, người ta còn chạy nhiều lần khởi tạo và giữ lại lần có $$J$$ cuối cùng thấp nhất.
+Lấy lại sáu điểm $$(1, 2, 4, 7, 8, 10)$$, và cho tâm đầu tiên là 1. Các giá trị $$D(x)^2$$ là $$0, 1, 9, 36, 49, 81$$, có tổng là 176. Vì vậy điểm 10 được chọn tiếp theo với xác suất $$81/176 = 0.46$$, còn điểm 2, nằm sát tâm đầu tiên, với xác suất $$1/176 = 0.006$$. Những điểm nằm xa mọi tâm có lẽ thuộc một cụm chưa có tâm, và chúng là những điểm dễ được chọn. Arthur và Vassilvitskii (2007) đã chứng minh một bảo đảm cho cách khởi tạo này, ngay cả trước khi chạy thuật toán Lloyd: tính trung bình qua các lựa chọn ngẫu nhiên, $$J$$ lớn hơn giá trị tốt nhất có thể nhiều nhất một hệ số cỡ $$\log k$$, viết là $$O(\log k)$$. Trong thực tế, người ta còn chạy nhiều lần khởi tạo và giữ lại lần có $$J$$ cuối cùng thấp nhất.
 
 ## Chọn k {#choosing-k}
 
-Bản thân $$J$$ không thể dùng để chọn $$k$$: càng nhiều tâm thì càng khớp tốt, và $$k = n$$ cho $$J = 0$$. Các cách làm kinh nghiệm phổ biến:
+Ta không thể chọn $$k$$ có $$J$$ nhỏ nhất. Thêm một tâm chỉ có thể làm các điểm ở gần một tâm hơn, và khi $$k = n$$ thì mỗi điểm là tâm của chính nó, nên $$J = 0$$. Không có quy tắc chính xác nào cho $$k$$, nhưng có ba cách phổ biến:
 
 - **Biểu đồ khuỷu tay (elbow plot).** Vẽ giá trị $$J$$ tốt nhất theo $$k$$. Nó giảm mạnh khi các tâm mới còn tách được các cụm thật, rồi phẳng dần khi chúng chỉ còn chẻ đôi các cụm sẵn có. Chỗ gập ("khuỷu tay") là một ứng viên cho $$k$$. Thường thì không có khuỷu tay rõ ràng, và bản thân điều đó là dấu hiệu cho thấy dữ liệu không gồm các cụm tròn tách biệt rõ.
 - **Silhouette.** Với điểm $$i$$, gọi $$a(i)$$ là khoảng cách trung bình từ nó tới các điểm khác trong cùng cụm, và $$b(i)$$ là khoảng cách trung bình từ nó tới các điểm của cụm khác gần nhất. Hệ số silhouette của nó là
   $$s(i) = \frac{b(i) - a(i)}{\max\big(a(i), b(i)\big)} \in [-1, 1]$$,
-  gần 1 khi điểm nằm sâu bên trong cụm của mình, và âm khi nó hợp với một cụm khác hơn. Chọn $$k$$ có silhouette trung bình cao nhất.
-- **Mục đích sử dụng.** Thường thì $$k$$ được quyết định bởi việc các cụm dùng để làm gì: 16 màu cho một bảng màu, kích thước codebook vừa với giới hạn bộ nhớ, số phân khúc mà đội marketing có thể triển khai được.
+  gần 1 khi điểm ở gần cụm của mình hơn nhiều so với cụm kế bên, và âm khi nó ở gần cụm kia hơn. Trong ví dụ sáu điểm, điểm 4 trong $$\{1, 2, 4\}$$ có $$a = (3 + 2)/2 = 2.5$$ và, tới $$\{7, 8, 10\}$$, $$b = (3 + 4 + 6)/3 = 4.33$$, nên $$s = (4.33 - 2.5)/4.33 = 0.42$$. Chọn $$k$$ có silhouette trung bình trên mọi điểm cao nhất.
+- **Mục đích sử dụng.** Thường thì $$k$$ được quyết định bởi việc các cụm dùng để làm gì: 16 màu cho một bảng màu, hoặc năm kiểu khách hàng vì cửa hàng có thể chuẩn bị năm ưu đãi khác nhau.
 
-Hình 2 thử k-means, biểu đồ khuỷu tay, silhouette và cả hai cách khởi tạo trên số liệu đo thực tế, trong đó các nhóm "thật" đã biết trước nhưng không hề được đưa cho thuật toán.
+Hình 2 cho thấy tất cả những điều này trên dữ liệu thật: bốn số đo cơ thể của 342 con chim cánh cụt. Mỗi số đo đều được chuẩn hóa (trừ đi trung bình, chia cho độ lệch chuẩn), để gram không có trọng lượng lớn hơn milimét. Các con chim thuộc ba loài, điều mà ta biết nhưng không cho thuật toán biết.
 
 <figure class="nb-fig">
 <img src="/assets/img/notebook/k-means-penguins.png" alt="Ba ô hình về 342 con chim cánh cụt Palmer được phân cụm theo bốn số đo đã chuẩn hóa. a: các con chim vẽ theo chiều dài mỏ (trục x) và độ dày mỏ (trục y), tô màu theo cụm k-means (cam, hồng, xanh lá), hình dạng điểm ứng với loài thật (tròn là Adelie, tam giác là Chinstrap, vuông là Gentoo), và dấu chữ thập đen tại ba tâm cụm; cụm xanh lá trùng khớp hoàn toàn với các ô vuông Gentoo, cụm cam chủ yếu là các chấm tròn Adelie, còn cụm hồng chứa các tam giác Chinstrap cùng một nhóm chấm tròn Adelie có mỏ dài hơn. b: độ méo J (xanh dương, trục trái) giảm từ 1368 ở k = 1 xuống 566 ở k = 2, 379 ở k = 3 và 149 ở k = 10, còn silhouette trung bình (đỏ, trục phải) cao nhất ở k = 2 (0.53) và giảm xuống 0.28 ở k = 10. c: phân phối tích lũy của J cuối cùng qua 300 lần chạy riêng lẻ với k = 8; các lần khởi tạo k-means++ (xanh dương) đều kết thúc dưới 200, các lần khởi tạo ngẫu nhiên (đỏ) trải rộng tới khoảng 275 với những bậc phẳng dài." loading="lazy">
-<figcaption>Hình 2. k-means trên 342 con chim cánh cụt; nhãn loài chỉ dùng để tô màu. (a) Với k = 3, các cụm gần như trùng với ba loài: 92% số chim nằm trong cụm của đúng loài mình. (b) Chọn k: đường khuỷu tay phẳng dần mà không có chỗ gập rõ, và silhouette ưu tiên 2 cụm chứ không phải 3 loài thật. (c) Điểm xuất phát quan trọng thế nào khi k = 8: k-means++ kết thúc gần kết quả tốt nhất thường xuyên hơn khởi tạo ngẫu nhiên, và lần tệ nhất của nó cũng tốt hơn nhiều. <a href="#figure-2-numbers">Toàn bộ số đo</a>
+<figcaption>Hình 2. k-means trên 342 con chim cánh cụt; nhãn loài chỉ dùng để tô màu. (a) Với k = 3, các cụm gần như trùng với ba loài: đặt tên mỗi cụm theo loài phổ biến nhất trong đó, thì 92% số chim nằm trong cụm của đúng loài mình. (b) Chọn k: đường khuỷu tay phẳng dần mà không có chỗ gập rõ, và silhouette ưu tiên 2 cụm chứ không phải 3 loài thật. (c) Điểm xuất phát quan trọng thế nào khi k = 8: 41% số lần chạy k-means++ kết thúc trong phạm vi 1% so với J tốt nhất tìm được, so với 20% của khởi tạo ngẫu nhiên, và J tệ nhất là 199 so với 275. <a href="#figure-2-numbers">Toàn bộ số đo</a>
 <span class="nb-credit">Dữ liệu: Gorman, Williams và Fraser (2014), chim cánh cụt quần đảo Palmer, CC0. Hình vẽ riêng cho notebook này.</span></figcaption>
 </figure>
 
@@ -117,31 +117,31 @@ Hình 2 thử k-means, biểu đồ khuỷu tay, silhouette và cả hai cách k
 
 Việc cực tiểu hóa bình phương khoảng cách Euclid tới một tâm duy nhất ngầm mang theo một số giả định:
 
-- **Các cụm tròn, kích thước tương tự nhau.** Các ô được chia tại siêu phẳng nằm chính giữa các tâm, bất kể mỗi cụm trải rộng đến đâu. Một cụm thuôn dài sẽ bị cắt làm đôi, và một cụm lớn, thưa thớt nằm cạnh một cụm nhỏ, dày đặc sẽ bị cụm nhỏ lấy mất điểm. Hai hình lưỡi liềm lồng vào nhau ("two moons") không thể tách được bằng bất kỳ phép chia Voronoi hai ô nào.
-- **Thang đo.** Giống như [[k-Nearest Neighbors]], k-means chỉ tốt khi khoảng cách của nó tốt. Một đặc trưng đo bằng đơn vị lớn sẽ lấn át các đặc trưng khác; hãy chuẩn hóa trước, hoặc dùng một cách biểu diễn mà khoảng cách Euclid có ý nghĩa (với embedding, chuẩn hóa về độ dài 1 trước sẽ biến bình phương khoảng cách thành một hàm của [[Cosine Similarity]]).
-- **Điểm ngoại lai.** Trung bình bị các điểm ở xa kéo lệch, nên chỉ một điểm ngoại lai cũng có thể "chiếm" riêng một tâm.
+- **Các cụm tròn, kích thước tương tự nhau.** Đường biên nằm chính giữa hai tâm, bất kể mỗi cụm trải rộng đến đâu. Vì vậy khi một cụm rộng nằm cạnh một cụm hẹp, các điểm ở rìa cụm rộng nằm quá đường chính giữa và bị tính vào cụm hẹp. Một cụm dài có thể bị cắt làm đôi, vì các điểm ở hai đầu nằm xa một tâm duy nhất. Hai hình lưỡi liềm lồng vào nhau ("two moons") thì hoàn toàn không tách được, vì với hai tâm, đường biên là một đường thẳng.
+- **Thang đo.** Giống như [[k-Nearest Neighbors]], k-means chỉ tốt khi khoảng cách của nó tốt. Một đặc trưng có các con số lớn sẽ lấn át: thu nhập tính bằng euro, chênh nhau hàng nghìn giữa người này và người kia, che mất tuổi, vốn chỉ chênh nhau hàng chục. Vì vậy hãy chuẩn hóa trước. Nếu các điểm là embedding, tức những vector mà mạng nơ-ron dùng để biểu diễn từ hoặc ảnh, người ta thường đưa mỗi vector về độ dài 1 trước. Khi đó bình phương khoảng cách là $$2 - 2\cos\theta$$, nên gần nhất nghĩa là có [[Cosine Similarity]] cao nhất.
+- **Điểm ngoại lai.** Trung bình bị các điểm ở xa kéo lệch, nên chỉ một điểm ngoại lai (điểm nằm xa mọi điểm khác) cũng có thể kéo một tâm ra khỏi nhóm của nó, hoặc thậm chí giữ riêng một tâm cho mình.
 - **Phép gán cứng.** Một điểm nằm giữa hai tâm vẫn bị gán hoàn toàn cho một tâm, mà không để lại dấu vết nào của sự lưỡng lự.
 
-[[Gaussian Mixture Models and EM|Gaussian Mixture Model]] nới lỏng mọi giả định trên, trừ giả định về điểm ngoại lai: mỗi cụm có ma trận hiệp phương sai riêng (thuôn dài, kích thước khác nhau, đơn vị đo bất kỳ) và mỗi điểm có một xác suất thuộc về từng cụm. Hóa ra k-means chính là giới hạn của mô hình đó khi mọi ma trận hiệp phương sai bằng nhau, có dạng cầu và co dần về 0.
+[[Gaussian Mixture Models and EM|Gaussian Mixture Model]] nới lỏng mọi giả định trên, trừ giả định về điểm ngoại lai: mỗi cụm có ma trận hiệp phương sai riêng (thuôn dài, kích thước khác nhau, đơn vị đo bất kỳ) và mỗi điểm có một xác suất thuộc về từng cụm. k-means là một trường hợp giới hạn của mô hình đó: cho mọi cụm cùng một dạng tròn và để độ rộng của chúng co dần về 0, thì mỗi điểm thuộc về tâm gần nó nhất với xác suất 1.
 
 ## Vector quantization {#vector-quantization}
 
-Thay mỗi điểm bằng chỉ số của tâm gần nó nhất chính là **vector quantization** (lượng tử hóa vector): các tâm tạo thành một **codebook** (bảng mã), và một vector $$d$$ chiều được lưu bằng một số nguyên duy nhất có $$\log_2 k$$ bit. $$J$$ đúng bằng bình phương sai số tái tạo, nên k-means tìm codebook cực tiểu hóa sai số đó (theo nghĩa cục bộ). Một bức ảnh có hàng triệu màu có thể được vẽ lại bằng một bảng $$k = 16$$ màu tìm được nhờ chạy k-means trên các pixel của nó, với 4 bit cho mỗi pixel.
+Thay mỗi điểm bằng chỉ số của tâm gần nó nhất chính là **vector quantization** (lượng tử hóa vector): các tâm tạo thành một **codebook** (bảng mã), và một vector $$d$$ chiều được lưu bằng một số nguyên duy nhất từ 1 đến $$k$$. Số này cần $$\log_2 k$$ bit, vì $$b$$ bit phân biệt được $$2^b$$ trường hợp. Để đọc lại một vector, hãy tra tâm của nó trong codebook. Sai số của cách làm này đúng bằng $$J$$, nên k-means đi tìm codebook có sai số nhỏ nhất (và tìm được một cực tiểu cục bộ). Chẳng hạn, màu của một pixel là một điểm có ba tọa độ (đỏ, lục, lam), thường mỗi tọa độ 8 bit, tức 24 bit. Chạy k-means với $$k = 16$$ trên mọi pixel rồi vẽ lại ảnh chỉ bằng 16 màu tâm: giờ mỗi pixel chỉ cần $$\log_2 16 = 4$$ bit.
 
-Ý tưởng này xuất hiện xuyên suốt các hệ thống hiện đại:
+Ý tưởng này còn được dùng ở nhiều nơi khác. Chi tiết nằm ở các bài sau:
 
-- **Approximate nearest neighbor search** (tìm láng giềng gần nhất xấp xỉ) dùng k-means hai lần: để chia một cơ sở dữ liệu vector thành các ô và chỉ tìm kiếm trong một số ô được chọn, và, trong product quantization, để nén từng vector theo từng đoạn ([[k-Nearest Neighbors]]).
-- **Token rời rạc cho ảnh và âm thanh.** VQ-VAE và các codec âm thanh nơ-ron ánh xạ đầu ra liên tục của encoder tới phần tử gần nhất trong một codebook được học, biến tín hiệu thành chuỗi token mà một [[Language Models|mô hình ngôn ngữ]] có thể mô hình hóa ([[Autoencoders and VAEs]]).
-- **Lượng tử hóa trọng số** của mạng nơ-ron có thể dùng k-means để chọn các mức giá trị, một phương án không đều thay cho các lưới chia đều trong [[Quantization]].
+- **Approximate nearest neighbor search** (tìm láng giềng gần nhất xấp xỉ) dùng k-means hai lần: trước hết để chia các vector đã lưu thành các ô, nhờ đó chỉ cần tìm trong vài ô gần truy vấn, rồi, trong product quantization, để cắt mỗi vector thành nhiều đoạn và lưu mỗi đoạn bằng số thứ tự của tâm gần nó nhất ([[k-Nearest Neighbors]]).
+- **Token rời rạc cho ảnh và âm thanh.** Trong một VQ-VAE, một mạng nơ-ron (encoder) biến ảnh thành một danh sách vector, và mỗi vector được thay bằng phần tử gần nhất trong một codebook được học. Các codec âm thanh nơ-ron làm điều tương tự với âm thanh. Khi đó ảnh hoặc âm thanh là một dãy số nguyên (token), và một [[Language Models|mô hình ngôn ngữ]] có thể học cách viết tiếp nó như viết tiếp một văn bản ([[Autoencoders and VAEs]]).
+- **Lượng tử hóa trọng số** của mạng nơ-ron lưu mỗi trọng số bằng ít bit, nên chỉ có thể có vài giá trị khác nhau (các mức). k-means có thể đặt các mức này ở nơi có nhiều trọng số, còn các phương pháp trong [[Quantization]] chủ yếu dùng các mức cách đều nhau.
 
-k-means và [[Principal Component Analysis|PCA]] là hai câu trả lời cho cùng một câu hỏi: làm sao xấp xỉ mỗi điểm bằng ít con số hơn mà vẫn giữ sai số bình phương nhỏ. k-means tái tạo một điểm bằng một trong $$k$$ nguyên mẫu (prototype); PCA tái tạo nó bằng hình chiếu lên một không gian con ít chiều.
+k-means và [[Principal Component Analysis|PCA]] là hai câu trả lời cho cùng một câu hỏi: làm sao xấp xỉ mỗi điểm bằng ít con số hơn mà vẫn giữ sai số bình phương nhỏ. k-means thay một điểm bằng một trong $$k$$ tâm, nên nó giữ lại một số nguyên. PCA, bài tiếp theo, thay nó bằng điểm gần nhất trên một đường thẳng, một mặt phẳng hay một không gian phẳng nhiều chiều hơn đi qua dữ liệu, nên nó giữ lại vài tọa độ.
 
 ## Tự kiểm tra {#check-yourself}
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Chạy thuật toán Lloyd trên $$x = (0, 1, 5, 6, 7)$$ với $$k = 2$$ và các tâm ban đầu $$\mu = (0, 1)$$. Thuật toán dừng ở đâu, với $$J$$ bằng bao nhiêu?</summary>
 
-Lần gán đầu tiên: $$\{0\}$$ và $$\{1, 5, 6, 7\}$$, nên các tâm dời về $$0$$ và $$19/4 = 4.75$$. Lúc này điểm 1 gần 0 hơn, cho $$\{0, 1\}$$ và $$\{5, 6, 7\}$$, với các tâm $$0.5$$ và $$6$$. Lần gán tiếp theo không thay đổi gì, nên thuật toán dừng với $$J = 0.25 + 0.25 + 1 + 0 + 1 = 2.5$$.
+Lần gán đầu tiên: $$\{0\}$$ và $$\{1, 5, 6, 7\}$$, nên các tâm dời về $$0$$ và $$(1 + 5 + 6 + 7)/4 = 4.75$$. Lúc này điểm 1 gần 0 (khoảng cách 1) hơn gần 4.75 (khoảng cách 3.75), cho $$\{0, 1\}$$ và $$\{5, 6, 7\}$$, với các tâm $$0.5$$ và $$6$$. Lần gán tiếp theo không thay đổi gì, nên thuật toán dừng với $$J = 0.25 + 0.25 + 1 + 0 + 1 = 2.5$$.
 
 </details>
 
@@ -162,14 +162,14 @@ Họ sẽ chọn $$k = 20$$. Thêm tâm thì luôn khớp được ít nhất l�
 <details class="nb-check" markdown="1">
 <summary markdown="span">Dữ liệu gồm hai cụm dài, mảnh, song song và nằm sát cạnh nhau. Vì sao k-means với $$k = 2$$ có thể cắt ngang chúng thay vì tách đúng hai cụm, và cách nào tốt hơn?</summary>
 
-k-means chia không gian bằng siêu phẳng nằm giữa hai tâm và chỉ đánh giá một cách chia qua bình phương khoảng cách tới các tâm. Cắt ngang mỗi cụm dài thành hai nửa có thể cho $$J$$ nhỏ hơn so với đi theo đúng hai nhóm thật, vì mỗi nửa ngắn hơn. Một Gaussian Mixture Model với ma trận hiệp phương sai đầy đủ mô hình hóa được các cụm thuôn dài (xem [k-means giả định những gì](#what-k-means-assumes)).
+k-means chia không gian bằng siêu phẳng nằm giữa hai tâm và chỉ đánh giá một cách chia qua bình phương khoảng cách tới các tâm. Cắt ngang mỗi cụm dài thành hai nửa có thể cho $$J$$ nhỏ hơn so với đi theo đúng hai nhóm thật, vì mỗi nửa ngắn hơn. Chẳng hạn, cho cả hai cụm dài 10 và cách nhau 1, với các điểm trải đều. Với hai nhóm thật, trung bình bình phương khoảng cách tới tâm là $$10^2/12 = 8.33$$ (phương sai của phân phối đều có độ dài 10). Nếu cắt ngang, mỗi nhóm dài 5 và chứa cả hai đường, mỗi đường cách tâm 0.5, cho $$5^2/12 + 0.5^2 = 2.33$$. Một Gaussian Mixture Model với ma trận hiệp phương sai đầy đủ mô hình hóa được các cụm thuôn dài (xem [k-means giả định những gì](#what-k-means-assumes)).
 
 </details>
 
 <details class="nb-check" markdown="1">
 <summary markdown="span">Bạn lưu một triệu vector float32 128 chiều bằng vector quantization với codebook gồm $$k = 256$$ tâm. Mỗi vector chiếm bao nhiêu bit, và tỉ lệ nén là bao nhiêu?</summary>
 
-Mỗi vector trở thành một chỉ số $$\log_2 256 = 8$$ bit, so với $$128 \times 32 = 4{,}096$$ bit trước đó: nén 512 lần. Codebook chỉ tốn thêm $$256 \times 128 \times 4$$ byte, khoảng 131 kB, lưu một lần. Cái giá là sai số tái tạo $$J$$.
+Một số float32 chiếm 32 bit (4 byte). Mỗi vector trở thành một chỉ số $$\log_2 256 = 8$$ bit, so với $$128 \times 32 = 4{,}096$$ bit trước đó: nén $$4{,}096/8 = 512$$ lần. Codebook chỉ tốn thêm $$256 \times 128 \times 4$$ byte, khoảng 131 kB, lưu một lần. Cái giá là sai số tái tạo $$J$$.
 
 </details>
 
